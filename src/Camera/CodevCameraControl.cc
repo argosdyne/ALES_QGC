@@ -982,7 +982,7 @@ bool CodevCameraControl::takePhoto()
                 0,                                                                          // Reserved (Set to 0)
                 static_cast<float>(_photoMode == PHOTO_CAPTURE_SINGLE ? 0 : _photoLapse),   // Duration between two consecutive pictures (in seconds--ignored if single image)
                 _photoMode == PHOTO_CAPTURE_SINGLE ? 1 : _photoLapseCount,                  // Number of images to capture total - 0 for unlimited capture
-                static_cast<float>(_photoIndex+1));
+                static_cast<float>(_photoIndex+1));                                                                      // Codev requires NaN for capture param4
             _setPhotoStatus(PHOTO_CAPTURE_IN_PROGRESS);
             _captureInfoRetries = 0;
             //-- Capture local image as well
@@ -1951,7 +1951,7 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
             changed = true;
         }
     } else if(tracking_image_status.tracking_status == 1) {
-        if(_trackingImageStatus.tracking_mode == 2) {
+        if(tracking_image_status.tracking_mode == CAMERA_TRACKING_MODE_RECTANGLE) {
             float offset_x = 0.0f;
             float offset_y = 0.0f;
             if(_dZoomFact) {
@@ -2029,6 +2029,10 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
     }
     if(changed) emit busyInSetupChanged();
     if(tracking_image_status.tracking_status < 3) {
+        // Mode 3 reports rectangle coordinates; normalize only for display.
+        if (tracking_image_status.tracking_mode == 3) {
+            tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
+        }
         QGCCameraControl::handleTrackingImageStatus(&tracking_image_status);
     }
 }
