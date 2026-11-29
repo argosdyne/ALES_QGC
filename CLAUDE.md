@@ -306,6 +306,14 @@ Reply to the user in Korean unless they write in English.
   the R3 sends its heartbeat as MAV_COMP_ID_CAMERA (100) on UDP 192.168.2.119:14551: check on an R3 drone whether the
   FC finds it before changing the app's gimbal command path. The company reference file has MNT1_TYPE 0 (S60 flags 6).
 - `guidedMaximumAltitude` default 120 m. "EasyGripper" is the smart-controller name, not a payload (use "Winch").
+- App version shown in the menu / About is a fixed string in `src/QmlControls/QGroundControlQmlGlobal.cc` qgcVersion()
+  (not APP_VERSION_STR): **V02.00.00BT02** since 2026-11-29 (Tuleap Image Release #37569 under SW Milestone #28591).
+  Change it for every QA image. Tuleap Image Release links: new image `superseded` → previous, milestone `_is_child`,
+  fixed bugs `fixed_in` (user 2026-11-29: keep the bugs' existing V01.30.00BT03 #37279 links).
+- #9225 (user 2026-11-29): an ArduPilot drone that starts in Stabilize is switched to Position Hold on the ground once
+  it has a 3D fix, once per connection (SimpleRoot). #9570 EG default button mapping waits for the EG button numbers.
+- Tuleap Bugs workflow: New → In Progress requires Close Date (QA field), so a developer cannot move a New bug; In
+  Progress → In QA is the developer step (Resolved comment, 7 items). Fixed is set by QA only.
 
 ## Build and run
 
@@ -383,6 +391,15 @@ Reply to the user in Korean unless they write in English.
 - The NTRIP source writes the caster table to `rtk_data.xml` in the working directory (git-ignored).
 - Local build on Windows: nmake/jom rules break when the source path has spaces ("code review") — build from a path
   without spaces (e.g. a directory junction). Tests: `custom/tests/simple/README.md`.
+- Qt Quick Controls 1 leaks: every Controls 1 control parents its style QQmlComponent to the global Settings object
+  (never freed). QtQuick.Dialogs FileDialog builds such a QML implementation at once → `QGCFileDialog` creates its
+  dialogs on first open (2026-11-29). Avoid Controls 1 types in pages that are created often (QGCMapPolygonVisuals
+  still has a QGCMenu: ~8 objects per Area mapping visit).
+- Android builds compile QML at run time (no qtquickcompiler) with a disk cache in the app cache folder; on a full
+  disk start-ups died in QQmlThread (#26657 log): below 200 MB free the disk cache is turned off (fix/eg-storage-settings).
+- SITL helpers: the app's GCS heartbeat (system 255) is forwarded on TCP 5762 — a pymavlink script must lock onto the
+  vehicle heartbeat, or it uses ArduPlane mode numbers (RTL 11 = Copter DRIFT, GUIDED 15 = AUTOTUNE). `sitl.py` does now.
+  ArduPilot battery failsafe stays latched until reboot (blocks every later arm in a test run).
 
 ## Next steps (agreed order)
 
@@ -410,3 +427,6 @@ Reply to the user in Korean unless they write in English.
    `simple_ui_v1_2026112102`. Core read-only additions for the Simple UI (`Vehicle.defaultComponentId`,
    `Vehicle.fenceStatusBreached()`) are an approved rule-2 exception (user 2026-11-21): small read-only core
    accessors the Simple UI needs may be added unguarded, in their own "Core:" commit, with no behaviour change.
+7. (2026-11-29) PR #324 merged (rebase). BT02 = tag `simple_ui_v1_2026112901` (c2039da6b), code-review high Pass.
+   Open branches for EasyGripper bugs: `fix/eg-storage-settings`, `fix/eg-qgc-bugs` (not merged, not built). See
+   `handoff.md` 2 / 3-0-b. Argos_Stable4.4 merge stays last (its #321 e-stop release is already in fix/eg-qgc-bugs).

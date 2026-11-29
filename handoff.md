@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-11-28 기준**입니다(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-11-29 기준**입니다(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -10,8 +10,10 @@
 
 | 항목 | 상태 |
 |---|---|
-| 현재 작업 브랜치 (2026-11-28) | **`support_multi_lang`** (`feature/aqgc-simple-v1`의 b39159a36에서 분기). **PR #324** → `feature/aqgc-simple-v1`, OPEN. base 이름에 "/"가 있어 PR CI가 돌지 않으므로 빌드는 태그 `simple_ui_*`로 만듭니다(최신 `simple_ui_i18n_2026112801` = 5ece45951) |
-| 작업 브랜치 (이전) | `feature/aqgc-simple-v1` |
+| 기준 브랜치 (2026-11-29) | **`feature/aqgc-simple-v1`** = `c2039da6b` + 이 문서. PR #324(`support_multi_lang`)는 **rebase로 병합됨**(MERGED). **V02.00.00BT02** = 태그 `simple_ui_v1_2026112901`(`c2039da6b`), CI 성공 |
+| 작업 브랜치 (2026-11-29, 병합 전) | **`fix/eg-storage-settings`** (`b2a634885`, #26536·#26657) · **`fix/eg-qgc-bugs`** (`5ae9d4c96`, #26535·#9225·#9614·#7767·#7769·#22893·#25426). 둘 다 `c2039da6b`에서 분기, 원격에 push됨, PR·빌드 아직 없음 |
+| 빌드 | feature 브랜치 push는 CI가 돌지 않음(워크플로 branch 조건). 빌드는 태그 `simple_ui_*`로 만듭니다(Daily, GitHub Release 없음). PR base 이름에 "/"가 있으면 PR CI도 돌지 않음 |
+| 이전 브랜치 | `support_multi_lang`(병합됨, 보관), 로컬 전용 `backup/feature-local-20261129`(옛 #28594/#28595 사본, 내용 동일) |
 | PR | **#311** → `Argos_Stable4.4`, **draft**. 병합하지 않습니다(사용자 지시) |
 | CI | `de4606db9` 기준 Windows Release, Android 32/64-bit Release **성공**(그 뒤 커밋은 PR #311 Actions에서 확인). "Deploy Docs"는 매번 실패하는 기존 문제(옛 upload-artifact v3) |
 | 기반 브랜치 동기화 | 2026-11-18 `Argos_Stable4.4`의 #308–#310, #314, #315를 병합(`c17723f3c`). 충돌은 `PhotoVideoControl.qml` 1개 — 클래식 UI 삭제로 없앤 파일이라 삭제 유지 |
@@ -28,7 +30,28 @@
 - 새 QML 파일은 `custom/custom.qrc`(prefix `/simple`)와 `custom/res/Simple/qmldir` 두 곳에 등록.
 - 빌드가 실제로 쓰는 qrc는 **`custom/qgroundcontrol.qrc`**(손으로 고친 파일). `custom/updateqrc.py`로 다시 만들지 마세요.
 
-## 2. 2026-11-28 세션에서 한 일 (`support_multi_lang`)
+## 2. 2026-11-29 세션에서 한 일
+
+- **밤샘 SITL 시험**(11-28 23:56–06:38, 회사 펌웨어 Z01.08.00): 앱 종료 0회, 무작위 입력 9,800회, 링크 끊김 5회 모두 자동 재연결.
+  비행 시나리오는 시험 스크립트 결함 2개(배터리 failsafe가 재부팅 전까지 유지, 재연결 후 데이터 스트림 미요청)로 유효 88회. 결과 `aqgc-build/runs/night_20261129/`.
+- **메모리 증가 원인**(계측 빌드로 단계별·화면별 측정): `QGCFileDialog`가 화면마다 Qt 파일 대화상자(Controls 1 QML)를 만들고,
+  Controls 1이 스타일 컴포넌트를 전역 Settings에 매달아 해제 안 됨 → 처음 열 때 만들도록 수정(`ec8a36a23`). 남은 것: 면적 매핑 화면의
+  `QGCMapPolygonVisuals` Controls 1 메뉴(방문당 객체 약 8개), 지도 타일 메모리 캐시(상한 128 MB, 정상).
+- **PR #324 rebase 병합**, 앱 버전 표시 **V02.00.00BT02**(`QGroundControlQmlGlobal.cc` 고정 문자열, `4e2d96a51`).
+- **code-review high**(BT01 `0c3e09c37`..`4e2d96a51`): **Pass**(비행 안전 important 0). important 2(탭 조준 각도, 대기 중 줌 1배 오보고)·nit 3 수정
+  (`edf5679a4`, `9f26ff856`, `db400f04a`, `c2039da6b`), 커밋 규칙 nit 2는 병합된 이력이라 미수정.
+- **Tuleap**: Image Release **#37569 V02.00.00BT02**(SW Milestone #28591 하위, BT01 #28597 `superseded`, Bug 20건 `fixed_in`;
+  기존 V01.30.00BT03 #37279 연결은 유지 — 사용자 결정). 첨부: 리뷰 결과·릴리스 노트. 바이너리·SHA256SUMS는 `aqgc-build/builds/simple_ui_v1_2026112901/`.
+- **EasyGripper Bug 44건 대조**(앱 25 / 조종기 OS·HW 19). 결정: **#9570 제외**(EG 버튼 번호·매핑표 필요),
+  **#9225 = 지상에서 자동 PosHold**. 조종기 시계 #37044 = OS 문제(재부팅 후 빌드 날짜로 돌아감, 네트워크 시간 전까지; 앱 무관).
+- **#26657 로그 분석**: 저장공간 100%에서 시작 직후 `QQmlThread` SIGSEGV 5회 연속(Android는 QML을 실행 중 컴파일·디스크 캐시).
+- `fix/eg-storage-settings`: 설정 파일 백업·복구(`.ini.bak`), QSettings 오류 로그, 저장공간 200 MB 미만이면 Android QML 디스크 캐시 끔·비행 로그 시작 안 함,
+  조이스틱 백업 원자적 저장, Simple 저장공간 경고 배너(Figma **S114**)·설정 복구 알림. Windows에서 빈 ini 복구 확인.
+- `fix/eg-qgc-bugs`: 비상정지 해제(#321에서 가져옴), 위치는 autopilot에서만·궤적 튀는 값 무시, 예상 시간에 WPNAV 속도, TTS 재생성,
+  비상정지 알림, Stabilize→PosHold(SITL 확인), Android `adjustPan`·키보드 중 시트 유지. Figma S02·S78 노트.
+- SITL 도구 `sitl.py` 수정: 앱의 GCS heartbeat를 드론으로 잡아 **ArduPlane 모드 번호**를 보내던 문제(RTL→Drift, GUIDED→AUTOTUNE).
+
+## 2-d. 2026-11-28 세션에서 한 일 (`support_multi_lang`)
 
 - **번체 중국어(대만) zh_TW** 추가(값 10000, Noto Sans TC 부분 글꼴, 대만 드론 용어). Simple 언어 모두 릴리스 언어.
 - **Tuleap alesQGC 열린 Bug 121건 코드 대조**(수정됨 38, 남음 17, 삭제된 화면 40, 코드 아님 5, 장비 확인 20).
@@ -153,7 +176,15 @@
 
 ## 3. 남은 일
 
-**0-a. 다음 세션에서 먼저 (2026-11-28 기준)**
+**0-b. 다음 세션에서 먼저 (2026-11-29 기준)**
+- `fix/eg-storage-settings`, `fix/eg-qgc-bugs`: PR(→ `feature/aqgc-simple-v1`) 또는 태그 빌드 후 EasyGripper에서 확인
+  (저장공간 100% 시작·설정 유지, 가상 키보드 #9614, 재부팅 후 음성 #22893, Emergency 키 해제·알림 #26535/#25426, 예상 시간 #7767).
+- BT02(#37569) 품질팀 시험 대응. 남은 EG 앱 항목: #9570(매핑표 필요), #9268(버튼 사진↔영상: 모드 전환 경로), #22845(제품 확인),
+  장비 로그 필요 #9278·#27016·#9267·#9339·#9194·#26518. 근본 대책 제안: Android `qtquickcompiler` 켜기(CI 시험 필요).
+- 조종기 OS 쪽(Leonard): #37044 시계(RTC/time_daemon, GPS 시간), 저장공간·충전·Wi-Fi 등 19건.
+- Tuleap New → In Progress 전환의 "Close Date 필수" 조건(관리자) — New인 수정 완료 Bug 15건이 아직 New.
+
+**0-a. (2026-11-28 기준, 대부분 끝남)**
 - 밤샘 SITL 시험 결과 확인·대응, PR #324 검토 후 `feature/aqgc-simple-v1`로 병합 여부(사용자 결정).
 - 장비 확인: Go here 도착음(#36983), EasyGripper 조이스틱 화면(#36763), Sony SD 포맷(#9428), 충전기 연결·분리(#28119),
   R3에서 MNT1_TYPE 6일 때 FC가 짐벌을 찾는지와 서베이 -90°(#25427).
@@ -191,7 +222,7 @@ git clone <원격 URL> ales_qgc        # 또는 기존 클론에서 git fetch &&
 ```
 
 **로컬 빌드·시험 도구는 저장소에 없습니다.** 이 PC의 `C:\Users\<사용자>\aqgc-build` 폴더에 있던 스크립트를
-`aqgc-claude-code-handoff_2026-11-20.zip`(저장소 밖, `works` 폴더)으로 묶었습니다(11-18 묶음 + `fakelidar.*`, 안내 `README_KO.txt`). 새 PC의 같은 위치에 풀고,
+`aqgc-claude-code-handoff_2026-11-29.zip`(저장소 밖, `works` 폴더; 이전 묶음 2026-11-20 대체)으로 묶었습니다(스크립트만, 빌드·결과·백업 폴더 제외). 새 PC의 같은 위치에 풀고,
 사용자 이름이나 저장소 경로가 다르면 각 스크립트 첫 줄의 경로(`set B=...`, `subst Q: ...`, `/mnt/c/Users/...`)를 고치세요.
 
 | 파일 | 용도 |
@@ -199,7 +230,10 @@ git clone <원격 URL> ales_qgc        # 또는 기존 클론에서 git fetch &&
 | `build_rel.bat` | Release 빌드(`rbuild\`). 저장소를 `subst Q:`로 잡아 빌드(경로에 공백이 있어서). 2026-11-20부터 `subst` 경로는 이 클론(`...\code review\ALES_QGC`). `Q:`가 이미 다른 곳을 가리키면 `subst Q: /d` 후 다시 실행 |
 | `tests.bat` | Simple UI Qt Quick 테스트 → `tests.txt`. **PowerShell에서 `cmd /c ...\tests.bat`로 실행**(Git Bash의 `cmd //c`로는 실행되지 않고 옛 결과가 남은 적 있음). 끝난 뒤 `tests.txt` 시각 확인 |
 | `ui.ps1` | UI 구동: `start [args\|none] [name]`, `pin`, `tap x y`, `drag`, `slide`, `type`, `key`, `shot name`, `stop`. 스크린샷·로그는 `runs\` |
-| `sitl.sh`, `aqgc-sitl.parm` | WSL(Ubuntu-22.04)에서 회사 ArduCopter SITL 실행(`~/APM4.5` 빌드 필요, 4시간 제한). Git Bash: `MSYS_NO_PATHCONV=1 wsl -d Ubuntu-22.04 -- bash /mnt/c/.../sitl.sh run` |
+| `sitl.sh`, `aqgc-sitl.parm` | WSL(Ubuntu-22.04)에서 회사 ArduCopter SITL 실행. **2026-11-28부터 `~/APM-Z01.08`**(펌웨어 main Z01.08.00, `build_z0108.sh`로 빌드; `AQGC_FW=~/APM4.5`면 옛 트리). Git Bash: `MSYS_NO_PATHCONV=1 wsl -d Ubuntu-22.04 -- bash /mnt/c/.../sitl.sh run` |
+| `night_ui.ps1`, `night_flight.py`, `night_ini.py`, `sitl_night.sh`, `soak-sitl.parm` | 밤샘 시험(ini·지도 캐시 백업/복구, SITL TCP 5765, 시나리오 basic/stress/abnormal/random). 결함 주의: 배터리 시나리오 뒤 SITL 재부팅, 재연결 때 데이터 스트림 재요청 필요 |
+| `memphase*.ps1` | 메모리 단계별 측정(계측 빌드: `src/main.cc`에 임시 `AQGC_MEMPROBE` 훅 — 커밋 안 함, 방법은 2026-11-29 기록) |
+| `mountsetup.py`, `mounttest.py`, `run17595.sh`, `missiongimbal.py`, `run25427.sh` | 짐벌·서베이 짐벌 SITL 시험 |
 | `sitl.py`, `servo.py` 등 | pymavlink 도우미(TCP 5762): `param NAME..`, `set NAME VALUE`, `takeoff`, `mode` |
 | `add_ts.py` | 한국어 번역 추가: `python add_ts.py translations/qgc_simple_ko_KR.ts <json>` |
 | `tools/reach.py`, `deld1.py`, `xcheck.py`, `missing.py`, `stale*.py` | 클래식 삭제 때 쓴 도구(도달 가능성 분석, 삭제, 교차 확인, 번역 정리) |
