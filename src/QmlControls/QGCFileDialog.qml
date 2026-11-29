@@ -33,14 +33,14 @@ Item {
         if (_mobileDlg && folder.length !== 0) {
             mobileFileOpenDialogComponent.createObject(mainWindow).open()
         } else {
-            fullFileDialog.open()
+            _fullDialog().open()
         }
     }
 
     function geoAwarenessOpenForLoad() {
         _openForLoad = true
 
-        androidFileDialog.open()
+        _androidDialog().open()
     }
 
     function openForSave() {
@@ -48,12 +48,26 @@ Item {
         if (_mobileDlg && folder.length !== 0) {
             mobileFileSaveDialogComponent.createObject(mainWindow).open()
         } else {
-            fullFileDialog.open()
+            _fullDialog().open()
         }
     }
 
     function close() {
-        fullFileDialog.close()
+        if (_fullDlg) _fullDlg.close()
+    }
+
+    // The Qt FileDialogs are created on first use, not with this item: on desktop Qt builds its QML implementation
+    // (DefaultFileDialog, Qt Quick Controls 1) at once, and Controls 1 parents every control's style component to its
+    // global Settings object, so each page that only contained a file dialog leaked ~30 objects per visit.
+    property var _fullDlg:      null
+    property var _androidDlg:   null
+    function _fullDialog() {
+        if (!_fullDlg) _fullDlg = fullFileDialogComponent.createObject(_root)
+        return _fullDlg
+    }
+    function _androidDialog() {
+        if (!_androidDlg) _androidDlg = androidFileDialogComponent.createObject(_root)
+        return _androidDlg
     }
 
     property bool   _openForLoad:   true
@@ -82,7 +96,7 @@ Item {
             var filter = _root.nameFilters[i]
             var regExp = /^.*\((.*)\)$/
             var result = regExp.exec(filter)
-            if (result.length === 2) {
+            if (result && result.length === 2) {
                 filter = result[1]
             }
             var rgFilters = filter.split(" ")
@@ -97,8 +111,9 @@ Item {
     QGCFileDialogController { id: controller }
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 
+    Component {
+        id: fullFileDialogComponent
     FileDialog {
-        id:             fullFileDialog
         folder:         "file:///" + _root.folder
         nameFilters:    _root.nameFilters ? _root.nameFilters : []
         title:          _root.title
@@ -115,10 +130,12 @@ Item {
         }
         onRejected: _root.rejected()
     }
+    }
 
     // Only android
+    Component {
+        id: androidFileDialogComponent
     FileDialog {
-        id: androidFileDialog
         title:  _root.title
         folder: Qt.platform.os === "android" ? "/storage/emulated/0/" : "file:///"
         nameFilters: _root.nameFilters ? _root.nameFilters : []
@@ -138,6 +155,7 @@ Item {
             console.log("File selection cancelled.")
             _root.rejected()
         }
+    }
     }
     // content:// Change URI to file path (test)
     function convertContentUriToPath(contentUri) {
