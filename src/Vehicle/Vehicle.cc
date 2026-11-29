@@ -3504,6 +3504,7 @@ void Vehicle::motorEmergencyStop()
 {
     // Disarmed: nothing to stop. The aux switch would stay high (no disarm follows to release it) and
     // block the next arming with "Motor Emergency Stopped", so keep the old force-disarm instead.
+    emit motorEmergencyStopSent();   // AQGC (Tuleap #25426): on-screen notice; the voice comes from the vehicle message
     if (!apmFirmware() || !_armed) {
         emergencyStop();
         return;

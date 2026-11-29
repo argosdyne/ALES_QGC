@@ -1010,6 +1010,8 @@ public slots:
     void _offlineVehicleTypeSettingChanged  (QVariant varVehicleType);  // Should only be used by MissionController to set vehicle type from Plan file
 
 signals:
+    /// AQGC (Tuleap #25426): the joystick emergency stop sent its command (for an on-screen notice)
+    void motorEmergencyStopSent         ();
     void coordinateChanged              (QGeoCoordinate coordinate);
     void joystickEnabledChanged         (bool enabled);
     //void mavlinkMessageReceived         (const mavlink_message_t& message);
