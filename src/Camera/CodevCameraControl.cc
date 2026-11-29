@@ -2310,6 +2310,16 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
                 qCDebug(CodevCameraLog) << "handleSettings ignore stale jump to max"
                                         << "reported" << reported
                                         << "trustedRange" << trustedRange;
+            } else if (!_isZoomHoldActive() && !_hasPendingZoomCommand()
+                       && _isStaleZoomDropToMin(reported, trustedRange)
+                       && _pendingDownwardReport != qRound(reported)) {
+                // Idle drop to min: a single report can be stale (mode switch, reconnect). Another controller's
+                // zoom-out (Argos, bug #27851) keeps reporting it, so it is taken on the second report in a row.
+                _pendingDownwardReport = qRound(reported);
+                qCInfo(CodevCameraLog) << "handleSettings idle drop to min, waiting for a second report"
+                                       << "reported" << reported
+                                       << "trustedRange" << trustedRange;
+                _schedulePostZoomSettingsSync();
             } else if (!_isZoomHoldActive() && !_hasPendingZoomCommand()) {
                 // Idle reports may come from another controller, such as Argos.
                 _pendingDownwardReport = -1;
