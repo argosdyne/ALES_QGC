@@ -25,6 +25,7 @@
 #include <QSettings>
 #include <QDateTime>
 #include <QFile>
+#include <QSaveFile>
 #include <QDir>
 #include <QFileInfo>
 #include <QSoundEffect>
@@ -531,8 +532,9 @@ void Joystick::_backupSettingsToFile()
     }
 
     QDir().mkpath(QFileInfo(filePath).absolutePath());
-    QFile file(filePath);
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+    // Atomic write (Tuleap #26536): a full disk keeps the previous backup instead of leaving an empty file.
+    QSaveFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly)) {
         qCWarning(JoystickLog) << "Joystick config backup: cannot write" << filePath << file.errorString();
         return;
     }
@@ -560,7 +562,10 @@ void Joystick::_backupSettingsToFile()
     }
     xml.writeEndElement();
     xml.writeEndDocument();
-    file.close();
+    if (xml.hasError() || !file.commit()) {
+        qCWarning(JoystickLog) << "Joystick config backup: not written" << filePath << file.errorString();
+        return;
+    }
 
     qCDebug(JoystickLog) << "Joystick config backed up to" << filePath;
 }
