@@ -921,7 +921,10 @@ void CodevCameraControl::gimbalControlInImage(QPointF point)
         | GIMBAL_MANAGER_FLAGS_PITCH_LOCK
         | GIMBAL_MANAGER_FLAGS_YAW_IN_VEHICLE_FRAME;
 
-    if (_sendGimbalManagerPitchYaw(static_cast<float>(point.y()), static_cast<float>(point.x()), gimbalManagerFlags, "gimbalControlInImage")) {
+    // point is a position in the image (0..1), not angles. ArduPilot keeps the legacy DO_MOUNT_CONTROL to the gimbal
+    // component (custom offset), which ArduCopter does not turn into a vehicle yaw; only Align uses the gimbal manager there.
+    if (_vehicle->px4Firmware()
+            && _sendGimbalManagerPitchYaw(static_cast<float>(point.y()), static_cast<float>(point.x()), gimbalManagerFlags, "gimbalControlInImage")) {
         return;
     }
 
