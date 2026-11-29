@@ -248,7 +248,10 @@ WSL Ubuntu-22.04 + 회사 ArduPilot 트리(`~/APM4.5`, `./waf configure --board 
   시험 전에 ini를 백업하고 `savePath`를 임시 폴더로 바꾼 뒤, 끝나면 백업으로 되돌립니다. 실제 데이터를 건드리지 않습니다.
 - SITL 매개변수를 바꿨으면 시험 뒤 원래 값으로 되돌립니다(2026-11-18 짐벌 시험 값은 모두 복구함).
 
-**Claude Code 시작 지시 예**
+**Claude Code 시작 지시 (2026-11-29 기준, 그대로 붙여 넣기)**
 ```
-handoff.md와 CLAUDE.md를 읽고 3장 "남은 일"을 확인해 줘. 리뷰 의견이 있으면 그것부터, D2(3장 A)는 먼저 나에게 물어봐.
+handoff.md와 CLAUDE.md를 읽고 3장 0-b "다음 세션에서 먼저"를 확인해 줘.
+fix/eg-storage-settings와 fix/eg-qgc-bugs 브랜치의 PR·빌드부터 진행해 줘.
 ```
+새 PC라면 그 전에: `git fetch && git checkout feature/aqgc-simple-v1 && git pull`, 도구 묶음
+`aqgc-claude-code-handoff_2026-11-29.zip`을 `C:\Users\<사용자>\`에 풀기, WSL에 `~/APM-Z01.08` 빌드(`build_z0108.sh`).
