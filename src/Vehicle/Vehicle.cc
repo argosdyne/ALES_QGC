@@ -893,10 +893,17 @@ void Vehicle::_mavlinkMessageReceived(LinkInterface* link, mavlink_message_t mes
     case MAVLINK_MSG_ID_LOGGING_DATA_ACKED:
         _handleMavlinkLoggingDataAcked(message);
         break;
+    // AQGC (Tuleap #7769): the vehicle position comes from the autopilot only. Other components with the same system id
+    // (cameras such as the R3, gimbals, Remote ID modules) may send their own position messages.
     case MAVLINK_MSG_ID_GPS_RAW_INT:
-        _handleGpsRawInt(message);
+        if (_defaultComponentId == MAV_COMP_ID_ALL || message.compid == _defaultComponentId) {
+            _handleGpsRawInt(message);
+        }
         break;
     case MAVLINK_MSG_ID_GLOBAL_POSITION_INT:
+        if (_defaultComponentId != MAV_COMP_ID_ALL && message.compid != _defaultComponentId) {
+            break;
+        }
         _handleGlobalPositionInt(message);
         break;
     case MAVLINK_MSG_ID_ALTITUDE:
