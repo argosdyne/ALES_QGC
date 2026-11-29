@@ -711,6 +711,10 @@
         <source>Arrived</source>
         <translation>Đã tới nơi</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>Đã gửi dừng khẩn cấp — động cơ dừng</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9080,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>“%1” thay đổi sau khi khởi động lại ứng dụng.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>Đã đổi chế độ bay sang Giữ vị trí (phi công) (drone khởi động ở Stabilize).</translation>
     </message>
 </context>
 <context>

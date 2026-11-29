@@ -711,6 +711,10 @@
         <source>Arrived</source>
         <translation>Fremme</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>Nødstop sendt — motorerne stopper</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9084,6 +9088,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>„%1“ ændres, når appen genstarter.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>Flyvetilstand ændret til Hold position (pilot) (dronen startede i Stabilize).</translation>
     </message>
 </context>
 <context>

@@ -711,6 +711,10 @@
         <source>Arrived</source>
         <translation>到着しました</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>緊急停止を送信しました — モーターが停止します</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9080,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>「%1」はアプリの再起動後に反映されます。</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>飛行モードを位置保持（操縦者）に変更しました（機体は Stabilize で起動）。</translation>
     </message>
 </context>
 <context>

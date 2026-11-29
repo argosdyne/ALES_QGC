@@ -711,6 +711,10 @@
         <source>Arrived</source>
         <translation>已抵達</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>已送出緊急停止——馬達將停止</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9080,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>「%1」在 App 重新啟動後生效。</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>已將飛行模式改為定點懸停（手動）（無人機以自穩模式開機）。</translation>
     </message>
 </context>
 <context>

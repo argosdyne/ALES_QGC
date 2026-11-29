@@ -19,6 +19,23 @@ Item {
 
     SimpleVehicleState { id: vs; vehicle: QGroundControl.multiVehicleManager.activeVehicle }
 
+    // Tuleap #9225 (user decision 2026-11-29, Figma S02 note): an ArduPilot drone that starts in Stabilize is switched to
+    // Position Hold on the ground (disarmed) as soon as it has a 3D GPS fix. Once per vehicle connection: a mode the
+    // pilot picks afterwards (also Stabilize) is kept.
+    property var _autoPosHoldDoneFor: null
+    readonly property bool _wantAutoPosHold: vs.connected && !vs.armed && vs.mode === "Stabilize" && vs.gpsLock >= 3
+                                             && vs.vehicle.apmFirmware && _autoPosHoldDoneFor !== vs.vehicle
+                                             && vs.vehicle.flightModes.indexOf("Position Hold") >= 0
+    on_WantAutoPosHoldChanged: if (_wantAutoPosHold) Qt.callLater(_autoPosHold)
+    function _autoPosHold() {
+        if (!_wantAutoPosHold) return
+        _autoPosHoldDoneFor = vs.vehicle
+        vs.vehicle.flightMode = "Position Hold"
+        restartToast.text = qsTr("Flight mode changed to Position hold (the drone started in Stabilize).")
+        restartToast.visible = true
+        restartToastTimer.restart()
+    }
+
     //------------------------------------------------------------------ Navigation
     function showFly() {
         page = "fly"

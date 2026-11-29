@@ -711,6 +711,10 @@
         <source>Arrived</source>
         <translation>도착했습니다</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>비상 정지를 보냈습니다 — 모터가 멈춥니다</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9080,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>“%1” 설정은 앱을 다시 시작하면 바뀝니다.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>비행 모드를 위치 유지(조종사)로 바꿨습니다 (드론이 수동(자동 수평)으로 켜짐).</translation>
     </message>
 </context>
 <context>
