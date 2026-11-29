@@ -18,6 +18,7 @@
 #include <QStandardPaths>
 #include <QtEndian>
 #include <QMetaType>
+#include <QStorageInfo>
 #include <QDir>
 #include <QFileInfo>
 
@@ -472,6 +473,13 @@ void MAVLinkProtocol::_startLogging(void)
     //-- Log is always written to a temp file. If later the user decides they want
     //   it, it's all there for them.
     if (!_tempLogFile.isOpen()) {
+        // AQGC (Tuleap #26536 / #26657, Figma S114): no new flight log when the device is almost full; filling the
+        // last space made other writes (settings, caches) fail. The Simple UI shows the storage banner.
+        const QStorageInfo storage(QDir::tempPath());
+        if (storage.isValid() && storage.isReady() && storage.bytesAvailable() < 200LL * 1024 * 1024) {
+            qWarning() << "Flight log not started: only" << storage.bytesAvailable() / (1024 * 1024) << "MB free in" << QDir::tempPath();
+            return;
+        }
         if (!_logSuspendReplay) {
             if (!_tempLogFile.open()) {
                 emit protocolStatusMessage(tr("MAVLink Protocol"), tr("Opening Flight Data file for writing failed. "
