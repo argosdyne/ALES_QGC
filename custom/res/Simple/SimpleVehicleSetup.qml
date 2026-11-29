@@ -37,7 +37,10 @@ Rectangle {
     // no RC receiver) gets the gamepad page (S95) in place of Radio, while the gamepad is connected and used for this
     // drone (vehicle.joystickEnabled). Otherwise Radio = RC channels (S71) as before.
     readonly property var  _joy: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
-    readonly property bool useJoystick: !!_joy && !!_veh && _veh.joystickEnabled
+    // latched while the Joystick page is open: switching the gamepad off on that page must not swap it for Radio
+    property bool _joyPageOpen: false
+    onCategoryChanged: _joyPageOpen = category === "radio" && !!_joy && !!_veh && _veh.joystickEnabled
+    readonly property bool useJoystick: !!_joy && !!_veh && (_veh.joystickEnabled || _joyPageOpen)
     readonly property bool _joyCalOk: !!_joy && (_joy.calibrated || _joy.axisCount === 0)
     // category → new screen (classic: component QML name, used for the setup state)
     readonly property var cats: [

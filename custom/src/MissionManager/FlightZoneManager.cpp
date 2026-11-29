@@ -2468,6 +2468,7 @@ static QVariantMap aqgcZoneResult(QObject* z)
     m["zoneClass"] = z ? z->property("zoneClass").toInt() : 0;
     m["zoneName"]  = z ? z->property("zoneName").toString() : QString();
     m["noEntry"]   = z ? z->property("zoneNoEntry").toBool() : false;
+    m["zoneKey"]   = QString::number(reinterpret_cast<quintptr>(z));     // identity: names may be empty or shared
     return m;
 }
 

@@ -73,7 +73,7 @@ Item {
                          action: qsTr("Choose a point outside the zone.") })
             var way = _zm.zoneOnPath([_veh.coordinate, coordinate])
             // the zone the point is in is also "on the way": list it once
-            if (way && (way.zoneClass === 1 || way.noEntry) && !(hereBlocks && way.zoneName === here.zoneName))
+            if (way && (way.zoneClass === 1 || way.noEntry) && !(hereBlocks && way.zoneKey === here.zoneKey))
                 r.push({ text: qsTr("The way crosses %1").arg(way.zoneName !== "" ? way.zoneName : qsTr("a prohibited zone")),
                          action: qsTr("Choose a point the drone can reach in a straight line without crossing the zone.") })
         }
