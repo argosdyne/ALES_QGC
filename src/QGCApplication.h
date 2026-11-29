@@ -68,6 +68,8 @@ public:
 
     /// @brief Returns true if unit tests are being run
     bool runningUnitTests(void) const{ return _runningUnitTests; }
+    /// AQGC (Tuleap #26536): the settings file was missing, empty or unreadable at start and was restored from its backup
+    bool settingsRestoredFromBackup(void) const { return _settingsRestored; }
 
     /// @brief Returns true if Qt debug output should be logged to a file
     bool logOutput(void) const{ return _logOutput; }
@@ -223,6 +225,7 @@ private:
     bool                _logOutput              = false;    ///< true: Log Qt debug output to file
     bool				_fakeMobile             = false;    ///< true: Fake ui into displaying mobile interface
     bool                _settingsUpgraded       = false;    ///< true: Settings format has been upgrade to new version
+    bool                _settingsRestored       = false;    ///< true: settings restored from the backup at start (AQGC)
     int                 _majorVersion           = 0;
     int                 _minorVersion           = 0;
     int                 _buildVersion           = 0;
