@@ -295,7 +295,7 @@ bool CameraSection::_scanGimbal(QmlObjectListModel* visualItems, int scanIndex)
             }
         }
         // the ArduPilot form written by appendSectionItems (rates NaN, or 0 after a round trip through some tools)
-        if ((MAV_CMD)item->command() == MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) {
+        if ((MAV_CMD)item->command() == MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW && _useGimbalManagerItem()) {
             const auto unusedRate = [](double v) { return qIsNaN(v) || v == 0; };
             if (unusedRate(missionItem.param3()) && unusedRate(missionItem.param4())
                     && static_cast<int>(missionItem.param5()) == kGimbalManagerItemFlags
