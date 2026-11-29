@@ -364,6 +364,7 @@ private slots:
     void _complexBoundingBoxChanged             (void);
     void _recalcAll                             (void);
     void _managerVehicleChanged                 (Vehicle* managerVehicle);
+    double _apmSpeedParam                       (const char* name, double fallback) const;  ///< AQGC #7767: m/s from a cm/s ArduPilot parameter
     void _linkCommunicationLostChanged          (bool lost);
     void _takeoffItemNotRequiredChanged         (void);
     void _onVlValueChanged(int value);

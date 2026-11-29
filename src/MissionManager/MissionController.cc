@@ -96,7 +96,7 @@ void MissionController::_resetMissionFlightStatus(void)
     _missionFlightStatus.hoverDistance =        0.0;
     _missionFlightStatus.cruiseDistance =       0.0;
     _missionFlightStatus.cruiseSpeed =          _controllerVehicle->defaultCruiseSpeed();
-    _missionFlightStatus.hoverSpeed =           _controllerVehicle->defaultHoverSpeed();
+    _missionFlightStatus.hoverSpeed =           _apmSpeedParam("WPNAV_SPEED", _controllerVehicle->defaultHoverSpeed());
     _missionFlightStatus.vehicleSpeed =         _controllerVehicle->multiRotor() || _managerVehicle->vtol() ? _missionFlightStatus.hoverSpeed : _missionFlightStatus.cruiseSpeed;
     _missionFlightStatus.vehicleYaw =           qQNaN();
     _missionFlightStatus.gimbalYaw =            qQNaN();
@@ -1662,7 +1662,7 @@ void MissionController::_recalcMissionFlightStatus()
                         // We have to special case takeoff, assuming vehicle takes off straight up to specified altitude
                         double azimuth, distance, altDifference;
                         _calcPrevWaypointValues(_settingsItem, simpleItem, &azimuth, &distance, &altDifference);
-                        double takeoffTime = qAbs(altDifference) / _appSettings->offlineEditingAscentSpeed()->rawValue().toDouble();
+                        double takeoffTime = qAbs(altDifference) / _apmSpeedParam("WPNAV_SPEED_UP", _appSettings->offlineEditingAscentSpeed()->rawValue().toDouble());
                         _addHoverTime(takeoffTime, 0, -1);
                     }
                 }
@@ -1793,7 +1793,7 @@ void MissionController::_recalcMissionFlightStatus()
         // Calculate time/distance
         double hoverTime = distance / _missionFlightStatus.hoverSpeed;
         double cruiseTime = distance / _missionFlightStatus.cruiseSpeed;
-        double landTime = qAbs(altDifference) / _appSettings->offlineEditingDescentSpeed()->rawValue().toDouble();
+        double landTime = qAbs(altDifference) / _apmSpeedParam("WPNAV_SPEED_DN", _appSettings->offlineEditingDescentSpeed()->rawValue().toDouble());
         _addTimeDistance(_missionFlightStatus.vtolMode == QGCMAVLink::VehicleClassMultiRotor, hoverTime, cruiseTime, landTime, distance, -1);
     }
 
@@ -2048,6 +2048,22 @@ void MissionController::_itemCommandChanged(void)
     emit _recalcFlightPathSegmentsSignal();
 }
 
+// AQGC (Tuleap #7767: a mission estimated at 35 min flew in about 7 min): with a connected ArduPilot multirotor the mission
+// time uses the drone's waypoint speeds (WPNAV_SPEED / _UP / _DN, cm/s) instead of the app's planning defaults, which a
+// loaded .plan file can also overwrite. Offline planning keeps the app settings.
+double MissionController::_apmSpeedParam(const char* name, double fallback) const
+{
+    if (_managerVehicle && !_managerVehicle->isOfflineEditingVehicle() && _managerVehicle->apmFirmware() && _managerVehicle->multiRotor()
+            && _managerVehicle->parameterManager()->parametersReady()
+            && _managerVehicle->parameterManager()->parameterExists(FactSystem::defaultComponentId, name)) {
+        const double cmPerSecond = _managerVehicle->parameterManager()->getParameter(FactSystem::defaultComponentId, name)->rawValue().toDouble();
+        if (cmPerSecond > 0) {
+            return cmPerSecond / 100.0;
+        }
+    }
+    return fallback;
+}
+
 void MissionController::_managerVehicleChanged(Vehicle* managerVehicle)
 {
     if (_managerVehicle) {
@@ -2079,6 +2095,8 @@ void MissionController::_managerVehicleChanged(Vehicle* managerVehicle)
     connect(_missionManager, &MissionManager::resumeMissionUploadFail,  this, &MissionController::resumeMissionUploadFail);
     connect(_managerVehicle, &Vehicle::defaultCruiseSpeedChanged,       this, &MissionController::_recalcMissionFlightStatusSignal, Qt::QueuedConnection);
     connect(_managerVehicle, &Vehicle::defaultHoverSpeedChanged,        this, &MissionController::_recalcMissionFlightStatusSignal, Qt::QueuedConnection);
+    // AQGC (Tuleap #7767): the estimate uses the drone's own speeds once its parameters are in
+    connect(_managerVehicle->parameterManager(), &ParameterManager::parametersReadyChanged, this, &MissionController::_recalcMissionFlightStatusSignal, Qt::QueuedConnection);
     connect(_managerVehicle, &Vehicle::vehicleTypeChanged,              this, &MissionController::complexMissionItemNamesChanged);
     connect(_managerVehicle, &Vehicle::initialPlanRequestCompleteChanged, this, [this](bool) {
         emit vehicleMissionConfirmedChanged();
