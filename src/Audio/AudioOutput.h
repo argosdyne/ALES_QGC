@@ -14,6 +14,8 @@
 #include <QThread>
 #include <QStringList>
 #include <QTextToSpeech>
+#include <QTimer>
+#include <QElapsedTimer>
 
 #include "QGCToolbox.h"
 
@@ -35,9 +37,24 @@ public slots:
 
 private slots:
     void            _stateChanged           (QTextToSpeech::State state);
+    void            _retryEngine            ();
+
+private:
+    void            _createEngine           ();
+    void            _queue                  (const QString& text);
 
 protected:
     QTextToSpeech*  _tts;
     QStringList     _texts;
+
+private:
+    // AQGC (Tuleap #22893): on Android the speech service may not be bound yet when the app starts after a controller
+    // boot; the engine then stays in BackendError and the app is silent until restarted. It is created again.
+    QTimer          _retryTimer;
+    QElapsedTimer   _lastCreate;
+    int             _createCount = 0;
+    static constexpr int kRetryIntervalMs  = 10000;
+    static constexpr int kMinRecreateMs    = 5000;
+    static constexpr int kMaxCreates       = 30;
 };
 
