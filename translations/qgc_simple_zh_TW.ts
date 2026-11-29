@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>已抵達</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>遙控器儲存空間即將用盡 · 剩餘 %1 MB</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>已暫停飛行記錄。請刪除遙控器上的照片或影片。</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>請刪除遙控器上的照片或影片。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9088,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>「%1」在 App 重新啟動後生效。</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>已從備份還原 App 設定。</translation>
     </message>
 </context>
 <context>

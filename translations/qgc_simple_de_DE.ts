@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>Angekommen</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>Speicher der Fernsteuerung fast voll · %1 MB frei</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>Das Fluglog ist angehalten. Fotos oder Videos auf der Fernsteuerung löschen.</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>Fotos oder Videos auf der Fernsteuerung löschen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9084,6 +9096,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>„%1“ ändert sich nach dem Neustart der App.</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>App-Einstellungen wurden aus der Sicherung wiederhergestellt.</translation>
     </message>
 </context>
 <context>

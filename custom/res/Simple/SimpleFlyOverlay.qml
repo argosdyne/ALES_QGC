@@ -751,6 +751,16 @@ Item {
             actionText: vs.tethered ? qsTr("Land") : qsTr("Return home")
             onAction: fly.openSheet(vs.tethered ? "land" : "rtl")
         }
+        // Device storage (Tuleap #26536 / #26657, Figma S114): < 500 MB free (cleared at 1 GB); < 200 MB the flight log
+        // is not started. Camera recording goes to the camera's own card and is not affected.
+        SBanner {
+            readonly property var _pd: QGroundControl.corePlugin.privacyData
+            visible: !!_pd && _pd.storageLow
+            level: "warn"; icon: "warn"
+            title: qsTr("Controller storage almost full · %1 MB left").arg(_pd ? Math.max(0, _pd.storageFreeMB) : 0)
+            detail: _pd && _pd.storageCritical ? qsTr("The flight log is paused. Delete photos or videos on the controller.")
+                                               : qsTr("Delete photos or videos on the controller.")
+        }
         SBanner {
             visible: vs.state === "returning"
             level: "warn"; icon: vs.landing ? "land" : "home"

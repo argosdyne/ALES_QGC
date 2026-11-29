@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>Fremme</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>Fjernbetjeningens lager er næsten fuldt · %1 MB tilbage</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>Flyveloggen er sat på pause. Slet fotos eller videoer på fjernbetjeningen.</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>Slet fotos eller videoer på fjernbetjeningen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9084,6 +9096,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>„%1“ ændres, når appen genstarter.</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>App-indstillingerne blev gendannet fra sikkerhedskopien.</translation>
     </message>
 </context>
 <context>

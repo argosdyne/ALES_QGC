@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>도착했습니다</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>조종기 저장공간이 거의 찼습니다 · %1 MB 남음</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>비행 로그 기록을 멈췄습니다. 조종기의 사진이나 영상을 지우세요.</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>조종기의 사진이나 영상을 지우세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9088,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>“%1” 설정은 앱을 다시 시작하면 바뀝니다.</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>앱 설정을 백업에서 복구했습니다.</translation>
     </message>
 </context>
 <context>
