@@ -76,6 +76,9 @@ Item {
     }
 
     property bool isAndroid:                        ScreenToolsController.isAndroid
+    property bool isEasyGripper:                    ScreenToolsController.isEasyGripper
+    /// EasyGripper: max UI font size; larger is too big for its screen (10pt = 71% of the 14pt Android default)
+    readonly property real easyGripperMaxFontPointSize: 10
     property bool isiOS:                            ScreenToolsController.isiOS
     property bool isMobile:                         ScreenToolsController.isMobile
     property bool isWindows:                        ScreenToolsController.isWindows
@@ -194,6 +197,12 @@ Item {
             //-- Sanity check
             if(baseSize < _appFontPointSizeFact.min || baseSize > _appFontPointSizeFact.max) {
                 baseSize = platformFontPointSize;
+                _appFontPointSizeFact.value = baseSize
+            }
+            //-- EasyGripper: on every start a size above the cap is lowered to it (71% in General
+            //   settings). Smaller sizes are kept.
+            if(ScreenToolsController.isEasyGripper && baseSize > _screenTools.easyGripperMaxFontPointSize) {
+                baseSize = _screenTools.easyGripperMaxFontPointSize;
                 _appFontPointSizeFact.value = baseSize
             }
             //-- Set size saved in settings
