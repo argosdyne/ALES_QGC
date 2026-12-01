@@ -54,6 +54,11 @@ FlightMap {
     property bool   gotoSelectionEnabled:       false
     property bool   gotoTargetEditorVisible:    false
     property bool   gotoEditorHiddenForConfirmation: false
+    property bool   gotoDirectConfirmationRequested: false
+    property bool   gotoCoordinatesEntry:       false
+    property bool   gotoCoordinatesEntryBeforeConfirmation: false
+    property bool   mapTapMenuVisible:          false
+    property var    mapTapCoordinate:           QtPositioning.coordinate()
     property bool   gotoProgressActive:         false
     property string gotoRejectionMessage:       ""
     readonly property bool gotoConfirmationPending: !!(globals.guidedControllerFlyView &&
@@ -91,7 +96,8 @@ FlightMap {
                                                 _activeVehicleCoordinate.distanceTo(gotoDraftCoordinate) : NaN
     readonly property var gotoRemainingRouteTarget: gotoSelectionEnabled ? gotoDraftCoordinate : gotoProgressCoordinate
     readonly property bool gotoRemainingRouteVisible: _activeVehicleCoordinate.isValid && gotoRemainingRouteTarget.isValid &&
-                                                      (gotoSelectionEnabled || (gotoProgressActive && !gotoArrivalConfirmed))
+                                                      ((gotoSelectionEnabled && !gotoCoordinatesEntry) ||
+                                                       (gotoProgressActive && !gotoArrivalConfirmed))
     readonly property real gotoRemainingRouteDistance: gotoRemainingRouteVisible ?
                                                         _activeVehicleCoordinate.distanceTo(gotoRemainingRouteTarget) : NaN
     readonly property int gotoRemainingDashCount: isFinite(gotoRemainingRouteDistance) && gotoRemainingRouteDistance > 0 ?
@@ -111,6 +117,22 @@ FlightMap {
         }
         return Number(QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnits(gotoRemainingRouteDistance)).toFixed(0) +
                 " " + QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString
+    }
+
+    function gotoConfirmationSummary(distanceMeters) {
+        if (!isFinite(distanceMeters)) {
+            return qsTr("Go to location: -- · ETA --")
+        }
+
+        var units = QGroundControl.unitsConversion
+        var planningSpeed = Number(QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed.rawValue)
+        var etaSeconds = planningSpeed > 0 ? distanceMeters / planningSpeed : NaN
+        var roundedEtaSeconds = Math.round(etaSeconds)
+        var eta = !isFinite(roundedEtaSeconds) ? "--" : Math.floor(roundedEtaSeconds / 60) + ":" +
+                (roundedEtaSeconds % 60 < 10 ? "0" : "") + (roundedEtaSeconds % 60)
+        var distanceText = Number(units.metersToAppSettingsHorizontalDistanceUnits(distanceMeters)).toFixed(0) +
+                " " + units.appSettingsHorizontalDistanceUnitsString
+        return qsTr("Go to location: %1 · ETA %2").arg(distanceText).arg(eta)
     }
 
     function gotoRemainingDashPath(index) {
@@ -159,6 +181,74 @@ FlightMap {
         gotoFlownTrack = track
     }
 
+    function beginGotoLocationConfirmation(coordinate) {
+        var vehicle = _activeVehicle
+        if (!gotoAvailable || pipMode || gotoProgressTermination.length || !vehicle || !coordinate || !coordinate.isValid) {
+            return
+        }
+
+        var altitudeMode = Number(QGroundControl.settingsManager.flyViewSettings.gotoAltitudeReference.rawValue)
+        var targetAltitudeMeters = Number((altitudeMode === QGroundControl.AltitudeModeAbsolute ?
+                                               vehicle.altitudeAMSL : vehicle.altitudeRelative).rawValue)
+        var homeAltitudeAMSL = Number(vehicle.altitudeAMSL.rawValue) - Number(vehicle.altitudeRelative.rawValue)
+        var targetAMSL = altitudeMode === QGroundControl.AltitudeModeAbsolute ? targetAltitudeMeters : targetAltitudeMeters + homeAltitudeAMSL
+        var flySettings = QGroundControl.settingsManager.flyViewSettings
+        var minimumAltitudeMeters = Number(flySettings.guidedMinimumAltitude.rawValue) +
+                (altitudeMode === QGroundControl.AltitudeModeAbsolute ? homeAltitudeAMSL : 0)
+        var maximumAltitudeMeters = Number(flySettings.guidedMaximumAltitude.rawValue) +
+                (altitudeMode === QGroundControl.AltitudeModeAbsolute ? homeAltitudeAMSL : 0)
+        var distanceMeters = vehicle.coordinate.isValid ? vehicle.coordinate.distanceTo(coordinate) : NaN
+
+        if (!isFinite(targetAltitudeMeters) || !isFinite(homeAltitudeAMSL) || !isFinite(targetAMSL)) {
+            showGotoRejection(qsTr("Current altitude is unavailable."))
+            return
+        }
+        if (!isFinite(distanceMeters)) {
+            showGotoRejection(qsTr("Current position is unavailable."))
+            return
+        }
+        if (targetAltitudeMeters < minimumAltitudeMeters || targetAltitudeMeters > maximumAltitudeMeters) {
+            showGotoRejection(qsTr("Altitude is out of range."))
+            return
+        }
+        if (distanceMeters > Number(flySettings.maxGoToLocationDistance.rawValue)) {
+            showGotoRejection(qsTr("Max travel distance exceeded."))
+            return
+        }
+
+        var geoFenceController = planMasterController ? planMasterController.geoFenceController : null
+        if (geoFenceController && geoFenceController.fenceLoaded) {
+            var geoFenceReason = geoFenceController.goToTargetBlockReason(coordinate)
+            if (geoFenceReason.length) {
+                showGotoRejection(geoFenceReason)
+                return
+            }
+        }
+
+        gotoSelectionEnabled = true
+        gotoTargetEditorVisible = false
+        gotoEditorHiddenForConfirmation = false
+        gotoDirectConfirmationRequested = true
+        gotoCoordinatesEntry = false
+        gotoCoordinatesEntryBeforeConfirmation = false
+        setGotoDraftCoordinate(coordinate, false)
+
+        var units = QGroundControl.unitsConversion
+        globals.guidedControllerFlyView.confirmAction(globals.guidedControllerFlyView.actionGoto, {
+            coordinate: QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, targetAMSL),
+            vehicle: vehicle,
+            map: _root,
+            altitudeMode: altitudeMode,
+            altitudeText: Number(units.metersToAppSettingsVerticalDistanceUnits(targetAltitudeMeters)).toFixed(1) + " " +
+                          units.appSettingsVerticalDistanceUnitsString,
+            targetAltitudeMeters: targetAltitudeMeters,
+            minimumTargetAltitudeMeters: minimumAltitudeMeters,
+            maximumTargetAltitudeMeters: maximumAltitudeMeters,
+            homeAltitudeAMSL: homeAltitudeAMSL,
+            gotoSummary: gotoConfirmationSummary(distanceMeters)
+        })
+    }
+
     function beginGotoSelection(coordinate) {
         if (!gotoAvailable || pipMode || gotoProgressTermination.length) {
             return
@@ -166,6 +256,9 @@ FlightMap {
         gotoSelectionEnabled = true
         gotoTargetEditorVisible = true
         gotoEditorHiddenForConfirmation = false
+        gotoDirectConfirmationRequested = false
+        gotoCoordinatesEntry = true
+        gotoCoordinatesEntryBeforeConfirmation = false
         setGotoDraftCoordinate(coordinate, false)
     }
 
@@ -192,12 +285,61 @@ FlightMap {
         }
     }
 
-    function setGotoDraftCoordinate(coordinate, panToTarget) {
-        if (!gotoAvailable || !gotoSelectionEnabled || gotoConfirmationPending || !coordinate.isValid) {
+    function updateGotoConfirmationTarget(coordinate) {
+        var controller = globals.guidedControllerFlyView
+        var dialog = controller ? controller.confirmDialog : null
+        var actionData = dialog ? dialog.actionData : null
+        if (!dialog || !actionData || actionData.map !== _root || !_activeVehicle || !_activeVehicle.coordinate.isValid) {
             return
+        }
+
+        var distanceMeters = _activeVehicle.coordinate.distanceTo(coordinate)
+        if (!isFinite(distanceMeters)) {
+            return
+        }
+
+        actionData.coordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, actionData.coordinate.altitude)
+        actionData.gotoSummary = gotoConfirmationSummary(distanceMeters)
+        // GuidedActionConfirm stores its display text separately from actionData.
+        dialog.message = actionData.gotoSummary
+    }
+
+    function gotoConfirmationTargetBlockReason(coordinate) {
+        if (!_activeVehicle || !_activeVehicle.coordinate.isValid) {
+            return qsTr("Current position is unavailable.")
+        }
+
+        var distanceMeters = _activeVehicle.coordinate.distanceTo(coordinate)
+        if (!isFinite(distanceMeters)) {
+            return qsTr("Current position is unavailable.")
+        }
+        if (distanceMeters > Number(QGroundControl.settingsManager.flyViewSettings.maxGoToLocationDistance.rawValue)) {
+            return qsTr("Max travel distance exceeded.")
+        }
+
+        var geoFenceController = planMasterController ? planMasterController.geoFenceController : null
+        if (geoFenceController && geoFenceController.fenceLoaded) {
+            return geoFenceController.goToTargetBlockReason(coordinate)
+        }
+        return ""
+    }
+
+    function setGotoDraftCoordinate(coordinate, panToTarget, updatePendingConfirmation) {
+        if (!gotoAvailable || !gotoSelectionEnabled || (gotoConfirmationPending && !updatePendingConfirmation) || !coordinate.isValid) {
+            return
+        }
+        if (gotoConfirmationPending) {
+            var blockReason = gotoConfirmationTargetBlockReason(coordinate)
+            if (blockReason.length) {
+                showGotoRejection(blockReason)
+                return
+            }
         }
         if (!gotoDraftCoordinate.isValid || gotoDraftCoordinate.latitude !== coordinate.latitude || gotoDraftCoordinate.longitude !== coordinate.longitude) {
             gotoDraftCoordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude)
+            if (gotoConfirmationPending) {
+                updateGotoConfirmationTarget(gotoDraftCoordinate)
+            }
         }
         _disableVehicleTracking = true
         if (panToTarget) {
@@ -212,6 +354,9 @@ FlightMap {
         gotoSelectionEnabled = false
         gotoTargetEditorVisible = false
         gotoEditorHiddenForConfirmation = false
+        gotoDirectConfirmationRequested = false
+        gotoCoordinatesEntry = false
+        gotoCoordinatesEntryBeforeConfirmation = false
         gotoDraftCoordinate = QtPositioning.coordinate()
     }
 
@@ -219,15 +364,24 @@ FlightMap {
         if (gotoSelectionEnabled) {
             gotoTargetEditorVisible = false
             gotoEditorHiddenForConfirmation = true
+            gotoCoordinatesEntryBeforeConfirmation = gotoCoordinatesEntry
+            // The coordinate form is no longer modal once the operator has
+            // chosen Go; show the normal target/route confirmation preview.
+            gotoCoordinatesEntry = false
         }
     }
 
     onGotoConfirmationPendingChanged: {
+        if (!gotoConfirmationPending && gotoDirectConfirmationRequested && gotoSelectionEnabled) {
+            cancelGotoSelection()
+            return
+        }
         // Re-open the editor after cancelling the slide confirmation. A confirmed
         // action clears the draft in completeGotoSelection instead.
         if (!gotoConfirmationPending && gotoEditorHiddenForConfirmation && gotoSelectionEnabled) {
             gotoTargetEditorVisible = true
             gotoEditorHiddenForConfirmation = false
+            gotoCoordinatesEntry = gotoCoordinatesEntryBeforeConfirmation
         }
     }
 
@@ -798,7 +952,7 @@ FlightMap {
     MapQuickItem {
         id: gotoDraftMarker
         coordinate: _root.gotoDraftCoordinate
-        visible: _root.gotoSelectionEnabled && _root.gotoDraftCoordinate.isValid
+        visible: _root.gotoSelectionEnabled && !_root.gotoCoordinatesEntry && _root.gotoDraftCoordinate.isValid
         z: QGroundControl.zOrderMapItems
         anchorPoint.x: sourceItem.anchorPointX
         anchorPoint.y: sourceItem.anchorPointY
@@ -813,10 +967,10 @@ FlightMap {
         mapControl: _root
         itemIndicator: gotoDraftMarker
         itemCoordinate: _root.gotoDraftCoordinate
-        visible: gotoDraftMarker.visible && !_root.gotoConfirmationPending
+        visible: gotoDraftMarker.visible
         onItemCoordinateChanged: {
             if (itemCoordinate.isValid) {
-                _root.setGotoDraftCoordinate(itemCoordinate, false)
+                _root.setGotoDraftCoordinate(itemCoordinate, false, true)
             }
         }
         onDragStop: itemCoordinate = Qt.binding(function() { return _root.gotoDraftCoordinate })
@@ -981,6 +1135,66 @@ FlightMap {
         }
     }
 
+    // G-01 map-tap affordance. It remains visible only while the map menu is
+    // open, so it cannot be mistaken for a confirmed GoTo target.
+    MapQuickItem {
+        id:             mapTapCrosshair
+        coordinate:     _root.mapTapCoordinate
+        visible:        _root.mapTapMenuVisible && coordinate.isValid
+        z:              QGroundControl.zOrderMapItems + 2
+        anchorPoint.x:  sourceItem.width / 2
+        anchorPoint.y:  sourceItem.height / 2
+
+        sourceItem: Item {
+            width:  ScreenTools.defaultFontPixelWidth * 9
+            height: width
+            property real lineWidth:     ScreenTools.defaultFontPixelWidth / 3
+            property real ringDiameter:  width * 0.60
+            // Four separate spokes pass through the ring but stop before the
+            // centre, leaving the target point itself unobscured.
+            property real centreGap:     ringDiameter * 0.5
+            property real armLength:     (width - centreGap) / 2
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.top: parent.top
+                width: parent.lineWidth
+                height: parent.armLength
+                color: "white"
+            }
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                width: parent.lineWidth
+                height: parent.armLength
+                color: "white"
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                width: parent.armLength
+                height: parent.lineWidth
+                color: "white"
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: parent.right
+                width: parent.armLength
+                height: parent.lineWidth
+                color: "white"
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.ringDiameter
+                height: width
+                radius: width / 2
+                color: "transparent"
+                border.width: parent.lineWidth
+                border.color: "white"
+            }
+        }
+    }
+
     MouseArea {
         anchors.fill: parent
         
@@ -993,7 +1207,8 @@ FlightMap {
                 (globals.guidedControllerFlyView.showGotoLocation || globals.guidedControllerFlyView.showOrbit || globals.guidedControllerFlyView.showROI || globals.guidedControllerFlyView.showSetHome || globals.guidedControllerFlyView.showSetEstimatorOrigin)) {
                 orbitMapCircle.hide()
                 var clickCoord = _root.toCoordinate(Qt.point(mouse.x, mouse.y), false /* clipToViewPort */)
-                var mapClickMenu = popupMenuComponent.createObject(_root, { coord: clickCoord, contentItemComponent: mapClickMenuComponent })
+                _root.mapTapCoordinate = clickCoord
+                var mapClickMenu = mapTapPopupComponent.createObject(_root, { coord: clickCoord, contentItemComponent: mapClickMenuComponent })
                 mapClickMenu.setPosition(mouse.x, mouse.y)
                 mapClickMenu.open()
             }
@@ -1014,7 +1229,6 @@ FlightMap {
                 var newX = mouseX
                 var newY = mouseY
 
-                // Filtering coordinates
                 if (newX + mapClickMenu.width > _root.width) {
                     newX = _root.width - mapClickMenu.width
                 }
@@ -1022,7 +1236,6 @@ FlightMap {
                     newY = _root.height - mapClickMenu.height
                 }
 
-                // Set coordiantes
                 x = newX
                 y = newY
             }
@@ -1042,22 +1255,103 @@ FlightMap {
         }
     }
 
+    // G-01 owns its presentation behaviour. Keeping it separate prevents
+    // map-tap visuals and positioning from affecting ROI edit popups.
+    Component {
+        id: mapTapPopupComponent
+
+        Popup {
+            id: mapTapMenu
+            modal: true
+            closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+            property var coord
+            property var contentItemComponent
+
+            onOpened: _root.mapTapMenuVisible = true
+            onClosed: {
+                _root.mapTapMenuVisible = false
+                _root.mapTapCoordinate = QtPositioning.coordinate()
+            }
+
+            Overlay.modal: Rectangle {
+                color: "#80000000"
+            }
+
+            function setPosition(mouseX, mouseY) {
+                var crosshairHalf = ScreenTools.defaultFontPixelWidth * 4.5
+                var newX = mouseX + crosshairHalf
+                var newY = mouseY - crosshairHalf / 2
+
+                if (newX + mapTapMenu.width > _root.width) {
+                    newX = mouseX - crosshairHalf - mapTapMenu.width
+                }
+
+                x = Math.max(0, Math.min(newX, _root.width - mapTapMenu.width))
+                y = Math.max(0, Math.min(newY, _root.height - mapTapMenu.height))
+            }
+
+            background: Rectangle {
+                radius: ScreenTools.defaultFontPixelWidth / 2
+                color: qgcPal.window
+                border.color: qgcPal.text
+                border.width: 1
+            }
+
+            contentItem: Loader {
+                sourceComponent: contentItemComponent
+
+                property var mapClickCoord: mapTapMenu.coord
+                property var popup:         mapTapMenu
+            }
+        }
+    }
+
     Component {
         id: mapClickMenuComponent
 
         ColumnLayout {
             id: mainLayout
+            width: ScreenTools.defaultFontPixelWidth * 24
             spacing: ScreenTools.defaultFontPixelWidth / 2
 
-            QGCButton {
+            Rectangle {
                 Layout.fillWidth:   true
-                text:               qsTr("Go to location")
+                Layout.preferredHeight: ScreenTools.implicitComboBoxHeight
                 visible:            _root.gotoAvailable
-                onClicked: {
-                    if (popup.opened) {
+                color:              gotoLocationTapArea.pressed ? qgcPal.buttonHighlight : qgcPal.primaryButton
+                QGCLabel {
+                    anchors.centerIn: parent
+                    text: qsTr("Go to location")
+                    color: qgcPal.primaryButtonText
+                }
+                MouseArea {
+                    id: gotoLocationTapArea
+                    anchors.fill: parent
+                    onClicked: {
                         popup.close()
+                        _root.beginGotoLocationConfirmation(mapClickCoord)
                     }
-                    _root.beginGotoSelection(mapClickCoord)
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: ScreenTools.implicitComboBoxHeight
+                visible: _root.gotoAvailable
+                color: coordinatesTapArea.pressed ? qgcPal.windowShadeDark : qgcPal.button
+                QGCLabel {
+                    anchors.centerIn: parent
+                    text: qsTr("Go to coordinates…")
+                    color: qgcPal.buttonText
+                }
+                MouseArea {
+                    id: coordinatesTapArea
+                    anchors.fill: parent
+                    onClicked: {
+                        popup.close()
+                        _root.beginGotoSelection(mapClickCoord)
+                    }
                 }
             }
 

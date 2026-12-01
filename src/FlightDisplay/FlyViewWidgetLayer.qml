@@ -379,6 +379,19 @@ Item {
         property real leftEdgeTopInset: visible ? x + width : 0
     }
 
+    // G-01b is a modal coordinate-entry dialog: the map stays visible but
+    // inactive and dimmed, while GoTo target/route preview remains hidden.
+    Rectangle {
+        anchors.fill: parent
+        visible: _mainWindowIsMap && mapControl.gotoSelectionEnabled && mapControl.gotoCoordinatesEntry && mapControl.gotoTargetEditorVisible
+        color: "#80000000"
+        z: QGroundControl.zOrderWidgets
+
+        MouseArea {
+            anchors.fill: parent
+        }
+    }
+
     Loader {
         id: gotoTargetEditor
         active: _mainWindowIsMap && mapControl.gotoSelectionEnabled && mapControl.gotoTargetEditorVisible

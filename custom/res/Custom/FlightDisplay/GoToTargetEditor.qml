@@ -15,6 +15,7 @@ Item {
     property int altitudeMode: QGroundControl.AltitudeModeRelative
     property bool altitudeEdited: false
     property bool _updatingAltitude: false
+    property bool _validationReady: false
     readonly property real enteredLatitude: parseNumber(latitudeField.text)
     readonly property real enteredLongitude: parseNumber(longitudeField.text)
     readonly property bool coordinatesValid: isFinite(enteredLatitude) && enteredLatitude >= -90 && enteredLatitude <= 90 &&
@@ -62,6 +63,24 @@ Item {
         return geoFenceController.goToTargetBlockReason(QtPositioning.coordinate(enteredLatitude, enteredLongitude))
     }
     readonly property bool targetValid: coordinatesValid && altitudeError === "" && distanceError === "" && geoFenceError === "" && isFinite(distanceMeters)
+    readonly property bool flightConditionsMet: mapControl && mapControl.gotoAvailable && vehicle && vehicle.armed && vehicle.flying &&
+                                                !vehicle.vehicleLinkManager.communicationLost
+    readonly property bool canExecute: coordinatesValid && targetValid && flightConditionsMet
+    readonly property string executionBlockReason: {
+        if (!mapControl || !mapControl.gotoAvailable) {
+            return qsTr("GoTo is not available.")
+        }
+        if (!vehicle || vehicle.vehicleLinkManager.communicationLost) {
+            return qsTr("The drone is not connected.")
+        }
+        if (!vehicle.armed || !vehicle.flying) {
+            return qsTr("Available after take-off.")
+        }
+        if (!vehicle.coordinate.isValid) {
+            return qsTr("Current position is unavailable.")
+        }
+        return altitudeError || distanceError || geoFenceError
+    }
     readonly property real altitudeDifference: targetAltitudeMeters - currentAltitude
     // The same configurable planning speeds used by Mission. This is an estimate, not measured progress.
     readonly property real planningSpeed: Number(QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed.rawValue)
@@ -99,11 +118,43 @@ Item {
         return true
     }
 
-    function rejectionMessage() {
-        if (geoFenceError.length) {
-            return qsTr("Target is outside the allowed area.")
+    function requestGotoConfirmation() {
+        if (!canExecute) {
+            if (coordinatesValid) {
+                updateExecutionWarning()
+            }
+            return
         }
-        return coordinateError || altitudeError || distanceError || qsTr("The target is not valid.")
+        if (!applyCoordinates(false)) {
+            return
+        }
+
+        var target = mapControl.gotoDraftCoordinate
+        var controller = globals.guidedControllerFlyView
+        controller.confirmAction(controller.actionGoto, {
+            coordinate: QtPositioning.coordinate(target.latitude, target.longitude, targetAMSL),
+            vehicle: vehicle,
+            map: mapControl,
+            altitudeMode: altitudeMode,
+            altitudeText: targetAltitude + " " + altitudeUnits,
+            targetAltitudeMeters: targetAltitudeMeters,
+            minimumTargetAltitudeMeters: minimumAltitudeMeters,
+            maximumTargetAltitudeMeters: maximumAltitudeMeters,
+            homeAltitudeAMSL: homeAltitudeAMSL,
+            gotoSummary: qsTr("Go to location: %1 · ETA %2").arg(displayDistance(distanceMeters)).arg(displayEta(etaSeconds))
+        })
+        mapControl.hideGotoTargetEditorForConfirmation()
+    }
+
+    function updateExecutionWarning() {
+        if (!_validationReady || !mapControl) {
+            return
+        }
+        if (canExecute) {
+            mapControl.gotoRejectionMessage = ""
+        } else if (coordinatesValid && executionBlockReason.length) {
+            mapControl.showGotoRejection(executionBlockReason)
+        }
     }
 
     function displayDistance(distance) {
@@ -123,14 +174,20 @@ Item {
     }
 
     onCurrentAltitudeChanged: initializeAltitude()
-    onMapControlChanged: updateCoordinateFields()
+    onMapControlChanged: {
+        updateCoordinateFields()
+        Qt.callLater(function() {
+            _validationReady = true
+            updateExecutionWarning()
+        })
+    }
     // Validation bindings can briefly be incomplete while this dialog opens.
     // Only the Go button reports a rejection; a valid target clears an earlier one.
     onTargetValidChanged: {
-        if (targetValid && mapControl) {
-            mapControl.gotoRejectionMessage = ""
-        }
+        updateExecutionWarning()
     }
+    onFlightConditionsMetChanged: updateExecutionWarning()
+    onExecutionBlockReasonChanged: updateExecutionWarning()
     onAltitudeModeChanged: {
         // An edited value must not silently change meaning when the reference changes.
         altitudeEdited = false
@@ -192,33 +249,10 @@ Item {
                 Layout.fillHeight: true
                 // Keep both actions the same size, as in the Fly dialog design.
                 Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 8
-                // Keep the flight-safety gate intact. Target validation is handled on press
-                // so the operator receives a visible rejection instead of a silent disabled button.
-                enabled: root.mapControl && root.mapControl.gotoAvailable && root.vehicle && root.vehicle.armed && root.vehicle.flying && !root.vehicle.vehicleLinkManager.communicationLost
-                onClicked: {
-                    if (!root.targetValid) {
-                        root.mapControl.showGotoRejection(root.rejectionMessage())
-                        return
-                    }
-                    if (!root.applyCoordinates(false)) {
-                        return
-                    }
-                    var target = root.mapControl.gotoDraftCoordinate
-                    var controller = globals.guidedControllerFlyView
-                    controller.confirmAction(controller.actionGoto, {
-                        coordinate: QtPositioning.coordinate(target.latitude, target.longitude, root.targetAMSL),
-                        vehicle: root.vehicle,
-                        map: root.mapControl,
-                        altitudeMode: root.altitudeMode,
-                        altitudeText: root.targetAltitude + " " + root.altitudeUnits,
-                        targetAltitudeMeters: root.targetAltitudeMeters,
-                        minimumTargetAltitudeMeters: root.minimumAltitudeMeters,
-                        maximumTargetAltitudeMeters: root.maximumAltitudeMeters,
-                        homeAltitudeAMSL: root.homeAltitudeAMSL,
-                        gotoSummary: qsTr("Go to location: %1 · ETA %2").arg(root.displayDistance(root.distanceMeters)).arg(root.displayEta(root.etaSeconds))
-                    })
-                    root.mapControl.hideGotoTargetEditorForConfirmation()
-                }
+                // WGS84, target and flight preconditions are all checked before
+                // confirmation. Invalid coordinates leave Cancel as the only action.
+                enabled: root.canExecute
+                onClicked: root.requestGotoConfirmation()
             }
         }
 
