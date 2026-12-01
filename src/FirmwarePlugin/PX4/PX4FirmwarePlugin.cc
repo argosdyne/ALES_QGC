@@ -197,6 +197,29 @@ QString PX4FirmwarePlugin::flightMode(uint8_t base_mode, uint32_t custom_mode) c
     return flightMode;
 }
 
+bool PX4FirmwarePlugin::isKnownCustomMode(uint32_t custom_mode) const
+{
+    union px4_custom_mode px4_mode;
+    px4_mode.data = custom_mode;
+
+    foreach (const FlightModeInfo_t& info, _flightModeInfoList) {
+        if (info.main_mode == px4_mode.main_mode && info.sub_mode == px4_mode.sub_mode) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool PX4FirmwarePlugin::isKnownFlightModeName(const QString& flightMode) const
+{
+    foreach (const FlightModeInfo_t& info, _flightModeInfoList) {
+        if (flightMode.compare(info.name, Qt::CaseInsensitive) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
 bool PX4FirmwarePlugin::setFlightMode(const QString& flightMode, uint8_t* base_mode, uint32_t* custom_mode)
 {
     *base_mode = 0;

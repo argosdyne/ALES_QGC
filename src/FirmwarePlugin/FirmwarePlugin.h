@@ -99,6 +99,12 @@ public:
     ///     @param[out] custom_mode Custom mode for SET_MODE mavlink message
     virtual bool setFlightMode(const QString& flightMode, uint8_t* base_mode, uint32_t* custom_mode);
 
+    /// @return true if custom_mode is in this plugin's own flight mode table (no logging)
+    virtual bool isKnownCustomMode(uint32_t /*custom_mode*/) const { return false; }
+
+    /// @return true if flightMode is a name in this plugin's own flight mode table (no logging)
+    virtual bool isKnownFlightModeName(const QString& /*flightMode*/) const { return false; }
+
     /// returns true if this flight stack supports MAV_CMD_DO_SET_MODE
     virtual bool MAV_CMD_DO_SET_MODE_is_supported() const { return false; }
 

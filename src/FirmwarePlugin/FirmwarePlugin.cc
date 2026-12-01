@@ -19,6 +19,7 @@
 #include "Autotune.h"
 #include "AudioControl.h"
 
+#include <QPointer>
 #include <QRegularExpression>
 #include <QDebug>
 
@@ -1088,8 +1089,14 @@ bool FirmwarePlugin::_armVehicleAndValidate(Vehicle* vehicle)
     // Only try arming the vehicle a single time. Doing retries on arming with a delay can lead to safety issues.
     vehicle->setArmed(true, false /* showError */);
 
+    // processEvents() below can delete the Vehicle (link lost), so track it with a QPointer
+    QPointer<Vehicle> vehicleGuard(vehicle);
+
     // Wait 1500 msecs for vehicle to arm (waiting for the next heartbeat)
     for (int i = 0; i < 15; i++) {
+        if (!vehicleGuard) {
+            return false;
+        }
         if (vehicle->armed()) {
             vehicleArmed = true;
             break;
@@ -1109,12 +1116,21 @@ bool FirmwarePlugin::_setFlightModeAndValidate(Vehicle* vehicle, const QString& 
 
     bool flightModeChanged = false;
 
+    // processEvents() below can delete the Vehicle (link lost), so track it with a QPointer
+    QPointer<Vehicle> vehicleGuard(vehicle);
+
     // We try 3 times
     for (int retries=0; retries<3; retries++) {
+        if (!vehicleGuard) {
+            return false;
+        }
         vehicle->setFlightMode(flightMode);
 
         // Wait for vehicle to return flight mode
         for (int i=0; i<13; i++) {
+            if (!vehicleGuard) {
+                return false;
+            }
             if (vehicle->flightMode() == flightMode) {
                 flightModeChanged = true;
                 break;

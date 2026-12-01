@@ -2724,17 +2724,43 @@ bool Vehicle::flightModeSetAvailable()
     return _firmwarePlugin->isCapable(this, FirmwarePlugin::SetFlightModeCapability);
 }
 
+// PX4: the flight mode menu, display and mode changes use the PX4 plugin table (canBeSet controls
+// which modes are offered: Alt/Pos/Hold/RTL/Slow), even when the vehicle supports AVAILABLE_MODES.
+// AVAILABLE_MODES may label the Auto+Mission custom_mode with another name (e.g. "Safe Discovery")
+// and/or advertise "Mission" for a different custom_mode, so start / continue-from-WP would not
+// enter real Mission mode. AVAILABLE_MODES is only used as a fallback for modes the plugin does not know.
+bool Vehicle::_px4MissionCustomMode(uint32_t* custom_mode) const
+{
+    if (!px4Firmware()) {
+        return false;
+    }
+    uint8_t base_mode;
+    return _firmwarePlugin->setFlightMode(_firmwarePlugin->missionFlightMode(), &base_mode, custom_mode);
+}
+
+bool Vehicle::_isPx4MissionModeName(const QString& flightMode) const
+{
+    // "Mission" (untranslated) is used by setEventsMetadata()
+    return px4Firmware() &&
+           (flightMode.compare(_firmwarePlugin->missionFlightMode(), Qt::CaseInsensitive) == 0 ||
+            flightMode.compare(QStringLiteral("Mission"), Qt::CaseInsensitive) == 0);
+}
+
 QStringList Vehicle::flightModes()
-{    
-	if (_standardModes->supported()) {
-		return _standardModes->flightModes();
-	}
+{
+    if (!px4Firmware() && _standardModes->supported()) {
+        return _standardModes->flightModes();
+    }
     return _firmwarePlugin->flightModes(this);
 }
 
 QString Vehicle::flightMode() const
 {
     if (_standardModes->supported()) {
+        if (px4Firmware() && (_base_mode & MAV_MODE_FLAG_CUSTOM_MODE_ENABLED) &&
+                _firmwarePlugin->isKnownCustomMode(_custom_mode)) {
+            return _firmwarePlugin->flightMode(_base_mode, _custom_mode);
+        }
         return _standardModes->flightMode(_custom_mode);
     }
     return _firmwarePlugin->flightMode(_base_mode, _custom_mode);
@@ -2743,6 +2769,16 @@ QString Vehicle::flightMode() const
 bool Vehicle::setFlightModeCustom(const QString& flightMode, uint8_t* base_mode, uint32_t* custom_mode)
 {
     if (_standardModes->supported()) {
+        if (px4Firmware()) {
+            if (_isPx4MissionModeName(flightMode) && _px4MissionCustomMode(custom_mode)) {
+                *base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
+                return true;
+            }
+            if (_firmwarePlugin->isKnownFlightModeName(flightMode) &&
+                    _firmwarePlugin->setFlightMode(flightMode, base_mode, custom_mode)) {
+                return true;
+            }
+        }
         *base_mode = MAV_MODE_FLAG_CUSTOM_MODE_ENABLED;
         return _standardModes->setFlightMode(flightMode, custom_mode);
     }

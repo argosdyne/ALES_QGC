@@ -1251,6 +1251,8 @@ private:
     bool _preflightChecklistAllowsArming() const;
     EventHandler& _eventHandler         (uint8_t compid);
     bool setFlightModeCustom            (const QString& flightMode, uint8_t* base_mode, uint32_t* custom_mode);
+    bool _px4MissionCustomMode          (uint32_t* custom_mode) const;
+    bool _isPx4MissionModeName          (const QString& flightMode) const;
 
     static void _rebootCommandResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
 

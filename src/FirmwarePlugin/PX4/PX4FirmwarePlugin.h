@@ -34,6 +34,8 @@ public:
     QStringList         flightModes                     (Vehicle* vehicle) override;
     QString             flightMode                      (uint8_t base_mode, uint32_t custom_mode) const override;
     bool                setFlightMode                   (const QString& flightMode, uint8_t* base_mode, uint32_t* custom_mode) override;
+    bool                isKnownCustomMode               (uint32_t custom_mode) const override;
+    bool                isKnownFlightModeName           (const QString& flightMode) const override;
     void                setGuidedMode                   (Vehicle* vehicle, bool guidedMode) override;
     QString             pauseFlightMode                 (void) const override { return _holdFlightMode; }
     QString             missionFlightMode               (void) const override { return _missionFlightMode; }
