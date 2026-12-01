@@ -781,6 +781,22 @@ void ElistairStationManager::_checkTimeout()
 
 bool ElistairStationManager::_decodeMonitoring(const QByteArray& frame, bool bigEndianStandard)
 {
+    const auto updateAlarmSummary = [this, &frame](int first, bool hasWinch) {
+        const QStringList names = { tr("Power alarm"), tr("Length alarm"), tr("Spool temperature alarm"), tr("Cable integrity"), tr("Winch alarm") };
+        QStringList messages;
+        bool active = false;
+        bool unknown = false;
+        for (int i = 0; i < (hasWinch ? 5 : 4); ++i) {
+            const int value = SafeTNoPowerPolicy::decodeAlarm(frame.at(first + i));
+            if (value < 0 || value > (i >= 3 ? 2 : 5)) unknown = true;
+            else if (value > 0) { active = true; messages << QStringLiteral("%1 (%2)").arg(names.at(i)).arg(value); }
+        }
+        _decodedIntegrity = SafeTNoPowerPolicy::decodeIntegrity(frame.at(first + 3));
+        if (unknown) messages << tr("Alarm status unavailable");
+        _alarmActive = active || unknown;
+        if (_decodedIntegrity == 2) messages.prepend(tr("CRITICAL: No power in flight"));
+        _alarmSummary = messages.isEmpty() ? tr("No alarms") : messages.join(QStringLiteral(" · "));
+    };
     // Frames arrive from _extractor already CRC-validated and without CR/LF (core bytes only).
     // Only the frame type matching the active version is accepted (frame-version negotiation).
     // SAFE-T Extended Monitoring V1: 0x56, size=23, CRC, payload (version + bytes 4..24).
@@ -792,18 +808,16 @@ bool ElistairStationManager::_decodeMonitoring(const QByteArray& frame, bool big
         _alarmActive = false;
         // Spec §4.1.2 is little-endian; the SAFE-T 2.3 variant (tentative) is big-endian.
         const auto u16 = [&](int offset) { return bigEndianStandard ? _u16be(frame, offset) : _u16le(frame, offset); };
-        _powerWatts = u16(2); _cableLength = u16(4) / 10.0; _tetherRemaining = qQNaN(); _cableSpeed = quint8(frame.at(6)) / 10.0; _spoolTemperature = qint8(frame.at(7)); _voltage = qQNaN(); _current = qQNaN(); _appliedTorquePercent = 0; _alarmSummary = tr("No alarms (Standard frame)"); emit telemetryChanged(); return true;
+        _powerWatts = u16(2); _cableLength = u16(4) / 10.0; _tetherRemaining = qQNaN(); _cableSpeed = quint8(frame.at(6)) / 10.0; _spoolTemperature = qint8(frame.at(7)); _voltage = qQNaN(); _current = qQNaN(); _appliedTorquePercent = 0; _alarmSummary = tr("Alarm status unavailable"); emit telemetryChanged(); return true;
     }
     if (_activeFrameVersion == FrameVersion::ExtendedV0) {
         if (frame.size() != 16 || quint8(frame.at(0)) != kExtendedV0Sync) return false;
         _powerSourceVolts = -1;
         _powerWatts = _u16be(frame, 4); _cableLength = _u16be(frame, 6) / 10.0;
-        _decodedIntegrity = SafeTNoPowerPolicy::decodeIntegrity(frame[15]);
-        _alarmActive = false;
-        for (int i = 12; i <= 15; ++i) _alarmActive |= SafeTNoPowerPolicy::decodeAlarm(frame[i]) != 0;
+        updateAlarmSummary(12, false);
         _voltage = qQNaN(); _current = qQNaN(); _tetherRemaining = qQNaN(); _appliedTorquePercent = 0;
         _cableSpeed = quint8(frame.at(8)) / 10.0; _spoolTemperature = qint8(frame.at(9));
-        _alarmSummary = _decodedIntegrity == 2 ? tr("CRITICAL: No power in flight") : _alarmActive ? tr("SAFE-T alarm active") : tr("Monitoring connected (Extended V0)"); emit telemetryChanged(); return true;
+        emit telemetryChanged(); return true;
     }
     if (frame.size() != 25 || quint8(frame.at(0)) != kExtendedV1Sync || quint8(frame.at(3)) != 0x01) return false;
 
@@ -824,11 +838,7 @@ bool ElistairStationManager::_decodeMonitoring(const QByteArray& frame, bool big
         _torquePercent = _appliedTorquePercent;
         emit controlChanged();
     }
-    const auto activeAlarm = [&frame](int offset) { return SafeTNoPowerPolicy::decodeAlarm(frame.at(offset)) != 0; };
-    const bool alarm = activeAlarm(19) || activeAlarm(20) || activeAlarm(21) || activeAlarm(22) || activeAlarm(23);
-    _alarmActive = alarm;
-    _decodedIntegrity = SafeTNoPowerPolicy::decodeIntegrity(frame[22]);
-    _alarmSummary = _decodedIntegrity == 2 ? tr("CRITICAL: No power in flight") : alarm ? tr("SAFE-T alarm active") : tr("No alarms");
+    updateAlarmSummary(19, true);
     emit telemetryChanged();
     return true;
 }
