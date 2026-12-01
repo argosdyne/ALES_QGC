@@ -41,7 +41,7 @@ public:
     Q_PROPERTY(QString  iOSDevice           READ iOSDevice          CONSTANT)
     Q_PROPERTY(QString  androidVersion      READ androidVersion     CONSTANT)
     Q_PROPERTY(QString  androidSecurityPatch READ androidSecurityPatch CONSTANT)
-    Q_PROPERTY(bool     isEasyGripper       READ isEasyGripper      CONSTANT)   ///< EasyGripper controller (Android MODEL "Lahaina for arm64", MANUFACTURER "QUALCOMM")
+    Q_PROPERTY(bool     isEasyGripper       READ isEasyGripper      CONSTANT)   ///< EasyGripper controller (MODEL "Lahaina for arm64", MANUFACTURER "QUALCOMM", build ID "EG<nn>.")
     Q_PROPERTY(QString  fixedFontFamily     READ fixedFontFamily    CONSTANT)
     Q_PROPERTY(QString  normalFontFamily    READ normalFontFamily   CONSTANT)
     Q_PROPERTY(QString  boldFontFamily      READ boldFontFamily     CONSTANT)
