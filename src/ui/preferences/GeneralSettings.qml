@@ -670,8 +670,11 @@ Rectangle {
                                             height:                 baseFontEdit.height * 1.5
                                             text:                   "+"
                                             anchors.verticalCenter: parent.verticalCenter
+                                            // EasyGripper: do not allow sizes above its cap (see ScreenTools.qml)
+                                            property real _maxFontPointSize: ScreenTools.isEasyGripper ? ScreenTools.easyGripperMaxFontPointSize : _appFontPointSize.max
+                                            enabled:                _appFontPointSize.value < _maxFontPointSize
                                             onClicked: {
-                                                if (_appFontPointSize.value < _appFontPointSize.max) {
+                                                if (_appFontPointSize.value < _maxFontPointSize) {
                                                     _appFontPointSize.value = _appFontPointSize.value + 1
                                                 }
                                             }

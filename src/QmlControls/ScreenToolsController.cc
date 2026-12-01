@@ -49,6 +49,26 @@ ScreenToolsController::iOSDevice() const
 #endif
 }
 
+bool
+ScreenToolsController::isEasyGripper() const
+{
+#if defined(Q_OS_ANDROID)
+    // EasyGripper: Build.MODEL = "Lahaina for arm64", Build.MANUFACTURER = "QUALCOMM".
+    // The board name alone ("lahaina") is not used: retail Snapdragon 888 phones/tablets report it too.
+    static const bool easyGripper = [] {
+        const QString model = QAndroidJniObject::getStaticObjectField(
+            "android/os/Build", "MODEL", "Ljava/lang/String;").toString();
+        const QString manufacturer = QAndroidJniObject::getStaticObjectField(
+            "android/os/Build", "MANUFACTURER", "Ljava/lang/String;").toString();
+        return model.compare(QStringLiteral("Lahaina for arm64"), Qt::CaseInsensitive) == 0 &&
+               manufacturer.compare(QStringLiteral("QUALCOMM"), Qt::CaseInsensitive) == 0;
+    }();
+    return easyGripper;
+#else
+    return false;
+#endif
+}
+
 QString
 ScreenToolsController::androidVersion() const
 {
