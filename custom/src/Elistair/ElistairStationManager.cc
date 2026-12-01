@@ -789,7 +789,7 @@ bool ElistairStationManager::_decodeMonitoring(const QByteArray& frame, bool big
         for (int i = 0; i < (hasWinch ? 5 : 4); ++i) {
             const int value = SafeTNoPowerPolicy::decodeAlarm(frame.at(first + i));
             if (value < 0 || value > (i >= 3 ? 2 : 5)) unknown = true;
-            else if (value > 0) { active = true; messages << QStringLiteral("%1 (%2)").arg(names.at(i)).arg(value); }
+            else if (value > 0) { active = true; messages << QStringLiteral("%1 (%2%3)").arg(names.at(i), i < 3 ? QStringLiteral("L") : QString()).arg(value); }
         }
         _decodedIntegrity = SafeTNoPowerPolicy::decodeIntegrity(frame.at(first + 3));
         if (unknown) messages << tr("Alarm status unavailable");
