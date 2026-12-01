@@ -75,6 +75,9 @@ FlightMap {
     property var    gotoFlownTrack:              []
     property int    gotoProgressAltitudeMode:   QGroundControl.AltitudeModeRelative
     property bool   gotoArrivalConfirmed:       false
+    // This is currently the GCS arrival threshold. Keep the map visual and
+    // progress check tied to one value until firmware-specific criteria land.
+    readonly property real gotoArrivalRadiusMeters: 2
     property bool   gotoProgressPaused:         false
     property string gotoProgressTermination:    ""
     readonly property bool gotoTerminationModeConfirmed: {
@@ -102,6 +105,8 @@ FlightMap {
                                                         _activeVehicleCoordinate.distanceTo(gotoRemainingRouteTarget) : NaN
     readonly property int gotoRemainingDashCount: isFinite(gotoRemainingRouteDistance) && gotoRemainingRouteDistance > 0 ?
                                                 Math.min(48, Math.max(1, Math.ceil(gotoRemainingRouteDistance / 35))) : 0
+    readonly property bool gotoArrivalCircleVisible: gotoProgressActive && gotoArrivalConfirmed &&
+                                                     gotoProgressCoordinate.isValid && gotoArrivalRadiusMeters > 0
 
     function gotoDraftDistanceText() {
         if (!isFinite(gotoDraftDistance)) {
@@ -424,6 +429,7 @@ FlightMap {
         }
         gotoArrivalConfirmed = true
         gotoLocationItem.setArrived()
+        QGroundControl.speak(qsTr("GoTo arrived at target, hovering"))
     }
 
     function completeGotoSelection(coordinate, altitudeMode) {
@@ -924,6 +930,29 @@ FlightMap {
         }
     }
 
+    // G-07: draw the supplied arrival indicator in screen pixels relative to
+    // VehicleMapItem's icon size, so it remains visible at every map zoom.
+    // The actual arrival threshold stays in meters.
+    MapQuickItem {
+        id: gotoArrivalCircle
+        visible: _root.gotoArrivalCircleVisible
+        coordinate: _root.gotoProgressCoordinate
+        z: QGroundControl.zOrderMapItems - 1
+        anchorPoint.x: sourceItem.width / 2
+        anchorPoint.y: sourceItem.height / 2
+
+        sourceItem: Image {
+            // VehicleMapItem uses three default-font heights. Make the ring
+            // visibly surround that icon while retaining the same UI scale.
+            width: ScreenTools.defaultFontPixelHeight * 5
+            height: width
+            source: "qrc:/custom/img/arrived_circle.png"
+            sourceSize.width: width
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
+        }
+    }
+
     MapQuickItem {
         id: gotoDraftDistanceLabel
         visible: _root.gotoRemainingRouteVisible && isFinite(_root.gotoRemainingRouteDistance)
@@ -1148,49 +1177,25 @@ FlightMap {
         sourceItem: Item {
             width:  ScreenTools.defaultFontPixelWidth * 9
             height: width
-            property real lineWidth:     ScreenTools.defaultFontPixelWidth / 3
-            property real ringDiameter:  width * 0.60
-            // Four separate spokes pass through the ring but stop before the
-            // centre, leaving the target point itself unobscured.
-            property real centreGap:     ringDiameter * 0.5
-            property real armLength:     (width - centreGap) / 2
 
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: parent.top
-                width: parent.lineWidth
-                height: parent.armLength
-                color: "white"
+            Image {
+                anchors.fill: parent
+                source: "qrc:/custom/img/cross1.png"
+                sourceSize.width: width
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
             }
-            Rectangle {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                width: parent.lineWidth
-                height: parent.armLength
-                color: "white"
-            }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                width: parent.armLength
-                height: parent.lineWidth
-                color: "white"
-            }
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.right: parent.right
-                width: parent.armLength
-                height: parent.lineWidth
-                color: "white"
-            }
-            Rectangle {
+
+            Image {
+                // Preserve the supplied 47:72 size ratio and centre it on
+                // cross1 to create the hollow crosshair centre.
                 anchors.centerIn: parent
-                width: parent.ringDiameter
+                width: parent.width * 47 / 72
                 height: width
-                radius: width / 2
-                color: "transparent"
-                border.width: parent.lineWidth
-                border.color: "white"
+                source: "qrc:/custom/img/cross2.png"
+                sourceSize.width: width
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
             }
         }
     }

@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/custom/img">
         <file alias="about.svg">res/Images/about.svg</file>
+        <file alias="arrived_circle.png">res/Images/arrived_circle.png</file>
         <file alias="altitude.svg">res/Images/altitude.svg</file>
         <file alias="attitude_crosshair.svg">res/Images/attitude_crosshair.svg</file>
         <file alias="attitude_dial.svg">res/Images/attitude_dial.svg</file>
@@ -8,6 +9,8 @@
         <file alias="chronometer.svg">res/Images/chronometer.svg</file>
         <file alias="compass_needle.svg">res/Images/compass_needle.svg</file>
         <file alias="compass_pointer.svg">res/Images/compass_pointer.svg</file>
+        <file alias="cross1.png">res/Images/cross1.png</file>
+        <file alias="cross2.png">res/Images/cross2.png</file>
         <file alias="distance.svg">res/Images/distance.svg</file>
         <file alias="horizontal_speed.svg">res/Images/horizontal_speed.svg</file>
         <file alias="microSD.svg">res/Images/microSD.svg</file>

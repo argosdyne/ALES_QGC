@@ -30,7 +30,9 @@ Item {
     readonly property bool terminating: termination.length > 0
     readonly property real etaSeconds: !paused && !terminating && isFinite(remainingDistance) && isFinite(groundSpeed) && groundSpeed > 0.1 ?
                                       remainingDistance / groundSpeed : NaN
-    readonly property real arrivalRadiusMeters: 2
+    // Keep the arrival decision and the circle drawn on the map in sync.
+    readonly property real arrivalRadiusMeters: mapControl && isFinite(mapControl.gotoArrivalRadiusMeters) ?
+                                               mapControl.gotoArrivalRadiusMeters : 2
     readonly property bool atTarget: isFinite(remainingDistance) && remainingDistance <= arrivalRadiusMeters
     readonly property bool hoverCandidate: !paused && !terminating && atTarget && vehicle && vehicle.flightMode === vehicle.gotoFlightMode &&
                                            isFinite(groundSpeed) && groundSpeed <= 0.3
