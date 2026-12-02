@@ -466,6 +466,9 @@ public:
     /// Clear Messages
     Q_INVOKABLE void clearMessages();
 
+    /// Records a GCS-originated warning in the active vehicle message stream.
+    Q_INVOKABLE void postGroundControlWarning(const QString& message);
+
     Q_INVOKABLE void sendPlan(QString planFile);
 
     /// Used to check if running current version is equal or higher than the one being compared.

@@ -117,6 +117,7 @@ public slots:
      * @param description Optional detailed description (html escaped)
      */
     void handleTextMessage(int uasid, int componentid, int severity, QString text, QString description);
+    void recordGroundControlWarning(int componentid, const QString& text);
 
 signals:
     /**

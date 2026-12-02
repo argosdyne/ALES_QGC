@@ -7157,6 +7157,29 @@ Click Ok to start the auto-tuning process.
       <source>Arrived</source>
       <translation>도착</translation>
     </message>
+    <message><source>Target is outside the allowed area.</source><translation>목표점이 허용 구역 밖에 있습니다.</translation></message>
+    <message><source>Choose a target inside the allowed area and try again.</source><translation>허용 구역 안의 목표점을 선택한 후 다시 시도하세요.</translation></message>
+    <message><source>Altitude is out of range.</source><translation>고도가 허용 범위를 벗어났습니다.</translation></message>
+    <message><source>Enter an altitude within the allowed range.</source><translation>허용 범위 내의 고도를 입력하세요.</translation></message>
+    <message><source>Max travel distance exceeded.</source><translation>최대 이동 거리를 초과했습니다.</translation></message>
+    <message><source>Choose a closer target and try again.</source><translation>더 가까운 목표점을 선택한 후 다시 시도하세요.</translation></message>
+    <message><source>The drone is not connected.</source><translation>기체와 통신이 연결되어 있지 않습니다.</translation></message>
+    <message><source>Restore the telemetry link and try again.</source><translation>텔레메트리 연결을 복구한 후 다시 시도하세요.</translation></message>
+    <message><source>Available after take-off.</source><translation>이륙 후 사용할 수 있습니다.</translation></message>
+    <message><source>Take off and hover before using GoTo.</source><translation>이륙 후 호버링 상태에서 GoTo를 사용하세요.</translation></message>
+    <message><source>Position quality is low.</source><translation>위치 정보 품질이 낮습니다.</translation></message>
+    <message><source>Battery level is too low.</source><translation>배터리 잔량이 너무 낮습니다.</translation></message>
+    <message><source>Land and recharge or replace the battery before using GoTo.</source><translation>착륙하여 배터리를 충전하거나 교체한 후 GoTo를 사용하세요.</translation></message>
+    <message><source>Wait for a valid GPS 3D fix and try again.</source><translation>유효한 GPS 3D Fix를 기다린 후 다시 시도하세요.</translation></message>
+    <message><source>GoTo is not available.</source><translation>GoTo를 사용할 수 없습니다.</translation></message>
+    <message><source>Switch to a supported hover mode and try again.</source><translation>지원되는 호버링 모드로 전환한 후 다시 시도하세요.</translation></message>
+    <message><source>Choose another target and try again.</source><translation>다른 목표점을 선택한 후 다시 시도하세요.</translation></message>
+    <message><source>Current altitude is unavailable.</source><translation>현재 고도를 사용할 수 없습니다.</translation></message>
+    <message><source>Current position is unavailable.</source><translation>현재 위치를 사용할 수 없습니다.</translation></message>
+    <message><source>Target coordinates are invalid.</source><translation>목표 좌표가 유효하지 않습니다.</translation></message>
+    <message><source>Enter a valid target altitude.</source><translation>유효한 목표 고도를 입력하세요.</translation></message>
+    <message><source>GoTo blocked: %1</source><translation>GoTo 차단됨: %1</translation></message>
+    <message><source>Blocked</source><translation>차단됨</translation></message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -7248,6 +7271,8 @@ Click Ok to start the auto-tuning process.
   </context>
   <context>
     <name>FlyViewWidgetLayer</name>
+    <message><source>GoTo</source><translation>GoTo</translation></message>
+    <message><source>GoTo blocked: %1</source><translation>GoTo 차단됨: %1</translation></message>
     <message>
       <location filename="../src/FlightDisplay/FlyViewWidgetLayer.qml" line="89"/>
       <source>Single</source>
@@ -30866,6 +30891,7 @@ Only enable for the vehicle tethered to this station.</source>
   </context>
   <context>
     <name>GoToTargetEditor</name>
+    <message><source>Battery level is too low.</source><translation>배터리 잔량이 너무 낮습니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToTargetEditor.qml" line="23"/><source>Latitude must be between -90 and 90.</source><translation>위도는 -90에서 90 사이여야 합니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToTargetEditor.qml" line="25"/><source>Longitude must be between -180 and 180.</source><translation>경도는 -180에서 180 사이여야 합니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToTargetEditor.qml" line="46"/><source>Enter a valid target altitude.</source><translation>유효한 목표 고도를 입력하세요.</translation></message>

@@ -35,52 +35,56 @@ Item {
         Number((altitudeMode === QGroundControl.AltitudeModeAbsolute ? vehicle.altitudeAMSL : vehicle.altitudeRelative).rawValue)
     readonly property real targetAltitude: parseNumber(altitudeField.text)
     readonly property real targetAltitudeMeters: isFinite(targetAltitude) ? Number(units.appSettingsVerticalDistanceUnitsToMeters(targetAltitude)) : NaN
-    readonly property real distanceMeters: coordinatesValid && vehicle && vehicle.coordinate.isValid ?
-        vehicle.coordinate.distanceTo(QtPositioning.coordinate(enteredLatitude, enteredLongitude)) : NaN
-    readonly property var flySettings: QGroundControl.settingsManager.flyViewSettings
-    readonly property var geoFenceController: mapControl && mapControl.planMasterController ? mapControl.planMasterController.geoFenceController : null
-    readonly property bool geoFenceLoaded: geoFenceController ? geoFenceController.fenceLoaded : false
-    readonly property real homeAltitudeAMSL: vehicle ? Number(vehicle.altitudeAMSL.rawValue) - Number(vehicle.altitudeRelative.rawValue) : NaN
-    readonly property real targetAMSL: altitudeMode === QGroundControl.AltitudeModeAbsolute ? targetAltitudeMeters : targetAltitudeMeters + homeAltitudeAMSL
-    readonly property real minimumAltitudeMeters: Number(flySettings.guidedMinimumAltitude.rawValue) + (altitudeMode === QGroundControl.AltitudeModeAbsolute ? homeAltitudeAMSL : 0)
-    readonly property real maximumAltitudeMeters: Number(flySettings.guidedMaximumAltitude.rawValue) + (altitudeMode === QGroundControl.AltitudeModeAbsolute ? homeAltitudeAMSL : 0)
-    readonly property string altitudeError: !isFinite(targetAltitudeMeters) ? qsTr("Enter a valid target altitude.") :
-        (!altitudeSupported || !isFinite(currentAltitude) || !isFinite(homeAltitudeAMSL) || !isFinite(targetAMSL) ? qsTr("Current altitude is unavailable.") :
-         (targetAltitudeMeters < minimumAltitudeMeters || targetAltitudeMeters > maximumAltitudeMeters ?
-          qsTr("Altitude must be between %1 and %2 %3 - %4.")
-            .arg(Number(units.metersToAppSettingsVerticalDistanceUnits(minimumAltitudeMeters)).toFixed(1))
-            .arg(Number(units.metersToAppSettingsVerticalDistanceUnits(maximumAltitudeMeters)).toFixed(1))
-            .arg(altitudeUnits).arg(QGroundControl.altitudeModeShortDescription(altitudeMode)) : ""))
-    readonly property string distanceError: !coordinatesValid ? "" : (!isFinite(distanceMeters) ? qsTr("Current position is unavailable.") :
-        (distanceMeters > Number(flySettings.maxGoToLocationDistance.rawValue) ?
-         qsTr("Target exceeds the maximum GoTo distance (%1 %2).")
-            .arg(Number(units.metersToAppSettingsHorizontalDistanceUnits(flySettings.maxGoToLocationDistance.rawValue)).toFixed(0))
-            .arg(units.appSettingsHorizontalDistanceUnitsString) : ""))
-    readonly property string geoFenceError: {
-        if (!coordinatesValid || !geoFenceController || !geoFenceLoaded) {
+    readonly property var targetCoordinate: coordinatesValid ? QtPositioning.coordinate(enteredLatitude, enteredLongitude) : QtPositioning.coordinate()
+    // All execution rules are owned by FlyViewMap so this form, map tap,
+    // marker drag and dispatch use precisely the same current state.
+    readonly property var gotoValidation: mapControl && coordinatesValid ?
+                                              mapControl.validateGotoTarget(targetCoordinate, targetAltitudeMeters, altitudeMode) : null
+    readonly property real distanceMeters: gotoValidation ? gotoValidation.distanceMeters : NaN
+    readonly property real homeAltitudeAMSL: gotoValidation ? gotoValidation.homeAltitudeAMSL : NaN
+    readonly property real targetAMSL: gotoValidation ? gotoValidation.targetAMSL : NaN
+    readonly property real minimumAltitudeMeters: gotoValidation ? gotoValidation.minimumAltitudeMeters : NaN
+    readonly property real maximumAltitudeMeters: gotoValidation ? gotoValidation.maximumAltitudeMeters : NaN
+    readonly property string altitudeError: {
+        if (!isFinite(targetAltitudeMeters)) {
+            return qsTr("Enter a valid target altitude.")
+        }
+        if (!altitudeSupported) {
+            return qsTr("Current altitude is unavailable.")
+        }
+        if (!gotoValidation) {
             return ""
         }
-        return geoFenceController.goToTargetBlockReason(QtPositioning.coordinate(enteredLatitude, enteredLongitude))
+        if (gotoValidation.code === "current-altitude" || gotoValidation.code === "altitude-reference") {
+            return gotoValidation.reason
+        }
+        if (gotoValidation.code === "altitude-range") {
+            return qsTr("Altitude must be between %1 and %2 %3 - %4.")
+                .arg(Number(units.metersToAppSettingsVerticalDistanceUnits(minimumAltitudeMeters)).toFixed(1))
+                .arg(Number(units.metersToAppSettingsVerticalDistanceUnits(maximumAltitudeMeters)).toFixed(1))
+                .arg(altitudeUnits).arg(QGroundControl.altitudeModeShortDescription(altitudeMode))
+        }
+        return ""
     }
+    readonly property string distanceError: {
+        if (!coordinatesValid || !gotoValidation) {
+            return ""
+        }
+        if (gotoValidation.code === "current-position") {
+            return gotoValidation.reason
+        }
+        if (gotoValidation.code === "distance") {
+            return qsTr("Target exceeds the maximum GoTo distance (%1 %2).")
+                .arg(Number(units.metersToAppSettingsHorizontalDistanceUnits(QGroundControl.settingsManager.flyViewSettings.maxGoToLocationDistance.rawValue)).toFixed(0))
+                .arg(units.appSettingsHorizontalDistanceUnitsString)
+        }
+        return ""
+    }
+    readonly property string geoFenceError: gotoValidation && gotoValidation.code === "geofence" ? gotoValidation.reason : ""
     readonly property bool targetValid: coordinatesValid && altitudeError === "" && distanceError === "" && geoFenceError === "" && isFinite(distanceMeters)
-    readonly property bool flightConditionsMet: mapControl && mapControl.gotoAvailable && vehicle && vehicle.armed && vehicle.flying &&
-                                                !vehicle.vehicleLinkManager.communicationLost
-    readonly property bool canExecute: coordinatesValid && targetValid && flightConditionsMet
-    readonly property string executionBlockReason: {
-        if (!mapControl || !mapControl.gotoAvailable) {
-            return qsTr("GoTo is not available.")
-        }
-        if (!vehicle || vehicle.vehicleLinkManager.communicationLost) {
-            return qsTr("The drone is not connected.")
-        }
-        if (!vehicle.armed || !vehicle.flying) {
-            return qsTr("Available after take-off.")
-        }
-        if (!vehicle.coordinate.isValid) {
-            return qsTr("Current position is unavailable.")
-        }
-        return altitudeError || distanceError || geoFenceError
-    }
+    readonly property bool flightConditionsMet: gotoValidation ? gotoValidation.ok : false
+    readonly property bool canExecute: coordinatesValid && flightConditionsMet
+    readonly property string executionBlockReason: gotoValidation ? gotoValidation.reason : ""
     readonly property real altitudeDifference: targetAltitudeMeters - currentAltitude
     // The same configurable planning speeds used by Mission. This is an estimate, not measured progress.
     readonly property real planningSpeed: Number(QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed.rawValue)
@@ -111,7 +115,7 @@ Item {
     }
 
     function applyCoordinates(panToTarget) {
-        if (!coordinatesValid || distanceError !== "") {
+        if (!coordinatesValid) {
             return false
         }
         mapControl.setGotoDraftCoordinate(QtPositioning.coordinate(enteredLatitude, enteredLongitude), panToTarget === undefined ? true : panToTarget)
@@ -150,10 +154,10 @@ Item {
         if (!_validationReady || !mapControl) {
             return
         }
-        if (canExecute) {
-            mapControl.gotoRejectionMessage = ""
+        if (canExecute || !coordinatesValid) {
+            mapControl.clearGotoRejection()
         } else if (coordinatesValid && executionBlockReason.length) {
-            mapControl.showGotoRejection(executionBlockReason)
+            mapControl.showGotoRejection(executionBlockReason, mapControl.gotoBlockGuidance(executionBlockReason))
         }
     }
 

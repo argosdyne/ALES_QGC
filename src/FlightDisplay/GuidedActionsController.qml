@@ -737,6 +737,13 @@ Item {
             break
         case actionGoto:
             if (actionData.coordinate) {
+                var gotoBlockReason = actionData.map ? actionData.map.gotoPreExecutionBlockReason(actionData.coordinate,
+                                                                                                       actionData.targetAltitudeMeters,
+                                                                                                       actionData.altitudeMode) : ""
+                if (gotoBlockReason.length) {
+                    actionData.map.showGotoBlockedTarget(actionData.coordinate, gotoBlockReason)
+                    break
+                }
                 if (showGotoLocation && actionData.vehicle === _activeVehicle &&
                         actionData.altitudeMode === Number(QGroundControl.settingsManager.flyViewSettings.gotoAltitudeReference.rawValue) &&
                         _activeVehicle.guidedModeGotoLocation(actionData.coordinate, true)) {

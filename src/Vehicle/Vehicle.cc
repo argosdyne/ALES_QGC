@@ -2453,6 +2453,13 @@ void Vehicle::clearMessages()
     _toolbox->uasMessageHandler()->clearMessages();
 }
 
+void Vehicle::postGroundControlWarning(const QString& message)
+{
+    if (!message.isEmpty()) {
+        _toolbox->uasMessageHandler()->recordGroundControlWarning(defaultComponentId(), message.toHtmlEscaped());
+    }
+}
+
 void Vehicle::_handletextMessageReceived(UASMessage* message)
 {
     if (message) {

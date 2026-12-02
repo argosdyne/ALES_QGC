@@ -13,6 +13,7 @@ import QtLocation                   5.3
 import QtPositioning                5.3
 import QtQuick.Dialogs              1.2
 import QtQuick.Layouts              1.11
+import MAVLink                      1.0
 
 import QGroundControl               1.0
 import QGroundControl.Controllers   1.0
@@ -61,6 +62,9 @@ FlightMap {
     property var    mapTapCoordinate:           QtPositioning.coordinate()
     property bool   gotoProgressActive:         false
     property string gotoRejectionMessage:       ""
+    property string gotoRejectionGuidance:      ""
+    // A dismissed banner must not discard the selected blocked target.
+    property bool   gotoBlockActive:            false
     readonly property bool gotoConfirmationPending: !!(globals.guidedControllerFlyView &&
         globals.guidedControllerFlyView.confirmDialog && globals.guidedControllerFlyView.confirmDialog.visible &&
         globals.guidedControllerFlyView.confirmDialog.actionData &&
@@ -95,11 +99,42 @@ FlightMap {
                _activeVehicle.flightMode === _activeVehicle.takeControlFlightMode
     }
     readonly property bool gotoAvailable:       globals.guidedControllerFlyView ? globals.guidedControllerFlyView.showGotoLocation : false
+    property bool gotoBatteryLow: false
+    readonly property bool gotoGpsFixValid:     _activeVehicle && _activeVehicle.gps && Number(_activeVehicle.gps.lock.rawValue) >= 3
+
+    function updateGotoBatteryState() {
+        var blocked = false
+        for (var i = 0; i < gotoBatteryStates.count; i++) {
+            var entry = gotoBatteryStates.itemAt(i)
+            if (entry && entry.low) {
+                blocked = true
+                break
+            }
+        }
+        gotoBatteryLow = blocked
+    }
+
+    Repeater {
+        id: gotoBatteryStates
+        model: _root._activeVehicle ? _root._activeVehicle.batteries : null
+        onItemAdded: Qt.callLater(_root.updateGotoBatteryState)
+        onItemRemoved: Qt.callLater(_root.updateGotoBatteryState)
+        delegate: Item {
+            visible: false
+            property var battery: object
+            readonly property int chargeState: battery ? Number(battery.chargeState.rawValue) : MAVLink.MAV_BATTERY_CHARGE_STATE_UNDEFINED
+            readonly property bool low: chargeState === MAVLink.MAV_BATTERY_CHARGE_STATE_LOW ||
+                                        chargeState === MAVLink.MAV_BATTERY_CHARGE_STATE_CRITICAL ||
+                                        chargeState === MAVLink.MAV_BATTERY_CHARGE_STATE_EMERGENCY ||
+                                        chargeState === MAVLink.MAV_BATTERY_CHARGE_STATE_FAILED
+            onLowChanged: Qt.callLater(_root.updateGotoBatteryState)
+        }
+    }
     readonly property real gotoDraftDistance:   gotoSelectionEnabled && gotoDraftCoordinate.isValid && _activeVehicleCoordinate.isValid ?
                                                 _activeVehicleCoordinate.distanceTo(gotoDraftCoordinate) : NaN
     readonly property var gotoRemainingRouteTarget: gotoSelectionEnabled ? gotoDraftCoordinate : gotoProgressCoordinate
     readonly property bool gotoRemainingRouteVisible: _activeVehicleCoordinate.isValid && gotoRemainingRouteTarget.isValid &&
-                                                      ((gotoSelectionEnabled && !gotoCoordinatesEntry) ||
+                                                      ((gotoSelectionEnabled && (gotoBlockActive || !gotoCoordinatesEntry)) ||
                                                        (gotoProgressActive && !gotoArrivalConfirmed))
     readonly property real gotoRemainingRouteDistance: gotoRemainingRouteVisible ?
                                                         _activeVehicleCoordinate.distanceTo(gotoRemainingRouteTarget) : NaN
@@ -195,41 +230,13 @@ FlightMap {
         var altitudeMode = Number(QGroundControl.settingsManager.flyViewSettings.gotoAltitudeReference.rawValue)
         var targetAltitudeMeters = Number((altitudeMode === QGroundControl.AltitudeModeAbsolute ?
                                                vehicle.altitudeAMSL : vehicle.altitudeRelative).rawValue)
-        var homeAltitudeAMSL = Number(vehicle.altitudeAMSL.rawValue) - Number(vehicle.altitudeRelative.rawValue)
-        var targetAMSL = altitudeMode === QGroundControl.AltitudeModeAbsolute ? targetAltitudeMeters : targetAltitudeMeters + homeAltitudeAMSL
-        var flySettings = QGroundControl.settingsManager.flyViewSettings
-        var minimumAltitudeMeters = Number(flySettings.guidedMinimumAltitude.rawValue) +
-                (altitudeMode === QGroundControl.AltitudeModeAbsolute ? homeAltitudeAMSL : 0)
-        var maximumAltitudeMeters = Number(flySettings.guidedMaximumAltitude.rawValue) +
-                (altitudeMode === QGroundControl.AltitudeModeAbsolute ? homeAltitudeAMSL : 0)
-        var distanceMeters = vehicle.coordinate.isValid ? vehicle.coordinate.distanceTo(coordinate) : NaN
-
-        if (!isFinite(targetAltitudeMeters) || !isFinite(homeAltitudeAMSL) || !isFinite(targetAMSL)) {
-            showGotoRejection(qsTr("Current altitude is unavailable."))
-            return
-        }
-        if (!isFinite(distanceMeters)) {
-            showGotoRejection(qsTr("Current position is unavailable."))
-            return
-        }
-        if (targetAltitudeMeters < minimumAltitudeMeters || targetAltitudeMeters > maximumAltitudeMeters) {
-            showGotoRejection(qsTr("Altitude is out of range."))
-            return
-        }
-        if (distanceMeters > Number(flySettings.maxGoToLocationDistance.rawValue)) {
-            showGotoRejection(qsTr("Max travel distance exceeded."))
+        var validation = validateGotoTarget(coordinate, targetAltitudeMeters, altitudeMode)
+        if (!validation.ok) {
+            showGotoBlockedTarget(coordinate, validation.reason, validation.guidance)
             return
         }
 
-        var geoFenceController = planMasterController ? planMasterController.geoFenceController : null
-        if (geoFenceController && geoFenceController.fenceLoaded) {
-            var geoFenceReason = geoFenceController.goToTargetBlockReason(coordinate)
-            if (geoFenceReason.length) {
-                showGotoRejection(geoFenceReason)
-                return
-            }
-        }
-
+        clearGotoRejection()
         gotoSelectionEnabled = true
         gotoTargetEditorVisible = false
         gotoEditorHiddenForConfirmation = false
@@ -240,17 +247,17 @@ FlightMap {
 
         var units = QGroundControl.unitsConversion
         globals.guidedControllerFlyView.confirmAction(globals.guidedControllerFlyView.actionGoto, {
-            coordinate: QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, targetAMSL),
+            coordinate: QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, validation.targetAMSL),
             vehicle: vehicle,
             map: _root,
             altitudeMode: altitudeMode,
             altitudeText: Number(units.metersToAppSettingsVerticalDistanceUnits(targetAltitudeMeters)).toFixed(1) + " " +
                           units.appSettingsVerticalDistanceUnitsString,
             targetAltitudeMeters: targetAltitudeMeters,
-            minimumTargetAltitudeMeters: minimumAltitudeMeters,
-            maximumTargetAltitudeMeters: maximumAltitudeMeters,
-            homeAltitudeAMSL: homeAltitudeAMSL,
-            gotoSummary: gotoConfirmationSummary(distanceMeters)
+            minimumTargetAltitudeMeters: validation.minimumAltitudeMeters,
+            maximumTargetAltitudeMeters: validation.maximumAltitudeMeters,
+            homeAltitudeAMSL: validation.homeAltitudeAMSL,
+            gotoSummary: gotoConfirmationSummary(validation.distanceMeters)
         })
     }
 
@@ -267,16 +274,72 @@ FlightMap {
         setGotoDraftCoordinate(coordinate, false)
     }
 
-    function showGotoRejection(message) {
+    function gotoBlockGuidance(message) {
+        if (message === qsTr("Battery level is too low.")) {
+            return qsTr("Land and recharge or replace the battery before using GoTo.")
+        }
+        if (message === qsTr("Target is outside the allowed area.")) {
+            return qsTr("Choose a target inside the allowed area and try again.")
+        }
+        if (message === qsTr("Altitude is out of range.") || message.indexOf(qsTr("Altitude must be between")) === 0) {
+            return qsTr("Enter an altitude within the allowed range.")
+        }
+        if (message === qsTr("Max travel distance exceeded.") || message.indexOf(qsTr("Target exceeds the maximum GoTo distance")) === 0) {
+            return qsTr("Choose a closer target and try again.")
+        }
+        if (message === qsTr("The drone is not connected.")) {
+            return qsTr("Restore the telemetry link and try again.")
+        }
+        if (message === qsTr("Available after take-off.")) {
+            return qsTr("Take off and hover before using GoTo.")
+        }
+        if (message === qsTr("Position quality is low.")) {
+            return qsTr("Wait for a valid GPS 3D fix and try again.")
+        }
+        if (message === qsTr("GoTo is not available.")) {
+            return qsTr("Switch to a supported hover mode and try again.")
+        }
+        return qsTr("Choose another target and try again.")
+    }
+
+    function showGotoRejection(message, guidance) {
+        var wasSameBlock = gotoBlockActive && gotoRejectionMessage === message
         gotoRejectionMessage = message
+        gotoRejectionGuidance = guidance === undefined || !guidance.length ? gotoBlockGuidance(message) : guidance
+        gotoBlockActive = true
         gotoRejectionTimer.restart()
+        if (!wasSameBlock && _activeVehicle) {
+            _activeVehicle.postGroundControlWarning(qsTr("GoTo blocked: %1").arg(message))
+        }
+    }
+
+    function clearGotoRejection() {
+        dismissGotoRejection()
+        gotoBlockActive = false
+    }
+
+    function dismissGotoRejection() {
+        gotoRejectionMessage = ""
+        gotoRejectionGuidance = ""
+        gotoRejectionTimer.stop()
+    }
+
+    function showGotoBlockedTarget(coordinate, message, guidance) {
+        gotoSelectionEnabled = true
+        gotoTargetEditorVisible = false
+        gotoEditorHiddenForConfirmation = false
+        gotoDirectConfirmationRequested = false
+        gotoCoordinatesEntry = false
+        gotoCoordinatesEntryBeforeConfirmation = false
+        gotoDraftCoordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude)
+        showGotoRejection(message, guidance)
     }
 
     Timer {
         id: gotoRejectionTimer
         interval: 5000
         repeat: false
-        onTriggered: _root.gotoRejectionMessage = ""
+        onTriggered: _root.dismissGotoRejection()
     }
 
     onGotoAvailableChanged: {
@@ -309,24 +372,148 @@ FlightMap {
         dialog.message = actionData.gotoSummary
     }
 
-    function gotoConfirmationTargetBlockReason(coordinate) {
-        if (!_activeVehicle || !_activeVehicle.coordinate.isValid) {
-            return qsTr("Current position is unavailable.")
+    // This is the single source of GoTo execution validation. It deliberately
+    // re-reads vehicle telemetry and Fly View settings on every call so the
+    // value checked before dispatch is never stale from the editor/slider.
+    function validateGotoTarget(coordinate, targetAltitudeMeters, altitudeMode) {
+        var result = {
+            ok: false,
+            code: "",
+            reason: "",
+            guidance: "",
+            distanceMeters: NaN,
+            targetAMSL: NaN,
+            homeAltitudeAMSL: NaN,
+            minimumAltitudeMeters: NaN,
+            maximumAltitudeMeters: NaN
+        }
+        function reject(code, reason) {
+            result.code = code
+            result.reason = reason
+            result.guidance = gotoBlockGuidance(reason)
+            return result
         }
 
-        var distanceMeters = _activeVehicle.coordinate.distanceTo(coordinate)
-        if (!isFinite(distanceMeters)) {
-            return qsTr("Current position is unavailable.")
+        updateGotoBatteryState()
+        if (!_activeVehicle || _activeVehicle.vehicleLinkManager.communicationLost) {
+            return reject("link", qsTr("The drone is not connected."))
         }
-        if (distanceMeters > Number(QGroundControl.settingsManager.flyViewSettings.maxGoToLocationDistance.rawValue)) {
-            return qsTr("Max travel distance exceeded.")
+        if (!_activeVehicle.armed || !_activeVehicle.flying) {
+            return reject("flight-state", qsTr("Available after take-off."))
+        }
+        if (gotoBatteryLow) {
+            return reject("battery", qsTr("Battery level is too low."))
+        }
+        if (!gotoAvailable) {
+            return reject("goto-unavailable", qsTr("GoTo is not available."))
+        }
+        if (!gotoGpsFixValid) {
+            return reject("gps", qsTr("Position quality is low."))
+        }
+        if (!coordinate || !coordinate.isValid) {
+            return reject("coordinate", qsTr("Target coordinates are invalid."))
+        }
+        if (!_activeVehicle.coordinate.isValid) {
+            return reject("current-position", qsTr("Current position is unavailable."))
+        }
+        if (altitudeMode !== QGroundControl.AltitudeModeRelative && altitudeMode !== QGroundControl.AltitudeModeAbsolute) {
+            return reject("altitude-reference", qsTr("Current altitude is unavailable."))
+        }
+        if (!isFinite(targetAltitudeMeters)) {
+            return reject("target-altitude", qsTr("Enter a valid target altitude."))
+        }
+
+        result.homeAltitudeAMSL = Number(_activeVehicle.altitudeAMSL.rawValue) - Number(_activeVehicle.altitudeRelative.rawValue)
+        if (!isFinite(result.homeAltitudeAMSL)) {
+            return reject("current-altitude", qsTr("Current altitude is unavailable."))
+        }
+        result.targetAMSL = altitudeMode === QGroundControl.AltitudeModeAbsolute ?
+                    targetAltitudeMeters : targetAltitudeMeters + result.homeAltitudeAMSL
+        result.minimumAltitudeMeters = Number(QGroundControl.settingsManager.flyViewSettings.guidedMinimumAltitude.rawValue) +
+                    (altitudeMode === QGroundControl.AltitudeModeAbsolute ? result.homeAltitudeAMSL : 0)
+        result.maximumAltitudeMeters = Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue) +
+                    (altitudeMode === QGroundControl.AltitudeModeAbsolute ? result.homeAltitudeAMSL : 0)
+        if (!isFinite(result.targetAMSL) || !isFinite(result.minimumAltitudeMeters) || !isFinite(result.maximumAltitudeMeters)) {
+            return reject("current-altitude", qsTr("Current altitude is unavailable."))
+        }
+        if (targetAltitudeMeters < result.minimumAltitudeMeters || targetAltitudeMeters > result.maximumAltitudeMeters) {
+            return reject("altitude-range", qsTr("Altitude is out of range."))
+        }
+
+        result.distanceMeters = _activeVehicle.coordinate.distanceTo(coordinate)
+        if (!isFinite(result.distanceMeters)) {
+            return reject("current-position", qsTr("Current position is unavailable."))
+        }
+        if (result.distanceMeters > Number(QGroundControl.settingsManager.flyViewSettings.maxGoToLocationDistance.rawValue)) {
+            return reject("distance", qsTr("Max travel distance exceeded."))
         }
 
         var geoFenceController = planMasterController ? planMasterController.geoFenceController : null
         if (geoFenceController && geoFenceController.fenceLoaded) {
-            return geoFenceController.goToTargetBlockReason(coordinate)
+            var geoFenceReason = geoFenceController.goToTargetBlockReason(coordinate)
+            if (geoFenceReason.length) {
+                return reject("geofence", geoFenceReason)
+            }
         }
-        return ""
+
+        result.ok = true
+        return result
+    }
+
+    function gotoConfirmationTargetBlockReason(coordinate) {
+        var controller = globals.guidedControllerFlyView
+        var actionData = controller && controller.confirmDialog ? controller.confirmDialog.actionData : null
+        if (!actionData || actionData.map !== _root) {
+            return qsTr("Current position is unavailable.")
+        }
+        return validateGotoTarget(coordinate, Number(actionData.targetAltitudeMeters), Number(actionData.altitudeMode)).reason
+    }
+
+    function gotoPreExecutionBlockReason(coordinate, targetAltitudeMeters, altitudeMode) {
+        return validateGotoTarget(coordinate, Number(targetAltitudeMeters), Number(altitudeMode)).reason
+    }
+
+    // The target can remain selected while the operator changes GeoFence
+    // settings. Re-check it when the fence becomes active or its definition
+    // is reloaded; the command must never remain eligible against the old
+    // fence definition.
+    function revalidateGotoTargetForGeoFence() {
+        if (!gotoSelectionEnabled || gotoProgressActive || !gotoDraftCoordinate.isValid) {
+            return
+        }
+
+        var geoFenceController = planMasterController ? planMasterController.geoFenceController : null
+        if (!geoFenceController || !geoFenceController.fenceLoaded) {
+            return
+        }
+
+        var geoFenceReason = geoFenceController.goToTargetBlockReason(gotoDraftCoordinate)
+        if (geoFenceReason.length) {
+            // A pending slide confirmation was generated using the prior
+            // fence. Close only that GoTo confirmation and retain its target
+            // so the operator can see and correct the blocked location.
+            if (gotoConfirmationPending) {
+                gotoDirectConfirmationRequested = false
+                gotoEditorHiddenForConfirmation = false
+                globals.guidedControllerFlyView.confirmDialog.confirmCancelled()
+            }
+            showGotoBlockedTarget(gotoDraftCoordinate, geoFenceReason)
+        }
+    }
+
+    Timer {
+        id: gotoGeoFenceRevalidationTimer
+        interval: 0
+        repeat: false
+        onTriggered: _root.revalidateGotoTargetForGeoFence()
+    }
+
+    Connections {
+        target: _geoFenceController
+        function onFenceActiveChanged() { gotoGeoFenceRevalidationTimer.restart() }
+        function onFenceLoadedChanged() { gotoGeoFenceRevalidationTimer.restart() }
+        function onLoadComplete() { gotoGeoFenceRevalidationTimer.restart() }
+        function onParamCircularFenceChanged() { gotoGeoFenceRevalidationTimer.restart() }
     }
 
     function setGotoDraftCoordinate(coordinate, panToTarget, updatePendingConfirmation) {
@@ -338,6 +525,9 @@ FlightMap {
             if (blockReason.length) {
                 showGotoRejection(blockReason)
                 return
+            }
+            if (gotoBlockActive) {
+                clearGotoRejection()
             }
         }
         if (!gotoDraftCoordinate.isValid || gotoDraftCoordinate.latitude !== coordinate.latitude || gotoDraftCoordinate.longitude !== coordinate.longitude) {
@@ -363,6 +553,7 @@ FlightMap {
         gotoCoordinatesEntry = false
         gotoCoordinatesEntryBeforeConfirmation = false
         gotoDraftCoordinate = QtPositioning.coordinate()
+        clearGotoRejection()
     }
 
     function hideGotoTargetEditorForConfirmation() {
@@ -433,6 +624,7 @@ FlightMap {
     }
 
     function completeGotoSelection(coordinate, altitudeMode) {
+        clearGotoRejection()
         gotoLocationItem.show(coordinate)
         gotoProgressStartCoordinate = _activeVehicle && _activeVehicle.coordinate.isValid ?
                     QtPositioning.coordinate(_activeVehicle.coordinate.latitude, _activeVehicle.coordinate.longitude) :
@@ -925,7 +1117,7 @@ FlightMap {
             visible: _root.gotoRemainingRouteVisible
             z: QGroundControl.zOrderTrajectoryLines
             line.width: 2
-            line.color: "white"
+            line.color: _root.gotoBlockActive ? "#e64b4b" : "white"
             path: _root.gotoRemainingDashPath(index)
         }
     }
@@ -981,14 +1173,14 @@ FlightMap {
     MapQuickItem {
         id: gotoDraftMarker
         coordinate: _root.gotoDraftCoordinate
-        visible: _root.gotoSelectionEnabled && !_root.gotoCoordinatesEntry && _root.gotoDraftCoordinate.isValid
+        visible: _root.gotoSelectionEnabled && (_root.gotoBlockActive || !_root.gotoCoordinatesEntry) && _root.gotoDraftCoordinate.isValid
         z: QGroundControl.zOrderMapItems
         anchorPoint.x: sourceItem.anchorPointX
         anchorPoint.y: sourceItem.anchorPointY
         sourceItem: MissionItemIndexLabel {
             checked: true
             index: -1
-            label: qsTr("Go here", "Go to location waypoint")
+            label: _root.gotoBlockActive ? qsTr("Blocked") : qsTr("Go here", "Go to location waypoint")
         }
     }
 
@@ -1002,7 +1194,12 @@ FlightMap {
                 _root.setGotoDraftCoordinate(itemCoordinate, false, true)
             }
         }
-        onDragStop: itemCoordinate = Qt.binding(function() { return _root.gotoDraftCoordinate })
+        onDragStop: {
+            if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry && !_root.gotoConfirmationPending && itemCoordinate.isValid) {
+                _root.beginGotoLocationConfirmation(itemCoordinate)
+            }
+            itemCoordinate = Qt.binding(function() { return _root.gotoDraftCoordinate })
+        }
     }
 
     // GoTo Location visuals
@@ -1169,7 +1366,7 @@ FlightMap {
     MapQuickItem {
         id:             mapTapCrosshair
         coordinate:     _root.mapTapCoordinate
-        visible:        _root.mapTapMenuVisible && coordinate.isValid
+        visible:        _root.mapTapMenuVisible && _root.gotoAvailable && coordinate.isValid
         z:              QGroundControl.zOrderMapItems + 2
         anchorPoint.x:  sourceItem.width / 2
         anchorPoint.y:  sourceItem.height / 2
@@ -1205,7 +1402,12 @@ FlightMap {
         
         onClicked: {
             if (_root.gotoSelectionEnabled) {
-                _root.setGotoDraftCoordinate(_root.toCoordinate(Qt.point(mouse.x, mouse.y), false), false)
+                var targetCoordinate = _root.toCoordinate(Qt.point(mouse.x, mouse.y), false)
+                if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry && !_root.gotoConfirmationPending) {
+                    _root.beginGotoLocationConfirmation(targetCoordinate)
+                } else {
+                    _root.setGotoDraftCoordinate(targetCoordinate, false)
+                }
                 return
             }
             if (!globals.guidedControllerFlyView.guidedUIVisible && 

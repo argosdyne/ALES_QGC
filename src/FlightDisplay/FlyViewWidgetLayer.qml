@@ -80,6 +80,22 @@ Item {
         radius: ScreenTools.defaultFontPixelWidth / 2
         z: QGroundControl.zOrderWidgets + 2
 
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.top
+            width: gotoBadge.implicitWidth + ScreenTools.defaultFontPixelWidth
+            height: gotoBadge.implicitHeight
+            color: parent.color
+            radius: ScreenTools.defaultFontPixelWidth / 4
+            QGCLabel {
+                id: gotoBadge
+                anchors.centerIn: parent
+                text: qsTr("GoTo")
+                color: "black"
+                // font.pointSize: ScreenTools.smallFontPointSize
+            }
+        }
+
         ColumnLayout {
             id: rejectionContent
             anchors.fill: parent
@@ -93,6 +109,18 @@ Item {
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
             }
+            QGCLabel {
+                Layout.fillWidth: true
+                visible: mapControl.gotoRejectionGuidance.length > 0
+                text: mapControl.gotoRejectionGuidance
+                color: "black"
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mapControl.dismissGotoRejection()
         }
     }
 
