@@ -839,7 +839,10 @@ void CustomPlugin::_initRajantDiscovery()
                     if (tag.fieldNumber == 2 && val == 1) isResponse = true;
                 }
                 else if (tag.wireType == BcapiProtocol::LENGTH_DELIMITED) {
-                    pos += BcapiProtocol::decodeVarint(resp, pos);
+                    // length from the wire: never past the datagram (a huge value overflowed pos)
+                    const quint64 len = BcapiProtocol::decodeVarint(resp, pos);
+                    if (len > static_cast<quint64>(resp.size() - pos)) break;
+                    pos += static_cast<int>(len);
                 }
                 else break;
             }

@@ -289,6 +289,7 @@ protected:
     bool _consumeQueuedCommandAck(int ackCompId, const mavlink_command_ack_t& ack, const char* sourceTag);
     void _logControlState(const char* sourceTag) const;
     QString _factValueForLog(const char* factName) const;
+    static void _copyPacket(void* dst, size_t dstSize, const QByteArray& src);
 
     MAVLinkProtocol* _pMavlink;
 

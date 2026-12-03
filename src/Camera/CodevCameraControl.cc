@@ -2035,10 +2035,18 @@ void CodevCameraControl::_dZoomInMaxChange()
     }
 }
 
+// Copies a packet from the camera: a shorter message is zero-filled, a longer one is cut (memcpy of the full struct
+// read past the end of a short QByteArray; code review max finding 14).
+void CodevCameraControl::_copyPacket(void* dst, size_t dstSize, const QByteArray& src)
+{
+    memset(dst, 0, dstSize);
+    memcpy(dst, src.constData(), qMin(dstSize, static_cast<size_t>(src.size())));
+}
+
 void CodevCameraControl::_handleThermometryData(QVariant data)
 {
     _resetTempPacket.stop();
-    memcpy(&_tempPacket, data.toByteArray().data(), sizeof(_tempPacket));
+    _copyPacket(&_tempPacket, sizeof(_tempPacket), data.toByteArray());
     emit thermometryDataChanged();
     _resetTempPacket.start();
 }
@@ -2046,7 +2054,7 @@ void CodevCameraControl::_handleThermometryData(QVariant data)
 void CodevCameraControl::_handleNVStatus(QVariant data)
 {
     _resetNVStatusPacket.stop();
-    memcpy(&_nvStatusPacket, data.toByteArray().data(), sizeof(_nvStatusPacket));
+    _copyPacket(&_nvStatusPacket, sizeof(_nvStatusPacket), data.toByteArray());
     emit nvStatusChanged();
     _resetNVStatusPacket.start();
 }
@@ -2070,9 +2078,11 @@ void CodevCameraControl::_handleDetectObjects(QVariant data)
     }
     _resetDetectObjectsPacket.stop();
     DetectObjectsPacket _packet;
-    memcpy(&_packet, data.toByteArray().data(), sizeof(_packet));
+    _copyPacket(&_packet, sizeof(_packet), data.toByteArray());
     QObjectList swaplist;
-    for(int i = 0; i < _packet.size; i++) {
+    // size comes from the camera: never more than the packet's objects[] holds (code review max finding 14)
+    const int objectCount = qMin<int>(_packet.size, static_cast<int>(sizeof(_packet.objects) / sizeof(_packet.objects[0])));
+    for(int i = 0; i < objectCount; i++) {
         if(_packet.objects[i].type >= labels_database.size()) continue;
         float x1 = _packet.objects[i].x / 10000.0f;
         float y1 = _packet.objects[i].y / 10000.0f;

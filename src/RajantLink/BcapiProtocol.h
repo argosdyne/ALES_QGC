@@ -581,6 +581,14 @@ inline bool readFrame(QByteArray& buffer, QByteArray& payload)
     if (buffer.size() < 8) return false;
 
     quint32 size = qFromBigEndian<quint32>(reinterpret_cast<const uchar*>(buffer.constData()));
+    // A length from the wire is never trusted: a size >= 0x80000000 made totalFrame <= 0, removed nothing and the
+    // caller's while (readFrame()) spun forever on the GUI thread (code review max finding 14). A bad frame drops
+    // the buffered data.
+    static const quint32 kMaxFrame = 16u * 1024u * 1024u;
+    if (size > kMaxFrame) {
+        buffer.clear();
+        return false;
+    }
     int totalFrame = 8 + static_cast<int>(size);
 
     if (buffer.size() < totalFrame) return false;

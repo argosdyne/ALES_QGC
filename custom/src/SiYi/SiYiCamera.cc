@@ -210,9 +210,15 @@ void SiYiCamera::analyzeMessage()
                 header.crc = qToBigEndian<quint32>(header.crc);
 #endif
 
+                // the length comes from the network: a value beyond any SiYi message (or one that overflows int)
+                // is a bad frame, skip its first byte and look for the next start (code review max finding 14)
+                if (header.dataLength > 65535) {
+                    rxBytes_.remove(0, 1);
+                    continue;
+                }
                 ProtocolMessageContext msg;
                 msg.header = header;
-                int msgLen = headerLength + header.dataLength + 4;
+                int msgLen = headerLength + static_cast<int>(header.dataLength) + 4;
                 if (rxBytes_.length() >= msgLen) {
                     msg.data = QByteArray(rxBytes_.data() + headerLength);
                     int offset = headerLength + header.dataLength;
