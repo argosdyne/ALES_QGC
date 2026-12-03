@@ -37,9 +37,12 @@ MapQuickItem {
             vehicleYaw:         missionItem.missionVehicleYaw
             showGimbalYaw:      !isNaN(missionItem.missionGimbalYaw)
             highlightSelected:  true
+            // AQGC Simple UI v1.2: the home point (item 0) is purple (map/home #a688ff), the only purple on the map
+            simpleHome:         _simpleHome
             onClicked:          _item.clicked()
             opacity:            _item.opacity
 
             property bool _isCurrentItem:   missionItem ? missionItem.isCurrentItem || missionItem.hasCurrentChildItem : false
+            property bool _simpleHome:      typeof mainWindow !== "undefined" && mainWindow.simpleUI && !!missionItem && missionItem.sequenceNumber === 0
         }
 }

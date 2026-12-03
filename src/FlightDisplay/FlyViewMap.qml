@@ -40,6 +40,17 @@ FlightMap {
     center:                     QGroundControl.flightMapPosition
 
     property Item pipState: _pipState
+    // AQGC Simple UI v1.2 (Design System §8): the satellite / hybrid map is darkened 28 % so the overlays stay
+    // readable outdoors. Drawn over the tiles and under the map items (z 0.5 < trajectory 48 / items 50). Simple mode only.
+    Rectangle {
+        anchors.fill:   parent
+        z:              0.5
+        color:          "black"
+        opacity:        0.28
+        visible:        typeof mainWindow !== "undefined" && mainWindow.simpleUI
+                        && /satellite|hybrid/i.test(String(QGroundControl.settingsManager.flightMapSettings.mapType.rawValue))
+    }
+
     PipState {
         id:         _pipState
         pipOverlay: _pipOverlay
