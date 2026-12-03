@@ -3492,6 +3492,10 @@ void Vehicle::setGuidedMode(bool guidedMode)
 
 void Vehicle::emergencyStop()
 {
+    // An arm / disarm (or a first e-stop) still waiting for its ACK would make this one a refused duplicate for up
+    // to the ACK timeout: drop it so the e-stop is always sent (code review max finding 8; motorEmergencyStop()
+    // does the same for its own command).
+    _clearPendingMavCommand(_defaultComponentId, MAV_CMD_COMPONENT_ARM_DISARM);
     sendMavCommand(
                 _defaultComponentId,
                 MAV_CMD_COMPONENT_ARM_DISARM,
