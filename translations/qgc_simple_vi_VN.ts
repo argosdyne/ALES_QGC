@@ -4,12 +4,12 @@
 <context>
     <name>FlyView</name>
     <message>
-        <source>Map</source>
-        <translation>Bản đồ</translation>
+        <source>Swap with camera</source>
+        <translation>Đổi sang camera</translation>
     </message>
     <message>
-        <source>Camera</source>
-        <translation>Camera</translation>
+        <source>Swap with map</source>
+        <translation>Đổi sang bản đồ</translation>
     </message>
 </context>
 <context>
@@ -526,10 +526,6 @@
     <message>
         <source>OK</source>
         <translation>OK</translation>
-    </message>
-    <message>
-        <source>Payloads</source>
-        <translation>Payload</translation>
     </message>
     <message>
         <source>Return to the tether station</source>
@@ -2583,10 +2579,6 @@
         <translation>1 mục cần sửa</translation>
     </message>
     <message>
-        <source>Menu</source>
-        <translation>Menu</translation>
-    </message>
-    <message>
         <source>FLIGHT MODE</source>
         <translation>CHẾ ĐỘ BAY</translation>
     </message>
@@ -2633,6 +2625,26 @@
     <message>
         <source>%1 items to fix</source>
         <translation>%1 mục cần sửa</translation>
+    </message>
+    <message>
+        <source>No drone</source>
+        <translation>Không có drone</translation>
+    </message>
+    <message>
+        <source>Connection lost</source>
+        <translation>Mất kết nối</translation>
+    </message>
+    <message>
+        <source>Connected · %1</source>
+        <translation>Đã kết nối · %1</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Đã kết nối</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Quay lại</translation>
     </message>
 </context>
 <context>
@@ -4519,6 +4531,62 @@
     <message>
         <source>Align</source>
         <translation>Căn chỉnh</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>Ảnh</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Cài đặt</translation>
+    </message>
+    <message>
+        <source>Camera settings</source>
+        <translation>Cài đặt camera</translation>
+    </message>
+    <message>
+        <source>Auto photos</source>
+        <translation>Tự động chụp</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>2 s</source>
+        <translation>2 giây</translation>
+    </message>
+    <message>
+        <source>5 s</source>
+        <translation>5 giây</translation>
+    </message>
+    <message>
+        <source>EV</source>
+        <translation>Phơi sáng (EV)</translation>
+    </message>
+    <message>
+        <source>Grid lines</source>
+        <translation>Lưới</translation>
+    </message>
+    <message>
+        <source>SD card</source>
+        <translation>Thẻ SD</translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <translation>Còn trống %1</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>Thu gọn</translation>
+    </message>
+    <message>
+        <source>Zoom · camera settings</source>
+        <translation>Zoom · cài đặt camera</translation>
     </message>
 </context>
 <context>
@@ -9107,6 +9175,29 @@
     <message>
         <source>System</source>
         <translation>Hệ thống</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleNavRail</name>
+    <message>
+        <source>Fly</source>
+        <translation>Bay</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>Saved missions</source>
+        <translation>Nhiệm vụ đã lưu</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Cài đặt</translation>
+    </message>
+    <message>
+        <source>Flight actions</source>
+        <translation>Thao tác bay</translation>
     </message>
 </context>
 </TS>

@@ -60,11 +60,9 @@ QtObject {
     readonly property string fontFamilyMedium:  Qt.fontFamilies().indexOf("Roboto Medium") >= 0 ? "Roboto Medium" : "Roboto"
 
     // Layout rules (design px) — see Figma 00 Overview §8
-    readonly property int topBarHeight:     104
-    readonly property int actionX:          28
-    readonly property int actionY0:         250
-    readonly property int actionStep:       200
-    readonly property int telemetryX:       24      // left = flight, right = camera (decision 2026-11-13)
+    readonly property int topBarHeight:     96      // v1.2 status strip
+    readonly property int railWidth:        112     // v1.2 navigation rail (left, under the status strip)
+    readonly property int telemetryX:       136     // v1.2 HUD: rail + 24; left = flight, right = camera (decision 2026-11-13)
     readonly property int panelBottomMax:   910
     readonly property int touchMin:         96
 

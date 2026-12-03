@@ -18,17 +18,25 @@ Item {
     function open()  { opened = true }
     function close() { opened = false; advancedOpen = false; profileOpen = false }
     visible: opened
+    // v1.2 (S06): on the fly screen the menu opens next to the navigation rail, under the status strip; only the map is
+    // dimmed, so the rail (✕, flight actions) and the status strip stay usable. Other pages: full height at the left.
+    readonly property bool besideRail: simpleRoot.page === "fly"
+    readonly property real _x: besideRail ? SimpleTheme.px(SimpleTheme.railWidth) : 0
+    readonly property real _y: besideRail ? SimpleTheme.px(SimpleTheme.topBarHeight) : 0
 
     Rectangle {
-        anchors.fill: parent
+        x: drawer._x; y: drawer._y
+        width: parent.width - x; height: parent.height - y
         color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: drawer.close() }
     }
 
     Rectangle {
         id: panel
-        width:  SimpleTheme.px(620)
-        height: parent.height
+        x: drawer._x; y: drawer._y
+        width:  SimpleTheme.px(drawer.besideRail ? 560 : 620)
+        height: parent.height - y
+        border.width: drawer.besideRail ? 1 : 0; border.color: SimpleTheme.lineSoft
         color:  SimpleTheme.surfaceGlass
         MouseArea { anchors.fill: parent }
 
@@ -59,18 +67,21 @@ Item {
                     { key: "help",     icon: "help",     title: qsTr("Help & support"),   sub: qsTr("Versions, manual, contact"),                 enabled: true }
                 ]
                 Rectangle {
-                    width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(16)
-                    color: (modelData.key === "fly" && simpleRoot.page === "fly") || (modelData.key === "plan" && simpleRoot.page === "plan")
-                           || (modelData.key === "settings" && simpleRoot.page === "settings") ? SimpleTheme.brandGreen : "transparent"
-                    opacity: modelData.enabled ? 1 : 0.45
+                    // v1.2 current place: green tint + border, green icon and title
+                    readonly property bool _cur: (modelData.key === "fly" && simpleRoot.page === "fly") || (modelData.key === "plan" && simpleRoot.page === "plan")
+                                                 || (modelData.key === "settings" && simpleRoot.page === "settings")
+                    width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(12)
+                    color: _cur ? SimpleTheme.accentTint : "transparent"
+                    border.width: _cur ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
+                    opacity: modelData.enabled ? 1 : 0.4
                     Row {
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                         spacing: SimpleTheme.px(20)
-                        SIcon { name: modelData.icon; size: 44; anchors.verticalCenter: parent.verticalCenter }
+                        SIcon { name: modelData.icon; size: 44; anchors.verticalCenter: parent.verticalCenter; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            SText { text: modelData.title; size: 30; medium: true }
-                            SText { text: modelData.sub; size: 22; color: SimpleTheme.textSecondary; width: SimpleTheme.px(450); elide: Text.ElideRight }
+                            SText { text: modelData.title; size: 30; medium: true; color: parent.parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary }
+                            SText { text: modelData.sub; size: 22; color: SimpleTheme.textSecondary; width: panel.width - SimpleTheme.px(160); elide: Text.ElideRight }
                         }
                     }
                     MouseArea {
@@ -94,7 +105,7 @@ Item {
             // Advanced mode (no PIN, Figma S06 / S44): the switch turns it on and opens the Advanced panel
             Rectangle {
                 objectName: "advancedRow"
-                width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(16)
+                width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(12)
                 color: drawer._adv ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
                 border.width: drawer._adv ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
                 MouseArea {
@@ -137,8 +148,8 @@ Item {
         objectName: "advancedPanel"
         visible: drawer.advancedOpen && drawer._adv
         closable: false
-        x: panel.width + SimpleTheme.px(28)
-        y: SimpleTheme.px(26)
+        x: panel.x + panel.width + SimpleTheme.px(28)
+        y: panel.y + SimpleTheme.px(26)
         width: SimpleTheme.px(634)
         height: advCol.height + SimpleTheme.px(48)
 

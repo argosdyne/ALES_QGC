@@ -4,12 +4,12 @@
 <context>
     <name>FlyView</name>
     <message>
-        <source>Map</source>
-        <translation>Karte</translation>
+        <source>Swap with camera</source>
+        <translation>Zur Kamera wechseln</translation>
     </message>
     <message>
-        <source>Camera</source>
-        <translation>Kamera</translation>
+        <source>Swap with map</source>
+        <translation>Zur Karte wechseln</translation>
     </message>
 </context>
 <context>
@@ -526,10 +526,6 @@
     <message>
         <source>OK</source>
         <translation>OK</translation>
-    </message>
-    <message>
-        <source>Payloads</source>
-        <translation>Nutzlasten</translation>
     </message>
     <message>
         <source>Return to the tether station</source>
@@ -2583,10 +2579,6 @@
         <translation>1 Punkt zu beheben</translation>
     </message>
     <message>
-        <source>Menu</source>
-        <translation>Menü</translation>
-    </message>
-    <message>
         <source>FLIGHT MODE</source>
         <translation>FLUGMODUS</translation>
     </message>
@@ -2633,6 +2625,26 @@
     <message>
         <source>%1 items to fix</source>
         <translation>%1 Punkte zu beheben</translation>
+    </message>
+    <message>
+        <source>No drone</source>
+        <translation>Keine Drohne</translation>
+    </message>
+    <message>
+        <source>Connection lost</source>
+        <translation>Verbindung verloren</translation>
+    </message>
+    <message>
+        <source>Connected · %1</source>
+        <translation>Verbunden · %1</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Verbunden</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Zurück</translation>
     </message>
 </context>
 <context>
@@ -4519,6 +4531,62 @@
     <message>
         <source>Align</source>
         <translation>Ausrichten</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>Foto</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>Video</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Camera settings</source>
+        <translation>Kameraeinstellungen</translation>
+    </message>
+    <message>
+        <source>Auto photos</source>
+        <translation>Automatische Fotos</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>2 s</source>
+        <translation>2 s</translation>
+    </message>
+    <message>
+        <source>5 s</source>
+        <translation>5 s</translation>
+    </message>
+    <message>
+        <source>EV</source>
+        <translation>Belichtung (EV)</translation>
+    </message>
+    <message>
+        <source>Grid lines</source>
+        <translation>Gitterlinien</translation>
+    </message>
+    <message>
+        <source>SD card</source>
+        <translation>SD-Karte</translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <translation>%1 frei</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>Einklappen</translation>
+    </message>
+    <message>
+        <source>Zoom · camera settings</source>
+        <translation>Zoom · Kameraeinstellungen</translation>
     </message>
 </context>
 <context>
@@ -9115,6 +9183,29 @@
     <message>
         <source>System</source>
         <translation>System</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleNavRail</name>
+    <message>
+        <source>Fly</source>
+        <translation>Fliegen</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <source>Saved missions</source>
+        <translation>Gespeicherte Missionen</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Flight actions</source>
+        <translation>Flugaktionen</translation>
     </message>
 </context>
 </TS>

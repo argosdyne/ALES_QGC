@@ -12,7 +12,8 @@ import "SimpleLidarQueue.js" as LidarQueue
 Item {
     id: fly
     property var vs
-    readonly property bool toastShown: toastBox.visible     // S36 toast is up (SimpleRoot stacks the restart toast above it)
+    readonly property bool toastShown: toastBox.visible     // S36 toast is up (SimpleRoot stacks the restart toast under it)
+    readonly property real nextToastY: toastBox.visible ? toastBox.y + toastBox.height + SimpleTheme.px(12) : toastBox.y
     readonly property var  _veh:    vs.vehicle
     readonly property var  _guided: globals.guidedControllerFlyView
     readonly property real _W:      width
@@ -121,72 +122,95 @@ Item {
         id: topBar
         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
         vs: fly.vs
+        canGoBack:          fly.canGoBack
+        payloadCount:       payloadPanel.count
+        payloadsOpen:       fly.payloadsOpen
         onMenuClicked:      simpleRoot.openMenu()
+        onBackClicked:      fly.goBack()
+        onPayloadsClicked:  { fly.closeTapMenu(); fly.cameraOpen = false; fly.payloadsOpen = !fly.payloadsOpen }
         onStatusClicked:    if (vs.state === "ground" || vs.state === "disconnected") fly.openSheet("preflight")
         onModeClicked:      if (vs.connected) fly.openSheet("mode")
         onChipClicked:      { fly.chipKind = which; fly.openSheet("chip") }
         onMessagesClicked:  if (vs.present) { _veh.resetAllMessages(); fly.openSheet("messages") }
     }
 
-    //------------------------------------------------------------------ Left actions (state rules)
-    Column {
-        id: actions
-        x: SimpleTheme.px(SimpleTheme.actionX)
-        y: SimpleTheme.px(SimpleTheme.actionY0)
-        // Figma step (200) while it fits; with four buttons (Advanced mode "More") the step shrinks so the last button
-        // stays above the telemetry bar (1920 x 1080: "More" was half under it, payload test 2026-11-20 #28)
-        readonly property real _kidsHeight: { var h = 0; for (var i = 0; i < visibleChildren.length; i++) h += visibleChildren[i].height; return h }
-        spacing: {
-            var d = SimpleTheme.px(SimpleTheme.actionStep - 148), n = visibleChildren.length
-            if (n < 2) return d
-            var room = telemetryBar.y - SimpleTheme.px(16) - y - _kidsHeight
-            return Math.max(SimpleTheme.px(4), Math.min(d, room / (n - 1)))
-        }
-        visible: vs.present
+    // v1.2 Back in the status strip: closes what is open over the fly screen, newest first; the video as main view
+    // goes back to the map
+    readonly property bool canGoBack: payloadsOpen || cameraOpen || rail.expanded || tapCoord.isValid
+                                      || mapControls.layersOpen || mapControls.tappedZones.length > 0 || videoMain
+    function goBack() {
+        if (tapCoord.isValid)                       closeTapMenu()
+        else if (mapControls.tappedZones.length > 0) mapControls.tappedZones = []
+        else if (mapControls.layersOpen)            mapControls.layersOpen = false
+        else if (payloadsOpen)                      payloadsOpen = false
+        else if (cameraOpen)                        cameraOpen = false
+        else if (rail.expanded)                     rail.expanded = false
+        else if (videoMain && typeof flightView !== "undefined") flightView.simpleShowMap()
+    }
 
-        SActionButton {
-            visible: (vs.state === "ground" || vs.lostOnGround)
+    //------------------------------------------------------------------ v1.2 navigation rail + flight actions (state rules)
+    SimpleNavRail {
+        id: navRail
+        anchors.left: parent.left; anchors.top: topBar.bottom; anchors.bottom: parent.bottom
+        menuOpen: simpleRoot.menuOpen
+        onMenuClicked: simpleRoot.menuOpen ? simpleRoot.closeMenu() : simpleRoot.openMenu()
+
+        // ground: one green button "Take off" (arms the motors); green only when ready (S02 safety logic)
+        SRailButton {
+            visible: vs.present && (vs.state === "ground" || vs.lostOnGround)
+            objectName: "takeoffAction"
+            kind: vs.readyToTakeOff ? "run" : "action"
             text: qsTr("Take off"); icon: "takeoff"
-            fill: vs.readyToTakeOff ? SimpleTheme.brandGreen : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
             onClicked: fly.openSheet(vs.readyToTakeOff ? "takeoff" : "preflight")
         }
-        SActionButton {
-            visible: (vs.state === "ground" || vs.lostOnGround) && vs.hasMission
+        SRailButton {
+            visible: vs.present && (vs.state === "ground" || vs.lostOnGround) && vs.hasMission
+            kind: "action"
             text: qsTr("Start mission"); icon: "play"
-            fill: vs.readyToTakeOff ? SimpleTheme.brandGreen : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
             onClicked: fly.openSheet(vs.readyToTakeOff ? "mission" : "preflight")
         }
-        SActionButton {
+        SRailButton {
             visible: vs.paused && vs.hasMission
+            kind: "run"
             text: qsTr("Resume"); icon: "play"
-            fill: SimpleTheme.brandGreen
             onClicked: fly._act(fly._guided.actionContinueMission)
         }
-        SActionButton {
+        SRailButton {
             visible: (vs.state === "flying" && !vs.tethered) || vs.lostInFlight
+            kind: vs.paused && vs.hasMission ? "action" : "run"     // one filled green button per screen
             enabled_: !vs.lost
             text: qsTr("Return home"); icon: "home"
             onClicked: fly.openSheet("rtl")
         }
-        SActionButton {
+        SRailButton {
             visible: vs.state === "flying" || vs.state === "returning" || vs.lostInFlight
+            kind: "action"
             enabled_: !vs.lost && !vs.landing
             text: qsTr("Land"); icon: "land"
             onClicked: fly.openSheet("land")
         }
-        SActionButton {
+        SRailButton {
             visible: (vs.state === "flying" && !vs.paused && !vs.tethered) || vs.state === "returning" || vs.lostInFlight
+            kind: "action"
             enabled_: !vs.lost && _veh && _veh.pauseVehicleSupported && vs.gpsLock >= 3   // QA F6
             text: qsTr("Pause"); icon: "pause"
             onClicked: fly._act(fly._guided.actionPause)
         }
         // S78 Advanced mode: More actions (arm on the ground, emergency stop, speed, set home, raw messages)
-        SActionButton {
-            visible: QGroundControl.corePlugin.advancedMode
+        SRailButton {
+            visible: vs.present && QGroundControl.corePlugin.advancedMode
             objectName: "moreActions"
+            kind: "action"
             text: qsTr("More"); icon: "menu"
             onClicked: fly.openSheet("more")
         }
+    }
+
+    // S11 tether height (Figma S11: right side under the camera panel, 112 px wide)
+    Column {
+        id: tetherHeightBox
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)
+        y: rail.y + rail.height + SimpleTheme.px(24)
         // S11 tether: height - / + in 5 m steps (classic change altitude); + is off near the cable limit
         Column {
             id: tetherHeight
@@ -219,11 +243,13 @@ Item {
         }
     }
 
-    //------------------------------------------------------------------ Camera rail (right)
+    //------------------------------------------------------------------ v1.2 camera panel (right, S04 / S04-1)
     SimpleCameraRail {
         id: rail
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24)
-        y: SimpleTheme.px(128)
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)
+        y: topBar.height + SimpleTheme.px(16)
+        maxHeight: parent.height - y - SimpleTheme.px(16)
+        settingsHelper: camSheet
         vehicle: fly._veh
         visible: vs.present
         blocked: fly.waitingVideo
@@ -231,34 +257,20 @@ Item {
         onSettingsClicked: { fly.closeTapMenu(); fly.payloadsOpen = false; fly.cameraOpen = !fly.cameraOpen }
     }
 
-    // S10: Payloads button under the camera rail (badge = connected payloads) and the panel left of the rail
-    Rectangle {
-        id: payloadsBtn
-        visible: vs.present && payloadPanel.count > 0
-        anchors.horizontalCenter: rail.horizontalCenter
-        y: rail.y + rail.height + SimpleTheme.px(16)
-        width: rail.width; height: SimpleTheme.px(124); radius: SimpleTheme.px(16)
-        color: fly.payloadsOpen ? SimpleTheme.accentTint : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
-        border.width: SimpleTheme.px(3); border.color: fly.payloadsOpen ? SimpleTheme.ok : SimpleTheme.line
-        Column {
-            anchors.centerIn: parent
-            SIcon { anchors.horizontalCenter: parent.horizontalCenter; name: "plus"; size: 44 }
-            SText { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Payloads"); size: 20 }
-        }
-        Rectangle {
-            anchors.right: parent.right; anchors.top: parent.top; anchors.margins: -SimpleTheme.px(6)
-            width: SimpleTheme.px(40); height: width; radius: width / 2
-            color: SimpleTheme.brandGreen
-            SText { anchors.centerIn: parent; text: payloadPanel.count; size: 22; bold: true }
-        }
-        MouseArea { anchors.fill: parent; onClicked: { fly.closeTapMenu(); fly.cameraOpen = false; fly.payloadsOpen = !fly.payloadsOpen } }
+    // S04-1: the expanded camera panel reaches the bottom; the video PiP moves to its left (FlyView)
+    Binding {
+        target: typeof flightView !== "undefined" ? flightView : null
+        property: "simplePipRightInset"
+        value: rail.visible && rail.expanded && fly.visible ? fly.width - rail.x : 0
     }
+
+    // S10: the Payloads button is in the status strip (v1.2); the panel opens left of the camera panel
     SimplePayloadPanel {
         id: payloadPanel
         visible: fly.payloadsOpen && vs.present
         anchors.right: rail.left; anchors.rightMargin: SimpleTheme.px(16) + fly.sideToolsWidth
         y: topBar.height + SimpleTheme.px(16)
-        maxHeight: SimpleTheme.px(810) - y          // above the video PiP (top at 830)
+        maxHeight: SimpleTheme.px(796) - y          // above the video PiP (top at 812)
         vs: fly.vs
         onCloseRequested: fly.payloadsOpen = false
         onLidarRefused: { fly.lidarRefusal = reason; lidarRefusalTimer.restart() }
@@ -268,7 +280,7 @@ Item {
         visible: fly.cameraOpen && vs.present
         anchors.right: rail.left; anchors.rightMargin: SimpleTheme.px(16) + fly.sideToolsWidth
         y: topBar.height + SimpleTheme.px(16)
-        maxHeight: SimpleTheme.px(810) - y
+        maxHeight: SimpleTheme.px(796) - y
         vehicle: fly._veh
         onCloseRequested: fly.cameraOpen = false
     }
@@ -277,10 +289,11 @@ Item {
     Rectangle {
         id: advValues
         visible: QGroundControl.corePlugin.advancedMode && vs.present && !fly.videoMain
-        x: SimpleTheme.px(SimpleTheme.telemetryX + 902 + 16)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
+        x: telemetryBar.x + telemetryBar.width + SimpleTheme.px(16)
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
         width: SimpleTheme.px(408); height: SimpleTheme.px(148)
-        radius: SimpleTheme.px(16); color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        radius: SimpleTheme.px(12); color: SimpleTheme.surfaceGlass
+        border.width: 1; border.color: SimpleTheme.lineSoft
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         readonly property var items: !v ? [] : [
@@ -305,11 +318,11 @@ Item {
         }
     }
 
-    //------------------------------------------------------------------ Telemetry bar (x = 24, bottom 24)
+    //------------------------------------------------------------------ Telemetry HUD (v1.2: x = 136, bottom 16)
     STelemetryBar {
         id: telemetryBar
         x: SimpleTheme.px(SimpleTheme.telemetryX)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
         vehicle: fly._veh
         visible: vs.present
         stale: vs.lost
@@ -401,8 +414,8 @@ Item {
     // Heading and attitude, right of the telemetry bar (direction sense when only the video is visible)
     Row {
         visible: fly.videoMain && vs.present
-        x: SimpleTheme.px(950)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
+        x: telemetryBar.x + telemetryBar.width + SimpleTheme.px(16)
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
         spacing: SimpleTheme.px(22)
         SCompass  { heading: fly._veh ? Number(fly._veh.heading.rawValue) : NaN }
         SAttitude { roll: fly._veh ? Number(fly._veh.roll.rawValue) : NaN; pitch: fly._veh ? Number(fly._veh.pitch.rawValue) : NaN }
@@ -413,6 +426,7 @@ Item {
         id: mapControls
         anchors.fill: parent
         tapMenuEnabled: vs.present
+        rightLimit: rail.visible ? rail.x - SimpleTheme.px(16) : parent.width - SimpleTheme.px(16)
         visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && typeof flightView !== "undefined"
         map: typeof flightView !== "undefined" ? flightView.simpleMap : null
         vehicle: fly._veh
@@ -421,8 +435,8 @@ Item {
     // S36: Go here in progress — above the telemetry bar, left of the map controls
     SimpleGoHereCard {
         id: goCard
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(1920 - 1366)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24 + 120 + 16)
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(1920 - 1456 + 16)    // left of the video PiP
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16 + 114 + 16)
         visible: active && vs.present && !fly.videoMain
         map: fly._map
         vehicle: fly._veh
@@ -492,7 +506,7 @@ Item {
         vs: fly.vs
         coordinate: fly.tapCoord
         zones: fly.tapZones
-        bottomLimit: height - SimpleTheme.px(24 + 120 + 16)
+        bottomLimit: height - SimpleTheme.px(16 + 114 + 16)
         onCloseRequested: fly.closeTapMenu()
         onGoHereRequested: fly.openSheet("gohere")
         onSetHomeRequested: fly.openSheet("sethome")
@@ -566,7 +580,7 @@ Item {
         // not cover the panel header (Tuleap bug #28587)
         readonly property real _panelLeft: payloadPanel.visible ? payloadPanel.x : camSheet.visible ? camSheet.x : parent.width
         readonly property bool _narrow: _panelLeft < parent.width
-        readonly property real _left: SimpleTheme.px(200)
+        readonly property real _left: SimpleTheme.px(112 + 24)    // right of the navigation rail
         // the space really free left of the panel (at least 320 px); a banner whose buttons do not fit beside the text
         // puts them on rows under it (SBanner._stack / _stack2), so it stays inside this width
         readonly property real bannerWidth: _narrow ? Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(1395), _panelLeft - SimpleTheme.px(16) - _left))
@@ -960,19 +974,30 @@ Item {
         onConfirmed: { fly._act(fly._guided.actionChangeAlt, null, changeM); fly.closeSheet() }
     }
 
-    //------------------------------------------------------------------ Toast
+    //------------------------------------------------------------------ Toast (v1.2: top centre under the status strip, dark panel,
+    // only the icon in the status colour)
     Rectangle {
         id: toastBox
         property string text:  ""
         property string level: "info"   // info | ok | danger
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24 + 120 + 16 + 104 + 16)
-        width: Math.min(toastText.implicitWidth + SimpleTheme.px(56), parent.width - SimpleTheme.px(160)); height: SimpleTheme.px(72); radius: height / 2
-        color: level === "danger" ? SimpleTheme.danger : level === "ok" ? SimpleTheme.brandGreen : SimpleTheme.withAlpha(SimpleTheme.surfaceRaised, 0.97)
-        border.width: level === "info" ? SimpleTheme.px(1) : 0; border.color: SimpleTheme.line
-        SText { id: toastText; anchors.centerIn: parent; width: Math.min(implicitWidth, toastBox.width - SimpleTheme.px(56)); elide: Text.ElideRight
-                text: toastBox.text; size: 26; medium: true }
+        // under the banners when one is up (they share the top centre)
+        y: bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(12) : topBar.height + SimpleTheme.px(16)
+        width: Math.min(toastRow.implicitWidth + SimpleTheme.px(48), parent.width - SimpleTheme.px(560)); height: SimpleTheme.px(56); radius: SimpleTheme.px(8)
+        color: SimpleTheme.surfaceGlass
+        border.width: level === "danger" ? SimpleTheme.px(2) : 1
+        border.color: level === "danger" ? SimpleTheme.danger : SimpleTheme.lineSoft
+        Row {
+            id: toastRow
+            anchors.centerIn: parent
+            spacing: SimpleTheme.px(12)
+            SIcon { name: toastBox.level === "ok" ? "check" : toastBox.level === "danger" ? "warn" : "info"; size: 28
+                    color: toastBox.level === "ok" ? SimpleTheme.ok : toastBox.level === "danger" ? SimpleTheme.danger : SimpleTheme.info
+                    anchors.verticalCenter: parent.verticalCenter }
+            SText { id: toastText; width: Math.min(implicitWidth, toastBox.parent.width - SimpleTheme.px(660)); elide: Text.ElideRight
+                    text: toastBox.text; size: 22; medium: true; anchors.verticalCenter: parent.verticalCenter }
+        }
         Timer { id: toastTimer; interval: 4000; onTriggered: toastBox.visible = false }
         MouseArea { anchors.fill: parent; onClicked: toastBox.visible = false }
     }

@@ -61,6 +61,8 @@ Item {
     function showVehicleSetup(category) { page = "setup"; vehicleSetupCategory = category ? category : "summary" }   // S58
     property string vehicleSetupCategory: "summary"
     function openMenu() { menu.open() }
+    function closeMenu() { menu.close() }
+    readonly property bool menuOpen: menu.opened
 
     // A changed value needs a restart (MainRootWindow._showRebootNotice ← core Fact). Replaces the classic message
     // box (Figma S60 / S101 notes, 2026-11-19). vehicle: drone restart (name = parameter) / app restart (name = setting).
@@ -217,23 +219,23 @@ Item {
         vs: vs
     }
 
-    // Restart toast (S36 toast style, on every page; Figma S60 / S101 notes, 2026-11-20). Fly screen: above the telemetry
-    // bar, stacked over the fly S36 toast when that one is up; full-screen video: near the bottom edge; other pages: under
-    // the header, where no page has buttons or editing hints. It takes no taps (closes on its timer).
+    // Restart toast (S36 toast style, on every page; Figma S60 / S101 notes, 2026-11-20). Fly screen (v1.2): top centre
+    // under the status strip, stacked under the fly S36 toast when that one is up; full-screen video: near the bottom
+    // edge; other pages: under the header, where no page has buttons or editing hints. It takes no taps (closes on its timer).
     Rectangle {
         id: restartToast
         property string text: ""
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
-        y: flyOverlay.visible ? parent.height - height - SimpleTheme.px(24 + 120 + 16 + 104 + 16) - (flyOverlay.toastShown ? height + SimpleTheme.px(12) : 0)
+        y: flyOverlay.visible ? flyOverlay.nextToastY
          : simpleRoot.page === "fly" ? parent.height - height - SimpleTheme.px(24)
          : SimpleTheme.px(104 + 16)
-        width: Math.min(restartToastText.implicitWidth + SimpleTheme.px(56), parent.width - SimpleTheme.px(80))
-        height: SimpleTheme.px(72); radius: height / 2
-        color: SimpleTheme.withAlpha(SimpleTheme.surfaceRaised, 0.97)
-        border.width: SimpleTheme.px(1); border.color: SimpleTheme.line
-        SText { id: restartToastText; anchors.centerIn: parent; width: Math.min(implicitWidth, restartToast.width - SimpleTheme.px(56))
-                elide: Text.ElideRight; text: restartToast.text; size: 26; medium: true }
+        width: Math.min(restartToastText.implicitWidth + SimpleTheme.px(48), parent.width - SimpleTheme.px(80))
+        height: SimpleTheme.px(56); radius: SimpleTheme.px(8)
+        color: SimpleTheme.surfaceGlass
+        border.width: 1; border.color: SimpleTheme.lineSoft
+        SText { id: restartToastText; anchors.centerIn: parent; width: Math.min(implicitWidth, restartToast.width - SimpleTheme.px(48))
+                elide: Text.ElideRight; text: restartToast.text; size: 22; medium: true }
         Timer { id: restartToastTimer; interval: 6000; onTriggered: restartToast.visible = false }
         onVisibleChanged: if (!visible && simpleRoot._rebootPending) simpleRoot._rebootToast()
     }

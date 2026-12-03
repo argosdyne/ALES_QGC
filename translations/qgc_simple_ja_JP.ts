@@ -4,12 +4,12 @@
 <context>
     <name>FlyView</name>
     <message>
-        <source>Map</source>
-        <translation>地図</translation>
+        <source>Swap with camera</source>
+        <translation>カメラと切替</translation>
     </message>
     <message>
-        <source>Camera</source>
-        <translation>カメラ</translation>
+        <source>Swap with map</source>
+        <translation>地図と切替</translation>
     </message>
 </context>
 <context>
@@ -526,10 +526,6 @@
     <message>
         <source>OK</source>
         <translation>OK</translation>
-    </message>
-    <message>
-        <source>Payloads</source>
-        <translation>ペイロード</translation>
     </message>
     <message>
         <source>Return to the tether station</source>
@@ -2583,10 +2579,6 @@
         <translation>要修正 1件</translation>
     </message>
     <message>
-        <source>Menu</source>
-        <translation>メニュー</translation>
-    </message>
-    <message>
         <source>FLIGHT MODE</source>
         <translation>フライトモード</translation>
     </message>
@@ -2633,6 +2625,26 @@
     <message>
         <source>%1 items to fix</source>
         <translation>要修正 %1件</translation>
+    </message>
+    <message>
+        <source>No drone</source>
+        <translation>ドローンなし</translation>
+    </message>
+    <message>
+        <source>Connection lost</source>
+        <translation>接続が切れました</translation>
+    </message>
+    <message>
+        <source>Connected · %1</source>
+        <translation>接続済み · %1</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>接続済み</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>戻る</translation>
     </message>
 </context>
 <context>
@@ -4519,6 +4531,62 @@
     <message>
         <source>Align</source>
         <translation>整列</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>写真</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>動画</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Camera settings</source>
+        <translation>カメラ設定</translation>
+    </message>
+    <message>
+        <source>Auto photos</source>
+        <translation>自動撮影</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>2 s</source>
+        <translation>2秒</translation>
+    </message>
+    <message>
+        <source>5 s</source>
+        <translation>5秒</translation>
+    </message>
+    <message>
+        <source>EV</source>
+        <translation>露出(EV)</translation>
+    </message>
+    <message>
+        <source>Grid lines</source>
+        <translation>グリッド線</translation>
+    </message>
+    <message>
+        <source>SD card</source>
+        <translation>SDカード</translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <translation>残り %1</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>閉じる</translation>
+    </message>
+    <message>
+        <source>Zoom · camera settings</source>
+        <translation>ズーム · カメラ設定</translation>
     </message>
 </context>
 <context>
@@ -9107,6 +9175,29 @@
     <message>
         <source>System</source>
         <translation>システム</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleNavRail</name>
+    <message>
+        <source>Fly</source>
+        <translation>飛行</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>ミッション</translation>
+    </message>
+    <message>
+        <source>Saved missions</source>
+        <translation>保存したミッション</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Flight actions</source>
+        <translation>飛行操作</translation>
     </message>
 </context>
 </TS>

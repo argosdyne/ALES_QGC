@@ -4,12 +4,12 @@
 <context>
     <name>FlyView</name>
     <message>
-        <source>Map</source>
-        <translation>지도</translation>
+        <source>Swap with camera</source>
+        <translation>카메라와 전환</translation>
     </message>
     <message>
-        <source>Camera</source>
-        <translation>카메라</translation>
+        <source>Swap with map</source>
+        <translation>지도와 전환</translation>
     </message>
 </context>
 <context>
@@ -526,10 +526,6 @@
     <message>
         <source>OK</source>
         <translation>확인</translation>
-    </message>
-    <message>
-        <source>Payloads</source>
-        <translation>페이로드</translation>
     </message>
     <message>
         <source>Return to the tether station</source>
@@ -2583,10 +2579,6 @@
         <translation>해결할 항목 1개</translation>
     </message>
     <message>
-        <source>Menu</source>
-        <translation>메뉴</translation>
-    </message>
-    <message>
         <source>FLIGHT MODE</source>
         <translation>비행 모드</translation>
     </message>
@@ -2633,6 +2625,26 @@
     <message>
         <source>%1 items to fix</source>
         <translation>해결할 항목 %1개</translation>
+    </message>
+    <message>
+        <source>No drone</source>
+        <translation>드론 없음</translation>
+    </message>
+    <message>
+        <source>Connection lost</source>
+        <translation>연결 끊김</translation>
+    </message>
+    <message>
+        <source>Connected · %1</source>
+        <translation>연결됨 · %1</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>연결됨</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>뒤로</translation>
     </message>
 </context>
 <context>
@@ -4519,6 +4531,62 @@
     <message>
         <source>Align</source>
         <translation>정렬</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>사진</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>영상</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>Camera settings</source>
+        <translation>카메라 설정</translation>
+    </message>
+    <message>
+        <source>Auto photos</source>
+        <translation>자동 촬영</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>꺼짐</translation>
+    </message>
+    <message>
+        <source>2 s</source>
+        <translation>2초</translation>
+    </message>
+    <message>
+        <source>5 s</source>
+        <translation>5초</translation>
+    </message>
+    <message>
+        <source>EV</source>
+        <translation>노출(EV)</translation>
+    </message>
+    <message>
+        <source>Grid lines</source>
+        <translation>격자선</translation>
+    </message>
+    <message>
+        <source>SD card</source>
+        <translation>SD 카드</translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <translation>%1 남음</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>접기</translation>
+    </message>
+    <message>
+        <source>Zoom · camera settings</source>
+        <translation>줌 · 카메라 설정</translation>
     </message>
 </context>
 <context>
@@ -9107,6 +9175,29 @@
     <message>
         <source>System</source>
         <translation>시스템</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleNavRail</name>
+    <message>
+        <source>Fly</source>
+        <translation>비행</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>미션</translation>
+    </message>
+    <message>
+        <source>Saved missions</source>
+        <translation>미션 목록</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <source>Flight actions</source>
+        <translation>비행 동작</translation>
     </message>
 </context>
 </TS>

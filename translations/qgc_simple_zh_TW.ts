@@ -4,12 +4,12 @@
 <context>
     <name>FlyView</name>
     <message>
-        <source>Map</source>
-        <translation>地圖</translation>
+        <source>Swap with camera</source>
+        <translation>切換至相機</translation>
     </message>
     <message>
-        <source>Camera</source>
-        <translation>相機</translation>
+        <source>Swap with map</source>
+        <translation>切換至地圖</translation>
     </message>
 </context>
 <context>
@@ -526,10 +526,6 @@
     <message>
         <source>OK</source>
         <translation>OK</translation>
-    </message>
-    <message>
-        <source>Payloads</source>
-        <translation>酬載</translation>
     </message>
     <message>
         <source>Return to the tether station</source>
@@ -2583,10 +2579,6 @@
         <translation>1 個項目需處理</translation>
     </message>
     <message>
-        <source>Menu</source>
-        <translation>選單</translation>
-    </message>
-    <message>
         <source>FLIGHT MODE</source>
         <translation>飛行模式</translation>
     </message>
@@ -2633,6 +2625,26 @@
     <message>
         <source>%1 items to fix</source>
         <translation>%1 個項目需處理</translation>
+    </message>
+    <message>
+        <source>No drone</source>
+        <translation>沒有無人機</translation>
+    </message>
+    <message>
+        <source>Connection lost</source>
+        <translation>連線中斷</translation>
+    </message>
+    <message>
+        <source>Connected · %1</source>
+        <translation>已連線 · %1</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>已連線</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>返回</translation>
     </message>
 </context>
 <context>
@@ -4519,6 +4531,62 @@
     <message>
         <source>Align</source>
         <translation>對齊</translation>
+    </message>
+    <message>
+        <source>Photo</source>
+        <translation>照片</translation>
+    </message>
+    <message>
+        <source>Video</source>
+        <translation>影片</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Camera settings</source>
+        <translation>相機設定</translation>
+    </message>
+    <message>
+        <source>Auto photos</source>
+        <translation>自動拍攝</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>2 s</source>
+        <translation>2 秒</translation>
+    </message>
+    <message>
+        <source>5 s</source>
+        <translation>5 秒</translation>
+    </message>
+    <message>
+        <source>EV</source>
+        <translation>曝光 (EV)</translation>
+    </message>
+    <message>
+        <source>Grid lines</source>
+        <translation>格線</translation>
+    </message>
+    <message>
+        <source>SD card</source>
+        <translation>SD 卡</translation>
+    </message>
+    <message>
+        <source>%1 free</source>
+        <translation>剩餘 %1</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <translation>收合</translation>
+    </message>
+    <message>
+        <source>Zoom · camera settings</source>
+        <translation>變焦 · 相機設定</translation>
     </message>
 </context>
 <context>
@@ -9107,6 +9175,29 @@
     <message>
         <source>System</source>
         <translation>系統</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleNavRail</name>
+    <message>
+        <source>Fly</source>
+        <translation>飛行</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>任務</translation>
+    </message>
+    <message>
+        <source>Saved missions</source>
+        <translation>已儲存的任務</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <source>Flight actions</source>
+        <translation>飛行動作</translation>
     </message>
 </context>
 </TS>

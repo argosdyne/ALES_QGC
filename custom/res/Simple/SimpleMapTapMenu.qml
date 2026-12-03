@@ -103,12 +103,12 @@ Item {
         width: SimpleTheme.px(460)
         height: col.height + SimpleTheme.px(32)
         // right of the pin, or left of it when there is no room; inside the free map area
-        // (left of the map control column at x 1382 and the camera rail, so neither is covered)
+        // (v1.2: right of the navigation rail, left of the map control column at x 1544 and the camera panel)
         x: {
             var right = tm._pt.x + _gap
             var left  = tm._pt.x - _gap - width
-            var maxX  = SimpleTheme.px(1366) - width
-            return right <= maxX ? right : Math.max(SimpleTheme.px(180), Math.min(left, maxX))
+            var maxX  = SimpleTheme.px(1528) - width
+            return right <= maxX ? right : Math.max(SimpleTheme.px(SimpleTheme.telemetryX), Math.min(left, maxX))
         }
         y: Math.max(SimpleTheme.px(SimpleTheme.topBarHeight + 16), Math.min(tm._pt.y - SimpleTheme.px(60), tm.bottomLimit - height))
         radius: SimpleTheme.px(16)

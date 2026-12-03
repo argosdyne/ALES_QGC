@@ -3,18 +3,20 @@ import QtPositioning 5.12
 import QGroundControl 1.0
 import "."
 
-// Figma S30 map controls & layers (1920 x 1080 design):
-// - button column left of the PiP (x 1382, bottom 24): Layers, Drone (centre on the drone), Me (centre on this
-//   device), zoom + / −
-// - Layers panel left of the column: map style, flight trail, keep drone in view, offline map status.
+// Figma v1.2 S30 map controls & layers (1920 x 1080 design):
+// - button column top right, left of the camera panel (y 112): Layers, Drone (centre on the drone), Me (centre on
+//   this device), zoom + / −
+// - Layers panel next to the camera panel, the column moves left of it: map style, flight trail, keep drone in view,
+//   offline map status.
 //   The "Flight zones" switch stays hidden until flight zone data exists (decision 2026-11-15)
-// - scale bar top left under the menu (x 180, y 130; decision 2026-11-15)
+// - scale bar top left, right of the navigation rail (x 184, y 130)
 // Hidden while the video is the main view (S18).
 Item {
     id: mc
     property var map: null              // FlyViewMap (flightView.simpleMap)
     property var vehicle: null
     property bool layersOpen: false
+    property real rightLimit: SimpleTheme.px(1640 - 16)    // left edge of the camera panel, minus the gap
 
     readonly property var  _fm:   QGroundControl.settingsManager.flightMapSettings
     readonly property var  _fly:  QGroundControl.settingsManager.flyViewSettings
@@ -102,7 +104,7 @@ Item {
     // ---------------------------------------------------------------- scale bar (top left)
     Rectangle {
         id: scale
-        x: SimpleTheme.px(180); y: SimpleTheme.px(130)
+        x: SimpleTheme.px(184); y: SimpleTheme.px(130)
         width: Math.max(SimpleTheme.px(148), scaleBar.width + SimpleTheme.px(28)); height: SimpleTheme.px(54)
         radius: SimpleTheme.px(12)
         color: SimpleTheme.withAlpha(SimpleTheme.bgBase, 0.6)
@@ -143,8 +145,8 @@ Item {
     // does not cover the third action button in flight.
     Rectangle {
         visible: mc._zonesShown && mc._zoneCount > 0
-        x: SimpleTheme.px(190)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(1080 - 936 + 16)
+        x: SimpleTheme.px(SimpleTheme.telemetryX)
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(1080 - 950 + 16)     // above the telemetry HUD
         width: legendCol.width + SimpleTheme.px(36); height: legendCol.height + SimpleTheme.px(28)
         radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
@@ -172,12 +174,12 @@ Item {
         }
     }
 
-    // ---------------------------------------------------------------- button column (left of the PiP)
+    // ---------------------------------------------------------------- button column (top right, left of the camera panel)
     Column {
         id: col
-        x: SimpleTheme.px(1382)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
-        width: SimpleTheme.px(90)
+        x: mc.layersOpen ? panel.x - SimpleTheme.px(16) - width : mc.rightLimit - width
+        y: SimpleTheme.px(112)
+        width: SimpleTheme.px(80)
         spacing: SimpleTheme.px(8)
 
         component MapBtn: Rectangle {
@@ -186,11 +188,13 @@ Item {
             property bool enabled_: true
             signal clicked()
             anchors.horizontalCenter: parent.horizontalCenter
-            width: SimpleTheme.px(80); height: width; radius: SimpleTheme.px(16)
+            width: SimpleTheme.px(80); height: width
             opacity: enabled_ ? 1 : 0.4
-            color: active ? SimpleTheme.brandGreen
+            radius: SimpleTheme.px(12)
+            color: active ? SimpleTheme.accentTint
                           : (ma.pressed ? SimpleTheme.surfaceControl : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.9))
-            SIcon { anchors.centerIn: parent; name: parent.icon; size: 44 }
+            border.width: active ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
+            SIcon { anchors.centerIn: parent; name: parent.icon; size: 44; color: parent.active ? SimpleTheme.brandGreen : SimpleTheme.textPrimary }
             MouseArea { id: ma; anchors.fill: parent; enabled: parent.enabled_; onClicked: parent.clicked() }
         }
 
@@ -198,14 +202,14 @@ Item {
         MapBtn { icon: "locate"; enabled_: mc._vehOk; onClicked: mc.centerOn(mc.vehicle.coordinate) }
         MapBtn { icon: "pin";    enabled_: mc._gcs.isValid; onClicked: mc.centerOn(mc._gcs) }
         Rectangle {
-            width: SimpleTheme.px(90); height: SimpleTheme.px(130); radius: SimpleTheme.px(16)
+            width: SimpleTheme.px(80); height: SimpleTheme.px(130); radius: SimpleTheme.px(12)
             color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.9)
             Column {
                 anchors.centerIn: parent
                 Repeater {
                     model: [["plus", 1], ["minus", -1]]
                     Rectangle {
-                        width: SimpleTheme.px(88); height: SimpleTheme.px(64); radius: SimpleTheme.px(16)
+                        width: SimpleTheme.px(80); height: SimpleTheme.px(64); radius: SimpleTheme.px(12)
                         color: zma.pressed ? SimpleTheme.surfaceControl : "transparent"
                         SIcon { anchors.centerIn: parent; name: modelData[0]; size: 40 }
                         MouseArea { id: zma; anchors.fill: parent; onClicked: mc.zoomBy(modelData[1]) }
@@ -224,8 +228,8 @@ Item {
     Rectangle {
         id: panel
         visible: mc.layersOpen
-        anchors.right: col.left; anchors.rightMargin: SimpleTheme.px(24)
-        y: col.y + SimpleTheme.px(254) - height     // bottom level with the zoom box top (Figma: 916)
+        x: mc.rightLimit - width
+        y: SimpleTheme.px(112)
         width: SimpleTheme.px(520); height: pcol.height + SimpleTheme.px(48)
         radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.98)
@@ -314,7 +318,7 @@ Item {
         id: zoneDetails
         readonly property var zone: mc.tappedZones.length > 0 ? mc.tappedZones[0] : null
         visible: !!zone
-        x: SimpleTheme.px(1336); y: SimpleTheme.px(300)
+        x: col.x - SimpleTheme.px(16) - width; y: SimpleTheme.px(112)
         width: SimpleTheme.px(560); height: zcol.height + SimpleTheme.px(50)
         radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.96)

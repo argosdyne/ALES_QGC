@@ -7,6 +7,7 @@ Rectangle {
     property var    model:          []
     property int    currentIndex:   0
     property real   designWidth:    300
+    property real   textSize:       24
     signal activated(int index)
 
     width:  SimpleTheme.px(designWidth)
@@ -33,7 +34,7 @@ Rectangle {
                     width: parent.width - SimpleTheme.px(8)
                     horizontalAlignment: Text.AlignHCenter
                     text: modelData
-                    size: 24
+                    size: seg.textSize
                     bold: true
                     fitMin: 0.8
                     color: index === seg.currentIndex ? SimpleTheme.textPrimary : SimpleTheme.textSecondary

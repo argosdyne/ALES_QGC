@@ -223,6 +223,8 @@
         <file alias="SimpleTakeoffSheet.qml">res/Simple/SimpleTakeoffSheet.qml</file>
         <file alias="SimpleTheme.qml">res/Simple/SimpleTheme.qml</file>
         <file alias="SimpleTopBar.qml">res/Simple/SimpleTopBar.qml</file>
+        <file alias="SimpleNavRail.qml">res/Simple/SimpleNavRail.qml</file>
+        <file alias="SRailButton.qml">res/Simple/SRailButton.qml</file>
         <file alias="SimpleVehicleState.qml">res/Simple/SimpleVehicleState.qml</file>
         <file alias="qmldir">res/Simple/qmldir</file>
         <file alias="icons/back.svg">res/Simple/icons/back.svg</file>
@@ -243,6 +245,10 @@
         <file alias="icons/grid.svg">res/Simple/icons/grid.svg</file>
         <file alias="icons/help.svg">res/Simple/icons/help.svg</file>
         <file alias="icons/home.svg">res/Simple/icons/home.svg</file>
+        <file alias="icons/speed.svg">res/Simple/icons/speed.svg</file>
+        <file alias="icons/payload.svg">res/Simple/icons/payload.svg</file>
+        <file alias="icons/clock.svg">res/Simple/icons/clock.svg</file>
+        <file alias="logo.png">res/Simple/logo.png</file>
         <file alias="icons/info.svg">res/Simple/icons/info.svg</file>
         <file alias="icons/land.svg">res/Simple/icons/land.svg</file>
         <file alias="icons/layers.svg">res/Simple/icons/layers.svg</file>
