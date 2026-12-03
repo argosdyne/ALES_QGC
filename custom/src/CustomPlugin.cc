@@ -161,6 +161,19 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
         old.remove(QStringLiteral("simpleAdminLockUntil"));
         old.endGroup();
     }
+    // Once: a mission hover speed of 10 m/s was written by loading a plan of an earlier build (the default was 10, the
+    // loader copied the file's value): back to the 5 m/s default (company WPNAV_SPEED; code review 2026-12-04)
+    {
+        QSettings once;
+        const QString doneKey = QStringLiteral("Custom/simpleHoverSpeedReset20261204");
+        if (!once.value(doneKey, false).toBool()) {
+            Fact* hover = toolbox->settingsManager()->appSettings()->offlineEditingHoverSpeed();
+            if (hover && qFuzzyCompare(hover->rawValue().toDouble(), 10.0)) {
+                hover->setRawValue(hover->rawDefaultValue());
+            }
+            once.setValue(doneKey, true);
+        }
+    }
     // Advanced mode is restored; the classic screens are not (they open from S44 only)
     _advancedMode = _settings->simpleAdvancedMode()->rawValue().toBool();
     setShowAdvancedUI(false);
