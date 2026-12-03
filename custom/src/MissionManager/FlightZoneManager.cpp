@@ -2003,8 +2003,12 @@ void FlightZoneManager::processJsonFile(const QJsonDocument& jsonDoc)
         double floorMeters = altitudeFloor.value("meters").toDouble();
 
         if (type == "Polygon") {
-            if(category == "airspace") continue;
-            if (ceilingMeters > 500) continue;
+            // Load limit (f6468b33a): large "airspace" features and zones reaching above 500 m are skipped only when
+            // they are information zones. A prohibited or authorisation zone is always kept, whatever its category
+            // or ceiling, so it is drawn, warned about and blocks take-off / plan sending (code review max finding
+            // 12). A zone that starts above 500 m cannot be reached (height limit 120 m) and is skipped.
+            if (floorMeters > 500) continue;
+            if ((category == "airspace" || ceilingMeters > 500) && aqgcZoneClass(properties) == 3) continue;
             //if(parsedPolygons.count() > 30) continue;
 
             QJsonArray coordinates = geometry["coordinates"].toArray();
