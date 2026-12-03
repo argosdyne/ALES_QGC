@@ -408,8 +408,22 @@ QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
     }
 
     if (fClearSettingsOptions) {
+        // AQGC: a settings reset from the app ("Reset all settings", Delete my data > App settings) keeps the MAVLink
+        // signing key and the radio certificate pins: without the key a signed drone ignores every command until it is
+        // paired again over USB (code review 2026-12-04). Delete my data > Accounts and keys removes them on purpose.
+        QList<QPair<QString, QVariant>> keep;
+        if (!_runningUnitTests && settings.contains(_deleteAllSettingsKey)) {
+            for (const QString& k : settings.allKeys()) {
+                if (k.startsWith(QStringLiteral("MAVLinkSigning/")) || k.startsWith(QStringLiteral("SecureStore/doodlePin/"))) {
+                    keep.append(qMakePair(k, settings.value(k)));
+                }
+            }
+        }
         // User requested settings to be cleared on command line
         settings.clear();
+        for (const auto& kv : keep) {
+            settings.setValue(kv.first, kv.second);
+        }
         QFile::remove(_settingsBackupPath(settings.fileName()));    // AQGC: a cleared start must not come back from the backup
 
         // Clear parameter cache
