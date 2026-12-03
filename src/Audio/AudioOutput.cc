@@ -26,6 +26,19 @@ AudioOutput::AudioOutput(QGCApplication* app, QGCToolbox* toolbox)
         return;
     }
 
+    _retryTimer.setInterval(kRetryIntervalMs);
+    connect(&_retryTimer, &QTimer::timeout, this, &AudioOutput::_retryEngine);
+    _createEngine();
+}
+
+void AudioOutput::_createEngine()
+{
+    if (_tts) {
+        _tts->disconnect(this);
+        _tts->deleteLater();
+    }
+    _createCount++;
+    _lastCreate.start();
     _tts = new QTextToSpeech(this);
 
     //-- Force TTS engine to English as all incoming messages from the autopilot
@@ -34,6 +47,38 @@ AudioOutput::AudioOutput(QGCApplication* app, QGCToolbox* toolbox)
     _tts->setLocale(QLocale("en_US"));
 #endif
     connect(_tts, &QTextToSpeech::stateChanged, this, &AudioOutput::_stateChanged);
+    if (_tts->state() == QTextToSpeech::BackendError) {
+        qWarning() << "Text to speech engine not ready (attempt" << _createCount << "), retry in" << kRetryIntervalMs / 1000 << "s";
+        if (_createCount < kMaxCreates) {
+            _retryTimer.start();
+        }
+    } else {
+        _retryTimer.stop();
+        if (_createCount > 1) {
+            qInfo() << "Text to speech engine ready after" << _createCount << "attempts";
+        }
+        _stateChanged(_tts->state());       // speak what was queued while the engine was not there
+    }
+}
+
+void AudioOutput::_retryEngine()
+{
+    if (_tts && _tts->state() != QTextToSpeech::BackendError) {
+        _retryTimer.stop();
+        return;
+    }
+    _createEngine();
+}
+
+void AudioOutput::_queue(const QString& text)
+{
+    if (!_texts.contains(text)) {
+        //-- Some arbitrary limit
+        if (_texts.size() > 20) {
+            _texts.removeFirst();
+        }
+        _texts.append(text);
+    }
 }
 
 void AudioOutput::say(const QString& inText)
@@ -47,14 +92,14 @@ void AudioOutput::say(const QString& inText)
     muted |= qgcApp()->runningUnitTests();
     if (!muted && !qgcApp()->runningUnitTests()) {
         QString text = fixTextMessageForAudio(inText);
-        if(_tts->state() == QTextToSpeech::Speaking) {
-            if(!_texts.contains(text)) {
-                //-- Some arbitrary limit
-                if(_texts.size() > 20) {
-                    _texts.removeFirst();
-                }
-                _texts.append(text);
+        if (_tts->state() == QTextToSpeech::BackendError) {
+            // AQGC (Tuleap #22893): keep the text and try the engine again (not more often than every 5 s)
+            _queue(text);
+            if (_createCount < kMaxCreates && (!_lastCreate.isValid() || _lastCreate.elapsed() >= kMinRecreateMs)) {
+                _createEngine();
             }
+        } else if(_tts->state() == QTextToSpeech::Speaking) {
+            _queue(text);
         } else {
             _tts->say(text);
         }

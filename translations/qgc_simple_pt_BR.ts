@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>Apague fotos ou vídeos do controle.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>Parada de emergência enviada — motores param</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9100,6 +9104,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>As configurações do app foram restauradas do backup.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>Modo de voo alterado para Manter posição (piloto) (o drone ligou em Stabilize).</translation>
     </message>
 </context>
 <context>

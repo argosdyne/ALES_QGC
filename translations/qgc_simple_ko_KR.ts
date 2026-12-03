@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>조종기의 사진이나 영상을 지우세요.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>비상 정지를 보냈습니다 — 모터가 멈춥니다</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9092,6 +9096,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>앱 설정을 백업에서 복구했습니다.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>비행 모드를 위치 유지(조종사)로 바꿨습니다 (드론이 수동(자동 수평)으로 켜짐).</translation>
     </message>
 </context>
 <context>

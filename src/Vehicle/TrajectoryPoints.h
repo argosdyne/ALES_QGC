@@ -12,6 +12,7 @@
 #include "QmlObjectListModel.h"
 
 #include <QGeoCoordinate>
+#include <QElapsedTimer>
 
 class Vehicle;
 
@@ -43,6 +44,15 @@ private:
     QVariantList    _points;
     QGeoCoordinate  _lastPoint;
     double          _lastAzimuth;
+    // AQGC (Tuleap #7769): a position that would need more than _maxSpeed from the last point is held back; it is taken
+    // (without adding distance) only when the next ones agree with it, e.g. after a real GPS re-fix far away.
+    QElapsedTimer   _lastPointTimer;
+    QGeoCoordinate  _jumpCandidate;
+    QElapsedTimer   _jumpCandidateTimer;
+    int             _jumpConfirmations = 0;
+    static constexpr double _maxSpeed = 120.0;              ///< m/s, far above any multirotor
+    static constexpr double _jumpMinDistance = 100.0;       ///< m, smaller steps are never treated as jumps
+    static constexpr int    _jumpConfirmationsNeeded = 3;
 
     static constexpr double _distanceTolerance = 2.0;
     static constexpr double _azimuthTolerance = 1.5;

@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>送信機の写真や動画を削除してください。</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>緊急停止を送信しました — モーターが停止します</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9092,6 +9096,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>アプリ設定をバックアップから復元しました。</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>飛行モードを位置保持（操縦者）に変更しました（機体は Stabilize で起動）。</translation>
     </message>
 </context>
 <context>

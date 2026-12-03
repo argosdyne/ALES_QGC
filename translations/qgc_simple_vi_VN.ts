@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>Hãy xóa ảnh hoặc video trên bộ điều khiển.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>Đã gửi dừng khẩn cấp — động cơ dừng</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9092,6 +9096,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>Đã khôi phục cài đặt ứng dụng từ bản sao lưu.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>Đã đổi chế độ bay sang Giữ vị trí (phi công) (drone khởi động ở Stabilize).</translation>
     </message>
 </context>
 <context>

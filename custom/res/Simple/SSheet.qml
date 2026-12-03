@@ -20,7 +20,8 @@ Popup {
     parent: Overlay.overlay
     modal: true
     focus: true
-    closePolicy: closeOnOutside ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.CloseOnEscape
+    // Tuleap #9614: no close on a tap outside while the on-screen keyboard is up (taps while it opens or closes)
+    closePolicy: closeOnOutside && !Qt.inputMethod.visible ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.CloseOnEscape
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? Math.max(SimpleTheme.px(16), Math.round((parent.height - height) / 2)) : 0
     width: Math.min(SimpleTheme.px(designWidth), parent ? parent.width - SimpleTheme.px(32) : SimpleTheme.px(designWidth))

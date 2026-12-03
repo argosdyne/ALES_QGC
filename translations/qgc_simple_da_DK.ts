@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>Slet fotos eller videoer på fjernbetjeningen.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>Nødstop sendt — motorerne stopper</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9100,6 +9104,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>App-indstillingerne blev gendannet fra sikkerhedskopien.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>Flyvetilstand ændret til Hold position (pilot) (dronen startede i Stabilize).</translation>
     </message>
 </context>
 <context>

@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>Fotos oder Videos auf der Fernsteuerung löschen.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>Not-Aus gesendet — Motoren stoppen</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9100,6 +9104,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>App-Einstellungen wurden aus der Sicherung wiederhergestellt.</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>Flugmodus auf Position halten (Pilot) gestellt (die Drohne startete in Stabilize).</translation>
     </message>
 </context>
 <context>

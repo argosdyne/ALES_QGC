@@ -723,6 +723,10 @@
         <source>Delete photos or videos on the controller.</source>
         <translation>請刪除遙控器上的照片或影片。</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — motors stop</source>
+        <translation>已送出緊急停止——馬達將停止</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9092,6 +9096,10 @@
     <message>
         <source>App settings were restored from the backup.</source>
         <translation>已從備份還原 App 設定。</translation>
+    </message>
+    <message>
+        <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
+        <translation>已將飛行模式改為定點懸停（手動）（無人機以自穩模式開機）。</translation>
     </message>
 </context>
 <context>

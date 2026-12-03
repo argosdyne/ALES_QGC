@@ -433,6 +433,13 @@ Item {
             if (QGroundControl.corePlugin.simpleArrivalAlert) QGroundControl.corePlugin.simpleArrivalAlert(qsTr("Arrived"))
         }
     }
+    // Tuleap #25426 (Figma S78 note): the joystick Emergency key gave only a voice message
+    Connections {
+        target: fly._veh
+        ignoreUnknownSignals: true
+        function onMotorEmergencyStopSent() { fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+    }
+
     // keep the "Arrived" pin a few seconds, then clear the Go here target from the map
     Timer { id: arrivedClear; interval: 5000; onTriggered: if (fly._map && fly._map.gotoArrivalConfirmed) fly._map.clearGotoProgress() }
 
