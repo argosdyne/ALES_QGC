@@ -65,6 +65,7 @@ Rectangle {
     readonly property bool _inMission: !!vs && vs.present && vs.vehicle.flightMode === vs.vehicle.missionFlightMode
     on_ArmedChanged: {
         if (_armed) {
+            decide.stop()                              // armed again within 1.5 s: no card for the last disarm
             _wasArmed = true; _wasInMission = _inMission; _battAtArm = vs.batteryPct
             shown = false; resumed = false; resuming = false; resumeFailed = false
         } else if (_wasArmed) {
