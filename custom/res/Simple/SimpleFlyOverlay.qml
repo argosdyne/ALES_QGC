@@ -16,6 +16,12 @@ Item {
     readonly property real nextToastY: toastBox.visible ? toastBox.y + toastBox.height + SimpleTheme.px(12) : toastBox.y
     readonly property var  _veh:    vs.vehicle
     readonly property var  _guided: globals.guidedControllerFlyView
+    // Resume (mission) only for a paused mission: not after a paused return / landing (the return latch), not for a
+    // stopped Go here, and only where the classic showContinueMission allows it (mission confirmed, not on its last
+    // item, no Go here in progress). Code review max finding 2: Resume flew the mission out again from a paused
+    // failsafe return.
+    readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused
+                                       && !!_guided && _guided.showContinueMission
     readonly property real _W:      width
     readonly property real _H:      height
 
@@ -171,14 +177,14 @@ Item {
             onClicked: fly.openSheet(vs.readyToTakeOff ? "mission" : "preflight")
         }
         SRailButton {
-            visible: vs.paused && vs.hasMission
+            visible: fly._canResume
             kind: "run"
             text: qsTr("Resume"); icon: "play"
             onClicked: fly._act(fly._guided.actionContinueMission)
         }
         SRailButton {
             visible: (vs.state === "flying" && !vs.tethered) || vs.lostInFlight
-            kind: vs.paused && vs.hasMission ? "action" : "run"     // one filled green button per screen
+            kind: fly._canResume ? "action" : "run"     // one filled green button per screen
             enabled_: !vs.lost
             text: qsTr("Return home"); icon: "home"
             onClicked: fly.openSheet("rtl")
@@ -798,10 +804,10 @@ Item {
             visible: vs.paused
             level: "info"; icon: "pause"
             title: qsTr("Paused — holding position")
-            detail: vs.hasMission ? qsTr("Mission paused. Resume continues from the current waypoint.")
+            detail: fly._canResume ? qsTr("Mission paused. Resume continues from the current waypoint.")
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
                   : qsTr("Use Return home or Land, or change the flight mode.")
-            actionText: vs.hasMission ? qsTr("Resume mission") : ""
+            actionText: fly._canResume ? qsTr("Resume mission") : ""
             onAction: fly._act(fly._guided.actionContinueMission)
         }
     }
