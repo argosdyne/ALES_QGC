@@ -142,6 +142,10 @@ PrivacyData::PrivacyData(LinkSecurity* linkSecurity, QObject* parent)
     : QObject(parent)
     , _linkSecurity(linkSecurity)
 {
+    _storageTimer.setInterval(60 * 1000);
+    connect(&_storageTimer, &QTimer::timeout, this, &PrivacyData::_checkStorage);
+    _storageTimer.start();
+    QTimer::singleShot(0, this, &PrivacyData::_checkStorage);
     connect(&_scanWatcher, &QFutureWatcher<QVariantMap>::finished, this, [this]() {
         _sizes = _scanWatcher.result();
         emit sizesChanged();
@@ -338,4 +342,43 @@ QString PrivacyData::makeFolder(const QString& parent, const QString& name) cons
         return QString();
     }
     return QDir::fromNativeSeparators(d.absoluteFilePath(clean));
+}
+
+//-----------------------------------------------------------------------------
+// Tuleap #26536 / #26657 (Figma S114): free space on this device
+bool PrivacyData::settingsRestored() const
+{
+    return qgcApp() && qgcApp()->settingsRestoredFromBackup();
+}
+
+void PrivacyData::_checkStorage()
+{
+    QStringList paths { QFileInfo(QSettings().fileName()).absolutePath(), QDir::tempPath() };
+    SettingsManager* sm = qgcApp() && qgcApp()->toolbox() ? qgcApp()->toolbox()->settingsManager() : nullptr;
+    if (sm && sm->appSettings()) {
+        paths << sm->appSettings()->savePath()->rawValue().toString();
+    }
+    qint64 freeBytes = -1;
+    for (const QString& p : paths) {
+        if (p.isEmpty() || !QFileInfo::exists(p)) {
+            continue;
+        }
+        const QStorageInfo info(p);
+        if (info.isValid() && info.isReady() && (freeBytes < 0 || info.bytesAvailable() < freeBytes)) {
+            freeBytes = info.bytesAvailable();
+        }
+    }
+    const int  freeMB   = freeBytes < 0 ? -1 : int(freeBytes / (1024 * 1024));
+    const bool known    = freeMB >= 0;
+    const bool low      = known && (_storageLow      ? freeMB < 1000 : freeMB < 500);
+    const bool critical = known && (_storageCritical ? freeMB < 300  : freeMB < 200);
+    if (freeMB != _storageFreeMB || low != _storageLow || critical != _storageCritical) {
+        if (low != _storageLow || critical != _storageCritical) {
+            qWarning() << "Device storage" << freeMB << "MB free, low" << low << "critical" << critical;
+        }
+        _storageFreeMB   = freeMB;
+        _storageLow      = low;
+        _storageCritical = critical;
+        emit storageChanged();
+    }
 }

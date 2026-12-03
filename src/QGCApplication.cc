@@ -17,6 +17,9 @@
  */
 
 #include <QFile>
+#include <QSaveFile>
+#include <QStandardPaths>
+#include <QStorageInfo>
 #include <QRegularExpression>
 #include <QFontDatabase>
 #include <QFont>
@@ -196,6 +199,48 @@ static QObject* shapeFileHelperSingletonFactory(QQmlEngine*, QJSEngine*)
     return new ShapeFileHelper;
 }
 
+//-----------------------------------------------------------------------------
+// AQGC (Tuleap #26536, #26657): settings file protection. A copy of the settings file (<ini>.bak) is written at start
+// and at a normal shutdown, only from a file Qt read without error and with enough keys. At start, a missing, empty or
+// unreadable settings file is replaced by that copy. QSettings errors are logged (they were never checked).
+static const int kSettingsBackupMinKeys = 5;
+
+static QString _settingsBackupPath(const QString& iniPath)
+{
+    return iniPath + QStringLiteral(".bak");
+}
+
+static void _logSettingsStatus(QSettings& settings, const char* when)
+{
+    if (settings.status() != QSettings::NoError) {
+        qWarning() << "Settings file" << settings.fileName() << when << "status"
+                   << (settings.status() == QSettings::AccessError ? "AccessError" : "FormatError");
+    }
+}
+
+static void _writeSettingsBackup(const char* when)
+{
+    QSettings settings;
+    settings.sync();
+    _logSettingsStatus(settings, when);
+    if (settings.status() != QSettings::NoError || settings.allKeys().count() < kSettingsBackupMinKeys) {
+        return;
+    }
+    QFile in(settings.fileName());
+    if (!in.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    const QByteArray data = in.readAll();
+    in.close();
+    if (data.isEmpty()) {
+        return;
+    }
+    QSaveFile out(_settingsBackupPath(settings.fileName()));     // atomic: a full disk keeps the previous copy
+    if (!out.open(QIODevice::WriteOnly) || out.write(data) != data.size() || !out.commit()) {
+        qWarning() << "Settings backup" << when << "not written:" << out.errorString();
+    }
+}
+
 QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
     : QApplication          (argc, argv)
     , _runningUnitTests     (unitTesting)
@@ -295,8 +340,57 @@ QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
 
     this->setApplicationVersion(QString(APP_VERSION_STR));
 
+    // AQGC (Tuleap #26657): the test log of 2026-11-11 shows five start-ups in a row dying with SIGSEGV in QQmlThread
+    // on a full disk (Android also failed to free space and to write a tombstone). On Android QML is compiled at run
+    // time (no qtquickcompiler) and kept in a disk cache in the app cache folder, which Android cleans when space runs
+    // out. With almost no free space the cache is not used: QML is compiled in memory only (slower start, no cache I/O).
+    {
+        const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+        const QStorageInfo storage(cacheDir);
+        if (storage.isValid() && storage.isReady()) {
+            const qint64 freeMB = storage.bytesAvailable() / (1024 * 1024);
+            qDebug() << "Free space" << freeMB << "MB at" << cacheDir;
+#ifdef __android__
+            if (freeMB < 200 && !qEnvironmentVariableIsSet("QML_DISABLE_DISK_CACHE")) {
+                qputenv("QML_DISABLE_DISK_CACHE", "1");
+                qWarning() << "Device storage almost full (" << freeMB << "MB): QML disk cache disabled for this run";
+            }
+#endif
+        }
+    }
+
     // Set settings format
     QSettings::setDefaultFormat(QSettings::IniFormat);
+
+    // AQGC (Tuleap #26536): restore a missing, empty or unreadable settings file from its backup copy
+    if (!fClearSettingsOptions && !_runningUnitTests) {
+        QString iniPath;
+        QSettings::Status iniStatus;
+        int iniKeys;
+        bool deleteRequested;
+        {
+            QSettings probe;
+            iniPath         = probe.fileName();
+            iniStatus       = probe.status();
+            iniKeys         = probe.allKeys().count();
+            deleteRequested = probe.contains(_deleteAllSettingsKey);
+        }
+        const QString backupPath = _settingsBackupPath(iniPath);
+        if (!deleteRequested && (iniStatus != QSettings::NoError || iniKeys < kSettingsBackupMinKeys) && QFile::exists(backupPath)) {
+            int backupKeys;
+            {
+                QSettings backup(backupPath, QSettings::IniFormat);
+                backupKeys = backup.status() == QSettings::NoError ? backup.allKeys().count() : 0;
+            }
+            if (backupKeys >= kSettingsBackupMinKeys && backupKeys > iniKeys) {
+                QFile::remove(iniPath);
+                _settingsRestored = QFile::copy(backupPath, iniPath);
+                qWarning() << "Settings file" << iniPath << (iniStatus != QSettings::NoError ? "unreadable" : "missing or empty")
+                           << "keys" << iniKeys << "- restore from backup with" << backupKeys << "keys:" << (_settingsRestored ? "done" : "FAILED");
+            }
+        }
+    }
+
     QSettings settings;
     qDebug() << "Settings location" << settings.fileName() << "Is writable?:" << settings.isWritable();
 
@@ -316,6 +410,7 @@ QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
     if (fClearSettingsOptions) {
         // User requested settings to be cleared on command line
         settings.clear();
+        QFile::remove(_settingsBackupPath(settings.fileName()));    // AQGC: a cleared start must not come back from the backup
 
         // Clear parameter cache
         QDir paramDir(ParameterManager::parameterCacheDir());
@@ -332,6 +427,11 @@ QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
         }
     }
     settings.setValue(_settingsVersionKey, QGC_SETTINGS_VERSION);
+    settings.sync();
+    _logSettingsStatus(settings, "at start");
+    if (!fClearSettingsOptions && !_runningUnitTests) {
+        _writeSettingsBackup("at start");
+    }
 
     if (fClearCache) {
         QDir dir(ParameterManager::parameterCacheDir());
@@ -497,6 +597,8 @@ void QGCApplication::setLanguage()
 
 void QGCApplication::_shutdown()
 {
+    _writeSettingsBackup("at shutdown");
+
     // Close out all Qml before we delete toolbox. This way we don't get all sorts of null reference complaints from Qml.
     delete _qmlAppEngine;
     delete _toolbox;

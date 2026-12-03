@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>Đã tới nơi</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>Bộ nhớ bộ điều khiển sắp đầy · còn %1 MB</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>Đã tạm dừng ghi nhật ký bay. Hãy xóa ảnh hoặc video trên bộ điều khiển.</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>Hãy xóa ảnh hoặc video trên bộ điều khiển.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9088,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>“%1” thay đổi sau khi khởi động lại ứng dụng.</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>Đã khôi phục cài đặt ứng dụng từ bản sao lưu.</translation>
     </message>
 </context>
 <context>

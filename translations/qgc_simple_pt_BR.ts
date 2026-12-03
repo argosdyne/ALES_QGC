@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>Chegou</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>Armazenamento do controle quase cheio · %1 MB livres</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>O registro de voo está pausado. Apague fotos ou vídeos do controle.</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>Apague fotos ou vídeos do controle.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9084,6 +9096,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>“%1” muda após reiniciar o app.</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>As configurações do app foram restauradas do backup.</translation>
     </message>
 </context>
 <context>

@@ -12,6 +12,7 @@
 #include <QFutureWatcher>
 #include <QObject>
 #include <QStringList>
+#include <QTimer>
 #include <QVariantMap>
 
 class LinkSecurity;
@@ -35,6 +36,13 @@ public:
     /// last delete: "" | "deleted" | "restart" (app settings are cleared at the next start)
     Q_PROPERTY(QString      result      READ result      NOTIFY resultChanged)
     Q_PROPERTY(bool         canOpenFolder READ canOpenFolder CONSTANT)
+    // Tuleap #26536 / #26657 (Figma S114): free space on this device, checked at start and every 60 s (smallest of the
+    // app data, save and temp folders). low: < 500 MB (cleared at 1 GB); critical: < 200 MB (cleared at 300 MB), the
+    // flight log is then not started (MAVLinkProtocol). settingsRestored: settings came back from their backup at start.
+    Q_PROPERTY(int          storageFreeMB   READ storageFreeMB   NOTIFY storageChanged)
+    Q_PROPERTY(bool         storageLow      READ storageLow      NOTIFY storageChanged)
+    Q_PROPERTY(bool         storageCritical READ storageCritical NOTIFY storageChanged)
+    Q_PROPERTY(bool         settingsRestored READ settingsRestored CONSTANT)
 
     Q_INVOKABLE void refresh            ();
     Q_INVOKABLE void deleteData         (const QStringList& keys);
@@ -57,6 +65,10 @@ public:
     QStringList securityLog () const { return _securityLog; }
     QString     result      () const { return _result; }
     bool        canOpenFolder() const;
+    int         storageFreeMB   () const { return _storageFreeMB; }
+    bool        storageLow      () const { return _storageLow; }
+    bool        storageCritical () const { return _storageCritical; }
+    bool        settingsRestored() const;
 
 signals:
     void busyChanged        ();
@@ -65,12 +77,14 @@ signals:
     void signatureChanged   ();
     void securityLogChanged ();
     void resultChanged      ();
+    void storageChanged     ();
 
 private:
     QVariantMap _folders        () const;   ///< key → QStringList of folders
     void        _updateAccounts ();
     void        _checkSignature ();
     void        _setBusy        (bool busy);
+    void        _checkStorage   ();
 
     LinkSecurity*               _linkSecurity = nullptr;
     QFutureWatcher<QVariantMap> _scanWatcher;
@@ -84,4 +98,8 @@ private:
     QStringList _securityLog;
     QString     _result;
     QString     _pendingResult;
+    QTimer      _storageTimer;
+    int         _storageFreeMB   = -1;     ///< -1 = unknown
+    bool        _storageLow      = false;
+    bool        _storageCritical = false;
 };

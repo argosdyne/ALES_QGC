@@ -711,6 +711,18 @@
         <source>Arrived</source>
         <translation>到着しました</translation>
     </message>
+    <message>
+        <source>Controller storage almost full · %1 MB left</source>
+        <translation>送信機のストレージがほぼいっぱいです · 残り %1 MB</translation>
+    </message>
+    <message>
+        <source>The flight log is paused. Delete photos or videos on the controller.</source>
+        <translation>飛行ログの記録を停止しました。送信機の写真や動画を削除してください。</translation>
+    </message>
+    <message>
+        <source>Delete photos or videos on the controller.</source>
+        <translation>送信機の写真や動画を削除してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9076,6 +9088,10 @@
     <message>
         <source>“%1” changes after the app restarts.</source>
         <translation>「%1」はアプリの再起動後に反映されます。</translation>
+    </message>
+    <message>
+        <source>App settings were restored from the backup.</source>
+        <translation>アプリ設定をバックアップから復元しました。</translation>
     </message>
 </context>
 <context>

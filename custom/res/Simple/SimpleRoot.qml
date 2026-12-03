@@ -129,6 +129,16 @@ Item {
         }
     }
 
+    // Tuleap #26536 (Figma S114 note): the settings file was missing, empty or unreadable and came back from its backup
+    Timer {
+        interval: 3000; running: !!QGroundControl.corePlugin.privacyData && QGroundControl.corePlugin.privacyData.settingsRestored
+        onTriggered: {
+            restartToast.text = qsTr("App settings were restored from the backup.")
+            restartToast.visible = true
+            restartToastTimer.restart()
+        }
+    }
+
     Component.onCompleted: {
         // The classic pre-flight checklist popup is gone with the classic fly widgets (2026-11-18); S02 is the
         // checklist. A checklist switched on earlier would block take-off in GuidedActionsController: turn it off.
