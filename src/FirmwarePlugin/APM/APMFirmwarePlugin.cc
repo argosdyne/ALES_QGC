@@ -981,11 +981,19 @@ void APMFirmwarePlugin::startMissionAfterCountCheck(Vehicle* vehicle)
     // For non aircraft vehicles, we would be in guided mode, so we need to send the mission start command
     if (!vehicle->fixedWing()) {
         auto* monitor = qobject_cast<APMMissionResetMonitor*>(vehicle->missionResetMonitor());
+        QPointer<Vehicle> vehiclePtr(vehicle);
+        // MISSION_START is sent 3 s later. ArduCopter accepts it from any mode and then takes off in Auto, so it is
+        // sent only if the pilot has not stopped the start meanwhile: still armed, still on the ground and still in
+        // the mode this flow armed in (a mode switch to Loiter / Position hold or a disarm cancels it).
+        const QString startMode = vehicle->flightMode();
+        auto stillStarting = [vehiclePtr, startMode]() {
+            return vehiclePtr && vehiclePtr->armed() && !vehiclePtr->flying() && vehiclePtr->flightMode() == startMode;
+        };
         if (monitor) {
-            QPointer<Vehicle> vehiclePtr(vehicle);
             //Add Delay 3000ms = 3s
-            QTimer::singleShot(3000, qgcApp(), [vehiclePtr]() {
-                if (!vehiclePtr) {
+            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting]() {
+                if (!stillStarting()) {
+                    qCDebug(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
                     return;
                 }
                 auto* liveMonitor = qobject_cast<APMMissionResetMonitor*>(vehiclePtr->missionResetMonitor());
@@ -1003,8 +1011,12 @@ void APMFirmwarePlugin::startMissionAfterCountCheck(Vehicle* vehicle)
             });
         } else {
             //Add Delay 3000ms = 3s
-            QTimer::singleShot(3000, qgcApp(), [=]() {
-                vehicle->sendMavCommand(vehicle->defaultComponentId(), MAV_CMD_MISSION_START, true /*show error */);
+            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting]() {
+                if (!stillStarting()) {
+                    qCDebug(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+                    return;
+                }
+                vehiclePtr->sendMavCommand(vehiclePtr->defaultComponentId(), MAV_CMD_MISSION_START, true /*show error */);
             });
         }
     }
