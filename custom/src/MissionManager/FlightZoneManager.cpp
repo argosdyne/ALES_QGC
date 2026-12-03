@@ -22,6 +22,7 @@
 #include <climits>
 #include <memory>
 #include <QVariantMap>
+#include <QSettings>
 #include "SettingsManager.h"
 #include <QJsonParseError>
 #include <QFileInfo>
@@ -2646,25 +2647,52 @@ void FlightZoneManager::_loadMyZones()
     }
 }
 
+// A fence polygon's outline as text (7 decimals, the MAVLink fence precision): finds the polygons this app added for
+// My zones again after the fence came back from the drone or from a .plan file (no other mark survives that).
+static QString _fenceOutlineKey(const QList<QGeoCoordinate>& path)
+{
+    QStringList parts;
+    for (const QGeoCoordinate& c : path) {
+        parts << QString::number(c.latitude(), 'f', 7) + QLatin1Char(',') + QString::number(c.longitude(), 'f', 7);
+    }
+    return parts.join(QLatin1Char(';'));
+}
+
 int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
 {
     auto* fence = qobject_cast<GeoFenceController*>(geoFenceController);
     if (!fence) return -1;
+    // Replace only the exclusion polygons that came from My zones (code review max finding 11): the ones added
+    // before (outlines kept in the settings) and any that matches a My zone now. Exclusion polygons drawn in the
+    // S80 Fence tab or loaded from a .plan stay.
+    static const char* kAddedKey = "SimpleMyZonesFence/outlines";
+    QSettings settings;
+    QSet<QString> ours;
+    for (const QString& k : settings.value(kAddedKey).toStringList()) ours.insert(k);
+    QList<QVariantMap> noEntry;
+    for (const QVariant& zv : myZones()) {
+        const QVariantMap z = zv.toMap();
+        QList<QGeoCoordinate> path;
+        for (const QVariant& pv : z.value("path").toList()) path << pv.value<QGeoCoordinate>();
+        ours.insert(_fenceOutlineKey(path));
+        if (z.value("noEntry").toBool()) noEntry << z;
+    }
     QmlObjectListModel* polys = fence->polygons();
     for (int i = polys->count() - 1; i >= 0; --i) {
         auto* p = qobject_cast<QGCFencePolygon*>(polys->get(i));
-        if (p && !p->inclusion()) {
+        if (p && !p->inclusion() && (p->property("aqgcMyZone").toBool() || ours.contains(_fenceOutlineKey(p->coordinateList())))) {
             fence->deletePolygon(i);
         }
     }
     int n = 0;
-    for (const QVariant& zv : myZones()) {
-        const QVariantMap z = zv.toMap();
-        if (!z.value("noEntry").toBool()) continue;
+    QStringList added;
+    for (const QVariantMap& z : noEntry) {
         auto* p = new QGCFencePolygon(false /* exclusion */, fence);
+        p->setProperty("aqgcMyZone", true);
         for (const QVariant& pv : z.value("path").toList()) {
             p->appendVertex(pv.value<QGeoCoordinate>());
         }
+        added << _fenceOutlineKey(p->coordinateList());
         // keep the zone's height band: ARGOSDYNE firmware supports 3D exclusion polygons (relative to home)
         p->setAltitudeFrame(MAV_FRAME_GLOBAL_RELATIVE_ALT);
         p->setAltitudeMin(z.value("floor").toDouble());
@@ -2673,6 +2701,7 @@ int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
         polys->append(p);
         ++n;
     }
+    settings.setValue(kAddedKey, added);
     return n;
 }
 
