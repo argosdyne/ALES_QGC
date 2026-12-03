@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-11-29 기준**입니다(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-03 기준**입니다(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -29,6 +29,15 @@
 - 화면 변경은 **Figma 먼저**(파일 `AQGC-simpler`, key `p7d3GuBZaJNSj8zpBUlaSj`, 페이지 `01 Screens`, 현재 S01–S103), 그다음 코드.
 - 새 QML 파일은 `custom/custom.qrc`(prefix `/simple`)와 `custom/res/Simple/qmldir` 두 곳에 등록.
 - 빌드가 실제로 쓰는 qrc는 **`custom/qgroundcontrol.qrc`**(손으로 고친 파일). `custom/updateqrc.py`로 다시 만들지 마세요.
+
+## 2-v12. 2026-12-03 세션: Figma v1.2 디자인 적용 (`feature/simple-ui-v1.2`, push 전)
+
+- 2026-11-29 이후 `fix/eg-storage-settings`, `fix/eg-qgc-bugs`를 병합(`e5b3c6ba1`, `341f8ca28`)하고, 그 위에 브랜치 `feature/simple-ui-v1.2`를 만들어 Figma `v1.2`(S01–S117)·`v1.2 Design System`·`Prototype · v1.2`를 적용.
+- 1단계 `8975bb3f5`: 색 토큰·공통 컴포넌트 규칙. 2단계 `9a2f53eda`·`8eb02fd25`: 비행 화면 골격(상태 줄, 왼쪽 탐색 레일, HUD, 오른쪽 카메라 패널, PiP 448 × 252).
+  3단계 `16cfbc693`: 시트·계획 선택·이륙 전 점검·이륙·선택 버튼·저장된 미션. `37a3831e7`(core, Simple 모드만): 위성 지도 28 % 어둡게, 홈 보라색.
+- 사용자 결정(2026-12-03): 뒤로 = 최근에 연 것부터 닫기, 이륙 버튼은 준비됐을 때만 초록, 드론 이름 = AQUILA-3F(ArduPilot 멀티콥터), 카메라 패널 블러 없음. 자세한 내용은 `CLAUDE.md`의 "Fly screen layout".
+- SITL(Z01.08.00)에서 확인: 지상 → 이륙 → 비행 → 착륙, S02·S03·S07(간편·고급)·S24·S28·S58. 정적 검사 실패 0.
+- 남은 것: 한국어 "임무"(이전 문자열)와 "미션"(v1.2 Figma)이 섞여 있음 — 어느 쪽으로 맞출지 사용자 결정 필요. 나머지 v1.2 화면(설정 세부, 배너 등)은 화면별로 비교하며 이어서 진행. push·CI·태그 빌드 전.
 
 ## 2. 2026-11-29 세션에서 한 일
 

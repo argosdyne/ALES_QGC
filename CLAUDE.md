@@ -105,6 +105,20 @@ Reply to the user in Korean unless they write in English.
 - Fly screen layout (2026-11-13): **left = flight** (action buttons x 28; telemetry bar x 24, bottom 24),
   **right = camera** (camera rail → Payloads; video PiP bottom-right 400 × 226, tap to swap map/video).
   Map controls (S30) sit left of the PiP; compass/attitude in video-main (S18/S49) sit right of the telemetry bar.
+  **Replaced by v1.2 (2026-12-03, branch `feature/simple-ui-v1.2`, Figma pages `v1.2` 314:2 S01–S117, `v1.2 Design System`
+  322:2, `Prototype · v1.2` 494:2):** status strip 96 high (logo, drone name + link, status pill, Back, mode block, values,
+  Payloads, bell); navigation rail 112 wide on the left (menu, Fly, Mission, Saved missions, Settings; "Flight actions"
+  at the bottom: `SimpleNavRail.qml`, `SRailButton.qml`); HUD at x 136, bottom 16; camera panel 264 wide on the right
+  (expandable); PiP 448 × 252 at right/bottom 16 with a shadow; menu opens beside the rail (map dimmed only).
+  Colour rules (Design System §8): current place = accentTint + green text; selected choice = SButton kind "selected"
+  (tint + 2 px green border); one filled green run button per screen; danger = tint + red border; round badges in the
+  status colour. User decisions 2026-12-03: **Back** in the status strip closes the newest of tap menu, zone details,
+  layers, payloads, camera settings, expanded camera panel, then returns from video-main to the map; dimmed to 40 %
+  when there is nothing to close. **Take-off** rail button is green only when ready. **Drone name** = SimpleReference
+  product (AQUILA-3F) for ArduPilot multirotors, else the vehicle type. **No blur** on the camera panel (translucent).
+  S03 take-off has four height presets + slide (the stepper is not in v1.2). Satellite/hybrid map darkened 28 % and the
+  home point purple `#a688ff` (core, Simple mode only). Korean "임무" (old strings) and "미션" (v1.2 Figma) are still
+  mixed: ask the user which one before a translation pass.
 - Settings › Safety (2026-11-14): failsafe actions in plain words; no-protection values in orange; battery level from the drone.
 - First start (2026-11-14, S57): one welcome screen (language + Metric/Imperial); classic QGC first-run prompts are
   not shown. Planning vehicle without a drone = **ArduPilot multicopter**. Company drones run ArduPilot.

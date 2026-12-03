@@ -5,6 +5,9 @@ shown in **Advanced mode**, unlocked with the admin PIN.
 
 - Design: Figma **AQGC-simpler** — `01 Screens` (S01–S56), `02 Flows` (navigation map, task flows,
   state rules, layer rules), `00 Overview` §8 (design rules).
+- **v1.2 (2026-12-03):** Figma pages `v1.2` (S01–S117), `v1.2 Design System`, `Prototype · v1.2`. Layout and colour
+  rules are in `CLAUDE.md` (Fly screen layout). The PiP numbers below (400 × 226, right/bottom 24) are v1; v1.2 = 448 × 252,
+  right/bottom 16 beside the camera panel (`simplePipRightInset`), with a shadow and the labels "Swap with camera / map".
 - Meeting deck: `AGD-PRS-ALQGC-100_AQGC-UI-단순화-검토회의` (D08).
 
 ## How it is wired
@@ -50,15 +53,16 @@ The Simple UI does not duplicate flight logic. It calls the existing controllers
 | `SimplePayloadPrefs.qml` | S56 | Singleton (Qt.labs.settings `SimplePayloads`): megaphone, searchlight, winch, cleaning values. Used today: winch hold time, stop clip / searchlight off on landing; the rest is kept until the devices accept it. The S56 pages are in `SimplePayloadSettings.qml` |
 | `SPayloadCard.qml`, `SHoldButton.qml` | 99 Components | Payload card (header + status pill + body), hold-to-run button |
 | `SimpleAltitudeSheet.qml` | S38 | Tap ALTITUDE in flight: 5 m steps (hold to repeat), presets, change in green / orange, slide; `actionChangeAlt`. Not during mission / return / landing (`showChangeAlt`) |
-| `SimpleTopBar.qml` | ui/TopBar | Menu, flight status, flight mode, 4 chips, messages |
+| `SimpleTopBar.qml` | v1.2 S04 | Status strip (96): logo, drone name + link, status pill, Back (closes the newest overlay), mode block, values, Payloads, bell |
+| `SimpleNavRail.qml`, `SRailButton.qml` | v1.2 S04 / S06 | Navigation rail (112, left): menu, Fly, Mission, Saved missions, Settings; flight actions at the bottom (kinds nav / action / run / menu) |
 | `SimplePreflightSheet.qml` | S02 | Plain-language pre-flight check |
 | `SimpleTakeoffSheet.qml` | S03 | Height presets + slide to take off |
 | `SimpleConfirmSheet.qml` | S33 | Return home / Land / Start mission with slide to confirm |
 | `SimpleModeSheet.qml` | S28 | Position hold / Altitude hold only |
 | `SimpleChipDetail.qml` | S14, S25–S27 | Chip details |
 | `SimpleMessages.qml` | S29 | Message history |
-| `SimpleCameraRail.qml` | ui/CameraRail | Photo/video, shutter, gimbal angle |
-| `SimpleMenuDrawer.qml` | S06 | Menu |
+| `SimpleCameraRail.qml` | v1.2 S04 / S09 | Camera panel (264, right): photo/video, shutter, gimbal angle; expanded: zoom, lens, auto photos, EV, grid, SD card |
+| `SimpleMenuDrawer.qml` | S06 | Menu (v1.2: opens beside the rail, only the map is dimmed) |
 | `SimplePayloadSettings.qml` | S52–S55 | Settings › Payloads: list and pages for YellowScan (`corePlugin.ysManager`), tether SAFE-T (`corePlugin.elistairStationManager`: TCP / UDP, IP, port, auto-connect, test; Advanced mode also frame version and ground-power action), camera & gimbal (`PayloadManager`, `videoSettings.rtspUrl`, FC mount parameters) |
 | `SimpleSettings.qml` | S09, S22, S45, S46, S47, S48 | Settings with 7 categories. Map & flight zones (S46): map style from `mapEngineManager.mapTypeList`, offline map list (`tileSets`) with cancel / resume / delete. Remote ID (S47): QGC `RemoteIDManager` + `remoteIDSettings`; Save turns Remote ID on; EU operator number checked with the secret part, only 16 characters saved. Connection (S22): Enpulse radio through `CustomQmlInterface.arManager` (band change sets air then ground unit and restarts both, on the ground only; Restart radio = ground unit), RTK through the alesQGC NTRIP client (`CustomQmlInterface.codevRTCMManager`, setting `rtcmSource`) |
 | `SimpleMapDownload.qml` | S46 | Download new area: map with a frame, name, detail (zoom 17/19), size estimate, tile limit; `mapEngineManager.updateForCurrentView` + `startDownload` |
