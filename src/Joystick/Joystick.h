@@ -38,6 +38,7 @@ public:
     QElapsedTimer buttonTime;
     bool    repeat = false;
     bool    holdDone = false;   ///< APM RTL hold: the action already ran for this press
+    bool    holdStartedInRtl = false;   ///< APM RTL hold: the vehicle was in RTL when the button went down
 };
 
 /// Assignable Button Action
@@ -413,6 +414,7 @@ private slots:
     // true only when a non-RTL flight-mode change was emitted.
     bool _exitApmRtlToFlightModeSwitch();
     bool _isApmRtlAction(const QString& action) const;
+    bool _apmInRtl() const;
     void _startApmRtlRepeatBeep();
     void _playApmRtlStopBeep();
     void _silenceApmRtlBeep();

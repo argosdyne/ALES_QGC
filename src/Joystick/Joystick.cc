@@ -963,8 +963,17 @@ void Joystick::_handleButtons()
                     if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
                         held->buttonTime.start();
                         held->holdDone = false;
+                        held->holdStartedInRtl = _apmInRtl();
                     } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
                         held->holdDone = true;
+                        // The hold means what it meant at the press: if the mode changed meanwhile (e.g. a battery
+                        // or fence failsafe started RTL, or a LAND replaced it), do nothing, so a failsafe return
+                        // is never cancelled by a hold that was meant to start one.
+                        if (_apmInRtl() != held->holdStartedInRtl) {
+                            qCDebug(JoystickLog) << "Held RTL ignored: mode changed during the hold" << buttonIndex;
+                            _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                            continue;
+                        }
                         // A multi-button RTL needs every one of its buttons held; it runs once for the set.
                         QList<int> rgButtons = { buttonIndex };
                         bool allHeld = true;
@@ -1607,6 +1616,12 @@ bool Joystick::_isApmRtlAction(const QString& action) const
     return _activeVehicle && _activeVehicle->apmFirmware() && _activeVehicle->firmwarePlugin()
             && action == _activeVehicle->firmwarePlugin()->rtlFlightMode()
             && _activeVehicle->flightModes().contains(action);
+}
+
+bool Joystick::_apmInRtl() const
+{
+    return _activeVehicle && _activeVehicle->firmwarePlugin()
+            && _activeVehicle->flightMode() == _activeVehicle->firmwarePlugin()->rtlFlightMode();
 }
 
 void Joystick::_handleApmRtlButton()
