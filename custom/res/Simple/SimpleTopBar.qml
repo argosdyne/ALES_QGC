@@ -46,10 +46,11 @@ Rectangle {
         }
     }
     // Drone name: company drones run ArduCopter with the company reference (SimpleReference); others show their type
-    readonly property string _droneName: !vs.present ? qsTr("No drone")
+    // _veh is checked itself: while the vehicle goes away vs.present can still be true for one evaluation (TypeError seen 2026-12-04)
+    readonly property string _droneName: !vs.present || !_veh ? qsTr("No drone")
                                        : _veh.apmFirmware && _veh.multiRotor ? SimpleReference.product
                                        : _veh.vehicleTypeString
-    readonly property string _linkLine: !vs.present ? qsTr("Not connected")
+    readonly property string _linkLine: !vs.present || !_veh ? qsTr("Not connected")
                                       : vs.lost ? qsTr("Connection lost")
                                       : _veh.vehicleLinkManager.primaryLinkName !== "" ? qsTr("Connected · %1").arg(_veh.vehicleLinkManager.primaryLinkName)
                                       : qsTr("Connected")
