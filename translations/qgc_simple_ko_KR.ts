@@ -209,15 +209,15 @@
     <name>SimpleFlyOverlay</name>
     <message>
         <source>The drone keeps its mission after a restart. Check it before starting.</source>
-        <translation>드론은 다시 시작해도 임무를 유지합니다. 시작하기 전에 확인하세요.</translation>
+        <translation>드론은 다시 시작해도 미션을 유지합니다. 시작하기 전에 확인하세요.</translation>
     </message>
     <message>
         <source>The drone clears its mission at a restart. Send the mission again before flying.</source>
-        <translation>드론이 다시 시작하면 임무가 지워집니다. 비행 전에 임무를 다시 보내세요.</translation>
+        <translation>드론이 다시 시작하면 미션이 지워집니다. 비행 전에 미션을 다시 보내세요.</translation>
     </message>
     <message>
         <source>Check the mission on the drone again.</source>
-        <translation>드론의 임무를 다시 확인하세요.</translation>
+        <translation>드론의 미션을 다시 확인하세요.</translation>
     </message>
     <message>
         <source>Take off</source>
@@ -225,7 +225,7 @@
     </message>
     <message>
         <source>Start mission</source>
-        <translation>임무 시작</translation>
+        <translation>미션 시작</translation>
     </message>
     <message>
         <source>Resume</source>
@@ -277,7 +277,7 @@
     </message>
     <message>
         <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>임무 일시정지. 재개하면 현재 웨이포인트부터 이어서 비행합니다.</translation>
+        <translation>미션 일시정지. 재개하면 현재 웨이포인트부터 이어서 비행합니다.</translation>
     </message>
     <message>
         <source>Use Return home or Land, or change the flight mode.</source>
@@ -285,7 +285,7 @@
     </message>
     <message>
         <source>Resume mission</source>
-        <translation>임무 재개</translation>
+        <translation>미션 재개</translation>
     </message>
     <message>
         <source>Land here</source>
@@ -301,7 +301,7 @@
     </message>
     <message>
         <source>The drone takes off and flies the mission on the map. It returns home when the mission ends.</source>
-        <translation>드론이 이륙해 지도의 임무를 비행합니다. 임무가 끝나면 귀환합니다.</translation>
+        <translation>드론이 이륙해 지도의 미션을 비행합니다. 미션이 끝나면 귀환합니다.</translation>
     </message>
     <message>
         <source>You can stop it any time with Pause.</source>
@@ -685,15 +685,15 @@
     </message>
     <message>
         <source>The drone restarted — check the mission</source>
-        <translation>드론이 다시 시작됨 — 임무를 확인하세요</translation>
+        <translation>드론이 다시 시작됨 — 미션을 확인하세요</translation>
     </message>
     <message>
         <source>Mission on the drone</source>
-        <translation>드론의 임무</translation>
+        <translation>드론의 미션</translation>
     </message>
     <message>
         <source>Mission settings</source>
-        <translation>임무 설정</translation>
+        <translation>미션 설정</translation>
     </message>
     <message>
         <source>Dismiss all</source>
@@ -752,11 +752,11 @@
     </message>
     <message>
         <source>Plan a mission</source>
-        <translation>임무 계획</translation>
+        <translation>미션 계획</translation>
     </message>
     <message>
         <source>Saved missions</source>
-        <translation>저장된 임무</translation>
+        <translation>저장된 미션</translation>
     </message>
     <message>
         <source>Offline maps</source>
@@ -990,11 +990,11 @@
     </message>
     <message>
         <source>Mission</source>
-        <translation>임무</translation>
+        <translation>미션</translation>
     </message>
     <message>
         <source>Flies the mission on the drone</source>
-        <translation>드론에 있는 임무를 비행합니다</translation>
+        <translation>드론에 있는 미션을 비행합니다</translation>
     </message>
     <message>
         <source>Guided</source>
@@ -1050,11 +1050,11 @@
     </message>
     <message>
         <source>Return after mission</source>
-        <translation>임무 후 귀환</translation>
+        <translation>미션 후 귀환</translation>
     </message>
     <message>
         <source>Goes to the mission's landing</source>
-        <translation>임무의 착륙 지점으로 갑니다</translation>
+        <translation>미션의 착륙 지점으로 갑니다</translation>
     </message>
     <message>
         <source>Land</source>
@@ -1129,7 +1129,7 @@
     </message>
     <message>
         <source>Not connected — the mission stays on this tablet</source>
-        <translation>연결 안 됨 — 임무는 이 태블릿에 저장됩니다</translation>
+        <translation>연결 안 됨 — 미션은 이 태블릿에 저장됩니다</translation>
     </message>
     <message>
         <source>Sending to drone… %1 %</source>
@@ -1196,7 +1196,7 @@
     </message>
     <message>
         <source>Plan a mission</source>
-        <translation>임무 계획</translation>
+        <translation>미션 계획</translation>
     </message>
     <message>
         <source>Area mapping</source>
@@ -1252,7 +1252,7 @@
     </message>
     <message>
         <source>Open saved mission</source>
-        <translation>저장된 임무 열기</translation>
+        <translation>저장된 미션 열기</translation>
     </message>
     <message>
         <source>From this tablet or a KML file</source>
@@ -1408,7 +1408,7 @@
     </message>
     <message>
         <source>Mission editor</source>
-        <translation>임무 편집기</translation>
+        <translation>미션 편집기</translation>
     </message>
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
@@ -1742,7 +1742,7 @@
     </message>
     <message>
         <source>Go to the mission landing point, or return home</source>
-        <translation>임무 착륙 지점으로 이동, 안 되면 귀환</translation>
+        <translation>미션 착륙 지점으로 이동, 안 되면 귀환</translation>
     </message>
     <message>
         <source>Stop, then land</source>
@@ -1758,7 +1758,7 @@
     </message>
     <message>
         <source>Finish the mission, otherwise return home</source>
-        <translation>임무를 마치고, 아니면 귀환</translation>
+        <translation>미션을 마치고, 아니면 귀환</translation>
     </message>
     <message>
         <source>Hover in place</source>
@@ -2564,7 +2564,7 @@
     </message>
     <message>
         <source>Flying · mission</source>
-        <translation>비행 중 · 임무</translation>
+        <translation>비행 중 · 미션</translation>
     </message>
     <message>
         <source>Flying</source>
@@ -6446,7 +6446,7 @@
     </message>
     <message>
         <source>Mission</source>
-        <translation>임무</translation>
+        <translation>미션</translation>
     </message>
     <message>
         <source>Joystick</source>
@@ -6477,7 +6477,7 @@
     </message>
     <message>
         <source>Mission</source>
-        <translation>임무</translation>
+        <translation>미션</translation>
     </message>
     <message>
         <source>Guided by the app</source>
@@ -6529,7 +6529,7 @@
     </message>
     <message>
         <source>Return after mission</source>
-        <translation>임무 후 귀환</translation>
+        <translation>미션 후 귀환</translation>
     </message>
     <message>
         <source>Flight modes</source>
@@ -7345,11 +7345,11 @@
     </message>
     <message>
         <source>Defaults for new missions.</source>
-        <translation>새 임무의 기본값입니다.</translation>
+        <translation>새 미션의 기본값입니다.</translation>
     </message>
     <message>
         <source>Default mission height</source>
-        <translation>기본 임무 높이</translation>
+        <translation>기본 미션 높이</translation>
     </message>
     <message>
         <source>Height of new waypoints</source>
@@ -7361,7 +7361,7 @@
     </message>
     <message>
         <source>Allow missions without a take-off item (not recommended)</source>
-        <translation>이륙 항목이 없는 임무도 허용 (권장하지 않음)</translation>
+        <translation>이륙 항목이 없는 미션도 허용 (권장하지 않음)</translation>
     </message>
     <message>
         <source>Wait at each item (condition gate)</source>
@@ -7690,7 +7690,7 @@
     </message>
     <message>
         <source>In flight, not during a mission</source>
-        <translation>비행 중, 임무 중이 아닐 때</translation>
+        <translation>비행 중, 미션 중이 아닐 때</translation>
     </message>
     <message>
         <source>Apply</source>
@@ -7839,7 +7839,7 @@
     </message>
     <message>
         <source>Mission (%1)</source>
-        <translation>임무 (%1)</translation>
+        <translation>미션 (%1)</translation>
     </message>
     <message>
         <source>Fence</source>
@@ -7867,11 +7867,11 @@
     </message>
     <message>
         <source>A pattern made with the mission wizards. Change its area or settings there; here it can be deleted.</source>
-        <translation>임무 마법사로 만든 패턴입니다. 영역이나 설정은 마법사에서 바꾸고, 여기서는 지울 수 있습니다.</translation>
+        <translation>미션 마법사로 만든 패턴입니다. 영역이나 설정은 마법사에서 바꾸고, 여기서는 지울 수 있습니다.</translation>
     </message>
     <message>
         <source>Inclusion: the drone stays inside. Exclusion: the drone stays out. Drag the corners on the map. My zones (Map &amp; flight zones) are added when the mission is sent.</source>
-        <translation>포함: 드론이 안에 머뭅니다. 제외: 드론이 들어가지 않습니다. 지도에서 모서리를 끌어 바꾸세요. 내 구역(지도 및 비행 구역)은 임무를 보낼 때 더해집니다.</translation>
+        <translation>포함: 드론이 안에 머뭅니다. 제외: 드론이 들어가지 않습니다. 지도에서 모서리를 끌어 바꾸세요. 내 구역(지도 및 비행 구역)은 미션을 보낼 때 더해집니다.</translation>
     </message>
     <message>
         <source>Polygon</source>
@@ -7899,7 +7899,7 @@
     </message>
     <message>
         <source>No fence in this mission.</source>
-        <translation>이 임무에는 펜스가 없습니다.</translation>
+        <translation>이 미션에는 펜스가 없습니다.</translation>
     </message>
     <message>
         <source>Safe places to return to instead of home. Tap the map to add one; drag it on the map to move it.</source>
@@ -8925,11 +8925,11 @@
     <name>SimpleSetupMission</name>
     <message>
         <source>Mission</source>
-        <translation>임무</translation>
+        <translation>미션</translation>
     </message>
     <message>
         <source>What the drone does with its mission after a restart or a landing.</source>
-        <translation>드론이 다시 켜지거나 착륙한 뒤 임무를 어떻게 할지 정합니다.</translation>
+        <translation>드론이 다시 켜지거나 착륙한 뒤 미션을 어떻게 할지 정합니다.</translation>
     </message>
     <message>
         <source>Locked while the drone is armed.</source>
@@ -8937,19 +8937,19 @@
     </message>
     <message>
         <source>Clear the mission when the drone restarts</source>
-        <translation>드론이 다시 켜지면 임무 지우기</translation>
+        <translation>드론이 다시 켜지면 미션 지우기</translation>
     </message>
     <message>
         <source>On: send the mission again after every restart. Off: the old mission stays — check it before you start. Takes effect after the next restart.</source>
-        <translation>켜짐: 다시 켤 때마다 임무를 다시 보내세요. 꺼짐: 이전 임무가 남으니 시작 전에 확인하세요. 다음에 다시 켤 때부터 적용됩니다.</translation>
+        <translation>켜짐: 다시 켤 때마다 미션을 다시 보내세요. 꺼짐: 이전 미션이 남으니 시작 전에 확인하세요. 다음에 다시 켤 때부터 적용됩니다.</translation>
     </message>
     <message>
         <source>Continue the mission after landing</source>
-        <translation>착륙 후 임무 계속</translation>
+        <translation>착륙 후 미션 계속</translation>
     </message>
     <message>
         <source>On: if the next item after a landing is a take-off, the mission goes on. Off: the drone stops and disarms after landing.</source>
-        <translation>켜짐: 착륙 다음 항목이 이륙이면 임무를 이어 갑니다. 꺼짐: 착륙 후 멈추고 시동을 끕니다.</translation>
+        <translation>켜짐: 착륙 다음 항목이 이륙이면 미션을 이어 갑니다. 꺼짐: 착륙 후 멈추고 시동을 끕니다.</translation>
     </message>
     <message>
         <source>Changed. Press Apply to send it to the drone.</source>
@@ -9151,7 +9151,7 @@
     <name>SimpleRoot</name>
     <message>
         <source>The drone restarted — check the mission on the fly screen</source>
-        <translation>드론이 다시 시작됨 — 비행 화면에서 임무를 확인하세요</translation>
+        <translation>드론이 다시 시작됨 — 비행 화면에서 미션을 확인하세요</translation>
     </message>
     <message>
         <source>%1 saved. Restart the drone to use the new value.</source>

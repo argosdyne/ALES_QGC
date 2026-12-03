@@ -1668,7 +1668,7 @@
       <location filename="../src/AutoPilotPlugins/APM/APMSafetyComponent.qml" line="376"/>
       <location filename="../src/AutoPilotPlugins/APM/APMSafetyComponent.qml" line="376"/>
       <source>Continue with Mission in Auto Mode</source>
-      <translation>자동 모드에서 임무 계속하기</translation>
+      <translation>자동 모드에서 미션 계속하기</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSafetyComponent.qml" line="376"/>
@@ -4201,7 +4201,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/Settings/AppSettings.cc" line="32"/>
       <source>Missions</source>
-      <translation>임무</translation>
+      <translation>미션</translation>
     </message>
     <message>
       <location filename="../src/Settings/AppSettings.cc" line="33"/>
@@ -11173,7 +11173,7 @@ Click Ok to start the auto-tuning process.
 <message>
         <location filename="../src/QmlControls/MissionCommandDialog.qml" line="23"/>
         <source>Select Mission Command</source>
-        <translation>임무 명령 선택</translation>
+        <translation>미션 명령 선택</translation>
     </message>
 </context>
   <context>
@@ -11419,7 +11419,7 @@ Click Ok to start the auto-tuning process.
       <location filename="../src/MissionManager/MissionSettingsItem.h" line="74"/>
       <location filename="../src/MissionManager/MissionSettingsItem.h" line="75"/>
       <source>Mission Start</source>
-      <translation>임무 시작</translation>
+      <translation>미션 시작</translation>
     </message>
     <message>
       <location filename="../src/MissionManager/MissionSettingsItem.cc" line="292"/>
@@ -11712,7 +11712,7 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/FlightDisplay/MultiVehicleList.qml" line="69"/>
         <location filename="../src/FlightDisplay/MultiVehicleList.qml" line="157"/>
         <source>Start Mission</source>
-        <translation>임무 시작</translation>
+        <translation>미션 시작</translation>
     </message>
 <message>
         <location filename="../src/FlightDisplay/MultiVehicleList.qml" line="151"/>
@@ -12611,7 +12611,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="537"/>
       <source>Unable to start mission: Vehicle not changing to %1 flight mode.</source>
-      <translation>임무를 시작할 수 없습니다: 기체가 %1 모드 전환에 실패하였습니다.</translation>
+      <translation>미션을 시작할 수 없습니다: 기체가 %1 모드 전환에 실패하였습니다.</translation>
     </message>
     <message>
       <location filename="../src/FirmwarePlugin/PX4/PX4FirmwarePlugin.cc" line="609"/>
@@ -14231,7 +14231,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/MissionManager/PlanManager.cc" line="615"/>
       <source>Vehicle remove all failed. Error: %1</source>
-      <translation>기체에서 모든 임무 요소 삭제 실패. 오류: %1</translation>
+      <translation>기체에서 모든 미션 요소 삭제 실패. 오류: %1</translation>
     </message>
     <message>
       <location filename="../src/MissionManager/PlanManager.cc" line="690"/>
@@ -14257,7 +14257,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/MissionManager/PlanManager.cc" line="737"/>
       <source>Mission accepted.</source>
-      <translation>임무 수락됨.</translation>
+      <translation>미션 수락됨.</translation>
     </message>
     <message>
       <location filename="../src/MissionManager/PlanManager.cc" line="740"/>
@@ -16970,7 +16970,7 @@ Click the Next button to upload calibration to board. Click Cancel if you don&ap
     <message>
       <location filename="../src/FlightDisplay/RoverChecklist.qml" line="76"/>
       <source>Mission area</source>
-      <translation>임무 구역</translation>
+      <translation>미션 구역</translation>
     </message>
     <message>
       <location filename="../src/FlightDisplay/RoverChecklist.qml" line="77"/>
@@ -21388,7 +21388,7 @@ Confirm change?</source>
 <message>
         <location filename="../src/PlanView/GeoZoneMakeView.qml" line="65"/>
         <source>Vehicle is currently armed. Do you want to upload the mission to the vehicle?</source>
-        <translation>기체가 현재 시동 상태입니다. 임무를 기체에 업로드하시겠습니까?</translation>
+        <translation>기체가 현재 시동 상태입니다. 미션을 기체에 업로드하시겠습니까?</translation>
     </message>
 <message>
         <location filename="../src/PlanView/GeoZoneMakeView.qml" line="115"/>
@@ -25211,7 +25211,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Aircraft in auto without a running mission</source>
-      <translation>실행 중인 임무 없이 자동 비행 중</translation>
+      <translation>실행 중인 미션 없이 자동 비행 중</translation>
     </message>
     <message>
       <source>All parameters reset, reboot board</source>
@@ -25395,7 +25395,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Clearing Mission</source>
-      <translation>임무 초기화</translation>
+      <translation>미션 초기화</translation>
     </message>
     <message>
       <source>Compass cal requires GPS lock</source>
@@ -25947,15 +25947,15 @@ Confirm change?</source>
     </message>
     <message>
       <source>Mission Complete</source>
-      <translation>임무 완료</translation>
+      <translation>미션 완료</translation>
     </message>
     <message>
       <source>Mission complete, changing mode to RTL</source>
-      <translation>임무 완료, RTL 모드로 전환</translation>
+      <translation>미션 완료, RTL 모드로 전환</translation>
     </message>
     <message>
       <source>Mission upload timeout</source>
-      <translation>임무 업로드 시간 초과</translation>
+      <translation>미션 업로드 시간 초과</translation>
     </message>
     <message>
       <source>Mode change failed: throttle too high</source>
@@ -26047,7 +26047,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>No Mission. Can&apos;t set AUTO.</source>
-      <translation>임무 없음. AUTO 모드 설정 불가</translation>
+      <translation>미션 없음. AUTO 모드 설정 불가</translation>
     </message>
     <message>
       <source>No SD card</source>
@@ -26059,11 +26059,11 @@ Confirm change?</source>
     </message>
     <message>
       <source>No mission library present</source>
-      <translation>임무 라이브러리 없음</translation>
+      <translation>미션 라이브러리 없음</translation>
     </message>
     <message>
       <source>No mission loaded</source>
-      <translation>임무 미로드</translation>
+      <translation>미션 미로드</translation>
     </message>
     <message>
       <source>No rally library present</source>
