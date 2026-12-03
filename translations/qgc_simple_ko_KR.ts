@@ -2536,6 +2536,70 @@
         <source>Correction data comes from a GNSS receiver on this port and is sent to the drone.</source>
         <translation>이 포트의 GNSS 수신기에서 받은 보정 데이터를 드론으로 보냅니다.</translation>
     </message>
+    <message>
+        <source>Map source</source>
+        <translation>지도 제공</translation>
+    </message>
+    <message>
+        <source>VWorld covers Korea only and needs an API key</source>
+        <translation>VWorld는 한국 지역만 · API 키가 필요합니다</translation>
+    </message>
+    <message>
+        <source>VWorld API key</source>
+        <translation>VWorld API 키</translation>
+    </message>
+    <message>
+        <source>Enter a key to show VWorld maps · kept on this device only</source>
+        <translation>키를 넣어야 VWorld 지도가 나옵니다 · 이 기기에만 저장</translation>
+    </message>
+    <message>
+        <source>Kept on this device only</source>
+        <translation>이 기기에만 저장</translation>
+    </message>
+    <message>
+        <source>Other map sources (Advanced)</source>
+        <translation>다른 지도 제공 (고급)</translation>
+    </message>
+    <message>
+        <source>Mapbox, Statkart, Japan-GSI, LINZ, custom URL …</source>
+        <translation>Mapbox, Statkart, Japan-GSI, LINZ, 사용자 URL …</translation>
+    </message>
+    <message>
+        <source>Mapbox access token</source>
+        <translation>Mapbox 액세스 토큰</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>토큰</translation>
+    </message>
+    <message>
+        <source>Mapbox account and style</source>
+        <translation>Mapbox 계정과 스타일</translation>
+    </message>
+    <message>
+        <source>For the Mapbox Custom map type</source>
+        <translation>Mapbox Custom 지도 종류에 사용</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>계정</translation>
+    </message>
+    <message>
+        <source>Style ID</source>
+        <translation>스타일 ID</translation>
+    </message>
+    <message>
+        <source>Custom map URL</source>
+        <translation>사용자 지도 URL</translation>
+    </message>
+    <message>
+        <source>Tile URL with {x}, {y} and {z}</source>
+        <translation>{x}, {y}, {z}가 들어간 타일 URL</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3764,6 +3828,10 @@
     <message>
         <source>Zoom in to see the zones</source>
         <translation>확대하면 구역이 보입니다</translation>
+    </message>
+    <message>
+        <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
+        <translation>VWorld API 키가 없어 지도가 비어 있습니다. 설정 › 지도와 비행 구역에서 입력하세요.</translation>
     </message>
 </context>
 <context>

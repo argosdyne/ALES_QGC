@@ -1130,13 +1130,6 @@ Rectangle {
             spacing: SimpleTheme.px(16)
             readonly property var _fm:  QGroundControl.settingsManager.flightMapSettings
             readonly property var _mgr: QGroundControl.mapEngineManager
-            readonly property var _types: _mgr.mapTypeList(_fm.mapProvider.value)
-            function typeFor(kind) {
-                var re = kind === 0 ? /satellite/i : kind === 1 ? /(road|street)/i : /hybrid/i
-                for (var i = 0; i < _types.length; i++) if (re.test(_types[i])) return _types[i]
-                return ""
-            }
-            readonly property int _cur: { var t = String(_fm.mapType.value); return t === typeFor(0) ? 0 : t === typeFor(1) ? 1 : t === typeFor(2) ? 2 : -1 }
             // QGC adds a terrain set "<name> Elevation" to every download: hide it and delete it with its map
             function userSet(o) { return !!o && !o.defaultSet && o.mapTypeStr !== QGroundControl.elevationProviderName }
             function deleteSet(ts) {
@@ -1150,18 +1143,104 @@ Rectangle {
             SText { text: qsTr("Map & flight zones"); size: 40; bold: true }
             SText { text: qsTr("Map style, maps saved for offline use and flight zone data."); size: 24; color: SimpleTheme.textSecondary }
 
+            // Map source (Figma v1.2 S46 / S46c, user 2026-12-03): Google · Bing · VWorld; Advanced mode also lists
+            // every other provider. Shared logic in SimpleMapSource.
+            SSettingRow {
+                title: qsTr("Map source")
+                sub: qsTr("VWorld covers Korea only and needs an API key")
+                SSegmented {
+                    designWidth: 145 * SimpleMapSource.mainProviders.length
+                    model: SimpleMapSource.mainProviders
+                    currentIndex: SimpleMapSource.mainProviders.indexOf(SimpleMapSource.provider)
+                    onActivated: {
+                        SimpleMapSource.setProvider(SimpleMapSource.mainProviders[index])
+                        currentIndex = Qt.binding(function() { return SimpleMapSource.mainProviders.indexOf(SimpleMapSource.provider) })
+                    }
+                }
+            }
             SSettingRow {
                 title: qsTr("Map style")
-                sub: maps._cur < 0 ? qsTr("Current: %1 %2").arg(maps._fm.mapProvider.value).arg(maps._fm.mapType.value) : ""
+                sub: SimpleMapSource.styleIndex < 0 ? qsTr("Current: %1 %2").arg(SimpleMapSource.provider).arg(SimpleMapSource.mapType) : ""
                 SSegmented {
                     designWidth: 420
                     model: [qsTr("Satellite"), qsTr("Street"), qsTr("Hybrid")]
-                    currentIndex: maps._cur
+                    disabledItems: SimpleMapSource.missingStyles
+                    currentIndex: SimpleMapSource.styleIndex
                     onActivated: {
-                        var t = maps.typeFor(index)
-                        if (t !== "") maps._fm.mapType.value = t
-                        currentIndex = Qt.binding(function() { return maps._cur })
+                        SimpleMapSource.setStyle(index)
+                        currentIndex = Qt.binding(function() { return SimpleMapSource.styleIndex })
                     }
+                }
+            }
+            // VWorld key: secure store (appSettings.vworldToken, never in the ini); no key = no tiles
+            SSettingRow {
+                visible: SimpleMapSource.provider === "VWorld"
+                warn: SimpleMapSource.vworldKeyMissing
+                title: qsTr("VWorld API key")
+                sub: SimpleMapSource.vworldKeyMissing ? qsTr("Enter a key to show VWorld maps · kept on this device only")
+                                                      : qsTr("Kept on this device only")
+                STextField {
+                    designWidth: 420; label: qsTr("API key"); password: true
+                    text: SimpleMapSource._app.vworldToken.rawValue
+                    onEdited: SimpleMapSource._app.vworldToken.rawValue = text.trim()
+                }
+            }
+            // Advanced: every map provider and type of the engine
+            SSettingRow {
+                visible: QGroundControl.corePlugin.advancedMode
+                title: qsTr("Other map sources (Advanced)")
+                sub: qsTr("Mapbox, Statkart, Japan-GSI, LINZ, custom URL …")
+                Row {
+                    spacing: SimpleTheme.px(12)
+                    SComboBox {
+                        designWidth: 280
+                        model: SimpleMapSource.allProviders
+                        currentIndex: SimpleMapSource.allProviders.indexOf(SimpleMapSource.provider)
+                        onActivated: {
+                            SimpleMapSource.setProvider(SimpleMapSource.allProviders[index])
+                            currentIndex = Qt.binding(function() { return SimpleMapSource.allProviders.indexOf(SimpleMapSource.provider) })
+                        }
+                    }
+                    SComboBox {
+                        designWidth: 320
+                        model: SimpleMapSource.types
+                        currentIndex: SimpleMapSource.types.indexOf(SimpleMapSource.mapType)
+                        onActivated: {
+                            SimpleMapSource.setType(SimpleMapSource.types[index])
+                            currentIndex = Qt.binding(function() { return SimpleMapSource.types.indexOf(SimpleMapSource.mapType) })
+                        }
+                    }
+                }
+            }
+            // Advanced: keys / URL of the provider chosen above (secure store, like the VWorld key)
+            SSettingRow {
+                visible: QGroundControl.corePlugin.advancedMode && SimpleMapSource.provider === "Mapbox"
+                title: qsTr("Mapbox access token")
+                sub: qsTr("Kept on this device only")
+                STextField {
+                    designWidth: 420; label: qsTr("Token"); password: true
+                    text: SimpleMapSource._app.mapboxToken.rawValue
+                    onEdited: SimpleMapSource._app.mapboxToken.rawValue = text.trim()
+                }
+            }
+            SSettingRow {
+                visible: QGroundControl.corePlugin.advancedMode && SimpleMapSource.provider === "Mapbox"
+                title: qsTr("Mapbox account and style")
+                sub: qsTr("For the Mapbox Custom map type")
+                Row {
+                    spacing: SimpleTheme.px(12)
+                    STextField { designWidth: 260; label: qsTr("Account"); text: SimpleMapSource._app.mapboxAccount.rawValue; onEdited: SimpleMapSource._app.mapboxAccount.rawValue = text.trim() }
+                    STextField { designWidth: 260; label: qsTr("Style ID"); text: SimpleMapSource._app.mapboxStyle.rawValue; onEdited: SimpleMapSource._app.mapboxStyle.rawValue = text.trim() }
+                }
+            }
+            SSettingRow {
+                visible: QGroundControl.corePlugin.advancedMode && SimpleMapSource.provider === "CustomURL"
+                title: qsTr("Custom map URL")
+                sub: qsTr("Tile URL with {x}, {y} and {z}")
+                STextField {
+                    designWidth: 560; label: qsTr("URL")
+                    text: SimpleMapSource._app.customURL.rawValue
+                    onEdited: SimpleMapSource._app.customURL.rawValue = text.trim()
                 }
             }
 

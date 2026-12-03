@@ -2536,6 +2536,70 @@
         <source>Correction data comes from a GNSS receiver on this port and is sent to the drone.</source>
         <translation>Os dados de correção vêm de um receptor GNSS nesta porta e são enviados ao drone.</translation>
     </message>
+    <message>
+        <source>Map source</source>
+        <translation>Fonte do mapa</translation>
+    </message>
+    <message>
+        <source>VWorld covers Korea only and needs an API key</source>
+        <translation>O VWorld cobre só a Coreia e precisa de chave de API</translation>
+    </message>
+    <message>
+        <source>VWorld API key</source>
+        <translation>Chave de API do VWorld</translation>
+    </message>
+    <message>
+        <source>Enter a key to show VWorld maps · kept on this device only</source>
+        <translation>Digite uma chave para ver os mapas VWorld · fica só neste aparelho</translation>
+    </message>
+    <message>
+        <source>Kept on this device only</source>
+        <translation>Fica só neste aparelho</translation>
+    </message>
+    <message>
+        <source>Other map sources (Advanced)</source>
+        <translation>Outras fontes de mapa (Avançado)</translation>
+    </message>
+    <message>
+        <source>Mapbox, Statkart, Japan-GSI, LINZ, custom URL …</source>
+        <translation>Mapbox, Statkart, Japan-GSI, LINZ, URL personalizada …</translation>
+    </message>
+    <message>
+        <source>Mapbox access token</source>
+        <translation>Token de acesso do Mapbox</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>Token</translation>
+    </message>
+    <message>
+        <source>Mapbox account and style</source>
+        <translation>Conta e estilo do Mapbox</translation>
+    </message>
+    <message>
+        <source>For the Mapbox Custom map type</source>
+        <translation>Para o tipo de mapa Mapbox Custom</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Conta</translation>
+    </message>
+    <message>
+        <source>Style ID</source>
+        <translation>ID do estilo</translation>
+    </message>
+    <message>
+        <source>Custom map URL</source>
+        <translation>URL de mapa personalizada</translation>
+    </message>
+    <message>
+        <source>Tile URL with {x}, {y} and {z}</source>
+        <translation>URL de blocos com {x}, {y} e {z}</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3764,6 +3828,10 @@
     <message>
         <source>Zoom in to see the zones</source>
         <translation>Amplie para ver as zonas</translation>
+    </message>
+    <message>
+        <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
+        <translation>Sem chave de API do VWorld: o mapa fica vazio. Digite-a em Configurações › Mapa e zonas de voo.</translation>
     </message>
 </context>
 <context>

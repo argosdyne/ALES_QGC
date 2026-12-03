@@ -2536,6 +2536,70 @@
         <source>Correction data comes from a GNSS receiver on this port and is sent to the drone.</source>
         <translation>Dữ liệu hiệu chỉnh đến từ bộ thu GNSS trên cổng này và được gửi tới drone.</translation>
     </message>
+    <message>
+        <source>Map source</source>
+        <translation>Nguồn bản đồ</translation>
+    </message>
+    <message>
+        <source>VWorld covers Korea only and needs an API key</source>
+        <translation>VWorld chỉ có ở Hàn Quốc và cần khóa API</translation>
+    </message>
+    <message>
+        <source>VWorld API key</source>
+        <translation>Khóa API VWorld</translation>
+    </message>
+    <message>
+        <source>Enter a key to show VWorld maps · kept on this device only</source>
+        <translation>Nhập khóa để hiện bản đồ VWorld · chỉ lưu trên thiết bị này</translation>
+    </message>
+    <message>
+        <source>Kept on this device only</source>
+        <translation>Chỉ lưu trên thiết bị này</translation>
+    </message>
+    <message>
+        <source>Other map sources (Advanced)</source>
+        <translation>Nguồn bản đồ khác (Nâng cao)</translation>
+    </message>
+    <message>
+        <source>Mapbox, Statkart, Japan-GSI, LINZ, custom URL …</source>
+        <translation>Mapbox, Statkart, Japan-GSI, LINZ, URL tùy chỉnh …</translation>
+    </message>
+    <message>
+        <source>Mapbox access token</source>
+        <translation>Mã truy cập Mapbox</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>Mã</translation>
+    </message>
+    <message>
+        <source>Mapbox account and style</source>
+        <translation>Tài khoản và kiểu Mapbox</translation>
+    </message>
+    <message>
+        <source>For the Mapbox Custom map type</source>
+        <translation>Dùng cho kiểu bản đồ Mapbox Custom</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Tài khoản</translation>
+    </message>
+    <message>
+        <source>Style ID</source>
+        <translation>ID kiểu</translation>
+    </message>
+    <message>
+        <source>Custom map URL</source>
+        <translation>URL bản đồ tùy chỉnh</translation>
+    </message>
+    <message>
+        <source>Tile URL with {x}, {y} and {z}</source>
+        <translation>URL ô bản đồ có {x}, {y} và {z}</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3764,6 +3828,10 @@
     <message>
         <source>Zoom in to see the zones</source>
         <translation>Phóng to để xem các vùng</translation>
+    </message>
+    <message>
+        <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
+        <translation>Chưa có khóa API VWorld: bản đồ trống. Hãy nhập trong Cài đặt › Bản đồ &amp; vùng bay.</translation>
     </message>
 </context>
 <context>

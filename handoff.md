@@ -30,7 +30,7 @@
 - 새 QML 파일은 `custom/custom.qrc`(prefix `/simple`)와 `custom/res/Simple/qmldir` 두 곳에 등록.
 - 빌드가 실제로 쓰는 qrc는 **`custom/qgroundcontrol.qrc`**(손으로 고친 파일). `custom/updateqrc.py`로 다시 만들지 마세요.
 
-## 2-v12. 2026-12-03 세션: Figma v1.2 디자인 적용 (`feature/simple-ui-v1.2`, push 전)
+## 2-v12. 2026-12-03 세션: Figma v1.2 디자인 적용 (`feature/simple-ui-v1.2`)
 
 - 2026-11-29 이후 `fix/eg-storage-settings`, `fix/eg-qgc-bugs`를 병합(`e5b3c6ba1`, `341f8ca28`)하고, 그 위에 브랜치 `feature/simple-ui-v1.2`를 만들어 Figma `v1.2`(S01–S117)·`v1.2 Design System`·`Prototype · v1.2`를 적용.
 - 1단계 `8975bb3f5`: 색 토큰·공통 컴포넌트 규칙. 2단계 `9a2f53eda`·`8eb02fd25`: 비행 화면 골격(상태 줄, 왼쪽 탐색 레일, HUD, 오른쪽 카메라 패널, PiP 448 × 252).
@@ -38,7 +38,9 @@
 - 사용자 결정(2026-12-03): 뒤로 = 최근에 연 것부터 닫기, 이륙 버튼은 준비됐을 때만 초록, 드론 이름 = AQUILA-3F(ArduPilot 멀티콥터), 카메라 패널 블러 없음. 자세한 내용은 `CLAUDE.md`의 "Fly screen layout".
 - SITL(Z01.08.00)에서 확인: 지상 → 이륙 → 비행 → 착륙, S02·S03·S07(간편·고급)·S24·S28·S58. 정적 검사 실패 0.
 - 사용자 결정(2026-12-03): 한국어 용어는 **미션**으로 통일(번역 파일의 임무 전부 교체). 간편 모드 S28에 **저속(Slow, 모드 30)** 추가(Figma S28b 631:7632, SITL에서 모드 전환 확인).
-- 남은 것: 나머지 v1.2 화면(설정 세부, 배너 등)은 화면별로 비교하며 이어서 진행. push·CI·태그 빌드 전.
+- push 후 태그 `simple_ui_v1_2026120301`(c5e4c2d07) CI Windows·Android 성공.
+- 지도 제공자(사용자 2026-12-03): 간편 모드 Google · Bing · VWorld, 고급 모드는 엔진의 모든 제공자(Mapbox·Custom URL 입력 포함). Esri는 엔진에서 꺼져 있어(Argos_Stable4.4도 동일) 목록에서 뺌. VWorld 키는 S46에서 입력(SecureStore). PR #330 내용은 이미 브랜치에 있음(병합 안 함). 실제 VWorld 키로는 미확인.
+- 남은 것: 나머지 v1.2 화면(설정 세부, 배너 등)은 화면별로 비교하며 이어서 진행.
 
 ## 2. 2026-11-29 세션에서 한 일
 

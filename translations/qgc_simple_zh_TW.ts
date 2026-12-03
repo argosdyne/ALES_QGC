@@ -2536,6 +2536,70 @@
         <source>Correction data comes from a GNSS receiver on this port and is sent to the drone.</source>
         <translation>修正資料來自此連接埠上的 GNSS 接收器，並傳送到無人機。</translation>
     </message>
+    <message>
+        <source>Map source</source>
+        <translation>地圖來源</translation>
+    </message>
+    <message>
+        <source>VWorld covers Korea only and needs an API key</source>
+        <translation>VWorld 僅涵蓋韓國，需要 API 金鑰</translation>
+    </message>
+    <message>
+        <source>VWorld API key</source>
+        <translation>VWorld API 金鑰</translation>
+    </message>
+    <message>
+        <source>Enter a key to show VWorld maps · kept on this device only</source>
+        <translation>輸入金鑰才會顯示 VWorld 地圖 · 僅存於此裝置</translation>
+    </message>
+    <message>
+        <source>Kept on this device only</source>
+        <translation>僅存於此裝置</translation>
+    </message>
+    <message>
+        <source>Other map sources (Advanced)</source>
+        <translation>其他地圖來源（進階）</translation>
+    </message>
+    <message>
+        <source>Mapbox, Statkart, Japan-GSI, LINZ, custom URL …</source>
+        <translation>Mapbox、Statkart、Japan-GSI、LINZ、自訂 URL …</translation>
+    </message>
+    <message>
+        <source>Mapbox access token</source>
+        <translation>Mapbox 存取權杖</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>權杖</translation>
+    </message>
+    <message>
+        <source>Mapbox account and style</source>
+        <translation>Mapbox 帳號與樣式</translation>
+    </message>
+    <message>
+        <source>For the Mapbox Custom map type</source>
+        <translation>用於 Mapbox Custom 地圖類型</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>帳號</translation>
+    </message>
+    <message>
+        <source>Style ID</source>
+        <translation>樣式 ID</translation>
+    </message>
+    <message>
+        <source>Custom map URL</source>
+        <translation>自訂地圖 URL</translation>
+    </message>
+    <message>
+        <source>Tile URL with {x}, {y} and {z}</source>
+        <translation>含 {x}、{y}、{z} 的圖磚 URL</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3764,6 +3828,10 @@
     <message>
         <source>Zoom in to see the zones</source>
         <translation>放大地圖以顯示區域</translation>
+    </message>
+    <message>
+        <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
+        <translation>沒有 VWorld API 金鑰，地圖會是空白。請在 設定 › 地圖與飛行區域 中輸入。</translation>
     </message>
 </context>
 <context>

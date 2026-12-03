@@ -76,13 +76,9 @@ Item {
         return f.substring(Math.max(f.lastIndexOf("/"), f.lastIndexOf("\\")) + 1)
     }
 
-    function typeFor(kind) {
-        var types = _mgr.mapTypeList(_fm.mapProvider.value)
-        var re = kind === 0 ? /satellite/i : kind === 1 ? /(road|street)/i : /hybrid/i
-        for (var i = 0; i < types.length; i++) if (re.test(types[i])) return types[i]
-        return ""
-    }
-    readonly property int _curType: { var t = String(_fm.mapType.value); return t === typeFor(0) ? 0 : t === typeFor(1) ? 1 : t === typeFor(2) ? 2 : -1 }
+    // map source and style: shared with Settings › Map & flight zones (SimpleMapSource, user 2026-12-03)
+    function typeFor(kind) { return SimpleMapSource.typeFor(kind) }
+    readonly property int _curType: SimpleMapSource.styleIndex
 
     // offline map sets made by the user (QGC's "<name> Elevation" companion sets are not counted)
     readonly property int _offlineSets: {
@@ -241,7 +237,11 @@ Item {
             width: parent.width - SimpleTheme.px(50)
             spacing: SimpleTheme.px(14)
 
-            SText { text: qsTr("Map"); size: 30; bold: true }
+            Row {
+                spacing: SimpleTheme.px(12)
+                SText { text: qsTr("Map"); size: 30; bold: true }
+                SText { anchors.baseline: parent.children[0].baseline; text: SimpleMapSource.provider; size: 22; color: SimpleTheme.textSecondary }
+            }
             Row {
                 spacing: SimpleTheme.px(12)
                 Repeater {
@@ -266,6 +266,11 @@ Item {
                         }
                     }
                 }
+            }
+            SText {
+                visible: SimpleMapSource.vworldKeyMissing
+                width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
+                text: qsTr("No VWorld API key: the map stays empty. Enter it in Settings › Map & flight zones.")
             }
 
             component LayerRow: Item {

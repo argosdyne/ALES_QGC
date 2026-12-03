@@ -2536,6 +2536,70 @@
         <source>Correction data comes from a GNSS receiver on this port and is sent to the drone.</source>
         <translation>このポートの GNSS 受信機から補正データを受信し、機体に送信します。</translation>
     </message>
+    <message>
+        <source>Map source</source>
+        <translation>地図の提供元</translation>
+    </message>
+    <message>
+        <source>VWorld covers Korea only and needs an API key</source>
+        <translation>VWorld は韓国のみ・API キーが必要です</translation>
+    </message>
+    <message>
+        <source>VWorld API key</source>
+        <translation>VWorld API キー</translation>
+    </message>
+    <message>
+        <source>Enter a key to show VWorld maps · kept on this device only</source>
+        <translation>キーを入力すると VWorld 地図が表示されます · この端末にのみ保存</translation>
+    </message>
+    <message>
+        <source>Kept on this device only</source>
+        <translation>この端末にのみ保存</translation>
+    </message>
+    <message>
+        <source>Other map sources (Advanced)</source>
+        <translation>その他の地図提供元（詳細）</translation>
+    </message>
+    <message>
+        <source>Mapbox, Statkart, Japan-GSI, LINZ, custom URL …</source>
+        <translation>Mapbox、Statkart、Japan-GSI、LINZ、カスタム URL …</translation>
+    </message>
+    <message>
+        <source>Mapbox access token</source>
+        <translation>Mapbox アクセストークン</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>トークン</translation>
+    </message>
+    <message>
+        <source>Mapbox account and style</source>
+        <translation>Mapbox アカウントとスタイル</translation>
+    </message>
+    <message>
+        <source>For the Mapbox Custom map type</source>
+        <translation>Mapbox Custom 地図タイプ用</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>アカウント</translation>
+    </message>
+    <message>
+        <source>Style ID</source>
+        <translation>スタイル ID</translation>
+    </message>
+    <message>
+        <source>Custom map URL</source>
+        <translation>カスタム地図 URL</translation>
+    </message>
+    <message>
+        <source>Tile URL with {x}, {y} and {z}</source>
+        <translation>{x}・{y}・{z} を含むタイル URL</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3764,6 +3828,10 @@
     <message>
         <source>Zoom in to see the zones</source>
         <translation>ズームインするとゾーンが表示されます</translation>
+    </message>
+    <message>
+        <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
+        <translation>VWorld API キーがないため地図が表示されません。設定 › 地図と飛行ゾーンで入力してください。</translation>
     </message>
 </context>
 <context>

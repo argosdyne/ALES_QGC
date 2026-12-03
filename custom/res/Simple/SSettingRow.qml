@@ -9,6 +9,7 @@ Rectangle {
     property bool   locked: false
     property string lockReason: ""
     property bool   clickable: false        // whole row opens a sub-page (chevron rows, Figma S48)
+    property bool   warn:   false           // needs action: orange tint, 2 px orange border, orange sub text (S46c)
     default property alias control: ctl.data
     signal clicked()
 
@@ -16,6 +17,9 @@ Rectangle {
     height: Math.max(SimpleTheme.px(116), txt.implicitHeight + SimpleTheme.px(36))
     radius: SimpleTheme.px(16)
     color:  rowMouse.pressed ? Qt.darker(SimpleTheme.surfaceRaised, 1.25) : SimpleTheme.surfaceRaised
+    border.width: warn ? SimpleTheme.px(2) : 0
+    border.color: SimpleTheme.warn
+    Rectangle { anchors.fill: parent; radius: parent.radius; visible: row.warn; color: SimpleTheme.tint(SimpleTheme.warn) }
 
     MouseArea {
         id: rowMouse
@@ -30,7 +34,7 @@ Rectangle {
         anchors.right: ctl.left; anchors.rightMargin: SimpleTheme.px(24)
         anchors.verticalCenter: parent.verticalCenter
         SText { width: parent.width; text: row.title; size: 30; medium: true }
-        SText { width: parent.width; text: row.locked && row.lockReason !== "" ? row.lockReason : row.sub; size: 24; color: row.locked ? SimpleTheme.warn : SimpleTheme.textSecondary; visible: text !== ""; wrapMode: Text.WordWrap; maximumLineCount: 3 }   // 3: long translations (ja S57 units)
+        SText { width: parent.width; text: row.locked && row.lockReason !== "" ? row.lockReason : row.sub; size: 24; color: row.locked || row.warn ? SimpleTheme.warn : SimpleTheme.textSecondary; visible: text !== ""; wrapMode: Text.WordWrap; maximumLineCount: 3 }   // 3: long translations (ja S57 units)
     }
     Item {
         id: ctl

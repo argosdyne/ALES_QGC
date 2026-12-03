@@ -2536,6 +2536,70 @@
         <source>Correction data comes from a GNSS receiver on this port and is sent to the drone.</source>
         <translation>Korrektionsdata kommer fra en GNSS-modtager på denne port og sendes til dronen.</translation>
     </message>
+    <message>
+        <source>Map source</source>
+        <translation>Kortkilde</translation>
+    </message>
+    <message>
+        <source>VWorld covers Korea only and needs an API key</source>
+        <translation>VWorld dækker kun Korea og kræver en API-nøgle</translation>
+    </message>
+    <message>
+        <source>VWorld API key</source>
+        <translation>VWorld API-nøgle</translation>
+    </message>
+    <message>
+        <source>Enter a key to show VWorld maps · kept on this device only</source>
+        <translation>Indtast en nøgle for at vise VWorld-kort · gemmes kun på denne enhed</translation>
+    </message>
+    <message>
+        <source>Kept on this device only</source>
+        <translation>Gemmes kun på denne enhed</translation>
+    </message>
+    <message>
+        <source>Other map sources (Advanced)</source>
+        <translation>Andre kortkilder (Avanceret)</translation>
+    </message>
+    <message>
+        <source>Mapbox, Statkart, Japan-GSI, LINZ, custom URL …</source>
+        <translation>Mapbox, Statkart, Japan-GSI, LINZ, egen URL …</translation>
+    </message>
+    <message>
+        <source>Mapbox access token</source>
+        <translation>Mapbox-adgangstoken</translation>
+    </message>
+    <message>
+        <source>Token</source>
+        <translation>Token</translation>
+    </message>
+    <message>
+        <source>Mapbox account and style</source>
+        <translation>Mapbox-konto og stil</translation>
+    </message>
+    <message>
+        <source>For the Mapbox Custom map type</source>
+        <translation>Til korttypen Mapbox Custom</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Style ID</source>
+        <translation>Stil-ID</translation>
+    </message>
+    <message>
+        <source>Custom map URL</source>
+        <translation>Egen kort-URL</translation>
+    </message>
+    <message>
+        <source>Tile URL with {x}, {y} and {z}</source>
+        <translation>Flise-URL med {x}, {y} og {z}</translation>
+    </message>
+    <message>
+        <source>URL</source>
+        <translation>URL</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3764,6 +3828,10 @@
     <message>
         <source>Zoom in to see the zones</source>
         <translation>Zoom ind for at se zonerne</translation>
+    </message>
+    <message>
+        <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
+        <translation>Ingen VWorld API-nøgle: kortet forbliver tomt. Indtast den under Indstillinger › Kort &amp; flyzoner.</translation>
     </message>
 </context>
 <context>

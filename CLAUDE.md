@@ -133,6 +133,13 @@ Reply to the user in Korean unless they write in English.
   inside a frame (not a drawn rectangle) and the existing QGC download; the companion "<name> Elevation" set is hidden and
   deleted with its map. Flight zone data (ED-269) and My zones (S32) are not in the Simple UI yet (the classic GeoAwareness `FlightZoneManager` reads GeoJSON from a
   file or Altitude Angel) and are a separate task (scope decided 2026-11-15, see "Flight zones" below).
+  Map source (user 2026-12-03, Figma v1.2 S46 633:7740 / S46c 634:7740, `SimpleMapSource.qml` singleton): Simple mode
+  offers Google · Bing · VWorld (Esri was asked for, but its providers are commented out in QGCMapUrlEngine.cpp, also on
+  Argos_Stable4.4: only providers the engine has are listed); Advanced mode also lists every other engine provider
+  (Mapbox token / account / style, Custom URL). Changing the provider keeps the style kind (satellite / street / hybrid).
+  VWorld (Korea only) needs an API key, typed on S46 (orange row while missing; the Layers panel warns too), kept in
+  SecureStore (appSettings.vworldToken). PR #330 (VWorld fixes for Argos_Stable4.4) is already in this branch
+  (+ our own offline-map Cancel and Bing-over-Korea fixes): not merged (user). Not tested with a real VWorld key.
 - Settings › Payloads (2026-11-15, S52–S55): YellowScan, camera & gimbal, tether station on existing managers. LiDAR camera
   values are read-only (companion board lacks Set Parameter); tether no-power action is shown, changed only in Advanced;
   gimbal tilt limits write FC mount parameters on the ground; gimbal speed is the app setting `simpleGimbalSpeed`.

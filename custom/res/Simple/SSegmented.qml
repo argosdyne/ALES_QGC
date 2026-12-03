@@ -8,6 +8,7 @@ Rectangle {
     property int    currentIndex:   0
     property real   designWidth:    300
     property real   textSize:       24
+    property var    disabledItems:  []      // indexes shown at 40 % that cannot be picked (e.g. a map style the provider lacks)
     signal activated(int index)
 
     width:  SimpleTheme.px(designWidth)
@@ -25,6 +26,8 @@ Rectangle {
                 width:  (seg.width - SimpleTheme.px(8) - SimpleTheme.px(4) * (seg.model.length - 1)) / seg.model.length
                 height: parent.height
                 radius: SimpleTheme.px(12)
+                readonly property bool _off: seg.disabledItems.indexOf(index) >= 0
+                opacity: _off ? 0.4 : 1
                 // v1.2 selected choice: green tint + 2 px green border + white text
                 color:  index === seg.currentIndex ? SimpleTheme.accentTint : "transparent"
                 border.width: index === seg.currentIndex ? SimpleTheme.px(2) : 0
@@ -41,6 +44,7 @@ Rectangle {
                 }
                 MouseArea {
                     anchors.fill: parent
+                    enabled: !parent._off
                     onClicked: { seg.currentIndex = index; seg.activated(index) }
                 }
             }
