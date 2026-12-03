@@ -1668,6 +1668,7 @@ void FlightZoneManager::processJsonFile(const QString& filePath) {
     QList<AqgcZoneMeta> newZoneMeta;            // AQGC Simple UI
     QSet<QString> seenIds;
     QList<QList<QGeoCoordinate>> keptVertices;
+    QStringList keptSignatures;     // class and height band of each kept zone (same index as keptVertices)
     QList<QGCFencePolygon*> batchPolys;
 
     validTimeList.clear();
@@ -1803,17 +1804,26 @@ void FlightZoneManager::processJsonFile(const QString& filePath) {
         if (kMaxVerticesPerZone < INT_MAX) {
             verts = decimateVertices(verts, kMaxVerticesPerZone, simplifyToleranceMeters);
         }
-        if (_useOverlapDuplicateCheck && isZoneMostlyDuplicate(verts, keptVertices)) {
-            ++duplicateZones;
-            return;
+        // A zone is a duplicate only of a kept zone with the same class and height band: a prohibited zone inside a
+        // larger zone of another class (e.g. a P zone inside a CTR) must stay (code review 2026-12-04)
+        QGCFencePolygon* poly = makePolygon(verts);
+        const QString signature = QStringLiteral("%1|%2|%3|%4").arg(poly ? poly->property("zoneClass").toInt() : -1)
+                                      .arg(altitudeFloor).arg(altitudeCeiling).arg(bandAmsl ? 1 : 0);
+        QList<QList<QGeoCoordinate>> sameKind;
+        for (int k = 0; k < keptVertices.size(); ++k) {
+            if (keptSignatures.at(k) == signature) {
+                sameKind.append(keptVertices.at(k));
+            }
         }
-        if (isZoneDuplicate(verts, keptVertices)) {
+        if ((_useOverlapDuplicateCheck && isZoneMostlyDuplicate(verts, sameKind)) || isZoneDuplicate(verts, sameKind)) {
+            delete poly;
             ++duplicateZones;
             return;
         }
         auto nfz = makeNoFlyList(verts);
-        if (addResult(makePolygon(verts), std::move(nfz))) {
+        if (addResult(poly, std::move(nfz))) {
             keptVertices.append(verts);
+            keptSignatures.append(signature);
         }
     };
 
@@ -1873,6 +1883,7 @@ void FlightZoneManager::processJsonFile(const QString& filePath) {
 
     // release stored vertices used for duplicate detection
     keptVertices.clear();
+    keptSignatures.clear();
 
     // flush any remaining batch to UI
     flushBatch();
