@@ -171,6 +171,8 @@ Column {
             spacing: SimpleTheme.px(14)
             property bool confirmReset: false
             property bool resetDone: false
+            readonly property bool _armed: !!QGroundControl.multiVehicleManager.activeVehicle && QGroundControl.multiVehicleManager.activeVehicle.armed
+            on_ArmedChanged: if (_armed) confirmReset = false
             SText { text: qsTr("Data & logs"); size: 40; bold: true }
             SText { text: qsTr("What the app saves on this tablet."); size: 24; color: SimpleTheme.textSecondary }
             SSettingRow { title: qsTr("Save telemetry logs"); sub: qsTr("Keeps a log of each flight"); SFactToggle { fact: adv._app.telemetrySave } }
@@ -185,8 +187,10 @@ Column {
                 title: qsTr("Reset all settings"); sub: dl.resetDone ? qsTr("All settings are cleared at the next start. Restart the app.") : qsTr("Back to the first-start screen at the next start")
                 Row {
                     spacing: SimpleTheme.px(10)
-                    SButton { visible: !dl.confirmReset && !dl.resetDone; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset…"); onClicked: dl.confirmReset = true }
-                    SButton { visible: dl.confirmReset; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset at next start")
+                    // not while the motors are on (the next start shows the first-start screen; code review 2026-12-04)
+                    SButton { visible: !dl.confirmReset && !dl.resetDone; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset…")
+                              enabled_: !dl._armed; onClicked: dl.confirmReset = true }
+                    SButton { visible: dl.confirmReset; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset at next start"); enabled_: !dl._armed
                               onClicked: { QGroundControl.deleteAllSettingsNextBoot(); dl.confirmReset = false; dl.resetDone = true } }
                     SButton { visible: dl.confirmReset; designHeight: 64; textSize: 22; text: qsTr("Cancel"); onClicked: dl.confirmReset = false }
                     SButton { visible: dl.resetDone; designHeight: 64; textSize: 22; text: qsTr("Undo"); onClicked: { QGroundControl.clearDeleteAllSettingsNextBoot(); dl.resetDone = false } }

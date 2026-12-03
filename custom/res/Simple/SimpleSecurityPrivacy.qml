@@ -248,7 +248,7 @@ Item {
         // link, so the drone would ignore every command; code review max, finding 4)
         readonly property var  _veh: QGroundControl.multiVehicleManager.activeVehicle
         readonly property bool armed: !!_veh && _veh.armed
-        onArmedChanged: if (armed && sel.accounts) { var s = Object.assign({}, sel); s.accounts = false; sel = s }
+        onArmedChanged: if (armed && (sel.accounts || sel.settings)) { var s = Object.assign({}, sel); s.accounts = false; s.settings = false; sel = s }
         property var sel: ({ logs: true, media: true, missions: false, map: false, accounts: true, settings: false })
         readonly property int count: { var n = 0; for (var k in sel) if (sel[k]) n++; return n }
         onAboutToShow: sel = { logs: true, media: true, missions: false, map: false, accounts: !armed, settings: false }
@@ -266,7 +266,8 @@ Item {
                     { key: "map",      t: qsTr("Map cache"),         s: sp.fmtBytes(sp._mapInfo.bytes) },
                     { key: "accounts", t: qsTr("Accounts and keys"), s: delPopup.armed ? qsTr("Locked while the motors are on") : sp.accountNames().join(", "),
                       locked: delPopup.armed },
-                    { key: "settings", t: qsTr("App settings"),      s: qsTr("Back to the first-start screen") }
+                    { key: "settings", t: qsTr("App settings"),      s: delPopup.armed ? qsTr("Locked while the motors are on") : qsTr("Back to the first-start screen"),
+                      locked: delPopup.armed }
                 ]
                 Item {
                     width: parent.width; height: SimpleTheme.px(76)
