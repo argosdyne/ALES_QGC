@@ -33,7 +33,14 @@ QtObject {
     function text(fact) {
         var r = fact ? refValue(fact.name) : undefined
         if (r === undefined) return ""
-        return String(r) + (fact.units !== "" && fact.enumStrings.length === 0 && fact.bitmaskStrings.length === 0 ? " " + fact.units : "")
+        // the file holds raw values: show them in the display units (every ArduPilot unit conversion is a factor)
+        var rawNow = Number(fact.rawValue), shown = Number(fact.value)
+        var plain = fact.enumStrings.length > 0 || fact.bitmaskStrings.length > 0 || fact.units === ""
+        if (plain) return String(r)
+        if (rawNow === 0 || !isFinite(rawNow) || !isFinite(shown)) return String(r)    // factor unknown: raw, no unit
+        if (rawNow === shown) return String(r) + " " + fact.units
+        var c = r * shown / rawNow
+        return String(Number(c.toFixed(Math.max(0, fact.decimalPlaces)))) + " " + fact.units
     }
 
     // ARMING_CHECK (S84 / S75): the reference value is "normal". bitValues = fact.bitmaskValues (without 1 = All).

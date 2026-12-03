@@ -308,7 +308,7 @@ Item {
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         readonly property var items: !v ? [] : [
-            { k: qsTr("V.SPEED"),     t: (Number(v.climbRate.rawValue) >= 0 ? "+" : "") + Number(v.climbRate.rawValue).toFixed(1) + " " + v.climbRate.units },
+            { k: qsTr("V.SPEED"),     t: (Number(v.climbRate.value) >= 0 ? "+" : "") + Number(v.climbRate.value).toFixed(1) + " " + v.climbRate.units },
             { k: qsTr("HEADING"),     t: Math.round(Number(v.heading.rawValue)) + "°" },
             { k: qsTr("SATS · HDOP"), t: v.gps.count.valueString + " · " + Number(v.gps.hdop.rawValue).toFixed(1) },
             { k: qsTr("BATTERY"),     t: b ? Number(b.voltage.rawValue).toFixed(1) + " V" : "—" },

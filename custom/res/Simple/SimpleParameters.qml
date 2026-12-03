@@ -137,12 +137,18 @@ Rectangle {
                 Qt.callLater(function() { valField.reset() })      // also when the text is the same as before typing
             }
             function stepOf(f) { return f.increment > 0 && isFinite(f.increment) ? f.increment : Math.pow(10, -Math.max(0, f.decimalPlaces)) }
-            function apply(value) {
+            // value = what the pilot typed (display units); raw = true for a value from the reference file, which
+            // is in the parameter's own (raw) units: COMPASS_DEC rad shown in deg, FENCE_RADIUS m shown in ft
+            // (code review max finding 9: the raw number was written as a display value)
+            function apply(value, raw) {
                 if (!fact) return
-                var err = fact.validate(String(value), false)
-                if (err !== "") { editError = err; return }
+                if (!raw) {
+                    var err = fact.validate(String(value), false)
+                    if (err !== "") { editError = err; return }
+                }
                 SimpleTheme.quietRestart = true        // the note below says it (no restart toast)
-                fact.value = value
+                if (raw) fact.rawValue = value
+                else fact.value = value
                 SimpleTheme.quietRestart = false
                 editError = ""
                 note = fact.vehicleRebootRequired ? qsTr("%1 saved. Restart the drone to use the new value.").arg(fact.name) : qsTr("%1 saved on the drone.").arg(fact.name)
@@ -401,7 +407,7 @@ Rectangle {
                                 visible: !!ed.fact && SimpleReference.refValue(ed.fact.name) !== undefined
                                 width: parent.width; text: qsTr("Reset to reference"); objectName: "paramResetRef"
                                 enabled_: { ed.rev; return !!ed.fact && SimpleReference.differs(ed.fact) }
-                                onClicked: { ed.apply(SimpleReference.refValue(ed.fact.name)); ed.select(ed.fact) }
+                                onClicked: { ed.apply(SimpleReference.refValue(ed.fact.name), true); ed.select(ed.fact) }
                             }
                         }
                     }
