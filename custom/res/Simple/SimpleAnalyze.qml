@@ -129,7 +129,7 @@ Rectangle {
             readonly property int _selected: { var n = 0; _rev; for (var i = 0; i < logCtl.model.count; i++) { var e = logCtl.model.get(i); if (e && e.selected) n++ } return n }
             property int _rev: 0
             readonly property bool _busy: logCtl.requestingList || logCtl.downloadingLogs
-            Component.onCompleted: if (an._veh) logCtl.refresh()
+            Component.onCompleted: if (an._veh && !an._veh.armed) logCtl.refresh()    // ArduPilot ignores log requests while armed
 
             Column {
                 id: lgHead
