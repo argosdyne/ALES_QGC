@@ -39,6 +39,7 @@ public:
     bool    repeat = false;
     bool    holdDone = false;   ///< APM RTL hold: the action already ran for this press
     bool    holdStartedInRtl = false;   ///< APM RTL hold: the vehicle was in RTL when the button went down
+    QString holdStartMode;              ///< APM RTL hold: the flight mode when the button went down
 };
 
 /// Assignable Button Action

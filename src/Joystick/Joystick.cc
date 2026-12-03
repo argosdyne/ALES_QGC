@@ -964,12 +964,15 @@ void Joystick::_handleButtons()
                         held->buttonTime.start();
                         held->holdDone = false;
                         held->holdStartedInRtl = _apmInRtl();
+                        held->holdStartMode = _activeVehicle ? _activeVehicle->flightMode() : QString();
                     } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
                         held->holdDone = true;
-                        // The hold means what it meant at the press: if the mode changed meanwhile (e.g. a battery
-                        // or fence failsafe started RTL, or a LAND replaced it), do nothing, so a failsafe return
-                        // is never cancelled by a hold that was meant to start one.
-                        if (_apmInRtl() != held->holdStartedInRtl) {
+                        // The hold means what it meant at the press: if the mode changed meanwhile at all (e.g. a
+                        // battery or fence failsafe started RTL, or a critical-battery LAND replaced Loiter), do
+                        // nothing, so a failsafe return or landing is never replaced by the hold (code review
+                        // 2026-12-04: only "in RTL" was compared, so Loiter -> LAND during the hold still sent RTL).
+                        const QString modeNow = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        if (_apmInRtl() != held->holdStartedInRtl || modeNow != held->holdStartMode) {
                             qCDebug(JoystickLog) << "Held RTL ignored: mode changed during the hold" << buttonIndex;
                             _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
                             continue;
