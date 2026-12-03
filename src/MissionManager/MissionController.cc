@@ -798,12 +798,10 @@ bool MissionController::_loadJsonMissionFileV2(const QJsonObject& json, QmlObjec
     _controllerVehicle->_offlineFirmwareTypeSettingChanged(planFileFirmwareType);
     _controllerVehicle->_offlineVehicleTypeSettingChanged(planFileVehicleType);
 
-    if (json.contains(_jsonCruiseSpeedKey)) {
-        appSettings->offlineEditingCruiseSpeed()->setRawValue(json[_jsonCruiseSpeedKey].toDouble());
-    }
-    if (json.contains(_jsonHoverSpeedKey)) {
-        appSettings->offlineEditingHoverSpeed()->setRawValue(json[_jsonHoverSpeedKey].toDouble());
-    }
+    // AQGC: the file's cruise / hover speeds are not copied into the app settings any more. Loading (also only a
+    // preview in S24) overwrote the saved default with the file's value (10 m/s in every older plan), and the Simple
+    // editors and mission times use that default (code review 2026-12-04). The classic Mission Settings editor that
+    // showed these per plan is not reachable any more.
     if (json.contains(_jsonGlobalPlanAltitudeModeKey)) {
         setGlobalAltitudeMode(json[_jsonGlobalPlanAltitudeModeKey].toVariant().value<QGroundControlQmlGlobal::AltMode>());
     }
