@@ -202,7 +202,16 @@ void VehicleLinkManager::_commLostCheck(void)
             }
         }
         if (totalCommunicationLoss) {
-            if (_rgLinkInfo.count() > 1) {
+            // The handover grace is only for a second link that has carried the autopilot: a camera link with the
+            // vehicle's system id (autopilotSeen = false) cannot take over, and counting it delayed "Communication
+            // lost" by the full grace (code review max finding 15)
+            int autopilotLinks = 0;
+            for (const LinkInfo_t& linkInfo: _rgLinkInfo) {
+                if (linkInfo.autopilotSeen) {
+                    autopilotLinks++;
+                }
+            }
+            if (autopilotLinks > 1) {
                 if (!_totalCommLossElapsedTimer.isValid()) {
                     _totalCommLossElapsedTimer.start();
                     qCWarning(VehicleLinkManagerLog) << "Total vehicle communication loss pending during multi-link handover"
