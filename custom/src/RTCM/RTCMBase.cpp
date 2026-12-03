@@ -1,6 +1,8 @@
 #include "RTCMBase.h"
 #include "QGCLoggingCategory.h"
 
+#include <QSettings>
+
 QGC_LOGGING_CATEGORY(RTCMBaseLog, "RTCMBaseLog")
 
 using namespace std;
@@ -12,9 +14,38 @@ double deg2dms(double n)
     return copysign((std::floor(decimal) * 100.0 + (decimal - std::floor(decimal)) * 60.0), n);
 }
 
-RTCMBase::RTCMBase(QString name, QObject* parent)
-    : SettingsGroup(name, "RTCM", parent)
+// The NTRIP and the serial port source both kept "port" (and the serial "baud") in the group RTCM: using one source
+// overwrote the other's port (a serial port name such as COM4 read as NTRIP port 0). The serial source now has its own group RTCMSerial.
+// Once: a port that is not a number is the serial port name: move it (and the baud) there (SITL check 2026-12-04).
+static void aqgcMigrateSharedRtcmPort()
 {
+    static bool done = false;
+    if (done) return;
+    done = true;
+    QSettings s;
+    const QVariant port = s.value(QStringLiteral("RTCM/port"));
+    bool numeric = false;
+    port.toString().toInt(&numeric);
+    if (port.isValid() && !numeric) {
+        if (!s.contains(QStringLiteral("RTCMSerial/port"))) {
+            s.setValue(QStringLiteral("RTCMSerial/port"), port);
+        }
+        s.remove(QStringLiteral("RTCM/port"));      // the NTRIP port falls back to its default
+    }
+    for (const char* key : {"baud", "sendMaxRTCMHz"}) {
+        const QString from = QStringLiteral("RTCM/") + key;
+        const QString to = QStringLiteral("RTCMSerial/") + key;
+        if (s.contains(from) && !s.contains(to)) {
+            s.setValue(to, s.value(from));
+        }
+    }
+    s.remove(QStringLiteral("RTCM/baud"));
+}
+
+RTCMBase::RTCMBase(QString name, QObject* parent, const QString& settingsGroup)
+    : SettingsGroup(name, settingsGroup, parent)
+{
+    aqgcMigrateSharedRtcmPort();   // before any fact of this group is read (facts are created on first use)
     _streamTimer.setSingleShot(false);
     _streamTimer.setInterval(2000);
     connect(&_streamTimer, &QTimer::timeout, this, &RTCMBase::streamTimeout);

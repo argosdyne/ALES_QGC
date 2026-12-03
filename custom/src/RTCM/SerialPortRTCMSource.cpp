@@ -2,7 +2,7 @@
 QGC_LOGGING_CATEGORY(SerialPortRTCMSourceLog, "SerialPortRTCMSourceLog")
 
 SerialPortRTCMSource::SerialPortRTCMSource(QObject* parent)
-    : RTCMBase("SerialPortRTCM", parent)
+    : RTCMBase("SerialPortRTCM", parent, QStringLiteral("RTCMSerial"))
     , _serial(new QSerialPort(this))
 {
     connect(_serial, &QSerialPort::readyRead, this, &SerialPortRTCMSource::_onSerialPortReplied);

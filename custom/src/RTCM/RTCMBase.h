@@ -29,7 +29,8 @@ public:
     bool streaming() const { return _streaming; }
     void setStreaming(const bool& streaming);
 
-    RTCMBase(QString name, QObject* parent = nullptr);
+    // settingsGroup: QSettings group of the source's facts (NTRIP "RTCM", serial port "RTCMSerial": both have "port")
+    RTCMBase(QString name, QObject* parent = nullptr, const QString& settingsGroup = QStringLiteral("RTCM"));
     ~RTCMBase() Q_DECL_OVERRIDE;
 
     virtual QString url() { return ""; }
