@@ -244,9 +244,14 @@ Item {
         background: Rectangle { color: SimpleTheme.surfaceGlass; radius: SimpleTheme.px(16); border.width: SimpleTheme.px(2); border.color: SimpleTheme.line }
         Overlay.modal: Rectangle { color: SimpleTheme.dim }
 
+        // Accounts and keys holds the link signing key: locked while the motors are on (deleting it unpairs the
+        // link, so the drone would ignore every command; code review max, finding 4)
+        readonly property var  _veh: QGroundControl.multiVehicleManager.activeVehicle
+        readonly property bool armed: !!_veh && _veh.armed
+        onArmedChanged: if (armed && sel.accounts) { var s = Object.assign({}, sel); s.accounts = false; sel = s }
         property var sel: ({ logs: true, media: true, missions: false, map: false, accounts: true, settings: false })
         readonly property int count: { var n = 0; for (var k in sel) if (sel[k]) n++; return n }
-        onAboutToShow: sel = { logs: true, media: true, missions: false, map: false, accounts: true, settings: false }
+        onAboutToShow: sel = { logs: true, media: true, missions: false, map: false, accounts: !armed, settings: false }
 
         contentItem: Column {
             spacing: SimpleTheme.px(14)
@@ -259,7 +264,8 @@ Item {
                     { key: "media",    t: qsTr("Videos and photos"), s: sp.entry("media") ? sp.fmtBytes(sp.entry("media").bytes) : "" },
                     { key: "missions", t: qsTr("Saved missions"),    s: sp.entry("missions") ? sp.fmtBytes(sp.entry("missions").bytes) : "" },
                     { key: "map",      t: qsTr("Map cache"),         s: sp.fmtBytes(sp._mapInfo.bytes) },
-                    { key: "accounts", t: qsTr("Accounts and keys"), s: sp.accountNames().join(", ") },
+                    { key: "accounts", t: qsTr("Accounts and keys"), s: delPopup.armed ? qsTr("Locked while the motors are on") : sp.accountNames().join(", "),
+                      locked: delPopup.armed },
                     { key: "settings", t: qsTr("App settings"),      s: qsTr("Back to the first-start screen") }
                 ]
                 Item {
@@ -278,8 +284,10 @@ Item {
                     SText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             width: parent.width * 0.45; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight
                             text: modelData.s; size: 22; color: SimpleTheme.textSecondary }
+                    opacity: modelData.locked ? 0.4 : 1
                     MouseArea {
                         anchors.fill: parent
+                        enabled: !modelData.locked
                         onClicked: { var s = Object.assign({}, delPopup.sel); s[modelData.key] = !s[modelData.key]; delPopup.sel = s }
                     }
                 }

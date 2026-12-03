@@ -184,6 +184,16 @@ void LinkSecurity::forgetLocalKey()
     if (!hasKey()) {
         return;
     }
+    // Never while a drone is armed: without the key every later command goes out unsigned and the paired drone
+    // ignores it (Return home, Land, Pause ...). removeKey() has the same armed lock (code review max, finding 4).
+    QmlObjectListModel* vehicles = qgcApp()->toolbox()->multiVehicleManager()->vehicles();
+    for (int i = 0; i < vehicles->count(); i++) {
+        Vehicle* v = qobject_cast<Vehicle*>(vehicles->get(i));
+        if (v && v->armed()) {
+            MAVLinkSigning::instance()->logEvent(QStringLiteral("key not deleted: a drone is armed"));
+            return;
+        }
+    }
     MAVLinkSigning::instance()->logEvent(QStringLiteral("key deleted here only (Delete my data); paired drones keep theirs"));
     MAVLinkSigning::instance()->removeKey();
     _setResult(QStringLiteral("forgotten"));
