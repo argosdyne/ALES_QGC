@@ -86,6 +86,9 @@ SPanel {
     readonly property bool _fenceOn:  !_fenceEn || ((Number(_fenceEn.rawValue) !== 0 || _fenceCanTurnOn())
                                                     && (!_fenceType || (Number(_fenceType.rawValue) & 2) !== 0))
 
+    // Sending replaces the mission, fence and rally points on the drone: never while it flies a mission (the classic
+    // PlanView sendToVehiclePreCheck rule; code review max finding 6)
+    readonly property bool _missionActive: vs.present && vs.vehicle.armed && vs.vehicle.flightMode === vs.vehicle.missionFlightMode
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
         { lvl: _alt > maxAlt ? 2 : 0, t: qsTr("Height"), d: qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
@@ -102,7 +105,9 @@ SPanel {
            : _zoneLvl === 2 ? qsTr("The route enters a no-fly zone (%1). Move the area.").arg(_zone.zoneName)
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
-        { lvl: vs.connected ? 0 : 2, t: qsTr("Drone"), d: vs.connected ? qsTr("Connected") : qsTr("Not connected — the mission stays on this tablet") }
+        { lvl: vs.connected && !_missionActive ? 0 : 2, t: qsTr("Drone"),
+          d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
+           : _missionActive ? qsTr("Flying a mission — pause it or land before you send a new one") : qsTr("Connected") }
     ]
     readonly property bool _blocked: { for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
 
@@ -167,6 +172,8 @@ SPanel {
             enabled_: !chk._blocked && chk.plan && !chk.plan.syncInProgress
             text: qsTr("Send to drone")
             onClicked: {
+                // backstop: the core check the classic Plan view uses (3 = SendToVehiclePreCheckStateActiveMission)
+                if (chk._mission && chk._mission.sendToVehiclePreCheck() === 3) return
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
                 if (chk._zm) chk._zm.applyMyZonesToFence(chk.plan.geoFenceController)
                 chk._sendFailed = false; chk._missionOk = false
