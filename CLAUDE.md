@@ -335,6 +335,11 @@ Reply to the user in Korean unless they write in English.
   fixed bugs `fixed_in` (user 2026-11-29: keep the bugs' existing V01.30.00BT03 #37279 links).
 - #9225 (user 2026-11-29): an ArduPilot drone that starts in Stabilize is switched to Position Hold on the ground once
   it has a 3D fix, once per connection (SimpleRoot). #9570 EG default button mapping waits for the EG button numbers.
+  Mapping sheet (2026-12-03, "EasyGripper button mapping.pdf", not in git): wheels = gimbal pitch / yaw "as AVIATOR",
+  Video = record, Photo = photo, II = thermal on/off, H = RTH **only after holding >= 2 s; a short press does nothing**
+  (user 2026-12-03; leaving RTL also needs the 2 s hold, option A; done in core Joystick `_apmRtlHoldMs`, both modes), M = manual / auto (manual = pause and hover; M in manual
+  = Resume mission button), C1 / C2 = zoom out / in, C3 = gimbal centre (press) / straight down -90 deg (hold), both
+  sticks down and inward = emergency landing. Not in the app yet: C3 hold / gimbal -90, M toggle, stick gesture.
 - Tuleap Bugs workflow: New → In Progress requires Close Date (QA field), so a developer cannot move a New bug; In
   Progress → In QA is the developer step (Resolved comment, 7 items). Fixed is set by QA only.
 
