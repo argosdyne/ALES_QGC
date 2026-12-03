@@ -119,6 +119,32 @@ LogDownloadController::LogDownloadController(void)
 }
 
 //----------------------------------------------------------------------------------------
+// Listing and downloading turn the vehicle's link-loss check off. A controller destroyed (page closed) or a vehicle
+// change in the middle of either must turn it back on and stop the timer, or link loss is never detected again
+// and the timer works on a vehicle that is gone (code review 2026-12-04).
+LogDownloadController::~LogDownloadController()
+{
+    _stopForVehicleChange();
+}
+
+void
+LogDownloadController::_stopForVehicleChange()
+{
+    _timer.stop();
+    if (_vehicle && (_requestingLogEntries || _downloadingLogs)) {
+        _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(true);
+    }
+    if (_requestingLogEntries) {
+        _requestingLogEntries = false;
+        emit requestingListChanged();
+    }
+    if (_downloadingLogs) {
+        _downloadingLogs = false;
+        emit downloadingLogsChanged();
+    }
+}
+
+//----------------------------------------------------------------------------------------
 void
 LogDownloadController::_processDownload()
 {
@@ -133,6 +159,7 @@ LogDownloadController::_processDownload()
 void
 LogDownloadController::_setActiveVehicle(Vehicle* vehicle)
 {
+    _stopForVehicleChange();
     if(_uas) {
         _logEntriesModel.clear();
         disconnect(_uas, &UASInterface::logEntry, this, &LogDownloadController::_logEntry);

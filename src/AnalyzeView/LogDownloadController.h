@@ -121,6 +121,7 @@ class LogDownloadController : public QObject
 
 public:
     LogDownloadController(void);
+    ~LogDownloadController() override;
 
     Q_PROPERTY(QGCLogModel* model           READ model              NOTIFY modelChanged)
     Q_PROPERTY(bool         requestingList  READ requestingList     NOTIFY requestingListChanged)
@@ -163,6 +164,7 @@ private:
     bool _prepareLogDownload();
     void _setDownloading    (bool active);
     void _setListing        (bool active);
+    void _stopForVehicleChange(void);
     void _updateDataRate    ();
 
     QGCLogEntry* _getNextSelected();
