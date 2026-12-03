@@ -62,6 +62,9 @@ Item {
         if (!vs || !vs.present)             return { text: qsTr("No drone connected"), red: false, reasons: [] }
         if (vs.lost)                        return { text: qsTr("Not available while the signal is lost"), red: false, reasons: [] }
         if (!vs.flying)                     return { text: qsTr("Available after take-off"), red: false, reasons: [] }
+        // not while returning or landing (also a failsafe return): Go here switches to Guided and cancels it
+        // (code review max finding 7)
+        if (vs.state !== "flying")          return { text: qsTr("Not available now"), red: false, reasons: [] }
         if (!_guided || !_guided.showGotoLocation) return { text: qsTr("Not available now"), red: false, reasons: [] }
         if (!_valid || !_vehPos)            return { text: qsTr("Drone position unknown"), red: false, reasons: [] }
         var r = []

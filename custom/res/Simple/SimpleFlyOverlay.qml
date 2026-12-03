@@ -110,12 +110,16 @@ Item {
         // landing still sent RTL to the landed drone: payload test 2026-11-20 #58)
         if (vs.state === "ground" && (fly.sheet === "rtl" || fly.sheet === "land")) fly.closeSheet()
         if (vs.state !== "ground" && (fly.sheet === "takeoff" || fly.sheet === "mission")) fly.closeSheet()
+        // a blocker that appears after the sheet opened (Remote ID, zone, tether power, battery ...) closes it too
+        // (code review max finding 7); the slide also checks again
+        if (!vs.readyToTakeOff && (fly.sheet === "takeoff" || fly.sheet === "mission")) fly.closeSheet()
     }
     Connections {
         target: vs
         function onCriticalChanged() { fly._closeConfirmSheet() }
         function onLostChanged()     { fly._closeConfirmSheet() }
         function onStateChanged()    { fly._closeConfirmSheet() }
+        function onReadyToTakeOffChanged() { fly._closeConfirmSheet() }
         function onPresentChanged()  { if (!vs.present) fly.closeTapMenu() }
     }
 
@@ -841,7 +845,10 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         onCloseRequested: fly.closeSheet()
-        onConfirmed: { fly._act(fly._guided.actionTakeoff, null, altitude); fly.closeSheet() }
+        onConfirmed: {
+            if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }      // checked again at the slide
+            fly._act(fly._guided.actionTakeoff, null, altitude); fly.closeSheet()
+        }
     }
     SimpleConfirmSheet {
         visible: fly.sheet === "rtl" || fly.sheet === "land" || fly.sheet === "mission"
@@ -857,7 +864,10 @@ Item {
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
             if (fly.sheet === "rtl") fly._act(fly._guided.actionRTL, null, 0, false)
-            else if (fly.sheet === "mission") fly._act(fly._guided.actionStartMission)
+            else if (fly.sheet === "mission") {
+                if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }  // checked again at the slide
+                fly._act(fly._guided.actionStartMission)
+            }
             else fly._act(fly._guided.actionLand)
             fly.closeSheet()
         }
