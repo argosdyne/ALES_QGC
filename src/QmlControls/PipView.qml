@@ -125,7 +125,7 @@ Item {
     // Simple style frame and label
     Rectangle {
         anchors.fill:   parent
-        visible:        simpleStyle && _shown
+        visible:        simpleStyle && _shown && simpleBorder > 0
         color:          "transparent"
         radius:         simpleRadius
         border.width:   simpleBorder
@@ -136,12 +136,12 @@ Item {
         readonly property string _label: _isItem1 ? simpleItem1Label : simpleItem2Label
         readonly property string _icon:  _isItem1 ? simpleItem1Icon  : simpleItem2Icon
         visible:        simpleStyle && _shown && _label !== ""
-        x:              simpleLabelHeight * 0.3
+        x:              simpleLabelHeight * 0.32
         y:              x
         height:         simpleLabelHeight
         width:          simpleLabelRow.width + simpleLabelHeight * 0.6
         radius:         simpleLabelHeight * 0.2
-        color:          Qt.rgba(0.06, 0.07, 0.09, 0.78)
+        color:          Qt.rgba(0.04, 0.04, 0.04, 0.85)     // v1.2 surface/app, translucent
         Row {
             id:                 simpleLabelRow
             anchors.centerIn:   parent

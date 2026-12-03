@@ -50,6 +50,7 @@ Item {
     // AQGC Simple UI: S49 "Show map instead" swaps the PiP back to the map
     function simpleShowMap() { if (!_mainWindowIsMap) _pipOverlay._swapPip() }
     readonly property var simpleMap: mapControl     // S30 map controls
+    property real simplePipRightInset: 0            // v1.2 S04-1: the expanded camera panel pushes the PiP to its left
     property bool   _isFullWindowItemDark:  _mainWindowIsMap ? mapControl.isSatelliteMap : true
     property var    _activeVehicle:         globals.activeVehicle ? globals.activeVehicle : QGroundControl.multiVehicleManager.activeVehicle
     property var    _missionController:     _planController.missionController
@@ -178,8 +179,22 @@ Item {
         show: true //mapControl.isFlyView
     }
 
-    // AQGC Simple UI: Figma S04 PiP bottom-right (right 24, bottom 24, 400 x 226 on a 1920 x 1080 screen)
+    // AQGC Simple UI: Figma v1.2 S04 PiP bottom-right (right 16, bottom 16, 448 x 252 on a 1920 x 1080 screen), no frame,
+    // a soft shadow; left of the camera panel when that one is expanded (S04-1)
     readonly property real _simpleScale: Math.min(width / 1920, height / 1080)
+
+    RectangularGlow {
+        visible:        simpleMode && _pipOverlay.visible && _pipOverlay._shown
+        x:              _pipOverlay.x
+        y:              _pipOverlay.y + Math.round(12 * _simpleScale)
+        width:          _pipOverlay.width
+        height:         _pipOverlay.height
+        glowRadius:     Math.round(20 * _simpleScale)
+        spread:         0.1
+        cornerRadius:   _pipOverlay.simpleRadius + glowRadius
+        color:          Qt.rgba(0, 0, 0, 0.6)
+        z:              _pipOverlay.z - 1
+    }
 
     PipView {
         id:                     _pipOverlay
@@ -187,18 +202,19 @@ Item {
         anchors.right:          simpleMode ? parent.right : undefined
         anchors.bottom:         parent.bottom
         anchors.margins:        _toolsMargin
-        anchors.rightMargin:    simpleMode ? Math.round(24 * _simpleScale) : _toolsMargin
-        anchors.bottomMargin:   simpleMode ? Math.round(24 * _simpleScale) : _toolsMargin
-        _pipSize:               simpleMode ? Math.round(400 * _simpleScale) : parent.width * 0.2
+        anchors.rightMargin:    simpleMode ? Math.round(16 * _simpleScale) + simplePipRightInset : _toolsMargin
+        anchors.bottomMargin:   simpleMode ? Math.round(16 * _simpleScale) : _toolsMargin
+        _pipSize:               simpleMode ? Math.round(448 * _simpleScale) : parent.width * 0.2
         simpleStyle:            simpleMode
         simpleRadius:           Math.round(16 * _simpleScale)
-        simpleBorder:           Math.max(1, Math.round(3 * _simpleScale))
-        simpleLabelHeight:      Math.round(40 * _simpleScale)
-        simpleFontSize:         Math.max(1, Math.round(22 * _simpleScale))
-        simpleItem1Label:       qsTr("Map")
-        simpleItem2Label:       qsTr("Camera")
-        simpleItem1Icon:        "qrc:/simple/icons/map.svg"
-        simpleItem2Icon:        "qrc:/simple/icons/camera.svg"
+        simpleBorder:           0
+        simpleLabelHeight:      Math.round(38 * _simpleScale)
+        simpleFontSize:         Math.max(1, Math.round(18 * _simpleScale))
+        // the label says what a tap does: swap with the item in the main view
+        simpleItem1Label:       qsTr("Swap with camera")
+        simpleItem2Label:       qsTr("Swap with map")
+        simpleItem1Icon:        "qrc:/simple/icons/camera.svg"
+        simpleItem2Icon:        "qrc:/simple/icons/map.svg"
         item1IsFullSettingsKey: "MainFlyWindowIsMap"
         item1:                  mapControl
         //item2:                  QGroundControl.videoManager.hasVideo ? videoControl : null
