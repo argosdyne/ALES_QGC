@@ -197,6 +197,39 @@
 
 ## 3. 남은 일
 
+**0-a. 바로 이어서 할 일 (2026-12-04 01:00 기준, `feature/simple-ui-v1.2`, push 안 함, HEAD = 이 문서 커밋)**
+- **code-review max 결과 (2026-12-04, 브랜치 전체 vs master, HEAD 134936f41까지)**: important 15건 → **합격 기준(비행 안전 important 0) 미달**.
+  15건 모두 수정·커밋(`14d2291cb`..`3cec73f1d`, 건당 1커밋, Core 7건은 두 모드 공통 실제 버그 수정). 빌드 성공, 정적 검사 실패 0,
+  앱 시작 시 새 QML 경고 없음. **SITL·실기 동작 시험은 안 함.**
+  | # | 커밋 | 내용 |
+  |---|---|---|
+  | 1 | 14d2291cb Core | 조이스틱 RTL 2초: 누른 순간 모드 기준, 누르는 중 모드가 바뀌면(실패 대응 RTL 등) 무시 |
+  | 2 | f70f934d6 | "재개"는 일시정지한 미션만(귀환·착륙 latch, 멈춘 Go here 제외, classic showContinueMission 조건) |
+  | 3 | 6711422b4 Core | 미션 시작 3초 뒤 MISSION_START 전 재확인(armed·지상·같은 모드) |
+  | 4 | 4510062a4 | 비행 중 "내 데이터 삭제"의 계정·키 잠금 + LinkSecurity::forgetLocalKey armed 거부 |
+  | 5 | 5cc0a6937 | SStepper가 value를 직접 쓰지 않음(바인딩 유지) → Go here 높이 표시 = 전송 |
+  | 6 | 4edc3698b | 미션 비행 중 S39 전송 차단(빨간 항목 + sendToVehiclePreCheck) |
+  | 7 | 98397e868 | 귀환·착륙 중 Go here 불가, 이륙·미션 시작 시트는 readyToTakeOff 깨지면 닫힘·슬라이드 때 재확인 |
+  | 8 | 931c9d21b Core | 비상 정지 전에 대기 중 ARM_DISARM 제거(중복 거부 방지) |
+  | 9 | 61ab6fa79 | 기준값 되돌리기 = rawValue, 기준값 표시 단위 변환, V.SPEED 표시값 |
+  | 10 | 6f9c070cc Core | offlineEditingHoverSpeed 기본값 10 → 5 m/s(15eb0496b에서 말없이 바뀜) |
+  | 11 | 78ef4c44c | My zones가 만든 펜스 제외 다각형만 교체(설정 `SimpleMyZonesFence/outlines` + 외곽선 비교) |
+  | 12 | f0401f728 | 온라인 구역: airspace·천장 500 m 초과 필터는 정보 구역만, 바닥 500 m 초과는 제외(classic GeoZoneMakeViewSettings 필터는 그대로) |
+  | 13 | 07b55f185 | NTRIP 기지국 목록 비동기(10 s 제한), RTCM 관리자 하나(CustomQmlInterface가 core plugin 것 사용) |
+  | 14 | f8cc5d76d Core | Rajant BCAPI·SUP, SiYi, Codev 패킷 길이 검사 |
+  | 15 | 1501920bb Core | 링크 끊김 유예는 autopilot을 거친 링크가 2개 이상일 때만 |
+  | – | 3cec73f1d | 새 문구 2개 7개 언어 |
+- **다음 순서**: ① 사용자가 code-review 다시 실행(이번 수정 포함) → 결과 정리 ② SITL 시험: 실패 대응 중 RTL 2초(1),
+  귀환 중 일시정지·재개·Go here(2·7), 미션 시작 직후 모드 변경(3), 비상 정지(8), RTK 켜기(13), My zones + S80 제외 구역 전송(11)
+  ③ 15건 제한으로 빠진 항목(아래) ④ push·태그 빌드는 사용자 확인 후.
+- **15건 제한으로 빠진 항목(미수정)**: 목록 전체는 `aqgc-build/reviews/code-review-max-2026-12-04-candidates.md`(로컬, 공개 저장소에 넣지 않음).
+  안전: SimpleEscCal.qml:32 취소 후 ESC_CALIBRATION=3 남음, SimpleMissionEditor.qml:141 DO_JUMP 번호, SimplePayloadSettings.qml:649 VL_DIST,
+  NextVisionPayloadController.cc:350 RC override, Vehicle.cc:2687/306 모터 e-stop 해제, FlightZoneManager.cpp:456(시작 10 s)·2256·939·2218·885.
+  충돌: QGCFencePolygon.cc:134 / QGCFenceCircle.cc:139(드론 없이 펜스 플랜 미리보기). 릴리스: android_release.yml:119 패키지 id, windows_release.yml:158 PDB.
+  보안: Rajant 비밀번호·TLS, 공개 저장소의 keystore, SiK를 USB로 판단(LinkSecurity.cc:87), 설정 백업의 비밀값, PrivacyData.cc:241, Vehicle.cc:6000, CodevCameraControl.cc:627.
+  계획·장비: TransectStyleComplexItem.cc:1571, CameraCalc.cc:545, SimpleMissionResult.qml:178, SimpleSetupGimbal.qml:31, SimpleSetupTuning.qml:28, APMSensorsComponentController.cc:274.
+- 그 밖에 이 세션(2026-12-03)에서 한 일: 지도 제공자(6757fd0e8), EasyGripper H 2초 RTH(1367bf85d, 2-v12 참고), 태그 `simple_ui_v1_2026120301` CI 성공.
+
 **0-b. 다음 세션에서 먼저 (2026-11-29 기준)**
 - `fix/eg-storage-settings`, `fix/eg-qgc-bugs`: PR(→ `feature/aqgc-simple-v1`) 또는 태그 빌드 후 EasyGripper에서 확인
   (저장공간 100% 시작·설정 유지, 가상 키보드 #9614, 재부팅 후 음성 #22893, Emergency 키 해제·알림 #26535/#25426, 예상 시간 #7767).

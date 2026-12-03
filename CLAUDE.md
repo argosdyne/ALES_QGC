@@ -458,3 +458,8 @@ Reply to the user in Korean unless they write in English.
 7. (2026-11-29) PR #324 merged (rebase). BT02 = tag `simple_ui_v1_2026112901` (c2039da6b), code-review high Pass.
    Open branches for EasyGripper bugs: `fix/eg-storage-settings`, `fix/eg-qgc-bugs` (not merged, not built). See
    `handoff.md` 2 / 3-0-b. Argos_Stable4.4 merge stays last (its #321 e-stop release is already in fix/eg-qgc-bugs).
+
+8. (2026-12-04) code-review max on `feature/simple-ui-v1.2` = Fail (15 important, flight safety). All 15 fixed in one
+   commit each (14d2291cb..3cec73f1d), built, not yet tested on SITL. Next: user re-runs code-review, then SITL checks
+   and the items cut by the 15-finding limit: `handoff.md` 3 "0-a" (full list kept locally in
+   `aqgc-build/reviews/code-review-max-2026-12-04-candidates.md`, not in the public repo).
