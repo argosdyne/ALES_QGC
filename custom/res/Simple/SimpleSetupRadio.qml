@@ -41,7 +41,7 @@ Flickable {
         SText { width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
                 text: qsTr("Move each stick and switch to check it. The company controller is calibrated at the factory: calibrate only after a repair or with a new controller.") }
         Rectangle {
-            width: col.width; height: bars.height + SimpleTheme.px(32); radius: SimpleTheme.px(18)
+            width: col.width; height: bars.height + SimpleTheme.px(32); radius: SimpleTheme.px(16)
             color: SimpleTheme.surfaceRaised
             Column {
                 id: bars

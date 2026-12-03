@@ -136,8 +136,8 @@ SPanel {
             Rectangle {
                 readonly property string modeName: sheet._available(modelData.names)
                 visible: modeName !== ""
-                width: parent.width; height: SimpleTheme.px(110); radius: SimpleTheme.px(18)
-                color: sheet.vehicle && sheet.vehicle.flightMode === modeName ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.35) : SimpleTheme.surfaceRaised
+                width: parent.width; height: SimpleTheme.px(110); radius: SimpleTheme.px(16)
+                color: sheet.vehicle && sheet.vehicle.flightMode === modeName ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
                 border.width: sheet.vehicle && sheet.vehicle.flightMode === modeName ? SimpleTheme.px(2) : 0
                 border.color: SimpleTheme.brandGreen
                 Column {
@@ -179,7 +179,7 @@ SPanel {
                                 readonly property bool cur: sheet.vehicle && sheet.vehicle.flightMode === modelData.n
                                 readonly property bool asking: sheet.confirmMode === modelData.n
                                 width: (advCol.width - SimpleTheme.px(20)) / 3; height: SimpleTheme.px(122); radius: SimpleTheme.px(16)
-                                color: asking ? SimpleTheme.withAlpha(SimpleTheme.warn, 0.25) : cur ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.35) : SimpleTheme.surfaceRaised
+                                color: asking ? SimpleTheme.tint(SimpleTheme.warn) : cur ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
                                 border.width: cur || asking ? SimpleTheme.px(2) : 0; border.color: asking ? SimpleTheme.warn : SimpleTheme.brandGreen
                                 Column {
                                     x: SimpleTheme.px(18); y: SimpleTheme.px(12); width: parent.width - SimpleTheme.px(36)

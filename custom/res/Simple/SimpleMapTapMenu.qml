@@ -111,7 +111,7 @@ Item {
             return right <= maxX ? right : Math.max(SimpleTheme.px(180), Math.min(left, maxX))
         }
         y: Math.max(SimpleTheme.px(SimpleTheme.topBarHeight + 16), Math.min(tm._pt.y - SimpleTheme.px(60), tm.bottomLimit - height))
-        radius: SimpleTheme.px(20)
+        radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.97)
         border.width: SimpleTheme.px(1); border.color: SimpleTheme.line
         MouseArea { anchors.fill: parent }      // keep taps off the map
@@ -145,7 +145,7 @@ Item {
                 readonly property var zone: tm.zones.length > 0 ? tm.zones[0] : null
                 readonly property color _c: !zone ? SimpleTheme.info : zone.zoneClass === 1 ? SimpleTheme.danger : zone.zoneClass === 2 ? SimpleTheme.warn
                                           : zone.zoneClass === 4 ? SimpleTheme.surfaceControl : SimpleTheme.info
-                width: parent.width; height: SimpleTheme.px(72); radius: SimpleTheme.px(14)
+                width: parent.width; height: SimpleTheme.px(72); radius: SimpleTheme.px(12)
                 color: SimpleTheme.withAlpha(_c, 0.25)
                 border.width: SimpleTheme.px(2); border.color: _c
                 SIcon { id: zIcon; x: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter; name: "warn"; size: 32 }
@@ -172,10 +172,11 @@ Item {
                 readonly property bool _ok: tm.goHereBlock.text === ""
                 width: parent.width; height: Math.max(SimpleTheme.px(104), goCol.height + SimpleTheme.px(36)); radius: SimpleTheme.px(16)
                 color: _ok ? (goMa.pressed ? SimpleTheme.brandGreenDark : SimpleTheme.brandGreen)
-                           : tm.goHereBlock.red ? SimpleTheme.withAlpha(SimpleTheme.danger, 0.25) : SimpleTheme.surfaceRaised
+                           : tm.goHereBlock.red ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.surfaceRaised
                 border.width: tm.goHereBlock.red ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
                 SIcon { id: goIcon; x: SimpleTheme.px(22); y: tm.goHereBlock.red ? SimpleTheme.px(22) : (parent.height - height) / 2
                         name: tm.goHereBlock.red ? "warn" : "pin"; size: 36
+                        color: goRow._ok ? SimpleTheme.textOnAccent : tm.goHereBlock.red ? SimpleTheme.danger : SimpleTheme.textPrimary
                         opacity: goRow._ok || tm.goHereBlock.red ? 1 : 0.45 }
                 Column {
                     id: goCol
@@ -183,12 +184,13 @@ Item {
                     anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(14)
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: SimpleTheme.px(4)
-                    SText { text: qsTr("Go here"); size: 28; bold: true; opacity: goRow._ok || tm.goHereBlock.red ? 1 : 0.45 }
+                    SText { text: qsTr("Go here"); size: 28; bold: true; opacity: goRow._ok || tm.goHereBlock.red ? 1 : 0.45
+                            color: goRow._ok ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary }
                     SText {
                         visible: !tm.goHereBlock.red
                         width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2
                         size: 21
-                        color: goRow._ok ? SimpleTheme.textPrimary : SimpleTheme.textSecondary
+                        color: goRow._ok ? SimpleTheme.textOnAccent : SimpleTheme.textSecondary
                         text: goRow._ok ? qsTr("Fly to this point at %1").arg(tm.vDist(Number(tm._veh.altitudeRelative.rawValue))) : tm.goHereBlock.text
                     }
                     // every refusal with what to do (Figma "S35 state · Go here refused")

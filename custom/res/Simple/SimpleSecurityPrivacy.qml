@@ -116,7 +116,7 @@ Item {
                     model: sp._dataRows
                     Rectangle {
                         width: parent.width; height: Math.max(SimpleTheme.px(92), dText.height + SimpleTheme.px(28))
-                        radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                         SIcon { id: dIcon; name: modelData.icon; size: 36; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter }
                         Column {
                             id: dText
@@ -217,7 +217,7 @@ Item {
             model: sp._pd ? sp._pd.securityLog : []
             Rectangle {
                 width: logCol.width; height: lText.height + SimpleTheme.px(24)
-                radius: SimpleTheme.px(14); color: SimpleTheme.surfaceRaised
+                radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
                 Column {
                     id: lText
                     anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -241,8 +241,8 @@ Item {
         y: parent ? (parent.height - height) / 2 : 0
         width: SimpleTheme.px(820)
         padding: SimpleTheme.px(40)
-        background: Rectangle { color: SimpleTheme.surfaceGlass; radius: SimpleTheme.px(28); border.width: SimpleTheme.px(2); border.color: SimpleTheme.line }
-        Overlay.modal: Rectangle { color: "#99000000" }
+        background: Rectangle { color: SimpleTheme.surfaceGlass; radius: SimpleTheme.px(16); border.width: SimpleTheme.px(2); border.color: SimpleTheme.line }
+        Overlay.modal: Rectangle { color: SimpleTheme.dim }
 
         property var sel: ({ logs: true, media: true, missions: false, map: false, accounts: true, settings: false })
         readonly property int count: { var n = 0; for (var k in sel) if (sel[k]) n++; return n }
@@ -271,7 +271,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         color: delPopup.sel[modelData.key] ? SimpleTheme.brandGreen : "transparent"
                         border.width: SimpleTheme.px(3); border.color: delPopup.sel[modelData.key] ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
-                        SIcon { anchors.centerIn: parent; name: "check"; size: 30; visible: !!delPopup.sel[modelData.key] }
+                        SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 30; visible: !!delPopup.sel[modelData.key] }
                     }
                     SText { anchors.left: box.right; anchors.leftMargin: SimpleTheme.px(22); anchors.verticalCenter: parent.verticalCenter
                             text: modelData.t; size: 28 }
@@ -285,8 +285,8 @@ Item {
                 }
             }
             Rectangle {
-                width: parent.width; height: warnText.height + SimpleTheme.px(28); radius: SimpleTheme.px(14)
-                color: SimpleTheme.withAlpha(SimpleTheme.danger, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+                width: parent.width; height: warnText.height + SimpleTheme.px(28); radius: SimpleTheme.px(12)
+                color: SimpleTheme.tint(SimpleTheme.danger); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
                 SIcon { id: warnIcon; name: "warn"; size: 32; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter }
                 SText { id: warnText; anchors.left: warnIcon.right; anchors.leftMargin: SimpleTheme.px(14); anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(18)
                         anchors.verticalCenter: parent.verticalCenter; wrapMode: Text.WordWrap; size: 22

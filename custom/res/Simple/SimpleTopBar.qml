@@ -83,7 +83,7 @@ Rectangle {
                         visible: QGroundControl.corePlugin.advancedMode
                         anchors.verticalCenter: parent.verticalCenter
                         width: advBadge.width + SimpleTheme.px(20); height: SimpleTheme.px(34); radius: height / 2
-                        color: SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.35); border.width: SimpleTheme.px(2); border.color: SimpleTheme.brandGreen
+                        color: SimpleTheme.accentTint; border.width: SimpleTheme.px(2); border.color: SimpleTheme.brandGreen
                         SText { id: advBadge; anchors.centerIn: parent; text: qsTr("Advanced"); size: 18; bold: true }
                     }
                 }

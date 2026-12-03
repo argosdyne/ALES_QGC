@@ -220,8 +220,8 @@ Column {
             SText { width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
                     text: qsTr("Network services and external devices. Turn on only what you use — each service opens a port that other devices on the network can reach.") }
             Rectangle {
-                width: parent.width; height: openText.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
-                color: SimpleTheme.withAlpha(SimpleTheme.info, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.info
+                width: parent.width; height: openText.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
+                color: SimpleTheme.tint(SimpleTheme.info); border.width: SimpleTheme.px(2); border.color: SimpleTheme.info
                 SText { id: openText; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter
                         wrapMode: Text.WordWrap; size: 22; medium: true
                         text: dv.openNow.length ? qsTr("Open now: %1. Everything else is off.").arg(dv.openNow.join(", ")) : qsTr("Nothing is open.") }

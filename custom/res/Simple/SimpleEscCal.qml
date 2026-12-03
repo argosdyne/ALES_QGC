@@ -71,7 +71,7 @@ SSheet {
                 x: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                 width: SimpleTheme.px(48); height: width; radius: width / 2
                 color: parent.done ? SimpleTheme.brandGreen : parent.cur ? SimpleTheme.ok : SimpleTheme.surfaceControl
-                SIcon { anchors.centerIn: parent; visible: parent.parent.done; name: "check"; size: 30 }
+                SIcon { anchors.centerIn: parent; visible: parent.parent.done; name: "check"; color: SimpleTheme.textOnAccent; size: 30 }
                 SText { anchors.centerIn: parent; visible: !parent.parent.done; text: modelData.n; size: 24; bold: true
                         color: parent.parent.cur ? SimpleTheme.bgBase : SimpleTheme.textPrimary }
             }

@@ -59,7 +59,7 @@ Column {
     // ---- drone control link (MAVLink signing)
     Rectangle {
         width: parent.width; height: mavCol.height + SimpleTheme.px(40)
-        radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
         Column {
             id: mavCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -95,7 +95,7 @@ Column {
                     text: qsTr("Waiting for the drone to answer with the new key…") }
             Rectangle {
                 visible: !!ls._result
-                width: parent.width; height: resText.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
+                width: parent.width; height: resText.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
                 color: ls._result ? SimpleTheme.withAlpha(ls._result.l === "ok" ? SimpleTheme.ok : ls._result.l === "warn" ? SimpleTheme.warn : SimpleTheme.info, 0.18) : "transparent"
                 SText { id: resText; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         anchors.leftMargin: SimpleTheme.px(18); anchors.rightMargin: SimpleTheme.px(18)
@@ -129,7 +129,7 @@ Column {
     Rectangle {
         visible: ls._doodle
         width: parent.width; height: radioCol.height + SimpleTheme.px(40)
-        radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
         Column {
             id: radioCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -203,7 +203,7 @@ Column {
     Rectangle {
         visible: ls._doodle && ls._ar.doodleEncryption !== ""
         width: ls.width; height: Math.max(SimpleTheme.px(104), encText.height + SimpleTheme.px(36))
-        radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
         SIcon { id: encIcon; name: "signal"; size: 40; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(28); anchors.verticalCenter: parent.verticalCenter }
         Column {
             id: encText
@@ -227,7 +227,7 @@ Column {
         ]
         Rectangle {
             width: ls.width; height: Math.max(SimpleTheme.px(104), infoText.height + SimpleTheme.px(36))
-            radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+            radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
             SIcon { id: infoIcon; name: modelData.icon; size: 40; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(28); anchors.verticalCenter: parent.verticalCenter }
             Column {
                 id: infoText

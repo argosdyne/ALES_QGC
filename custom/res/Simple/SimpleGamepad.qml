@@ -55,7 +55,7 @@ Column {
     Rectangle {
         visible: !!gp._joy
         width: parent.width; height: gCol.height + SimpleTheme.px(44)
-        radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
         Column {
             id: gCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -149,7 +149,7 @@ Column {
     Rectangle {
         visible: !!gp._joy && gp._joy.totalButtonCount > 0
         width: parent.width; height: bCol.height + SimpleTheme.px(44)
-        radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
         Column {
             id: bCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -166,11 +166,11 @@ Column {
                     Rectangle {
                         readonly property int  btn: index
                         readonly property bool down: (gp.rev, !!gp.pressed[btn])
-                        width: SimpleTheme.px(600); height: SimpleTheme.px(76); radius: SimpleTheme.px(14)
-                        color: down ? SimpleTheme.withAlpha(SimpleTheme.ok, 0.25) : SimpleTheme.bgBase
+                        width: SimpleTheme.px(600); height: SimpleTheme.px(76); radius: SimpleTheme.px(12)
+                        color: down ? SimpleTheme.tint(SimpleTheme.ok) : SimpleTheme.bgBase
                         Rectangle {
                             x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
-                            width: SimpleTheme.px(52); height: SimpleTheme.px(44); radius: SimpleTheme.px(10)
+                            width: SimpleTheme.px(52); height: SimpleTheme.px(44); radius: SimpleTheme.px(8)
                             color: parent.down ? SimpleTheme.ok : SimpleTheme.surfaceControl
                             SText { anchors.centerIn: parent; text: String(index + 1); size: 22; bold: true
                                     color: parent.parent.down ? SimpleTheme.bgBase : SimpleTheme.textPrimary }
@@ -222,7 +222,7 @@ Column {
                     spacing: SimpleTheme.px(8)
                     Rectangle {
                         readonly property var pos: calSheet.ctl ? calSheet.ctl.stickPositions : []
-                        width: SimpleTheme.px(220); height: width; radius: SimpleTheme.px(24); color: SimpleTheme.bgBase
+                        width: SimpleTheme.px(220); height: width; radius: SimpleTheme.px(16); color: SimpleTheme.bgBase
                         Rectangle { width: parent.width; height: SimpleTheme.px(2); y: parent.height / 2; color: SimpleTheme.line }
                         Rectangle { width: SimpleTheme.px(2); height: parent.height; x: parent.width / 2; color: SimpleTheme.line }
                         Rectangle {

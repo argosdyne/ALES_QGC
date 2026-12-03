@@ -135,8 +135,8 @@ Item {
                     clip: true
                     model: me.items
                     delegate: Rectangle {
-                        width: ListView.view.width; height: SimpleTheme.px(54); radius: SimpleTheme.px(10)
-                        color: modelData === me.current ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.3) : "transparent"
+                        width: ListView.view.width; height: SimpleTheme.px(54); radius: SimpleTheme.px(8)
+                        color: modelData === me.current ? SimpleTheme.accentTint : "transparent"
                         border.width: modelData === me.current ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
                         SText { x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter; width: SimpleTheme.px(40); text: index + 1; size: 22; color: SimpleTheme.textSecondary }
                         SText { x: SimpleTheme.px(56); anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.55; elide: Text.ElideRight
@@ -237,7 +237,7 @@ Item {
                 Repeater {
                     model: me._fence ? me._fence.polygons : null
                     Rectangle {
-                        width: pcol.width; height: SimpleTheme.px(80); radius: SimpleTheme.px(14); color: SimpleTheme.surfaceRaised
+                        width: pcol.width; height: SimpleTheme.px(80); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
                         SText { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22; width: pcol.width - SimpleTheme.px(360); elide: Text.ElideRight
                                 text: qsTr("Polygon %1 · %2 corners").arg(index + 1).arg(object.count) }
                         Row {
@@ -252,7 +252,7 @@ Item {
                 Repeater {
                     model: me._fence ? me._fence.circles : null
                     Rectangle {
-                        width: pcol.width; height: SimpleTheme.px(80); radius: SimpleTheme.px(14); color: SimpleTheme.surfaceRaised
+                        width: pcol.width; height: SimpleTheme.px(80); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
                         SText { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22; width: pcol.width - SimpleTheme.px(360); elide: Text.ElideRight
                                 text: qsTr("Circle %1 · %2").arg(index + 1).arg(SimpleTheme.hText(Number(object.radius.rawValue))) }
                         Row {
@@ -278,7 +278,7 @@ Item {
                 Repeater {
                     model: me._rally ? me._rally.points : null
                     Rectangle {
-                        width: pcol.width; height: SimpleTheme.px(76); radius: SimpleTheme.px(14); color: SimpleTheme.surfaceRaised
+                        width: pcol.width; height: SimpleTheme.px(76); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
                         SText { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22
                                 text: qsTr("Point %1 · %2, %3").arg(index + 1).arg(object.coordinate.latitude.toFixed(5)).arg(object.coordinate.longitude.toFixed(5)) }
                         SRoundIconButton { anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter

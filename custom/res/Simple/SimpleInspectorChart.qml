@@ -56,7 +56,7 @@ SSheet {
             Repeater {
                 model: ch.fields
                 Rectangle {
-                    height: SimpleTheme.px(48); width: fr.width + SimpleTheme.px(32); radius: SimpleTheme.px(14); color: SimpleTheme.surfaceControl
+                    height: SimpleTheme.px(48); width: fr.width + SimpleTheme.px(32); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceControl
                     Row {
                         id: fr
                         anchors.centerIn: parent; spacing: SimpleTheme.px(10)

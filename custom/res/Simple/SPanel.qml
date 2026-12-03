@@ -12,7 +12,7 @@ Rectangle {
     signal closeRequested()
 
     color:  SimpleTheme.surfaceGlass
-    radius: SimpleTheme.px(28)
+    radius: SimpleTheme.px(16)
     border.width: SimpleTheme.px(2)
     border.color: SimpleTheme.line
 
@@ -34,9 +34,9 @@ Rectangle {
         visible: panel.closable
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: SimpleTheme.px(16)
-        designWidth: 80; designHeight: 80
-        radius: width / 2
+        anchors.margins: SimpleTheme.px(20)
+        designWidth: 56; designHeight: 56; iconSize: 32
+        radius: SimpleTheme.px(12)          // v1.2 close button: 56 px, corner 12, surface/elevated, right end of the title row
         icon: "close"
         onClicked: panel.closeRequested()
     }

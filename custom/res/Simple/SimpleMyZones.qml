@@ -203,7 +203,7 @@ Rectangle {
         visible: mz.editing
         x: SimpleTheme.px(24); y: header.height + SimpleTheme.px(24)
         width: SimpleTheme.px(144); height: tools.height + SimpleTheme.px(32)
-        radius: SimpleTheme.px(20); color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        radius: SimpleTheme.px(16); color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         Column {
             id: tools
             anchors.horizontalCenter: parent.horizontalCenter; y: SimpleTheme.px(16)
@@ -215,7 +215,8 @@ Rectangle {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: SimpleTheme.px(80); height: width; radius: width / 2
-                        color: modelData[2] === 0 ? SimpleTheme.brandGreen : SimpleTheme.surfaceControl
+                        color: modelData[2] === 0 ? SimpleTheme.accentTint : SimpleTheme.surfaceControl     // v1.2 selected tool
+                        border.width: modelData[2] === 0 ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
                         opacity: mz._locked || (modelData[2] > 0 && mz.corners.length === 0) ? 0.4 : 1
                         SIcon { anchors.centerIn: parent; name: modelData[0]; size: 40 }
                         MouseArea {
@@ -237,7 +238,7 @@ Rectangle {
     Rectangle {
         visible: mz.editing
         x: SimpleTheme.px(24); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
-        width: hint.implicitWidth + SimpleTheme.px(80); height: SimpleTheme.px(56); radius: SimpleTheme.px(14)
+        width: hint.implicitWidth + SimpleTheme.px(80); height: SimpleTheme.px(56); radius: SimpleTheme.px(12)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         SIcon { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; name: "info"; size: 28; color: SimpleTheme.textSecondary }
         SText { id: hint; x: SimpleTheme.px(58); anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary
@@ -252,7 +253,7 @@ Rectangle {
         anchors.top: header.bottom; anchors.topMargin: SimpleTheme.px(24)
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
         width: SimpleTheme.px(600)
-        radius: SimpleTheme.px(24)
+        radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.98)
         border.width: SimpleTheme.px(1); border.color: SimpleTheme.line
         MouseArea { anchors.fill: parent }
@@ -326,7 +327,7 @@ Rectangle {
                 Rectangle {
                     visible: mz.confirmUpload
                     width: parent.width; height: confirmCol.height + SimpleTheme.px(32)
-                    radius: SimpleTheme.px(16); color: SimpleTheme.withAlpha(SimpleTheme.warn, 0.14)
+                    radius: SimpleTheme.px(16); color: SimpleTheme.tint(SimpleTheme.warn)
                     border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
                     Column {
                         id: confirmCol

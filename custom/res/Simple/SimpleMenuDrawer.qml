@@ -21,7 +21,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: SimpleTheme.withAlpha("black", 0.5)
+        color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: drawer.close() }
     }
 
@@ -59,7 +59,7 @@ Item {
                     { key: "help",     icon: "help",     title: qsTr("Help & support"),   sub: qsTr("Versions, manual, contact"),                 enabled: true }
                 ]
                 Rectangle {
-                    width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(18)
+                    width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(16)
                     color: (modelData.key === "fly" && simpleRoot.page === "fly") || (modelData.key === "plan" && simpleRoot.page === "plan")
                            || (modelData.key === "settings" && simpleRoot.page === "settings") ? SimpleTheme.brandGreen : "transparent"
                     opacity: modelData.enabled ? 1 : 0.45
@@ -94,8 +94,8 @@ Item {
             // Advanced mode (no PIN, Figma S06 / S44): the switch turns it on and opens the Advanced panel
             Rectangle {
                 objectName: "advancedRow"
-                width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(18)
-                color: drawer._adv ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.18) : SimpleTheme.surfaceRaised
+                width: parent.width; height: SimpleTheme.px(96); radius: SimpleTheme.px(16)
+                color: drawer._adv ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
                 border.width: drawer._adv ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
                 MouseArea {
                     anchors.fill: parent
@@ -168,7 +168,7 @@ Item {
                 ]
                 Rectangle {
                     objectName: "adv_" + modelData.key
-                    width: advCol.width; height: Math.max(SimpleTheme.px(100), advText.height + SimpleTheme.px(24)); radius: SimpleTheme.px(18)
+                    width: advCol.width; height: Math.max(SimpleTheme.px(100), advText.height + SimpleTheme.px(24)); radius: SimpleTheme.px(16)
                     color: advMouse.pressed ? Qt.darker(SimpleTheme.surfaceRaised, 1.25) : SimpleTheme.surfaceRaised
                     MouseArea {
                         id: advMouse

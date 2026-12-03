@@ -35,7 +35,7 @@ ComboBox {
         width:  box.width
         height: SimpleTheme.px(64)
         highlighted: box.highlightedIndex === index
-        background: Rectangle { color: highlighted ? SimpleTheme.brandGreenDark : SimpleTheme.surfaceRaised }
+        background: Rectangle { color: highlighted ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised }
         contentItem: SText { text: modelData; size: 24; verticalAlignment: Text.AlignVCenter; leftPadding: SimpleTheme.px(8) }
     }
     popup.background: Rectangle { color: SimpleTheme.surfaceRaised; radius: SimpleTheme.px(12); border.color: SimpleTheme.line }

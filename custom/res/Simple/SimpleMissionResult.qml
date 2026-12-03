@@ -85,7 +85,7 @@ Rectangle {
     // narrow (next to a panel on a 4:3 screen): the four values go 2 × 2 and the buttons one under the other
     readonly property bool _narrow: width < SimpleTheme.px(760)
     height: col.height + SimpleTheme.px(48)
-    radius: SimpleTheme.px(26)
+    radius: SimpleTheme.px(16)
     color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.95)
     border.width: SimpleTheme.px(2); border.color: SimpleTheme.line
     MouseArea { anchors.fill: parent }

@@ -81,7 +81,7 @@ SSheet {
 
     // channel list (steps 2 and 3)
     Rectangle {
-        width: cal.innerWidth; height: list.height + SimpleTheme.px(32); radius: SimpleTheme.px(20)
+        width: cal.innerWidth; height: list.height + SimpleTheme.px(32); radius: SimpleTheme.px(16)
         color: SimpleTheme.surfaceControl
         Column {
             id: list

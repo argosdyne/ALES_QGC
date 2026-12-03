@@ -21,23 +21,36 @@ QtObject {
     function px(v)  { return Math.round(v * scale) }
     function fs(v)  { return Math.max(1, Math.round(v * scale * textScale)) }
 
-    // Colors
-    readonly property color bgBase:         "#0f1216"
-    readonly property color surfaceGlass:   "#151920"
-    readonly property color surfaceRaised:  "#1e232b"
-    readonly property color surfaceControl: "#2a303a"
-    readonly property color line:           "#3a414c"
-    readonly property color textPrimary:    "#f4f6f8"
-    readonly property color textSecondary:  "#a9b2be"
-    readonly property color textTertiary:   "#939ca9"
-    readonly property color brandGreen:     "#0c8062"
-    readonly property color brandGreenDark: "#0b6f54"
-    readonly property color ok:             "#2fcb7f"
-    readonly property color warn:           "#f5a524"
-    readonly property color danger:         "#c9353d"
-    readonly property color info:           "#2a68cc"
+    // Colors — v1.2 (Figma variable collection "v1.1 Color", mode "A · Block"; v1.2 Design System §2).
+    // The old token names are kept; the Figma variable each one follows is in the comment.
+    readonly property color bgBase:         "#0a0a0a"   // surface/app
+    readonly property color surfaceGlass:   "#161616"   // surface/panel
+    readonly property color surfaceRaised:  "#222222"   // surface/raised
+    readonly property color surfaceControl: "#2e2e2e"   // surface/elevated (close buttons, secondary buttons)
+    readonly property color line:           "#3a3a3a"   // border/strong
+    readonly property color lineSoft:       "#262626"   // border/default
+    readonly property color textPrimary:    "#ffffff"   // text/primary
+    readonly property color textSecondary:  "#b3b3b3"   // text/secondary
+    readonly property color textTertiary:   "#8a8a8a"   // text/muted
+    readonly property color textOnAccent:   "#0a0a0a"   // text/onAccent: text and icons on a filled green (or orange) button
+    readonly property color brandGreen:     "#2fcb7f"   // accent/primary
+    readonly property color brandGreenDark: "#25a366"   // accent/primary, pressed
+    readonly property color ok:             "#2fcb7f"   // status/ok
+    readonly property color warn:           "#ff7a1a"   // status/warning
+    readonly property color danger:         "#e5484d"   // status/critical
+    readonly property color info:           "#5b8cff"   // status/info
     readonly property color textLink:       "#7ab0ff"
-    readonly property color textDanger:     "#ff7a80"
+    readonly property color textDanger:     "#ff7a80"   // status/criticalText
+    readonly property color recording:      "#e81c24"   // status/recording
+    readonly property color mapHome:        "#a688ff"   // map/home: home point only, no other element is purple
+    // v1.2 rules (Design System §8): current place (rail, category list) = accentTint fill + green text, no border;
+    // selected choice (segment, option) = accentTint fill + 2 px green border + white text;
+    // run button = filled green + textOnAccent. Alerts = dark panel + tint + 2 px status border, white text.
+    readonly property color accentTint:     Qt.rgba(0.184, 0.796, 0.498, 0.16)  // accent/tint
+    // tint/ok · tint/warning = 16 %, tint/critical · tint/info = 20 %
+    function tint(c) { return withAlpha(c, Qt.colorEqual(c, danger) || Qt.colorEqual(c, info) ? 0.20 : 0.16) }
+    readonly property color dim:            Qt.rgba(0, 0, 0, 0.40)            // behind a sheet or the open menu
+    readonly property real  mapDim:         0.28                              // satellite map darkened 28 %
 
     // Fonts: Roboto, bundled in fonts/ and registered in QGCApplication::setLanguage().
     // Hangul falls back to Noto Sans KR, kana / kanji to Noto Sans JP (QFont substitution, set once for every

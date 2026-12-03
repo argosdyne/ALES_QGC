@@ -484,18 +484,19 @@ Item {
                     readonly property int cur: wiz.step === "check" ? 2 : 1
                     height: SimpleTheme.px(60); radius: height / 2
                     width: stepRow.implicitWidth + SimpleTheme.px(28)
-                    color: index === cur ? SimpleTheme.brandGreen : SimpleTheme.surfaceControl
+                    color: index === cur ? SimpleTheme.accentTint : SimpleTheme.surfaceControl     // v1.2 current place
                     Row {
                         id: stepRow
                         anchors.centerIn: parent
                         spacing: SimpleTheme.px(10)
                         Rectangle {
                             width: SimpleTheme.px(40); height: width; radius: width / 2
-                            color: index < stepItem.cur ? SimpleTheme.ok : index === stepItem.cur ? SimpleTheme.textPrimary : SimpleTheme.surfaceRaised
+                            color: index < stepItem.cur ? SimpleTheme.ok : index === stepItem.cur ? SimpleTheme.brandGreen : SimpleTheme.surfaceRaised
                             SIcon { visible: index < stepItem.cur; anchors.centerIn: parent; name: "check"; size: 28; color: SimpleTheme.bgBase }
-                            SText { visible: index >= stepItem.cur; anchors.centerIn: parent; text: index + 1; size: 24; bold: true; color: index === stepItem.cur ? SimpleTheme.brandGreenDark : SimpleTheme.textSecondary }
+                            SText { visible: index >= stepItem.cur; anchors.centerIn: parent; text: index + 1; size: 24; bold: true; color: index === stepItem.cur ? SimpleTheme.textOnAccent : SimpleTheme.textSecondary }
                         }
-                        SText { text: modelData; size: 24; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                        SText { text: modelData; size: 24; medium: true; anchors.verticalCenter: parent.verticalCenter
+                                color: index === stepItem.cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary }
                     }
                 }
             }
@@ -524,7 +525,7 @@ Item {
                 ].concat(QGroundControl.corePlugin.advancedMode ? [
                     { key: "editor",    icon: "sliders",   title: qsTr("Mission editor"),    sub: qsTr("Every item, fence and rally points (Advanced)"),     ok: true } ] : [])
                 Rectangle {
-                    width: SimpleTheme.px(500); height: SimpleTheme.px(260); radius: SimpleTheme.px(24)
+                    width: SimpleTheme.px(500); height: SimpleTheme.px(260); radius: SimpleTheme.px(16)
                     color: SimpleTheme.surfaceRaised
                     border.width: modelData.ok ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
                     opacity: modelData.ok ? 1 : 0.45
@@ -708,7 +709,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: saveSheet.visible
-        color: SimpleTheme.withAlpha("black", 0.45)
+        color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: saveSheet.visible = false }
     }
     SPanel {
@@ -741,7 +742,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         visible: replaceSheet.visible
-        color: SimpleTheme.withAlpha("black", 0.45)
+        color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: { replaceSheet.visible = false; wiz._pending = null } }
     }
     SimpleConfirmSheet {

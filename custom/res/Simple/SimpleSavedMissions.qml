@@ -140,13 +140,13 @@ Rectangle {
         delegate: Rectangle {
             readonly property var _info: sm.cacheMap[fileName] || null
             width: list.width; height: SimpleTheme.px(104)
-            radius: SimpleTheme.px(18)
-            color: sm.selected === filePath ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.18) : SimpleTheme.surfaceRaised
+            radius: SimpleTheme.px(16)
+            color: sm.selected === filePath ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
             border.width: sm.selected === filePath ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
             Rectangle {
                 id: ib; x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter
-                width: SimpleTheme.px(64); height: width; radius: SimpleTheme.px(14); color: SimpleTheme.brandGreen
-                SIcon { anchors.centerIn: parent; name: MissionInfo.iconFor(parent.parent._info ? parent.parent._info.kind : ""); size: 36 }
+                width: SimpleTheme.px(64); height: width; radius: SimpleTheme.px(12); color: SimpleTheme.accentTint
+                SIcon { anchors.centerIn: parent; name: MissionInfo.iconFor(parent.parent._info ? parent.parent._info.kind : ""); size: 36; color: SimpleTheme.brandGreen }
             }
             Column {
                 anchors.left: ib.right; anchors.leftMargin: SimpleTheme.px(18); anchors.right: dateText.left; anchors.rightMargin: SimpleTheme.px(12)
@@ -168,7 +168,7 @@ Rectangle {
         x: listCol.x + listCol.width + SimpleTheme.px(24); y: header.height + SimpleTheme.px(36)
         width: parent.width - x - SimpleTheme.px(40)
         height: pcol.height + SimpleTheme.px(48)
-        radius: SimpleTheme.px(24); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
 
         // one preview controller, kept (see the header); a damaged file is not loaded (the classic loader would show
         // its own error popup over the Simple UI)
@@ -287,7 +287,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         visible: renameSheet.visible || deleteSheet.visible
-        color: SimpleTheme.withAlpha("black", 0.45)
+        color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: { renameSheet.visible = false; deleteSheet.visible = false } }
     }
     SPanel {

@@ -41,7 +41,7 @@ SPanel {
 
             // Arm motors (ground only)
             Rectangle {
-                width: col.width; height: armCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: col.width; height: armCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 opacity: !!more._veh && !more._veh.armed && !!more.guided && more.guided.showArm ? 1 : 0.45
                 Column {
                     id: armCol
@@ -60,8 +60,8 @@ SPanel {
             }
             // Emergency stop
             Rectangle {
-                width: col.width; height: esCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(18)
-                color: SimpleTheme.withAlpha(SimpleTheme.danger, 0.15); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+                width: col.width; height: esCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(16)
+                color: SimpleTheme.tint(SimpleTheme.danger); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
                 Column {
                     id: esCol
                     x: SimpleTheme.px(24); y: SimpleTheme.px(14); width: parent.width - SimpleTheme.px(48)
@@ -80,7 +80,7 @@ SPanel {
             }
             // Change speed
             Rectangle {
-                width: col.width; height: spCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: col.width; height: spCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 readonly property bool can: !!more.guided && more.guided.showChangeSpeed
                 opacity: can ? 1 : 0.45
                 Column {
@@ -102,7 +102,7 @@ SPanel {
             }
             // Set home here
             Rectangle {
-                width: col.width; height: hmCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: col.width; height: hmCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 readonly property bool can: !!more.guided && more.guided.showSetHome && !!more._veh && more._veh.coordinate.isValid
                 opacity: can ? 1 : 0.45
                 Column {
@@ -124,7 +124,7 @@ SPanel {
             // Custom actions (S96)
             Rectangle {
                 visible: more.hasCustom
-                width: col.width; height: visible ? caCol.height + SimpleTheme.px(28) : 0; radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: col.width; height: visible ? caCol.height + SimpleTheme.px(28) : 0; radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 Column {
                     id: caCol
                     x: SimpleTheme.px(24); y: SimpleTheme.px(14); width: parent.width - SimpleTheme.px(48)
@@ -157,8 +157,8 @@ SPanel {
                     }
                     Rectangle {
                         visible: more.open === "custom" && more.customAsk >= 0
-                        width: parent.width; height: askCol.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
-                        color: SimpleTheme.withAlpha(SimpleTheme.warn, 0.18)
+                        width: parent.width; height: askCol.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
+                        color: SimpleTheme.tint(SimpleTheme.warn)
                         Column {
                             id: askCol
                             x: SimpleTheme.px(16); y: SimpleTheme.px(12); width: parent.width - SimpleTheme.px(32)
@@ -182,7 +182,7 @@ SPanel {
             }
             // Messages (raw)
             Rectangle {
-                width: col.width; height: msgCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: col.width; height: msgCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 Column {
                     id: msgCol
                     x: SimpleTheme.px(24); y: SimpleTheme.px(14); width: parent.width - SimpleTheme.px(48)

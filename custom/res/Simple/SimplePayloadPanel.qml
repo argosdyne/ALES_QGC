@@ -357,7 +357,7 @@ SPanel {
                     Rectangle {
                         width: SimpleTheme.px(96); height: width; radius: width / 2
                         color: playMa.pressed ? SimpleTheme.brandGreenDark : SimpleTheme.brandGreen
-                        SIcon { anchors.centerIn: parent; name: pp.playing ? "close" : "play"; size: 40 }
+                        SIcon { anchors.centerIn: parent; name: pp.playing ? "close" : "play"; size: 40; color: SimpleTheme.textOnAccent }
                         MouseArea {
                             id: playMa; anchors.fill: parent
                             onClicked: {

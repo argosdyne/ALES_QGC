@@ -237,8 +237,8 @@ Item {
         visible: vs.present && payloadPanel.count > 0
         anchors.horizontalCenter: rail.horizontalCenter
         y: rail.y + rail.height + SimpleTheme.px(16)
-        width: rail.width; height: SimpleTheme.px(124); radius: SimpleTheme.px(28)
-        color: fly.payloadsOpen ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.35) : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        width: rail.width; height: SimpleTheme.px(124); radius: SimpleTheme.px(16)
+        color: fly.payloadsOpen ? SimpleTheme.accentTint : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         border.width: SimpleTheme.px(3); border.color: fly.payloadsOpen ? SimpleTheme.ok : SimpleTheme.line
         Column {
             anchors.centerIn: parent
@@ -280,7 +280,7 @@ Item {
         x: SimpleTheme.px(SimpleTheme.telemetryX + 902 + 16)
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
         width: SimpleTheme.px(408); height: SimpleTheme.px(148)
-        radius: SimpleTheme.px(20); color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        radius: SimpleTheme.px(16); color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         readonly property var items: !v ? [] : [
@@ -339,7 +339,7 @@ Item {
         visible: fly.videoMain && !!fly._cam && fly._cam.videoStatus === 1
         anchors.horizontalCenter: parent.horizontalCenter
         y: topBar.height + SimpleTheme.px(24)
-        height: SimpleTheme.px(52); radius: SimpleTheme.px(14)
+        height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
         width: recRow.width + SimpleTheme.px(36)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         Row {
@@ -389,7 +389,7 @@ Item {
         visible: fly.videoMain && !!fly._veh && fly._veh.gimbalData
         anchors.right: rail.left; anchors.rightMargin: SimpleTheme.px(16)
         y: rail.y + rail.height - height
-        height: SimpleTheme.px(52); radius: SimpleTheme.px(14)
+        height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
         width: gimbalText.implicitWidth + SimpleTheme.px(32)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         SText {
@@ -604,6 +604,7 @@ Item {
             // Mission exists in Advanced mode only and is locked while armed, so "Mission settings" only then.
             readonly property bool _settings: !!_m && _m.showMissionActions && !vs.armed && QGroundControl.corePlugin.advancedMode
             actions: _settings ? [qsTr("Mission settings"), qsTr("OK")] : [qsTr("OK")]
+            mainIndex: actions.length - 1
             onActionAt: {
                 // decide before dismissing: dismissBanner() turns showMissionActions (and _settings) off at once
                 var openSettings = _settings && index === 0
@@ -664,6 +665,7 @@ Item {
             holdText: !!fly._lidarAcq && fly._lidarAcq.recording ? qsTr("Hold to stop LiDAR") : ""
             actionText: fly.lidarCriticalQueue.length > 1 ? "" : qsTr("OK")
             actions: fly.lidarCriticalQueue.length > 1 ? [qsTr("Dismiss all"), qsTr("OK")] : []
+            mainIndex: actions.length - 1
             onHeld: fly._lidarAcq.stop()
             onAction: fly.popLidarCritical()
             onActionAt: { if (index === 0) fly.clearLidarCritical(); else fly.popLidarCritical() }
@@ -800,7 +802,7 @@ Item {
         anchors.fill: parent
         anchors.topMargin: topBar.height
         visible: fly.sheet !== ""
-        color: SimpleTheme.withAlpha("black", 0.45)
+        color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: fly.closeSheet() }   // tap outside = close top layer
     }
 

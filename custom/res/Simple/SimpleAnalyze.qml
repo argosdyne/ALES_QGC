@@ -54,13 +54,14 @@ Rectangle {
                     { key: "vibration", icon: "signal",   title: qsTr("Vibration"),    dev: false }
                 ]
                 Rectangle {
-                    width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(18)
-                    color: an.category === modelData.key ? SimpleTheme.brandGreen : "transparent"
+                    width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(16)
+                    readonly property bool _cur: an.category === modelData.key   // v1.2: current place = tint + green text
+                    color: _cur ? SimpleTheme.accentTint : "transparent"
                     Row {
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                         spacing: SimpleTheme.px(18)
-                        SIcon { name: modelData.icon; size: 40; anchors.verticalCenter: parent.verticalCenter }
-                        SText { text: modelData.title; size: 30; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                        SIcon { name: modelData.icon; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; size: 40; anchors.verticalCenter: parent.verticalCenter }
+                        SText { text: modelData.title; size: 30; medium: true; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; anchors.verticalCenter: parent.verticalCenter }
                     }
                     MouseArea { anchors.fill: parent; onClicked: an.category = modelData.key }
                 }
@@ -90,13 +91,14 @@ Rectangle {
                     { key: "applog",    icon: "folder", title: qsTr("App log") }
                 ] : []
                 Rectangle {
-                    width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(18)
-                    color: an.category === modelData.key ? SimpleTheme.brandGreen : "transparent"
+                    width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(16)
+                    readonly property bool _cur: an.category === modelData.key   // v1.2: current place = tint + green text
+                    color: _cur ? SimpleTheme.accentTint : "transparent"
                     Row {
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                         spacing: SimpleTheme.px(18)
-                        SIcon { name: modelData.icon; size: 40; anchors.verticalCenter: parent.verticalCenter }
-                        SText { text: modelData.title; size: 30; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                        SIcon { name: modelData.icon; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; size: 40; anchors.verticalCenter: parent.verticalCenter }
+                        SText { text: modelData.title; size: 30; medium: true; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; anchors.verticalCenter: parent.verticalCenter }
                     }
                     MouseArea { anchors.fill: parent; onClicked: an.category = modelData.key }
                 }
@@ -158,7 +160,7 @@ Rectangle {
                 Rectangle {
                     visible: lg.confirmErase
                     width: parent.width; height: eraseRow.height + SimpleTheme.px(32); radius: SimpleTheme.px(16)
-                    color: SimpleTheme.withAlpha(SimpleTheme.danger, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+                    color: SimpleTheme.tint(SimpleTheme.danger); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
                     Row {
                         id: eraseRow
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
@@ -178,7 +180,7 @@ Rectangle {
                 anchors.top: lgHead.bottom; anchors.topMargin: SimpleTheme.px(16)
                 width: parent.width
                 height: Math.min(parent.height - lgHead.height - SimpleTheme.px(90), tHead.height + rowsCol.height + SimpleTheme.px(16))
-                radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 readonly property real cId: SimpleTheme.px(110)
                 readonly property real cTime: SimpleTheme.px(320)
                 readonly property real cSize: SimpleTheme.px(200)
@@ -216,7 +218,7 @@ Rectangle {
                                     width: SimpleTheme.px(40); height: width; radius: SimpleTheme.px(8)
                                     color: e && e.selected ? SimpleTheme.brandGreen : "transparent"
                                     border.width: SimpleTheme.px(3); border.color: e && e.selected ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
-                                    SIcon { anchors.centerIn: parent; name: "check"; size: 30; visible: !!e && e.selected }
+                                    SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 30; visible: !!e && e.selected }
                                 }
                                 Row {
                                     x: SimpleTheme.px(90); anchors.verticalCenter: parent.verticalCenter
@@ -283,7 +285,7 @@ Rectangle {
             SText { width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
                     text: qsTr("Hover for 30 seconds, then read the values. Check after changing propellers, motors or the payload.") }
             Rectangle {
-                width: parent.width; height: SimpleTheme.px(92); radius: SimpleTheme.px(18)
+                width: parent.width; height: SimpleTheme.px(92); radius: SimpleTheme.px(16)
                 color: SimpleTheme.withAlpha(vb._level === "ok" ? SimpleTheme.ok : vb._level === "warn" ? SimpleTheme.warn : vb._level === "danger" ? SimpleTheme.danger : SimpleTheme.info, 0.18)
                 Row {
                     anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(28); anchors.verticalCenter: parent.verticalCenter
@@ -306,7 +308,7 @@ Rectangle {
                 Repeater {
                     model: [qsTr("X axis"), qsTr("Y axis"), qsTr("Z axis")]
                     Rectangle {
-                        width: (vb.width - SimpleTheme.px(32)) / 3; height: SimpleTheme.px(190); radius: SimpleTheme.px(18)
+                        width: (vb.width - SimpleTheme.px(32)) / 3; height: SimpleTheme.px(190); radius: SimpleTheme.px(16)
                         color: SimpleTheme.surfaceRaised
                         readonly property real v: vb._vals[index]
                         Row {
@@ -336,7 +338,7 @@ Rectangle {
                 }
             }
             Rectangle {
-                width: parent.width; height: Math.max(SimpleTheme.px(110), clipText.height + SimpleTheme.px(32)); radius: SimpleTheme.px(18)
+                width: parent.width; height: Math.max(SimpleTheme.px(110), clipText.height + SimpleTheme.px(32)); radius: SimpleTheme.px(16)
                 color: SimpleTheme.surfaceRaised
                 Column {
                     id: clipText
@@ -393,8 +395,8 @@ Rectangle {
                 spacing: SimpleTheme.px(14)
                 SText { text: qsTr("MAVLink Inspector"); size: 40; bold: true }
                 Rectangle {
-                    width: parent.width; height: SimpleTheme.px(60); radius: SimpleTheme.px(14)
-                    color: SimpleTheme.withAlpha(SimpleTheme.info, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.info
+                    width: parent.width; height: SimpleTheme.px(60); radius: SimpleTheme.px(12)
+                    color: SimpleTheme.tint(SimpleTheme.info); border.width: SimpleTheme.px(2); border.color: SimpleTheme.info
                     Row {
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter
                         spacing: SimpleTheme.px(12)
@@ -413,7 +415,7 @@ Rectangle {
                 id: msgList
                 visible: !!ins._sys
                 anchors.top: insHead.bottom; anchors.topMargin: SimpleTheme.px(16); anchors.bottom: parent.bottom
-                width: parent.width * 0.42; radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: parent.width * 0.42; radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 ListView {
                     anchors.fill: parent; anchors.margins: SimpleTheme.px(8)
                     clip: true
@@ -434,7 +436,7 @@ Rectangle {
                 visible: !!ins._msg
                 anchors.top: msgList.top; anchors.bottom: parent.bottom
                 anchors.left: msgList.right; anchors.leftMargin: SimpleTheme.px(16); anchors.right: parent.right
-                radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 SText {
                     id: msgTitle
                     x: SimpleTheme.px(24); y: SimpleTheme.px(18)
@@ -461,7 +463,7 @@ Rectangle {
                             Rectangle { width: SimpleTheme.px(34); height: width; radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                                         color: pickBox.on ? SimpleTheme.brandGreen : "transparent"
                                         border.width: SimpleTheme.px(3); border.color: pickBox.on ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
-                                        SIcon { anchors.centerIn: parent; name: "check"; size: 26; visible: pickBox.on } }
+                                        SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 26; visible: pickBox.on } }
                             SText { text: qsTr("Chart"); size: 20; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                         }
                         // outside the Row: a child sized from the Row made a polish() loop (app hung, 2026-11-18)
@@ -517,7 +519,7 @@ Rectangle {
             }
             Rectangle {
                 anchors.top: alHead.bottom; anchors.topMargin: SimpleTheme.px(12); anchors.bottom: parent.bottom
-                width: parent.width; radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: parent.width; radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 // the log keeps only the categories turned on (S89; all off by default)
                 Column {
                     visible: logView.count === 0

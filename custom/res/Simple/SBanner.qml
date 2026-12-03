@@ -6,12 +6,13 @@ import "."
 
 Rectangle {
     id: bn
-    property string level:      "warn"   // warn | danger | info
+    property string level:      "warn"   // warn | danger | info | ok (check result)
     property string icon:       "warn"
     property string title:      ""
     property string detail:     ""
     property string actionText: ""
-    property var    actions:    []      // several choices (S36 obstacle: Go around · Return home · Hold here); the last one is light
+    property var    actions:    []      // several choices (S36 obstacle: Go around · Return home · Hold here); mainIndex = the main one
+    property int    mainIndex:  0       // which of `actions` is the main button (filled); the others are outlined
     property string holdText:   ""      // hold-to-run action left of the button (S102: hold to stop the LiDAR)
     signal action()
     signal held()
@@ -43,17 +44,23 @@ Rectangle {
     width:  _baseW                       // the hold button is limited to it (below), so it never widens the banner
     height: _stack ? txt.height + SimpleTheme.px(32 + 92 * _rows)
                    : Math.max(SimpleTheme.px(120), txt.height + SimpleTheme.px(32))     // a long detail wraps to 2 lines
-    radius: SimpleTheme.px(20)
-    color:  level === "danger" ? SimpleTheme.danger : level === "warn" ? SimpleTheme.warn : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.97)
-    readonly property color _fg: level === "warn" ? SimpleTheme.bgBase : SimpleTheme.textPrimary
+    radius: SimpleTheme.px(16)
+    // v1.2 (Design System §8 alerts): dark panel + status tint + 2 px status border, white text, only the icon in the
+    // status colour. No banner filled with one colour.
+    readonly property color _c: level === "danger" ? SimpleTheme.danger : level === "warn" ? SimpleTheme.warn
+                              : level === "ok" ? SimpleTheme.ok : SimpleTheme.info
+    color:  SimpleTheme.surfaceGlass
+    border.width: SimpleTheme.px(2); border.color: _c
+    readonly property color _fg: SimpleTheme.textPrimary
 
+    Rectangle { anchors.fill: parent; radius: parent.radius; color: SimpleTheme.tint(bn._c) }
     MouseArea { anchors.fill: parent }
     SIcon {
         id: ic
         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(26)
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -SimpleTheme.px(92) * bn._rows / 2
-        name: bn.icon; size: 56; color: bn._fg
+        name: bn.icon; size: 56; color: bn._c
     }
     Column {
         id: txt
@@ -86,8 +93,10 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: bn._stack ? (parent.height - SimpleTheme.px(80)) / 2 - SimpleTheme.px(16) : 0
         designHeight: 80
-        fillColor: bn.level === "info" ? SimpleTheme.brandGreen : SimpleTheme.textPrimary
-        textColor: bn.level === "info" ? SimpleTheme.textPrimary : SimpleTheme.bgBase
+        // danger: light red + red border + red text; warn: the main button filled orange with dark text; info / ok: secondary
+        fillColor: bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
+        textColor: bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
+        border.width: bn.level === "danger" ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
         text: bn.actionText
         textSize: 26
         onClicked: bn.action()
@@ -105,12 +114,14 @@ Rectangle {
             onItemAdded: bn._recalcMulti()
             onItemRemoved: Qt.callLater(bn._recalcMulti)
             SButton {
-                readonly property bool _last: index === bn.actions.length - 1
                 width: bn._squeeze ? bn._squeezeW : implicitWidth
                 onImplicitWidthChanged: bn._recalcMulti()
                 designHeight: 80; textSize: 26
-                fillColor: _last ? SimpleTheme.textPrimary : SimpleTheme.withAlpha(SimpleTheme.bgBase, 0.85)
-                textColor: _last ? SimpleTheme.bgBase : SimpleTheme.textPrimary
+                // first choice = main button (filled status colour, dark text), the others = status border + white text
+                readonly property bool _main: index === bn.mainIndex
+                fillColor: _main ? (bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn._c) : "transparent"
+                textColor: _main ? (bn.level === "danger" ? SimpleTheme.textDanger : SimpleTheme.textOnAccent) : SimpleTheme.textPrimary
+                border.width: !_main || bn.level === "danger" ? SimpleTheme.px(2) : 0; border.color: bn._c
                 text: modelData
                 onClicked: bn.actionAt(index)
             }

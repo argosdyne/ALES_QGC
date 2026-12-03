@@ -48,8 +48,8 @@ Flickable {
                 Rectangle {
                     readonly property bool cur: fr.isCurrent(modelData)
                     readonly property bool sel: fr.chosen === index
-                    width: (col.width - SimpleTheme.px(28)) / 3; height: SimpleTheme.px(150); radius: SimpleTheme.px(18)
-                    color: sel ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.25) : SimpleTheme.surfaceRaised
+                    width: (col.width - SimpleTheme.px(28)) / 3; height: SimpleTheme.px(150); radius: SimpleTheme.px(16)
+                    color: sel ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
                     border.width: sel || cur ? SimpleTheme.px(3) : 0; border.color: sel ? SimpleTheme.brandGreen : SimpleTheme.ok
                     Column {
                         x: SimpleTheme.px(24); y: SimpleTheme.px(22); width: parent.width - SimpleTheme.px(48)
@@ -64,7 +64,7 @@ Flickable {
             }
         }
         Rectangle {
-            width: col.width; height: rCol.height + SimpleTheme.px(32); radius: SimpleTheme.px(18)
+            width: col.width; height: rCol.height + SimpleTheme.px(32); radius: SimpleTheme.px(16)
             color: SimpleTheme.withAlpha(fr.confirm ? SimpleTheme.danger : SimpleTheme.warn, 0.15)
             Column {
                 id: rCol

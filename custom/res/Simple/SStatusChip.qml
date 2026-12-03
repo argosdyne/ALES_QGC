@@ -12,7 +12,7 @@ Rectangle {
                               : SimpleTheme.textTertiary
     height: SimpleTheme.px(48); radius: height / 2
     width: row.implicitWidth + SimpleTheme.px(32)
-    color: SimpleTheme.withAlpha(_c, 0.22)
+    color: SimpleTheme.tint(_c)
     Row {
         id: row
         anchors.centerIn: parent

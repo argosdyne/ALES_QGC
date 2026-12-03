@@ -97,7 +97,8 @@ SSheet {
             readonly property bool sel: fp.picked === path
             readonly property bool current: fp.fact && String(fp.fact.rawValue) === path
             width: ListView.view.width; height: SimpleTheme.px(84); radius: SimpleTheme.px(16)
-            color: sel ? SimpleTheme.brandGreen : SimpleTheme.surfaceControl
+            color: sel ? SimpleTheme.accentTint : SimpleTheme.surfaceControl         // v1.2 selected choice
+            border.width: sel ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
             objectName: "folder_" + index
             SIcon { id: fi; name: "folder"; size: 32; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter }
             Column {

@@ -53,7 +53,7 @@ Flickable {
                 // pre-arm: the company reference is "normal" (SimpleReference, user 2026-11-18)
                 readonly property bool _allChecks: !!sf.p("ARMING_CHECK") && SimpleReference.armingMissing(sf.p("ARMING_CHECK").rawValue, sf.p("ARMING_CHECK").bitmaskValues) === 0
                 readonly property bool _noChecks: !!sf.p("ARMING_CHECK") && Number(sf.p("ARMING_CHECK").rawValue) === 0
-                width: col.width; height: rc.height + SimpleTheme.px(28); radius: SimpleTheme.px(18)
+                width: col.width; height: rc.height + SimpleTheme.px(28); radius: SimpleTheme.px(16)
                 color: SimpleTheme.surfaceRaised
                 Column {
                     id: rc

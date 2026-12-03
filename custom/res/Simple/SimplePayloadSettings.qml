@@ -98,7 +98,7 @@ Column {
         default property alias content: cardCol.data
         width: parent ? parent.width : 0
         height: cardCol.height + SimpleTheme.px(44)
-        radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
         Column {
             id: cardCol
             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -161,7 +161,7 @@ Column {
                                             : modelData.key === "megaphone" ? pl.megaphoneStatus() : modelData.key === "searchlight" ? pl.lightStatus()
                                             : modelData.key === "winch" ? pl.winchStatus() : modelData.key === "visionlidar" ? pl.visionStatus() : modelData.key === "cleaning" ? { t: qsTr("Not detected"), l: "off" }
                                             : pl.cameraStatus()
-                    width: parent.width; height: SimpleTheme.px(116); radius: SimpleTheme.px(20)
+                    width: parent.width; height: SimpleTheme.px(116); radius: SimpleTheme.px(16)
                     color: rowMouse.pressed ? Qt.darker(SimpleTheme.surfaceRaised, 1.25) : SimpleTheme.surfaceRaised
                     MouseArea { id: rowMouse; anchors.fill: parent; onClicked: pl.view = modelData.key }
                     SIcon { id: ic; name: modelData.icon; size: 44; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(26); anchors.verticalCenter: parent.verticalCenter }

@@ -146,7 +146,7 @@ Item {
         x: SimpleTheme.px(190)
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(1080 - 936 + 16)
         width: legendCol.width + SimpleTheme.px(36); height: legendCol.height + SimpleTheme.px(28)
-        radius: SimpleTheme.px(18)
+        radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         Column {
             id: legendCol
@@ -186,7 +186,7 @@ Item {
             property bool enabled_: true
             signal clicked()
             anchors.horizontalCenter: parent.horizontalCenter
-            width: SimpleTheme.px(80); height: width; radius: SimpleTheme.px(24)
+            width: SimpleTheme.px(80); height: width; radius: SimpleTheme.px(16)
             opacity: enabled_ ? 1 : 0.4
             color: active ? SimpleTheme.brandGreen
                           : (ma.pressed ? SimpleTheme.surfaceControl : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.9))
@@ -198,14 +198,14 @@ Item {
         MapBtn { icon: "locate"; enabled_: mc._vehOk; onClicked: mc.centerOn(mc.vehicle.coordinate) }
         MapBtn { icon: "pin";    enabled_: mc._gcs.isValid; onClicked: mc.centerOn(mc._gcs) }
         Rectangle {
-            width: SimpleTheme.px(90); height: SimpleTheme.px(130); radius: SimpleTheme.px(24)
+            width: SimpleTheme.px(90); height: SimpleTheme.px(130); radius: SimpleTheme.px(16)
             color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.9)
             Column {
                 anchors.centerIn: parent
                 Repeater {
                     model: [["plus", 1], ["minus", -1]]
                     Rectangle {
-                        width: SimpleTheme.px(88); height: SimpleTheme.px(64); radius: SimpleTheme.px(20)
+                        width: SimpleTheme.px(88); height: SimpleTheme.px(64); radius: SimpleTheme.px(16)
                         color: zma.pressed ? SimpleTheme.surfaceControl : "transparent"
                         SIcon { anchors.centerIn: parent; name: modelData[0]; size: 40 }
                         MouseArea { id: zma; anchors.fill: parent; onClicked: mc.zoomBy(modelData[1]) }
@@ -227,7 +227,7 @@ Item {
         anchors.right: col.left; anchors.rightMargin: SimpleTheme.px(24)
         y: col.y + SimpleTheme.px(254) - height     // bottom level with the zoom box top (Figma: 916)
         width: SimpleTheme.px(520); height: pcol.height + SimpleTheme.px(48)
-        radius: SimpleTheme.px(24)
+        radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.98)
         border.width: SimpleTheme.px(1); border.color: SimpleTheme.line
         MouseArea { anchors.fill: parent }      // keep taps inside
@@ -247,7 +247,7 @@ Item {
                         readonly property bool sel: mc._curType === index
                         opacity: mc.typeFor(index) !== "" ? 1 : 0.4
                         Rectangle {
-                            width: parent.width; height: SimpleTheme.px(90); radius: SimpleTheme.px(14)
+                            width: parent.width; height: SimpleTheme.px(90); radius: SimpleTheme.px(12)
                             color: modelData[1]
                             border.width: parent.sel ? SimpleTheme.px(3) : 0; border.color: SimpleTheme.ok
                         }
@@ -316,7 +316,7 @@ Item {
         visible: !!zone
         x: SimpleTheme.px(1336); y: SimpleTheme.px(300)
         width: SimpleTheme.px(560); height: zcol.height + SimpleTheme.px(50)
-        radius: SimpleTheme.px(28)
+        radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.96)
         border.width: SimpleTheme.px(1); border.color: SimpleTheme.line
         MouseArea { anchors.fill: parent }
@@ -334,7 +334,7 @@ Item {
                 }
             }
             Rectangle {
-                width: chipText.implicitWidth + SimpleTheme.px(28); height: SimpleTheme.px(40); radius: SimpleTheme.px(14)
+                width: chipText.implicitWidth + SimpleTheme.px(28); height: SimpleTheme.px(40); radius: SimpleTheme.px(12)
                 color: zoneDetails.zone ? mc.classColor(zoneDetails.zone.zoneClass) : "transparent"
                 SText { id: chipText; anchors.centerIn: parent; size: 24
                         color: zoneDetails.zone && zoneDetails.zone.zoneClass === 2 ? SimpleTheme.bgBase : SimpleTheme.textPrimary

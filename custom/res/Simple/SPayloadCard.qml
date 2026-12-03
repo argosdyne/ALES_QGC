@@ -12,7 +12,7 @@ Rectangle {
     default property alias content: body.data
 
     height: head.height + body.height + SimpleTheme.px(56)
-    radius: SimpleTheme.px(20)
+    radius: SimpleTheme.px(16)
     color:  SimpleTheme.surfaceRaised
 
     Item {
@@ -21,7 +21,7 @@ Rectangle {
         width: card.width - SimpleTheme.px(40); height: SimpleTheme.px(64)
         Rectangle {
             id: iconBox
-            width: SimpleTheme.px(64); height: width; radius: SimpleTheme.px(14)
+            width: SimpleTheme.px(64); height: width; radius: SimpleTheme.px(12)
             color: SimpleTheme.surfaceControl
             SIcon { anchors.centerIn: parent; name: card.icon; size: 36 }
         }

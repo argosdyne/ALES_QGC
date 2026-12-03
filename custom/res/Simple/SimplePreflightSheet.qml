@@ -69,7 +69,7 @@ SPanel {
                 width: parent.width
                 height: Math.max(SimpleTheme.px(86), itemText.implicitHeight + SimpleTheme.px(24))   // long details wrap
                 radius: SimpleTheme.px(16)
-                color: modelData.ok ? (modelData.warn ? SimpleTheme.withAlpha(SimpleTheme.warn, 0.14) : SimpleTheme.surfaceRaised) : SimpleTheme.withAlpha(SimpleTheme.danger, 0.16)
+                color: modelData.ok ? (modelData.warn ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.surfaceRaised) : SimpleTheme.tint(SimpleTheme.danger)
                 border.width: modelData.ok && !modelData.warn ? 0 : SimpleTheme.px(2)
                 border.color: modelData.ok ? SimpleTheme.warn : SimpleTheme.danger
                 SIcon {

@@ -75,7 +75,8 @@ SSheet {
         delegate: Rectangle {
             readonly property bool sel: pf.selected === filePath
             width: ListView.view.width; height: SimpleTheme.px(84); radius: SimpleTheme.px(16)
-            color: sel ? SimpleTheme.brandGreen : SimpleTheme.surfaceControl
+            color: sel ? SimpleTheme.accentTint : SimpleTheme.surfaceControl         // v1.2 selected choice
+            border.width: sel ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
             objectName: "paramFile_" + index
             SIcon { id: fi; name: "folder"; size: 32; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter }
             Column {
@@ -89,7 +90,7 @@ SSheet {
     }
     Rectangle {
         visible: pf.mode === "load" && pf.selected !== "" && pf.message === ""
-        width: pf.innerWidth; height: diffCol.height + SimpleTheme.px(24); radius: SimpleTheme.px(20)
+        width: pf.innerWidth; height: diffCol.height + SimpleTheme.px(24); radius: SimpleTheme.px(16)
         color: SimpleTheme.surfaceControl
         Column {
             id: diffCol
@@ -111,7 +112,7 @@ SSheet {
                         width: visible ? SimpleTheme.px(34) : 0; height: SimpleTheme.px(34); radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                         color: object.load ? SimpleTheme.brandGreen : "transparent"
                         border.width: SimpleTheme.px(3); border.color: object.load ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
-                        SIcon { anchors.centerIn: parent; name: "check"; size: 26; visible: object.load }
+                        SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 26; visible: object.load }
                         MouseArea { anchors.fill: parent; anchors.margins: -SimpleTheme.px(10); onClicked: { object.load = !object.load; pf.rev++ } }
                     }
                     SText { anchors.left: lb.right; anchors.leftMargin: lb.visible ? SimpleTheme.px(14) : 0; anchors.verticalCenter: parent.verticalCenter

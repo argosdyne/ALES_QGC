@@ -60,8 +60,8 @@ Flickable {
                 text: qsTr("Factory tuning fits the company drones. Change it only after a payload or frame change.") }
         Rectangle {
             visible: tn.armed
-            width: parent.width; height: inRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
-            color: SimpleTheme.withAlpha(SimpleTheme.warn, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
+            width: parent.width; height: inRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
+            color: SimpleTheme.tint(SimpleTheme.warn); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
             Row {
                 id: inRow
                 anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter
@@ -106,7 +106,7 @@ Flickable {
         // AutoTune
         Rectangle {
             visible: !!tn.p("AUTOTUNE_AXES")
-            width: col.width; height: atCol.height + SimpleTheme.px(32); radius: SimpleTheme.px(18)
+            width: col.width; height: atCol.height + SimpleTheme.px(32); radius: SimpleTheme.px(16)
             color: SimpleTheme.surfaceRaised
             Column {
                 id: atCol

@@ -11,7 +11,7 @@ Rectangle {
 
     width:  SimpleTheme.px(designWidth)
     height: SimpleTheme.px(80)
-    radius: SimpleTheme.px(18)
+    radius: SimpleTheme.px(16)
     color:  SimpleTheme.surfaceControl
 
     Row {
@@ -23,8 +23,11 @@ Rectangle {
             Rectangle {
                 width:  (seg.width - SimpleTheme.px(8) - SimpleTheme.px(4) * (seg.model.length - 1)) / seg.model.length
                 height: parent.height
-                radius: SimpleTheme.px(14)
-                color:  index === seg.currentIndex ? SimpleTheme.brandGreen : "transparent"
+                radius: SimpleTheme.px(12)
+                // v1.2 selected choice: green tint + 2 px green border + white text
+                color:  index === seg.currentIndex ? SimpleTheme.accentTint : "transparent"
+                border.width: index === seg.currentIndex ? SimpleTheme.px(2) : 0
+                border.color: SimpleTheme.brandGreen
                 SText {
                     anchors.centerIn: parent
                     width: parent.width - SimpleTheme.px(8)

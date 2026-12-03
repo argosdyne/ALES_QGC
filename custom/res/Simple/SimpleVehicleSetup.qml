@@ -92,13 +92,14 @@ Rectangle {
                 Rectangle {
                     visible: modelData.key !== "mission" || vsp._hasMission
                     width: parent.width; height: visible ? SimpleTheme.px(70) : 0; radius: SimpleTheme.px(16)
-                    color: vsp.category === modelData.key ? SimpleTheme.brandGreen : "transparent"
+                    readonly property bool _cur: vsp.category === modelData.key   // v1.2: current place = tint + green text
+                    color: _cur ? SimpleTheme.accentTint : "transparent"
                     opacity: vsp.locked(modelData.key) || (vsp.calRunning && vsp.category !== modelData.key) ? 0.4 : 1
                     Row {
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                         spacing: SimpleTheme.px(18)
-                        SIcon { name: modelData.icon; size: 36; anchors.verticalCenter: parent.verticalCenter }
-                        SText { text: modelData.t; size: 28; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                        SIcon { name: modelData.icon; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; size: 36; anchors.verticalCenter: parent.verticalCenter }
+                        SText { text: modelData.t; size: 28; medium: true; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; anchors.verticalCenter: parent.verticalCenter }
                     }
                     SIcon { visible: vsp.locked(modelData.key); name: "lock"; size: 30; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter }
                     MouseArea { anchors.fill: parent; enabled: !vsp.locked(modelData.key) && !vsp.calRunning; onClicked: vsp.category = modelData.key }
@@ -199,7 +200,7 @@ Rectangle {
                             { key: "firmware", st: "pc", s: sm.fwText + " · " + qsTr("update from a PC with USB") }
                         ]
                         Rectangle {
-                            width: (smCol.width - SimpleTheme.px(16)) / 2; height: SimpleTheme.px(116); radius: SimpleTheme.px(18)
+                            width: (smCol.width - SimpleTheme.px(16)) / 2; height: SimpleTheme.px(116); radius: SimpleTheme.px(16)
                             color: SimpleTheme.surfaceRaised
                             opacity: vsp.locked(modelData.key) ? 0.5 : 1
                             Row {
@@ -323,7 +324,7 @@ Rectangle {
                 Repeater {
                     model: sn.rows
                     Rectangle {
-                        width: snCol.width; height: Math.max(SimpleTheme.px(100), rText.height + SimpleTheme.px(28)); radius: SimpleTheme.px(18)
+                        width: snCol.width; height: Math.max(SimpleTheme.px(100), rText.height + SimpleTheme.px(28)); radius: SimpleTheme.px(16)
                         color: SimpleTheme.surfaceRaised
                         SIcon { id: rIcon; name: modelData.icon; size: 36; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter }
                         Column {
@@ -377,7 +378,7 @@ Rectangle {
                         Rectangle { id: cb; width: SimpleTheme.px(40); height: width; radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                                     color: motSheet.checks[index] ? SimpleTheme.brandGreen : "transparent"
                                     border.width: SimpleTheme.px(3); border.color: motSheet.checks[index] ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
-                                    SIcon { anchors.centerIn: parent; name: "check"; size: 30; visible: !!motSheet.checks[index] } }
+                                    SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 30; visible: !!motSheet.checks[index] } }
                         SText { id: ct; anchors.left: cb.right; anchors.leftMargin: SimpleTheme.px(20); anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                                 text: modelData; size: 26; wrapMode: Text.WordWrap }
                         MouseArea { anchors.fill: parent; objectName: "motCheck_" + index
@@ -388,7 +389,7 @@ Rectangle {
                           text: qsTr("No current sensor: the result follows the throttle only and is less exact.") }
                 Rectangle {
                     visible: motSheet.phase >= 1
-                    width: motSheet.innerWidth; height: motCol.height + SimpleTheme.px(40); radius: SimpleTheme.px(20)
+                    width: motSheet.innerWidth; height: motCol.height + SimpleTheme.px(40); radius: SimpleTheme.px(16)
                     color: SimpleTheme.surfaceControl
                     Column {
                         id: motCol
@@ -520,8 +521,8 @@ Rectangle {
                                 { img: "VehicleUpsideDown", t: qsTr("Upside down"),  done: ctl.orientationCalUpsideDownSideDone, now: ctl.orientationCalUpsideDownSideInProgress }
                             ]
                             Rectangle {
-                                width: SimpleTheme.px(156); height: SimpleTheme.px(150); radius: SimpleTheme.px(14)
-                                color: modelData.now ? SimpleTheme.withAlpha(SimpleTheme.warn, 0.25) : modelData.done ? SimpleTheme.withAlpha(SimpleTheme.ok, 0.2) : SimpleTheme.surfaceRaised
+                                width: SimpleTheme.px(156); height: SimpleTheme.px(150); radius: SimpleTheme.px(12)
+                                color: modelData.now ? SimpleTheme.tint(SimpleTheme.warn) : modelData.done ? SimpleTheme.tint(SimpleTheme.ok) : SimpleTheme.surfaceRaised
                                 border.width: modelData.now ? SimpleTheme.px(3) : 0; border.color: SimpleTheme.warn
                                 Image { anchors.horizontalCenter: parent.horizontalCenter; y: SimpleTheme.px(8)
                                         width: SimpleTheme.px(110); height: SimpleTheme.px(100); fillMode: Image.PreserveAspectFit
@@ -557,7 +558,7 @@ Rectangle {
                     // result
                     Rectangle {
                         visible: sn.result !== ""
-                        width: parent.width; height: resText.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
+                        width: parent.width; height: resText.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
                         color: SimpleTheme.withAlpha(sn.result === "ok" ? SimpleTheme.ok : SimpleTheme.warn, 0.18)
                         SText { id: resText; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
                                 wrapMode: Text.WordWrap; size: 22

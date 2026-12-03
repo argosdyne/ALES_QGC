@@ -131,7 +131,7 @@ Item {
     //---------------------------------------------------------------- left tools
     Rectangle {
         x: SimpleTheme.px(24); y: we.topInset + SimpleTheme.px(36)
-        width: SimpleTheme.px(140); height: tools.height + SimpleTheme.px(28); radius: SimpleTheme.px(24)
+        width: SimpleTheme.px(140); height: tools.height + SimpleTheme.px(28); radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         MouseArea { anchors.fill: parent }
         Column {
@@ -151,7 +151,8 @@ Item {
                     Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: SimpleTheme.px(96); height: width; radius: width / 2
-                        color: parent._on ? SimpleTheme.brandGreen : SimpleTheme.surfaceControl
+                        color: parent._on ? SimpleTheme.accentTint : SimpleTheme.surfaceControl     // v1.2 selected tool
+                        border.width: parent._on ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
                         SIcon { anchors.centerIn: parent; name: modelData.icon; size: 44 }
                         MouseArea {
                             anchors.fill: parent; enabled: parent.parent._enabled
@@ -169,7 +170,7 @@ Item {
         visible: we.wps.length === 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: we.topInset + SimpleTheme.px(36)
-        width: hint.implicitWidth + SimpleTheme.px(48); height: SimpleTheme.px(72); radius: SimpleTheme.px(18)
+        width: hint.implicitWidth + SimpleTheme.px(48); height: SimpleTheme.px(72); radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         SText { id: hint; anchors.centerIn: parent; size: 26
                 text: qsTr("Tap the map to add points. Drag a point to move it.") }
@@ -180,7 +181,7 @@ Item {
         id: profile
         visible: we.wps.length > 0
         x: SimpleTheme.px(150); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
-        width: SimpleTheme.px(940); height: SimpleTheme.px(180); radius: SimpleTheme.px(20)
+        width: SimpleTheme.px(940); height: SimpleTheme.px(180); radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
         Row {
             x: SimpleTheme.px(20); y: SimpleTheme.px(14)

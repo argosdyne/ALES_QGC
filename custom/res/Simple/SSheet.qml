@@ -1,5 +1,5 @@
 /****************************************************************************
- * AQGC Simple UI — centred modal sheet (Figma S67 / S81–S90 pattern): dim 60 %, surface, radius 28, padding 36/40,
+ * AQGC Simple UI — centred modal sheet (Figma S67 / S81–S90 pattern): dim 40 %, surface, radius 16, padding 36/40,
  * title 36 bold, optional subtitle 24 and step dots. Children go into a Column (spacing 16).
  ****************************************************************************/
 import QtQuick 2.12
@@ -27,8 +27,8 @@ Popup {
     width: Math.min(SimpleTheme.px(designWidth), parent ? parent.width - SimpleTheme.px(32) : SimpleTheme.px(designWidth))
     topPadding: SimpleTheme.px(36); bottomPadding: SimpleTheme.px(36)
     leftPadding: SimpleTheme.px(40); rightPadding: SimpleTheme.px(40)
-    background: Rectangle { color: SimpleTheme.surfaceRaised; radius: SimpleTheme.px(28); border.width: SimpleTheme.px(2); border.color: SimpleTheme.line }
-    Overlay.modal: Rectangle { color: "#99000000" }
+    background: Rectangle { color: SimpleTheme.surfaceRaised; radius: SimpleTheme.px(16); border.width: SimpleTheme.px(2); border.color: SimpleTheme.line }
+    Overlay.modal: Rectangle { color: SimpleTheme.dim }
 
     // taller than the window: the content scrolls (buttons stay reachable)
     contentItem: Flickable {

@@ -70,14 +70,14 @@ Rectangle {
                         { key: "about",      icon: "help",    title: qsTr("About & support") }
                     ]
                     Rectangle {
-                        width: parent.width; height: SimpleTheme.px(page._adv ? 72 : 88); radius: SimpleTheme.px(18)
-                        color: (page.category === modelData.key || (modelData.key === "about" && (page.category === "licenses" || page.category === "privacy"))
-                                || (modelData.key === "connection" && page.category === "linksec")) ? SimpleTheme.brandGreen : "transparent"
+                        width: parent.width; height: SimpleTheme.px(page._adv ? 72 : 88); radius: SimpleTheme.px(16)
+                        readonly property bool _cur: (page.category === modelData.key || (modelData.key === "about" && (page.category === "licenses" || page.category === "privacy")) || (modelData.key === "connection" && page.category === "linksec"))   // v1.2: current place = tint + green text
+                        color: _cur ? SimpleTheme.accentTint : "transparent"
                         Row {
                             anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(18)
-                            SIcon { name: modelData.icon; size: 40; anchors.verticalCenter: parent.verticalCenter }
-                            SText { text: modelData.title; size: 30; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                            SIcon { name: modelData.icon; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; size: 40; anchors.verticalCenter: parent.verticalCenter }
+                            SText { text: modelData.title; size: 30; medium: true; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; anchors.verticalCenter: parent.verticalCenter }
                         }
                         MouseArea { anchors.fill: parent; onClicked: page.category = modelData.key }
                     }
@@ -85,7 +85,7 @@ Rectangle {
                 Rectangle { width: parent.width; height: 1; color: SimpleTheme.line }
                 Rectangle {
                     visible: !QGroundControl.corePlugin.advancedMode
-                    width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(18); color: "transparent"
+                    width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(16); color: "transparent"
                     Row {
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                         spacing: SimpleTheme.px(18)
@@ -110,13 +110,14 @@ Rectangle {
                         { key: "devices",   icon: "gps",      title: qsTr("Devices") }
                     ] : []
                     Rectangle {
-                        width: parent.width; height: SimpleTheme.px(72); radius: SimpleTheme.px(18)
-                        color: page.category === modelData.key || (modelData.key === "devices" && page.category === "gamepad") ? SimpleTheme.brandGreen : "transparent"
+                        width: parent.width; height: SimpleTheme.px(72); radius: SimpleTheme.px(16)
+                        readonly property bool _cur: page.category === modelData.key || (modelData.key === "devices" && page.category === "gamepad")   // v1.2: current place = tint + green text
+                        color: _cur ? SimpleTheme.accentTint : "transparent"
                         Row {
                             anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(18)
-                            SIcon { name: modelData.icon; size: 36; anchors.verticalCenter: parent.verticalCenter }
-                            SText { text: modelData.title; size: 28; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                            SIcon { name: modelData.icon; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; size: 36; anchors.verticalCenter: parent.verticalCenter }
+                            SText { text: modelData.title; size: 28; medium: true; color: parent.parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary; anchors.verticalCenter: parent.verticalCenter }
                         }
                         MouseArea { anchors.fill: parent; onClicked: page.category = modelData.key }
                     }
@@ -481,7 +482,7 @@ Rectangle {
             Rectangle {
                 width: parent.width
                 height: radioCol.height + SimpleTheme.px(48)
-                radius: SimpleTheme.px(20)
+                radius: SimpleTheme.px(16)
                 color: SimpleTheme.surfaceRaised
                 Column {
                     id: radioCol
@@ -546,7 +547,7 @@ Rectangle {
                         visible: conn.confirm !== ""
                         width: parent.width; height: confirmCol.height + SimpleTheme.px(36)
                         radius: SimpleTheme.px(16)
-                        color: SimpleTheme.withAlpha(SimpleTheme.warn, 0.18)
+                        color: SimpleTheme.tint(SimpleTheme.warn)
                         Column {
                             id: confirmCol
                             anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: SimpleTheme.px(18)
@@ -589,7 +590,7 @@ Rectangle {
             Rectangle {
                 width: parent.width
                 height: rtkCol.height + SimpleTheme.px(48)
-                radius: SimpleTheme.px(20)
+                radius: SimpleTheme.px(16)
                 color: SimpleTheme.surfaceRaised
                 Column {
                     id: rtkCol
@@ -890,7 +891,7 @@ Rectangle {
             // Operator registration number
             Rectangle {
                 width: parent.width; height: opCol.height + SimpleTheme.px(44)
-                radius: SimpleTheme.px(20); color: SimpleTheme.surfaceRaised
+                radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 Column {
                     id: opCol
                     anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
@@ -1066,7 +1067,7 @@ Rectangle {
                     property string body: ""
                     width: parent.width
                     height: licCol.height + SimpleTheme.px(36)
-                    radius: SimpleTheme.px(20)
+                    radius: SimpleTheme.px(16)
                     color: SimpleTheme.surfaceRaised
                     Column {
                         id: licCol
@@ -1194,8 +1195,8 @@ Rectangle {
                     visible: maps.userSet(ts)
                     width: parent.width
                     height: visible ? Math.max(SimpleTheme.px(100), setCol.height + SimpleTheme.px(32)) : 0
-                    radius: SimpleTheme.px(20)
-                    color: confirmDel ? SimpleTheme.withAlpha(SimpleTheme.danger, 0.16) : SimpleTheme.surfaceRaised
+                    radius: SimpleTheme.px(16)
+                    color: confirmDel ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.surfaceRaised
                     SIcon {
                         id: setIcon
                         anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter
@@ -1317,7 +1318,7 @@ Rectangle {
                     Rectangle {
                         visible: zones.error !== ""
                         width: parent.width; height: errCol.height + SimpleTheme.px(36)
-                        radius: SimpleTheme.px(16); color: SimpleTheme.withAlpha(SimpleTheme.danger, 0.12)
+                        radius: SimpleTheme.px(16); color: SimpleTheme.tint(SimpleTheme.danger)
                         border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
                         SIcon { x: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter; name: "warn"; size: 40; color: SimpleTheme.textDanger }
                         Column {

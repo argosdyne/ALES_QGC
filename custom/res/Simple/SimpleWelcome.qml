@@ -33,7 +33,7 @@ Rectangle {
         height: col.height + SimpleTheme.px(64)
         anchors.horizontalCenter: parent.horizontalCenter
         y: SimpleTheme.px(104) + (parent.height - SimpleTheme.px(104) - height) / 2
-        radius: SimpleTheme.px(28)
+        radius: SimpleTheme.px(16)
         color:  SimpleTheme.surfaceGlass
 
         Column {

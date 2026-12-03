@@ -167,10 +167,12 @@ Rectangle {
                            .concat(ed.groups.map(function(g, i) { return { key: String(i), t: ed.plainNames[g.name] ? g.name + " · " + ed.plainNames[g.name] : g.name, n: g.count } }))
                     delegate: Rectangle {
                         width: ListView.view.width; height: SimpleTheme.px(76); radius: SimpleTheme.px(16)
-                        color: ed.mode === modelData.key && search.currentText === "" ? SimpleTheme.brandGreen : "transparent"
+                        readonly property bool _cur: ed.mode === modelData.key && search.currentText === ""   // v1.2: current place = tint + green text
+                        color: _cur ? SimpleTheme.accentTint : "transparent"
                         SText { anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                                 anchors.right: cnt.left; anchors.rightMargin: SimpleTheme.px(10); elide: Text.ElideRight
-                                text: modelData.t; size: 26; medium: modelData.key === "all" || modelData.key === "changed" }
+                                text: modelData.t; size: 26; medium: modelData.key === "all" || modelData.key === "changed"
+                                color: parent._cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary }
                         SText { id: cnt; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
                                 text: modelData.n; size: 22; color: SimpleTheme.textSecondary }
                         MouseArea { anchors.fill: parent; onClicked: ed.show(modelData.key) }
@@ -235,7 +237,7 @@ Rectangle {
                 Rectangle {
                     id: warn
                     anchors.top: toolbar.bottom; anchors.topMargin: SimpleTheme.px(14)
-                    width: parent.width; height: warnRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
+                    width: parent.width; height: warnRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
                     color: SimpleTheme.withAlpha(ed.confirm !== "" ? SimpleTheme.danger : SimpleTheme.warn, 0.18)
                     border.width: SimpleTheme.px(2); border.color: ed.confirm !== "" ? SimpleTheme.danger : SimpleTheme.warn
                     Row {
@@ -266,7 +268,7 @@ Rectangle {
                     anchors.top: noteText.visible ? noteText.bottom : warn.bottom; anchors.topMargin: SimpleTheme.px(14)
                     anchors.bottom: parent.bottom
                     anchors.left: parent.left; anchors.right: panel.left; anchors.rightMargin: SimpleTheme.px(16)
-                    radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                    radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                     readonly property real cName: width * 0.38
                     readonly property real cVal:  width * 0.22
                     Row {
@@ -312,7 +314,7 @@ Rectangle {
                     anchors.top: table.top; anchors.right: parent.right
                     width: SimpleTheme.px(460)
                     height: Math.min(parent.height - y, pCol.height + SimpleTheme.px(48))
-                    radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                    radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                     Flickable {
                         anchors.fill: parent; anchors.margins: SimpleTheme.px(24)
                         clip: true; contentHeight: pCol.height
@@ -371,7 +373,7 @@ Rectangle {
                                         Rectangle { id: bbox; width: SimpleTheme.px(36); height: width; radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                                                     color: parent.on ? SimpleTheme.brandGreen : "transparent"; border.width: SimpleTheme.px(3)
                                                     border.color: parent.on ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
-                                                    SIcon { anchors.centerIn: parent; name: "check"; size: 26; visible: parent.parent.on } }
+                                                    SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 26; visible: parent.parent.on } }
                                         SText { anchors.left: bbox.right; anchors.leftMargin: SimpleTheme.px(14); anchors.right: parent.right
                                                 anchors.verticalCenter: parent.verticalCenter; text: modelData; size: 22; elide: Text.ElideRight }
                                         MouseArea { anchors.fill: parent; onClicked: ed.apply(Number(ed.fact.value) ^ parent.bit) }

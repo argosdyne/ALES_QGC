@@ -81,7 +81,7 @@ SSheet {
                   onToggled: { if (checked) pa.write(pa.refValue, "Company setting") } }
     }
     Rectangle {
-        width: pa.innerWidth; height: grid.height + SimpleTheme.px(16); radius: SimpleTheme.px(20)
+        width: pa.innerWidth; height: grid.height + SimpleTheme.px(16); radius: SimpleTheme.px(16)
         color: SimpleTheme.surfaceControl
         Grid {
             id: grid

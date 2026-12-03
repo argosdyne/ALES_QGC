@@ -52,8 +52,8 @@ Flickable {
         SText { width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
                 text: qsTr("Spin one motor at a time to check the order and direction.") }
         Rectangle {
-            width: parent.width; height: wRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(14)
-            color: SimpleTheme.withAlpha(SimpleTheme.warn, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
+            width: parent.width; height: wRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
+            color: SimpleTheme.tint(SimpleTheme.warn); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
             Row { id: wRow; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; spacing: SimpleTheme.px(14)
                   SIcon { name: "warn"; size: 32; anchors.verticalCenter: parent.verticalCenter }
                   SText { anchors.verticalCenter: parent.verticalCenter; size: 24; text: qsTr("Remove all propellers before testing. Motors spin at the throttle set below.") } }
@@ -63,9 +63,9 @@ Flickable {
             // diagram
             Rectangle {
                 id: diag
-                width: SimpleTheme.px(420); height: width; radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+                width: SimpleTheme.px(420); height: width; radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 SText { x: SimpleTheme.px(14); y: SimpleTheme.px(10); text: qsTr("▲ Front"); size: 22; color: SimpleTheme.textSecondary }
-                Rectangle { anchors.centerIn: parent; width: SimpleTheme.px(70); height: width; radius: SimpleTheme.px(14); color: SimpleTheme.surfaceControl }
+                Rectangle { anchors.centerIn: parent; width: SimpleTheme.px(70); height: width; radius: SimpleTheme.px(12); color: SimpleTheme.surfaceControl }
                 Repeater {
                     model: mt.count
                     Rectangle {
@@ -79,7 +79,8 @@ Flickable {
                         border.width: SimpleTheme.px(2); border.color: SimpleTheme.line
                         Column {
                             anchors.centerIn: parent
-                            SText { anchors.horizontalCenter: parent.horizontalCenter; text: mt.letters[index]; size: 28; bold: true }
+                            SText { anchors.horizontalCenter: parent.horizontalCenter; text: mt.letters[index]; size: 28; bold: true
+                                    color: mt.spinning === index ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary }
                             SText { visible: mt.quadX; anchors.horizontalCenter: parent.horizontalCenter; text: index % 2 === 0 ? "CCW" : "CW"; size: 16; color: SimpleTheme.textSecondary }
                         }
                     }
@@ -97,7 +98,7 @@ Flickable {
                     Rectangle { id: pbox; width: SimpleTheme.px(44); height: width; radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                                 color: mt.propsOff ? SimpleTheme.brandGreen : "transparent"; border.width: SimpleTheme.px(3)
                                 border.color: mt.propsOff ? SimpleTheme.brandGreen : SimpleTheme.warn
-                                SIcon { anchors.centerIn: parent; name: "check"; size: 32; visible: mt.propsOff } }
+                                SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 32; visible: mt.propsOff } }
                     Column { anchors.left: pbox.right; anchors.leftMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
                              SText { text: qsTr("Propellers removed"); size: 28; medium: true }
                              SText { text: qsTr("Required before any motor spins"); size: 20; color: SimpleTheme.textSecondary } }

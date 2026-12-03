@@ -65,7 +65,7 @@ Rectangle {
     visible: active
     width:  SimpleTheme.px(800)
     height: SimpleTheme.px(104)
-    radius: SimpleTheme.px(20)
+    radius: SimpleTheme.px(16)
     color:  SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.95)
     border.width: SimpleTheme.px(1); border.color: SimpleTheme.line
     MouseArea { anchors.fill: parent }

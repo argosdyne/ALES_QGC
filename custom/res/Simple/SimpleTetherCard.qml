@@ -40,7 +40,7 @@ Rectangle {
 
     width:  SimpleTheme.px(560)
     height: col.height + SimpleTheme.px(40)
-    radius: SimpleTheme.px(24)
+    radius: SimpleTheme.px(16)
     color:  SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.95)
     border.width: tc.statusLevel === "danger" ? SimpleTheme.px(3) : SimpleTheme.px(1)
     border.color: tc.statusLevel === "danger" ? SimpleTheme.danger : SimpleTheme.line
@@ -54,7 +54,7 @@ Rectangle {
         Item {
             width: parent.width; height: SimpleTheme.px(64)
             Rectangle {
-                id: ib; width: SimpleTheme.px(60); height: width; radius: SimpleTheme.px(14); color: SimpleTheme.surfaceControl
+                id: ib; width: SimpleTheme.px(60); height: width; radius: SimpleTheme.px(12); color: SimpleTheme.surfaceControl
                 anchors.verticalCenter: parent.verticalCenter
                 SIcon { anchors.centerIn: parent; name: "tether"; size: 36 }
             }

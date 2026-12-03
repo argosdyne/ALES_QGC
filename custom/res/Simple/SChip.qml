@@ -19,9 +19,10 @@ Rectangle {
     implicitWidth:  row.implicitWidth + SimpleTheme.px(32)
     height:         SimpleTheme.px(72)
     radius:         SimpleTheme.px(16)
-    color:          level === "danger" ? SimpleTheme.danger
-                  : level === "warn"   ? SimpleTheme.withAlpha(SimpleTheme.warn, 0.25)
-                  : SimpleTheme.surfaceRaised
+    // v1.2: no chip filled with a status colour: tint + the status colour on the icon only
+    color:          level === "danger" || level === "warn" ? SimpleTheme.tint(_levelColor) : SimpleTheme.surfaceRaised
+    border.width:   level === "danger" ? SimpleTheme.px(2) : 0
+    border.color:   SimpleTheme.danger
 
     Row {
         id: row
@@ -30,13 +31,13 @@ Rectangle {
         SIcon {
             name: chip.icon
             size: 36
-            color: chip.level === "danger" ? SimpleTheme.textPrimary : chip._levelColor
+            color: chip._levelColor
             anchors.verticalCenter: parent.verticalCenter
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
             SText { text: chip.value; size: 28; bold: true }
-            SText { text: chip.label; size: 22; color: chip.level === "danger" ? SimpleTheme.textPrimary : SimpleTheme.textSecondary }
+            SText { text: chip.label; size: 22; color: SimpleTheme.textSecondary }
         }
     }
     Rectangle {

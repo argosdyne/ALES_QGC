@@ -33,7 +33,7 @@ Rectangle {
 
     width:  SimpleTheme.px(902)
     height: SimpleTheme.px(120)
-    radius: SimpleTheme.px(20)
+    radius: SimpleTheme.px(16)
     color:  SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
     border.width: stale ? SimpleTheme.px(2) : 0
     border.color: SimpleTheme.danger

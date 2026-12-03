@@ -12,7 +12,7 @@ Rectangle {
     width: parent ? parent.width : SimpleTheme.px(800)
     height: Math.max(SimpleTheme.px(64), tx.height + SimpleTheme.px(28))
     radius: SimpleTheme.px(16)
-    color: SimpleTheme.withAlpha(_c, 0.16)
+    color: SimpleTheme.tint(_c)
     border.width: SimpleTheme.px(2); border.color: _c
     SIcon { id: ic; name: nt.level === "info" ? "info" : "warn"; size: 30
             anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter }

@@ -14,7 +14,7 @@ Rectangle {
 
     width:  parent ? parent.width : 0
     height: Math.max(SimpleTheme.px(116), txt.implicitHeight + SimpleTheme.px(36))
-    radius: SimpleTheme.px(20)
+    radius: SimpleTheme.px(16)
     color:  rowMouse.pressed ? Qt.darker(SimpleTheme.surfaceRaised, 1.25) : SimpleTheme.surfaceRaised
 
     MouseArea {

@@ -50,7 +50,7 @@ Flickable {
             model: 6
             Rectangle {
                 readonly property var f: fm.p("FLTMODE" + (index + 1))
-                width: col.width; height: rowCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(18)
+                width: col.width; height: rowCol.height + SimpleTheme.px(28); radius: SimpleTheme.px(16)
                 color: SimpleTheme.surfaceRaised
                 border.width: fm.nowIndex === index ? SimpleTheme.px(3) : 0; border.color: SimpleTheme.ok
                 Column {
@@ -99,7 +99,7 @@ Flickable {
         Rectangle {
             visible: fm.confirmIndex >= 0
             width: col.width; height: cRow.height + SimpleTheme.px(28); radius: SimpleTheme.px(16)
-            color: SimpleTheme.withAlpha(SimpleTheme.warn, 0.18); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
+            color: SimpleTheme.tint(SimpleTheme.warn); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
             Row {
                 id: cRow
                 anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter

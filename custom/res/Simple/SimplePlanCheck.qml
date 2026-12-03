@@ -124,7 +124,7 @@ SPanel {
             model: chk._checks
             Rectangle {
                 width: parent.width; height: SimpleTheme.px(92); radius: SimpleTheme.px(16)
-                color: modelData.lvl === 0 ? SimpleTheme.surfaceRaised : modelData.lvl === 1 ? SimpleTheme.withAlpha(SimpleTheme.warn, 0.14) : SimpleTheme.withAlpha(SimpleTheme.danger, 0.16)
+                color: modelData.lvl === 0 ? SimpleTheme.surfaceRaised : modelData.lvl === 1 ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.tint(SimpleTheme.danger)
                 border.width: modelData.lvl === 0 ? 0 : SimpleTheme.px(2)
                 border.color: modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.danger
                 SIcon {

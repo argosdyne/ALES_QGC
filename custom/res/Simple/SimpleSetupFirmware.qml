@@ -69,7 +69,7 @@ Flickable {
 
         // installed
         Rectangle {
-            width: col.width; height: SimpleTheme.px(100); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+            width: col.width; height: SimpleTheme.px(100); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
             SIcon { id: i1; name: "check"; size: 36; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter }
             Column {
                 anchors.left: i1.right; anchors.leftMargin: SimpleTheme.px(20); anchors.right: c1.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
@@ -84,7 +84,7 @@ Flickable {
         // update file
         Rectangle {
             visible: fw.desktop
-            width: col.width; height: Math.max(SimpleTheme.px(100), t2.height + SimpleTheme.px(28)); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+            width: col.width; height: Math.max(SimpleTheme.px(100), t2.height + SimpleTheme.px(28)); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
             SIcon { id: i2; name: "download"; size: 36; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter }
             Column {
                 id: t2
@@ -108,7 +108,7 @@ Flickable {
         // older versions
         Rectangle {
             visible: fw.desktop
-            width: col.width; height: SimpleTheme.px(100); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+            width: col.width; height: SimpleTheme.px(100); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
             SIcon { id: i3; name: "lock"; size: 36; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter }
             Column {
                 anchors.left: i3.right; anchors.leftMargin: SimpleTheme.px(20); anchors.right: c3.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
@@ -126,7 +126,7 @@ Flickable {
         // install progress
         Rectangle {
             visible: fw.phase !== ""
-            width: col.width; height: pc.height + SimpleTheme.px(40); radius: SimpleTheme.px(18); color: SimpleTheme.surfaceRaised
+            width: col.width; height: pc.height + SimpleTheme.px(40); radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
             Column {
                 id: pc
                 x: SimpleTheme.px(24); y: SimpleTheme.px(20); width: parent.width - SimpleTheme.px(48)

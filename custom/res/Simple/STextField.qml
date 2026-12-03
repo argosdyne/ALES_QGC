@@ -28,7 +28,7 @@ Column {
     SText { visible: tf.label !== ""; text: tf.label; size: 22; medium: true; color: SimpleTheme.textSecondary }
     Rectangle {
         width: parent.width; height: SimpleTheme.px(72)
-        radius: SimpleTheme.px(14)
+        radius: SimpleTheme.px(12)
         color: SimpleTheme.surfaceControl
         border.width: tf.error || input.activeFocus ? SimpleTheme.px(2) : 0
         border.color: tf.error ? SimpleTheme.danger : SimpleTheme.brandGreen
