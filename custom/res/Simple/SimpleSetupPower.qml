@@ -21,6 +21,24 @@ Flickable {
     readonly property var  batt: _veh && _veh.batteries.count > 0 ? _veh.batteries.get(0) : null
     readonly property real reading: batt ? Number(batt.voltage.rawValue) : 0
     property string calMsg: ""
+    // After a write, Calibrate waits for the drone to confirm the multiplier and for a reading made with it: a second
+    // tap on the old reading applied the correction twice (code review 2026-12-04)
+    property bool   calWaiting: false
+    property real   calSetTo: 0
+    readonly property var _mult: p("BATT_VOLT_MULT")
+    Connections {
+        target: pw._mult
+        enabled: pw.calWaiting
+        function onVehicleUpdated(value) { calSettle.restart() }
+    }
+    Timer { id: calSettle; interval: 3000; onTriggered: pw._calReady() }     // a few battery reports with the new multiplier
+    Timer { id: calTimeout; interval: 15000; onTriggered: if (pw.calWaiting) { pw.calWaiting = false; pw.calMsg = qsTr("The drone did not confirm the multiplier. Check the voltage before you calibrate again.") } }
+    function _calReady() {
+        if (!calWaiting) return
+        calWaiting = false
+        calTimeout.stop()
+        calMsg = qsTr("Voltage multiplier set to %1. Drone now reads %2 V.").arg(calSetTo.toFixed(3)).arg(reading.toFixed(2))
+    }
     signal escCalRequested()
 
     Column {
@@ -45,14 +63,17 @@ Flickable {
                 SText { text: "V"; size: 22; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                 SButton {
                     designHeight: 72; textSize: 24; text: qsTr("Calibrate")
-                    enabled_: pw.reading > 1 && Number(measured.currentText) > 1
+                    enabled_: !pw.calWaiting && pw.reading > 1 && Number(measured.currentText) > 1
                     onClicked: {
                         var mult = pw.p("BATT_VOLT_MULT")
                         var nv = Number(mult.rawValue) * Number(measured.currentText) / pw.reading
                         var err = mult.validate(String(nv), false)
                         if (err !== "") { pw.calMsg = err; return }
+                        pw.calWaiting = true
+                        pw.calSetTo = nv
+                        calTimeout.restart()
                         mult.value = nv
-                        pw.calMsg = qsTr("Voltage multiplier set to %1.").arg(nv.toFixed(3))
+                        pw.calMsg = qsTr("Setting the voltage multiplier to %1…").arg(nv.toFixed(3))
                     }
                 }
             }
