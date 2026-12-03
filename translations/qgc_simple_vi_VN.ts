@@ -1195,6 +1195,10 @@
         <source>Not enforced (no distance limit in the drone's fence): %1, limit %2</source>
         <translation>Không áp dụng (geofence của drone không giới hạn khoảng cách): %1, giới hạn %2</translation>
     </message>
+    <message>
+        <source>Flying a mission — pause it or land before you send a new one</source>
+        <translation>Đang bay nhiệm vụ — tạm dừng hoặc hạ cánh trước khi gửi nhiệm vụ mới</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5684,6 +5688,10 @@
     <message>
         <source>Delete selected (%1)</source>
         <translation>Xóa mục đã chọn (%1)</translation>
+    </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Bị khóa khi động cơ đang bật</translation>
     </message>
 </context>
 <context>

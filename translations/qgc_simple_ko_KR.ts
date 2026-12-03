@@ -1195,6 +1195,10 @@
         <source>Not enforced (no distance limit in the drone's fence): %1, limit %2</source>
         <translation>적용 안 됨(드론 펜스에 거리 제한 없음): %1, 제한 %2</translation>
     </message>
+    <message>
+        <source>Flying a mission — pause it or land before you send a new one</source>
+        <translation>미션 비행 중 — 새 미션을 보내기 전에 일시정지하거나 착륙하세요</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5684,6 +5688,10 @@
     <message>
         <source>Delete selected (%1)</source>
         <translation>선택 항목 삭제 (%1)</translation>
+    </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>모터가 켜져 있는 동안 잠금</translation>
     </message>
 </context>
 <context>

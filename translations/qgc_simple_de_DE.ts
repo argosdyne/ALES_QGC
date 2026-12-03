@@ -1195,6 +1195,10 @@
         <source>Not enforced (no distance limit in the drone's fence): %1, limit %2</source>
         <translation>Nicht durchgesetzt (keine Entfernungsgrenze im Geofence der Drohne): %1, Grenze %2</translation>
     </message>
+    <message>
+        <source>Flying a mission — pause it or land before you send a new one</source>
+        <translation>Mission läuft — vor dem Senden einer neuen anhalten oder landen</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5684,6 +5688,10 @@
     <message>
         <source>Delete selected (%1)</source>
         <translation>Auswahl löschen (%1)</translation>
+    </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Gesperrt, solange die Motoren an sind</translation>
     </message>
 </context>
 <context>

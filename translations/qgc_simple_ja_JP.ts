@@ -1195,6 +1195,10 @@
         <source>Not enforced (no distance limit in the drone's fence): %1, limit %2</source>
         <translation>適用なし（機体のフェンスに距離制限なし）：%1、上限 %2</translation>
     </message>
+    <message>
+        <source>Flying a mission — pause it or land before you send a new one</source>
+        <translation>ミッション飛行中 — 新しいミッションを送る前に一時停止または着陸してください</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5684,6 +5688,10 @@
     <message>
         <source>Delete selected (%1)</source>
         <translation>選択項目を削除（%1）</translation>
+    </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>モーター回転中はロック</translation>
     </message>
 </context>
 <context>
