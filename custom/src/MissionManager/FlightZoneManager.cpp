@@ -2673,6 +2673,31 @@ static QString _fenceOutlineKey(const QList<QGeoCoordinate>& path)
     return parts.join(QLatin1Char(';'));
 }
 
+// True when a fence polygon has the outline of a saved key within one MAVLink step: the drone stores each vertex as
+// an int32 truncated from lat/lon * 1e7, the key is rounded to 7 decimals, so an exact text match almost never
+// holds after the fence was read back from the drone (code review 2026-12-04).
+static bool _fenceOutlineNear(const QList<QGeoCoordinate>& path, const QString& key)
+{
+    const QStringList parts = key.split(QLatin1Char(';'), Qt::SkipEmptyParts);
+    if (parts.size() != path.size() || path.isEmpty()) {
+        return false;
+    }
+    constexpr double kTol = 2.5e-7;     // rounding (0.5e-7) + truncation (1e-7), about 3 cm
+    for (int i = 0; i < parts.size(); ++i) {
+        const QStringList ll = parts.at(i).split(QLatin1Char(','));
+        if (ll.size() != 2) {
+            return false;
+        }
+        bool okLat = false, okLon = false;
+        const double lat = ll.at(0).toDouble(&okLat);
+        const double lon = ll.at(1).toDouble(&okLon);
+        if (!okLat || !okLon || qAbs(lat - path.at(i).latitude()) > kTol || qAbs(lon - path.at(i).longitude()) > kTol) {
+            return false;
+        }
+    }
+    return true;
+}
+
 int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
 {
     auto* fence = qobject_cast<GeoFenceController*>(geoFenceController);
@@ -2682,20 +2707,27 @@ int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
     // S80 Fence tab or loaded from a .plan stay.
     static const char* kAddedKey = "SimpleMyZonesFence/outlines";
     QSettings settings;
-    QSet<QString> ours;
-    for (const QString& k : settings.value(kAddedKey).toStringList()) ours.insert(k);
+    QStringList ours = settings.value(kAddedKey).toStringList();
     QList<QVariantMap> noEntry;
     for (const QVariant& zv : myZones()) {
         const QVariantMap z = zv.toMap();
         QList<QGeoCoordinate> path;
         for (const QVariant& pv : z.value("path").toList()) path << pv.value<QGeoCoordinate>();
-        ours.insert(_fenceOutlineKey(path));
+        ours << _fenceOutlineKey(path);
         if (z.value("noEntry").toBool()) noEntry << z;
     }
     QmlObjectListModel* polys = fence->polygons();
     for (int i = polys->count() - 1; i >= 0; --i) {
         auto* p = qobject_cast<QGCFencePolygon*>(polys->get(i));
-        if (p && !p->inclusion() && (p->property("aqgcMyZone").toBool() || ours.contains(_fenceOutlineKey(p->coordinateList())))) {
+        if (!p || p->inclusion()) {
+            continue;
+        }
+        bool mine = p->property("aqgcMyZone").toBool();
+        const QList<QGeoCoordinate> outline = p->coordinateList();
+        for (int k = 0; !mine && k < ours.size(); ++k) {
+            mine = _fenceOutlineNear(outline, ours.at(k));
+        }
+        if (mine) {
             fence->deletePolygon(i);
         }
     }
