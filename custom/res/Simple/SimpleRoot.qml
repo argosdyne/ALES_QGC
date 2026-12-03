@@ -6,6 +6,9 @@
 import QtQuick 2.12
 import QGroundControl 1.0
 import QGroundControl.Payload 1.0
+import QGroundControl.FactSystem 1.0
+import QGroundControl.Controllers 1.0
+import Qt.labs.settings 1.0
 import "."
 
 Item {
@@ -32,6 +35,34 @@ Item {
         _autoPosHoldDoneFor = vs.vehicle
         vs.vehicle.flightMode = "Position Hold"
         restartToast.text = qsTr("Flight mode changed to Position hold (the drone started in Stabilize).")
+        restartToast.visible = true
+        restartToastTimer.restart()
+    }
+
+    // S83 ESC calibration guard (code review 2026-12-04): ESC_CALIBRATION = 3 makes the next boot with the battery drive
+    // every ESC to full throttle. The sheet marks it pending at Start; it is cleared only when a drone that has just
+    // connected reports 0 (a PARAM_SET 0 to a drone that is off, or a sheet closed while the drone was away, is not enough).
+    // While pending, every new connection reads the value and sets it back to 0. Not while the S83 sheet runs it.
+    Settings { id: escCalGuard; category: "SimpleEscCal"; property bool pending: false }
+    property bool escCalSheetRunning: false
+    function escCalMarkPending(on) { escCalGuard.pending = on }
+    Loader {
+        active: escCalGuard.pending && !simpleRoot.escCalSheetRunning && vs.connected && vs.vehicle.parameterManager.parametersReady
+        sourceComponent: Component {
+            Item {
+                FactPanelController { id: escFpc }
+                readonly property var fact: escFpc.parameterExists(-1, "ESC_CALIBRATION") ? escFpc.getParameterFact(-1, "ESC_CALIBRATION", false) : null
+                Component.onCompleted: Qt.callLater(check)
+                function check() {
+                    if (!fact || Number(fact.rawValue) === 0) { escCalGuard.pending = false; return }
+                    fact.rawValue = 0       // stays pending: the next connection checks the value the drone reports
+                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."))
+                }
+            }
+        }
+    }
+    function showToast(t) {
+        restartToast.text = t
         restartToast.visible = true
         restartToastTimer.restart()
     }

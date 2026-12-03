@@ -6,7 +6,7 @@
  *   2 plug the battery in: tone, one beep per cell, one long beep → "I heard the long beep"
  *   3 unplug and start normally: when the drone is back, ESC_CALIBRATION = 0 means done (else it is set back to 0)
  * The sheet lives in the Vehicle setup root (not in the Power page): the page is unloaded while the drone is away.
- * Cancel sets ESC_CALIBRATION back to 0 while the drone is connected.
+ * Cancel sets ESC_CALIBRATION back to 0 while the drone is connected; SimpleRoot checks it again at the next connection.
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
@@ -29,7 +29,19 @@ SSheet {
 
     step: phase <= 0 ? 0 : phase <= 2 ? 1 : 2
     onAboutToShow: { phase = 0; propsOff = false }
-    onClosed: if (phase >= 1 && phase <= 3 && fact && Number(fact.rawValue) !== 0) fact.rawValue = 0
+    // Cancel / close in phases 1-3: set it back to 0 when possible, but keep it pending (SimpleRoot escCalGuard): only a
+    // value the drone reports after a new connection clears it (code review 2026-12-04). Warn that the next start may calibrate.
+    onClosed: {
+        if (phase >= 1 && phase <= 3) {
+            if (fact && esc._veh && !esc._veh.vehicleLinkManager.communicationLost && Number(fact.rawValue) !== 0) fact.rawValue = 0
+            simpleRoot.showToast(qsTr("ESC calibration may still be on: keep the propellers off at the next start."))
+        }
+        if (phase === 4) simpleRoot.escCalMarkPending(false)
+        phase = 0
+    }
+    readonly property bool _running: visible && phase >= 1 && phase <= 3
+    on_RunningChanged: simpleRoot.escCalSheetRunning = _running
+    Component.onDestruction: simpleRoot.escCalSheetRunning = false
 
     Loader {
         id: factLoader
@@ -101,7 +113,7 @@ SSheet {
             text: esc.phase === 0 ? qsTr("Start") : esc.phase === 1 ? qsTr("Waiting for the drone…") : esc.phase === 2 ? qsTr("I heard the long beep")
                 : esc.phase === 3 ? qsTr("Waiting for the drone…") : qsTr("Done")
             onClicked: {
-                if (esc.phase === 0) { esc.fact.rawValue = 3; esc.phase = 1 }
+                if (esc.phase === 0) { simpleRoot.escCalMarkPending(true); esc.fact.rawValue = 3; esc.phase = 1 }
                 else if (esc.phase === 2) { esc.phase = 3; if (esc._ready) Qt.callLater(esc.checkDone) }
                 else esc.close()
             }
