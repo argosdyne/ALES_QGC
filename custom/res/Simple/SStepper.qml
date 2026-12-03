@@ -15,11 +15,14 @@ Row {
 
     spacing: SimpleTheme.px(8)
 
+    // The stepper never writes `value` itself: every caller binds `value` to its source and writes the source in
+    // onEdited, so the binding shows the new value. Assigning `value` here broke that binding, and a reused sheet
+    // then showed an old number while it sent another (Go here height, code review max finding 5).
     function _set(v) {
         if (!isFinite(v)) return            // ignore NaN / Infinity from callers
         v = Math.max(from, Math.min(to, v))
         v = Number(v.toFixed(decimals))
-        if (v !== value) { value = v; edited(v) }
+        if (v !== value) edited(v)
     }
 
     SRoundIconButton { icon: "minus"; enabled_: st.enabled_ && st.value > st.from; onClicked: st._set(st.value - st.step) }
