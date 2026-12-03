@@ -7,6 +7,9 @@
  * points), battery % at arm → disarm, the drone's last warning (why it came back), "flight log saved" (telemetrySave).
  * Done keeps the mission on the drone; Remove = PlanMasterController.removeAllFromVehicle(); Continue from waypoint N =
  * actionResumeMission (rebuilds the mission from the last waypoint flown and uploads it). Arming again closes it.
+ * Disarmed in the air (emergency stop, crash: still flying at the disarm, or 2 m lower 1.5 s after it; a landing on
+ * a roof above home does not drop) is never "complete": S92 with a warning; Continue is offered only when the
+ * classic resume rule allows it (SITL check 2026-12-04).
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
@@ -35,6 +38,9 @@ Rectangle {
     property real   battEnd: NaN
     property string reason: ""
     property bool   resumed: false
+    property bool   canResume: false                  // classic showResumeMission at the decision
+    property bool   stoppedInAir: false               // disarmed in the air (emergency stop, crash)
+    property real   _altAtDisarm: NaN
     readonly property bool logSaved: !!QGroundControl.settingsManager.appSettings.telemetrySave.rawValue
     readonly property string planName: {
         var f = plan ? String(plan.currentPlanFile) : ""
@@ -57,6 +63,9 @@ Rectangle {
                 photos = vs.vehicle.missionImageCount >= 0 ? vs.vehicle.missionImageCount : vs.vehicle.cameraTriggerPoints.count
                 battStart = _battAtArm; battEnd = vs.batteryPct
                 reason = vs.recentReason
+                // flying is taken at the disarm itself; the fall is checked when the card is decided (1.5 s later)
+                stoppedInAir = vs.flying
+                _altAtDisarm = Number(vs.vehicle.altitudeRelative.rawValue)
                 decide.restart()                       // showResumeMission settles a moment after the disarm
             }
             _wasArmed = false; _wasInMission = false
@@ -67,7 +76,11 @@ Rectangle {
         id: decide
         interval: 1500
         onTriggered: {
-            mr.finished = !(mr.guided && mr.guided.showResumeMission)
+            var alt = mr.vs && mr.vs.present ? Number(mr.vs.vehicle.altitudeRelative.rawValue) : NaN
+            if (!isNaN(alt) && !isNaN(mr._altAtDisarm) && alt < mr._altAtDisarm - 2) mr.stoppedInAir = true
+            if (mr.stoppedInAir) mr.reason = qsTr("The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.")
+            mr.canResume = !!(mr.guided && mr.guided.showResumeMission)
+            mr.finished = !mr.canResume && !mr.stoppedInAir
             mr.resumeIndex = mr.guided ? mr.guided._resumeMissionIndex : 0
             mr.itemCount = mr.plan ? mr.plan.missionController.missionItemCount : 0
             mr.shown = true
@@ -107,12 +120,12 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 SText { text: mr.finished ? qsTr("Mission complete") : qsTr("Mission not finished"); size: 32; bold: true }
                 SText { width: parent.width; size: 22; color: SimpleTheme.textSecondary; elide: Text.ElideRight
-                        text: mr.finished ? mr.planName
+                        text: mr.finished || mr.resumeIndex <= 0 ? mr.planName
                             : qsTr("%1 · stopped after waypoint %2").arg(mr.planName).arg(mr.resumeIndex) }
             }
             SText { id: pct; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 30; bold: true
                     color: mr.finished ? SimpleTheme.ok : SimpleTheme.warn
-                    text: mr.finished ? "100 %" : (mr.itemCount > 1 ? Math.round(100 * mr.resumeIndex / (mr.itemCount - 1)) + " %" : "") }
+                    text: mr.finished ? "100 %" : (mr.itemCount > 1 && mr.resumeIndex > 0 ? Math.round(100 * mr.resumeIndex / (mr.itemCount - 1)) + " %" : "") }
         }
         SNotice { visible: !mr.finished && mr.reason !== ""; level: "warn"; text: mr.reason }
         Flow {
@@ -146,14 +159,14 @@ Rectangle {
             width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
             text: (mr.logSaved ? qsTr("Flight log saved.") + " " : "")
                 + (mr.resumed ? qsTr("Ready: the next flight starts at waypoint %1.").arg(mr.resumeIndex)
-                   : mr.finished ? qsTr("The mission stays on the drone: Start mission flies it again.")
+                   : mr.finished || !mr.canResume ? qsTr("The mission stays on the drone: Start mission flies it again.")
                    : qsTr("Next flight can continue from waypoint %1 (photos already taken are kept).").arg(mr.resumeIndex))
         }
         Flow {
             width: parent.width
             spacing: SimpleTheme.px(12)
             readonly property real _w: Math.floor(mr._narrow ? col.width
-                                     : mr.finished || mr.resumed ? (col.width - SimpleTheme.px(12)) / 2 : (col.width - 2 * SimpleTheme.px(12)) / 3)
+                                     : mr.finished || mr.resumed || !mr.canResume ? (col.width - SimpleTheme.px(12)) / 2 : (col.width - 2 * SimpleTheme.px(12)) / 3)
             SButton {
                 objectName: "missionRemove"
                 visible: mr.vs && mr.vs.connected
@@ -163,17 +176,18 @@ Rectangle {
             }
             SButton {
                 objectName: "missionKeep"
-                visible: !mr.finished && !mr.resumed
+                visible: !mr.finished && !mr.resumed && mr.canResume
                 width: parent._w; designHeight: 72; textSize: 24
                 text: qsTr("Keep as is"); onClicked: mr.shown = false
             }
             SButton {
                 objectName: "missionDone"
                 width: parent._w; designHeight: 72; textSize: 24; kind: "primary"
-                icon: mr.finished || mr.resumed ? "" : "plan"
-                text: mr.finished || mr.resumed ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)
+                readonly property bool _close: mr.finished || mr.resumed || !mr.canResume
+                icon: _close ? "" : "plan"
+                text: _close ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)
                 onClicked: {
-                    if (mr.finished || mr.resumed) { mr.shown = false; return }
+                    if (_close) { mr.shown = false; return }
                     mr.guided.executeAction(mr.guided.actionResumeMission, null, null)
                     mr.resumed = true
                 }
