@@ -115,10 +115,13 @@ private:
     void _logRtcmCrcError(const QByteArray& frame, quint32 expectedCrc, quint32 actualCrc);
     void _clearRtcmQueue();
     void _resetRtcmStats();
+    void _parseSourceTable(const QByteArray& response);
     QString _activeMountPointName();
 
     QTimer _sendGPGGATimer;
     QTcpSocket* _tcpSocket{nullptr};
+    QTcpSocket* _tableSocket{nullptr};    ///< source table fetch (async)
+    QByteArray  _tableData;
     Fact _gpggamessageFact;
     bool _isLogIn{false};
     bool _isLogIning{false};

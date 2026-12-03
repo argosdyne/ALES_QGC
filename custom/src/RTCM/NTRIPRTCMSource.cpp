@@ -1,4 +1,5 @@
 #include "NTRIPRTCMSource.h"
+#include <QTimer>
 QGC_LOGGING_CATEGORY(NTRIPRTCMSourceLog, "NTRIPRTCMSourceLog")
 #include <iostream>
 #include <fstream>
@@ -126,90 +127,85 @@ QString getExternalStoragePaths() {
     return QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
 }
 
-QTcpSocket* tcpSocket = new QTcpSocket;
-
+// Source table (mountpoint list) of the caster: fetched asynchronously, never on the GUI thread's stack (it blocked
+// the whole app for 5-10 s, also in flight; code review max finding 13). The socket belongs to this source and a
+// running fetch is replaced by a new one; 10 s timeout.
 int NTRIPRTCMSource::onReadyRead()
 {
+    const QString server = host()->rawValueString();
+    const int nport = port()->rawValue().toInt();
+    if (server.isEmpty() || nport <= 0) {
+        return -1;
+    }
+    if (_tableSocket) {
+        _tableSocket->abort();
+        _tableSocket->deleteLater();
+    }
+    _tableData.clear();
+    QTcpSocket* socket = new QTcpSocket(this);
+    _tableSocket = socket;
+    QTimer* timeout = new QTimer(socket);
+    timeout->setSingleShot(true);
+    connect(timeout, &QTimer::timeout, socket, [socket]() {
+        qCDebug(NTRIPRTCMSourceLog) << "Source table: timeout";
+        socket->abort();
+    });
+    connect(socket, &QTcpSocket::connected, socket, [socket]() {
+        socket->write(QByteArrayLiteral("GET / HTTP/1.0\r\nUser-Agent: NTRIP Client/1.0\r\nConnection: close\r\n\r\n"));
+    });
+    connect(socket, &QTcpSocket::readyRead, socket, [this, socket]() {
+        if (socket != _tableSocket) return;
+        _tableData.append(socket->readAll());
+        if (_tableData.size() > 4 * 1024 * 1024) {      // a source table is a few hundred kB at most
+            qCDebug(NTRIPRTCMSourceLog) << "Source table: too large, stopped";
+            socket->abort();
+        }
+    });
+    connect(socket, &QTcpSocket::disconnected, socket, [this, socket]() {
+        if (socket != _tableSocket) return;
+        _tableData.append(socket->readAll());
+        _parseSourceTable(_tableData);
+        _tableData.clear();
+        _tableSocket = nullptr;
+        socket->deleteLater();
+    });
+    connect(socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error), socket, [this, socket](QAbstractSocket::SocketError) {
+        if (socket != _tableSocket) return;
+        qCDebug(NTRIPRTCMSourceLog) << "Source table: socket error" << socket->errorString();
+        if (socket->state() == QAbstractSocket::UnconnectedState) {
+            _tableData.clear();
+            _tableSocket = nullptr;
+            socket->deleteLater();
+        }
+    });
+    timeout->start(10000);
+    socket->connectToHost(server, static_cast<quint16>(nport));
+    return 0;
+}
+
+void NTRIPRTCMSource::_parseSourceTable(const QByteArray& response)
+{
 #ifdef Q_OS_ANDROID
-
     QString filePath = getExternalStoragePaths() + "/rtk_data.xml";
-    qCDebug(NTRIPRTCMSourceLog) << "Android File Path : " << filePath;
 #else
-
     QString filePath = "rtk_data.xml";
 #endif
-
-    QString userAgent = "MountPointScript";
-    QString server = host()->rawValueString();
-    int nport = port()->rawValue().toInt();
-
-    qDebug() << "herre1";
-
-    qDebug() << "herre2";
-    tcpSocket->connectToHost(server, nport);
-
-    if (!tcpSocket->waitForConnected(5000)) {
-        qDebug() << "Connection failed!";
-        return -1;
-    }
-
-    qDebug() << "herre3";
-    QString requestHeader = "GET / HTTP/1.0\r\n"
-                            "User-Agent: NTRIP Client/1.0\r\n"
-                            "Connection: close\r\n"
-                            "\r\n";
-
-    qDebug() << "**********************";
-    qDebug() << "*  request_header    *";
-    qDebug() << "**********************";
-    qDebug() << requestHeader;
-
-    tcpSocket->write(requestHeader.toUtf8());
-    if (!tcpSocket->waitForBytesWritten(5000)) {
-        qDebug() << "Writing to socket failed!";
-        return -1;
-    }
-
-    QByteArray response;
-    while (tcpSocket->waitForReadyRead(5000)) {
-        response.append(tcpSocket->readAll());
-    }
-
-    qDebug() << "**********************";
-    qDebug() << "*     response       *";
-    qDebug() << "**********************";
-    qDebug() << response;
-
     contentList.clear();
-
     QFile file(filePath);
-    if (file.open(QIODevice::WriteOnly)) {
-        QTextStream stream(response);
-        QTextStream out(&file);
-
-        while (!stream.atEnd()) {
-            QString line = stream.readLine();
-            if (line.startsWith("STR")) {
-                QStringList parts = line.split(';');
-                QString mountpoint = parts.value(1);
-                QString format = parts.value(3);
-                QString both = mountpoint + ":" + format;
-                addItem(both);
-
-                out << line << "\n";
-            }
+    const bool saved = file.open(QIODevice::WriteOnly);
+    QTextStream stream(response);
+    QTextStream out(&file);
+    while (!stream.atEnd()) {
+        const QString line = stream.readLine();
+        if (line.startsWith("STR")) {
+            const QStringList parts = line.split(';');
+            contentList.append(parts.value(1) + ":" + parts.value(3));
+            if (saved) out << line << "\n";
         }
-        file.close();
-        std::cout << "RTK data received and saved to: " << filePath.toStdString() << std::endl;
-        qCDebug(NTRIPRTCMSourceLog) << "RTK data received and saved to: " << filePath;
-    } else {
-        std::cerr << "Failed to open file for writing: " << filePath.toStdString() << std::endl;
-        qCDebug(NTRIPRTCMSourceLog) << "Failed to open file for writing: " << filePath;
     }
-
-    tcpSocket->close();
-
-    return 0;
+    if (saved) file.close();
+    qCDebug(NTRIPRTCMSourceLog) << "Source table:" << contentList.count() << "mountpoints" << (saved ? filePath : QStringLiteral("(not saved)"));
+    emit contentListChanged();
 }
 
 void NTRIPRTCMSource::get_caster_xml() {

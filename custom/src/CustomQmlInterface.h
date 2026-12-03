@@ -205,7 +205,8 @@ private:
 
     CustomPlugin* _plugin{nullptr};
     ARManager* _arManager{nullptr};
-    CodevRTCMManager* _codevRTCMManager{nullptr};    
+    CodevRTCMManager* _codevRTCMManager{nullptr};
+    bool              _ownRtcmManager{false};   ///< only when the core plugin has none
     mDNSManager* _mDNSManager{nullptr};
     LTEManager* _lteManager{nullptr};
 

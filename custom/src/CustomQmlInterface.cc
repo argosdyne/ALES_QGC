@@ -81,8 +81,15 @@ CustomQmlInterface::CustomQmlInterface(QGCApplication* app, QGCToolbox* toolbox)
     : QGCTool(app, toolbox)
     , _plugin(qobject_cast<CustomPlugin*>(toolbox->corePlugin()))
     , _arManager(new ARManager(app, toolbox))
-    , _codevRTCMManager(new CodevRTCMManager(app, toolbox))    
 {
+    // One RTCM manager for the app: the core plugin's. A second one here also built an NTRIP source on every
+    // rtcmSource change (two caster logins, RTCM sent twice, the source table fetched twice; code review max
+    // finding 13). The plugin has already set its toolbox.
+    _codevRTCMManager = _plugin ? _plugin->codevRTCMManager() : nullptr;
+    if (!_codevRTCMManager) {
+        _codevRTCMManager = new CodevRTCMManager(app, toolbox);
+        _ownRtcmManager = true;
+    }
 
     // We clear the parent on this object since we run into shutdown problems caused by hybrid qml app. Instead we let it leak on shutdown.
     setParent(nullptr);
@@ -152,7 +159,9 @@ void CustomQmlInterface::setToolbox(QGCToolbox* toolbox)
     qRegisterMetaType<SystemMessage::SystemMessageType>("SystemMessage::SystemMessageType");
 
     _arManager->setToolbox(toolbox);
-    _codevRTCMManager->setToolbox(toolbox);
+    if (_ownRtcmManager) {
+        _codevRTCMManager->setToolbox(toolbox);
+    }
 
     //-- Check for persistent slave mode
     if(_plugin->slaveMode()) {
