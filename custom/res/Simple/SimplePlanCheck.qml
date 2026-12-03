@@ -22,20 +22,25 @@ SPanel {
     readonly property real _maxDist:    _mission ? _mission.missionMaxTelemetry : 0
     // Flight zones on the route (decision 2026-11-15): prohibited / "do not enter" = blocked, others = caution
     readonly property var  _zm:         typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
-    readonly property var  _zone: {
-        if (!_zm || !visible) return { zoneClass: 0, zoneName: "", noEntry: false }
+    readonly property var  _zonePath: {
         var path = []
         var home = vs.present && vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition : null
         if (home) path.push(home)
         var t = route ? route : survey ? survey.visualTransectPoints : []
         for (var i = 0; i < t.length; i++) path.push(t[i])
         if (home && path.length > 1) path.push(home)       // the way back home at the end (RTL)
-        _zm.polygons.count; _zm.circles.count       // re-check when the zone data changes
-        return _zm.zoneOnPath(path)
+        return path
     }
+    readonly property var  _zone: {
+        if (!_zm || !visible) return { zoneClass: 0, zoneName: "", noEntry: false }
+        _zm.polygons.count; _zm.circles.count       // re-check when the zone data changes
+        return _zm.zoneOnPath(_zonePath)
+    }
+    // official data loaded for the whole route (a My zone alone is not zone data: code review 2026-12-04)
+    readonly property bool _zoneDataOk: !!_zm && visible && (_zm.officialDataRevision, _zm.officialDataCovers(_zonePath))
     readonly property int  _zoneLvl:    !_zm ? 1 : (_zone.zoneClass === 1 || _zone.noEntry) ? 2
                                         : (_zone.zoneClass === 2 || _zone.zoneClass === 4) ? 1
-                                        : _zone.zoneClass === 3 ? 0 : (_zm.polygons.count + _zm.circles.count > 0 ? 0 : 1)
+                                        : _zone.zoneClass === 3 ? 0 : (_zoneDataOk ? 0 : 1)
     readonly property int  _batteries:  _mission ? _mission.batteriesRequired : -1
     property bool _sent: false
     property bool _sendFailed: false        // the drone refused the mission (e.g. a command it does not support)
@@ -118,7 +123,7 @@ SPanel {
         { lvl: _batteries > 1 ? 1 : 0, t: qsTr("Battery"), d: _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
         { lvl: _zoneLvl, t: qsTr("Flight zones"),
           d: !_zm ? qsTr("Check the zones on the map yourself")
-           : _zone.zoneClass === 0 ? (_zm.polygons.count + _zm.circles.count > 0 ? qsTr("No restricted zone on the route") : qsTr("No zone data — check the zones yourself"))
+           : _zone.zoneClass === 0 ? (_zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zoneLvl === 2 ? qsTr("The route enters a no-fly zone (%1). Move the area.").arg(_zone.zoneName)
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },

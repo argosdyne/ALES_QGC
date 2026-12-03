@@ -5,6 +5,7 @@
 #include "GeoFenceManager.h"
 //#include "Vehicle.h"
 #include <QSet>
+#include <QGeoRectangle>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QJsonDocument>
@@ -73,9 +74,15 @@ public:
     Q_PROPERTY(QString zoneError        READ zoneError          NOTIFY zoneErrorChanged)
     /// My zones as last loaded (same list as myZones(), without reading the file)
     Q_PROPERTY(QVariantList myZoneList  READ myZoneList         NOTIFY myZonesChanged)
+    /// Changes whenever the area with loaded official zone data changes (bind it to re-check officialDataCovers())
+    Q_PROPERTY(int     officialDataRevision READ officialDataRevision NOTIFY officialDataChanged)
     bool    zoneStatusNoEntry() const { return _zoneStatusNoEntry; }
     QString zoneError       () const { return _zoneError; }
     QVariantList myZoneList () const { return _myZoneCache; }
+    int     officialDataRevision() const { return _officialDataRevision; }
+    /// True when official zone data is loaded for every point (QGeoCoordinate list): a zone file that loaded, or the
+    /// area of the last online download that worked. False = unknown there (no data, failed download, zoomed out).
+    Q_INVOKABLE bool officialDataCovers(const QVariantList& path) const;
     int     zoneLevel       () const { return _zoneLevel; }
     double  zoneDistance    () const { return _zoneDistance; }
     QString zoneStatusName  () const { return _zoneStatusName; }
@@ -173,6 +180,7 @@ public:
 signals:
     void zoneStatusChanged();
     void zoneErrorChanged();
+    void officialDataChanged();
     void myZonesChanged();
     void reduceVerticesEnabledChanged();
     void useOverlapDuplicateCheckChanged();
@@ -239,6 +247,11 @@ private:
     void    _removeOfficialZones();     ///< remove the official data, keep the My zones
     int     _officialPolygonCount();
     void    _setZoneError(const QString& error);
+    void    _setOfficialCoverage(bool all, bool areaValid, const QGeoRectangle& area = QGeoRectangle());
+    bool    _officialAll = false;       ///< a zone file is loaded: its data counts everywhere
+    bool    _officialAreaValid = false; ///< online: _officialArea holds the area of the last download that worked
+    QGeoRectangle _officialArea;
+    int     _officialDataRevision = 0;
     bool    _zoneStatusNoEntry = false;
     int     _spokenRank = 99;           ///< strongest warning spoken since the drone was clear
     QString _zoneError;

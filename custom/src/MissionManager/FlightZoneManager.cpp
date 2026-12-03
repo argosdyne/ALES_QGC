@@ -524,6 +524,8 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
 
         if (!jsonDoc.isNull()) {
             _setZoneError(QString());
+            const QGeoRectangle area(QGeoCoordinate(reply->property("aqgcN").toDouble(), reply->property("aqgcW").toDouble()),
+                                     QGeoCoordinate(reply->property("aqgcS").toDouble(), reply->property("aqgcE").toDouble()));
             QtConcurrent::run([=]() {
                 try {
                 }
@@ -533,14 +535,18 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
                     qWarning() << "Unknown exception onReplyFinished in QtConcurrent::run";
                 }
                 processJsonFile(jsonDoc);
+                // the data of this area is in now: checks may count on it there
+                QMetaObject::invokeMethod(this, [this, area]() { _setOfficialCoverage(false, area.isValid(), area); }, Qt::QueuedConnection);
             });
         } else {
+            _setOfficialCoverage(false, false);
             _setZoneError(tr("The zone server sent data that cannot be read."));
             QString msg = tr("Cannot access GeoZone data.<br>Please check local files or internet connection.");
             CustomQmlInterface::instance()->geoAwarenessMessage(msg);
         }
     } else {
         // AQGC Simple UI shows this in Settings > Map & flight zones (the classic message box is not used there)
+        _setOfficialCoverage(false, false);
         const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         _setZoneError(http == 401 || http == 403 ? tr("The zone server refused the API key.")
                                                  : tr("Zones cannot be downloaded: %1").arg(reply->errorString()));
@@ -1169,8 +1175,12 @@ void FlightZoneManager::fetchGeoJsonDataForRegion(double n, double e, double s, 
     request.setRawHeader("Authorization", authorizationHeader.toUtf8());
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
-    // Send GET request
-    manager->get(request);
+    // Send GET request; the reply keeps its area (several requests can be in flight while the map moves)
+    QNetworkReply* reply = manager->get(request);
+    reply->setProperty("aqgcN", n);
+    reply->setProperty("aqgcE", e);
+    reply->setProperty("aqgcS", s);
+    reply->setProperty("aqgcW", w);
 }
 
 QString getExternalStoragePath() {
@@ -2243,10 +2253,12 @@ void FlightZoneManager::start(void){
     // AQGC Simple UI: always start from an empty set, then add the official data and the user's own zones (S32)
     removeAll();
     _setZoneError(QString());
+    _setOfficialCoverage(false, false);     // unknown until the new data is in (code review 2026-12-04)
     if(dataType == "0") // USB
     {
         if (!_settingsManager->flyViewSettings()->filePath()->rawValueString().isEmpty()) {
             processJsonFile(getFilePath());
+            _setOfficialCoverage(_zoneError.isEmpty() && _officialPolygonCount() > 0, false);
         }
     }
     else // Online
@@ -2803,10 +2815,37 @@ void FlightZoneManager::_reloadMyZones()
 
 void FlightZoneManager::_removeOfficialZones()
 {
+    _setOfficialCoverage(false, false);
     QWriteLocker locker(&_zoneLock);
     aqgcRemoveZones(_polygons, _noFlyZoneList, _noFlyZoneMeta, false);
     _circles.clearAndDeleteContents();
     buildZoneTrees(_noFlyZoneList, _zoneAABBTree);
+}
+
+void FlightZoneManager::_setOfficialCoverage(bool all, bool areaValid, const QGeoRectangle& area)
+{
+    _officialAll = all;
+    _officialAreaValid = areaValid;
+    _officialArea = area;
+    ++_officialDataRevision;
+    emit officialDataChanged();
+}
+
+bool FlightZoneManager::officialDataCovers(const QVariantList& path) const
+{
+    if (_officialAll) {
+        return true;
+    }
+    if (!_officialAreaValid) {
+        return false;
+    }
+    for (const QVariant& v : path) {
+        const QGeoCoordinate c = v.value<QGeoCoordinate>();
+        if (!c.isValid() || !_officialArea.contains(c)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 void FlightZoneManager::_setZoneError(const QString& error)

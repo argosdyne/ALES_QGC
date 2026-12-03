@@ -54,11 +54,18 @@ QtObject {
     property var             zoneHere:      null
     readonly property bool   zoneBlocked:   !!zoneHere && (zoneHere.zoneClass === 1 || zoneHere.noEntry)
     readonly property bool   zoneCaution:   !!zoneHere && !zoneBlocked && (zoneHere.zoneClass === 2 || zoneHere.zoneClass === 4)
+    // no official zone data loaded where the drone is (no file, download failed, map zoomed out): unknown, a caution
+    // (code review 2026-12-04: "No restricted zone here" was shown without data)
+    property bool            zoneDataHere:  false
+    readonly property bool   zoneUnknown:   present && !armed && !zoneDataHere
     property Timer _zoneTimer: Timer {
         interval: 1000; repeat: true; triggeredOnStart: true
         running: present && !armed && typeof mainWindow !== "undefined" && !!mainWindow.flightZoneManager
-        onTriggered: zoneHere = vehicle.coordinate.isValid ? mainWindow.flightZoneManager.zoneAt(vehicle.coordinate) : null
-        onRunningChanged: if (!running) zoneHere = null
+        onTriggered: {
+            zoneHere = vehicle.coordinate.isValid ? mainWindow.flightZoneManager.zoneAt(vehicle.coordinate) : null
+            zoneDataHere = vehicle.coordinate.isValid && mainWindow.flightZoneManager.officialDataCovers([vehicle.coordinate])
+        }
+        onRunningChanged: if (!running) { zoneHere = null; zoneDataHere = false }
     }
     // Tether profile (S11/S16): product profile "Tether" (set in Advanced › General) with the SAFE-T station switched on.
     // Ground power must be on before take-off (S16).
