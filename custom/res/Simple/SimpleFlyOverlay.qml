@@ -936,6 +936,9 @@ Item {
         slideText: qsTr("Slide to set home here")
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
+            // the same checks as the menu row, again at the slide (the drone moved meanwhile; code review 2026-12-04)
+            var block = tapMenu.homeBlockNow()
+            if (block.length > 0) { fly.closeSheet(); fly.toast(block[0].text, "danger"); return }
             fly._act(fly._guided.actionSetHome, fly.tapCoord)
             fly.closeSheet()
             fly.closeTapMenu()

@@ -5,13 +5,18 @@
  * - A target inside a prohibited / "do not enter" zone, or a way that crosses one, is refused in red (no Go here).
  *   The classic GoTo checks also apply: geofence (GeoFenceController.goToTargetBlockReason) and the maximum
  *   GoTo distance (Fly view settings).
- * - Set as home point is offered when the classic guided bar offers it (showSetHome).
+ * - Set as home point is offered when the classic guided bar offers it (showSetHome). Return home and every failsafe
+ *   return fly there and land, so it is refused in red like Go here: inside or across a prohibited / "do not enter"
+ *   zone, outside the geofence, beyond the Go here distance, or (in flight) with the drone outside the circle fence
+ *   around the new home (code review 2026-12-04).
  * - Flight zones under the tap (Layers › Flight zones on) are listed at the top; "Details" opens the S15 card.
  * The menu follows the pin when the map moves (drone tracking keeps re-centring the map).
  ****************************************************************************/
 import QtQuick 2.12
 import QtPositioning 5.12
 import QGroundControl 1.0
+import QGroundControl.FactSystem 1.0
+import QGroundControl.Controllers 1.0
 import "."
 
 Item {
@@ -90,6 +95,48 @@ Item {
         return r.length > 0 ? { text: r[0].text, red: true, reasons: r } : { text: "", red: false, reasons: [] }
     }
     readonly property bool canSetHome: !!vs && vs.connected && !!_guided && _guided.showSetHome && _valid
+
+    // ArduPilot circle fence radius (0 = none to respect): the circle is around home, so it moves with the new home
+    on_VehChanged: { fenceFpc.active = false; fenceFpc.active = Qt.binding(function() { return !!tm._veh && tm._veh.parameterManager.parametersReady }) }
+    Loader { id: fenceFpc; visible: false; active: !!tm._veh && tm._veh.parameterManager.parametersReady
+             sourceComponent: Component { FactPanelController { } } }
+    function _param(n) { var f = fenceFpc.item; return f && f.parameterExists(-1, n) ? f.getParameterFact(-1, n, false) : null }
+    function _fenceRadius() {
+        if (!_veh || !_veh.apmFirmware) return 0
+        var en = _param("FENCE_ENABLE"), rad = _param("FENCE_RADIUS"), typ = _param("FENCE_TYPE")
+        var circle = !typ || (Number(typ.rawValue) & 2) !== 0
+        var on = !en || Number(en.rawValue) !== 0
+        return on && circle && rad && Number(rad.rawValue) > 0 ? Number(rad.rawValue) : 0
+    }
+    // Why the home point cannot be set here ([] = it can): every failed check with what to do, as for Go here
+    readonly property var homeBlock: homeBlockNow()
+    function homeBlockNow() {
+        var r = []
+        if (!_valid) return r
+        if (_zm) {
+            var here = _zm.zoneAt(coordinate)
+            if (here && (here.zoneClass === 1 || here.noEntry))
+                r.push({ text: qsTr("Inside %1 — Return home would land there").arg(here.zoneName !== "" ? here.zoneName : qsTr("a prohibited zone")),
+                         action: qsTr("Choose a point outside the zone.") })
+            if (_vehPos && vs.flying) {
+                var way = _zm.zoneOnPath([_veh.coordinate, coordinate])
+                if (way && (way.zoneClass === 1 || way.noEntry) && !(here && way.zoneKey === here.zoneKey))
+                    r.push({ text: qsTr("The way home crosses %1").arg(way.zoneName !== "" ? way.zoneName : qsTr("a prohibited zone")),
+                             action: qsTr("Choose a point the drone can reach in a straight line without crossing the zone.") })
+            }
+        }
+        if (_fence && _fence.fenceLoaded && _fence.goToTargetBlockReason(coordinate) !== "")
+            r.push({ text: qsTr("Outside the geofence or in an excluded area"), action: qsTr("Choose a point inside the drone's fence.") })
+        var rad = _fenceRadius()
+        if (rad > 0 && _vehPos && vs.flying && distance > rad)
+            r.push({ text: qsTr("The drone would be outside the fence around the new home (%1)").arg(hDist(rad)),
+                     action: qsTr("Choose a point closer to the drone. The fence would start Return home at once.") })
+        var maxD = Number(_fly.maxGoToLocationDistance.rawValue)
+        if (maxD > 0 && distance > maxD)
+            r.push({ text: qsTr("Too far — up to %1 from the drone").arg(hDist(maxD)),
+                     action: qsTr("Choose a closer point.") })
+        return r
+    }
 
     //---------------------------------------------------------------- pin
     SIcon {
@@ -211,17 +258,32 @@ Item {
             }
 
             Rectangle {
+                id: homeRow
                 visible: tm.canSetHome
-                width: parent.width; height: SimpleTheme.px(104); radius: SimpleTheme.px(16)
-                color: homeMa.pressed ? SimpleTheme.surfaceControl : SimpleTheme.surfaceRaised
-                SIcon { id: homeIcon; x: SimpleTheme.px(22); anchors.verticalCenter: parent.verticalCenter; name: "home"; size: 36 }
+                readonly property bool _red: tm.homeBlock.length > 0
+                width: parent.width; height: Math.max(SimpleTheme.px(104), homeCol.height + SimpleTheme.px(36)); radius: SimpleTheme.px(16)
+                color: _red ? SimpleTheme.tint(SimpleTheme.danger) : homeMa.pressed ? SimpleTheme.surfaceControl : SimpleTheme.surfaceRaised
+                border.width: _red ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
+                SIcon { id: homeIcon; x: SimpleTheme.px(22); y: homeRow._red ? SimpleTheme.px(22) : (parent.height - height) / 2
+                        name: homeRow._red ? "warn" : "home"; size: 36; color: homeRow._red ? SimpleTheme.danger : SimpleTheme.textPrimary }
                 Column {
+                    id: homeCol
                     anchors.left: homeIcon.right; anchors.leftMargin: SimpleTheme.px(18)
-                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter
+                    spacing: SimpleTheme.px(4)
                     SText { text: qsTr("Set as home point"); size: 28; bold: true }
-                    SText { text: qsTr("Return home will come here"); size: 21; color: SimpleTheme.textSecondary }
+                    SText { visible: !homeRow._red; text: qsTr("Return home will come here"); size: 21; color: SimpleTheme.textSecondary }
+                    Repeater {
+                        model: tm.homeBlock
+                        Column {
+                            objectName: "homeReason"
+                            width: homeCol.width
+                            SText { width: parent.width; wrapMode: Text.WordWrap; size: 21; color: SimpleTheme.textDanger; text: "• " + modelData.text }
+                            SText { width: parent.width; wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary; text: "→ " + modelData.action }
+                        }
+                    }
                 }
-                MouseArea { id: homeMa; anchors.fill: parent; onClicked: tm.setHomeRequested(tm.coordinate) }
+                MouseArea { id: homeMa; anchors.fill: parent; enabled: !homeRow._red; onClicked: tm.setHomeRequested(tm.coordinate) }
             }
 
             Rectangle {
