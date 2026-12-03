@@ -37,6 +37,7 @@ public:
     QString action;
     QElapsedTimer buttonTime;
     bool    repeat = false;
+    bool    holdDone = false;   ///< APM RTL hold: the action already ran for this press
 };
 
 /// Assignable Button Action
@@ -344,6 +345,8 @@ private:
     // Lower threshold so short dial movement (without full-range travel) is still detected.
     static constexpr float _axisVirtualMotionOnThreshold = 0.006f;   ///< Additional delta-based trigger for dial-like axes
     static constexpr int   _axisVirtualButtonHoldMs = 120;   ///< Keep dial-derived button down long enough for UI/action reliability
+    // APM RTL button (e.g. EasyGripper H): enters or leaves RTL only after it is held this long; a short press does nothing
+    static constexpr int   _apmRtlHoldMs = 2000;
 
     static const char*  _rgFunctionSettingsKey[maxFunction];
 
@@ -409,6 +412,7 @@ private slots:
     void _handleApmRtlButton();
     // true only when a non-RTL flight-mode change was emitted.
     bool _exitApmRtlToFlightModeSwitch();
+    bool _isApmRtlAction(const QString& action) const;
     void _startApmRtlRepeatBeep();
     void _playApmRtlStopBeep();
     void _silenceApmRtlBeep();

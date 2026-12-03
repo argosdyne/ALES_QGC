@@ -956,6 +956,43 @@ void Joystick::_handleButtons()
                 QString buttonAction = _buttonActionArray[buttonIndex]->action;
                 if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
                     continue;
+                // APM RTL (EasyGripper H, user 2026-12-03): runs only once the button has been held for
+                // _apmRtlHoldMs, both to enter RTL and to leave it again; a short press does nothing.
+                if (_isApmRtlAction(buttonAction)) {
+                    AssignedButtonAction* held = _buttonActionArray[buttonIndex];
+                    if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
+                        held->buttonTime.start();
+                        held->holdDone = false;
+                    } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
+                        held->holdDone = true;
+                        // A multi-button RTL needs every one of its buttons held; it runs once for the set.
+                        QList<int> rgButtons = { buttonIndex };
+                        bool allHeld = true;
+                        for (int multiIndex = 0; multiIndex < _totalButtonCount; multiIndex++) {
+                            if (multiIndex != buttonIndex && _buttonActionArray[multiIndex]
+                                    && _buttonActionArray[multiIndex]->action == buttonAction) {
+                                if (_rgButtonValues[multiIndex] == BUTTON_REPEAT
+                                        && _buttonActionArray[multiIndex]->buttonTime.elapsed() >= _apmRtlHoldMs) {
+                                    rgButtons.append(multiIndex);
+                                } else {
+                                    allHeld = false;
+                                    break;
+                                }
+                            }
+                        }
+                        if (allHeld) {
+                            for (int b : rgButtons) {
+                                _buttonActionArray[b]->holdDone = true;
+                            }
+                            qCDebug(JoystickLog) << "Held action triggered" << rgButtons << buttonAction;
+                            _executeButtonAction(buttonAction, true);
+                        } else {
+                            held->holdDone = false;
+                        }
+                    }
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
                 const bool videoRecordAction =
                         buttonAction == _buttonActionStartVideoRecord ||
                         buttonAction == _buttonActionStopVideoRecord ||
@@ -1563,6 +1600,13 @@ bool Joystick::_exitApmRtlToFlightModeSwitch()
     _apmRtlBeepPendingExit = true;
     emit setFlightMode(modeName);
     return true;
+}
+
+bool Joystick::_isApmRtlAction(const QString& action) const
+{
+    return _activeVehicle && _activeVehicle->apmFirmware() && _activeVehicle->firmwarePlugin()
+            && action == _activeVehicle->firmwarePlugin()->rtlFlightMode()
+            && _activeVehicle->flightModes().contains(action);
 }
 
 void Joystick::_handleApmRtlButton()
