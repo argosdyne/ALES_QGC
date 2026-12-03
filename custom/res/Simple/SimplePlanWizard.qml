@@ -113,9 +113,16 @@ Item {
         return null
     }
 
+    // A new plan starts with heights above home. removeAll() keeps the altitude mode of a plan opened before (an AMSL
+    // file would make every new Simple plan go out as MAV_FRAME_GLOBAL heights: code review 2026-12-04).
+    function _newPlan() {
+        _plan.removeAll()
+        _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
+    }
+
     function createAreaMapping(extra) {
         kind = "area"
-        _plan.removeAll()
+        _newPlan()
         var c = planView.mapCenter()
         _mission.insertTakeoffItem(c, 1, false)
         var item = _mission.insertComplexMissionItem(_mission.surveyComplexItemName, c, 2, true)
@@ -140,7 +147,7 @@ Item {
 
     // S23: take-off → (points added on the map) → return home (RTL = MAV_CMD_NAV_RETURN_TO_LAUNCH 20)
     function createWaypointFlight() {
-        _plan.removeAll()
+        _newPlan()
         var c = planView.mapCenter()
         _mission.insertTakeoffItem(c, 1, false)
         var rtl = _mission.insertSimpleMissionItem(c, 2, false)
@@ -197,7 +204,7 @@ Item {
             savedPage.message = qsTr("Only .plan and .kml files can be imported. Save a KMZ as KML in Google Earth first.")
             return
         }
-        _plan.removeAll()
+        _newPlan()
         var c = planView.mapCenter()
         _mission.insertTakeoffItem(c, 1, false)
         var item = _mission.insertComplexMissionItemFromKMLOrSHP(_mission.surveyComplexItemName, path, 2, true)
@@ -382,7 +389,7 @@ Item {
     function _createScan(k) {
         kind = k
         survey = null
-        _plan.removeAll()
+        _newPlan()
         var c = planView.mapCenter()
         _mission.insertTakeoffItem(c, 1, false)
         var item = _mission.insertComplexMissionItem(k === "corridor" ? _mission.corridorScanComplexItemName : _mission.structureScanComplexItemName, c, 2, true)

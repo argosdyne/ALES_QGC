@@ -89,9 +89,26 @@ SPanel {
     // Sending replaces the mission, fence and rally points on the drone: never while it flies a mission (the classic
     // PlanView sendToVehiclePreCheck rule; code review max finding 6)
     readonly property bool _missionActive: vs.present && vs.vehicle.armed && vs.vehicle.flightMode === vs.vehicle.missionFlightMode
+    // The Simple screens show heights above home: a plan with another height reference (an AMSL or terrain plan file) is
+    // refused, its heights would go out as something else than the pilot sees (code review 2026-12-04)
+    readonly property bool _altNotHome: {
+        if (!_mission) return false
+        var m = _mission.globalAltitudeMode
+        if (m === QGroundControl.AltitudeModeRelative) return false
+        if (m !== QGroundControl.AltitudeModeMixed) return true
+        var items = _mission.visualItems
+        for (var i = 0; items && i < items.count; i++) {
+            var it = items.get(i)
+            if (it && it.isSimpleItem && it.specifiesCoordinate && it.altitudeMode !== undefined
+                    && it.altitudeMode !== QGroundControl.AltitudeModeRelative) return true
+        }
+        return false
+    }
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
-        { lvl: _alt > maxAlt ? 2 : 0, t: qsTr("Height"), d: qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
+        { lvl: _alt > maxAlt || _altNotHome ? 2 : 0, t: qsTr("Height"),
+          d: _altNotHome ? qsTr("Heights in this plan are not above home (set in the plan file). Make the plan again in the app.")
+           : qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
         { lvl: _maxDist > _distLimit ? (_fenceOn ? 2 : 1) : 0, t: qsTr("Distance"),
           d: _maxDist <= _distLimit ? qsTr("Farthest point %1 (limit %2)").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
            : _fenceOn ? qsTr("Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
