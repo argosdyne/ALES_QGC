@@ -4088,16 +4088,16 @@
         <translation>%1 'Nicht einfliegen'-Zonen auf die Drohne hochladen? Der Geofence der Drohne ist aus: nur der Polygon-Geofence wird eingeschaltet (FENCE_ENABLE = 1, FENCE_TYPE = polygon).</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>%1 'Nicht einfliegen'-Zonen auf die Drohne hochladen? Sie ersetzen die Ausschlussflächen auf der Drohne; Kreis-, Höhen- und Einschluss-Geofence bleiben unverändert.</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>Die Drohne sendet noch ihre Mission oder ihren Geofence. Gleich erneut versuchen.</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>Die Drohne hat den Geofence nicht bestätigt. Verbindung prüfen und erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>%1 'Nicht einfliegen'-Zonen auf die Drohne hochladen? Sie ersetzen die zuvor aus Meine Zonen hochgeladenen Zonen; andere Ausschlussflächen (Missionseditor, Plandateien) sowie Kreis-, Höhen- und Einschluss-Geofence bleiben unverändert.</translation>
     </message>
 </context>
 <context>
@@ -8725,6 +8725,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>Ab Wegpunkt %1 fortsetzen</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>Die Motoren haben in der Luft gestoppt (Not-Aus oder Absturz). Prüfen Sie die Drohne vor dem nächsten Flug.</translation>
     </message>
 </context>
 <context>

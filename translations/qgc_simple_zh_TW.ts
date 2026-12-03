@@ -4088,16 +4088,16 @@
         <translation>要將 %1 個「禁止進入」區域上傳至無人機嗎？無人機的圍欄目前關閉：只會開啟多邊形圍欄（FENCE_ENABLE = 1，FENCE_TYPE = 多邊形）。</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>要將 %1 個「禁止進入」區域上傳至無人機嗎？這會取代無人機上的排除區域；圓形、高度與包含圍欄維持不變。</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>無人機仍在傳送任務或圍欄，請稍後再試。</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>無人機未確認圍欄。請檢查連線後再試一次。</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>要將 %1 個「禁止進入」區域上傳至無人機嗎？這只會取代先前從「我的區域」上傳的區域；其他排除區域（任務編輯器、計畫檔）與圓形、高度和包含圍欄維持不變。</translation>
     </message>
 </context>
 <context>
@@ -8717,6 +8717,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>從航點 %1 繼續</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>馬達在空中停止（緊急停槳或墜機）。下次飛行前請檢查無人機。</translation>
     </message>
 </context>
 <context>

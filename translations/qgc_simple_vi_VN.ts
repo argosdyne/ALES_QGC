@@ -4088,16 +4088,16 @@
         <translation>Tải %1 vùng 'không được vào' lên drone? Geofence của drone đang tắt: chỉ bật geofence đa giác (FENCE_ENABLE = 1, FENCE_TYPE = đa giác).</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>Tải %1 vùng 'không được vào' lên drone? Chúng thay thế các vùng loại trừ trên drone; geofence tròn, độ cao và vùng bao giữ nguyên.</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>Drone vẫn đang gửi nhiệm vụ hoặc geofence. Hãy thử lại sau giây lát.</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>Drone không xác nhận geofence. Kiểm tra kết nối và thử lại.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>Tải %1 vùng 'không được vào' lên drone? Chúng chỉ thay thế các vùng đã tải lên trước đó từ Vùng của tôi; các vùng loại trừ khác (trình sửa nhiệm vụ, tệp kế hoạch) và geofence tròn, độ cao, vùng bao giữ nguyên.</translation>
     </message>
 </context>
 <context>
@@ -8717,6 +8717,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>Tiếp tục từ waypoint %1</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>Động cơ đã dừng trên không (dừng khẩn cấp hoặc rơi). Hãy kiểm tra drone trước chuyến bay tiếp theo.</translation>
     </message>
 </context>
 <context>

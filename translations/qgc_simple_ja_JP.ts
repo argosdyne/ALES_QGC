@@ -4088,16 +4088,16 @@
         <translation>「進入禁止」ゾーン %1 個を機体にアップロードしますか？機体のフェンスはオフのため、ポリゴンフェンスのみオンにします（FENCE_ENABLE = 1、FENCE_TYPE = ポリゴン）。</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>「進入禁止」ゾーン %1 個を機体にアップロードしますか？機体の除外エリアを置き換えます。円形、高度、包含の各フェンスはそのままです。</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>機体はまだミッションまたはフェンスを送信中です。少し待ってからもう一度試してください。</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>機体がフェンスを確認しませんでした。接続を確認して、もう一度試してください。</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>「進入禁止」ゾーン %1 個を機体にアップロードしますか？以前マイゾーンからアップロードしたゾーンだけを置き換えます。ほかの除外エリア（ミッションエディター、プランファイル）と円形、高度、包含の各フェンスはそのままです。</translation>
     </message>
 </context>
 <context>
@@ -8717,6 +8717,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>ウェイポイント %1 から再開</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>空中でモーターが停止しました（緊急停止または墜落）。次の飛行の前に機体を点検してください。</translation>
     </message>
 </context>
 <context>

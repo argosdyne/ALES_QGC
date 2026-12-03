@@ -4088,16 +4088,16 @@
         <translation>'진입 금지' 구역 %1개를 드론에 올릴까요? 드론 펜스가 꺼져 있어 폴리곤 펜스만 켭니다(FENCE_ENABLE = 1, FENCE_TYPE = 폴리곤).</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>'진입 금지' 구역 %1개를 드론에 올릴까요? 드론의 배제 영역을 바꾸고, 원형·고도·포함 펜스는 그대로 둡니다.</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>드론이 아직 미션이나 펜스를 보내는 중입니다. 잠시 뒤 다시 시도하세요.</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>드론이 펜스를 확인하지 않았습니다. 연결을 확인하고 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>'진입 금지' 구역 %1개를 드론에 올릴까요? 전에 내 구역에서 올린 구역만 바꾸고, 다른 배제 영역(미션 편집기, 미션 파일)과 원형·고도·포함 펜스는 그대로 둡니다.</translation>
     </message>
 </context>
 <context>
@@ -8717,6 +8717,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>웨이포인트 %1부터 이어서</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>공중에서 모터가 멈췄습니다(긴급 정지 또는 추락). 다음 비행 전에 드론을 점검하세요.</translation>
     </message>
 </context>
 <context>

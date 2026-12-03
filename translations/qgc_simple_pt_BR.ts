@@ -4088,16 +4088,16 @@
         <translation>Enviar %1 zonas 'não entrar' ao drone? A geocerca do drone está desligada: só a geocerca de polígono é ligada (FENCE_ENABLE = 1, FENCE_TYPE = polígono).</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>Enviar %1 zonas 'não entrar' ao drone? Elas substituem as áreas de exclusão no drone; as geocercas de círculo, altitude e inclusão ficam como estão.</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>O drone ainda está enviando a missão ou a geocerca. Tente de novo em instantes.</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>O drone não confirmou a geocerca. Verifique a conexão e tente de novo.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>Enviar %1 zonas 'não entrar' ao drone? Elas substituem as zonas enviadas antes de Minhas zonas; outras áreas de exclusão (editor de missão, arquivos de plano) e as geocercas de círculo, altitude e inclusão ficam como estão.</translation>
     </message>
 </context>
 <context>
@@ -8725,6 +8725,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>Continuar do waypoint %1</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>Os motores pararam no ar (parada de emergência ou queda). Verifique o drone antes do próximo voo.</translation>
     </message>
 </context>
 <context>

@@ -4088,16 +4088,16 @@
         <translation>Upload %1 'ingen adgang'-zoner til dronen? Dronens geofence er slået fra: kun polygon-geofencen slås til (FENCE_ENABLE = 1, FENCE_TYPE = polygon).</translation>
     </message>
     <message>
-        <source>Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.</source>
-        <translation>Upload %1 'ingen adgang'-zoner til dronen? De erstatter udelukkelsesområderne på dronen; cirkel-, højde- og inklusionsgeofencerne forbliver som de er.</translation>
-    </message>
-    <message>
         <source>The drone is still sending its mission or fence. Try again in a moment.</source>
         <translation>Dronen sender stadig sin mission eller geofence. Prøv igen om et øjeblik.</translation>
     </message>
     <message>
         <source>The drone did not confirm the fence. Check the connection and try again.</source>
         <translation>Dronen bekræftede ikke geofencen. Kontrollér forbindelsen, og prøv igen.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
+        <translation>Upload %1 'ingen adgang'-zoner til dronen? De erstatter de zoner, der tidligere blev uploadet fra Mine zoner; andre udelukkelsesområder (missionseditor, planfiler) og cirkel-, højde- og inklusionsgeofencerne forbliver som de er.</translation>
     </message>
 </context>
 <context>
@@ -8725,6 +8725,10 @@
     <message>
         <source>Continue from waypoint %1</source>
         <translation>Fortsæt fra waypoint %1</translation>
+    </message>
+    <message>
+        <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
+        <translation>Motorerne stoppede i luften (nødstop eller nedstyrtning). Kontrollér dronen før næste flyvning.</translation>
     </message>
 </context>
 <context>
