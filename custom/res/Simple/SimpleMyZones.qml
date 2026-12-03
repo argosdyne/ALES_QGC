@@ -336,7 +336,7 @@ Rectangle {
                         SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
                                 text: (mz._fEnable && mz._fEnable.rawValue === 0
                                        ? qsTr("Upload %1 'do not enter' zones to the drone? The drone's fence is off: only the polygon fence is turned on (FENCE_ENABLE = 1, FENCE_TYPE = polygon).")
-                                       : qsTr("Upload %1 'do not enter' zones to the drone? They replace the exclusion areas on the drone; the circle, altitude and inclusion fences stay as they are.")).arg(mz._noEntryCount) }
+                                       : qsTr("Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.")).arg(mz._noEntryCount) }
                         Row {
                             spacing: SimpleTheme.px(12)
                             SButton { designHeight: 72; textSize: 24; text: qsTr("Cancel"); onClicked: mz.confirmUpload = false }
