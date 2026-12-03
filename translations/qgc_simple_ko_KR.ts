@@ -1164,10 +1164,6 @@
         <translation>경로에 제한 구역 없음</translation>
     </message>
     <message>
-        <source>No zone data — check the zones yourself</source>
-        <translation>구역 데이터 없음 — 구역을 직접 확인하세요</translation>
-    </message>
-    <message>
         <source>The route enters a no-fly zone (%1). Move the area.</source>
         <translation>경로가 비행 금지 구역(%1)에 들어갑니다. 영역을 옮기세요.</translation>
     </message>
@@ -1198,6 +1194,14 @@
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
         <translation>미션 비행 중 — 새 미션을 보내기 전에 일시정지하거나 착륙하세요</translation>
+    </message>
+    <message>
+        <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
+        <translation>이 미션의 높이는 홈 기준이 아닙니다(미션 파일 설정). 앱에서 미션을 다시 만드세요.</translation>
+    </message>
+    <message>
+        <source>No zone data for the whole route — check the zones yourself</source>
+        <translation>경로 전체의 구역 데이터가 없음 — 구역을 직접 확인하세요</translation>
     </message>
 </context>
 <context>
@@ -1608,6 +1612,10 @@
     <message>
         <source>Flight log problem (SD card in the drone).</source>
         <translation>비행 로그 문제입니다(드론의 SD 카드).</translation>
+    </message>
+    <message>
+        <source>No zone data loaded here — check the zones yourself</source>
+        <translation>이곳의 구역 데이터가 없음 — 구역을 직접 확인하세요</translation>
     </message>
 </context>
 <context>
@@ -4346,6 +4354,30 @@
         <source>Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).</source>
         <translation>더 가까운 지점을 고르세요. 한도는 설정 › 비행 화면(고급 모드)에 있습니다.</translation>
     </message>
+    <message>
+        <source>Inside %1 — Return home would land there</source>
+        <translation>%1 안 — 귀환하면 그곳에 착륙합니다</translation>
+    </message>
+    <message>
+        <source>The way home crosses %1</source>
+        <translation>귀환 경로가 %1을(를) 지납니다</translation>
+    </message>
+    <message>
+        <source>The drone would be outside the fence around the new home (%1)</source>
+        <translation>새 홈 위치 둘레의 펜스 밖에 드론이 있게 됩니다(%1)</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
+        <translation>드론에 더 가까운 지점을 고르세요. 펜스가 바로 귀환을 시작합니다.</translation>
+    </message>
+    <message>
+        <source>Too far — up to %1 from the drone</source>
+        <translation>너무 멂 — 드론에서 최대 %1까지</translation>
+    </message>
+    <message>
+        <source>Choose a closer point.</source>
+        <translation>더 가까운 지점을 고르세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6814,10 +6846,6 @@
         <translation>보정</translation>
     </message>
     <message>
-        <source>Voltage multiplier set to %1.</source>
-        <translation>전압 배율을 %1(으)로 맞췄습니다.</translation>
-    </message>
-    <message>
         <source>Current sensor</source>
         <translation>전류 센서</translation>
     </message>
@@ -6836,6 +6864,18 @@
     <message>
         <source>Start</source>
         <translation>시작</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
+        <translation>드론이 전압 배율을 확인해 주지 않았습니다. 다시 보정하기 전에 전압을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
+        <translation>전압 배율을 %1(으)로 설정했습니다. 드론 측정값은 이제 %2 V입니다.</translation>
+    </message>
+    <message>
+        <source>Setting the voltage multiplier to %1…</source>
+        <translation>전압 배율을 %1(으)로 설정하는 중…</translation>
     </message>
 </context>
 <context>
@@ -8161,6 +8201,10 @@
         <source>Done</source>
         <translation>완료</translation>
     </message>
+    <message>
+        <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
+        <translation>ESC 보정이 아직 켜져 있을 수 있습니다: 다음에 켤 때 프로펠러를 뗀 채로 두세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8722,6 +8766,14 @@
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
         <translation>공중에서 모터가 멈췄습니다(긴급 정지 또는 추락). 다음 비행 전에 드론을 점검하세요.</translation>
     </message>
+    <message>
+        <source>Sending the rest of the mission to the drone…</source>
+        <translation>남은 미션을 드론으로 보내는 중…</translation>
+    </message>
+    <message>
+        <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
+        <translation>드론이 남은 미션을 받지 않았습니다. 연결을 확인하고 이어서 버튼을 다시 누르세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
@@ -9260,6 +9312,10 @@
     <message>
         <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
         <translation>비행 모드를 위치 유지(조종사)로 바꿨습니다 (드론이 수동(자동 수평)으로 켜짐).</translation>
+    </message>
+    <message>
+        <source>ESC calibration was still on in the drone: turned off.</source>
+        <translation>드론의 ESC 보정이 아직 켜져 있어 껐습니다.</translation>
     </message>
 </context>
 <context>

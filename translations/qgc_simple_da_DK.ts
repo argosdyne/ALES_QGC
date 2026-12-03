@@ -1164,10 +1164,6 @@
         <translation>Ingen begrænset zone på ruten</translation>
     </message>
     <message>
-        <source>No zone data — check the zones yourself</source>
-        <translation>Ingen zonedata — kontrollér selv zonerne</translation>
-    </message>
-    <message>
         <source>The route enters a no-fly zone (%1). Move the area.</source>
         <translation>Ruten går ind i en flyveforbudszone (%1). Flyt området.</translation>
     </message>
@@ -1198,6 +1194,14 @@
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
         <translation>Flyver en mission — sæt den på pause eller land, før du sender en ny</translation>
+    </message>
+    <message>
+        <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
+        <translation>Højderne i denne plan er ikke over hjemstedet (angivet i planfilen). Lav planen igen i appen.</translation>
+    </message>
+    <message>
+        <source>No zone data for the whole route — check the zones yourself</source>
+        <translation>Ingen zonedata for hele ruten — kontrollér selv zonerne</translation>
     </message>
 </context>
 <context>
@@ -1608,6 +1612,10 @@
     <message>
         <source>Flight log problem (SD card in the drone).</source>
         <translation>Problem med flyvelog (SD-kort i dronen).</translation>
+    </message>
+    <message>
+        <source>No zone data loaded here — check the zones yourself</source>
+        <translation>Ingen zonedata indlæst her — kontrollér selv zonerne</translation>
     </message>
 </context>
 <context>
@@ -4346,6 +4354,30 @@
         <source>Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).</source>
         <translation>Vælg et nærmere punkt. Grænsen findes under Indstillinger › Flyveskærm (Avanceret tilstand).</translation>
     </message>
+    <message>
+        <source>Inside %1 — Return home would land there</source>
+        <translation>Inde i %1 — Returner hjem ville lande der</translation>
+    </message>
+    <message>
+        <source>The way home crosses %1</source>
+        <translation>Vejen hjem krydser %1</translation>
+    </message>
+    <message>
+        <source>The drone would be outside the fence around the new home (%1)</source>
+        <translation>Dronen ville være uden for geofencen omkring det nye hjemsted (%1)</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
+        <translation>Vælg et punkt tættere på dronen. Geofencen ville starte Returner hjem med det samme.</translation>
+    </message>
+    <message>
+        <source>Too far — up to %1 from the drone</source>
+        <translation>For langt — op til %1 fra dronen</translation>
+    </message>
+    <message>
+        <source>Choose a closer point.</source>
+        <translation>Vælg et punkt tættere på.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6815,10 +6847,6 @@
         <translation>Kalibrér</translation>
     </message>
     <message>
-        <source>Voltage multiplier set to %1.</source>
-        <translation>Spændingsmultiplikator sat til %1.</translation>
-    </message>
-    <message>
         <source>Current sensor</source>
         <translation>Strømsensor</translation>
     </message>
@@ -6837,6 +6865,18 @@
     <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
+        <translation>Dronen bekræftede ikke multiplikatoren. Kontrollér spændingen, før du kalibrerer igen.</translation>
+    </message>
+    <message>
+        <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
+        <translation>Spændingsmultiplikator sat til %1. Dronen måler nu %2 V.</translation>
+    </message>
+    <message>
+        <source>Setting the voltage multiplier to %1…</source>
+        <translation>Sætter spændingsmultiplikatoren til %1…</translation>
     </message>
 </context>
 <context>
@@ -8165,6 +8205,10 @@
         <source>Done</source>
         <translation>Færdig</translation>
     </message>
+    <message>
+        <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
+        <translation>ESC-kalibrering kan stadig være slået til: hold propellerne af ved næste start.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8730,6 +8774,14 @@
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
         <translation>Motorerne stoppede i luften (nødstop eller nedstyrtning). Kontrollér dronen før næste flyvning.</translation>
     </message>
+    <message>
+        <source>Sending the rest of the mission to the drone…</source>
+        <translation>Sender resten af missionen til dronen…</translation>
+    </message>
+    <message>
+        <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
+        <translation>Dronen tog ikke imod resten af missionen. Kontrollér forbindelsen, og tryk på Fortsæt igen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
@@ -9268,6 +9320,10 @@
     <message>
         <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
         <translation>Flyvetilstand ændret til Hold position (pilot) (dronen startede i Stabilize).</translation>
+    </message>
+    <message>
+        <source>ESC calibration was still on in the drone: turned off.</source>
+        <translation>ESC-kalibrering var stadig slået til i dronen: slået fra.</translation>
     </message>
 </context>
 <context>

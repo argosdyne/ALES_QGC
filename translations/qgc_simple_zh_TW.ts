@@ -1164,10 +1164,6 @@
         <translation>航線上沒有限制區域</translation>
     </message>
     <message>
-        <source>No zone data — check the zones yourself</source>
-        <translation>沒有區域資料——請自行檢查區域</translation>
-    </message>
-    <message>
         <source>The route enters a no-fly zone (%1). Move the area.</source>
         <translation>航線會進入禁航區（%1）。請移動區域。</translation>
     </message>
@@ -1198,6 +1194,14 @@
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
         <translation>正在執行任務 — 傳送新任務前請先暫停或降落</translation>
+    </message>
+    <message>
+        <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
+        <translation>此任務的高度不是以返航點為基準（任務檔設定）。請在 App 中重新建立任務。</translation>
+    </message>
+    <message>
+        <source>No zone data for the whole route — check the zones yourself</source>
+        <translation>整條航線沒有區域資料，請自行檢查區域</translation>
     </message>
 </context>
 <context>
@@ -1608,6 +1612,10 @@
     <message>
         <source>Flight log problem (SD card in the drone).</source>
         <translation>飛行紀錄異常（無人機內的 SD 卡）。</translation>
+    </message>
+    <message>
+        <source>No zone data loaded here — check the zones yourself</source>
+        <translation>此處未載入區域資料，請自行檢查區域</translation>
     </message>
 </context>
 <context>
@@ -4346,6 +4354,30 @@
         <source>Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).</source>
         <translation>請選擇較近的點。上限在 設定 › 飛行畫面（進階模式）。</translation>
     </message>
+    <message>
+        <source>Inside %1 — Return home would land there</source>
+        <translation>位於%1內，返航時會降落在該處</translation>
+    </message>
+    <message>
+        <source>The way home crosses %1</source>
+        <translation>返航航線會穿越%1</translation>
+    </message>
+    <message>
+        <source>The drone would be outside the fence around the new home (%1)</source>
+        <translation>無人機會位於新返航點周圍的地理圍欄外（%1）</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
+        <translation>請選擇離無人機較近的點。地理圍欄會立即啟動返航。</translation>
+    </message>
+    <message>
+        <source>Too far — up to %1 from the drone</source>
+        <translation>太遠：離無人機最遠 %1</translation>
+    </message>
+    <message>
+        <source>Choose a closer point.</source>
+        <translation>請選擇較近的點。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6814,10 +6846,6 @@
         <translation>校正</translation>
     </message>
     <message>
-        <source>Voltage multiplier set to %1.</source>
-        <translation>電壓倍率已設為 %1。</translation>
-    </message>
-    <message>
         <source>Current sensor</source>
         <translation>電流感測器</translation>
     </message>
@@ -6836,6 +6864,18 @@
     <message>
         <source>Start</source>
         <translation>開始</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
+        <translation>無人機未確認倍率。再次校正前請先檢查電壓。</translation>
+    </message>
+    <message>
+        <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
+        <translation>電壓倍率已設為 %1。無人機現在讀數為 %2 V。</translation>
+    </message>
+    <message>
+        <source>Setting the voltage multiplier to %1…</source>
+        <translation>正在將電壓倍率設為 %1…</translation>
     </message>
 </context>
 <context>
@@ -8161,6 +8201,10 @@
         <source>Done</source>
         <translation>完成</translation>
     </message>
+    <message>
+        <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
+        <translation>ESC 校正可能仍為開啟：下次啟動時請保持螺旋槳拆下。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8722,6 +8766,14 @@
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
         <translation>馬達在空中停止（緊急停槳或墜機）。下次飛行前請檢查無人機。</translation>
     </message>
+    <message>
+        <source>Sending the rest of the mission to the drone…</source>
+        <translation>正在將剩餘任務傳送到無人機…</translation>
+    </message>
+    <message>
+        <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
+        <translation>無人機未接收剩餘任務。請檢查連線，再點一次「繼續」。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
@@ -9260,6 +9312,10 @@
     <message>
         <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
         <translation>已將飛行模式改為定點懸停（手動）（無人機以自穩模式開機）。</translation>
+    </message>
+    <message>
+        <source>ESC calibration was still on in the drone: turned off.</source>
+        <translation>無人機的 ESC 校正仍為開啟：已關閉。</translation>
     </message>
 </context>
 <context>

@@ -1164,10 +1164,6 @@
         <translation>Không có vùng hạn chế trên tuyến bay</translation>
     </message>
     <message>
-        <source>No zone data — check the zones yourself</source>
-        <translation>Không có dữ liệu vùng — hãy tự kiểm tra các vùng</translation>
-    </message>
-    <message>
         <source>The route enters a no-fly zone (%1). Move the area.</source>
         <translation>Tuyến bay đi vào vùng cấm bay (%1). Hãy di chuyển khu vực.</translation>
     </message>
@@ -1198,6 +1194,14 @@
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
         <translation>Đang bay nhiệm vụ — tạm dừng hoặc hạ cánh trước khi gửi nhiệm vụ mới</translation>
+    </message>
+    <message>
+        <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
+        <translation>Độ cao trong nhiệm vụ này không tính từ Home Point (đặt trong tệp nhiệm vụ). Hãy tạo lại nhiệm vụ trong ứng dụng.</translation>
+    </message>
+    <message>
+        <source>No zone data for the whole route — check the zones yourself</source>
+        <translation>Không có dữ liệu vùng cho toàn bộ tuyến bay — hãy tự kiểm tra các vùng</translation>
     </message>
 </context>
 <context>
@@ -1608,6 +1612,10 @@
     <message>
         <source>Flight log problem (SD card in the drone).</source>
         <translation>Lỗi nhật ký bay (thẻ SD trong drone).</translation>
+    </message>
+    <message>
+        <source>No zone data loaded here — check the zones yourself</source>
+        <translation>Chưa tải dữ liệu vùng ở đây — hãy tự kiểm tra các vùng</translation>
     </message>
 </context>
 <context>
@@ -4346,6 +4354,30 @@
         <source>Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).</source>
         <translation>Hãy chọn điểm gần hơn. Giới hạn nằm ở Cài đặt › Màn hình bay (Chế độ nâng cao).</translation>
     </message>
+    <message>
+        <source>Inside %1 — Return home would land there</source>
+        <translation>Bên trong %1 — Quay về sẽ hạ cánh ở đó</translation>
+    </message>
+    <message>
+        <source>The way home crosses %1</source>
+        <translation>Đường quay về cắt qua %1</translation>
+    </message>
+    <message>
+        <source>The drone would be outside the fence around the new home (%1)</source>
+        <translation>Drone sẽ ở ngoài geofence quanh Home Point mới (%1)</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
+        <translation>Hãy chọn điểm gần drone hơn. Geofence sẽ bắt đầu Quay về ngay.</translation>
+    </message>
+    <message>
+        <source>Too far — up to %1 from the drone</source>
+        <translation>Quá xa — tối đa %1 từ drone</translation>
+    </message>
+    <message>
+        <source>Choose a closer point.</source>
+        <translation>Hãy chọn điểm gần hơn.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6814,10 +6846,6 @@
         <translation>Hiệu chỉnh</translation>
     </message>
     <message>
-        <source>Voltage multiplier set to %1.</source>
-        <translation>Hệ số nhân điện áp đã đặt thành %1.</translation>
-    </message>
-    <message>
         <source>Current sensor</source>
         <translation>Cảm biến dòng điện</translation>
     </message>
@@ -6836,6 +6864,18 @@
     <message>
         <source>Start</source>
         <translation>Bắt đầu</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
+        <translation>Drone không xác nhận hệ số. Hãy kiểm tra điện áp trước khi hiệu chỉnh lại.</translation>
+    </message>
+    <message>
+        <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
+        <translation>Đã đặt hệ số điện áp là %1. Drone hiện đo %2 V.</translation>
+    </message>
+    <message>
+        <source>Setting the voltage multiplier to %1…</source>
+        <translation>Đang đặt hệ số điện áp là %1…</translation>
     </message>
 </context>
 <context>
@@ -8161,6 +8201,10 @@
         <source>Done</source>
         <translation>Xong</translation>
     </message>
+    <message>
+        <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
+        <translation>Hiệu chỉnh ESC có thể vẫn đang bật: hãy giữ cánh quạt được tháo ở lần khởi động tới.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8722,6 +8766,14 @@
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
         <translation>Động cơ đã dừng trên không (dừng khẩn cấp hoặc rơi). Hãy kiểm tra drone trước chuyến bay tiếp theo.</translation>
     </message>
+    <message>
+        <source>Sending the rest of the mission to the drone…</source>
+        <translation>Đang gửi phần còn lại của nhiệm vụ tới drone…</translation>
+    </message>
+    <message>
+        <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
+        <translation>Drone không nhận phần còn lại của nhiệm vụ. Hãy kiểm tra kết nối và chạm Tiếp tục lần nữa.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
@@ -9260,6 +9312,10 @@
     <message>
         <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
         <translation>Đã đổi chế độ bay sang Giữ vị trí (phi công) (drone khởi động ở Stabilize).</translation>
+    </message>
+    <message>
+        <source>ESC calibration was still on in the drone: turned off.</source>
+        <translation>Hiệu chỉnh ESC trong drone vẫn đang bật: đã tắt.</translation>
     </message>
 </context>
 <context>

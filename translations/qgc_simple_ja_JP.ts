@@ -1164,10 +1164,6 @@
         <translation>経路上に制限区域はありません</translation>
     </message>
     <message>
-        <source>No zone data — check the zones yourself</source>
-        <translation>ゾーンデータなし — ゾーンを自分で確認してください</translation>
-    </message>
-    <message>
         <source>The route enters a no-fly zone (%1). Move the area.</source>
         <translation>経路が飛行禁止ゾーン（%1）に入ります。エリアを移動してください。</translation>
     </message>
@@ -1198,6 +1194,14 @@
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
         <translation>ミッション飛行中 — 新しいミッションを送る前に一時停止または着陸してください</translation>
+    </message>
+    <message>
+        <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
+        <translation>このミッションの高度はホーム基準ではありません（ミッションファイルの設定）。アプリでミッションを作り直してください。</translation>
+    </message>
+    <message>
+        <source>No zone data for the whole route — check the zones yourself</source>
+        <translation>経路全体のゾーンデータがありません — ゾーンを自分で確認してください</translation>
     </message>
 </context>
 <context>
@@ -1608,6 +1612,10 @@
     <message>
         <source>Flight log problem (SD card in the drone).</source>
         <translation>フライトログの問題です（機体の SD カード）。</translation>
+    </message>
+    <message>
+        <source>No zone data loaded here — check the zones yourself</source>
+        <translation>ここのゾーンデータが読み込まれていません — ゾーンを自分で確認してください</translation>
     </message>
 </context>
 <context>
@@ -4346,6 +4354,30 @@
         <source>Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).</source>
         <translation>より近い地点を選択してください。上限は 設定 › 飛行画面（詳細モード）にあります。</translation>
     </message>
+    <message>
+        <source>Inside %1 — Return home would land there</source>
+        <translation>%1 内 — 帰還するとそこに着陸します</translation>
+    </message>
+    <message>
+        <source>The way home crosses %1</source>
+        <translation>帰還経路が %1 を横切ります</translation>
+    </message>
+    <message>
+        <source>The drone would be outside the fence around the new home (%1)</source>
+        <translation>新しいホームの周りのジオフェンスの外に機体が出ます（%1）</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
+        <translation>機体に近い地点を選択してください。ジオフェンスがすぐに帰還を始めます。</translation>
+    </message>
+    <message>
+        <source>Too far — up to %1 from the drone</source>
+        <translation>遠すぎます — 機体から最大 %1</translation>
+    </message>
+    <message>
+        <source>Choose a closer point.</source>
+        <translation>もっと近い地点を選択してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6814,10 +6846,6 @@
         <translation>キャリブレーション</translation>
     </message>
     <message>
-        <source>Voltage multiplier set to %1.</source>
-        <translation>電圧倍率を %1 に設定しました。</translation>
-    </message>
-    <message>
         <source>Current sensor</source>
         <translation>電流センサー</translation>
     </message>
@@ -6836,6 +6864,18 @@
     <message>
         <source>Start</source>
         <translation>開始</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
+        <translation>機体が倍率を確認しませんでした。もう一度キャリブレーションする前に電圧を確認してください。</translation>
+    </message>
+    <message>
+        <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
+        <translation>電圧倍率を %1 に設定しました。機体の測定値は %2 V です。</translation>
+    </message>
+    <message>
+        <source>Setting the voltage multiplier to %1…</source>
+        <translation>電圧倍率を %1 に設定中…</translation>
     </message>
 </context>
 <context>
@@ -8161,6 +8201,10 @@
         <source>Done</source>
         <translation>完了</translation>
     </message>
+    <message>
+        <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
+        <translation>ESC キャリブレーションがまだオンの可能性があります：次の起動時もプロペラを外したままにしてください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8722,6 +8766,14 @@
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
         <translation>空中でモーターが停止しました（緊急停止または墜落）。次の飛行の前に機体を点検してください。</translation>
     </message>
+    <message>
+        <source>Sending the rest of the mission to the drone…</source>
+        <translation>残りのミッションを機体へ送信中…</translation>
+    </message>
+    <message>
+        <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
+        <translation>機体が残りのミッションを受け取りませんでした。接続を確認し、もう一度「再開」をタップしてください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
@@ -9260,6 +9312,10 @@
     <message>
         <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
         <translation>飛行モードを位置保持（操縦者）に変更しました（機体は Stabilize で起動）。</translation>
+    </message>
+    <message>
+        <source>ESC calibration was still on in the drone: turned off.</source>
+        <translation>機体の ESC キャリブレーションがまだオンだったため、オフにしました。</translation>
     </message>
 </context>
 <context>

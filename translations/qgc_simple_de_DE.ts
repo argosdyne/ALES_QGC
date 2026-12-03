@@ -1164,10 +1164,6 @@
         <translation>Keine Beschränkungszone auf der Route</translation>
     </message>
     <message>
-        <source>No zone data — check the zones yourself</source>
-        <translation>Keine Zonendaten — Zonen selbst prüfen</translation>
-    </message>
-    <message>
         <source>The route enters a no-fly zone (%1). Move the area.</source>
         <translation>Die Route führt in eine Flugverbotszone (%1). Fläche verschieben.</translation>
     </message>
@@ -1198,6 +1194,14 @@
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
         <translation>Mission läuft — vor dem Senden einer neuen anhalten oder landen</translation>
+    </message>
+    <message>
+        <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
+        <translation>Die Höhen in diesem Plan beziehen sich nicht auf den Startpunkt (in der Plandatei gesetzt). Den Plan in der App neu erstellen.</translation>
+    </message>
+    <message>
+        <source>No zone data for the whole route — check the zones yourself</source>
+        <translation>Keine Zonendaten für die ganze Route — Zonen selbst prüfen</translation>
     </message>
 </context>
 <context>
@@ -1608,6 +1612,10 @@
     <message>
         <source>Flight log problem (SD card in the drone).</source>
         <translation>Problem mit dem Fluglog (SD-Karte in der Drohne).</translation>
+    </message>
+    <message>
+        <source>No zone data loaded here — check the zones yourself</source>
+        <translation>Hier keine Zonendaten geladen — Zonen selbst prüfen</translation>
     </message>
 </context>
 <context>
@@ -4346,6 +4354,30 @@
         <source>Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).</source>
         <translation>Einen näheren Punkt wählen. Die Grenze steht unter Einstellungen › Flugbildschirm (Erweiterter Modus).</translation>
     </message>
+    <message>
+        <source>Inside %1 — Return home would land there</source>
+        <translation>In %1 — die Rückkehr würde dort landen</translation>
+    </message>
+    <message>
+        <source>The way home crosses %1</source>
+        <translation>Der Rückweg kreuzt %1</translation>
+    </message>
+    <message>
+        <source>The drone would be outside the fence around the new home (%1)</source>
+        <translation>Die Drohne wäre außerhalb des Geofence um den neuen Startpunkt (%1)</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
+        <translation>Einen Punkt näher an der Drohne wählen. Der Geofence würde sofort die Rückkehr starten.</translation>
+    </message>
+    <message>
+        <source>Too far — up to %1 from the drone</source>
+        <translation>Zu weit — bis %1 von der Drohne</translation>
+    </message>
+    <message>
+        <source>Choose a closer point.</source>
+        <translation>Einen näheren Punkt wählen.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6815,10 +6847,6 @@
         <translation>Kalibrieren</translation>
     </message>
     <message>
-        <source>Voltage multiplier set to %1.</source>
-        <translation>Spannungsfaktor auf %1 gesetzt.</translation>
-    </message>
-    <message>
         <source>Current sensor</source>
         <translation>Stromsensor</translation>
     </message>
@@ -6837,6 +6865,18 @@
     <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
+        <translation>Die Drohne hat den Faktor nicht bestätigt. Die Spannung prüfen, bevor erneut kalibriert wird.</translation>
+    </message>
+    <message>
+        <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
+        <translation>Spannungsfaktor auf %1 gesetzt. Die Drohne misst jetzt %2 V.</translation>
+    </message>
+    <message>
+        <source>Setting the voltage multiplier to %1…</source>
+        <translation>Spannungsfaktor wird auf %1 gesetzt…</translation>
     </message>
 </context>
 <context>
@@ -8165,6 +8205,10 @@
         <source>Done</source>
         <translation>Fertig</translation>
     </message>
+    <message>
+        <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
+        <translation>Die ESC-Kalibrierung kann noch eingeschaltet sein: beim nächsten Start die Propeller abgenommen lassen.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8730,6 +8774,14 @@
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
         <translation>Die Motoren haben in der Luft gestoppt (Not-Aus oder Absturz). Prüfen Sie die Drohne vor dem nächsten Flug.</translation>
     </message>
+    <message>
+        <source>Sending the rest of the mission to the drone…</source>
+        <translation>Der Rest der Mission wird an die Drohne gesendet…</translation>
+    </message>
+    <message>
+        <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
+        <translation>Die Drohne hat den Rest der Mission nicht übernommen. Die Verbindung prüfen und erneut auf Fortsetzen tippen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
@@ -9268,6 +9320,10 @@
     <message>
         <source>Flight mode changed to Position hold (the drone started in Stabilize).</source>
         <translation>Flugmodus auf Position halten (Pilot) gestellt (die Drohne startete in Stabilize).</translation>
+    </message>
+    <message>
+        <source>ESC calibration was still on in the drone: turned off.</source>
+        <translation>Die ESC-Kalibrierung war in der Drohne noch eingeschaltet: ausgeschaltet.</translation>
     </message>
 </context>
 <context>
