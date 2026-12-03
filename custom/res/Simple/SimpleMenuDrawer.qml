@@ -217,7 +217,7 @@ Item {
                     model: drawer._profileNames
                     SButton {
                         designHeight: 72; textSize: 24
-                        kind: Number(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue) === index ? "primary" : "secondary"
+                        kind: Number(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue) === index ? "selected" : "secondary"
                         text: modelData
                         enabled_: !drawer.vs.armed
                         onClicked: QGroundControl.corePlugin.settings.simpleProductProfile.rawValue = index

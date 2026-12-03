@@ -1,7 +1,8 @@
 import QtQuick 2.12
 import "."
 
-// Status chip (Figma S66, 00 Overview §10): tinted background + icon, text in the normal text colour.
+// Status chip / badge (Figma S66, 00 Overview §10; v1.2 S58 badges): round, tinted background, icon and text in the
+// status colour (red text uses status/criticalText).
 // level: ok (green, protected) | warn (orange, action needed) | danger (red) | info (blue, cannot be changed) | off
 Rectangle {
     id: chip
@@ -22,6 +23,7 @@ Rectangle {
             name: chip.level === "ok" ? "check" : chip.level === "info" ? "info" : chip.level === "off" ? "info" : "warn"
             size: 28; color: chip._c
         }
-        SText { anchors.verticalCenter: parent.verticalCenter; text: chip.text; size: 22; medium: true }
+        SText { anchors.verticalCenter: parent.verticalCenter; text: chip.text; size: 22; medium: true
+                color: chip.level === "danger" ? SimpleTheme.textDanger : chip.level === "off" ? SimpleTheme.textSecondary : chip._c }
     }
 }

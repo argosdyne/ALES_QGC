@@ -1,5 +1,8 @@
 /****************************************************************************
  * AQGC Simple UI — S02 pre-flight check (plain-language items, FC text in one grey line)
+ * v1.2: 640 px panel next to the camera panel; the subtitle says what blocks take-off; a blocking item is tint + red
+ * border with a Fix button, a caution item tint + orange border. Take off is the rail button (or the button below when
+ * everything is ready).
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
@@ -10,11 +13,12 @@ SPanel {
     property var vs
     signal takeoffRequested()
 
-    width:  SimpleTheme.px(980)
-    // grows with wrapped item details; SPanel body margins: top 112, bottom 24
-    height: Math.max(SimpleTheme.px(820), listCol.implicitHeight + SimpleTheme.px(136))
+    width:  SimpleTheme.px(640)
+    // grows with wrapped item details; SPanel body margins: top 130, bottom 24
+    height: listCol.implicitHeight + SimpleTheme.px(154)
     title: qsTr("Pre-flight check")
-    titleIcon: "check"
+    subtitle: vs.readyToTakeOff ? "" : qsTr("Fix the red items to take off")
+    subtitleColor: SimpleTheme.warn
 
     // ST-07 (payload test 2026-11-20 #54): the FC PreArm text in plain words, under the item it is about (GPS texts under
     // GPS, not under Sensors). Unknown texts are shown without the "PreArm: " prefix.
@@ -62,13 +66,13 @@ SPanel {
     Column {
         id: listCol
         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
-        spacing: SimpleTheme.px(10)
+        spacing: SimpleTheme.px(8)
         Repeater {
             model: sheet._items
             Rectangle {
                 width: parent.width
-                height: Math.max(SimpleTheme.px(86), itemText.implicitHeight + SimpleTheme.px(24))   // long details wrap
-                radius: SimpleTheme.px(16)
+                height: Math.max(SimpleTheme.px(78), itemText.implicitHeight + SimpleTheme.px(20))   // long details wrap
+                radius: SimpleTheme.px(8)
                 color: modelData.ok ? (modelData.warn ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.surfaceRaised) : SimpleTheme.tint(SimpleTheme.danger)
                 border.width: modelData.ok && !modelData.warn ? 0 : SimpleTheme.px(2)
                 border.color: modelData.ok ? SimpleTheme.warn : SimpleTheme.danger
@@ -83,21 +87,23 @@ SPanel {
                     anchors.left: ic.right; anchors.leftMargin: SimpleTheme.px(16)
                     anchors.right: fixBtn.visible ? fixBtn.left : parent.right; anchors.rightMargin: SimpleTheme.px(16)
                     anchors.verticalCenter: parent.verticalCenter
-                    SText { width: parent.width; text: modelData.title; size: 28; medium: true }
-                    SText { width: parent.width; text: modelData.detail; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
+                    SText { width: parent.width; text: modelData.title; size: 26; medium: true }
+                    SText { width: parent.width; text: modelData.detail; size: 20; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
                 }
                 SButton {
                     id: fixBtn
                     visible: !!modelData.fix
                     anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
                     designHeight: 64; textSize: 24
+                    kind: "danger"
                     text: qsTr("Fix")
                     onClicked: simpleRoot.requestAdvanced("setup")
                 }
             }
         }
-        Item { width: 1; height: SimpleTheme.px(8) }
+        Item { visible: vs.readyToTakeOff; width: 1; height: SimpleTheme.px(8) }
         SButton {
+            visible: vs.readyToTakeOff
             width: parent.width
             kind: "primary"
             icon: "takeoff"

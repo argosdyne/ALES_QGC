@@ -115,7 +115,7 @@ SPanel {
                     visible: modelData <= sheet._maxD && modelData >= sheet._minD
                     width: SimpleTheme.px(150); designHeight: 80; textSize: 26
                     text: modelData + " " + sheet._vu
-                    kind: sheet.targetD === modelData ? "primary" : "secondary"
+                    kind: sheet.targetD === modelData ? "selected" : "secondary"
                     onClicked: sheet._set(modelData)
                 }
             }

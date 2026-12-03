@@ -195,13 +195,13 @@ SPanel {
                 spacing: SimpleTheme.px(12)
                 SButton {
                     designHeight: 80; textSize: 26; text: qsTr("Power on"); icon: "power"
-                    kind: pp._st.powerOn && !pp._st.powerOffPending ? "primary" : "secondary"
+                    kind: pp._st.powerOn && !pp._st.powerOffPending ? "selected" : "secondary"
                     enabled_: tc.ctrl && !pp._st.powerOn && !pp._st.noPower
                     onClicked: pp._st.setPowerOn(true)
                 }
                 SButton {
                     designHeight: 80; textSize: 26; text: qsTr("Power off")
-                    kind: !pp._st.powerOn ? "primary" : "secondary"
+                    kind: !pp._st.powerOn ? "selected" : "secondary"
                     enabled_: tc.ctrl && pp._st.powerOn && !pp._st.powerOffPending && !pp._st.noPower
                     onClicked: pp._st.setPowerOn(false)       // in flight the station asks for a slide confirmation
                 }

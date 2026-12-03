@@ -467,6 +467,21 @@ Item {
                             : wiz._planName === "" ? qsTr("New mission · not saved") : wiz._planName }
             }
         }
+        // S07: "Saved missions" at the right of the header
+        Item {
+            objectName: "chooseSaved"
+            visible: wiz.step === "choose"
+            anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter
+            width: savedRow.implicitWidth; height: SimpleTheme.px(80)
+            Row {
+                id: savedRow
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: SimpleTheme.px(12)
+                SIcon { name: "folder"; size: 40; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                SText { text: qsTr("Saved missions"); size: 28; color: SimpleTheme.textSecondary }
+            }
+            MouseArea { anchors.fill: parent; onClicked: wiz.step = "saved" }
+        }
         Row {
             visible: wiz.step !== "choose"
             anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
@@ -503,20 +518,22 @@ Item {
         }
     }
 
-    //------------------------------------------------------------------ S07 choose a task
+    //------------------------------------------------------------------ S07 choose a task (v1.2: cards over the dimmed map,
+    // icon on a filled green square; the cards have no green border: green marks a choice, not every card)
     Rectangle {
         visible: wiz.step === "choose"
         anchors.top: header.bottom; anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right
-        color: SimpleTheme.bgBase
+        color: SimpleTheme.withAlpha(SimpleTheme.bgBase, 0.72)
         MouseArea { anchors.fill: parent }
         Grid {
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: SimpleTheme.px(48)
             columns: 3
-            spacing: SimpleTheme.px(28)
+            spacing: SimpleTheme.px(26)
             Repeater {
                 model: [
-                    { key: "area",      icon: "grid",      title: qsTr("Area mapping"),      sub: qsTr("Photos of a field or site for a 2D map or 3D model"), ok: true },
                     { key: "waypoint",  icon: "pin",       title: qsTr("Waypoint flight"),   sub: qsTr("Fly through points you tap on the map"),            ok: true },
+                    { key: "area",      icon: "grid",      title: qsTr("Area mapping"),      sub: qsTr("Photos of a field or site for a 2D map or 3D model"), ok: true },
                     { key: "corridor",  icon: "corridor",  title: qsTr("Corridor mapping"),  sub: qsTr("Road, canal or power line"),                         ok: true },
                     { key: "structure", icon: "structure", title: qsTr("Structure scan"),    sub: qsTr("Circles around a tower or building"),               ok: true },
                     { key: "lidar",     icon: "lidar",     title: qsTr("LiDAR survey"),      sub: qsTr("YellowScan with init path"),                        ok: wiz._ysOn,
@@ -525,18 +542,24 @@ Item {
                 ].concat(QGroundControl.corePlugin.advancedMode ? [
                     { key: "editor",    icon: "sliders",   title: qsTr("Mission editor"),    sub: qsTr("Every item, fence and rally points (Advanced)"),     ok: true } ] : [])
                 Rectangle {
-                    width: SimpleTheme.px(500); height: SimpleTheme.px(260); radius: SimpleTheme.px(16)
-                    color: SimpleTheme.surfaceRaised
-                    border.width: modelData.ok ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
-                    opacity: modelData.ok ? 1 : 0.45
+                    width: SimpleTheme.px(558); height: SimpleTheme.px(QGroundControl.corePlugin.advancedMode ? 250 : 298); radius: SimpleTheme.px(12)   // 3 rows in Advanced
+                    color: cardMouse.pressed ? SimpleTheme.surfaceControl : SimpleTheme.surfaceRaised
+                    border.width: 1; border.color: SimpleTheme.line
                     Column {
-                        anchors.fill: parent; anchors.margins: SimpleTheme.px(28)
-                        spacing: SimpleTheme.px(12)
-                        SIcon { name: modelData.icon; size: 64; color: modelData.ok ? SimpleTheme.ok : SimpleTheme.textSecondary }
+                        opacity: modelData.ok ? 1 : 0.4     // card stays opaque over the map; only its content fades
+                        anchors.fill: parent; anchors.margins: SimpleTheme.px(QGroundControl.corePlugin.advancedMode ? 24 : 32)
+                        spacing: SimpleTheme.px(QGroundControl.corePlugin.advancedMode ? 10 : 14)
+                        Rectangle {
+                            width: SimpleTheme.px(QGroundControl.corePlugin.advancedMode ? 72 : 88); height: width; radius: SimpleTheme.px(8)
+                            color: SimpleTheme.brandGreen
+                            SIcon { anchors.centerIn: parent; name: modelData.icon; size: 48; color: SimpleTheme.textOnAccent }
+                        }
                         SText { text: modelData.title; size: 32; bold: true }
-                        SText { width: parent.width; text: modelData.ok ? modelData.sub : modelData.off ? modelData.off : qsTr("Next version"); size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
+                        SText { width: parent.width; text: modelData.sub; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
+                        SText { visible: !modelData.ok; width: parent.width; text: modelData.off ? modelData.off : qsTr("Next version")
+                                size: 18; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
                     }
-                    MouseArea { anchors.fill: parent; enabled: modelData.ok
+                    MouseArea { id: cardMouse; anchors.fill: parent; enabled: modelData.ok
                                 onClicked: modelData.key === "waypoint" ? wiz.createWaypointFlight()
                                          : modelData.key === "editor" ? wiz.openEditor()
                                          : modelData.key === "open" ? wiz.step = "saved"

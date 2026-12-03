@@ -122,7 +122,7 @@ Flickable {
                         SButton {
                             readonly property var f: tn.p("AUTOTUNE_AXES")
                             readonly property bool on: { tn.rev; return !!f && (Number(f.rawValue) & modelData.bit) !== 0 }
-                            designHeight: 64; textSize: 22; kind: on ? "primary" : "secondary"; text: modelData.t
+                            designHeight: 64; textSize: 22; kind: on ? "selected" : "secondary"; text: modelData.t
                             onClicked: { var old = Number(f.rawValue); f.value = old ^ modelData.bit; tn.log("AUTOTUNE_AXES " + old + " -> " + (old ^ modelData.bit)); tn.rev++ }
                         }
                     }

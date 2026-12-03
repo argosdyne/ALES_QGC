@@ -82,7 +82,7 @@ Flickable {
                             model: f ? f.enumStrings : []
                             SButton {
                                 designHeight: 64; textSize: 22
-                                kind: f && f.enumIndex === index ? "primary" : "secondary"
+                                kind: f && f.enumIndex === index ? "selected" : "secondary"
                                 text: fm.plainOf(Number(f.enumValues[index]), modelData)
                                 onClicked: {
                                     var pos = fm.editing

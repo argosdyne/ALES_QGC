@@ -146,6 +146,7 @@ Rectangle {
             Rectangle {
                 id: ib; x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter
                 width: SimpleTheme.px(64); height: width; radius: SimpleTheme.px(12); color: SimpleTheme.accentTint
+                border.width: SimpleTheme.px(2); border.color: SimpleTheme.brandGreen
                 SIcon { anchors.centerIn: parent; name: MissionInfo.iconFor(parent.parent._info ? parent.parent._info.kind : ""); size: 36; color: SimpleTheme.brandGreen }
             }
             Column {
@@ -270,7 +271,8 @@ Rectangle {
                         : !previewBox.readable || (previewBox.ctrl && !previewBox.loaded && !previewTimer.running) ? qsTr("This file could not be read.") : qsTr("Loading…") }
             Row {
                 spacing: SimpleTheme.px(12)
-                SButton { kind: "primary"; text: qsTr("Open"); enabled_: previewBox.readable; onClicked: sm.openRequested(sm.selected) }
+                // v1.2 S24: "New mission" is the one green button, so Open is a selected-style button
+                SButton { kind: "selected"; text: qsTr("Open"); enabled_: previewBox.readable; onClicked: sm.openRequested(sm.selected) }
                 SButton { text: qsTr("Rename"); enabled_: previewBox.loaded; onClicked: { renameField.text = sm.baseName(sm.selected); renameField.reset(); renameSheet.visible = true } }
                 SButton { text: qsTr("Export"); enabled_: previewBox.loaded; onClicked: { fileDialog.forExport = true; fileDialog.nameFilters = ["*.plan"]; fileDialog.title = qsTr("Export a copy"); fileDialog.openForSave() } }
                 SButton { kind: "danger"; text: qsTr("Delete"); onClicked: deleteSheet.visible = true }

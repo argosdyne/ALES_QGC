@@ -150,7 +150,7 @@ SPanel {
                                 designHeight: 64; textSize: 22
                                 text: object.label
                                 enabled_: !!more._veh
-                                kind: more.customAsk === index ? "primary" : "secondary"
+                                kind: more.customAsk === index ? "selected" : "secondary"
                                 onClicked: if (enabled_) more.customAsk = index
                             }
                         }

@@ -125,6 +125,7 @@ Item {
         canGoBack:          fly.canGoBack
         payloadCount:       payloadPanel.count
         payloadsOpen:       fly.payloadsOpen
+        modeOpen:           fly.sheet === "mode"
         onMenuClicked:      simpleRoot.openMenu()
         onBackClicked:      fly.goBack()
         onPayloadsClicked:  { fly.closeTapMenu(); fly.cameraOpen = false; fly.payloadsOpen = !fly.payloadsOpen }
@@ -822,7 +823,9 @@ Item {
 
     SimplePreflightSheet {
         visible: fly.sheet === "preflight"
-        anchors.centerIn: parent
+        // v1.2 S02: next to the camera panel, under the status strip
+        x: (rail.visible ? rail.x : parent.width) - width - SimpleTheme.px(16)
+        y: topBar.height + SimpleTheme.px(16)
         vs: fly.vs
         onCloseRequested: fly.closeSheet()
         onTakeoffRequested: fly.openSheet("takeoff")
@@ -855,7 +858,9 @@ Item {
     }
     SimpleModeSheet {
         visible: fly.sheet === "mode"
-        anchors.centerIn: parent
+        // v1.2 S28: under the flight mode button, right of the navigation rail
+        x: SimpleTheme.px(176)
+        y: topBar.height + SimpleTheme.px(16)
         vehicle: fly._veh
         onCloseRequested: fly.closeSheet()
         onRtlRequested:   fly.openSheet("rtl")       // S79: same slide-to-confirm as Simple

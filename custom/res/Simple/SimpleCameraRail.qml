@@ -249,20 +249,22 @@ Rectangle {
                     SSegmented { designWidth: 220; height: SimpleTheme.px(56); textSize: 18; model: [qsTr("Off"), qsTr("2 s"), qsTr("5 s")]
                                  currentIndex: parent.parent._h ? parent.parent._h.autoIndex : 0; onActivated: parent.parent._h.setAuto(index) }
                 }
-                // Exposure (EV)
-                Rectangle {
+                // Exposure (EV): name above, − value + below (the row is too narrow for a long name beside the buttons)
+                Column {
                     readonly property var _h: parent._h
                     visible: !!_h && !!_h.evFact && !_h._thermal
-                    width: parent.width; height: SimpleTheme.px(64); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
-                    SText { anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter
-                            text: qsTr("EV"); size: 18; color: SimpleTheme.textSecondary }
-                    Row {
-                        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(6); anchors.verticalCenter: parent.verticalCenter
-                        spacing: SimpleTheme.px(4)
-                        SRoundIconButton { designWidth: 52; designHeight: 52; radius: SimpleTheme.px(8); iconSize: 26; icon: "minus"; onClicked: parent.parent._h.stepEv(-1) }
-                        SText { width: SimpleTheme.px(56); horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width; spacing: SimpleTheme.px(6)
+                    SText { text: qsTr("EV"); size: 16; color: SimpleTheme.textTertiary }
+                    Rectangle {
+                        width: parent.width; height: SimpleTheme.px(64); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
+                        SRoundIconButton { designWidth: 52; designHeight: 52; radius: SimpleTheme.px(8); iconSize: 26; icon: "minus"
+                            anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(6); anchors.verticalCenter: parent.verticalCenter
+                            onClicked: parent.parent._h.stepEv(-1) }
+                        SText { anchors.centerIn: parent; width: SimpleTheme.px(96); horizontalAlignment: Text.AlignHCenter
                                 size: 20; bold: true; fitMin: 0.7; text: parent.parent._h && parent.parent._h.evFact ? parent.parent._h.evFact.enumStringValue : "—" }
-                        SRoundIconButton { designWidth: 52; designHeight: 52; radius: SimpleTheme.px(8); iconSize: 26; icon: "plus"; onClicked: parent.parent._h.stepEv(1) }
+                        SRoundIconButton { designWidth: 52; designHeight: 52; radius: SimpleTheme.px(8); iconSize: 26; icon: "plus"
+                            anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(6); anchors.verticalCenter: parent.verticalCenter
+                            onClicked: parent.parent._h.stepEv(1) }
                     }
                 }
                 // Grid lines

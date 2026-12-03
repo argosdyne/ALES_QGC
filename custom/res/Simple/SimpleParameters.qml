@@ -355,7 +355,7 @@ Rectangle {
                                 Repeater {
                                     model: ed.fact && ed.fact.bitmaskStrings.length === 0 ? ed.fact.enumStrings : []
                                     SButton { width: pCol.width; designHeight: 64; textSize: 22
-                                              kind: ed.fact && ed.fact.enumIndex === index ? "primary" : "secondary"
+                                              kind: ed.fact && ed.fact.enumIndex === index ? "selected" : "secondary"
                                               text: modelData; onClicked: ed.apply(ed.fact.enumValues[index]) }
                                 }
                             }

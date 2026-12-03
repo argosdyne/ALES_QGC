@@ -13,6 +13,7 @@ Rectangle {
     property bool canGoBack:    false   // something to go back from (an open panel, the video as main view)
     property int  payloadCount: 0
     property bool payloadsOpen: false
+    property bool modeOpen:     false   // S28 sheet open: the mode button is the selected place (tint + border)
     signal menuClicked()                // kept for callers; the menu button is in the navigation rail now
     signal statusClicked()
     signal backClicked()
@@ -121,7 +122,8 @@ Rectangle {
             height: SimpleTheme.px(74)
             width:  modeRow.implicitWidth + SimpleTheme.px(36)
             radius: SimpleTheme.px(8)
-            color:  SimpleTheme.surfaceRaised
+            color:  bar.modeOpen ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
+            border.width: bar.modeOpen ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
             Row {
                 id: modeRow
                 anchors.centerIn: parent
