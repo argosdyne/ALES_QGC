@@ -37,7 +37,19 @@ Rectangle {
     property real   battStart: NaN
     property real   battEnd: NaN
     property string reason: ""
-    property bool   resumed: false
+    property bool   resumed: false                    // the drone confirmed the shortened mission (resumeMissionReady)
+    // Continue builds and uploads the shortened mission: "Ready" only after the drone took it, failures are shown and
+    // Continue stays for a retry (code review 2026-12-04: Ready was shown before the upload, failures went to a hidden dialog)
+    property bool   resuming: false
+    property bool   resumeFailed: false
+    Connections {
+        target: mr.plan ? mr.plan.missionController : null
+        enabled: mr.resuming
+        function onResumeMissionReady() { resumeTimeout.stop(); mr.resuming = false; mr.resumed = true }
+        function onResumeMissionUploadFail() { resumeTimeout.stop(); mr.resuming = false; mr.resumeFailed = true }
+    }
+    // generateResumeMission returns without a signal during a transfer or with a jump in the mission
+    Timer { id: resumeTimeout; interval: 20000; onTriggered: if (mr.resuming) { mr.resuming = false; mr.resumeFailed = true } }
     property bool   canResume: false                  // classic showResumeMission at the decision
     property bool   stoppedInAir: false               // disarmed in the air (emergency stop, crash)
     property real   _altAtDisarm: NaN
@@ -54,7 +66,7 @@ Rectangle {
     on_ArmedChanged: {
         if (_armed) {
             _wasArmed = true; _wasInMission = _inMission; _battAtArm = vs.batteryPct
-            shown = false; resumed = false
+            shown = false; resumed = false; resuming = false; resumeFailed = false
         } else if (_wasArmed) {
             if (_wasInMission && plan && plan.missionController.containsItems) {
                 var ft = String(vs.vehicle.getFact("flightTime").valueString)
@@ -159,6 +171,8 @@ Rectangle {
             width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
             text: (mr.logSaved ? qsTr("Flight log saved.") + " " : "")
                 + (mr.resumed ? qsTr("Ready: the next flight starts at waypoint %1.").arg(mr.resumeIndex)
+                   : mr.resuming ? qsTr("Sending the rest of the mission to the drone…")
+                   : mr.resumeFailed ? qsTr("The drone did not take the rest of the mission. Check the connection and tap Continue again.")
                    : mr.finished || !mr.canResume ? qsTr("The mission stays on the drone: Start mission flies it again.")
                    : qsTr("Next flight can continue from waypoint %1 (photos already taken are kept).").arg(mr.resumeIndex))
         }
@@ -186,10 +200,13 @@ Rectangle {
                 readonly property bool _close: mr.finished || mr.resumed || !mr.canResume
                 icon: _close ? "" : "plan"
                 text: _close ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)
+                enabled_: _close || (!mr.resuming && !!mr.vs && mr.vs.connected)      // not while sending, not without a link
                 onClicked: {
                     if (_close) { mr.shown = false; return }
+                    mr.resumeFailed = false
+                    mr.resuming = true
+                    resumeTimeout.restart()
                     mr.guided.executeAction(mr.guided.actionResumeMission, null, null)
-                    mr.resumed = true
                 }
             }
         }
