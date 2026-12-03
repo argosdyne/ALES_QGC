@@ -117,8 +117,8 @@ Reply to the user in Korean unless they write in English.
   when there is nothing to close. **Take-off** rail button is green only when ready. **Drone name** = SimpleReference
   product (AQUILA-3F) for ArduPilot multirotors, else the vehicle type. **No blur** on the camera panel (translucent).
   S03 take-off has four height presets + slide (the stepper is not in v1.2). Satellite/hybrid map darkened 28 % and the
-  home point purple `#a688ff` (core, Simple mode only). Korean "임무" (old strings) and "미션" (v1.2 Figma) are still
-  mixed: ask the user which one before a translation pass.
+  home point purple `#a688ff` (core, Simple mode only). Korean term for mission = **미션** (user 2026-12-03; every 임무
+  in the Korean translations was replaced, 임무장비 = payload equipment stays). Use 미션 in new Korean strings.
 - Settings › Safety (2026-11-14): failsafe actions in plain words; no-protection values in orange; battery level from the drone.
 - First start (2026-11-14, S57): one welcome screen (language + Metric/Imperial); classic QGC first-run prompts are
   not shown. Planning vehicle without a drone = **ArduPilot multicopter**. Company drones run ArduPilot.
@@ -267,7 +267,9 @@ Reply to the user in Korean unless they write in English.
 - Slow mode (user 2026-11-28, option 1): until the firmware has `SLOW_ON` (plan A switch S104 / S105,
   `custom/docs/TASK-firmware-low-speed-mode.md`) Advanced S79 lists Slow (mode 30) under OTHER (EU C2 needs a
   low-speed mode the pilot can choose). A drone without mode 30 answers "No such mode 30": the mode is then hidden for
-  that drone. Remove the row when SLOW_ON exists. Simple S28 has no Slow.
+  that drone. Remove the row when SLOW_ON exists. Simple S28 also lists Slow since 2026-12-03 (user; Figma v1.2
+  S28b 631:7632: "Low speed · max 3 m/s", says that return home / missions / Go here fly at normal speed, because mode
+  30 limits only itself); S28 (386:67994) with the SLOW_ON switch stays the plan A design.
 - Traditional Chinese (Taiwan) zh_TW (2026-11-28, `support_multi_lang`, user: Taiwan drone terms from the web):
   `qgc_simple_zh_TW.ts` (glossary column "zh": DJI zh-TW wording, CAA 遙控無人機管理規則 禁航區 / 限航區, 繫留, 喊話器,
   探照燈, 訊號 not 信號; Microsoft zh-TW punctuation), core `qgc_source_zh_TW.ts` / `qgc_json_zh_TW.ts` taken from

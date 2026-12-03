@@ -909,10 +909,6 @@
         <translation>높이만 유지합니다 — 바람에 밀릴 수 있습니다</translation>
     </message>
     <message>
-        <source>Other flight modes are available in Advanced mode.</source>
-        <translation>다른 비행 모드는 고급 모드에서 쓸 수 있습니다.</translation>
-    </message>
-    <message>
         <source>Flight mode · all modes</source>
         <translation>비행 모드 · 전체</translation>
     </message>
@@ -1071,6 +1067,22 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>저속 · 최대 3 m/s</translation>
+    </message>
+    <message>
+        <source>Only in this mode. Return home, missions and Go here fly at normal speed.</source>
+        <translation>이 모드에서만 3 m/s 이하로 납니다. 귀환·미션·여기로 이동은 보통 속도입니다.</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>권장</translation>
+    </message>
+    <message>
+        <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
+        <translation>저속은 드론이 지원할 때만 나타납니다. 다른 비행 모드는 고급 모드에 있습니다.</translation>
     </message>
 </context>
 <context>

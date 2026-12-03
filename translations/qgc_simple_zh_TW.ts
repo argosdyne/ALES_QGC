@@ -909,10 +909,6 @@
         <translation>只保持高度——無人機會隨風飄移</translation>
     </message>
     <message>
-        <source>Other flight modes are available in Advanced mode.</source>
-        <translation>其他飛行模式可在進階模式中使用。</translation>
-    </message>
-    <message>
         <source>Flight mode · all modes</source>
         <translation>飛行模式 · 所有模式</translation>
     </message>
@@ -1071,6 +1067,22 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>沒有 GPS 保持。再點一下即可變更。</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>低速 · 最高 3 m/s</translation>
+    </message>
+    <message>
+        <source>Only in this mode. Return home, missions and Go here fly at normal speed.</source>
+        <translation>僅限此模式。返航、任務與飛往此處以一般速度飛行。</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>建議</translation>
+    </message>
+    <message>
+        <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
+        <translation>只有無人機支援時才會顯示低速。其他飛行模式在進階模式中。</translation>
     </message>
 </context>
 <context>

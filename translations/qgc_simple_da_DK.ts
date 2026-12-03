@@ -909,10 +909,6 @@
         <translation>Holder kun højde — dronen driver med vinden</translation>
     </message>
     <message>
-        <source>Other flight modes are available in Advanced mode.</source>
-        <translation>Andre flyvetilstande findes i avanceret tilstand.</translation>
-    </message>
-    <message>
         <source>Flight mode · all modes</source>
         <translation>Flyvetilstand · alle tilstande</translation>
     </message>
@@ -1071,6 +1067,22 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Lav fart · maks. 3 m/s</translation>
+    </message>
+    <message>
+        <source>Only in this mode. Return home, missions and Go here fly at normal speed.</source>
+        <translation>Kun i denne tilstand. Returner hjem, missioner og Flyv hertil flyver med normal fart.</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>Anbefalet</translation>
+    </message>
+    <message>
+        <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
+        <translation>Lav fart vises kun, når dronen har det. Andre flyvetilstande findes i Avanceret tilstand.</translation>
     </message>
 </context>
 <context>

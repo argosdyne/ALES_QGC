@@ -1,5 +1,6 @@
 /****************************************************************************
- * AQGC Simple UI — S28 flight mode: only Position hold / Altitude hold (Simple).
+ * AQGC Simple UI — S28 flight mode: Position hold / Altitude hold / Slow (Simple). Slow = ArduCopter mode 30 (Figma
+ * v1.2 S28b 631:7632, user 2026-12-03) until the firmware has the SLOW_ON switch (S28 / S104 / S105, plan A).
  * Advanced mode (Figma S79 129:40949, 2026-11-17): every mode the drone offers, grouped by use, plain name + ArduPilot
  * name; modes without GPS hold (Stabilize, Acro, Sport, Drift) are orange and ask first; Return home / Land go to the
  * same slide-to-confirm sheets as in Simple.
@@ -16,14 +17,18 @@ SPanel {
     signal modeRefused(string title)
     readonly property bool _adv: QGroundControl.corePlugin.advancedMode
     title: _adv ? qsTr("Flight mode · all modes") : qsTr("Flight mode")
-    width:  SimpleTheme.px(_adv ? 980 : 760)
-    height: _adv ? Math.min(SimpleTheme.px(900), advFlick.contentHeight + SimpleTheme.px(130)) : SimpleTheme.px(470)
+    width:  SimpleTheme.px(_adv ? 980 : 660)
+    height: _adv ? Math.min(SimpleTheme.px(900), advFlick.contentHeight + SimpleTheme.px(130))
+                 : simpleCol.implicitHeight + SimpleTheme.px(118)
     property string confirmMode: ""
 
     // ArduPilot names first, PX4 names second
     readonly property var _choices: [
-        { names: ["Loiter", "Position"],      title: qsTr("Position hold"), detail: qsTr("Holds position and height when you let go of the sticks") },
-        { names: ["Altitude Hold", "AltHold", "Altitude"], title: qsTr("Altitude hold"), detail: qsTr("Holds height only — the drone drifts with the wind") }
+        { names: ["Loiter", "Position"],      title: qsTr("Position hold"), detail: qsTr("Holds position and height when you let go of the sticks"), icon: "gps", rec: true },
+        { names: ["Altitude Hold", "AltHold", "Altitude"], title: qsTr("Altitude hold"), detail: qsTr("Holds height only — the drone drifts with the wind"), icon: "drone" },
+        // EU C2 low-speed mode the pilot can choose. Mode 30 limits the speed only while in it: return home, missions
+        // and Go here fly at their normal speed (the text says so). Hidden when the drone answers "No such mode 30".
+        { names: ["Slow"], title: qsTr("Low speed · max 3 m/s"), detail: qsTr("Only in this mode. Return home, missions and Go here fly at normal speed."), icon: "speed" }
     ]
     function _available(names) {
         if (!vehicle) return ""
@@ -126,29 +131,59 @@ SPanel {
     }
     onVisibleChanged: confirmMode = ""
 
-    // ------------------------------------------------ Simple: two modes
+    // ------------------------------------------------ Simple: three modes (S28 / S28b)
     Column {
+        id: simpleCol
         visible: !sheet._adv
-        anchors.fill: parent
-        spacing: SimpleTheme.px(12)
+        width: parent.width
+        spacing: SimpleTheme.px(14)
         Repeater {
             model: sheet._adv ? [] : sheet._choices
             Rectangle {
                 readonly property string modeName: sheet._available(modelData.names)
+                readonly property bool cur: !!sheet.vehicle && sheet.vehicle.flightMode === modeName
                 visible: modeName !== ""
-                width: parent.width; height: SimpleTheme.px(110); radius: SimpleTheme.px(16)
-                color: sheet.vehicle && sheet.vehicle.flightMode === modeName ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
-                border.width: sheet.vehicle && sheet.vehicle.flightMode === modeName ? SimpleTheme.px(2) : 0
+                width: parent.width; height: Math.max(SimpleTheme.px(99), textCol.implicitHeight + SimpleTheme.px(36)); radius: SimpleTheme.px(12)
+                color: cur ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
+                border.width: cur ? SimpleTheme.px(2) : 0
                 border.color: SimpleTheme.brandGreen
+                SIcon {
+                    x: SimpleTheme.px(22); anchors.verticalCenter: parent.verticalCenter
+                    name: modelData.icon; size: 40
+                    color: parent.cur ? SimpleTheme.brandGreen : SimpleTheme.textPrimary
+                }
                 Column {
-                    anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter
-                    SText { text: modelData.title; size: 30; bold: true }
-                    SText { text: modelData.detail; size: 22; color: SimpleTheme.textSecondary }
+                    id: textCol
+                    x: SimpleTheme.px(86); anchors.verticalCenter: parent.verticalCenter
+                    width: parent.width - SimpleTheme.px(86 + 80)
+                    spacing: SimpleTheme.px(4)
+                    Row {
+                        spacing: SimpleTheme.px(10)
+                        SText { text: modelData.title; size: 28; bold: true }
+                        Rectangle {
+                            visible: !!modelData.rec
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: recText.implicitWidth + SimpleTheme.px(20); height: SimpleTheme.px(28); radius: height / 2
+                            color: SimpleTheme.tint(SimpleTheme.ok)
+                            SText { id: recText; anchors.centerIn: parent; text: qsTr("Recommended"); size: 18; bold: true; color: SimpleTheme.ok }
+                        }
+                    }
+                    SText { width: parent.width; text: modelData.detail; size: 20; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
+                }
+                SIcon {
+                    visible: parent.cur
+                    anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter
+                    name: "check"; size: 32; color: SimpleTheme.brandGreen
                 }
                 MouseArea { anchors.fill: parent; onClicked: { sheet._setMode(parent.modeName, modelData.title); sheet.closeRequested() } }
             }
         }
-        SText { text: qsTr("Other flight modes are available in Advanced mode."); size: 22; color: SimpleTheme.textTertiary }
+        Row {
+            spacing: SimpleTheme.px(10)
+            SIcon { name: "lock"; size: 24; color: SimpleTheme.textTertiary }
+            SText { width: simpleCol.width - SimpleTheme.px(34); wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textTertiary
+                    text: qsTr("Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.") }
+        }
     }
 
     // ------------------------------------------------ Advanced: all modes (S79)

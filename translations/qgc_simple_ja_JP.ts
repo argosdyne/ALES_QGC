@@ -909,10 +909,6 @@
         <translation>高度のみ保持 — 機体は風で流されます</translation>
     </message>
     <message>
-        <source>Other flight modes are available in Advanced mode.</source>
-        <translation>その他のフライトモードは詳細モードで使用できます。</translation>
-    </message>
-    <message>
         <source>Flight mode · all modes</source>
         <translation>フライトモード · 全モード</translation>
     </message>
@@ -1071,6 +1067,22 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>GPS による保持なし。もう一度タップして変更。</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>低速 · 最大 3 m/s</translation>
+    </message>
+    <message>
+        <source>Only in this mode. Return home, missions and Go here fly at normal speed.</source>
+        <translation>このモードの間だけです。帰還・ミッション・ここへ飛行は通常の速度で飛びます。</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>推奨</translation>
+    </message>
+    <message>
+        <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
+        <translation>低速はドローンが対応している場合のみ表示されます。その他の飛行モードは詳細モードにあります。</translation>
     </message>
 </context>
 <context>

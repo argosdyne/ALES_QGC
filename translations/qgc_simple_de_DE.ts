@@ -909,10 +909,6 @@
         <translation>Hält nur die Höhe — die Drohne driftet mit dem Wind</translation>
     </message>
     <message>
-        <source>Other flight modes are available in Advanced mode.</source>
-        <translation>Weitere Flugmodi gibt es im erweiterten Modus.</translation>
-    </message>
-    <message>
         <source>Flight mode · all modes</source>
         <translation>Flugmodus · alle Modi</translation>
     </message>
@@ -1071,6 +1067,22 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Keine GPS-Haltung. Zum Ändern erneut tippen.</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Langsam · max. 3 m/s</translation>
+    </message>
+    <message>
+        <source>Only in this mode. Return home, missions and Go here fly at normal speed.</source>
+        <translation>Nur in diesem Modus. Rückkehr, Missionen und Hierhin fliegen fliegen mit normaler Geschwindigkeit.</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>Empfohlen</translation>
+    </message>
+    <message>
+        <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
+        <translation>Langsam erscheint nur, wenn die Drohne es kann. Weitere Flugmodi gibt es im erweiterten Modus.</translation>
     </message>
 </context>
 <context>

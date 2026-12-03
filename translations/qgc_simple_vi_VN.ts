@@ -909,10 +909,6 @@
         <translation>Chỉ giữ độ cao — drone trôi theo gió</translation>
     </message>
     <message>
-        <source>Other flight modes are available in Advanced mode.</source>
-        <translation>Các chế độ bay khác có trong chế độ nâng cao.</translation>
-    </message>
-    <message>
         <source>Flight mode · all modes</source>
         <translation>Chế độ bay · tất cả chế độ</translation>
     </message>
@@ -1071,6 +1067,22 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Không giữ bằng GPS. Chạm lần nữa để đổi.</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Tốc độ thấp · tối đa 3 m/s</translation>
+    </message>
+    <message>
+        <source>Only in this mode. Return home, missions and Go here fly at normal speed.</source>
+        <translation>Chỉ trong chế độ này. Quay về, nhiệm vụ và Bay tới đây bay ở tốc độ bình thường.</translation>
+    </message>
+    <message>
+        <source>Recommended</source>
+        <translation>Khuyên dùng</translation>
+    </message>
+    <message>
+        <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
+        <translation>Tốc độ thấp chỉ hiện khi drone hỗ trợ. Các chế độ bay khác có trong Chế độ nâng cao.</translation>
     </message>
 </context>
 <context>
