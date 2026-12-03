@@ -355,6 +355,7 @@ Rectangle {
             //================================================================== S85 Motor interference (CompassMot)
             SSheet {
                 id: motSheet
+                locked: phase === 1             // only "Stop and save" ends the measurement (the FC stays in CompassMot)
                 title: qsTr("Motor interference")
                 steps: 3; step: Math.min(2, phase)
                 designWidth: 1000

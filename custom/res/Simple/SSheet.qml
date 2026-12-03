@@ -14,6 +14,9 @@ Popup {
     property int    step: 0
     property real   designWidth: 1000
     property bool   closeOnOutside: false
+    // locked: a running step that only the sheet's own buttons may end (e.g. CompassMot): Esc, the Android Back key and
+    // taps outside do not close it, and Back / Esc are swallowed so they do not reach the window (code review 2026-12-04)
+    property bool   locked: false
     default property alias content: body.data
     readonly property real innerWidth: width - leftPadding - rightPadding
 
@@ -21,7 +24,8 @@ Popup {
     modal: true
     focus: true
     // Tuleap #9614: no close on a tap outside while the on-screen keyboard is up (taps while it opens or closes)
-    closePolicy: closeOnOutside && !Qt.inputMethod.visible ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.CloseOnEscape
+    closePolicy: locked ? Popup.NoAutoClose
+               : closeOnOutside && !Qt.inputMethod.visible ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.CloseOnEscape
     x: parent ? Math.round((parent.width - width) / 2) : 0
     y: parent ? Math.max(SimpleTheme.px(16), Math.round((parent.height - height) / 2)) : 0
     width: Math.min(SimpleTheme.px(designWidth), parent ? parent.width - SimpleTheme.px(32) : SimpleTheme.px(designWidth))
@@ -32,6 +36,9 @@ Popup {
 
     // taller than the window: the content scrolls (buttons stay reachable)
     contentItem: Flickable {
+        focus: sh.locked                // takes the keys only while locked (text fields keep their focus otherwise)
+        Keys.onPressed: if (sh.locked && (event.key === Qt.Key_Back || event.key === Qt.Key_Escape)) event.accepted = true
+        Keys.onReleased: if (sh.locked && (event.key === Qt.Key_Back || event.key === Qt.Key_Escape)) event.accepted = true
         implicitHeight: Math.min(sheetCol.height, (sh.parent ? sh.parent.height : SimpleTheme.px(1080)) - SimpleTheme.px(32) - sh.topPadding - sh.bottomPadding)
         contentHeight: sheetCol.height
         clip: true
