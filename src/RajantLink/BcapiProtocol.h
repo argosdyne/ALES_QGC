@@ -90,6 +90,20 @@ inline qint32 decodeVarintInt32(const QByteArray& data, int& pos)
     return static_cast<qint32>(decodeVarint(data, pos));
 }
 
+// A length-delimited field's length, clamped to the bytes left: a length from the wire that is negative or runs past
+// the data would make the decoders' "while (pos < end)" loops spin forever on the GUI thread (any device on the radio
+// LAN can send one). A bad length moves pos to the end of the data, so every loop stops (code review 2026-12-04).
+inline int decodeLength(const QByteArray& data, int& pos)
+{
+    const quint64 v = decodeVarint(data, pos);
+    const int left = data.size() - pos;
+    if (left < 0 || v > static_cast<quint64>(left)) {
+        pos = data.size();
+        return 0;
+    }
+    return static_cast<int>(v);
+}
+
 // --- Tag helpers ---
 
 inline QByteArray encodeTag(int fieldNumber, WireType wireType)
@@ -258,7 +272,7 @@ inline void skipField(WireType wireType, const QByteArray& data, int& pos)
         pos += 8;
         break;
     case LENGTH_DELIMITED: {
-        int len = static_cast<int>(decodeVarint(data, pos));
+        int len = decodeLength(data, pos);
         pos += len;
         break;
     }
@@ -285,13 +299,13 @@ inline PeerInfo decodePeer(const QByteArray& data, int offset, int len)
         case 6:  peer.rssi = decodeVarintInt32(data, pos); break;
         case 7:  peer.signal = decodeVarintInt32(data, pos); break;
         case 11: { // ipv4Address (string)
-            int slen = static_cast<int>(decodeVarint(data, pos));
+            int slen = decodeLength(data, pos);
             peer.ipv4Address = QString::fromUtf8(data.mid(pos, slen));
             pos += slen;
             break;
         }
         case 14: { // linkLocalAddress (string)
-            int slen = static_cast<int>(decodeVarint(data, pos));
+            int slen = decodeLength(data, pos);
             peer.linkLocalAddress = QString::fromUtf8(data.mid(pos, slen));
             pos += slen;
             break;
@@ -314,7 +328,7 @@ inline WirelessInfo decodeWireless(const QByteArray& data, int offset, int len)
         Tag tag = decodeTag(data, pos);
         switch (tag.fieldNumber) {
         case 4: { // name (string)
-            int slen = static_cast<int>(decodeVarint(data, pos));
+            int slen = decodeLength(data, pos);
             w.name = QString::fromUtf8(data.mid(pos, slen));
             pos += slen;
             break;
@@ -323,13 +337,13 @@ inline WirelessInfo decodeWireless(const QByteArray& data, int offset, int len)
         case 6:  w.channel = static_cast<quint32>(decodeVarint(data, pos)); break;
         case 10: w.txpower = decodeVarintInt32(data, pos); break;
         case 15: { // nodeInfo (embedded) - hostname at sub-field 3
-            int nlen = static_cast<int>(decodeVarint(data, pos));
+            int nlen = decodeLength(data, pos);
             int npos = pos;
             int nend = pos + nlen;
             while (npos < nend) {
                 Tag ntag = decodeTag(data, npos);
                 if (ntag.fieldNumber == 3 && ntag.wireType == LENGTH_DELIMITED) {
-                    int slen = static_cast<int>(decodeVarint(data, npos));
+                    int slen = decodeLength(data, npos);
                     w.nodeName = QString::fromUtf8(data.mid(npos, slen));
                     npos += slen;
                 } else {
@@ -340,13 +354,13 @@ inline WirelessInfo decodeWireless(const QByteArray& data, int offset, int len)
             break;
         }
         case 16: { // peer (embedded, repeated)
-            int plen = static_cast<int>(decodeVarint(data, pos));
+            int plen = decodeLength(data, pos);
             w.peers.append(decodePeer(data, pos, plen));
             pos += plen;
             break;
         }
         case 34: { // firmwareVersion (string)
-            int slen = static_cast<int>(decodeVarint(data, pos));
+            int slen = decodeLength(data, pos);
             w.firmwareVersion = QString::fromUtf8(data.mid(pos, slen));
             pos += slen;
             break;
@@ -367,7 +381,7 @@ inline QString decodeHardwareSerial(const QByteArray& data, int offset, int len)
     while (pos < end) {
         Tag tag = decodeTag(data, pos);
         if (tag.fieldNumber == 1 && tag.wireType == LENGTH_DELIMITED) { // Hardware.serial
-            int slen = static_cast<int>(decodeVarint(data, pos));
+            int slen = decodeLength(data, pos);
             serial = QString::fromUtf8(data.mid(pos, slen));
             pos += slen;
         } else {
@@ -384,13 +398,13 @@ inline QString decodeConfigInstaMeshNetworkName(const QByteArray& data, int offs
     while (pos < end) {
         Tag tag = decodeTag(data, pos);
         if (tag.fieldNumber == 90 && tag.wireType == LENGTH_DELIMITED) { // Config.instamesh
-            int ilen = static_cast<int>(decodeVarint(data, pos));
+            int ilen = decodeLength(data, pos);
             int ipos = pos;
             int iend = pos + ilen;
             while (ipos < iend) {
                 Tag itag = decodeTag(data, ipos);
                 if (itag.fieldNumber == 21 && itag.wireType == LENGTH_DELIMITED) { // InstaMesh.networkName
-                    int slen = static_cast<int>(decodeVarint(data, ipos));
+                    int slen = decodeLength(data, ipos);
                     return QString::fromUtf8(data.mid(ipos, slen));
                 }
                 skipField(itag.wireType, data, ipos);
@@ -412,7 +426,7 @@ inline QString decodeStateConfigurationNetworkName(const QByteArray& data, int o
         Tag tag = decodeTag(data, pos);
         if (tag.wireType == LENGTH_DELIMITED && (tag.fieldNumber == 1 || tag.fieldNumber == 2 || tag.fieldNumber == 3)) {
             // State.Configuration: saved=1, active=2, factory=3 (Config)
-            int clen = static_cast<int>(decodeVarint(data, pos));
+            int clen = decodeLength(data, pos);
             QString candidate = decodeConfigInstaMeshNetworkName(data, pos, clen);
             if (tag.fieldNumber == 2 && !candidate.isEmpty()) {
                 return candidate; // prefer active
@@ -439,13 +453,13 @@ inline StateResult decodeState(const QByteArray& data, int offset, int len)
         Tag tag = decodeTag(data, pos);
         switch (tag.fieldNumber) {
         case 40: { // wireless (embedded, repeated)
-            int wlen = static_cast<int>(decodeVarint(data, pos));
+            int wlen = decodeLength(data, pos);
             result.wireless.append(decodeWireless(data, pos, wlen));
             pos += wlen;
             break;
         }
         case 105: { // configuration (embedded)
-            int clen = static_cast<int>(decodeVarint(data, pos));
+            int clen = decodeLength(data, pos);
             const QString name = decodeStateConfigurationNetworkName(data, pos, clen);
             if (!name.isEmpty()) {
                 result.networkName = name;
@@ -454,7 +468,7 @@ inline StateResult decodeState(const QByteArray& data, int offset, int len)
             break;
         }
         case 110: { // hardware (embedded)
-            int hlen = static_cast<int>(decodeVarint(data, pos));
+            int hlen = decodeLength(data, pos);
             const QString serial = decodeHardwareSerial(data, pos, hlen);
             if (!serial.isEmpty()) {
                 result.hardwareSerial = serial;
@@ -493,13 +507,13 @@ inline BcapiMessage parseBcMessage(const QByteArray& data)
         Tag tag = decodeTag(data, pos);
         switch (tag.fieldNumber) {
         case 3: { // auth (embedded)
-            int alen = static_cast<int>(decodeVarint(data, pos));
+            int alen = decodeLength(data, pos);
             int aend = pos + alen;
             while (pos < aend) {
                 Tag atag = decodeTag(data, pos);
                 if (atag.fieldNumber == 3 && atag.wireType == LENGTH_DELIMITED) {
                     // challengeOrResponse (bytes)
-                    int clen = static_cast<int>(decodeVarint(data, pos));
+                    int clen = decodeLength(data, pos);
                     msg.authChallenge = data.mid(pos, clen);
                     pos += clen;
                 } else {
@@ -509,7 +523,7 @@ inline BcapiMessage parseBcMessage(const QByteArray& data)
             break;
         }
         case 300: { // authResult (embedded)
-            int rlen = static_cast<int>(decodeVarint(data, pos));
+            int rlen = decodeLength(data, pos);
             int rend = pos + rlen;
             while (pos < rend) {
                 Tag rtag = decodeTag(data, pos);
@@ -522,7 +536,7 @@ inline BcapiMessage parseBcMessage(const QByteArray& data)
             break;
         }
         case 500: { // configResult (repeated Result)
-            int rlen = static_cast<int>(decodeVarint(data, pos));
+            int rlen = decodeLength(data, pos);
             int rend = pos + rlen;
             int status = -1;
             QString description;
@@ -531,7 +545,7 @@ inline BcapiMessage parseBcMessage(const QByteArray& data)
                 if (rtag.fieldNumber == 1) {
                     status = static_cast<int>(decodeVarint(data, pos));
                 } else if (rtag.fieldNumber == 2 && rtag.wireType == LENGTH_DELIMITED) {
-                    int dlen = static_cast<int>(decodeVarint(data, pos));
+                    int dlen = decodeLength(data, pos);
                     description = QString::fromUtf8(data.mid(pos, dlen));
                     pos += dlen;
                 } else {
@@ -543,21 +557,21 @@ inline BcapiMessage parseBcMessage(const QByteArray& data)
             break;
         }
         case 6: { // state (embedded)
-            int slen = static_cast<int>(decodeVarint(data, pos));
+            int slen = decodeLength(data, pos);
             msg.state = decodeState(data, pos, slen);
             msg.hasState = true;
             pos += slen;
             break;
         }
         case 1500: { // runTaskResult (Result)
-            int rlen = static_cast<int>(decodeVarint(data, pos));
+            int rlen = decodeLength(data, pos);
             int rend = pos + rlen;
             while (pos < rend) {
                 Tag rtag = decodeTag(data, pos);
                 if (rtag.fieldNumber == 1) {
                     msg.runTaskResultStatus = static_cast<int>(decodeVarint(data, pos));
                 } else if (rtag.fieldNumber == 2 && rtag.wireType == LENGTH_DELIMITED) {
-                    int dlen = static_cast<int>(decodeVarint(data, pos));
+                    int dlen = decodeLength(data, pos);
                     msg.runTaskResultDescription = QString::fromUtf8(data.mid(pos, dlen));
                     pos += dlen;
                 } else {
