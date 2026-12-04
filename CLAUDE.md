@@ -334,12 +334,21 @@ Reply to the user in Korean unless they write in English.
   Change it for every QA image. Tuleap Image Release links: new image `superseded` → previous, milestone `_is_child`,
   fixed bugs `fixed_in` (user 2026-11-29: keep the bugs' existing V01.30.00BT03 #37279 links).
 - #9225 (user 2026-11-29): an ArduPilot drone that starts in Stabilize is switched to Position Hold on the ground once
-  it has a 3D fix, once per connection (SimpleRoot). #9570 EG default button mapping waits for the EG button numbers.
+  it has a 3D fix, once per connection (SimpleRoot). #9570 EG default button mapping: see below.
   Mapping sheet (2026-12-03, "EasyGripper button mapping.pdf", not in git): wheels = gimbal pitch / yaw "as AVIATOR",
   Video = record, Photo = photo, II = thermal on/off, H = RTH **only after holding >= 2 s; a short press does nothing**
-  (user 2026-12-03; leaving RTL also needs the 2 s hold, option A; done in core Joystick `_apmRtlHoldMs`, both modes), M = manual / auto (manual = pause and hover; M in manual
-  = Resume mission button), C1 / C2 = zoom out / in, C3 = gimbal centre (press) / straight down -90 deg (hold), both
-  sticks down and inward = emergency landing. Not in the app yet: C3 hold / gimbal -90, M toggle, stick gesture.
+  (user 2026-12-03; leaving RTL also needs the 2 s hold, option A; done in core Joystick `_apmRtlHoldMs`, both modes), M = manual / auto (replaced 2026-12-04, see below), C1 / C2 = zoom out / in, C3 = gimbal centre (press) / straight down -90 deg (hold), both
+  sticks down and inward = emergency landing.
+  Key codes (2026-12-04, "EasyGripper_keymap.pdf", not in git): Video KEYCODE_SYSRQ 120 (older images BUTTON_3),
+  Picture KEYCODE_MEDIA_RECORD 130 (BUTTON_4), || BUTTON_5 192, H BUTTON_6 193, M BUTTON_7 194, C2 BUTTON_8 195,
+  C1 BUTTON_9 196, C3 BUTTON_10 197; sticks AXIS_X / Y / RX / RY, jog dials AXIS_Z (pitch) / AXIS_RZ (yaw); Power = system.
+  User 2026-12-04: **M = Position Hold <-> Guided** (Position Hold -> Guided, any other mode -> Position Hold),
+  **C3 press < 3 s = centre on release, held 3 s = straight down** (pitch -90, body yaw 0). Done in core Joystick
+  (actions "Position Hold / Guided", "Gimbal Center / Down (hold 3 s)", signal pointGimbalDown) and JoystickAndroid:
+  a gamepad with these keys + both dials gets the default buttons (only if no button action is stored) and the dial
+  gimbal axes (only if not calibrated), matched by key / axis code, never by button number (numbers depend on the
+  keys Android reports). Stick axes still come from the calibration. Not done: stick gesture emergency landing
+  (action and hold time not decided). Not tested on an EasyGripper.
 - Tuleap Bugs workflow: New → In Progress requires Close Date (QA field), so a developer cannot move a New bug; In
   Progress → In QA is the developer step (Resolved comment, 7 items). Fixed is set by QA only.
 
