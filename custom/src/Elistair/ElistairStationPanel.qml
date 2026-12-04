@@ -139,10 +139,24 @@ Rectangle {
         z: 100001
     }
 
-    ColumnLayout {
+    Flickable {
         z: 100002
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: stationSetupLink.top
         anchors.margins: ScreenTools.defaultFontPixelWidth * 0.8
+        contentWidth: width
+        contentHeight: panelContent.implicitHeight
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Controls2.ScrollBar.vertical: Controls2.ScrollBar { policy: Controls2.ScrollBar.AsNeeded }
+
+        ColumnLayout {
+        id: panelContent
+        width: parent.width
         spacing: ScreenTools.defaultFontPixelHeight * 0.28
 
         RowLayout {
@@ -239,7 +253,7 @@ Rectangle {
                 text: qsTr("Automatic Torque Control")
                 color: root.mutedText
                 font.pointSize: ScreenTools.defaultFontPointSize
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
             }
             Switch {
                 id: torqueControlSwitch
@@ -408,17 +422,24 @@ Rectangle {
                 QGCLabel { text: station.linkLost ? qsTr("last %1 - retry %2").arg(station.lastMonitoringTime.length ? station.lastMonitoringTime : "--").arg(station.reconnectAttempt) : station.lastMonitoringTime; color: mutedText; font.pointSize: ScreenTools.smallFontPointSize }
             }
         }
-        QGCLabel {
-            Layout.fillWidth: true
-            text: qsTr("Station Setup  >")
-            color: blue
-            font.pointSize: ScreenTools.defaultFontPointSize
-            MouseArea {
-                anchors.fill: parent
-                onClicked: mainWindow.showStationSetupTool()
-            }
-        }
         QGCLabel { Layout.fillWidth: true; visible: station.lastError.length > 0; text: station.lastError; color: danger; wrapMode: Text.WordWrap; font.pointSize: ScreenTools.smallFontPointSize }
+        }
+    }
+
+    QGCLabel {
+        id: stationSetupLink
+        z: 100002
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: ScreenTools.defaultFontPixelWidth * 0.8
+        text: qsTr("Station Setup  >")
+        color: blue
+        font.pointSize: ScreenTools.defaultFontPointSize
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mainWindow.showStationSetupTool()
+        }
     }
 
     // SAFE-T T-01b: power-off during flight requires a deliberate slide action.
