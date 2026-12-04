@@ -14,6 +14,8 @@
 
 #include <QObject>
 #include <QThread>
+#include <QSet>
+#include <QElapsedTimer>
 #include <atomic>
 
 #include "QGCLoggingCategory.h"
@@ -232,6 +234,9 @@ signals:
     void setVtolInFwdFlight         (bool set);
     void setFlightMode              (const QString& flightMode);
     void emergencyStop              ();
+    /// EasyGripper emergency-stop combo (Thermal + Zoom In held together, user 2026-12-04). Emitted on the joystick
+    /// thread: secondsLeft 5..1 while both are held, 0 = force disarm sent, -1 = released before the stop.
+    void emergencyStopComboProgress (int secondsLeft);
     void gripperAction              (GRIPPER_ACTIONS gripperAction);
     void landingGearDeploy          ();
     void landingGearRetract         ();
@@ -262,6 +267,9 @@ protected:
     void    _applyEasyGripperDefaults(const EasyGripperLayout& layout);
     void    _handleAxis             ();
     void    _handleButtons          ();
+    void    _handleEmergencyStopCombo();
+    bool    _isEStopComboButton     (int buttonIndex) const;
+    bool    _eStopDeferredPress     (int buttonIndex, const QString& action) const;
     void    _buildActionList        (Vehicle* activeVehicle);
 
 private:
@@ -364,6 +372,21 @@ private:
     // Gimbal centre / down button (EasyGripper C3, user 2026-12-04): a press shorter than this centres the gimbal on
     // release, holding it this long points the gimbal straight down
     static constexpr int   _gimbalDownHoldMs = 3000;
+    // EasyGripper emergency stop (user 2026-12-04, "Motor Start · Stop · Emergency Stop" sheet): Thermal (||) and Zoom In
+    // (C2), pressed within _eStopComboPressWindowMs of each other and held together for _eStopComboHoldMs, send the
+    // force disarm (Vehicle::emergencyStop, 21196), like the AVIATOR RC7 + RC15 combo of Argos_Stable4.4. The combo
+    // is bound to the two physical keys, whatever actions they have.
+    static constexpr int   _eStopComboHoldMs = 5000;
+    static constexpr int   _eStopComboPressWindowMs = 2000;
+    int     _eStopComboButton[2]    = { -1, -1 };   ///< set once from the EasyGripper layout, before the thread starts
+    qint64  _eStopComboDownMs[2]    = { 0, 0 };     ///< when each combo key went down (joystick thread only)
+    bool    _eStopComboPrevDown[2]  = { false, false };
+    bool    _eStopComboActive       = false;        ///< both held, counting down
+    bool    _eStopComboDone         = false;        ///< stop sent for this hold (reset when both are released)
+    bool    _eStopComboRefused      = false;        ///< pressed too far apart: no combo until both are released
+    int     _eStopComboLastLeft     = -1;
+    QElapsedTimer _eStopComboTime;
+    QSet<int> _eStopSuppressed;                     ///< combo keys whose own action is skipped until they are released
 
     static const char*  _rgFunctionSettingsKey[maxFunction];
 

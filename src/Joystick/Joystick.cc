@@ -449,6 +449,11 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
     if (!layout.complete()) {
         return;
     }
+    // Emergency-stop combo keys (always, also when the user changed the button actions)
+    _eStopComboButton[0] = layout.buttonThermal;
+    _eStopComboButton[1] = layout.buttonZoomIn;
+    qCInfo(JoystickLog) << "EasyGripper emergency stop combo: buttons" << _eStopComboButton[0] << _eStopComboButton[1];
+
     QSettings settings;
     settings.beginGroup(_settingsGroup);
     settings.beginGroup(_name);
@@ -1022,9 +1027,16 @@ void Joystick::_handleButtons()
             emit rawButtonPressedChanged(rgAxisButtonPosIndex, false);
         }
     }
+    //-- EasyGripper emergency-stop combo (before the keys' own actions, so it can hold them back)
+    _handleEmergencyStopCombo();
     //-- Process button press/release
     for (int buttonIndex = 0; buttonIndex < _totalButtonCount; buttonIndex++) {
         if(_rgButtonValues[buttonIndex] == BUTTON_DOWN || _rgButtonValues[buttonIndex] == BUTTON_REPEAT) {
+            if (_eStopSuppressed.contains(buttonIndex)) {
+                // part of the emergency-stop combo: its own action is skipped until the key is released
+                _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                continue;
+            }
             if(_buttonActionArray[buttonIndex]) {
                 QString buttonAction = _buttonActionArray[buttonIndex]->action;
                 if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
@@ -1122,6 +1134,12 @@ void Joystick::_handleButtons()
                     _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
                     continue;
                 }
+                // A combo key with a press action (e.g. Thermal) acts on release, so starting the combo does not
+                // toggle it first (button-up branch below).
+                if (_eStopDeferredPress(buttonIndex, buttonAction)) {
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
                 const bool videoRecordAction =
                         buttonAction == _buttonActionStartVideoRecord ||
                         buttonAction == _buttonActionStopVideoRecord ||
@@ -1169,6 +1187,9 @@ void Joystick::_handleButtons()
             //-- Button up transition
             if(buttonIndex < 256) {
                 if(lastBbuttonValues[buttonIndex] == BUTTON_DOWN || lastBbuttonValues[buttonIndex] == BUTTON_REPEAT) {
+                    if (_eStopSuppressed.remove(buttonIndex)) {
+                        continue;   // released after being part of the emergency-stop combo: no action
+                    }
                     if(_buttonActionArray[buttonIndex]) {
                         QString buttonAction = _buttonActionArray[buttonIndex]->action;
                         if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
@@ -1181,12 +1202,101 @@ void Joystick::_handleButtons()
                             }
                             continue;
                         }
+                        if (_eStopDeferredPress(buttonIndex, buttonAction)) {
+                            qCDebug(JoystickLog) << "Combo key released: action" << buttonIndex << buttonAction;
+                            _executeButtonAction(buttonAction, true);
+                        }
                         qCDebug(JoystickLog) << "Button up" << buttonIndex << buttonAction;
                         _executeButtonAction(buttonAction, false);
                     }
                 }
             }
         }
+    }
+}
+
+bool Joystick::_isEStopComboButton(int buttonIndex) const
+{
+    return buttonIndex >= 0 && (buttonIndex == _eStopComboButton[0] || buttonIndex == _eStopComboButton[1]);
+}
+
+bool Joystick::_eStopDeferredPress(int buttonIndex, const QString& action) const
+{
+    if (!_isEStopComboButton(buttonIndex) || !_buttonActionArray[buttonIndex] || _buttonActionArray[buttonIndex]->repeat) {
+        return false;
+    }
+    // Press / release actions (zoom, gimbal slew) and the hold actions keep their own timing; the combo stops them.
+    return action != _buttonActionContinuousZoomIn && action != _buttonActionContinuousZoomOut
+            && action != _buttonActionGimbalUp && action != _buttonActionGimbalDown
+            && action != _buttonActionGimbalLeft && action != _buttonActionGimbalRight
+            && action != _buttonActionGimbalCenterDown && action != _buttonActionPosHoldGuided
+            && !_isApmRtlAction(action);
+}
+
+void Joystick::_handleEmergencyStopCombo()
+{
+    const int a = _eStopComboButton[0];
+    const int b = _eStopComboButton[1];
+    if (a < 0 || b < 0 || a >= _totalButtonCount || b >= _totalButtonCount) {
+        return;
+    }
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    const bool aDown = _rgButtonValues[a] != BUTTON_UP;
+    const bool bDown = _rgButtonValues[b] != BUTTON_UP;
+    // press time from our own previous state (a key with "No action" stays BUTTON_DOWN while held)
+    if (aDown && !_eStopComboPrevDown[0]) _eStopComboDownMs[0] = now;
+    if (bDown && !_eStopComboPrevDown[1]) _eStopComboDownMs[1] = now;
+    _eStopComboPrevDown[0] = aDown;
+    _eStopComboPrevDown[1] = bDown;
+
+    if (!(aDown && bDown)) {
+        if (_eStopComboActive && !_eStopComboDone) {
+            qCInfo(JoystickLog) << "Emergency stop combo released before the stop";
+            emit emergencyStopComboProgress(-1);
+        }
+        _eStopComboActive = false;
+        if (!aDown && !bDown) {
+            _eStopComboDone = false;
+            _eStopComboRefused = false;
+        }
+        return;
+    }
+    if (_eStopComboDone || _eStopComboRefused) {
+        return;
+    }
+    if (!_eStopComboActive) {
+        if (qAbs(_eStopComboDownMs[0] - _eStopComboDownMs[1]) > _eStopComboPressWindowMs) {
+            _eStopComboRefused = true;      // e.g. zooming for a while, then Thermal: two normal presses
+            return;
+        }
+        _eStopComboActive = true;
+        _eStopComboTime.start();
+        _eStopComboLastLeft = -1;
+        // Hold back both keys; stop what the first one already started (continuous zoom, gimbal slew).
+        for (int key : { a, b }) {
+            if (_rgButtonValues[key] == BUTTON_REPEAT && _buttonActionArray[key] && !_eStopDeferredPress(key, _buttonActionArray[key]->action)) {
+                _executeButtonAction(_buttonActionArray[key]->action, false);
+            }
+            _eStopSuppressed.insert(key);
+        }
+        qCInfo(JoystickLog) << "Emergency stop combo started";
+    }
+    const qint64 elapsed = _eStopComboTime.elapsed();
+    if (elapsed >= _eStopComboHoldMs) {
+        _eStopComboDone = true;
+        _eStopComboActive = false;
+        // Sent whether or not the joystick flies the vehicle: the stop must never be blocked by the input mode.
+        if (_activeVehicle) {
+            qCWarning(JoystickLog) << "Emergency stop combo: force disarm";
+            QMetaObject::invokeMethod(_activeVehicle, "emergencyStop", Qt::QueuedConnection);
+        }
+        emit emergencyStopComboProgress(0);
+        return;
+    }
+    const int left = static_cast<int>((_eStopComboHoldMs - elapsed + 999) / 1000);
+    if (left != _eStopComboLastLeft) {
+        _eStopComboLastLeft = left;
+        emit emergencyStopComboProgress(left);
     }
 }
 
