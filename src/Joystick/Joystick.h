@@ -37,7 +37,7 @@ public:
     QString action;
     QElapsedTimer buttonTime;
     bool    repeat = false;
-    bool    holdDone = false;   ///< APM RTL hold: the action already ran for this press
+    bool    holdDone = false;   ///< hold actions (APM RTL, gimbal down): the hold action already ran for this press
     bool    holdStartedInRtl = false;   ///< APM RTL hold: the vehicle was in RTL when the button went down
     QString holdStartMode;              ///< APM RTL hold: the flight mode when the button went down
 };
@@ -226,6 +226,7 @@ signals:
     void gimbalYawStep              (int direction);
     void gimbalAxisControl          (float pitch, float yaw);
     void centerGimbal               ();
+    void pointGimbalDown            ();   ///< gimbal straight down (pitch -90, body yaw 0)
     void gimbalYawLock              (bool lock);
     void setArmed                   (bool arm);
     void setVtolInFwdFlight         (bool set);
@@ -248,6 +249,17 @@ protected:
     int     _findAssignableButtonAction(const QString& action);
     bool    _validAxis              (int axis) const;
     bool    _validButton            (int button) const;
+
+    /// EasyGripper smart controller (Android): button and axis indexes of its controls, -1 = not found.
+    struct EasyGripperLayout {
+        int buttonVideo = -1, buttonPicture = -1, buttonThermal = -1, buttonHome = -1, buttonMode = -1;
+        int buttonZoomOut = -1, buttonZoomIn = -1, buttonGimbal = -1;
+        int axisLeftX = -1, axisLeftY = -1, axisRightX = -1, axisRightY = -1, axisPitchDial = -1, axisYawDial = -1;
+        bool complete() const;
+    };
+    /// Applies the EasyGripper button and axis defaults (EasyGripper_keymap, user 2026-12-03 / 2026-12-04) to a
+    /// joystick that has no button actions or calibration stored yet. A stored or restored setup is never changed.
+    void    _applyEasyGripperDefaults(const EasyGripperLayout& layout);
     void    _handleAxis             ();
     void    _handleButtons          ();
     void    _buildActionList        (Vehicle* activeVehicle);
@@ -349,6 +361,9 @@ private:
     static constexpr int   _axisVirtualButtonHoldMs = 120;   ///< Keep dial-derived button down long enough for UI/action reliability
     // APM RTL button (e.g. EasyGripper H): enters or leaves RTL only after it is held this long; a short press does nothing
     static constexpr int   _apmRtlHoldMs = 2000;
+    // Gimbal centre / down button (EasyGripper C3, user 2026-12-04): a press shorter than this centres the gimbal on
+    // release, holding it this long points the gimbal straight down
+    static constexpr int   _gimbalDownHoldMs = 3000;
 
     static const char*  _rgFunctionSettingsKey[maxFunction];
 
@@ -396,6 +411,8 @@ private:
     static const char* _buttonActionGimbalLeft;
     static const char* _buttonActionGimbalRight;
     static const char* _buttonActionGimbalCenter;
+    static const char* _buttonActionGimbalCenterDown;
+    static const char* _buttonActionPosHoldGuided;
     static const char* _buttonActionGimbalYawLock;
     static const char* _buttonActionGimbalYawFollow;
     static const char* _buttonActionEmergencyStop;

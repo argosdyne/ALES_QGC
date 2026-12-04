@@ -26,6 +26,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QSaveFile>
+#include <QSet>
 #include <QDir>
 #include <QFileInfo>
 #include <QSoundEffect>
@@ -84,6 +85,8 @@ const char* Joystick::_buttonActionGimbalUp =           QT_TR_NOOP("Gimbal Up");
 const char* Joystick::_buttonActionGimbalLeft =         QT_TR_NOOP("Gimbal Left");
 const char* Joystick::_buttonActionGimbalRight =        QT_TR_NOOP("Gimbal Right");
 const char* Joystick::_buttonActionGimbalCenter =       QT_TR_NOOP("Gimbal Center");
+const char* Joystick::_buttonActionGimbalCenterDown =   QT_TR_NOOP("Gimbal Center / Down (hold 3 s)");
+const char* Joystick::_buttonActionPosHoldGuided =      QT_TR_NOOP("Position Hold / Guided");
 const char* Joystick::_buttonActionGimbalYawLock =      QT_TR_NOOP("Gimbal Yaw Lock");
 const char* Joystick::_buttonActionGimbalYawFollow =    QT_TR_NOOP("Gimbal Yaw Follow");
 const char* Joystick::_buttonActionEmergencyStop =      QT_TR_NOOP("Emergency Stop");
@@ -424,6 +427,76 @@ void Joystick::_saveButtonSettings()
             settings.setValue(QString(_buttonActionRepeatKey).arg(button),      _buttonActionArray[button]->repeat);
             qCDebug(JoystickLog) << "_saveButtonSettings button:action" << button <<  _buttonActionArray[button]->action << _buttonActionArray[button]->repeat;
         }
+    }
+}
+
+bool Joystick::EasyGripperLayout::complete() const
+{
+    const QList<int> buttons = { buttonVideo, buttonPicture, buttonThermal, buttonHome, buttonMode,
+                                 buttonZoomOut, buttonZoomIn, buttonGimbal };
+    QSet<int> seen;
+    for (int b : buttons) {
+        if (b < 0 || seen.contains(b)) {
+            return false;
+        }
+        seen.insert(b);
+    }
+    return axisPitchDial >= 0 && axisYawDial >= 0 && axisPitchDial != axisYawDial;
+}
+
+void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
+{
+    if (!layout.complete()) {
+        return;
+    }
+    QSettings settings;
+    settings.beginGroup(_settingsGroup);
+    settings.beginGroup(_name);
+
+    // Buttons: only when nothing was ever assigned on this install (a stored "No Action" counts as assigned).
+    const QString buttonNamePrefix = QString(_buttonActionNameKey).remove(QStringLiteral("%1"));
+    bool buttonsStored = false;
+    for (const QString& key : settings.childKeys()) {
+        if (key.startsWith(buttonNamePrefix)) {
+            buttonsStored = true;
+            break;
+        }
+    }
+    if (!buttonsStored) {
+        const QList<QPair<int, QString>> defaults = {
+            { layout.buttonVideo,   QString(_buttonActionToggleVideoRecord) },
+            { layout.buttonPicture, QString(_buttonActionTriggerCamera) },
+            { layout.buttonThermal, QString(_buttonActionThermalMode) },
+            { layout.buttonHome,    QStringLiteral("RTL") },          // ArduCopter RTL: runs after a 2 s hold
+            { layout.buttonMode,    QString(_buttonActionPosHoldGuided) },
+            { layout.buttonZoomOut, QString(_buttonActionContinuousZoomOut) },
+            { layout.buttonZoomIn,  QString(_buttonActionContinuousZoomIn) },
+            { layout.buttonGimbal,  QString(_buttonActionGimbalCenterDown) },
+        };
+        for (const auto& d : defaults) {
+            if (!_validButton(d.first)) {
+                continue;
+            }
+            if (_buttonActionArray[d.first]) {
+                _buttonActionArray[d.first]->deleteLater();
+            }
+            AssignedButtonAction* ap = new AssignedButtonAction(this, d.second);
+            ap->repeat = false;
+            ap->buttonTime.start();
+            _buttonActionArray[d.first] = ap;
+        }
+        _saveButtonSettings();   // QSettings only: the user's XML backup is not overwritten by defaults
+        qCInfo(JoystickLog) << "EasyGripper default buttons applied" << _name;
+        emit buttonActionsChanged();
+    }
+
+    // Jog dials = gimbal pitch / yaw. Stick axes are left to the calibration (it maps them by moving the sticks).
+    if (!_calibrated) {
+        _rgFunctionAxis[gimbalPitchFunction] = layout.axisPitchDial;
+        _rgFunctionAxis[gimbalYawFunction]   = layout.axisYawDial;
+        settings.setValue(_rgFunctionSettingsKey[gimbalPitchFunction], layout.axisPitchDial);
+        settings.setValue(_rgFunctionSettingsKey[gimbalYawFunction],   layout.axisYawDial);
+        qCInfo(JoystickLog) << "EasyGripper default gimbal dials applied" << _name << layout.axisPitchDial << layout.axisYawDial;
     }
 }
 
@@ -956,6 +1029,23 @@ void Joystick::_handleButtons()
                 QString buttonAction = _buttonActionArray[buttonIndex]->action;
                 if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
                     continue;
+                // Gimbal centre / down (EasyGripper C3, user 2026-12-04): held for _gimbalDownHoldMs = straight down
+                // (once per press); released earlier = centre (button-up branch below).
+                if (buttonAction == _buttonActionGimbalCenterDown) {
+                    AssignedButtonAction* held = _buttonActionArray[buttonIndex];
+                    if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
+                        held->buttonTime.start();
+                        held->holdDone = false;
+                    } else if (!held->holdDone && held->buttonTime.elapsed() >= _gimbalDownHoldMs) {
+                        held->holdDone = true;
+                        if (_activeVehicle && _activeVehicle->joystickEnabled()) {
+                            qCDebug(JoystickLog) << "Held gimbal down triggered" << buttonIndex;
+                            emit pointGimbalDown();
+                        }
+                    }
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
                 // APM RTL (EasyGripper H, user 2026-12-03): runs only once the button has been held for
                 // _apmRtlHoldMs, both to enter RTL and to leave it again; a short press does nothing.
                 if (_isApmRtlAction(buttonAction)) {
@@ -1056,6 +1146,14 @@ void Joystick::_handleButtons()
                         QString buttonAction = _buttonActionArray[buttonIndex]->action;
                         if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
                             continue;
+                        if (buttonAction == _buttonActionGimbalCenterDown) {
+                            // A short press centres the gimbal; a press that already pointed it down does nothing more.
+                            if (!_buttonActionArray[buttonIndex]->holdDone) {
+                                qCDebug(JoystickLog) << "Short gimbal button: centre" << buttonIndex;
+                                _executeButtonAction(_buttonActionGimbalCenter, true);
+                            }
+                            continue;
+                        }
                         qCDebug(JoystickLog) << "Button up" << buttonIndex << buttonAction;
                         _executeButtonAction(buttonAction, false);
                     }
@@ -1767,6 +1865,19 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
         if (buttonDown) emit setVtolInFwdFlight(true);
     } else if (action == _buttonActionVTOLMultiRotor) {
         if (buttonDown) emit setVtolInFwdFlight(false);
+    } else if (action == _buttonActionPosHoldGuided) {
+        // EasyGripper M (user 2026-12-04): manual = Position Hold, auto = Guided. Position Hold -> Guided, any other
+        // mode -> Position Hold. ArduCopter only; nothing happens when the vehicle lacks the target mode.
+        if (buttonDown && _activeVehicle->apmFirmware()) {
+            static const QString posHold = QStringLiteral("Position Hold");
+            static const QString guided  = QStringLiteral("Guided");
+            const QString target = _activeVehicle->flightMode() == posHold ? guided : posHold;
+            if (_activeVehicle->flightModes().contains(target)) {
+                emit setFlightMode(target);
+            } else {
+                qCDebug(JoystickLog) << "Position Hold / Guided: vehicle has no mode" << target;
+            }
+        }
     } else if (_activeVehicle->flightModes().contains(action)) {
         if (buttonDown) {
             // A second APM RTL press leaves RTL for the flight-mode switch slot.
@@ -1894,6 +2005,9 @@ void Joystick::_buildActionList(Vehicle* activeVehicle)
         foreach(auto mode, list) {
             _assignableButtonActions.append(new AssignableButtonAction(this, mode));
         }
+        if (activeVehicle->apmFirmware() && list.contains(QStringLiteral("Position Hold")) && list.contains(QStringLiteral("Guided"))) {
+            _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionPosHoldGuided));
+        }
     }
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionVTOLFixedWing));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionVTOLMultiRotor));
@@ -1916,6 +2030,7 @@ void Joystick::_buildActionList(Vehicle* activeVehicle)
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalLeft,    true));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalRight,   true));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalCenter));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalCenterDown));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalYawLock));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalYawFollow));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionEmergencyStop));

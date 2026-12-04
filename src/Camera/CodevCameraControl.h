@@ -178,6 +178,8 @@ public:
     void joystickGimbalPitchStep(int direction);
     void joystickGimbalYawStep(int direction);
     void joystickGimbalCenter();
+    void joystickGimbalPointDown();
+    Q_INVOKABLE void pointGimbalDown();
 
     // Override from QGCCameraControl
     void setVideoMode() final;

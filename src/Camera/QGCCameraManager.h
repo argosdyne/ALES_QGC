@@ -86,6 +86,7 @@ protected slots:
     virtual void    _joystickGimbalPitchStep(int direction);
     virtual void    _joystickGimbalYawStep  (int direction);
     virtual void    _joystickCenterGimbal   ();
+    virtual void    _joystickPointGimbalDown();
     virtual void    _gimbalHoldTimerTick    ();
 
 

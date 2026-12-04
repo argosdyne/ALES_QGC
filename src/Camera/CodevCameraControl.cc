@@ -711,6 +711,35 @@ void CodevCameraControl::centerGimbal()
         0,0,0,0,0,0,1);
 }
 
+// Gimbal straight down (pitch -90, body yaw 0). Same command paths as centerGimbal: the ArduPilot gimbal manager for a
+// mount without a pan axis (#17595: no DO_MOUNT_CONTROL yaw that would turn the vehicle), else the gimbal component.
+void CodevCameraControl::pointGimbalDown()
+{
+    _logControlState("pointGimbalDown");
+    const uint32_t gimbalManagerFlags = GIMBAL_MANAGER_FLAGS_ROLL_LOCK
+        | GIMBAL_MANAGER_FLAGS_PITCH_LOCK
+        | GIMBAL_MANAGER_FLAGS_YAW_IN_VEHICLE_FRAME;
+
+    if (_sendGimbalManagerPitchYaw(-90.0f, 0.0f, gimbalManagerFlags, "pointGimbalDown")) {
+        return;
+    }
+
+    qCInfo(CodevCameraLog) << "[CameraFlow]"
+            << "pointGimbalDown"
+            << "using legacy mount control"
+            << "cameraCompId" << _compID
+            << "targetCompId" << MAV_COMP_ID_GIMBAL
+            << "command" << MAV_CMD_DO_MOUNT_CONTROL;
+    sendMavCommandWithTarget(
+        MAV_CMD_DO_MOUNT_CONTROL,           // Command id
+        MAV_COMP_ID_GIMBAL,                 // Target id
+        -90,                                // pitch (deg)
+        0,                                  // roll
+        0,                                  // yaw (body)
+        0, 0, 0,
+        MAV_MOUNT_MODE_MAVLINK_TARGETING);
+}
+
 void CodevCameraControl::resetGimbalAndZoom()
 {
     if (!_vehicle) {
@@ -2607,6 +2636,18 @@ void CodevCameraControl::joystickGimbalCenter()
     QTimer::singleShot(150, this, [this]() {
         _sendJoystickRcChannels(kRcGimbalCenter, kRcGimbalCenter, _joystickRcZoomPwm, kRcGimbalCenter);
     });
+}
+
+void CodevCameraControl::joystickGimbalPointDown()
+{
+    // End a gimbal slew from the hold buttons first (keep a zoom in progress), then send the angle. No RC override
+    // is sent when nothing was slewing (RC overrides can mask the radio failsafe on the company firmware).
+    if (_joystickRcPitchPwm != kRcGimbalCenter || _joystickRcYawPwm != kRcGimbalCenter) {
+        _joystickRcPitchPwm = kRcGimbalCenter;
+        _joystickRcYawPwm = kRcGimbalCenter;
+        _updateJoystickRcStream();
+    }
+    pointGimbalDown();
 }
 
 bool CodevCameraControl::_joystickRcActive() const
