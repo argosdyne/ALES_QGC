@@ -1046,6 +1046,33 @@ void Joystick::_handleButtons()
                     _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
                     continue;
                 }
+                // Position Hold / Guided (EasyGripper M, user 2026-12-04): a press outside RTL acts at once; a press
+                // while RTL is active leaves RTL only after _apmRtlHoldMs, like H (a short press does nothing), and
+                // only if the mode did not change during the hold.
+                if (buttonAction == _buttonActionPosHoldGuided) {
+                    AssignedButtonAction* held = _buttonActionArray[buttonIndex];
+                    if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
+                        held->buttonTime.start();
+                        held->holdStartedInRtl = _apmInRtl();
+                        held->holdStartMode = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        held->holdDone = !held->holdStartedInRtl;
+                        if (!held->holdStartedInRtl) {
+                            qCDebug(JoystickLog) << "Action triggered" << buttonIndex << buttonAction;
+                            _executeButtonAction(buttonAction, true);
+                        }
+                    } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
+                        held->holdDone = true;
+                        const QString modeNow = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        if (_apmInRtl() && modeNow == held->holdStartMode) {
+                            qCDebug(JoystickLog) << "Held action triggered (leave RTL)" << buttonIndex << buttonAction;
+                            _executeButtonAction(buttonAction, true);
+                        } else {
+                            qCDebug(JoystickLog) << "Held Position Hold ignored: mode changed during the hold" << buttonIndex;
+                        }
+                    }
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
                 // APM RTL (EasyGripper H, user 2026-12-03): runs only once the button has been held for
                 // _apmRtlHoldMs, both to enter RTL and to leave it again; a short press does nothing.
                 if (_isApmRtlAction(buttonAction)) {
