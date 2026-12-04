@@ -250,6 +250,7 @@ QGCMapEngineManager::mapTypeList(QString provider)
 {
     // Extract type name from MapName ( format : "Provider Type")
     QStringList mapList = getQGCMapEngine()->getMapNameList();
+    mapList.removeAll(QString::fromLatin1(UrlFactory::kCopernicusElevationProviderKey));
     mapList = mapList.filter(QRegularExpression(provider));
     mapList.replaceInStrings(QRegExp("^([^\\ ]*) (.*)$"),"\\2");
     mapList.removeDuplicates();
