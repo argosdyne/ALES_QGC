@@ -46,13 +46,20 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 ## 2. 준비
 
 1. **APK**: `JoystickAndroid.cc`는 Android 빌드에서만 컴파일됩니다. Windows 로컬 빌드로는 확인할 수 없습니다.
-   M 2초 변경까지 들어간 커밋으로 태그 빌드(`simple_ui_*`, push·태그는 사용자 확인 뒤)를 만들어 설치합니다.
+   **태그 `simple_ui_v1_2026120402`(`54a17c1c2`, 브랜치 `feature/simple-ui-v1.2`)의 CI APK**를 씁니다. M 2초, 비상 정지 조합,
+   S118/S119가 모두 들어 있습니다(64비트 `QGroundControl64.apk`). `…01`은 Android 빌드 실패라 APK가 없습니다.
+   그 뒤 코드가 바뀌면 새 태그 빌드(push·태그는 사용자 확인 뒤)를 만들어 이 칸을 고칩니다.
    - CI APK 패키지는 `org.mavlink.qgroundcontrolbeta`(양산 앱 `org.Agosdyne.alesqgc`와 따로 설치됨).
    - PR 빌드(debug 서명)와 태그 빌드(release 서명)를 바꿔 설치하려면 먼저 삭제해야 합니다.
 2. **adb**: `adb devices`에 조종기가 보여야 합니다. Git Bash에서는 장치 경로 앞에 `MSYS_NO_PATHCONV=1`.
    화면 캡처가 검은색이면 잠금 상태입니다: `adb shell dumpsys window | grep isKeyguardShowing`.
 3. **안전**: 비행 모드·arm 관련 시험(H, M, 스틱 arm)은 **SITL에 연결하거나 프로펠러를 뗀 기체**로만 합니다.
    실제 기체에 연결된 상태에서 H·M을 누르면 실제로 모드가 바뀝니다.
+   **비상 정지 조합(T18)은 실제 기체에서 모터를 바로 끕니다(비행 중이면 추락).** 조이스틱 사용이 꺼져 있거나(보정 전) 다른 버튼
+   배정이어도 동작하므로, T18은 SITL에서만 하고 실제 기체로 시험하는 동안 ‖와 +를 함께 누르지 않습니다.
+5. **기체(또는 SITL) 매개변수**: T16·T18 전에 S60에서 회사 기준값과 같은지 확인합니다.
+   `ARMING_RUDDER 2`, `DISARM_DELAY 2`, `GUID_OPTIONS 1`, **`RC_OPTIONS 64`**(없으면 롤·피치가 중앙이 아니라는
+   PreArm으로 양쪽 스틱 arm이 거부됨, SITL 기본값은 0).
 4. **앱 로그 켜기**: 고급 모드 › 분석 도구(S61–S63) › "Developer tools" 스위치 켜기 › App log › 로그 분류
    (S89, `SimpleLogCategories.qml`)에서 `JoystickLog`
    (필요하면 `JoystickValuesLog`, `GimbalLog`)를 켭니다. 기본은 모두 꺼져 있습니다.
@@ -75,6 +82,8 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 - `Held action triggered` (H), `Held action triggered (leave RTL)` (M), `Held gimbal down triggered` (C3)
 - `Held RTL ignored` / `Held Position Hold ignored: mode changed during the hold`
 - `[GimbalFlow] gimbalAxisControl pitch .. yaw ..` (다이얼, `GimbalLog`)
+- `EasyGripper emergency stop combo: buttons <‖> <+>` : 비상 정지 조합 키 등록 (레이아웃을 찾았을 때만; 없으면 조합 없음)
+- `Emergency stop combo started` / `Emergency stop combo released before the stop` / `Emergency stop combo: force disarm` (T18)
 
 ## 4. 튜닝 항목과 현재 값
 
@@ -89,15 +98,15 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T7 | 버튼 반복 주기 | 5 Hz (`_defaultButtonFrequencyHz`) | `Joystick.cc:110` | 줌 연속 동작 반응 |
 | T8 | 다이얼 방향 (짐벌 상하·좌우) | 보정 값 | S95 보정 / 축 reverse | 다이얼을 위로 = 짐벌 위로? (AVIATOR와 같게) |
 | T9 | 다이얼 속도 | `CameraSlideSpeed` (deg/s, gimbalControllerSettings) × 다이얼 편향 | `GimbalController::gimbalAxisControl` | 끝까지 돌렸을 때 초당 각도. Gremsy·NextVision은 앱 설정 `simpleGimbalSpeed`(느림·보통·빠름 = 35/70/105 deg/s, 200/400/500) |
-| T10 | 다이얼 가운데 떨림 | 다이얼 판정 on 0.12 / off 0.06, 움직임 0.006, 유지 120 ms | `Joystick.h:355–361` | 손을 뗐을 때 짐벌이 혼자 움직이지 않는지 |
-| T11 | 스틱→가상 버튼 문턱 | on 0.65 / off 0.45 | `Joystick.h:355–356` | 축을 버튼으로 쓸 때만 |
+| T10 | 다이얼 가운데 떨림 | 다이얼 판정 on 0.12 / off 0.06, 움직임 0.006, 유지 120 ms | `Joystick.h:365–369` | 손을 뗐을 때 짐벌이 혼자 움직이지 않는지 |
+| T11 | 스틱→가상 버튼 문턱 | on 0.65 / off 0.45 | `Joystick.h:363–364` | 축을 버튼으로 쓸 때만 |
 | T12 | H 유지 시간 | 2000 ms | `_apmRtlHoldMs` | 1.5 s = 무반응, 2 s 이상 = RTL / RTL 중 복귀 |
 | T13 | M 유지 시간 (RTL 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs` | RTL 밖 짧게 = 바로 전환, RTL 중 짧게 = 무반응, 2 s = Position Hold |
 | T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
 | T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
 | T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 2 (기준값, 기체에 반영 필요), `GUID_OPTIONS` 1 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |
-| T18 | 비상 정지 조합 | 2 s 안에 함께, 5 s 유지 | `_eStopComboPressWindowMs` / `_eStopComboHoldMs` | **SITL 또는 프로펠러 없이**: ‖ + + 5 s → disarm·카운트다운, 4 s에 놓기 → 취소·열화상/줌 변화 없음, 줌 3 s 뒤 ‖ → 조합 아님, ‖ 짧게 → 뗄 때 열화상 전환 |
 | T17 | 앱 재시작 후 유지 | – | QSettings `Joysticks/<이름>` | 재시작 뒤 배정·보정이 그대로인지 |
+| T18 | 비상 정지 조합 (‖ + 줌 인) | 2 s 안에 함께, 5 s 유지 | `_eStopComboPressWindowMs` / `_eStopComboHoldMs` (`Joystick.h:379–380`) | **SITL에서만**, arm 상태로: (a) ‖와 +를 함께 5 s → 화면 "비상 정지까지 5…1초" 뒤 disarm (비행 중이면 추락). (b) 4 s에 놓기 → "비상 정지 취소됨", 열화상·줌 변화 없음. (c) + 먼저 누르고 1 s 안에 ‖ → 조합, 줌은 바로 멈춤. (d) 줌 3 s 뒤 ‖ → 조합 아님(줌 + 열화상). (e) ‖ 짧게 → 뗄 때 열화상 전환. (f) ‖ 길게(5 s 이상) 혼자 → 뗄 때 한 번만 전환 |
 
 값을 바꿀 때:
 - 상수(`Joystick.h`의 `constexpr`)는 코드 수정 → Core 커밋(두 모드 공통, 작게) → Android 태그 빌드로 확인.
@@ -128,6 +137,9 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T15 | | | | | |
 | T16 | | | | | |
 | T17 | | | | | |
+| T18 | | | | | |
+
+T6·T7·T11은 바꿀 이유가 생길 때만 기록합니다.
 
 ## 7. 남은 질문
 
