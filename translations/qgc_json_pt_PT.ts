@@ -36,8 +36,8 @@
     <message>
       <extracomment>.QGC.MetaData.Facts[qLocaleLanguage].enumStrings, </extracomment>
       <location filename="../src/Settings/App.SettingsGroup.json"/>
-      <source>System,Azerbaijani (Azerbaijani),български (Bulgarian),中文 (Chinese),Nederlands (Dutch),English,Suomi (Finnish),Français (French),Deutsche (German),Ελληνικά (Greek), עברית (Hebrew),Italiano (Italian),日本人 (Japanese),한국어 (Korean),Norsk (Norwegian),Polskie (Polish),Português (Portuguese),Pусский (Russian),Español (Spanish),Svenska (Swedish),Türk (Turkish)</source>
-      <translation>System,Azerbaijani (Azerbaijani),български (Bulgarian),中文 (Chinese),Nederlands (Dutch),English,Suomi (Finnish),Français (French),Deutsche (German),Ελληνικά (Greek), עברית (Hebrew),Italiano (Italian),日本人 (Japanese),한국어 (Korean),Norsk (Norwegian),Polskie (Polish),Português (Portuguese),Pусский (Russian),Español (Spanish),Svenska (Swedish),Türk (Turkish)</translation>
+      <source>System,Azerbaijani (Azerbaijani),български (Bulgarian),中文 (Chinese),Nederlands (Dutch),English,Suomi (Finnish),Français (French),Deutsche (German),Ελληνικά (Greek), עברית (Hebrew),Italiano (Italian),日本語 (Japanese),한국어 (Korean),Norsk (Norwegian),Polskie (Polish),Português (Portuguese),Pусский (Russian),Español (Spanish),Svenska (Swedish),Türk (Turkish),Tiếng Việt (Vietnamese),繁體中文 (Traditional Chinese),Dansk (Danish)</source>
+      <translation>System,Azerbaijani (Azerbaijani),български (Bulgarian),中文 (Chinese),Nederlands (Dutch),English,Suomi (Finnish),Français (French),Deutsche (German),Ελληνικά (Greek), עברית (Hebrew),Italiano (Italian),日本人 (Japanese),한국어 (Korean),Norsk (Norwegian),Polskie (Polish),Português (Portuguese),Pусский (Russian),Español (Spanish),Svenska (Swedish),Türk (Turkish),Tiếng Việt (Vietnamese),繁體中文 (Traditional Chinese),Dansk (Danish)</translation>
     </message>
   </context>
   <context>
@@ -1827,5 +1827,16 @@
       <source>Enable,Disable</source>
       <translation>Ativar,Desativar</translation>
     </message>
+  </context>
+  <context>
+    <name>TetherFact.json</name>
+    <message><source>Tether Length</source><translation>Comprimento do tether</translation></message>
+    <message><source>Tether Remaining</source><translation>Tether restante</translation></message>
+    <message><source>Tether Power</source><translation>Potência do tether</translation></message>
+    <message><source>Tether Voltage</source><translation>Tensão do tether</translation></message>
+    <message><source>Tether Current</source><translation>Corrente do tether</translation></message>
+    <message><source>Tether Torque</source><translation>Torque do tether</translation></message>
+    <message><source>Spool Temperature</source><translation>Temperatura do carretel</translation></message>
+    <message><source>Cable Speed</source><translation>Velocidade do cabo</translation></message>
   </context>
 </TS>

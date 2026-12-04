@@ -245,15 +245,7 @@ Item {
             }
 
             QGCLabel {
-                id: dumyPrefix
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.leftMargin: ScreenTools.defaultFontPixelWidth
-                text: qsTr("CRITICAL:")
-                visible: false
-            }
-
-            QGCLabel {
+                id: systemMessagePrefix
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.leftMargin: ScreenTools.defaultFontPixelWidth
@@ -269,10 +261,10 @@ Item {
 
             TextEdit {
                 id:             systemMessageText
-                anchors.left:   parent.left
-                anchors.right:  parent.right
-                anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 3 + dumyPrefix.width
-                anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 2
+                anchors.left:   systemMessagePrefix.right
+                anchors.right:  systemMessageClose.left
+                anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 2
+                anchors.rightMargin: ScreenTools.defaultFontPixelWidth
                 anchors.verticalCenter: systemMessageArea.verticalCenter
                 readOnly:       true
                 textFormat:     TextEdit.RichText

@@ -1643,7 +1643,8 @@ void CodevCameraControl::_parametersReady()
         connect(fact, &Fact::rawValueChanged, this, &CodevCameraControl::_paramSlefChanged);
     }
 
-    for (const QString& factName : activeSettings()) {
+    // Dynamic plugin choices are populated after the definition is loaded.
+    for (const QString& factName : _settings) {
         _localizeFactMetaData(getFact(factName));
     }
     // Translate option range lists and original option names so dynamic enum updates stay localized.
@@ -1848,7 +1849,24 @@ void CodevCameraControl::_localizeFactMetaData(Fact* fact)
 
     const QStringList enumStrings = meta->enumStrings();
     if (!enumStrings.isEmpty()) {
-        meta->setEnumInfo(_translateCameraSettingList(enumStrings), meta->enumValues());
+        fact->setEnumInfo(_translateCameraSettingList(enumStrings), meta->enumValues());
+    }
+}
+
+void CodevCameraControl::_cameraDefinitionLoaded()
+{
+    // Fact descriptions are constant in QML, so translate before publishing
+    // activeSettings. Otherwise an already-open dialog keeps its first text.
+    for (const QString& factName : _settings) {
+        _localizeFactMetaData(getFact(factName));
+    }
+    for (auto it = _originalOptNames.begin(); it != _originalOptNames.end(); ++it) {
+        it.value() = _translateCameraSettingList(it.value());
+    }
+    for (QGCCameraOptionRange* range : _optionRanges) {
+        if (range) {
+            range->optNames = _translateCameraSettingList(range->optNames);
+        }
     }
 }
 

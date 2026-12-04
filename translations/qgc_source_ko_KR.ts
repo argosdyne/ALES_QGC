@@ -10158,6 +10158,14 @@ Click Ok to start the auto-tuning process.
         <source>Additional errors received</source>
         <translation>추가 오류가 수신되었습니다</translation>
     </message>
+  <message>
+      <source>LiDAR Setup</source>
+      <translation>LiDAR 설정</translation>
+    </message>
+      <message>
+      <source>Station Setup</source>
+      <translation>스테이션 설정</translation>
+    </message>
 </context>
   <context>
     <name>MainStatusIndicator</name>
@@ -20617,7 +20625,15 @@ Confirm change?</source>
         <source>Thermal Palettes</source>
         <translation>열화상 팔레트</translation>
     </message>
-</context>
+    <message>
+      <source>Home</source>
+      <translation>홈</translation>
+    </message>
+      <message>
+      <source>Reset Zoom</source>
+      <translation>줌 초기화</translation>
+    </message>
+  </context>
 <context>
 
     <name>CustomFlyViewOverlay</name>
@@ -23713,7 +23729,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Hight/Low(TRUE/FALSE) Gain</source>
-      <translation>고/저(참/거짓) 게인</translation>
+      <translation>고/저 게인</translation>
     </message>
     <message>
       <source>High/Low(TRUE/FALSE) Gain</source>
@@ -23926,6 +23942,82 @@ Confirm change?</source>
     <message>
       <source>IR</source>
       <translation>IR</translation>
+    </message>
+    <message>
+      <source>Calibrate Status Flags</source>
+      <translation>보정 상태 플래그</translation>
+    </message>
+    <message>
+      <source>Camera Spot AE</source>
+      <translation>카메라 스팟 측광</translation>
+    </message>
+    <message>
+      <source>Custom Command Send</source>
+      <translation>사용자 명령 전송</translation>
+    </message>
+    <message>
+      <source>Detect Objects</source>
+      <translation>감지된 객체</translation>
+    </message>
+    <message>
+      <source>Detect plugins</source>
+      <translation>감지 플러그인</translation>
+    </message>
+    <message>
+      <source>Disable</source>
+      <translation>비활성화</translation>
+    </message>
+    <message>
+      <source>Factory Calibrate</source>
+      <translation>공장 보정</translation>
+    </message>
+    <message>
+      <source>Factory Data</source>
+      <translation>공장 데이터</translation>
+    </message>
+    <message>
+      <source>JSON Data TR Request</source>
+      <translation>JSON 데이터 전송 요청</translation>
+    </message>
+    <message>
+      <source>Land Mode Switch</source>
+      <translation>착륙 모드 전환</translation>
+    </message>
+    <message>
+      <source>Landing Mode</source>
+      <translation>착륙 모드</translation>
+    </message>
+    <message>
+      <source>Line thermometry</source>
+      <translation>선 온도 측정</translation>
+    </message>
+    <message>
+      <source>NV Status</source>
+      <translation>NV 상태</translation>
+    </message>
+    <message>
+      <source>No Calibration</source>
+      <translation>보정 없음</translation>
+    </message>
+    <message>
+      <source>Point thermometry</source>
+      <translation>점 온도 측정</translation>
+    </message>
+    <message>
+      <source>Rect thermometry</source>
+      <translation>영역 온도 측정</translation>
+    </message>
+    <message>
+      <source>Thermometry feedback data</source>
+      <translation>온도 측정 피드백 데이터</translation>
+    </message>
+    <message>
+      <source>Time Zone</source>
+      <translation>시간대</translation>
+    </message>
+    <message>
+      <source>Track plugins</source>
+      <translation>추적 플러그인</translation>
     </message>
   </context>
   <context>
