@@ -125,6 +125,63 @@ JoystickAndroid::JoystickAndroid(const QString& name, int axisCount, int buttonC
     }
 
     qCDebug(JoystickLog) << "axis:" <<_axisCount << "buttons:" <<_buttonCount;
+
+    // EasyGripper smart controller (EasyGripper_keymap, 2026-12-04): it is the gamepad that has the Video
+    // (SYSRQ, older images BUTTON_3), Picture (MEDIA_RECORD / BUTTON_4) and BUTTON_5..10 keys plus the
+    // AXIS_Z / AXIS_RZ jog dials. Its defaults are applied only where nothing is stored yet.
+    {
+        auto keyCode = [](const char* name) {
+            return QAndroidJniObject::getStaticField<jint>("android/view/KeyEvent", name);
+        };
+        auto axisCodeOf = [](const char* name) {
+            return QAndroidJniObject::getStaticField<jint>("android/view/MotionEvent", name);
+        };
+        // Same match as handleKeyEvent: the first button whose canonical code is the key's canonical code.
+        auto buttonIndex = [this](int code) {
+            if (code == 0) {
+                return -1;
+            }
+            const int canonical = _canonicalAndroidJoystickKeyCode(code);
+            for (int c = 0; c < _buttonCount; c++) {
+                if (_canonicalAndroidJoystickKeyCode(btnCode[c]) == canonical) {
+                    return c;
+                }
+            }
+            return -1;
+        };
+        auto axisIndex = [this](int code) {
+            for (int a = 0; a < _axisCount; a++) {
+                if (axisCode[a] == code) {
+                    return a;
+                }
+            }
+            return -1;
+        };
+        EasyGripperLayout layout;
+        layout.buttonVideo   = buttonIndex(keyCode("KEYCODE_SYSRQ"));
+        layout.buttonPicture = buttonIndex(keyCode("KEYCODE_MEDIA_RECORD"));
+        layout.buttonThermal = buttonIndex(keyCode("KEYCODE_BUTTON_5"));     // || button
+        layout.buttonHome    = buttonIndex(keyCode("KEYCODE_BUTTON_6"));     // H
+        layout.buttonMode    = buttonIndex(keyCode("KEYCODE_BUTTON_7"));     // M
+        layout.buttonZoomIn  = buttonIndex(keyCode("KEYCODE_BUTTON_8"));     // C2
+        layout.buttonZoomOut = buttonIndex(keyCode("KEYCODE_BUTTON_9"));     // C1
+        layout.buttonGimbal  = buttonIndex(keyCode("KEYCODE_BUTTON_10"));    // C3
+        layout.axisLeftX     = axisIndex(axisCodeOf("AXIS_X"));
+        layout.axisLeftY     = axisIndex(axisCodeOf("AXIS_Y"));
+        layout.axisRightX    = axisIndex(axisCodeOf("AXIS_RX"));
+        layout.axisRightY    = axisIndex(axisCodeOf("AXIS_RY"));
+        layout.axisPitchDial = axisIndex(axisCodeOf("AXIS_Z"));
+        layout.axisYawDial   = axisIndex(axisCodeOf("AXIS_RZ"));
+        clear_jni_exception();
+        if (layout.complete()) {
+            qCInfo(JoystickLog) << "EasyGripper layout found on" << name << "buttons"
+                                << layout.buttonVideo << layout.buttonPicture << layout.buttonThermal << layout.buttonHome
+                                << layout.buttonMode << layout.buttonZoomOut << layout.buttonZoomIn << layout.buttonGimbal
+                                << "dials" << layout.axisPitchDial << layout.axisYawDial;
+            _applyEasyGripperDefaults(layout);
+        }
+    }
+
     _joysticksByDeviceId[deviceId] = this;
     QtAndroidPrivate::registerGenericMotionEventListener(this);
     QtAndroidPrivate::registerKeyEventListener(this);
