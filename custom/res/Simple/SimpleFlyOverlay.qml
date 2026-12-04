@@ -166,6 +166,16 @@ Item {
         menuOpen: simpleRoot.menuOpen
         onMenuClicked: simpleRoot.menuOpen ? simpleRoot.closeMenu() : simpleRoot.openMenu()
 
+        // S118 (user 2026-12-04): Simple mode emergency stop while the motors run, top of the flight actions; opens a
+        // hold-3-s sheet. Advanced mode has it in More (S78), so no rail button there (rail space).
+        SRailButton {
+            visible: vs.present && !!_veh && _veh.armed && !QGroundControl.corePlugin.advancedMode
+            objectName: "emergencyStopAction"
+            kind: "danger"
+            enabled_: !vs.lost
+            text: qsTr("E-stop"); icon: "power"     // short rail label (100 px wide)
+            onClicked: fly.openSheet("estop")
+        }
         // ground: one green button "Take off" (arms the motors); green only when ready (S02 safety logic)
         SRailButton {
             visible: vs.present && (vs.state === "ground" || vs.lostOnGround)
@@ -463,6 +473,22 @@ Item {
         target: fly._veh
         ignoreUnknownSignals: true
         function onMotorEmergencyStopSent() { fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+        function onArmedChanged(armed) { if (!armed && fly.sheet === "estop") fly.closeSheet() }
+    }
+    // S119 EasyGripper emergency-stop combo (Thermal + Zoom In held 5 s, core Joystick): countdown while held
+    property int estopComboLeft: -1
+    Connections {
+        target: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
+        ignoreUnknownSignals: true
+        function onEmergencyStopComboProgress(secondsLeft) {
+            if (secondsLeft > 0) {
+                fly.estopComboLeft = secondsLeft
+            } else {
+                fly.estopComboLeft = -1
+                if (secondsLeft === 0) fly.toast(qsTr("Emergency stop sent — motors stop"), "danger")
+                else                   fly.toast(qsTr("Emergency stop cancelled"), "info")
+            }
+        }
     }
 
     // keep the "Arrived" pin a few seconds, then clear the Go here target from the map
@@ -883,6 +909,37 @@ Item {
         onLandRequested:  fly.openSheet("land")
         onModeRefused:    fly.toast(qsTr("This drone does not have the %1 flight mode.").arg(title), "danger")
     }
+    // S118 Emergency stop (Simple mode): hold 3 s = force disarm (GuidedActionsController actionEmergencyStop, 21196)
+    SPanel {
+        visible: fly.sheet === "estop"
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(68)
+        width: SimpleTheme.px(980); height: estopCol.height + SimpleTheme.px(136)
+        border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+        title: qsTr("Emergency stop"); titleIcon: "power"
+        titleColor: SimpleTheme.textDanger; titleIconColor: SimpleTheme.textDanger
+        onCloseRequested: fly.closeSheet()
+        Column {
+            id: estopCol
+            width: parent.width
+            spacing: SimpleTheme.px(16)
+            SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
+                    text: qsTr("The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.") }
+            Row {
+                spacing: SimpleTheme.px(12)
+                SIcon { name: "info"; size: 28; color: SimpleTheme.textSecondary }
+                SText { width: estopCol.width - SimpleTheme.px(40); wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary
+                        text: qsTr("Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.") }
+            }
+            SHoldButton {
+                objectName: "emergencyStopHold"
+                width: parent.width; designHeight: 88; holdMs: 3000
+                text: qsTr("Hold 3 s to stop the motors")
+                enabled_: !!fly._veh && fly._veh.armed && !vs.lost
+                onActivated: { fly._act(fly._guided.actionEmergencyStop); fly.closeSheet(); fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+            }
+        }
+    }
     // S78 Advanced: More actions
     SimpleMoreSheet {
         visible: fly.sheet === "more"
@@ -996,6 +1053,30 @@ Item {
         vehicle: fly._veh
         onCloseRequested: fly.closeSheet()
         onConfirmed: { fly._act(fly._guided.actionChangeAlt, null, changeM); fly.closeSheet() }
+    }
+
+    // S119 countdown (bottom centre above the telemetry values, over sheets)
+    Rectangle {
+        visible: fly.estopComboLeft > 0
+        z: 100
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(160)
+        width: comboRow.implicitWidth + SimpleTheme.px(64); height: comboRow.implicitHeight + SimpleTheme.px(40)
+        radius: SimpleTheme.px(16)
+        color: SimpleTheme.surfaceGlass
+        border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+        Row {
+            id: comboRow
+            anchors.centerIn: parent
+            spacing: SimpleTheme.px(20)
+            SIcon { name: "power"; size: 44; color: SimpleTheme.textDanger; anchors.verticalCenter: parent.verticalCenter }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: SimpleTheme.px(4)
+                SText { text: qsTr("Emergency stop in %1 s").arg(fly.estopComboLeft); size: 32; bold: true; color: SimpleTheme.textDanger }
+                SText { text: qsTr("Controller Thermal + Zoom In held · release to cancel"); size: 22 }
+            }
+        }
     }
 
     //------------------------------------------------------------------ Toast (v1.2: top centre under the status strip, dark panel,

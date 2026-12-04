@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>已送出緊急停止——馬達將停止</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>緊急停槳</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>已取消緊急停槳</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>馬達會立即停止——飛行中無人機將墜落。僅在防止碰撞或人員受傷時使用。</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>遙控器：同時按住熱成像（‖）與放大（+）5 秒，效果相同。</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>長按 3 s 停止馬達</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>%1 秒後緊急停槳</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>正按住遙控器的熱成像 + 放大 · 放開即取消</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>緊急停槳</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

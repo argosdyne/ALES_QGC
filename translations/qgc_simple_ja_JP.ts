@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>緊急停止を送信しました — モーターが停止します</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>緊急停止</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>緊急停止を取り消しました</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>モーターがすぐに停止します — 飛行中はドローンが落下します。衝突やけがを防ぐときだけ使ってください。</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>送信機: 赤外線(‖)とズームイン(+)を同時に 5 秒押しても同じです。</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>3 秒長押しでモーター停止</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>緊急停止まで %1 秒</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>送信機の赤外線 + ズームインを押しています · 離すと取り消し</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>緊急停止</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>Đã gửi dừng khẩn cấp — động cơ dừng</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Dừng khẩn cấp</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>Đã hủy dừng khẩn cấp</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>Động cơ dừng ngay — khi đang bay, drone sẽ rơi. Chỉ dùng để tránh va chạm hoặc thương tích.</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>Bộ điều khiển: giữ đồng thời Nhiệt (‖) và Phóng to (+) trong 5 s cũng có tác dụng tương tự.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>Giữ 3 s để tắt động cơ</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>Dừng khẩn cấp sau %1 s</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>Đang giữ Nhiệt + Phóng to trên bộ điều khiển · thả ra để hủy</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>Dừng gấp</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

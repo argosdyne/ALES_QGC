@@ -3,7 +3,8 @@ import "."
 
 // v1.2 navigation rail item (Figma v1.2 S04 rail: 100 px wide, icon 40 over a label).
 // kind: "nav" (place: current = accentTint + green) | "action" (flight action on surface/raised) | "run" (filled green,
-// dark icon and text: one per screen) | "menu" (☰, open = ✕ on accentTint)
+// dark icon and text: one per screen) | "menu" (☰, open = ✕ on accentTint) | "danger" (S118 emergency stop: red tint +
+// 2 px red border, red text)
 Item {
     id: control
     property string text:     ""
@@ -18,6 +19,7 @@ Item {
     opacity: enabled_ ? 1 : 0.4
 
     readonly property color _fg: kind === "run" ? SimpleTheme.textOnAccent
+                               : kind === "danger" ? SimpleTheme.textDanger
                                : current ? SimpleTheme.brandGreen
                                : kind === "nav" ? SimpleTheme.textSecondary : SimpleTheme.textPrimary
 
@@ -26,10 +28,11 @@ Item {
         radius: SimpleTheme.px(12)
         color: control.kind === "run" ? (mouse.pressed ? SimpleTheme.brandGreenDark : SimpleTheme.brandGreen)
              : control.current ? SimpleTheme.accentTint
+             : control.kind === "danger" ? (mouse.pressed ? SimpleTheme.withAlpha(SimpleTheme.danger, 0.35) : SimpleTheme.tint(SimpleTheme.danger))
              : control.kind === "action" ? (mouse.pressed ? SimpleTheme.surfaceControl : SimpleTheme.surfaceRaised)
              : mouse.pressed ? SimpleTheme.surfaceRaised : "transparent"
-        border.width: control.kind === "action" ? SimpleTheme.px(1) : 0
-        border.color: SimpleTheme.lineSoft
+        border.width: control.kind === "danger" ? SimpleTheme.px(2) : control.kind === "action" ? SimpleTheme.px(1) : 0
+        border.color: control.kind === "danger" ? SimpleTheme.danger : SimpleTheme.lineSoft
     }
     SIcon {
         anchors.horizontalCenter: parent.horizontalCenter

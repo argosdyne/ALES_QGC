@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>Not-Aus gesendet — Motoren stoppen</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Not-Aus</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>Not-Aus abgebrochen</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>Die Motoren stoppen sofort — im Flug stürzt die Drohne ab. Nur verwenden, um eine Kollision oder Verletzung zu verhindern.</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>Fernsteuerung: Wärmebild (‖) und Zoom + (+) 5 s gleichzeitig halten bewirkt dasselbe.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>3 s halten, um die Motoren zu stoppen</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>Not-Aus in %1 s</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>Wärmebild + Zoom + an der Fernsteuerung gehalten · loslassen zum Abbrechen</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>Not-Aus</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>Nødstop sendt — motorerne stopper</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Nødstop</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>Nødstop annulleret</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>Motorerne stopper med det samme — under flyvning falder dronen ned. Brug det kun for at undgå en kollision eller personskade.</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>Fjernbetjening: hold Termisk (‖) og Zoom ind (+) nede samtidig i 5 s for det samme.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>Hold 3 s for at stoppe motorerne</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>Nødstop om %1 s</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>Termisk + Zoom ind holdes på fjernbetjeningen · slip for at annullere</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>Nødstop</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

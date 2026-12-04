@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>비상 정지를 보냈습니다 — 모터가 멈춥니다</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>비상 정지</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>비상 정지 취소됨</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>모터가 즉시 꺼집니다 — 비행 중이면 드론이 떨어집니다. 충돌이나 부상을 막을 때만 쓰세요.</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>조종기: 열화상(‖) + 줌 인(+)을 함께 5초 누르면 같은 동작입니다.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>3초 눌러 모터 정지</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>비상 정지까지 %1초</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>조종기 열화상 + 줌 인을 누르고 있습니다 · 버튼을 놓으면 취소됩니다</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>비상 정지</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

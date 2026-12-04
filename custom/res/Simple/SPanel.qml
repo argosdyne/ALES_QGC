@@ -9,6 +9,8 @@ Rectangle {
     property bool   closable: true
     property string subtitle: ""                            // v1.2: one line under the title (e.g. S02 "Fix the red items …")
     property color  subtitleColor: SimpleTheme.textSecondary
+    property color  titleColor: SimpleTheme.textPrimary      // S118: danger sheets use textDanger
+    property color  titleIconColor: SimpleTheme.ok
     default property alias content: body.data
     property alias  bodyItem: body
     signal closeRequested()
@@ -29,8 +31,8 @@ Rectangle {
         anchors.leftMargin: SimpleTheme.px(28)
         anchors.topMargin: SimpleTheme.px(24)
         spacing: SimpleTheme.px(14)
-        SIcon { visible: panel.titleIcon !== ""; name: panel.titleIcon; size: 40; anchors.verticalCenter: parent.verticalCenter; color: SimpleTheme.ok }
-        SText { text: panel.title; size: 34; bold: true; anchors.verticalCenter: parent.verticalCenter }
+        SIcon { visible: panel.titleIcon !== ""; name: panel.titleIcon; size: 40; anchors.verticalCenter: parent.verticalCenter; color: panel.titleIconColor }
+        SText { text: panel.title; size: 34; bold: true; color: panel.titleColor; anchors.verticalCenter: parent.verticalCenter }
     }
     SText {
         visible: panel.subtitle !== "" && panel.title !== ""

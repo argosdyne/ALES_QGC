@@ -723,6 +723,38 @@
         <source>Emergency stop sent — motors stop</source>
         <translation>Parada de emergência enviada — motores param</translation>
     </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Parada de emergência</translation>
+    </message>
+    <message>
+        <source>Emergency stop cancelled</source>
+        <translation>Parada de emergência cancelada</translation>
+    </message>
+    <message>
+        <source>The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.</source>
+        <translation>Os motores param na hora — em voo o drone cai. Use apenas para evitar uma colisão ou ferimento.</translation>
+    </message>
+    <message>
+        <source>Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.</source>
+        <translation>Controle: segurar Térmica (‖) e Zoom + (+) juntos por 5 s faz o mesmo.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to stop the motors</source>
+        <translation>Segure 3 s para parar os motores</translation>
+    </message>
+    <message>
+        <source>Emergency stop in %1 s</source>
+        <translation>Parada de emergência em %1 s</translation>
+    </message>
+    <message>
+        <source>Controller Thermal + Zoom In held · release to cancel</source>
+        <translation>Térmica + Zoom + pressionados no controle · solte para cancelar</translation>
+    </message>
+    <message>
+        <source>E-stop</source>
+        <translation>Emergência</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
