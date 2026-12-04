@@ -927,19 +927,29 @@ Item {
 
             QGCLabel {
                 text: qsTr("Gimbal Pitch")
-                //wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 1.2
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: ScreenTools.defaultFontPixelHeight
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.7)
+                elide: Text.ElideRight
                 font.bold: true
             }
 
             QGCLabel {
                 text: qsTr("Gimbal Yaw")
-                //wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 1.2
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: ScreenTools.defaultFontPixelHeight
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.7)
+                elide: Text.ElideRight
                 font.bold: true
             }
 

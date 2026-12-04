@@ -240,6 +240,7 @@ protected slots:
 
 protected:
     void _clearCameraDefinitionState() override;
+    void _cameraDefinitionLoaded() override;
     void _setCameraMode(CameraMode mode) override;
 
 private:

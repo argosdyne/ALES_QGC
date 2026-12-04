@@ -53,10 +53,15 @@ QList<int> AppSettings::_rgReleaseLanguages = {
     QLocale::English,
     QLocale::Korean,
     QLocale::Azerbaijani,
+    QLocale::Vietnamese,
+    QLocale::Danish,
 };
 // Partial languages are 40%+ complete
 QList<int> AppSettings::_rgPartialLanguages = {
     QLocale::German,
+    QLocale::Japanese,
+    QLocale::Portuguese,
+    AppSettings::traditionalChineseLanguageId,
     QLocale::Turkish,
 };
 
@@ -411,7 +416,7 @@ void AppSettings::firstRunPromptIdsMarkIdAsShown(int id)
 
 /// Hack to provide language settings as early in the boot process as possible. Must be known
 /// prior to loading any json files.
-QLocale::Language AppSettings::_qLocaleLanguageID(void)
+int AppSettings::_qLocaleLanguageID(void)
 {
     QSettings settings;
 
@@ -429,7 +434,7 @@ QLocale::Language AppSettings::_qLocaleLanguageID(void)
         settings.remove("language");
     }
 
-    QLocale::Language id = settings.value(qLocaleLanguageName, QLocale::AnyLanguage).value<QLocale::Language>();
+    int id = settings.value(qLocaleLanguageName, QLocale::AnyLanguage).toInt();
     if (id == QLocale::AnyLanguage) {
 #ifndef DAILY_BUILD
         // Stable builds only support released and partial languages

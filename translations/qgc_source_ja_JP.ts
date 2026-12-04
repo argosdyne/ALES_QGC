@@ -7017,6 +7017,10 @@ Click Ok to start the auto-tuning process.
       <source>Plan</source>
       <translation>プラン</translation>
     </message>
+    <message>
+      <source>Tether</source>
+      <translation>テザー</translation>
+    </message>
   </context>
   <context>
     <name>FlyViewVideo</name>
@@ -7536,7 +7540,12 @@ Click Ok to start the auto-tuning process.
       <source>%1 Version</source>
       <translation>%1 バージョン</translation>
     </message>
-  </context>
+
+    <message>
+      <source>Enable YellowScan LiDAR</source>
+      <translation>YellowScan LiDAR を有効にする</translation>
+    </message>
+</context>
   <context>
     <name>GeoFenceController</name>
     <message>
@@ -7565,17 +7574,17 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="65"/>
       <source>GeoFencing allows you to set a virtual fence around the area you want to fly in.</source>
-      <translation>ジオフェンスは、飛行したいエリアの周りに仮想フェンスを設定することができます。</translation>
+      <translation>ジオフェンスを使用すると、飛行する領域の周囲に仮想境界を設定できます。</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="66"/>
       <source>This vehicle does not support GeoFence.</source>
-      <translation>この機体はジオフェンスをサポートしていません。</translation>
+      <translation>この機体はジオフェンスに対応していません。</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="116"/>
       <source>Insert GeoFence</source>
-      <translation>ジオフェンスを挿入</translation>
+      <translation>ジオフェンスを追加</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="121"/>
@@ -7585,7 +7594,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="133"/>
       <source>Circular Fence</source>
-      <translation>サークルフェンス</translation>
+      <translation>円形フェンス</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="147"/>
@@ -7625,7 +7634,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="222"/>
       <source>Circular Fences</source>
-      <translation>サークルフェンス</translation>
+      <translation>円形フェンス</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="278"/>
@@ -7635,22 +7644,198 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="314"/>
       <source>Breach Return Point</source>
-      <translation>帰還ポイント違反</translation>
+      <translation>フェンス違反時の帰還点</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="318"/>
       <source>Add Breach Return Point</source>
-      <translation>帰還ポイント違反の追加</translation>
+      <translation>フェンス違反時の帰還点を追加</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="327"/>
       <source>Remove Breach Return Point</source>
-      <translation>帰還ポイント違反の削除</translation>
+      <translation>フェンス違反時の帰還点を削除</translation>
     </message>
     <message>
       <location filename="../src/PlanView/GeoFenceEditor.qml" line="342"/>
       <source>Altitude</source>
       <translation>高度</translation>
+    </message>
+      <message>
+      <source>Relative Home</source>
+      <translation>ホームからの相対高度</translation>
+    </message>
+      <message>
+      <source>AMSL</source>
+      <translation>平均海面高度</translation>
+    </message>
+      <message>
+      <source>Above Terrain</source>
+      <translation>地表からの高度</translation>
+    </message>
+      <message>
+      <source>Operational</source>
+      <translation>運用領域</translation>
+    </message>
+      <message>
+      <source>Buffer</source>
+      <translation>緩衝領域</translation>
+    </message>
+      <message>
+      <source>Contingency</source>
+      <translation>緊急時領域</translation>
+    </message>
+      <message>
+      <source>Loaded</source>
+      <translation>読み込み済み</translation>
+    </message>
+      <message>
+      <source>Not Loaded</source>
+      <translation>未読み込み</translation>
+    </message>
+      <message>
+      <source>Active</source>
+      <translation>有効</translation>
+    </message>
+      <message>
+      <source>Inactive</source>
+      <translation>無効</translation>
+    </message>
+      <message>
+      <source>Missing Params</source>
+      <translation>パラメータ不足</translation>
+    </message>
+      <message>
+      <source>Params OK</source>
+      <translation>パラメータ正常</translation>
+    </message>
+      <message>
+      <source>Fence Status: %1 | %2 | %3</source>
+      <translation>フェンス状態: %1 | %2 | %3</translation>
+    </message>
+      <message>
+      <source>Contingency Volume</source>
+      <translation>緊急時領域</translation>
+    </message>
+      <message>
+      <source>Vmax (m/s)</source>
+      <translation>最大速度 (m/s)</translation>
+    </message>
+      <message>
+      <source>Latency (s)</source>
+      <translation>遅延 (秒)</translation>
+    </message>
+      <message>
+      <source>Maneuver (s)</source>
+      <translation>操縦時間 (秒)</translation>
+    </message>
+      <message>
+      <source>Wind (m/s)</source>
+      <translation>風速 (m/s)</translation>
+    </message>
+      <message>
+      <source>Position Error (m)</source>
+      <translation>位置誤差 (m)</translation>
+    </message>
+      <message>
+      <source>CV Width: %1 m (Reaction: %2 m, Correction: %3 m, Error: %4 m)</source>
+      <translation>緊急時領域の幅: %1 m（反応: %2 m、補正: %3 m、誤差: %4 m）</translation>
+    </message>
+      <message>
+      <source>GeoFence Self-Test</source>
+      <translation>ジオフェンス自己診断</translation>
+    </message>
+      <message>
+      <source>3D View</source>
+      <translation>3D表示</translation>
+    </message>
+      <message>
+      <source>Vertical cage</source>
+      <translation>垂直ケージ</translation>
+    </message>
+      <message>
+      <source>Solid</source>
+      <translation>実線</translation>
+    </message>
+      <message>
+      <source>Dotted</source>
+      <translation>点線</translation>
+    </message>
+      <message>
+      <source>Opacity</source>
+      <translation>不透明度</translation>
+    </message>
+      <message>
+      <source>Min/Max Altitude</source>
+      <translation>最低／最高高度</translation>
+    </message>
+      <message>
+      <source>Fill top/bottom faces</source>
+      <translation>上下面を塗りつぶす</translation>
+    </message>
+      <message>
+      <source>Fill side faces</source>
+      <translation>側面を塗りつぶす</translation>
+    </message>
+      <message>
+      <source>Hide occluded edges</source>
+      <translation>隠れた辺を非表示</translation>
+    </message>
+      <message>
+      <source>Show occluded edges (dashed)</source>
+      <translation>隠れた辺を表示（破線）</translation>
+    </message>
+      <message>
+      <source>Show Min/Max Altitude</source>
+      <translation>最低／最高高度を表示</translation>
+    </message>
+      <message>
+      <source>Boundary Color</source>
+      <translation>境界線の色</translation>
+    </message>
+      <message>
+      <source>Yellow</source>
+      <translation>黄色</translation>
+    </message>
+      <message>
+      <source>Orange</source>
+      <translation>オレンジ</translation>
+    </message>
+      <message>
+      <source>Red</source>
+      <translation>赤</translation>
+    </message>
+      <message>
+      <source>Blue</source>
+      <translation>青</translation>
+    </message>
+      <message>
+      <source>Green</source>
+      <translation>緑</translation>
+    </message>
+      <message>
+      <source>Circle segments</source>
+      <translation>円の分割数</translation>
+    </message>
+      <message>
+      <source>3D</source>
+      <translation>3D</translation>
+    </message>
+      <message>
+      <source>Min(m)</source>
+      <translation>最小 (m)</translation>
+    </message>
+      <message>
+      <source>Max(m)</source>
+      <translation>最大 (m)</translation>
+    </message>
+      <message>
+      <source>Altitude frame</source>
+      <translation>高度基準</translation>
+    </message>
+      <message>
+      <source>Radius(m)</source>
+      <translation>半径 (m)</translation>
     </message>
   </context>
   <context>
@@ -8064,6 +8249,42 @@ Click Ok to start the auto-tuning process.
       <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="536"/>
       <source>Internal error: unknown actionCode</source>
       <translation>内部エラー: 不明なアクションコード</translation>
+    </message>
+    <message>
+      <source>Land at the current position. Tether power is lost; the drone is on its onboard battery.</source>
+      <translation>現在位置に着陸します。テザー電源が失われ、機体は搭載バッテリーで飛行中です。</translation>
+    </message>
+    <message>
+      <source>Return to Home and land. Verify that Home is the station location.</source>
+      <translation>ホームに帰還して着陸します。ホームがステーションの位置であることを確認してください。</translation>
+    </message>
+    <message>
+      <source>Tether power OFF</source>
+      <translation>テザー電源OFF</translation>
+    </message>
+    <message>
+      <source>Tether power OFF: the drone will fly on its onboard battery only (%1, %2).</source>
+      <translation>テザー電源OFF: 機体は搭載バッテリーのみで飛行します（%1、%2）。</translation>
+    </message>
+    <message>
+      <source>Tether: Land now</source>
+      <translation>テザー: 今すぐ着陸</translation>
+    </message>
+    <message>
+      <source>Tether: RTL to Station</source>
+      <translation>テザー: ステーションへRTL</translation>
+    </message>
+    <message>
+      <source>about %1 min</source>
+      <translation>約%1分</translation>
+    </message>
+    <message>
+      <source>battery level unavailable</source>
+      <translation>バッテリー残量を取得できません</translation>
+    </message>
+    <message>
+      <source>remaining time unavailable</source>
+      <translation>残り時間を取得できません</translation>
     </message>
   </context>
   <context>
@@ -9501,7 +9722,48 @@ Click Ok to start the auto-tuning process.
       <source>Back</source>
       <translation>戻る</translation>
     </message>
-  </context>
+    <message>
+      <source>Station Setup</source>
+      <translation>ステーション設定</translation>
+    </message>
+      <message>
+      <source>About</source>
+      <translation>バージョン情報</translation>
+    </message>
+      <message>
+      <source>Copyright © 2024 %1. All rights reserved.</source>
+      <translation>著作権 © 2024 %1. 無断複写・転載を禁じます。</translation>
+    </message>
+      <message>
+      <source>QGroundControl is licensed under the Apache License, Version 2.0.</source>
+      <translation>QGroundControlはApache License Version 2.0のもとでライセンスされています。</translation>
+    </message>
+      <message>
+      <source>Unknown</source>
+      <translation>不明</translation>
+    </message>
+      <message>
+      <source>Android %1</source>
+      <translation>Android %1</translation>
+    </message>
+      <message>
+      <source>Develope under: %1 - Security patch %2</source>
+      <translation>開発環境: %1 - セキュリティパッチ %2</translation>
+    </message>
+      <message>
+      <source>This product includes software developed by the QGroundControl project &lt;br/&gt; (&lt;a href="https://qgroundcontrol.com" style="color:%1;text-decoration:underline;"&gt;https://qgroundcontrol.com&lt;/a&gt;).</source>
+      <translation>この製品にはQGroundControlプロジェクトが開発したソフトウェアが含まれています。&lt;br/&gt;（&lt;a href="https://qgroundcontrol.com" style="color:%1;text-decoration:underline;"&gt;https://qgroundcontrol.com&lt;/a&gt;）</translation>
+    </message>
+      <message>
+      <source>You may obtain a copy of the Apache License at:&lt;br&gt;&lt;a href="https://www.apache.org/licenses/LICENSE-2.0" style="color:%1;text-decoration:underline;"&gt;https://www.apache.org/licenses/LICENSE-2.0&lt;/a&gt;</source>
+      <translation>Apache Licenseのコピーは次の場所で入手できます。&lt;br&gt;&lt;a href="https://www.apache.org/licenses/LICENSE-2.0" style="color:%1;text-decoration:underline;"&gt;https://www.apache.org/licenses/LICENSE-2.0&lt;/a&gt;</translation>
+    </message>
+
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>LiDAR設定</translation>
+    </message>
+</context>
   <context>
     <name>MainStatusIndicator</name>
     <message>
@@ -10267,6 +10529,10 @@ Click Ok to start the auto-tuning process.
       <location filename="../src/MissionManager/MissionSettingsItem.cc" line="292"/>
       <source>Launch</source>
       <translation>離陸地点</translation>
+    </message>
+      <message>
+      <source>Mission Start</source>
+      <translation>ミッション開始</translation>
     </message>
   </context>
   <context>
@@ -12737,7 +13003,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="143"/>
       <source>Alt diff:</source>
-      <translation>高度の差異:</translation>
+      <translation>高度差:</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="152"/>
@@ -12768,7 +13034,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="206"/>
       <source>Max telem dist:</source>
-      <translation>最大テレメトリー距離:</translation>
+      <translation>最大通信距離:</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="213"/>
@@ -12804,6 +13070,10 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="316"/>
       <source>Click anywhere to hide</source>
       <translation>クリックして非表示</translation>
+    </message>
+      <message>
+      <source>Dist prev WP:</source>
+      <translation>前のウェイポイントからの距離:</translation>
     </message>
   </context>
   <context>
@@ -13118,6 +13388,46 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
       <location filename="../src/PlanView/PlanView.qml" line="1213"/>
       <source>Download</source>
       <translation>ダウンロード</translation>
+    </message>
+      <message>
+      <source>Survey</source>
+      <translation>測量</translation>
+    </message>
+      <message>
+      <source>Corridor Scan</source>
+      <translation>回廊スキャン</translation>
+    </message>
+      <message>
+      <source>Structure Scan</source>
+      <translation>構造物スキャン</translation>
+    </message>
+      <message>
+      <source>Vision LiDAR</source>
+      <translation>ビジョンLiDAR</translation>
+    </message>
+      <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+      <message>
+      <source>Use Obstacle Detection</source>
+      <translation>障害物検出を使用</translation>
+    </message>
+      <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+      <message>
+      <source>Avoid</source>
+      <translation>回避</translation>
+    </message>
+      <message>
+      <source>Detection Distance</source>
+      <translation>検出距離</translation>
+    </message>
+      <message>
+      <source>Current Distance</source>
+      <translation>現在の距離</translation>
     </message>
   </context>
   <context>
@@ -18064,6 +18374,2615 @@ Confirm change?</source>
       <location filename="../src/Settings/VideoSettings.cc" line="31"/>
       <source>Yuneec Mantis G</source>
       <translation>Yuneec Mantis G</translation>
+    </message>
+  </context>
+  <context>
+    <name>CodevCameraControl</name>
+    <message>
+      <source>Camera EV</source>
+      <translation>カメラ露出値</translation>
+    </message>
+    <message>
+      <source>Camera WhiteBalance</source>
+      <translation>カメラのホワイトバランス</translation>
+    </message>
+    <message>
+      <source>Indoor</source>
+      <translation>屋内</translation>
+    </message>
+    <message>
+      <source>Outdoor</source>
+      <translation>屋外</translation>
+    </message>
+    <message>
+      <source>OnePushWB</source>
+      <translation>ワンプッシュホワイトバランス</translation>
+    </message>
+    <message>
+      <source>ATW</source>
+      <translation>自動追尾ホワイトバランス</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Manual</source>
+      <translation>手動</translation>
+    </message>
+    <message>
+      <source>OutdoorAuto</source>
+      <translation>屋外自動</translation>
+    </message>
+    <message>
+      <source>SodiumLampAuto</source>
+      <translation>ナトリウム灯自動</translation>
+    </message>
+    <message>
+      <source>SodiumLamp</source>
+      <translation>ナトリウム灯</translation>
+    </message>
+    <message>
+      <source>SodiumLampOutdoorAuto</source>
+      <translation>屋外ナトリウム灯自動</translation>
+    </message>
+    <message>
+      <source>High Sensitivity</source>
+      <translation>高感度</translation>
+    </message>
+    <message>
+      <source>Video Quality</source>
+      <translation>動画画質</translation>
+    </message>
+    <message>
+      <source>RTSP Resolution</source>
+      <translation>RTSP解像度</translation>
+    </message>
+    <message>
+      <source>RTSP Bitrate</source>
+      <translation>RTSPビットレート</translation>
+    </message>
+    <message>
+      <source>Default</source>
+      <translation>標準</translation>
+    </message>
+    <message>
+      <source>Medium</source>
+      <translation>中</translation>
+    </message>
+    <message>
+      <source>High</source>
+      <translation>高</translation>
+    </message>
+    <message>
+      <source>Zoom Feature</source>
+      <translation>ズーム機能</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>通常</translation>
+    </message>
+    <message>
+      <source>Super Resolution</source>
+      <translation>超解像</translation>
+    </message>
+    <message>
+      <source>Digital Zoom</source>
+      <translation>デジタルズーム</translation>
+    </message>
+    <message>
+      <source>Infrared Palette</source>
+      <translation>赤外線パレット</translation>
+    </message>
+    <message>
+      <source>White Hot</source>
+      <translation>白熱</translation>
+    </message>
+    <message>
+      <source>Black Hot</source>
+      <translation>黒熱</translation>
+    </message>
+    <message>
+      <source>Red Hot</source>
+      <translation>赤熱</translation>
+    </message>
+    <message>
+      <source>Glory Hot</source>
+      <translation>金熱</translation>
+    </message>
+    <message>
+      <source>Sepia</source>
+      <translation>セピア</translation>
+    </message>
+    <message>
+      <source>Ironbow</source>
+      <translation>アイアンボウ</translation>
+    </message>
+    <message>
+      <source>Rainbow</source>
+      <translation>虹</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>夜</translation>
+    </message>
+    <message>
+      <source>Aurora</source>
+      <translation>オーロラ</translation>
+    </message>
+    <message>
+      <source>Jungle</source>
+      <translation>ジャングル</translation>
+    </message>
+    <message>
+      <source>Medical</source>
+      <translation>医療</translation>
+    </message>
+    <message>
+      <source>IR Zoom</source>
+      <translation>赤外線ズーム</translation>
+    </message>
+    <message>
+      <source>Hight/Low(TRUE/FALSE) Gain</source>
+      <translation>高／低ゲイン</translation>
+    </message>
+    <message>
+      <source>High/Low(TRUE/FALSE) Gain</source>
+      <translation>高／低ゲイン</translation>
+    </message>
+    <message>
+      <source>High/Low (TRUE/FALSE) Gain</source>
+      <translation>高／低ゲイン</translation>
+    </message>
+    <message>
+      <source>On/Off thermometry</source>
+      <translation>温度測定オン／オフ</translation>
+    </message>
+    <message>
+      <source>On/Off Thermometry</source>
+      <translation>温度測定オン／オフ</translation>
+    </message>
+    <message>
+      <source>Gimbal Speed</source>
+      <translation>ジンバル速度</translation>
+    </message>
+    <message>
+      <source>Gimbal speed</source>
+      <translation>ジンバル速度</translation>
+    </message>
+    <message>
+      <source>Yaw Smooth</source>
+      <translation>ヨー軸のスムージング</translation>
+    </message>
+    <message>
+      <source>Yaw Mode</source>
+      <translation>ヨーモード</translation>
+    </message>
+    <message>
+      <source>Head</source>
+      <translation>機首</translation>
+    </message>
+    <message>
+      <source>Global</source>
+      <translation>グローバル</translation>
+    </message>
+    <message>
+      <source>Custom 1</source>
+      <translation>カスタム 1</translation>
+    </message>
+    <message>
+      <source>Custom 2</source>
+      <translation>カスタム 2</translation>
+    </message>
+    <message>
+      <source>Gimbal Tracker Gain</source>
+      <translation>ジンバル追跡ゲイン</translation>
+    </message>
+    <message>
+      <source>NV Power Mode</source>
+      <translation>NV電源モード</translation>
+    </message>
+    <message>
+      <source>NV Debug</source>
+      <translation>NVデバッグ</translation>
+    </message>
+    <message>
+      <source>Track Algorithm</source>
+      <translation>追跡アルゴリズム</translation>
+    </message>
+    <message>
+      <source>Smart Select</source>
+      <translation>スマート選択</translation>
+    </message>
+    <message>
+      <source>AI Expect Resolution</source>
+      <translation>AIの期待解像度</translation>
+    </message>
+    <message>
+      <source>AI Expected Resolution</source>
+      <translation>AIの期待解像度</translation>
+    </message>
+    <message>
+      <source>Range finder</source>
+      <translation>距離計</translation>
+    </message>
+    <message>
+      <source>AI OSD</source>
+      <translation>AI画面表示</translation>
+    </message>
+    <message>
+      <source>AI Video Source</source>
+      <translation>AI映像ソース</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>なし</translation>
+    </message>
+    <message>
+      <source>Landing Mode</source>
+      <translation>着陸モード</translation>
+    </message>
+    <message>
+      <source>Land Mode Switch</source>
+      <translation>着陸モード切り替え</translation>
+    </message>
+    <message>
+      <source>Disable</source>
+      <translation>無効</translation>
+    </message>
+    <message>
+      <source>Factory Calibrate</source>
+      <translation>工場校正</translation>
+    </message>
+    <message>
+      <source>No Calibration</source>
+      <translation>校正なし</translation>
+    </message>
+    <message>
+      <source>Calibrate Status Flags</source>
+      <translation>校正状態フラグ</translation>
+    </message>
+    <message>
+      <source>Camera Spot AE</source>
+      <translation>カメラのスポット測光</translation>
+    </message>
+    <message>
+      <source>Custom Command Send</source>
+      <translation>カスタムコマンド送信</translation>
+    </message>
+    <message>
+      <source>Detect Objects</source>
+      <translation>検出オブジェクト</translation>
+    </message>
+    <message>
+      <source>Detect plugins</source>
+      <translation>検出プラグイン</translation>
+    </message>
+    <message>
+      <source>Factory Data</source>
+      <translation>工場データ</translation>
+    </message>
+    <message>
+      <source>JSON Data TR Request</source>
+      <translation>JSONデータ転送要求</translation>
+    </message>
+    <message>
+      <source>Line thermometry</source>
+      <translation>線温度測定</translation>
+    </message>
+    <message>
+      <source>NV Status</source>
+      <translation>NV状態</translation>
+    </message>
+    <message>
+      <source>Point thermometry</source>
+      <translation>点温度測定</translation>
+    </message>
+    <message>
+      <source>Rect thermometry</source>
+      <translation>領域温度測定</translation>
+    </message>
+    <message>
+      <source>Thermometry feedback data</source>
+      <translation>温度測定フィードバックデータ</translation>
+    </message>
+    <message>
+      <source>Time Zone</source>
+      <translation>タイムゾーン</translation>
+    </message>
+    <message>
+      <source>Track plugins</source>
+      <translation>追跡プラグイン</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomCameraControl</name>
+    <message>
+      <source>NO CAMERA</source>
+      <translation>カメラなし</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>ホーム</translation>
+    </message>
+    <message>
+      <source>Reset Zoom</source>
+      <translation>ズームをリセット</translation>
+    </message>
+    <message>
+      <source>NONE</source>
+      <translation>なし</translation>
+    </message>
+    <message>
+      <source>FULL</source>
+      <translation>満杯</translation>
+    </message>
+    <message>
+      <source>Video</source>
+      <translation>動画</translation>
+    </message>
+    <message>
+      <source>Photo</source>
+      <translation>写真</translation>
+    </message>
+    <message>
+      <source>N/A</source>
+      <translation>該当なし</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>設定</translation>
+    </message>
+    <message>
+      <source>Video Settings</source>
+      <translation>動画設定</translation>
+    </message>
+    <message>
+      <source>Photo Settings</source>
+      <translation>写真設定</translation>
+    </message>
+    <message>
+      <source>Camera Selector:</source>
+      <translation>カメラ選択:</translation>
+    </message>
+    <message>
+      <source>Stream Selector:</source>
+      <translation>ストリーム選択:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>合成</translation>
+    </message>
+    <message>
+      <source>Full</source>
+      <translation>全画面</translation>
+    </message>
+    <message>
+      <source>Picture In Picture</source>
+      <translation>ピクチャーインピクチャー</translation>
+    </message>
+    <message>
+      <source>Thermal View Mode</source>
+      <translation>熱画像表示モード</translation>
+    </message>
+    <message>
+      <source>Blend Opacity</source>
+      <translation>合成の不透明度</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>単写</translation>
+    </message>
+    <message>
+      <source>Time Lapse</source>
+      <translation>タイムラプス</translation>
+    </message>
+    <message>
+      <source>Photo Mode</source>
+      <translation>撮影モード</translation>
+    </message>
+    <message>
+      <source>Photo Interval (seconds)</source>
+      <translation>撮影間隔（秒）</translation>
+    </message>
+    <message>
+      <source>Show Gimbal Control</source>
+      <translation>ジンバル操作を表示</translation>
+    </message>
+    <message>
+      <source>Screen Grid</source>
+      <translation>画面グリッド</translation>
+    </message>
+    <message>
+      <source>Video Screen Fit</source>
+      <translation>映像の画面への合わせ方</translation>
+    </message>
+    <message>
+      <source>Reset Camera Defaults</source>
+      <translation>カメラ設定を初期化</translation>
+    </message>
+    <message>
+      <source>Reset</source>
+      <translation>リセット</translation>
+    </message>
+    <message>
+      <source>Reset Camera to Factory Settings</source>
+      <translation>カメラを工場出荷時の設定に戻す</translation>
+    </message>
+    <message>
+      <source>Confirm resetting all settings?</source>
+      <translation>すべての設定をリセットしますか？</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Thermal Palettes</source>
+      <translation>熱画像パレット</translation>
+    </message>
+  </context>
+  <context>
+    <name>ElistairStationManager</name>
+    <message>
+      <source> Landing recommended. Select an action in the Tether panel.</source>
+      <translation> 着陸を推奨します。テザーパネルで操作を選択してください。</translation>
+    </message>
+    <message>
+      <source>%1: ASCII only, maximum %2 characters.</source>
+      <translation>%1: ASCII文字のみ、最大%2文字です。</translation>
+    </message>
+    <message>
+      <source>CRITICAL: No power in flight</source>
+      <translation>重大: 飛行中に電源喪失</translation>
+    </message>
+    <message>
+      <source>CRITICAL: No power in flight (last reported)</source>
+      <translation>重大: 飛行中に電源喪失（最終受信値）</translation>
+    </message>
+    <message>
+      <source>Config Read timed out.</source>
+      <translation>設定の読み込みがタイムアウトしました。</translation>
+    </message>
+    <message>
+      <source>Control timeout: allowed 200-12750 ms in 50 ms increments.</source>
+      <translation>制御タイムアウト: 200～12750 ms、50 ms刻みで設定してください。</translation>
+    </message>
+    <message>
+      <source>Correct the out-of-range settings.</source>
+      <translation>範囲外の設定値を修正してください。</translation>
+    </message>
+    <message>
+      <source>High / Low: allowed 0-5000 W.</source>
+      <translation>高 / 低: 許容範囲は0～5000 Wです。</translation>
+    </message>
+    <message>
+      <source>Invalid SAFE-T station address: %1</source>
+      <translation>SAFE-Tステーションのアドレスが無効です: %1</translation>
+    </message>
+    <message>
+      <source>Monitoring connected (Extended V0)</source>
+      <translation>監視接続中（Extended V0）</translation>
+    </message>
+    <message>
+      <source>No alarms</source>
+      <translation>アラームなし</translation>
+    </message>
+    <message>
+      <source>No alarms (Standard frame)</source>
+      <translation>アラームなし（Standardフレーム）</translation>
+    </message>
+    <message>
+      <source>Power OFF not sent: confirmation expired or was cancelled. Request it again.</source>
+      <translation>電源OFFは送信されませんでした。確認の期限切れまたはキャンセルにより、再度操作してください。</translation>
+    </message>
+    <message>
+      <source>Power OFF not sent: station link or control authority unavailable. Request it again after reconnecting.</source>
+      <translation>電源OFFは送信されませんでした。ステーションとの通信または制御権限がありません。再接続後に操作してください。</translation>
+    </message>
+    <message>
+      <source>Read station settings before saving.</source>
+      <translation>保存前にステーション設定を読み込んでください。</translation>
+    </message>
+    <message>
+      <source>Reading station settings...</source>
+      <translation>ステーション設定を読み込み中...</translation>
+    </message>
+    <message>
+      <source>SAFE-T alarm active</source>
+      <translation>SAFE-Tアラーム発生中</translation>
+    </message>
+    <message>
+      <source>Save result unknown. No automatic retry; read settings again to verify.</source>
+      <translation>保存結果は不明です。自動再試行は行いません。設定を再読み込みして確認してください。</translation>
+    </message>
+    <message>
+      <source>Save result unknown: %1</source>
+      <translation>保存結果は不明です: %1</translation>
+    </message>
+    <message>
+      <source>Saved and re-read successfully.</source>
+      <translation>保存と再読み込みが完了しました。</translation>
+    </message>
+    <message>
+      <source>Saving station settings...</source>
+      <translation>ステーション設定を保存中...</translation>
+    </message>
+    <message>
+      <source>Settings are read-only while station power exceeds 200 W.</source>
+      <translation>ステーションの電力が200 Wを超えている間は設定を変更できません。</translation>
+    </message>
+    <message>
+      <source>Settings are read-only while vehicle is armed.</source>
+      <translation>機体のアーム中は設定を変更できません。</translation>
+    </message>
+    <message>
+      <source>Settings are read-only: station reports no power in flight.</source>
+      <translation>飛行中の電源喪失が報告されているため、設定を変更できません。</translation>
+    </message>
+    <message>
+      <source>Settings require Extended V1.</source>
+      <translation>設定にはExtended V1が必要です。</translation>
+    </message>
+    <message>
+      <source>Station link unavailable.</source>
+      <translation>ステーションとの通信が利用できません。</translation>
+    </message>
+    <message>
+      <source>Station rejected settings (error mask 0x%1). Changes kept.</source>
+      <translation>ステーションが設定を拒否しました（エラーマスク 0x%1）。変更内容は保持されています。</translation>
+    </message>
+    <message>
+      <source>Station settings read successfully.</source>
+      <translation>ステーション設定を読み込みました。</translation>
+    </message>
+    <message>
+      <source>TCP not connected to %1:%2</source>
+      <translation>%1:%2にTCP接続されていません</translation>
+    </message>
+    <message>
+      <source>Tether action NOT sent: incident expired, action already sent, or a live armed vehicle and fresh station telemetry are unavailable. Check links and request the action again.</source>
+      <translation>テザー操作は送信されませんでした。事象の期限切れ、送信済み、またはアーム中の機体や最新のステーション情報を確認できません。通信を確認して再度操作してください。</translation>
+    </message>
+    <message>
+      <source>Tether action unavailable: check vehicle and station links.</source>
+      <translation>テザー操作を実行できません。機体とステーションの通信を確認してください。</translation>
+    </message>
+    <message>
+      <source>Tether power lost in flight. Drone on onboard battery.</source>
+      <translation>飛行中にテザー電源が失われました。機体は搭載バッテリーで飛行中です。</translation>
+    </message>
+    <message>
+      <source>Tether station link lost (&gt; 5 s) - values are last received - controls locked. Reconnecting... (%1)</source>
+      <translation>テザーステーションとの通信喪失（5秒超）。値は最終受信値で、操作はロックされています。再接続中...（%1）</translation>
+    </message>
+    <message>
+      <source>Tether: Land command sent.</source>
+      <translation>テザー: 着陸コマンドを送信しました。</translation>
+    </message>
+    <message>
+      <source>Tether: RTL command sent to Home (station assumed).</source>
+      <translation>テザー: ホームへのRTLコマンドを送信しました（ホームをステーションと想定）。</translation>
+    </message>
+    <message>
+      <source>Time trigger: allowed 0.1-25.5 s, in 0.1 s increments.</source>
+      <translation>時間トリガー: 0.1～25.5秒、0.1秒刻みで設定してください。</translation>
+    </message>
+    <message>
+      <source>Vehicle association rejected: incident or vehicle changed, or links are unavailable. Check the tethered vehicle and try again.</source>
+      <translation>機体の関連付けが拒否されました。事象または機体が変わったか、通信できません。テザー接続された機体を確認して再試行してください。</translation>
+    </message>
+    <message>
+      <source>Wi-Fi SSID</source>
+      <translation>Wi-Fi SSID</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password</source>
+      <translation>Wi-Fiパスワード</translation>
+    </message>
+    <message>
+      <source>Write acknowledged, but re-read failed. Read settings again to verify.</source>
+      <translation>書き込みは受け付けられましたが、再読み込みに失敗しました。設定を再読み込みして確認してください。</translation>
+    </message>
+    <message>
+      <source>Write acknowledged. Re-reading settings...</source>
+      <translation>書き込みを受け付けました。設定を再読み込み中...</translation>
+    </message>
+
+    <message>
+      <source>Power alarm</source>
+      <translation>パワーアラーム</translation>
+    </message>
+
+    <message>
+      <source>Length alarm</source>
+      <translation>長さアラーム</translation>
+    </message>
+
+    <message>
+      <source>Spool temperature alarm</source>
+      <translation>スプール温度アラーム</translation>
+    </message>
+
+    <message>
+      <source>Cable integrity</source>
+      <translation>ケーブルの完全性</translation>
+    </message>
+
+    <message>
+      <source>Winch alarm</source>
+      <translation>ウインチアラーム</translation>
+    </message>
+
+    <message>
+      <source>Alarm status unavailable</source>
+      <translation>アラームステータスが利用不可</translation>
+    </message>
+</context>
+  <context>
+    <name>ElistairStationPanel</name>
+    <message>
+      <source> left</source>
+      <translation> 残り</translation>
+    </message>
+    <message>
+      <source>%1 V - %2 A - Input %3 V AC</source>
+      <translation>%1 V - %2 A - 入力 %3 V AC</translation>
+    </message>
+    <message>
+      <source>%1 V - %2 A - Input unavailable</source>
+      <translation>%1 V - %2 A - 入力値なし</translation>
+    </message>
+    <message>
+      <source>Altitude: %1 m</source>
+      <translation>高度: %1 m</translation>
+    </message>
+    <message>
+      <source>Automatic Torque Control</source>
+      <translation>自動トルク制御</translation>
+    </message>
+    <message>
+      <source>CONNECTED</source>
+      <translation>接続済み</translation>
+    </message>
+    <message>
+      <source>CONNECTING</source>
+      <translation>接続中</translation>
+    </message>
+    <message>
+      <source>Cable speed %1 m/s - Spool %2 C</source>
+      <translation>ケーブル速度 %1 m/s - スプール温度 %2 C</translation>
+    </message>
+    <message>
+      <source>Confirm tethered vehicle</source>
+      <translation>テザー接続機体の確認</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>継続</translation>
+    </message>
+    <message>
+      <source>Drone battery: %1</source>
+      <translation>機体バッテリー: %1</translation>
+    </message>
+    <message>
+      <source>Failsafe: Auto land</source>
+      <translation>フェイルセーフ: 自動着陸</translation>
+    </message>
+    <message>
+      <source>Failsafe: Recommend land</source>
+      <translation>フェイルセーフ: 着陸を推奨</translation>
+    </message>
+    <message>
+      <source>Failsafe: Warn only</source>
+      <translation>フェイルセーフ: 警告のみ</translation>
+    </message>
+    <message>
+      <source>In flight: Power OFF → slide to confirm</source>
+      <translation>飛行中: 電源OFF → スライドして確認</translation>
+    </message>
+    <message>
+      <source>LOST &gt; 5 s</source>
+      <translation>通信喪失（5秒超）</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>着陸</translation>
+    </message>
+    <message>
+      <source>NO POWER</source>
+      <translation>電源なし</translation>
+    </message>
+    <message>
+      <source>NO REPLY</source>
+      <translation>応答なし</translation>
+    </message>
+    <message>
+      <source>No active alarms</source>
+      <translation>発生中のアラームなし</translation>
+    </message>
+    <message>
+      <source>Not detected</source>
+      <translation>未検出</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>オン</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>電力</translation>
+    </message>
+    <message>
+      <source>Power OFF</source>
+      <translation>電源OFF</translation>
+    </message>
+    <message>
+      <source>Power ON</source>
+      <translation>電源ON</translation>
+    </message>
+    <message>
+      <source>RTL to Station</source>
+      <translation>ステーションへRTL</translation>
+    </message>
+    <message>
+      <source>SAFE-T #1 - %1:%2 %3 - %4</source>
+      <translation>SAFE-T #1 - %1:%2 %3 - %4</translation>
+    </message>
+    <message>
+      <source>SELECT ACTION</source>
+      <translation>操作を選択</translation>
+    </message>
+    <message>
+      <source>Set %1 / 10</source>
+      <translation>設定 %1 / 10</translation>
+    </message>
+    <message>
+      <source>Station Setup  &gt;</source>
+      <translation>ステーション設定  &gt;</translation>
+    </message>
+    <message>
+      <source>Station link lost</source>
+      <translation>ステーション通信喪失</translation>
+    </message>
+    <message>
+      <source>Station link lost - last data %1 - reconnecting attempt %2</source>
+      <translation>ステーション通信喪失 - 最終データ %1 - 再接続 %2回目</translation>
+    </message>
+    <message>
+      <source>Tether</source>
+      <translation>テザー</translation>
+    </message>
+    <message>
+      <source>Torque feedback unavailable. Select an absolute level before using +/-.</source>
+      <translation>トルクのフィードバックを取得できません。+/-を使用する前にレベルを選択してください。</translation>
+    </message>
+    <message>
+      <source>Torque locked until the station link is connected.</source>
+      <translation>ステーション接続が確立するまでトルク操作はロックされます。</translation>
+    </message>
+    <message>
+      <source>Turn on Automatic Torque Control to send torque commands.</source>
+      <translation>トルクコマンドを送信するには自動トルク制御をオンにしてください。</translation>
+    </message>
+    <message>
+      <source>Vehicle changed or unavailable. Confirm the tethered vehicle before requesting Land/RTL.</source>
+      <translation>機体が変更されたか利用できません。着陸/RTLを要求する前にテザー接続機体を確認してください。</translation>
+    </message>
+    <message>
+      <source>Verify that vehicle %1 (UID %2) is physically connected to this tether station. Association does not send Land/RTL; a separate slide confirmation is required.</source>
+      <translation>機体%1（UID %2）がこのテザーステーションに実際に接続されていることを確認してください。関連付けでは着陸/RTLは送信されません。別途スライド確認が必要です。</translation>
+    </message>
+    <message>
+      <source>Voltage unavailable</source>
+      <translation>電圧を取得できません</translation>
+    </message>
+    <message>
+      <source>applied %1%</source>
+      <translation>適用値 %1%</translation>
+    </message>
+    <message>
+      <source>last %1 - retry %2</source>
+      <translation>最終 %1 - 再試行 %2</translation>
+    </message>
+    <message>
+      <source>time unavailable</source>
+      <translation>残り時間を取得できません</translation>
+    </message>
+
+    <message>
+      <source>Cable speed %1 m/s - Spool %2 °C</source>
+      <translation>ケーブル速度 %1 m/s - スプール %2 °C</translation>
+    </message>
+</context>
+  <context>
+    <name>ElistairStationSettings</name>
+    <message>
+      <source>  Last read: </source>
+      <translation>  最終読み込み: </translation>
+    </message>
+    <message>
+      <source> (auto-detected)</source>
+      <translation>（自動検出）</translation>
+    </message>
+    <message>
+      <source> (manual)</source>
+      <translation>（手動）</translation>
+    </message>
+    <message>
+      <source> changes</source>
+      <translation> 件の変更</translation>
+    </message>
+    <message>
+      <source> error(s)</source>
+      <translation> 件のエラー</translation>
+    </message>
+    <message>
+      <source>1 s / 5 s</source>
+      <translation>1秒 / 5秒</translation>
+    </message>
+    <message>
+      <source>5 Hz</source>
+      <translation>5 Hz</translation>
+    </message>
+    <message>
+      <source>Alarms</source>
+      <translation>アラーム</translation>
+    </message>
+    <message>
+      <source>Allowed 0-200 m</source>
+      <translation>許容範囲 0～200 m</translation>
+    </message>
+    <message>
+      <source>Allowed 0-5000 W</source>
+      <translation>許容範囲 0～5000 W</translation>
+    </message>
+    <message>
+      <source>Allowed 0.1-25.5 s (step 0.1 s)</source>
+      <translation>許容範囲 0.1～25.5秒（0.1秒刻み）</translation>
+    </message>
+    <message>
+      <source>Anti-entrapment</source>
+      <translation>巻き込み防止</translation>
+    </message>
+    <message>
+      <source>Anti-ground dragging</source>
+      <translation>地面引きずり防止</translation>
+    </message>
+    <message>
+      <source>Anti-shock</source>
+      <translation>衝撃防止</translation>
+    </message>
+    <message>
+      <source>Anti-shock torque</source>
+      <translation>衝撃防止トルク</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>自動</translation>
+    </message>
+    <message>
+      <source>Auto land</source>
+      <translation>自動着陸</translation>
+    </message>
+    <message>
+      <source>Auto power-off</source>
+      <translation>自動電源オフ</translation>
+    </message>
+    <message>
+      <source>Auto-connect on start</source>
+      <translation>起動時に自動接続</translation>
+    </message>
+    <message>
+      <source>Cable integrity = 2 will send Land WITHOUT confirmation.
+Only enable for the vehicle tethered to this station.</source>
+      <translation>ケーブル状態が2になると、確認なしで着陸を送信します。
+このステーションにテザー接続された機体でのみ有効にしてください。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Comms &amp; Wi-Fi</source>
+      <translation>通信とWi-Fi</translation>
+    </message>
+    <message>
+      <source>Connection</source>
+      <translation>接続</translation>
+    </message>
+    <message>
+      <source>Control rate</source>
+      <translation>制御周期</translation>
+    </message>
+    <message>
+      <source>Control timeout</source>
+      <translation>制御タイムアウト</translation>
+    </message>
+    <message>
+      <source>Copy device info</source>
+      <translation>デバイス情報をコピー</translation>
+    </message>
+    <message>
+      <source>Device</source>
+      <translation>デバイス</translation>
+    </message>
+    <message>
+      <source>Device Info</source>
+      <translation>デバイス情報</translation>
+    </message>
+    <message>
+      <source>Enable</source>
+      <translation>有効</translation>
+    </message>
+    <message>
+      <source>Enable Auto land?</source>
+      <translation>自動着陸を有効にしますか？</translation>
+    </message>
+    <message>
+      <source>Enable SAFE-T tether station</source>
+      <translation>SAFE-Tテザーステーションを有効にする</translation>
+    </message>
+    <message>
+      <source>Enter a valid IPv4 address and port (1–65535).</source>
+      <translation>有効なIPv4アドレスとポート（1～65535）を入力してください。</translation>
+    </message>
+    <message>
+      <source>Extended V0</source>
+      <translation>Extended V0</translation>
+    </message>
+    <message>
+      <source>Extended V1</source>
+      <translation>Extended V1</translation>
+    </message>
+    <message>
+      <source>FW - Command board</source>
+      <translation>FW - コマンド基板</translation>
+    </message>
+    <message>
+      <source>FW - Interface board</source>
+      <translation>FW - インターフェース基板</translation>
+    </message>
+    <message>
+      <source>FW - Power board</source>
+      <translation>FW - 電源基板</translation>
+    </message>
+    <message>
+      <source>Flights</source>
+      <translation>飛行回数</translation>
+    </message>
+    <message>
+      <source>Frame version</source>
+      <translation>フレームバージョン</translation>
+    </message>
+    <message>
+      <source>GCS behavior</source>
+      <translation>GCSの動作</translation>
+    </message>
+    <message>
+      <source>GCS maintenance interval (h)</source>
+      <translation>GCSメンテナンス間隔（時間）</translation>
+    </message>
+    <message>
+      <source>High</source>
+      <translation>高</translation>
+    </message>
+    <message>
+      <source>High / Low</source>
+      <translation>高 / 低</translation>
+    </message>
+    <message>
+      <source>Keep Anti-entrapment enabled.</source>
+      <translation>巻き込み防止を有効にしてください。</translation>
+    </message>
+    <message>
+      <source>Length alarm</source>
+      <translation>長さアラーム</translation>
+    </message>
+    <message>
+      <source>Length trigger</source>
+      <translation>長さトリガー</translation>
+    </message>
+    <message>
+      <source>Length trigger: Allowed 0-200 m</source>
+      <translation>長さトリガー: 許容範囲 0～200 m</translation>
+    </message>
+    <message>
+      <source>Low</source>
+      <translation>低</translation>
+    </message>
+    <message>
+      <source>Maintenance due soon (90% or more).</source>
+      <translation>メンテナンス時期が近づいています（90%以上）。</translation>
+    </message>
+    <message>
+      <source>Maintenance overdue — service before flight.</source>
+      <translation>メンテナンス期限を超過しています。飛行前に点検してください。</translation>
+    </message>
+    <message>
+      <source>Maintenance reminder: caution at 90 % of the interval, warning above 100 %. Counter reset is not provided until Elistair defines a frame.</source>
+      <translation>メンテナンス通知: 間隔の90%で注意、100%超で警告します。カウンターのリセットはElistairがフレームを定義するまで利用できません。</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>名前</translation>
+    </message>
+    <message>
+      <source>No reply / Lost</source>
+      <translation>応答なし / 通信喪失</translation>
+    </message>
+    <message>
+      <source>No-power failsafe</source>
+      <translation>電源喪失時のフェイルセーフ</translation>
+    </message>
+    <message>
+      <source>Not detected</source>
+      <translation>未検出</translation>
+    </message>
+    <message>
+      <source>Not read</source>
+      <translation>未読み込み</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>OK - %1</source>
+      <translation>OK - %1</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>オン</translation>
+    </message>
+    <message>
+      <source>Options: Warn only - Recommend land - Auto land</source>
+      <translation>選択肢: 警告のみ - 着陸を推奨 - 自動着陸</translation>
+    </message>
+    <message>
+      <source>Port</source>
+      <translation>ポート</translation>
+    </message>
+    <message>
+      <source>Power alarm</source>
+      <translation>電力アラーム</translation>
+    </message>
+    <message>
+      <source>Power alert</source>
+      <translation>電力警告</translation>
+    </message>
+    <message>
+      <source>Powered hours</source>
+      <translation>稼働時間</translation>
+    </message>
+    <message>
+      <source>Protection length</source>
+      <translation>保護長さ</translation>
+    </message>
+    <message>
+      <source>Read-only</source>
+      <translation>読み取り専用</translation>
+    </message>
+    <message>
+      <source>Read-only while the vehicle is armed or the station reports flight (&gt; 200 W).</source>
+      <translation>機体がアーム中、またはステーションが飛行中（200 W超）と報告している間は読み取り専用です。</translation>
+    </message>
+    <message>
+      <source>Read-only: Settings require Extended V1. Standard/V0 are not supported.</source>
+      <translation>読み取り専用: 設定にはExtended V1が必要です。Standard/V0には対応していません。</translation>
+    </message>
+    <message>
+      <source>Read-only: station link unavailable or lost.</source>
+      <translation>読み取り専用: ステーションに接続されていないか、通信が失われています。</translation>
+    </message>
+    <message>
+      <source>Read-only: station reports flight (&gt; 200 W).</source>
+      <translation>読み取り専用: ステーションが飛行中（200 W超）と報告しています。</translation>
+    </message>
+    <message>
+      <source>Read-only: station reports no power in flight.</source>
+      <translation>読み取り専用: ステーションが飛行中の電源喪失を報告しています。</translation>
+    </message>
+    <message>
+      <source>Read-only: vehicle is armed. Disarm before editing settings.</source>
+      <translation>読み取り専用: 機体がアーム中です。設定を編集する前にディスアームしてください。</translation>
+    </message>
+    <message>
+      <source>Recommend land</source>
+      <translation>着陸を推奨</translation>
+    </message>
+    <message>
+      <source>Reload settings</source>
+      <translation>設定を再読み込み</translation>
+    </message>
+    <message>
+      <source>SAFE-T 2.3: Wi-Fi 192.168.4.1 or Ethernet 192.168.1.120 · TCP or UDP · port 7158 or 23232. One station per GCS. On failure, check the network, IP and station power.</source>
+      <translation>SAFE-T 2.3: Wi-Fi 192.168.4.1またはEthernet 192.168.1.120、TCPまたはUDP、ポート7158または23232。GCSごとに1台のステーション。接続失敗時はネットワーク、IP、電源を確認してください。</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <source>Save station settings?</source>
+      <translation>ステーション設定を保存しますか？</translation>
+    </message>
+    <message>
+      <source>Serial No.</source>
+      <translation>シリアル番号</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>設定</translation>
+    </message>
+    <message>
+      <source>Show password</source>
+      <translation>パスワードを表示</translation>
+    </message>
+    <message>
+      <source>Since maintenance</source>
+      <translation>メンテナンス後の時間</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Station IP</source>
+      <translation>ステーションIP</translation>
+    </message>
+    <message>
+      <source>Stored in the station (EEPROM). Changes are written together when you press Save.</source>
+      <translation>ステーション（EEPROM）に保存されます。変更は保存ボタンを押すとまとめて書き込まれます。</translation>
+    </message>
+    <message>
+      <source>Take-off/land protection</source>
+      <translation>離着陸保護</translation>
+    </message>
+    <message>
+      <source>Test</source>
+      <translation>テスト</translation>
+    </message>
+    <message>
+      <source>Tether length</source>
+      <translation>テザー長</translation>
+    </message>
+    <message>
+      <source>Tether weight</source>
+      <translation>テザー重量</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>時間トリガー</translation>
+    </message>
+    <message>
+      <source>Torque presets</source>
+      <translation>トルクプリセット</translation>
+    </message>
+    <message>
+      <source>Torque presets are disabled. Use the Tether panel to adjust torque.</source>
+      <translation>トルクプリセットは無効です。テザーパネルでトルクを調整してください。</translation>
+    </message>
+    <message>
+      <source>Transport</source>
+      <translation>通信方式</translation>
+    </message>
+    <message>
+      <source>Waiting for station response</source>
+      <translation>ステーションの応答待ち</translation>
+    </message>
+    <message>
+      <source>Warn only</source>
+      <translation>警告のみ</translation>
+    </message>
+    <message>
+      <source>Wi-Fi SSID</source>
+      <translation>Wi-Fi SSID</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password</source>
+      <translation>Wi-Fiパスワード</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password changed</source>
+      <translation>Wi-Fiパスワードを変更しました</translation>
+    </message>
+    <message>
+      <source>Winch functions</source>
+      <translation>ウインチ機能</translation>
+    </message>
+    <message>
+      <source>allowed 0-100 %</source>
+      <translation>許容範囲 0～100 %</translation>
+    </message>
+    <message>
+      <source>allowed 0-200 m</source>
+      <translation>許容範囲 0～200 m</translation>
+    </message>
+    <message>
+      <source>allowed 200-12750 ms, in 50 ms increments</source>
+      <translation>許容範囲 200～12750 ms、50 ms刻み</translation>
+    </message>
+    <message>
+      <source>fixed</source>
+      <translation>固定</translation>
+    </message>
+  </context>
+  <context>
+    <name>TetherStatusIndicator</name>
+    <message>
+      <source> m</source>
+      <translation> m</translation>
+    </message>
+    <message>
+      <source>Alarms:</source>
+      <translation>アラーム:</translation>
+    </message>
+    <message>
+      <source>Authority:</source>
+      <translation>制御権限:</translation>
+    </message>
+    <message>
+      <source>CONNECTED</source>
+      <translation>接続済み</translation>
+    </message>
+    <message>
+      <source>CONNECTING</source>
+      <translation>接続中</translation>
+    </message>
+    <message>
+      <source>Connected - %1</source>
+      <translation>接続済み - %1</translation>
+    </message>
+    <message>
+      <source>LOCAL</source>
+      <translation>ローカル</translation>
+    </message>
+    <message>
+      <source>LOST</source>
+      <translation>通信喪失</translation>
+    </message>
+    <message>
+      <source>LOST &gt; 5 s</source>
+      <translation>通信喪失（5秒超）</translation>
+    </message>
+    <message>
+      <source>Last data:</source>
+      <translation>最終データ:</translation>
+    </message>
+    <message>
+      <source>Link:</source>
+      <translation>通信:</translation>
+    </message>
+    <message>
+      <source>Lost - reconnecting (%1)</source>
+      <translation>通信喪失 - 再接続中（%1）</translation>
+    </message>
+    <message>
+      <source>NO POWER</source>
+      <translation>電源なし</translation>
+    </message>
+    <message>
+      <source>NO REPLY</source>
+      <translation>応答なし</translation>
+    </message>
+    <message>
+      <source>No reply - waiting</source>
+      <translation>応答なし - 待機中</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>未接続</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>オン</translation>
+    </message>
+    <message>
+      <source>Open Tether Panel</source>
+      <translation>テザーパネルを開く</translation>
+    </message>
+    <message>
+      <source>Power:</source>
+      <translation>電源:</translation>
+    </message>
+    <message>
+      <source>REMOTE</source>
+      <translation>リモート</translation>
+    </message>
+    <message>
+      <source>Spool temp:</source>
+      <translation>スプール温度:</translation>
+    </message>
+    <message>
+      <source>Station link lost</source>
+      <translation>ステーション通信喪失</translation>
+    </message>
+    <message>
+      <source>Station:</source>
+      <translation>ステーション:</translation>
+    </message>
+    <message>
+      <source>Tether Status</source>
+      <translation>テザー状態</translation>
+    </message>
+    <message>
+      <source>Tether:</source>
+      <translation>テザー:</translation>
+    </message>
+    <message>
+      <source>Torque:</source>
+      <translation>トルク:</translation>
+    </message>
+    <message>
+      <source>WAIT</source>
+      <translation>待機中</translation>
+    </message>
+    <message>
+      <source>set %1% - applied %2%</source>
+      <translation>設定 %1% - 適用 %2%</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>FlyView</name>
+    <message>
+      <source>Tether power lost in flight - drone on onboard battery.</source>
+      <translation>飛行中にテザー電源が失われました。機体は搭載バッテリーで飛行中です。</translation>
+    </message>
+    <message>
+      <source> Landing recommended. Select an action in the Tether panel.</source>
+      <translation> 着陸を推奨します。テザーパネルで操作を選択してください。</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>ARLinkIndicator</name>
+      <message>
+      <source>Link RSSI Status</source>
+      <translation>リンクRSSI状態</translation>
+    </message>
+      <message>
+      <source>Radio status unavailable. Vehicle link active.</source>
+      <translation>無線状態を取得できません。機体リンクは有効です。</translation>
+    </message>
+      <message>
+      <source>Link Disconnected</source>
+      <translation>リンク切断</translation>
+    </message>
+      <message>
+      <source>RSSI:</source>
+      <translation>RSSI:</translation>
+    </message>
+      <message>
+      <source>N/A</source>
+      <translation>該当なし</translation>
+    </message>
+      <message>
+      <source>Peer RSSI:</source>
+      <translation>相手機のRSSI:</translation>
+    </message>
+      <message>
+      <source>Sky RSSI:</source>
+      <translation>機体側RSSI:</translation>
+    </message>
+      <message>
+      <source>Main Link:</source>
+      <translation>メインリンク:</translation>
+    </message>
+      <message>
+      <source>Start Pair</source>
+      <translation>ペアリング開始</translation>
+    </message>
+      <message>
+      <source>Data Link Pair</source>
+      <translation>データリンクのペアリング</translation>
+    </message>
+      <message>
+      <source>Step 1</source>
+      <translation>手順 1</translation>
+    </message>
+      <message>
+      <source>Quick press 6 times in 3 second.</source>
+      <translation>3秒以内に素早く6回押してください。</translation>
+    </message>
+      <message>
+      <source>Step 2</source>
+      <translation>手順 2</translation>
+    </message>
+      <message>
+      <source>Press and hold this, the remote control will enter the binding state.</source>
+      <translation>これを長押しすると、送信機がバインド状態になります。</translation>
+    </message>
+      <message>
+      <source>Trigger Bind</source>
+      <translation>バインド開始</translation>
+    </message>
+      <message>
+      <source>Binding</source>
+      <translation>バインド中</translation>
+    </message>
+      <message>
+      <source>Bind Success</source>
+      <translation>バインド成功</translation>
+    </message>
+      <message>
+      <source>Bind Timeout</source>
+      <translation>バインドがタイムアウトしました</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>M2LinkIndicator</name>
+      <message>
+      <source>Link RSSI Status</source>
+      <translation>リンクRSSI状態</translation>
+    </message>
+      <message>
+      <source>Radio status unavailable. Vehicle link active.</source>
+      <translation>無線状態を取得できません。機体リンクは有効です。</translation>
+    </message>
+      <message>
+      <source>Link Disconnected</source>
+      <translation>リンク切断</translation>
+    </message>
+      <message>
+      <source>LinkSpeed:</source>
+      <translation>リンク速度:</translation>
+    </message>
+      <message>
+      <source>N/A</source>
+      <translation>該当なし</translation>
+    </message>
+      <message>
+      <source>RSSI:</source>
+      <translation>RSSI:</translation>
+    </message>
+      <message>
+      <source>Sky RSSI:</source>
+      <translation>機体側RSSI:</translation>
+    </message>
+      <message>
+      <source>Start Pair</source>
+      <translation>ペアリング開始</translation>
+    </message>
+      <message>
+      <source>Data Link Pair</source>
+      <translation>データリンクのペアリング</translation>
+    </message>
+      <message>
+      <source>Press and hold this, the remote control will enter the binding state.</source>
+      <translation>これを長押しすると、送信機がバインド状態になります。</translation>
+    </message>
+      <message>
+      <source>Trigger Bind</source>
+      <translation>バインド開始</translation>
+    </message>
+      <message>
+      <source>Binding</source>
+      <translation>バインド中</translation>
+    </message>
+      <message>
+      <source>Bind Success</source>
+      <translation>バインド成功</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>QGCPopupDialog</name>
+      <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAcquisition</name>
+    <message>
+      <source>Scanner initializing</source>
+      <translation>スキャナーの初期化中</translation>
+    </message>
+    <message>
+      <source>System time not set</source>
+      <translation>システム時刻が設定されていません</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>スキャナーの準備ができていません</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INSがロックされていない</translation>
+    </message>
+    <message>
+      <source>Scanner error</source>
+      <translation>スキャナエラー</translation>
+    </message>
+    <message>
+      <source>INS error</source>
+      <translation>INSエラー</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USBがいっぱいです</translation>
+    </message>
+    <message>
+      <source>Camera error</source>
+      <translation>カメラエラー</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>USBなし</translation>
+    </message>
+    <message>
+      <source>LiDAR: Start rejected</source>
+      <translation>LiDAR: 開始が拒否されました</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? Remaining survey lines unknown.</source>
+      <translation>飛行中のLiDAR取得を停止しますか?残りの測線は不明。</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
+      <translation>飛行中のLiDAR取得を停止しますか? %2 個のアンケート ライン中 %1 個が残っています。</translation>
+    </message>
+    <message>
+      <source>LiDAR: Data logging not reported %1 s after Start</source>
+      <translation>LiDAR: 開始から %1 秒後にデータログが報告されません</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAlerts</name>
+    <message>
+      <source>LiDAR not responding — no status for %1 s.</source>
+      <translation>LiDAR が応答していません — %1 のステータスがありません。</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown (last known: %1).</source>
+      <translation>取得状態が不明です (最後に判明した状態: %1)。</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown.</source>
+      <translation>入手状況は不明。</translation>
+    </message>
+    <message>
+      <source>USB stick full (≤ %1 GB)</source>
+      <translation>USB スティックがいっぱいです (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>USB stick space low (≤ %1 GB)</source>
+      <translation>USB スティックの空き容量が少なくなっています (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>Space low (≤ %1 GB)</source>
+      <translation>空き容量が少なくなっています (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>データがドロップしました (USB が遅すぎる)</translation>
+    </message>
+    <message>
+      <source>Scanner overheating</source>
+      <translation>スキャナの過熱</translation>
+    </message>
+    <message>
+      <source>Scanner temperature warning</source>
+      <translation>スキャナー温度警告</translation>
+    </message>
+    <message>
+      <source>Scanner temp. warning</source>
+      <translation>スキャナーの温度警告</translation>
+    </message>
+    <message>
+      <source>Computer overheating (≥ %1 °C)</source>
+      <translation>コンピューターの過熱 (≥ %1 °C)</translation>
+    </message>
+    <message>
+      <source>Computer ≥ %1 °C</source>
+      <translation>コンピュータ ≥ %1 °C</translation>
+    </message>
+    <message>
+      <source>Computer temperature &gt; %1 °C</source>
+      <translation>コンピューターの温度 &gt; %1 °C</translation>
+    </message>
+    <message>
+      <source>Computer &gt; %1 °C</source>
+      <translation>コンピューター &gt; %1 °C</translation>
+    </message>
+    <message>
+      <source>Camera connection error</source>
+      <translation>カメラ接続エラー</translation>
+    </message>
+    <message>
+      <source>Camera settings error</source>
+      <translation>カメラ設定エラー</translation>
+    </message>
+    <message>
+      <source>Camera photo error</source>
+      <translation>カメラ写真エラー</translation>
+    </message>
+    <message>
+      <source>LiDAR: %1.</source>
+      <translation>LiDAR: %1。</translation>
+    </message>
+    <message>
+      <source>Recording continues.</source>
+      <translation>録音は継続されます。</translation>
+    </message>
+    <message>
+      <source>LiDAR critical: %1.</source>
+      <translation>LiDAR クリティカル: %1。</translation>
+    </message>
+    <message>
+      <source>Stop acquisition recommended.</source>
+      <translation>取得を停止することをお勧めします。</translation>
+    </message>
+    <message>
+      <source>(last %1)</source>
+      <translation>(最後の %1)</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>準備ができていません</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>準備完了</translation>
+    </message>
+    <message>
+      <source>REC</source>
+      <translation>録音</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>アイドル</translation>
+    </message>
+    <message>
+      <source>acquisition stopped unexpectedly</source>
+      <translation>取得が予期せず停止しました</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARIndicator</name>
+    <message>
+      <source>NO LINK</source>
+      <translation>リンクがありません</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>電源オフ</translation>
+    </message>
+    <message>
+      <source>CHECK</source>
+      <translation>チェックする</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>準備完了</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>記録 %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>開始中</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>停止中</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>応答なし</translation>
+    </message>
+    <message>
+      <source>USB LOW</source>
+      <translation>USB 低</translation>
+    </message>
+    <message>
+      <source>USB OK</source>
+      <translation>USBOK</translation>
+    </message>
+    <message>
+      <source>USB FULL</source>
+      <translation>USBフル</translation>
+    </message>
+    <message>
+      <source>NO USB</source>
+      <translation>USBなし</translation>
+    </message>
+    <message>
+      <source>USB --</source>
+      <translation>USB --</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARMissionAuto</name>
+    <message>
+      <source>no link</source>
+      <translation>リンクがありません</translation>
+    </message>
+    <message>
+      <source>no response</source>
+      <translation>応答なし</translation>
+    </message>
+    <message>
+      <source>powered off</source>
+      <translation>電源がオフになっている</translation>
+    </message>
+    <message>
+      <source>pre-check not met: %1</source>
+      <translation>事前チェックが満たされていません: %1</translation>
+    </message>
+    <message>
+      <source>not ready</source>
+      <translation>準備ができていない</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Start skipped at first survey waypoint, %1</source>
+      <translation>LiDAR: 最初の測量ウェイポイント %1 で自動開始がスキップされました</translation>
+    </message>
+    <message>
+      <source>Start waiting for ACK</source>
+      <translation>ACK待ちを開始する</translation>
+    </message>
+    <message>
+      <source>Stop waiting for ACK</source>
+      <translation>ACK待ちをやめる</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Stop pending at last survey waypoint, %1</source>
+      <translation>LiDAR: 最後の測量ウェイポイント、%1 で自動停止が保留中です</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Start / Stop off for this mission, survey waypoints unknown (open the uploaded plan in Plan view)</source>
+      <translation>LiDAR: このミッションの自動開始/停止、調査ウェイポイントは不明 (アップロードされた計画を計画ビューで開きます)</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Stop not sent after landing, %1. Stop acquisition manually</source>
+      <translation>LiDAR: 着陸後に自動停止が送信されませんでした。%1。取得を手動で停止する</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARPanel</name>
+    <message>
+      <source>UNKNOWN</source>
+      <translation>不明</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>記録 %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>開始中</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>停止中</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>アイドル</translation>
+    </message>
+    <message>
+      <source>✕ Start rejected by LiDAR</source>
+      <translation>✕ LiDAR によって開始が拒否されました</translation>
+    </message>
+    <message>
+      <source>Check LiDAR power / UART cable</source>
+      <translation>LiDAR電源/UARTケーブルを確認してください</translation>
+    </message>
+    <message>
+      <source>data stays on USB</source>
+      <translation>データはUSBに残る</translation>
+    </message>
+    <message>
+      <source>Stop recommended</source>
+      <translation>停止推奨</translation>
+    </message>
+    <message>
+      <source>! Data logging not reported by LiDAR</source>
+      <translation>！データログがLiDARによって報告されない</translation>
+    </message>
+    <message>
+      <source>USB full (≤ %1 GB) → critical message, plan to stop</source>
+      <translation>USB がいっぱいです (≤ %1 GB) → 重大なメッセージ、停止する予定です</translation>
+    </message>
+    <message>
+      <source>In flight: Stop → slide to confirm (on ground: immediate)</source>
+      <translation>飛行中：停止→スライドして確認（地上：即時）</translation>
+    </message>
+    <message>
+      <source>Started %1</source>
+      <translation>%1を開始しました</translation>
+    </message>
+    <message>
+      <source>elapsed time counted by QGC</source>
+      <translation>QGC によってカウントされる経過時間</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>応答なし</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>電源オフ</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>準備完了</translation>
+    </message>
+    <message>
+      <source>NOT READY</source>
+      <translation>準備ができていません</translation>
+    </message>
+    <message>
+      <source>● REC</source>
+      <translation>● 録音</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>リンクがありません</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>未使用</translation>
+    </message>
+    <message>
+      <source>Disabled</source>
+      <translation>障害者</translation>
+    </message>
+    <message>
+      <source>Every %1 m</source>
+      <translation>%1分ごと</translation>
+    </message>
+    <message>
+      <source>Every %1 s</source>
+      <translation>%1秒ごと</translation>
+    </message>
+    <message>
+      <source>No camera set in LiDAR Setup</source>
+      <translation>LiDAR セットアップにカメラが設定されていません</translation>
+    </message>
+    <message>
+      <source>Camera settings not read from LiDAR yet</source>
+      <translation>カメラ設定がまだ LiDAR から読み込まれていません</translation>
+    </message>
+    <message>
+      <source>Enable in LiDAR Setup › Settings</source>
+      <translation>LiDAR セットアップで有効にする › 設定</translation>
+    </message>
+    <message>
+      <source>Distance trigger</source>
+      <translation>距離トリガー</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>タイムトリガー</translation>
+    </message>
+    <message>
+      <source>start immediately</source>
+      <translation>すぐに始める</translation>
+    </message>
+    <message>
+      <source>start at %1 m</source>
+      <translation>%1分から開始</translation>
+    </message>
+    <message>
+      <source>edit in LiDAR Setup › Settings</source>
+      <translation>LiDAR セットアップで編集 › 設定</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>ライダー</translation>
+    </message>
+    <message>
+      <source>STATUS</source>
+      <translation>ステータス</translation>
+    </message>
+    <message>
+      <source>PRE-CHECK</source>
+      <translation>事前チェック</translation>
+    </message>
+    <message>
+      <source>Get Status %1 Hz</source>
+      <translation>ステータスの取得 %1 Hz</translation>
+    </message>
+    <message>
+      <source>Logging</source>
+      <translation>ロギング</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>買収</translation>
+    </message>
+    <message>
+      <source>Start (retry)</source>
+      <translation>開始（リトライ）</translation>
+    </message>
+    <message>
+      <source>Start</source>
+      <translation>スタート</translation>
+    </message>
+    <message>
+      <source>Stop (retry)</source>
+      <translation>停止（再試行）</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>! No status from LiDAR (%1 s)</source>
+      <translation>！ LiDAR からステータスがありません (%1 秒)</translation>
+    </message>
+    <message>
+      <source>No status from LiDAR</source>
+      <translation>LiDARからのステータスがありません</translation>
+    </message>
+    <message>
+      <source>! 1 warning</source>
+      <translation>！ 1 警告</translation>
+    </message>
+    <message>
+      <source>! %1 warnings</source>
+      <translation>！ %1 件の警告</translation>
+    </message>
+    <message>
+      <source>%1 critical</source>
+      <translation>%1 クリティカル</translation>
+    </message>
+    <message>
+      <source>! 1 pre-check not met</source>
+      <translation>！ 1 つの事前チェックが満たされていません</translation>
+    </message>
+    <message>
+      <source>! %1 pre-checks not met</source>
+      <translation>！ %1 個の事前チェックが満たされていません</translation>
+    </message>
+    <message>
+      <source>Internal error</source>
+      <translation>内部エラー</translation>
+    </message>
+    <message>
+      <source>✓ No active alarms</source>
+      <translation>✓ アクティブなアラームはありません</translation>
+    </message>
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>LiDAR設定</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarConnectionPage</name>
+    <message>
+      <source>Connection</source>
+      <translation>接続</translation>
+    </message>
+    <message>
+      <source>Enable YellowScan LiDAR</source>
+      <translation>YellowScan LiDAR を有効にする</translation>
+    </message>
+    <message>
+      <source>Open LiDAR panel on connect</source>
+      <translation>接続時に LiDAR パネルを開く</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>モデル</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>リンク</translation>
+    </message>
+    <message>
+      <source>MAVLink component</source>
+      <translation>MAVLink コンポーネント</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Test</source>
+      <translation>テスト</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>FAIL</source>
+      <translation>失敗</translation>
+    </message>
+    <message>
+      <source>...</source>
+      <translation>...</translation>
+    </message>
+    <message>
+      <source>LiDAR is on the drone: QGC → MAVLink → Companion Board → UART 115200 → YellowScan. The serial protocol has no model / firmware query, so the model is chosen here; unsupported settings are disabled.</source>
+      <translation>LiDAR はドローン上にあります: QGC → MAVLink → Companion Board → UART 115200 → YellowScan。シリアル プロトコルにはモデル/ファームウェアのクエリがないため、ここではモデルが選択されます。サポートされていない設定は無効になります。</translation>
+    </message>
+    <message>
+      <source>GCS behavior</source>
+      <translation>GCS の動作</translation>
+    </message>
+    <message>
+      <source>Status poll</source>
+      <translation>ステータスポーリング</translation>
+    </message>
+    <message>
+      <source>1 Hz</source>
+      <translation>1Hz</translation>
+    </message>
+    <message>
+      <source>No reply / Lost</source>
+      <translation>応答なし / 接続喪失</translation>
+    </message>
+    <message>
+      <source>2 s / 5 s</source>
+      <translation>2秒/5秒</translation>
+    </message>
+    <message>
+      <source>Mission start / stop</source>
+      <translation>ミッションの開始/停止</translation>
+    </message>
+    <message>
+      <source>Options: Manual only · Auto (start at first survey WP, stop at last)</source>
+      <translation>選択肢：手動のみ・自動（最初の調査WPで開始、最後に停止）</translation>
+    </message>
+    <message>
+      <source>Stop in flight</source>
+      <translation>飛行中に停止</translation>
+    </message>
+    <message>
+      <source>Slide to confirm</source>
+      <translation>スライドして確認</translation>
+    </message>
+    <message>
+      <source>Values apply immediately and are kept after restart (QGC SettingsGroup, no Save button).</source>
+      <translation>値はすぐに適用され、再起動後も保持されます (QGC 設定グループ、[保存] ボタンなし)。</translation>
+    </message>
+    <message>
+      <source>fixed</source>
+      <translation>固定された</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarDevicePage</name>
+    <message>
+      <source>None</source>
+      <translation>なし</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>電源オフ</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>ランニング</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>停止しました</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>はい</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>いいえ</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>存在しません</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>プレゼント</translation>
+    </message>
+    <message>
+      <source>full (≤ %1 GB)</source>
+      <translation>フル (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>low (≤ %1 GB)</source>
+      <translation>低い (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>スペースOK</translation>
+    </message>
+    <message>
+      <source>Overheating (≥ %1 °C)</source>
+      <translation>過熱 (≥ %1 °C)</translation>
+    </message>
+    <message>
+      <source>Warning (&gt; %1 °C)</source>
+      <translation>警告 (&gt; %1 °C)</translation>
+    </message>
+    <message>
+      <source>OK (&lt; %1 °C)</source>
+      <translation>OK (&lt; %1 °C)</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>ロックされています</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>ロックされていません</translation>
+    </message>
+    <message>
+      <source>DGNSS</source>
+      <translation>DGNSS</translation>
+    </message>
+    <message>
+      <source>no DGNSS</source>
+      <translation>DGNSS なし</translation>
+    </message>
+    <message>
+      <source>logging</source>
+      <translation>ロギング</translation>
+    </message>
+    <message>
+      <source>not logging</source>
+      <translation>ログを記録していない</translation>
+    </message>
+    <message>
+      <source>T04 download</source>
+      <translation>T04ダウンロード</translation>
+    </message>
+    <message>
+      <source>error</source>
+      <translation>エラー</translation>
+    </message>
+    <message>
+      <source>Initializing</source>
+      <translation>初期化中</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>準備完了</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>準備ができていません</translation>
+    </message>
+    <message>
+      <source>spinning</source>
+      <translation>紡ぐ</translation>
+    </message>
+    <message>
+      <source>not spinning</source>
+      <translation>回っていない</translation>
+    </message>
+    <message>
+      <source>Not pinged at boot</source>
+      <translation>起動時に ping が送信されない</translation>
+    </message>
+    <message>
+      <source>Connection error</source>
+      <translation>接続エラー</translation>
+    </message>
+    <message>
+      <source>No data</source>
+      <translation>データなし</translation>
+    </message>
+    <message>
+      <source>Command failed</source>
+      <translation>コマンドが失敗しました</translation>
+    </message>
+    <message>
+      <source>File write error</source>
+      <translation>ファイル書き込みエラー</translation>
+    </message>
+    <message>
+      <source>Time not set</source>
+      <translation>時間が設定されていません</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>データがドロップしました (USB が遅すぎる)</translation>
+    </message>
+    <message>
+      <source>No time sync</source>
+      <translation>時刻同期がありません</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>過熱</translation>
+    </message>
+    <message>
+      <source>Temperature warning</source>
+      <translation>温度警告</translation>
+    </message>
+    <message>
+      <source>Settings error</source>
+      <translation>設定エラー</translation>
+    </message>
+    <message>
+      <source>Photo error</source>
+      <translation>写真エラー</translation>
+    </message>
+    <message>
+      <source>Above %1 °C</source>
+      <translation>%1 °C 以上</translation>
+    </message>
+    <message>
+      <source>Power off sent — checking for %1 s that Get Status stops…</source>
+      <translation>電源オフが送信されました — ステータスの取得が停止している %1 を確認しています…</translation>
+    </message>
+    <message>
+      <source>POWERED OFF — restart the LiDAR at the drone (power button).</source>
+      <translation>電源オフ — ドローンで LiDAR を再起動します (電源ボタン)。</translation>
+    </message>
+    <message>
+      <source>No vehicle link.</source>
+      <translation>車両リンクはありません。</translation>
+    </message>
+    <message>
+      <source>Disabled while acquiring — stop acquisition first.</source>
+      <translation>取得中は無効です - まず取得を停止します。</translation>
+    </message>
+    <message>
+      <source>Disabled while the vehicle is armed.</source>
+      <translation>車両が武装している間は無効になります。</translation>
+    </message>
+    <message>
+      <source>LiDAR power off failed</source>
+      <translation>LiDARの電源オフに失敗しました</translation>
+    </message>
+    <message>
+      <source>Power Off reply: %1. </source>
+      <translation>電源オフ応答: %1。</translation>
+    </message>
+    <message>
+      <source>The LiDAR still answers Get Status, so it is still on.</source>
+      <translation>LiDAR は引き続き Get Status に応答するため、引き続きオンになります。</translation>
+    </message>
+    <message>
+      <source>ⓘ Device status from Get Status (%1 Hz).</source>
+      <translation>ⓘ ステータスの取得 (%1 Hz) からのデバイスのステータス。</translation>
+    </message>
+    <message>
+      <source>Last status %1</source>
+      <translation>最終ステータス %1</translation>
+    </message>
+    <message>
+      <source>No status yet</source>
+      <translation>まだステータスがありません</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>パワー</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>買収</translation>
+    </message>
+    <message>
+      <source>Data logging</source>
+      <translation>データロギング</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USBスティック</translation>
+    </message>
+    <message>
+      <source>Computer temp.</source>
+      <translation>コンピューターの温度</translation>
+    </message>
+    <message>
+      <source>Power off LiDAR…</source>
+      <translation>LiDAR の電源を切ります…</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>モデル</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>ライダー</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Chosen in Connection — the serial protocol has no model query, so unsupported items are disabled.</source>
+      <translation>[接続] で選択 - シリアル プロトコルにはモデル クエリがないため、サポートされていない項目は無効になります。</translation>
+    </message>
+    <message>
+      <source>Status (Get Status bits)</source>
+      <translation>ステータス (ステータスビットの取得)</translation>
+    </message>
+    <message>
+      <source>INS</source>
+      <translation>INS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>スキャナー</translation>
+    </message>
+    <message>
+      <source>INS errors</source>
+      <translation>INSエラー</translation>
+    </message>
+    <message>
+      <source>Camera errors</source>
+      <translation>カメラエラー</translation>
+    </message>
+    <message>
+      <source>Scanner errors</source>
+      <translation>スキャナエラー</translation>
+    </message>
+    <message>
+      <source>Computer errors</source>
+      <translation>コンピュータエラー</translation>
+    </message>
+    <message>
+      <source>Copy status</source>
+      <translation>コピーステータス</translation>
+    </message>
+    <message>
+      <source>Power off LiDAR?</source>
+      <translation>LiDARの電源を切りますか？</translation>
+    </message>
+    <message>
+      <source>The LiDAR shuts down and must be restarted at the drone (power button) to record again.</source>
+      <translation>LiDAR がシャットダウンし、再度録画するにはドローン (電源ボタン) で再起動する必要があります。</translation>
+    </message>
+    <message>
+      <source>Acquisition is stopped — data on the USB stick is closed safely.</source>
+      <translation>取得が停止されました — USB スティック上のデータは安全に閉じられました。</translation>
+    </message>
+    <message>
+      <source>No reply on success — QGC shows "Powered off" when status stops (%1 s). Disabled while acquiring or armed.</source>
+      <translation>成功時に応答なし — ステータスが停止すると (%1 秒)、QGC は「電源オフ」を表示します。取得中または武装中は無効になります。</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Power off</source>
+      <translation>電源オフ</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarSettingsPage</name>
+    <message>
+      <source>High sensitivity</source>
+      <translation>高感度</translation>
+    </message>
+    <message>
+      <source>Pattern</source>
+      <translation>パターン</translation>
+    </message>
+    <message>
+      <source>Enable camera</source>
+      <translation>カメラを有効にする</translation>
+    </message>
+    <message>
+      <source>Start height</source>
+      <translation>開始高さ</translation>
+    </message>
+    <message>
+      <source>Trigger</source>
+      <translation>トリガー</translation>
+    </message>
+    <message>
+      <source>Every</source>
+      <translation>毎</translation>
+    </message>
+    <message>
+      <source>Immediately</source>
+      <translation>すぐに</translation>
+    </message>
+    <message>
+      <source>%1 m</source>
+      <translation>%1分</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距離</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>時間</translation>
+    </message>
+    <message>
+      <source>%1 s</source>
+      <translation>%1秒</translation>
+    </message>
+    <message>
+      <source>ⓘ Stored in the LiDAR. Apply sends Set Parameter for each change, then reads it back (Get Parameter).</source>
+      <translation>ⓘ LiDAR に保存されます。適用は、変更ごとに Set Parameter を送信し、それを読み取ります (Get Parameter)。</translation>
+    </message>
+    <message>
+      <source>ⓘ Stored in the LiDAR. Read with Get Parameter.</source>
+      <translation>ⓘ LiDAR に保存されます。 Getパラメータで読み出します。</translation>
+    </message>
+    <message>
+      <source>Last read %1</source>
+      <translation>最終読み取り日 %1</translation>
+    </message>
+    <message>
+      <source>Not read yet</source>
+      <translation>まだ読んでいません</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>スキャナー</translation>
+    </message>
+    <message>
+      <source>(Livox AVIA only)</source>
+      <translation>(Livox AVIA のみ)</translation>
+    </message>
+    <message>
+      <source>Non-rep.</source>
+      <translation>非代表。</translation>
+    </message>
+    <message>
+      <source>Repetitive</source>
+      <translation>反復的</translation>
+    </message>
+    <message>
+      <source>Not available on %1 (Hesai XT32M2X) — shown disabled. Enabled for Mapper+ OEM.</source>
+      <translation>%1 (Hesai XT32M2X) では利用できません — 無効と表示されます。 Mapper+ OEM に対して有効です。</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>モデル</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>ライダー</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Chosen in Connection — the serial protocol has no model query, so unsupported items are disabled.</source>
+      <translation>[接続] で選択 - シリアル プロトコルにはモデル クエリがないため、サポートされていない項目は無効になります。</translation>
+    </message>
+    <message>
+      <source>Embedded camera</source>
+      <translation>埋め込みカメラ</translation>
+    </message>
+    <message>
+      <source>m</source>
+      <translation>メートル</translation>
+    </message>
+    <message>
+      <source>Start immediately (−1)</source>
+      <translation>すぐに開始 (-1)</translation>
+    </message>
+    <message>
+      <source>s</source>
+      <translation>s</translation>
+    </message>
+    <message>
+      <source>Start height is measured from the acquisition start. "Every" unit follows the trigger (s or m).</source>
+      <translation>開始高さは取得開始から測定されます。 「すべての」ユニットはトリガー (s または m) に従います。</translation>
+    </message>
+    <message>
+      <source>Read-only — Set Parameter is not supported by the companion board yet. Values shown are read from the LiDAR.</source>
+      <translation>読み取り専用 — Set Parameter はコンパニオン ボードではまだサポートされていません。表示される値は LiDAR から読み取られます。</translation>
+    </message>
+    <message>
+      <source>Read-only while acquisition is running — the LiDAR rejects Set Parameter (0x01). Stop acquisition first.</source>
+      <translation>取得の実行中は読み取り専用 — LiDAR はパラメータの設定 (0x01) を拒否します。まず取得を停止してください。</translation>
+    </message>
+    <message>
+      <source>Set failed: %1</source>
+      <translation>設定に失敗しました: %1</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>申請中…</translation>
+    </message>
+    <message>
+      <source>1 change</source>
+      <translation>1 変更</translation>
+    </message>
+    <message>
+      <source>%1 changes</source>
+      <translation>%1 件の変更</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>申し込む</translation>
+    </message>
+    <message>
+      <source>Current values (read-back)</source>
+      <translation>現在値（リードバック）</translation>
+    </message>
+    <message>
+      <source>On</source>
+      <translation>オン</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>n/a</source>
+      <translation>該当なし</translation>
+    </message>
+    <message>
+      <source>Non-repetitive</source>
+      <translation>非反復的</translation>
+    </message>
+    <message>
+      <source>Read again</source>
+      <translation>もう一度読む</translation>
+    </message>
+    <message>
+      <source>Last sent: %1</source>
+      <translation>最後に送信しました: %1</translation>
+    </message>
+    <message>
+      <source>Last reply: %1</source>
+      <translation>最後の返信: %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarSetupView</name>
+    <message>
+      <source>Connection</source>
+      <translation>接続</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>設定</translation>
+    </message>
+    <message>
+      <source>Device</source>
+      <translation>デバイス</translation>
+    </message>
+  </context>
+  <context>
+    <name>DeviceSettings</name>
+    <message>
+      <source>PWR OFF</source>
+      <translation>電源オフ</translation>
+    </message>
+    <message>
+      <source>Acquisition ON</source>
+      <translation>記録開始</translation>
+    </message>
+    <message>
+      <source>Acquisition OFF</source>
+      <translation>記録停止</translation>
     </message>
   </context>
 </TS>
