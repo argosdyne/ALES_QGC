@@ -347,8 +347,11 @@ Reply to the user in Korean unless they write in English.
   (actions "Position Hold / Guided", "Gimbal Center / Down (hold 3 s)", signal pointGimbalDown) and JoystickAndroid:
   a gamepad with these keys + both dials gets the default buttons (only if no button action is stored) and the dial
   gimbal axes (only if not calibrated), matched by key / axis code, never by button number (numbers depend on the
-  keys Android reports). Stick axes still come from the calibration. Not done: stick gesture emergency landing
-  (action and hold time not decided). Not tested on an EasyGripper.
+  keys Android reports). Stick axes still come from the calibration. Not tested on an EasyGripper.
+  **No stick gesture (user 2026-12-04):** both sticks down and inward stays the ArduPilot stick arming only
+  (ARMING_RUDDER 2, left stick; down and outward = disarm, on the ground); the app adds no emergency landing or stop
+  to it. Argos_Stable4.4 has no stick gesture either (its only combo is AVIATOR RC7 + RC15 switches held 5 s =
+  force disarm, `AVIATORInterface.cpp`; RC8_OPTION 31 = FC motor e-stop switch).
 - Tuleap Bugs workflow: New → In Progress requires Close Date (QA field), so a developer cannot move a New bug; In
   Progress → In QA is the developer step (Resolved comment, 7 items). Fixed is set by QA only.
 
