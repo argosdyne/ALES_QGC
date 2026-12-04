@@ -169,7 +169,7 @@ int NTRIPRTCMSource::onReadyRead()
         _tableSocket = nullptr;
         socket->deleteLater();
     });
-    connect(socket, QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error), socket, [this, socket](QAbstractSocket::SocketError) {
+    connect(socket, &QAbstractSocket::errorOccurred, socket, [this, socket](QAbstractSocket::SocketError) {
         if (socket != _tableSocket) return;
         qCDebug(NTRIPRTCMSourceLog) << "Source table: socket error" << socket->errorString();
         if (socket->state() == QAbstractSocket::UnconnectedState) {
