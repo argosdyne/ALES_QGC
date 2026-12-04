@@ -229,6 +229,13 @@
   세부 내용·커밋·SITL 결과는 공개 저장소에 적지 않습니다: `aqgc-build/reviews/code-review-max-2026-12-04-round2.md`(#6 SITL result),
   `aqgc-build/reviews/fw-rc-override-failsafe.diff`. 마지막 두 커밋(짐벌·카메라 채널 override)은 **SITL 결과 기록 없음 → `rcover_all.sh`로 재확인.**
   펌웨어 팀 전달 여부·방법은 사용자 결정.
+- **EasyGripper 키 코드 배정 (12-04 오후)**: `747a14d75`(Core Joystick, M = Position Hold ↔ Guided, C3 3초 = 짐벌 아래, 키·축 코드로 기본 배정),
+  문서 `5d1da36e3`. Windows 빌드만 함(JoystickAndroid는 Android 빌드에서만 컴파일) → 태그 빌드 + EG 실기 확인 필요.
+  사용자 확인 대기: M이 RTL 중에도 한 번에 Position Hold로 바꿈(H는 2초 필요), 비상 착륙 스틱 동작.
+- **메모리 누수 시험 (12-04 13:46–14:46, `747a14d75` 빌드, `aqgc-build/memleak12.ps1`, 결과 `aqgc-build/runs/memleak_20261204/`)**:
+  앱 종료 0, 새 QML 경고 0. private MB: A 지상 대기 10분 288→282, B 비행 15분(시나리오 8/8 통과) 283→285, D 지도 끌기 10분 239→239 = 누수 없음.
+  C 화면 이동 20분(27바퀴) 254→329: 처음 4바퀴 +55(첫 생성), 5–24바퀴 309→315(바퀴당 ~0.3 MB, 알려진 면적 매핑 Controls 1 메뉴 수준),
+  25바퀴째 +10 한 번. **다음: 화면 이동만 60분 + 화면별로 나눠 증가 위치 확인**, 로그의 "Passing incompatible arguments to C++ functions"(8회) 위치 찾기.
 - **다음 순서**: ① 펌웨어 수정 SITL 재확인(CH6·CH13 연속 스트림 + 수신기 끊김 → RTL) ② 2차 수정 SITL 확인(1 ESC 보정 취소 후 재연결,
   2 AMSL 플랜 뒤 새 플랜, 3 로그 화면 닫은 뒤 링크 끊김, 4·5·9 구역, 10 초기화 뒤 서명 드론 명령, 11 옛 플랜 미리보기 뒤 속도, 14 홈 설정 거부,
   15 Continue 실패) ③ code-review 3차(사용자 실행) ④ push·태그 빌드는 사용자 확인 후(push 후 CI·PR 설명 갱신).
