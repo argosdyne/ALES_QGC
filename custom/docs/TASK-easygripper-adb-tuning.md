@@ -31,7 +31,9 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 
 - 버튼은 **번호가 아니라 키·축 코드로** 찾습니다(`JoystickAndroid.cc`, "EasyGripper layout found" 로그). Android가 보고하는 키 목록에 따라 번호가 바뀌기 때문입니다.
 - 기본 배정은 **저장된 버튼 동작이 하나도 없을 때만**, 다이얼 짐벌 축은 **보정 전일 때만** 들어갑니다. 다시 기본값을 받으려면 S95에서 배정을 지우는 대신 앱 데이터의 `Joysticks/<장치 이름>` 그룹을 지워야 합니다(5장).
-- **양쪽 스틱 안쪽 아래** 조작에는 앱 기능을 넣지 않습니다(사용자 2026-12-04). 펌웨어 스틱 arm(`ARMING_RUDDER 2`, 왼쪽 스틱 아래·안쪽 = arm, 아래·바깥 = disarm, 지상만)만 있습니다.
+- **양쪽 스틱 안쪽 아래** 조작에는 앱 기능을 넣지 않습니다(사용자 2026-12-04). 펌웨어(Z01.08 `motors.cpp`, `ARMING_RUDDER 2`)가 처리합니다:
+  disarm 상태에서 양쪽 스틱 안쪽 아래(스로틀 아래 + 요 오른쪽 + 롤 왼쪽 + 피치 뒤) **2초 = arm**.
+  arm·착륙 상태에서는 disarm(스로틀 아래로 `DISARM_DELAY` 6초 자동 disarm, 또는 왼쪽 스틱 아래·바깥 2초).
 - H·M의 2초 유지 중에 비행 모드가 바뀌면(실패 대응 RTL·LAND 등) 그 누름은 무시합니다.
 
 ## 2. 준비
@@ -86,7 +88,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T13 | M 유지 시간 (RTL 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs` | RTL 밖 짧게 = 바로 전환, RTL 중 짧게 = 무반응, 2 s = Position Hold |
 | T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
 | T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
-| T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2` | FC 매개변수 | **SITL 또는 프로펠러 없이**: EG 스틱(MANUAL_CONTROL)으로 arm·disarm 되는지 |
+| T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 6 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |
 | T17 | 앱 재시작 후 유지 | – | QSettings `Joysticks/<이름>` | 재시작 뒤 배정·보정이 그대로인지 |
 
 값을 바꿀 때:

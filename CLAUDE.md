@@ -350,9 +350,13 @@ Reply to the user in Korean unless they write in English.
   gimbal axes (only if not calibrated), matched by key / axis code, never by button number (numbers depend on the
   keys Android reports). Stick axes still come from the calibration. Not tested on an EasyGripper.
   adb tuning on the controller: `custom/docs/TASK-easygripper-adb-tuning.md` (key table, values, adb commands, results).
-  **No stick gesture (user 2026-12-04):** both sticks down and inward stays the ArduPilot stick arming only
-  (ARMING_RUDDER 2, left stick; down and outward = disarm, on the ground); the app adds no emergency landing or stop
-  to it. Argos_Stable4.4 has no stick gesture either (its only combo is AVIATOR RC7 + RC15 switches held 5 s =
+  **No stick gesture in the app (user 2026-12-04):** both sticks down and inward is the firmware's arm / disarm; the
+  app adds no emergency landing or stop to it. Company firmware Z01.08 (`ArduCopter/motors.cpp` arm_motors_check,
+  changed from ArduPilot in 557db88a2f): **arm = throttle low + yaw right + roll left + pitch back (both sticks down and
+  inward) for 2 s**; disarm = throttle low + yaw left for 2 s (landed, or any time in a manual-throttle mode such as
+  Stabilize); armed on the ground with throttle low also auto-disarms after DISARM_DELAY (6 s). So holding both sticks
+  inward arms a disarmed drone and, once landed, the drone disarms (user 2026-12-04 description). ARMING_RUDDER 2.
+  The Argos_Stable4.4 app has no stick gesture either (its only combo is AVIATOR RC7 + RC15 switches held 5 s =
   force disarm, `AVIATORInterface.cpp`; RC8_OPTION 31 = FC motor e-stop switch).
 - Tuleap Bugs workflow: New → In Progress requires Close Date (QA field), so a developer cannot move a New bug; In
   Progress → In QA is the developer step (Resolved comment, 7 items). Fixed is set by QA only.
