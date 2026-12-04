@@ -338,16 +338,18 @@ Reply to the user in Korean unless they write in English.
   Mapping sheet (2026-12-03, "EasyGripper button mapping.pdf", not in git): wheels = gimbal pitch / yaw "as AVIATOR",
   Video = record, Photo = photo, II = thermal on/off, H = RTH **only after holding >= 2 s; a short press does nothing**
   (user 2026-12-03; leaving RTL also needs the 2 s hold, option A; done in core Joystick `_apmRtlHoldMs`, both modes), M = manual / auto (replaced 2026-12-04, see below), C1 / C2 = zoom out / in, C3 = gimbal centre (press) / straight down -90 deg (hold), both
-  sticks down and inward = emergency landing.
+  sticks down and inward = emergency landing (dropped 2026-12-04, see "No stick gesture" below).
   Key codes (2026-12-04, "EasyGripper_keymap.pdf", not in git): Video KEYCODE_SYSRQ 120 (older images BUTTON_3),
   Picture KEYCODE_MEDIA_RECORD 130 (BUTTON_4), || BUTTON_5 192, H BUTTON_6 193, M BUTTON_7 194, C2 BUTTON_8 195,
   C1 BUTTON_9 196, C3 BUTTON_10 197; sticks AXIS_X / Y / RX / RY, jog dials AXIS_Z (pitch) / AXIS_RZ (yaw); Power = system.
-  User 2026-12-04: **M = Position Hold <-> Guided** (Position Hold -> Guided, any other mode -> Position Hold),
+  User 2026-12-04: **M = Position Hold <-> Guided** (Position Hold -> Guided, any other mode -> Position Hold; **in RTL only
+  after a 2 s hold**, a short press does nothing, like H),
   **C3 press < 3 s = centre on release, held 3 s = straight down** (pitch -90, body yaw 0). Done in core Joystick
   (actions "Position Hold / Guided", "Gimbal Center / Down (hold 3 s)", signal pointGimbalDown) and JoystickAndroid:
   a gamepad with these keys + both dials gets the default buttons (only if no button action is stored) and the dial
   gimbal axes (only if not calibrated), matched by key / axis code, never by button number (numbers depend on the
   keys Android reports). Stick axes still come from the calibration. Not tested on an EasyGripper.
+  adb tuning on the controller: `custom/docs/TASK-easygripper-adb-tuning.md` (key table, values, adb commands, results).
   **No stick gesture (user 2026-12-04):** both sticks down and inward stays the ArduPilot stick arming only
   (ARMING_RUDDER 2, left stick; down and outward = disarm, on the ground); the app adds no emergency landing or stop
   to it. Argos_Stable4.4 has no stick gesture either (its only combo is AVIATOR RC7 + RC15 switches held 5 s =

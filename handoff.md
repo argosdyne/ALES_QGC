@@ -232,7 +232,8 @@
   펌웨어 팀 전달 여부·방법은 사용자 결정.
 - **EasyGripper 키 코드 배정 (12-04 오후)**: `747a14d75`(Core Joystick, M = Position Hold ↔ Guided, C3 3초 = 짐벌 아래, 키·축 코드로 기본 배정),
   문서 `5d1da36e3`. Windows 빌드만 함(JoystickAndroid는 Android 빌드에서만 컴파일) → 태그 빌드 + EG 실기 확인 필요.
-  사용자 확인 대기: M이 RTL 중에도 한 번에 Position Hold로 바꿈(H는 2초 필요). 비상 착륙 스틱 동작은 넣지 않기로 함(2026-12-04).
+  M은 RTL 중에는 2초 이상 눌러야 Position Hold(사용자 2026-12-04, H와 같게). 비상 착륙 스틱 동작은 넣지 않기로 함(2026-12-04).
+  **EG adb 튜닝 문서**: `custom/docs/TASK-easygripper-adb-tuning.md`(조종기 연결 시 이 문서로 이어서 진행).
 - **메모리 누수 시험 (12-04 13:46–14:46, `747a14d75` 빌드, `aqgc-build/memleak12.ps1`, 결과 `aqgc-build/runs/memleak_20261204/`)**:
   앱 종료 0, 새 QML 경고 0. private MB: A 지상 대기 10분 288→282, B 비행 15분(시나리오 8/8 통과) 283→285, D 지도 끌기 10분 239→239 = 누수 없음.
   C 화면 이동 20분(27바퀴) 254→329: 처음 4바퀴 +55(첫 생성), 5–24바퀴 309→315(바퀴당 ~0.3 MB, 알려진 면적 매핑 Controls 1 메뉴 수준),

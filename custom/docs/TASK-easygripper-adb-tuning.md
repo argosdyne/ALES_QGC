@@ -1,0 +1,126 @@
+# TASK: EasyGripper 스틱·다이얼·버튼 튜닝 (adb)
+
+EasyGripper 스마트 조종기를 PC에 adb로 연결한 뒤, 스틱·다이얼(휠)·버튼 동작을 확인하고 값을 맞추는 작업 문서입니다.
+작업을 이어갈 때 Claude Code에 아래처럼 붙여 넣습니다.
+
+```
+custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 이어서 진행해 줘.
+조종기는 adb로 연결돼 있어. 6장 결과 표의 다음 항목부터 해 줘.
+```
+
+> 이 저장소는 공개(public)입니다. 조종기 일련번호, 개인 폴더 경로, 사내 PDF(`EasyGripper_keymap.pdf`,
+> `EasyGripper button mapping.pdf`)는 커밋하지 않습니다. 결과는 이 문서 6장에 값만 적습니다.
+
+## 1. 지금까지 정해진 것 (2026-12-04)
+
+| 조작 | Android 코드 | 앱 동작 (기본 배정) | 시간 조건 | 코드 |
+|---|---|---|---|---|
+| Video | `KEYCODE_SYSRQ` 120 (옛 이미지 `BUTTON_3`) | 녹화 시작/정지 (`Toggle Video Record`) | 누르는 순간 | `Joystick.cc` `_applyEasyGripperDefaults` |
+| Picture | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 사진 (`Trigger Camera`) | 누르는 순간 | 〃 |
+| ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | 누르는 순간 | 〃 |
+| H | `BUTTON_6` 193 | RTL 진입 / RTL 중이면 비행 모드 스위치 모드로 복귀 | **2초 이상** (`_apmRtlHoldMs` 2000), 짧게 = 반응 없음 | `Joystick.cc` RTL hold 블록 |
+| M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | RTL 밖 = 누르는 순간, **RTL 중 = 2초 이상**(짧게 = 반응 없음) | `Joystick.cc` Position Hold / Guided 블록 |
+| C2 | `BUTTON_8` 195 | 줌 인 (연속, 떼면 멈춤) | 누르는 동안 | 〃 |
+| C1 | `BUTTON_9` 196 | 줌 아웃 (연속) | 누르는 동안 | 〃 |
+| C3 | `BUTTON_10` 197 | 3초 전에 떼면 짐벌 정면, 3초 누르면 수직 아래(pitch -90°, body yaw 0) | `_gimbalDownHoldMs` 3000 | `Joystick.cc` Gimbal Center / Down 블록 |
+| 왼쪽 스틱 | `AXIS_X` / `AXIS_Y` | 비행 입력 (보정으로 배정) | – | S95 보정 |
+| 오른쪽 스틱 | `AXIS_RX` / `AXIS_RY` | 비행 입력 (보정으로 배정) | – | S95 보정 |
+| 위 다이얼 왼쪽 | `AXIS_Z` | 짐벌 상하 (pitch) | – | 보정 전이면 기본 배정 |
+| 위 다이얼 오른쪽 | `AXIS_RZ` | 짐벌 좌우 (yaw) | – | 〃 |
+| Power | 시스템 | 앱이 쓰지 않음 | – | – |
+
+- 버튼은 **번호가 아니라 키·축 코드로** 찾습니다(`JoystickAndroid.cc`, "EasyGripper layout found" 로그). Android가 보고하는 키 목록에 따라 번호가 바뀌기 때문입니다.
+- 기본 배정은 **저장된 버튼 동작이 하나도 없을 때만**, 다이얼 짐벌 축은 **보정 전일 때만** 들어갑니다. 다시 기본값을 받으려면 S95에서 배정을 지우는 대신 앱 데이터의 `Joysticks/<장치 이름>` 그룹을 지워야 합니다(5장).
+- **양쪽 스틱 안쪽 아래** 조작에는 앱 기능을 넣지 않습니다(사용자 2026-12-04). 펌웨어 스틱 arm(`ARMING_RUDDER 2`, 왼쪽 스틱 아래·안쪽 = arm, 아래·바깥 = disarm, 지상만)만 있습니다.
+- H·M의 2초 유지 중에 비행 모드가 바뀌면(실패 대응 RTL·LAND 등) 그 누름은 무시합니다.
+
+## 2. 준비
+
+1. **APK**: `JoystickAndroid.cc`는 Android 빌드에서만 컴파일됩니다. Windows 로컬 빌드로는 확인할 수 없습니다.
+   M 2초 변경까지 들어간 커밋으로 태그 빌드(`simple_ui_*`, push·태그는 사용자 확인 뒤)를 만들어 설치합니다.
+   - CI APK 패키지는 `org.mavlink.qgroundcontrolbeta`(양산 앱 `org.Agosdyne.alesqgc`와 따로 설치됨).
+   - PR 빌드(debug 서명)와 태그 빌드(release 서명)를 바꿔 설치하려면 먼저 삭제해야 합니다.
+2. **adb**: `adb devices`에 조종기가 보여야 합니다. Git Bash에서는 장치 경로 앞에 `MSYS_NO_PATHCONV=1`.
+   화면 캡처가 검은색이면 잠금 상태입니다: `adb shell dumpsys window | grep isKeyguardShowing`.
+3. **안전**: 비행 모드·arm 관련 시험(H, M, 스틱 arm)은 **SITL에 연결하거나 프로펠러를 뗀 기체**로만 합니다.
+   실제 기체에 연결된 상태에서 H·M을 누르면 실제로 모드가 바뀝니다.
+4. **앱 로그 켜기**: 고급 모드 › 분석 도구(S61–S63) › "Developer tools" 스위치 켜기 › App log › 로그 분류
+   (S89, `SimpleLogCategories.qml`)에서 `JoystickLog`
+   (필요하면 `JoystickValuesLog`, `GimbalLog`)를 켭니다. 기본은 모두 꺼져 있습니다.
+
+## 3. adb 명령 모음
+
+| 목적 | 명령 |
+|---|---|
+| 입력 장치 이름·축 범위·키 목록 | `adb shell dumpsys input` (EasyGripper 장치의 `Motion Ranges`, `KeyLayoutFile`) |
+| 원시 입력(키 코드·축 값) 실시간 | `adb shell getevent -lt` (장치를 고르려면 `getevent -lt /dev/input/eventN`) |
+| 앱 로그 | `adb logcat -v time -s "Ales QGC Daily"` 또는 `adb logcat -v time \| grep -E "Joystick\|EasyGripper\|Held\|Gimbal"` |
+| 로그 파일로 | `adb logcat -v time > eg_YYYYMMDD.log` (끝나면 Ctrl+C) |
+| 화면 캡처 | `adb exec-out screencap -p > eg_shot.png` |
+| 앱 재시작 | `adb shell am force-stop org.mavlink.qgroundcontrolbeta` 후 앱 실행 |
+| 앱 설정 파일(디버그 서명만) | `adb shell run-as org.mavlink.qgroundcontrolbeta ls files/.config` — release 서명 APK는 run-as가 거부됩니다. 그때는 S95 화면으로 확인 |
+
+찾을 로그 문구:
+- `EasyGripper layout found on <이름> buttons ... dials ...` : 키·축 코드로 버튼·다이얼을 찾음 (없으면 키 하나가 빠진 것: `dumpsys input`으로 확인)
+- `EasyGripper default buttons applied` / `EasyGripper default gimbal dials applied` : 기본 배정 적용
+- `Held action triggered` (H), `Held action triggered (leave RTL)` (M), `Held gimbal down triggered` (C3)
+- `Held RTL ignored` / `Held Position Hold ignored: mode changed during the hold`
+- `[GimbalFlow] gimbalAxisControl pitch .. yaw ..` (다이얼, `GimbalLog`)
+
+## 4. 튜닝 항목과 현재 값
+
+| # | 항목 | 현재 값 | 위치 | 확인 방법 |
+|---|---|---|---|---|
+| T1 | 키 코드 확인 | 1장 표 | `JoystickAndroid.cc` 레이아웃 | `getevent -lt`로 키마다 코드 확인, 로그의 버튼 번호 기록 |
+| T2 | 스틱 보정 (중앙·끝·방향, Mode 2) | 사용자 보정 | S95 보정 시트 (`SimpleGamepad.qml`, JoystickConfigController) | S95 실시간 막대가 손 방향과 같은지, 놓으면 0인지 |
+| T3 | 스틱 데드밴드 | 꺼짐 (`Deadband` false) | S95 / 설정 `Joysticks/<이름>/Deadband` | 손을 뗐을 때 `JoystickValuesLog`의 roll·pitch·yaw가 0인지 |
+| T4 | 스틱 지수(expo) | 0 (`Exponential`) | S95 | 가운데 근처 감도 |
+| T5 | 스로틀 모드 | 기본 `ThrottleModeDownZero`(아래 끝 = 0). EG 왼쪽 스틱이 가운데로 돌아오는 스틱이면 중앙 0(`ThrottleModeCenterZero`) 검토 | S95 | 스틱을 놓았을 때 고도 유지되는지(SITL, PosHold) |
+| T6 | 축 전송 주기 | 25 Hz (`_defaultAxisFrequencyHz`) | `Joystick.cc:109` | 보통 그대로 |
+| T7 | 버튼 반복 주기 | 5 Hz (`_defaultButtonFrequencyHz`) | `Joystick.cc:110` | 줌 연속 동작 반응 |
+| T8 | 다이얼 방향 (짐벌 상하·좌우) | 보정 값 | S95 보정 / 축 reverse | 다이얼을 위로 = 짐벌 위로? (AVIATOR와 같게) |
+| T9 | 다이얼 속도 | `CameraSlideSpeed` (deg/s, gimbalControllerSettings) × 다이얼 편향 | `GimbalController::gimbalAxisControl` | 끝까지 돌렸을 때 초당 각도. Gremsy·NextVision은 앱 설정 `simpleGimbalSpeed`(느림·보통·빠름 = 35/70/105 deg/s, 200/400/500) |
+| T10 | 다이얼 가운데 떨림 | 다이얼 판정 on 0.12 / off 0.06, 움직임 0.006, 유지 120 ms | `Joystick.h:355–361` | 손을 뗐을 때 짐벌이 혼자 움직이지 않는지 |
+| T11 | 스틱→가상 버튼 문턱 | on 0.65 / off 0.45 | `Joystick.h:355–356` | 축을 버튼으로 쓸 때만 |
+| T12 | H 유지 시간 | 2000 ms | `_apmRtlHoldMs` | 1.5 s = 무반응, 2 s 이상 = RTL / RTL 중 복귀 |
+| T13 | M 유지 시간 (RTL 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs` | RTL 밖 짧게 = 바로 전환, RTL 중 짧게 = 무반응, 2 s = Position Hold |
+| T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
+| T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
+| T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2` | FC 매개변수 | **SITL 또는 프로펠러 없이**: EG 스틱(MANUAL_CONTROL)으로 arm·disarm 되는지 |
+| T17 | 앱 재시작 후 유지 | – | QSettings `Joysticks/<이름>` | 재시작 뒤 배정·보정이 그대로인지 |
+
+값을 바꿀 때:
+- 상수(`Joystick.h`의 `constexpr`)는 코드 수정 → Core 커밋(두 모드 공통, 작게) → Android 태그 빌드로 확인.
+- S95에서 바꾸는 값(보정·데드밴드·expo·스로틀 모드·버튼 배정)은 코드 수정 없이 조종기에서 바로 바꿉니다. 정한 값을 **기본값으로** 넣으려면 `_applyEasyGripperDefaults`에 추가합니다(저장된 값이 없을 때만 적용되는 규칙 유지).
+- 화면이 바뀌면 Figma 먼저(S95, `AQGC-simpler`).
+
+## 5. 기본 배정을 다시 받기 (시험용)
+
+기본 배정은 저장값이 없을 때만 들어가므로, 다시 시험하려면:
+- 디버그 서명 APK: `adb shell run-as <패키지> ...`로 설정 파일의 `[Joysticks]` 안 해당 장치 그룹을 지움, 또는
+- 앱 데이터 삭제: `adb shell pm clear <패키지>` (**모든 앱 설정·키·지도 캐시가 지워짐** — 시험 장비에서만, 사용자 확인 후).
+
+## 6. 결과 기록
+
+| # | 날짜 | APK(커밋/태그) | 결과 | 측정값·메모 | 후속 |
+|---|---|---|---|---|---|
+| T1 | | | | | |
+| T2 | | | | | |
+| T3 | | | | | |
+| T4 | | | | | |
+| T5 | | | | | |
+| T8 | | | | | |
+| T9 | | | | | |
+| T10 | | | | | |
+| T12 | | | | | |
+| T13 | | | | | |
+| T14 | | | | | |
+| T15 | | | | | |
+| T16 | | | | | |
+| T17 | | | | | |
+
+## 7. 남은 질문
+
+- 위 다이얼이 실제로 "다이얼(휠)"인지 "패달" 같은 다른 조작부도 있는지: `dumpsys input`의 축 목록으로 확인(1장에 없는 축이 있으면 이 표에 추가).
+- 짐벌 방향과 속도는 AVIATOR와 같게(배정표). AVIATOR 값과 나란히 비교할 것.
+- M을 여러 버튼에 배정하는 경우(다중 버튼)는 지원하지 않음 — EasyGripper는 M 하나.
