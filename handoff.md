@@ -234,6 +234,13 @@
   문서 `5d1da36e3`. Windows 빌드만 함(JoystickAndroid는 Android 빌드에서만 컴파일) → 태그 빌드 + EG 실기 확인 필요.
   M은 RTL 중에는 2초 이상 눌러야 Position Hold(사용자 2026-12-04, H와 같게). 비상 착륙 스틱 동작은 넣지 않기로 함(2026-12-04).
   **EG adb 튜닝 문서**: `custom/docs/TASK-easygripper-adb-tuning.md`(조종기 연결 시 이 문서로 이어서 진행).
+- **조종기 시나리오 확정 (12-04 저녁, 사용자 그림 "Motor Start · Stop · Emergency Stop")**:
+  비상 정지 = 열화상(‖) + 줌 인(+) 2초 안에 함께 5초 유지 → 강제 disarm(Core Joystick 조합, 카운트다운 S119);
+  Simple 모드 레일 빨간 "비상 정지" → 3초 누르기(S118, Figma 649:7772 / 649:8079), Advanced는 More(S78).
+  기준값 `DISARM_DELAY` 6→2, `GUID_OPTIONS` 0→1(Guided에서 스틱 arm) — **실제 기체 값은 펌웨어·생산 쪽 반영 필요**.
+  SITL(Z01.08, `aqgc-build/fwstick.py`): GUID_OPTIONS 0 = "GUIDED mode not armable", 1 = 2.0 s arm; DISARM_DELAY 2 = 2.0 s 뒤 자동 disarm.
+  양쪽 스틱 arm은 회사 `RC_OPTIONS 64`(RPY 중립 검사 생략)가 있어야 됨(없으면 "Roll (RC1) is not neutral").
+  S118 화면 SITL 확인(비행 중 3.6초 누르기 → disarm·추락, 1–1.5초 = 무반응). **조합(T18)은 EG 실기·태그 빌드에서 확인.**
 - **메모리 누수 시험 (12-04 13:46–14:46, `747a14d75` 빌드, `aqgc-build/memleak12.ps1`, 결과 `aqgc-build/runs/memleak_20261204/`)**:
   앱 종료 0, 새 QML 경고 0. private MB: A 지상 대기 10분 288→282, B 비행 15분(시나리오 8/8 통과) 283→285, D 지도 끌기 10분 239→239 = 누수 없음.
   C 화면 이동 20분(27바퀴) 254→329: 처음 4바퀴 +55(첫 생성), 5–24바퀴 309→315(바퀴당 ~0.3 MB, 알려진 면적 매핑 Controls 1 메뉴 수준),

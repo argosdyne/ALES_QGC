@@ -354,8 +354,15 @@ Reply to the user in Korean unless they write in English.
   app adds no emergency landing or stop to it. Company firmware Z01.08 (`ArduCopter/motors.cpp` arm_motors_check,
   changed from ArduPilot in 557db88a2f): **arm = throttle low + yaw right + roll left + pitch back (both sticks down and
   inward) for 2 s**; disarm = throttle low + yaw left for 2 s (landed, or any time in a manual-throttle mode such as
-  Stabilize); armed on the ground with throttle low also auto-disarms after DISARM_DELAY (6 s). So holding both sticks
+  Stabilize); armed on the ground with throttle low also auto-disarms after DISARM_DELAY (reference 2 s since user
+  2026-12-04, was 6; plus ~1 s land detection; RTL / Land / Auto landings disarm by themselves). Stick arm also in Guided:
+  reference GUID_OPTIONS 1 (user 2026-12-04). The drones need these values from the firmware / production side. So holding both sticks
   inward arms a disarmed drone and, once landed, the drone disarms (user 2026-12-04 description). ARMING_RUDDER 2.
+  **Emergency stop (user 2026-12-04, controller sheet "Motor Start · Stop · Emergency Stop"):** Thermal (|| BUTTON_5) +
+  Zoom In (+ BUTTON_8) pressed within 2 s and held 5 s = force disarm (Vehicle::emergencyStop 21196), core Joystick
+  `_handleEmergencyStopCombo` (bound to the keys, not to actions; both keys' own actions are held back during the
+  combo, Thermal acts on release); countdown S119. Simple mode: red rail button "Emergency stop" while armed → hold
+  3 s sheet (S118, Figma 649:7772 / 649:8079); Advanced mode keeps it in More (S78).
   The Argos_Stable4.4 app has no stick gesture either (its only combo is AVIATOR RC7 + RC15 switches held 5 s =
   force disarm, `AVIATORInterface.cpp`; RC8_OPTION 31 = FC motor e-stop switch).
 - Tuleap Bugs workflow: New → In Progress requires Close Date (QA field), so a developer cannot move a New bug; In

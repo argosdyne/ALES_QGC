@@ -17,7 +17,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 |---|---|---|---|---|
 | Video | `KEYCODE_SYSRQ` 120 (옛 이미지 `BUTTON_3`) | 녹화 시작/정지 (`Toggle Video Record`) | 누르는 순간 | `Joystick.cc` `_applyEasyGripperDefaults` |
 | Picture | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 사진 (`Trigger Camera`) | 누르는 순간 | 〃 |
-| ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | 누르는 순간 | 〃 |
+| ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | **뗄 때** (비상 정지 조합과 구분) | 〃 |
 | H | `BUTTON_6` 193 | RTL 진입 / RTL 중이면 비행 모드 스위치 모드로 복귀 | **2초 이상** (`_apmRtlHoldMs` 2000), 짧게 = 반응 없음 | `Joystick.cc` RTL hold 블록 |
 | M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | RTL 밖 = 누르는 순간, **RTL 중 = 2초 이상**(짧게 = 반응 없음) | `Joystick.cc` Position Hold / Guided 블록 |
 | C2 | `BUTTON_8` 195 | 줌 인 (연속, 떼면 멈춤) | 누르는 동안 | 〃 |
@@ -33,7 +33,14 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 - 기본 배정은 **저장된 버튼 동작이 하나도 없을 때만**, 다이얼 짐벌 축은 **보정 전일 때만** 들어갑니다. 다시 기본값을 받으려면 S95에서 배정을 지우는 대신 앱 데이터의 `Joysticks/<장치 이름>` 그룹을 지워야 합니다(5장).
 - **양쪽 스틱 안쪽 아래** 조작에는 앱 기능을 넣지 않습니다(사용자 2026-12-04). 펌웨어(Z01.08 `motors.cpp`, `ARMING_RUDDER 2`)가 처리합니다:
   disarm 상태에서 양쪽 스틱 안쪽 아래(스로틀 아래 + 요 오른쪽 + 롤 왼쪽 + 피치 뒤) **2초 = arm**.
-  arm·착륙 상태에서는 disarm(스로틀 아래로 `DISARM_DELAY` 6초 자동 disarm, 또는 왼쪽 스틱 아래·바깥 2초).
+  arm·착륙 상태에서는 disarm(스로틀 아래로 `DISARM_DELAY` 자동 disarm — 회사 기준값 2초로 변경(사용자 2026-12-04, 기존 6),
+  착륙 판정 약 1초가 더해짐 — 또는 왼쪽 스틱 아래·바깥 2초). RTL·Land·Auto 착륙은 착륙 판정 직후 펌웨어가 스스로 disarm.
+  Guided에서도 스틱 arm(사용자 2026-12-04): 기준값 `GUID_OPTIONS 1`(bit0 AllowArmingFromTX, 기존 0).
+- **비상 정지(사용자 2026-12-04, 조종기 시나리오 그림):** 열화상(‖ `BUTTON_5`) + 줌 인(+ `BUTTON_8`)을 **2초 안에 함께 눌러 5초 유지**
+  → 강제 disarm(`Vehicle::emergencyStop`, 21196). 키·코드로 묶여 있어 버튼 배정을 바꿔도 남습니다. 누르는 동안 두 키의 원래
+  동작은 실행되지 않고(먼저 눌린 줌은 멈춤), 화면 아래에 "비상 정지까지 N초"(S119), 놓으면 "취소됨". 2초보다 늦게 함께 누르면
+  조합이 아니라 각자 원래 동작. 로그: "Emergency stop combo started / released before the stop / force disarm".
+  앱 화면: Simple 모드 레일의 빨간 "비상 정지" → 3초 누르기(S118), Advanced 모드는 More(S78).
 - H·M의 2초 유지 중에 비행 모드가 바뀌면(실패 대응 RTL·LAND 등) 그 누름은 무시합니다.
 
 ## 2. 준비
@@ -88,7 +95,8 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T13 | M 유지 시간 (RTL 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs` | RTL 밖 짧게 = 바로 전환, RTL 중 짧게 = 무반응, 2 s = Position Hold |
 | T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
 | T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
-| T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 6 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |
+| T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 2 (기준값, 기체에 반영 필요), `GUID_OPTIONS` 1 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |
+| T18 | 비상 정지 조합 | 2 s 안에 함께, 5 s 유지 | `_eStopComboPressWindowMs` / `_eStopComboHoldMs` | **SITL 또는 프로펠러 없이**: ‖ + + 5 s → disarm·카운트다운, 4 s에 놓기 → 취소·열화상/줌 변화 없음, 줌 3 s 뒤 ‖ → 조합 아님, ‖ 짧게 → 뗄 때 열화상 전환 |
 | T17 | 앱 재시작 후 유지 | – | QSettings `Joysticks/<이름>` | 재시작 뒤 배정·보정이 그대로인지 |
 
 값을 바꿀 때:
