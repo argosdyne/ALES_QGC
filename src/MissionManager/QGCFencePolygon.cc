@@ -130,12 +130,14 @@ void QGCFencePolygon::setInclusion(bool inclusion)
         //qInfo() << "setInclusion circle value = " << inclusion;
 
         MultiVehicleManager* manager = qgcApp()->toolbox()->multiVehicleManager();
-        if(manager){
-            if(manager->activeVehicle()->firmwareType() != MAV_AUTOPILOT_ARDUPILOTMEGA) {
-                //qInfo() << "This is PX4";
-                Fact* inclusion = manager->activeVehicle()->parameterManager()->getParameter(-1, "GF_ALT_INSIDE");
-                inclusion->setRawValue(_inclusion);
-            }
+        // no vehicle (offline planning, a saved-mission preview) or no GF_ALT_INSIDE: nothing to set. Loading a fence
+        // without a drone crashed here (code review round 3 #13)
+        Vehicle* vehicle = manager ? manager->activeVehicle() : nullptr;
+        if (vehicle && vehicle->firmwareType() != MAV_AUTOPILOT_ARDUPILOTMEGA
+                && vehicle->parameterManager()->parameterExists(FactSystem::defaultComponentId, "GF_ALT_INSIDE")) {
+            //qInfo() << "This is PX4";
+            Fact* inclusion = vehicle->parameterManager()->getParameter(FactSystem::defaultComponentId, "GF_ALT_INSIDE");
+            inclusion->setRawValue(_inclusion);
         }
     }
 }
