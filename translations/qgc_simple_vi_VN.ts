@@ -8467,6 +8467,14 @@
             <numerusform>Gửi %n giá trị</numerusform>
         </translation>
     </message>
+    <message>
+        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
+        <translation>Tệp này của một drone khác cùng loại. Các giá trị hiệu chỉnh không được chọn: chúng thuộc về drone đó.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
+        <translation>Tệp không cho biết là của drone nào. Các giá trị hiệu chỉnh không được chọn: chỉ chọn nếu là của drone này.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleLogCategories</name>

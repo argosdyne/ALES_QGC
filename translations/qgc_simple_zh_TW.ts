@@ -8467,6 +8467,14 @@
             <numerusform>傳送 %n 個數值</numerusform>
         </translation>
     </message>
+    <message>
+        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
+        <translation>此檔案來自同型號的其他無人機。校正值屬於該無人機,未勾選。</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
+        <translation>無法得知此檔案來自哪架無人機。校正值未勾選:僅在確定是本機時才勾選。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleLogCategories</name>

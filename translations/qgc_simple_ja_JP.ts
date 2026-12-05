@@ -8467,6 +8467,14 @@
             <numerusform>%n 個の値を送信</numerusform>
         </translation>
     </message>
+    <message>
+        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
+        <translation>このファイルは同じ機種の別の機体のものです。キャリブレーション値はその機体の値のため、チェックしていません。</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
+        <translation>このファイルがどの機体のものか分かりません。キャリブレーション値はチェックしていません。この機体のファイルの場合だけチェックしてください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleLogCategories</name>

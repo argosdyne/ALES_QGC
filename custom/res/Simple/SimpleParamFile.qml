@@ -3,7 +3,9 @@
  * Folder = appSettings.parameterSavePath, *.params newest first (FolderListModel).
  * Load: ParameterEditorController.buildDiffFromFile() → diffList (name, drone → file); "Send N values" = sendDiff()
  * (only items with load = true). A file of another drone type (diffOtherVehicle) starts with every item off and a red
- * notice; items can be ticked one by one. Save: name (default <date>) → ctl.saveToFile(). Changes go to the security log.
+ * notice; items can be ticked one by one. A file of another unit of the same type, or of an unknown unit (no "# Unit:"
+ * line, diffUnitState), starts with the per-unit values (SimpleReference.perUnit: calibration, IDs, counts) off
+ * (code review round 3 #3). Save: name (default <date>) → ctl.saveToFile(). Changes go to the security log.
  ****************************************************************************/
 import QtQuick 2.12
 import Qt.labs.folderlistmodel 2.12
@@ -28,15 +30,23 @@ SSheet {
     designWidth: 1100
     closeOnOutside: true
 
-    function openLoad() { mode = "load"; selected = ""; message = ""; if (editor) editor.clearDiff(); rev++; open() }
+    function openLoad() { mode = "load"; selected = ""; message = ""; perUnitOff = 0; if (editor) editor.clearDiff(); rev++; open() }
     function openSave() { mode = "save"; message = ""; nameField.text = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm"); open() }
     function choose(path) {
-        selected = path; message = ""
+        selected = path; message = ""; perUnitOff = 0
         if (!editor) return
         if (!editor.buildDiffFromFile(path)) { message = qsTr("This file cannot be read."); rev++; return }
-        if (editor.diffOtherVehicle) for (var i = 0; i < editor.diffList.count; i++) editor.diffList.get(i).load = false
+        perUnitOff = 0
+        for (var i = 0; i < editor.diffList.count; i++) {
+            var d = editor.diffList.get(i)
+            if (editor.diffOtherVehicle) d.load = false
+            else if (editor.diffUnitState !== 0 && SimpleReference.perUnit(d.name)) { d.load = false; perUnitOff++ }
+        }
         rev++
     }
+    property int perUnitOff: 0          // per-unit values left unticked in a file of another / unknown unit
+    // tick boxes when not every value goes by default
+    readonly property bool pick: !!editor && (editor.diffOtherVehicle || perUnitOff > 0)
     readonly property int loadCount: { rev; var n = 0; if (editor) for (var i = 0; i < editor.diffList.count; i++) if (editor.diffList.get(i).load) n++; return n }
     function send() {
         var n = loadCount
@@ -44,7 +54,7 @@ SSheet {
         var pd = QGroundControl.corePlugin.privacyData
         if (pd) pd.logEvent("Parameters", "Loaded " + n + " values from " + selected.split("/").pop())
         message = qsTr("%n value(s) sent to the drone.", "", n)
-        editor.clearDiff(); selected = ""; rev++
+        editor.clearDiff(); selected = ""; perUnitOff = 0; rev++
     }
     function save() {
         var name = nameField.text.replace(/[\\/:*?"<>|]/g, "_").trim()
@@ -108,7 +118,7 @@ SSheet {
                     width: ListView.view.width; height: SimpleTheme.px(52)
                     Rectangle {
                         id: lb
-                        visible: pf.editor && pf.editor.diffOtherVehicle
+                        visible: pf.pick
                         width: visible ? SimpleTheme.px(34) : 0; height: SimpleTheme.px(34); radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                         color: object.load ? SimpleTheme.brandGreen : "transparent"
                         border.width: SimpleTheme.px(3); border.color: object.load ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
@@ -125,6 +135,10 @@ SSheet {
     }
     SNotice { visible: pf.mode === "load" && !!pf.editor && pf.editor.diffOtherVehicle && pf.selected !== ""; level: "danger"
               text: qsTr("This file is from another drone. Tick only the values you are sure about.") }
+    SNotice { visible: pf.mode === "load" && !!pf.editor && !pf.editor.diffOtherVehicle && pf.perUnitOff > 0 && pf.selected !== ""; level: "warn"
+              text: pf.editor && pf.editor.diffUnitState === 1
+                    ? qsTr("This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.")
+                    : qsTr("This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.") }
     SNotice { visible: pf.mode === "load" && pf.selected !== "" && pf.loadCount > 0; level: "warn"
               text: qsTr("The drone uses the new values at once. Check the flight with care after loading.") }
     SNotice { visible: pf.armed; level: "danger"; text: qsTr("The drone is armed. Stop the motors first.") }

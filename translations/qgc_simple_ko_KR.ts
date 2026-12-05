@@ -8467,6 +8467,14 @@
             <numerusform>값 %n개 보내기</numerusform>
         </translation>
     </message>
+    <message>
+        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
+        <translation>같은 기종의 다른 드론 파일입니다. 보정값은 그 드론의 값이라 선택하지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
+        <translation>어느 드론의 파일인지 알 수 없습니다. 보정값은 선택하지 않았습니다. 이 드론의 파일일 때만 선택하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleLogCategories</name>

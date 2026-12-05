@@ -8475,6 +8475,14 @@
             <numerusform>Enviar %n valores</numerusform>
         </translation>
     </message>
+    <message>
+        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
+        <translation>Este arquivo é de outro drone deste tipo. Os valores de calibração não estão marcados: pertencem àquele drone.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
+        <translation>O arquivo não indica de qual drone é. Os valores de calibração não estão marcados: marque-os só se forem deste drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleLogCategories</name>
