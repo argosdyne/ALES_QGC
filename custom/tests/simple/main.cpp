@@ -6,6 +6,7 @@
 
 #include <cstring>
 #include "MAVLinkSigning.h"
+#include "JoystickHelpers.h"
 
 // QGCApplication.cc owns the channel status array in the app (MAVLINK_EXTERNAL_RX_STATUS)
 mavlink_status_t m_mavlink_status[MAVLINK_COMM_NUM_BUFFERS];
@@ -55,6 +56,31 @@ public:
     }
 };
 
+// Joystick rules (core src/Joystick/JoystickHelpers.h) for tst_joystick.qml
+class JoystickTest : public QObject
+{
+    Q_OBJECT
+public:
+    using QObject::QObject;
+    Q_INVOKABLE double adjustRange(int value, int min, int max, int center, int deadband, bool reversed, bool withDeadbands)
+    {
+        return static_cast<double>(JoystickHelpers::adjustRange(value, min, max, center, deadband, reversed, withDeadbands));
+    }
+    Q_INVOKABLE bool calibrationUnusable(int min, int max, int center, int deadband)
+    {
+        return JoystickHelpers::calibrationUnusable(min, max, center, deadband);
+    }
+    /// ArduCopter plugin names: RTL / Smart RTL / Land
+    Q_INVOKABLE bool returnOrLandingApm(const QString& mode)
+    {
+        return JoystickHelpers::isReturnOrLandingMode(mode, QStringLiteral("RTL"), QStringLiteral("Smart RTL"), QStringLiteral("Land"));
+    }
+    /// a plugin without Smart RTL / Land names (base FirmwarePlugin returns empty strings)
+    Q_INVOKABLE bool returnOrLandingNoNames(const QString& mode)
+    {
+        return JoystickHelpers::isReturnOrLandingMode(mode, QStringLiteral("RTL"), QString(), QString());
+    }
+};
 
 class Setup : public QObject
 {
@@ -67,6 +93,7 @@ public slots:
         globals->insert(QStringLiteral("guidedControllerFlyView"), QVariant());    // tests set a double (S35 Go here)
         engine->rootContext()->setContextProperty(QStringLiteral("globals"), globals);
         engine->rootContext()->setContextProperty(QStringLiteral("signingTest"), new SigningTest(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("joystickTest"), new JoystickTest(engine));
     }
 };
 
