@@ -49,6 +49,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
    **태그 `simple_ui_v1_2026120501`(`7996cce41`, 브랜치 `feature/simple-ui-v1.2`, CI Windows·Android 성공)의 CI APK**를 씁니다.
    M 2초, 비상 정지 조합, S118/S119가 모두 들어 있습니다(64비트 `QGroundControl64.apk`). 조이스틱 코드는 `simple_ui_v1_2026120402`와 같습니다.
    그 뒤 코드가 바뀌면 새 태그 빌드(push·태그는 사용자 확인 뒤)를 만들어 이 칸을 고칩니다.
+   **2026-12-05: code-review 3차 조이스틱 수정 3건(#6 M, #12 다이얼, #5 비상 정지 장치 확인, `9ecc0e3d2`..`b0529c191`)이 위 태그 뒤에 있습니다.** 새 태그 빌드가 나오면 그 APK로 T8·T13·T18·T19를 시험합니다.
    - CI APK 패키지는 `org.mavlink.qgroundcontrolbeta`(양산 앱 `org.Agosdyne.alesqgc`와 따로 설치됨).
    - PR 빌드(debug 서명)와 태그 빌드(release 서명)를 바꿔 설치하려면 먼저 삭제해야 합니다.
 2. **adb**: `adb devices`에 조종기가 보여야 합니다. Git Bash에서는 장치 경로 앞에 `MSYS_NO_PATHCONV=1`.
@@ -97,17 +98,18 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T5 | 스로틀 모드 | 기본 `ThrottleModeDownZero`(아래 끝 = 0). EG 왼쪽 스틱이 가운데로 돌아오는 스틱이면 중앙 0(`ThrottleModeCenterZero`) 검토 | S95 | 스틱을 놓았을 때 고도 유지되는지(SITL, PosHold) |
 | T6 | 축 전송 주기 | 25 Hz (`_defaultAxisFrequencyHz`) | `Joystick.cc:109` | 보통 그대로 |
 | T7 | 버튼 반복 주기 | 5 Hz (`_defaultButtonFrequencyHz`) | `Joystick.cc:110` | 줌 연속 동작 반응 |
-| T8 | 다이얼 방향 (짐벌 상하·좌우) | 보정 값 | S95 보정 / 축 reverse | 다이얼을 위로 = 짐벌 위로? (AVIATOR와 같게) |
+| T8 | 다이얼 방향 (짐벌 상하·좌우) | 보정 값 | S95 보정 / 축 reverse | 다이얼을 위로 = 짐벌 위로? (AVIATOR와 같게). **S95 스틱 보정 뒤에도** 다이얼을 놓으면 짐벌이 멈추는지(round-3 #12, b35742da1: 보정이 다이얼을 0으로 저장하던 문제, 로그 `EasyGripper dial axis … full range set`) |
 | T9 | 다이얼 속도 | `CameraSlideSpeed` (deg/s, gimbalControllerSettings) × 다이얼 편향 | `GimbalController::gimbalAxisControl` | 끝까지 돌렸을 때 초당 각도. Gremsy·NextVision은 앱 설정 `simpleGimbalSpeed`(느림·보통·빠름 = 35/70/105 deg/s, 200/400/500) |
 | T10 | 다이얼 가운데 떨림 | 다이얼 판정 on 0.12 / off 0.06, 움직임 0.006, 유지 120 ms | `Joystick.h:365–369` | 손을 뗐을 때 짐벌이 혼자 움직이지 않는지 |
 | T11 | 스틱→가상 버튼 문턱 | on 0.65 / off 0.45 | `Joystick.h:363–364` | 축을 버튼으로 쓸 때만 |
 | T12 | H 유지 시간 | 2000 ms | `_apmRtlHoldMs` | 1.5 s = 무반응, 2 s 이상 = RTL / RTL 중 복귀 |
 | T12b | H 유지 중 모드 변경 | 무시 | `Joystick.cc` RTL hold 블록 (round-2 #13) | **SITL**: H를 누르고 있는 동안 failsafe LAND(배터리·링크)가 걸리면 RTL로 바뀌지 않음, 로그 `Held RTL ignored` |
-| T13 | M 유지 시간 (RTL 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs` | RTL 밖 짧게 = 바로 전환, RTL 중 짧게 = 무반응, 2 s = Position Hold |
+| T13 | M 유지 시간 (귀환·착륙 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs`, `_apmInReturnOrLanding` (round-3 #6, 9ecc0e3d2) | 귀환·착륙 밖 짧게 = 바로 전환. RTL·Smart RTL·AutoRTL·Land 중 짧게 = 무반응, 2 s = Position Hold. 누르는 중 모드가 바뀌면 무시 |
 | T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
 | T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
 | T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 2 (기준값, 기체에 반영 필요), `GUID_OPTIONS` 1 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |
 | T17 | 앱 재시작 후 유지 | – | QSettings `Joysticks/<이름>` | 재시작 뒤 배정·보정이 그대로인지 |
+| T19 | EasyGripper 장치 확인 | 내장 컨트롤(`isExternal` false) 또는 EG 시스템 이미지 | `JoystickAndroid.cc` (round-3 #5, b0529c191) | 앱 시작 로그 `EasyGripper identity: device … vendor … product … external … build … -> emergency stop combo on` 한 줄을 그대로 기록. **off이면 T18이 동작하지 않음**: 결과를 바로 알려 주세요(장치 이름·VID/PID로 판정을 바꿈) |
 | T18 | 비상 정지 조합 (‖ + 줌 인) | 2 s 안에 함께, 5 s 유지 | `_eStopComboPressWindowMs` / `_eStopComboHoldMs` (`Joystick.h:379–380`) | **SITL에서만**, arm 상태로: (a) ‖와 +를 함께 5 s → 화면 "비상 정지까지 5…1초" 뒤 disarm (비행 중이면 추락). (b) 4 s에 놓기 → "비상 정지 취소됨", 열화상·줌 변화 없음. (c) + 먼저 누르고 1 s 안에 ‖ → 조합, 줌은 바로 멈춤. (d) 줌 3 s 뒤 ‖ → 조합 아님(줌 + 열화상). (e) ‖ 짧게 → 뗄 때 열화상 전환. (f) ‖ 길게(5 s 이상) 혼자 → 뗄 때 한 번만 전환 |
 
 값을 바꿀 때:
@@ -141,6 +143,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T16 | | | | | |
 | T17 | | | | | |
 | T18 | | | | | |
+| T19 | | | | | |
 
 T6·T7·T11은 바꿀 이유가 생길 때만 기록합니다.
 
