@@ -1235,6 +1235,14 @@
         <source>No zone data for the whole route — check the zones yourself</source>
         <translation>Không có dữ liệu vùng cho toàn bộ tuyến bay — hãy tự kiểm tra các vùng</translation>
     </message>
+    <message>
+        <source>Loading ground heights for the route… Wait a moment, then send.</source>
+        <translation>Đang tải độ cao mặt đất của tuyến bay… Chờ một chút rồi gửi.</translation>
+    </message>
+    <message>
+        <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
+        <translation>Một mục của nhiệm vụ chưa hoàn tất (ví dụ: vùng có quá ít điểm). Hoàn tất rồi gửi.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

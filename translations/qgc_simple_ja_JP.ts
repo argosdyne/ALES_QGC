@@ -1235,6 +1235,14 @@
         <source>No zone data for the whole route — check the zones yourself</source>
         <translation>経路全体のゾーンデータがありません — ゾーンを自分で確認してください</translation>
     </message>
+    <message>
+        <source>Loading ground heights for the route… Wait a moment, then send.</source>
+        <translation>ルートの地面の高さを読み込み中… 少し待ってから送信してください。</translation>
+    </message>
+    <message>
+        <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
+        <translation>ミッションに未完成の項目があります(例: 点が足りないエリア)。完成させてから送信してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

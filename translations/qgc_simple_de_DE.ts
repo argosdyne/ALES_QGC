@@ -1235,6 +1235,14 @@
         <source>No zone data for the whole route — check the zones yourself</source>
         <translation>Keine Zonendaten für die ganze Route — Zonen selbst prüfen</translation>
     </message>
+    <message>
+        <source>Loading ground heights for the route… Wait a moment, then send.</source>
+        <translation>Geländehöhen für die Route werden geladen… Kurz warten, dann senden.</translation>
+    </message>
+    <message>
+        <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
+        <translation>Ein Element der Mission ist nicht fertig (z. B. ein Gebiet mit zu wenigen Punkten). Fertigstellen, dann senden.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

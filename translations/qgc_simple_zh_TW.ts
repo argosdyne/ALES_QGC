@@ -1235,6 +1235,14 @@
         <source>No zone data for the whole route — check the zones yourself</source>
         <translation>整條航線沒有區域資料，請自行檢查區域</translation>
     </message>
+    <message>
+        <source>Loading ground heights for the route… Wait a moment, then send.</source>
+        <translation>正在載入航線的地面高度… 請稍候再傳送。</translation>
+    </message>
+    <message>
+        <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
+        <translation>任務中有未完成的項目(例如點數不足的區域)。請完成後再傳送。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

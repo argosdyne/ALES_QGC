@@ -1235,6 +1235,14 @@
         <source>No zone data for the whole route — check the zones yourself</source>
         <translation>경로 전체의 구역 데이터가 없음 — 구역을 직접 확인하세요</translation>
     </message>
+    <message>
+        <source>Loading ground heights for the route… Wait a moment, then send.</source>
+        <translation>경로의 지면 높이를 불러오는 중… 잠시 후 보내세요.</translation>
+    </message>
+    <message>
+        <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
+        <translation>미션에 완성되지 않은 항목이 있습니다(예: 점이 부족한 영역). 완성한 뒤 보내세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

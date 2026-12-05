@@ -138,7 +138,21 @@ SPanel {
           d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
            : _missionActive ? qsTr("Flying a mission — pause it or land before you send a new one") : qsTr("Connected") }
     ]
-    readonly property bool _blocked: { for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
+    // 0 ready, 1 terrain heights still loading, 2 an item is incomplete (e.g. a survey area without enough points):
+    // such a plan would go out with missing or wrong heights (code review round 3 #9). Per item, as only the items
+    // notify readyForSaveStateChanged; the send button also asks the core once more.
+    readonly property int _notReady: {
+        if (!_mission) return 0
+        var r = 0, items = _mission.visualItems
+        for (var i = 0; items && i < items.count; i++) {
+            var it = items.get(i)
+            if (!it || it.readyForSaveState === undefined) continue
+            if (it.readyForSaveState === 2) return 2
+            if (it.readyForSaveState === 1) r = 1
+        }
+        return r
+    }
+    readonly property bool _blocked: { if (_notReady) return true; for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
 
     onVisibleChanged: if (visible) { _sent = false; _sendFailed = false; _missionOk = false }
     Connections {
@@ -193,7 +207,10 @@ SPanel {
         }
         SText { visible: chk._sendFailed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: qsTr("The drone did not accept the mission. Check the message, change the mission and send again.") }
-        SText { visible: chk._blocked && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; text: qsTr("Fix the red items before sending."); size: 22; color: SimpleTheme.textDanger }
+        SText { visible: chk._blocked && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                text: chk._notReady === 1 ? qsTr("Loading ground heights for the route… Wait a moment, then send.")
+                    : chk._notReady === 2 ? qsTr("An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.")
+                    : qsTr("Fix the red items before sending.") }
         SButton {
             width: parent.width
             kind: "primary"
@@ -203,6 +220,7 @@ SPanel {
             onClicked: {
                 // backstop: the core check the classic Plan view uses (3 = SendToVehiclePreCheckStateActiveMission)
                 if (chk._mission && chk._mission.sendToVehiclePreCheck() === 3) return
+                if (chk.plan.readyForSaveState() !== 0) return   // terrain still loading / incomplete item (#9)
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
                 if (chk._zm) chk._zm.applyMyZonesToFence(chk.plan.geoFenceController)
                 chk._sendFailed = false; chk._missionOk = false
