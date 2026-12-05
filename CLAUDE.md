@@ -439,6 +439,8 @@ Reply to the user in Korean unless they write in English.
   (Auto default) and the ground-power action (noPowerFailsafe; Auto land asks first). The classic Station Setup is gone.
   S16 torque (user 2026-11-20): 0–10 steps of 10 % with ‹ ›, as the classic #317 panel (presets 0/30/100 % removed);
   the shown step is a reference only (set value, else applied value on Extended V1 "≈"; unknown: ‹ = 0, › = 1).
+- QML: a Loader with an explicit height also resizes its item: use `height: active && item ? item.implicitHeight : 0`
+  (item.height gives 0 forever; with no height an inactive Loader keeps its last height).
 - QML (Qt 5.15): a RegExp kept in a `property var` is not a RegExp any more (TypeError on .test): keep it inside a
   function. Do not name a QML function `valueOf` (or other Object.prototype names): calls resolve to the built-in.
 - The NTRIP source writes the caster table to `rtk_data.xml` in the working directory (git-ignored).
@@ -497,3 +499,12 @@ Reply to the user in Korean unless they write in English.
 10. (2026-12-06) Code-review round 3 (a0bae2f0f) = Fail, 15 important. EasyGripper joystick #6 / #12 / #5 fixed
    (9ecc0e3d2..b0529c191, tests f8b6093bb), SITL 19/19 with a virtual pad; tag `simple_ui_v1_2026120601` = test APK for the
    2026-12-07 EasyGripper tuning (T8 / T19 on the device). Next: the other 12 round-3 findings, then code-review round 4.
+11. (2026-12-06) Round-3 fixes, user order #1, #9, #11, #10, #13, #2, #3, #14, #15 (ffbb39fe2..1554e4c5f, local, not pushed):
+   all SITL / app checked except #9 terrain-loading state, #14 on a serial link (EasyGripper T20 gives the FC USB VID/PID)
+   and #15 against a real camera (no RTSP server here). Rajant: no UI, no built-in password, no login without
+   RAJANT_PASSWORD (user: not needed now). #15 Figma S64b 651:62 (v1.2 page) + S66 text. Leaked passwords (RTSP camera,
+   Rajant, earlier NTRIP) must be changed on the devices. Left: round-3 #4, #7, #8, then code-review round 4.
+   Facts: ArduPilot AUTOPILOT_VERSION uid = 0, the board id is uid2 (`Vehicle::unitIdStr()`, parameter files get
+   `# Unit:`; never write the value in public docs). S60 / S87 per-unit list also has BATT*_VOLT_MULT / AMP_PERVLT /
+   AMP_OFFSET / VOLT_OFFSET, COMPASS_DEC, FENCE / MIS / RALLY_TOTAL. Camera sign-in = VideoSettings rtspUser /
+   rtspPassword / fpvUser / fpvPassword (SecureStore), sent as rtspsrc user-id / user-pw only to the address's host.
