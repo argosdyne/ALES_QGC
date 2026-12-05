@@ -9,6 +9,7 @@
 
 
 #include "Joystick.h"
+#include "JoystickHelpers.h"
 #include "QGC.h"
 #include "AutoPilotPlugin.h"
 #include "UAS.h"
@@ -769,63 +770,8 @@ void Joystick::setTXMode(int mode) {
 /// Adjust the raw axis value to the -1:1 range given calibration information
 float Joystick::_adjustRange(int value, Calibration_t calibration, bool withDeadbands)
 {
-    float valueNormalized;
-    float axisLength;
-    float axisBasis;
-
-    if (value > calibration.center) {
-        axisBasis = 1.0f;
-        valueNormalized = value - calibration.center;
-        axisLength =  calibration.max - calibration.center;
-    } else {
-        axisBasis = -1.0f;
-        valueNormalized = calibration.center - value;
-        axisLength =  calibration.center - calibration.min;
-    }
-
-    // A zero-length side (e.g. min = max = trim = 0 stored for an axis the calibration never moved) would give
-    // NaN or +-1 (code review round 3 #12: EasyGripper dials pinned the gimbal): such an axis reads 0.
-    const float usableLength = withDeadbands ? axisLength - calibration.deadband : axisLength;
-    if (usableLength <= 0.0f) {
-        return 0.0f;
-    }
-
-    float axisPercent;
-
-    if (withDeadbands) {
-        if (valueNormalized>calibration.deadband) {
-            axisPercent = (valueNormalized - calibration.deadband) / (axisLength - calibration.deadband);
-        } else if (valueNormalized<-calibration.deadband) {
-            axisPercent = (valueNormalized + calibration.deadband) / (axisLength - calibration.deadband);
-        } else {
-            axisPercent = 0.f;
-        }
-    }
-    else {
-        axisPercent = valueNormalized / axisLength;
-    }
-
-    float correctedValue = axisBasis * axisPercent;
-
-    if (calibration.reversed) {
-        correctedValue *= -1.0f;
-    }
-
-#if 0
-    qCDebug(JoystickLog) << "_adjustRange corrected:value:min:max:center:reversed:deadband:basis:normalized:length"
-                            << correctedValue
-                            << value
-                            << calibration.min
-                            << calibration.max
-                            << calibration.center
-                            << calibration.reversed
-                            << calibration.deadband
-                            << axisBasis
-                            << valueNormalized
-                            << axisLength;
-#endif
-
-    return std::max(-1.0f, std::min(correctedValue, 1.0f));
+    return JoystickHelpers::adjustRange(value, calibration.min, calibration.max, calibration.center,
+                                        calibration.deadband, calibration.reversed, withDeadbands);
 }
 
 
@@ -1577,7 +1523,7 @@ bool Joystick::_repairDialCalibration()
             continue;
         }
         const Calibration_t& c = _rgCalibration[axis];
-        if (c.max - c.center <= c.deadband || c.center - c.min <= c.deadband) {
+        if (JoystickHelpers::calibrationUnusable(c.min, c.max, c.center, c.deadband)) {
             const bool reversed = c.reversed;
             _rgCalibration[axis] = Calibration_t();
             _rgCalibration[axis].reversed = reversed;
@@ -1918,13 +1864,8 @@ bool Joystick::_apmInReturnOrLanding() const
         return false;
     }
     FirmwarePlugin* fp = _activeVehicle->firmwarePlugin();
-    const QString mode = _activeVehicle->flightMode();
-    if (mode.isEmpty()) {
-        return false;   // a plugin without Smart RTL / Land names returns an empty string
-    }
-    // ArduCopter names (ArduCopterFirmwarePlugin): RTL, Smart RTL, AutoRTL, Land
-    return mode == fp->rtlFlightMode() || mode == fp->smartRTLFlightMode() || mode == fp->landFlightMode()
-            || mode == QStringLiteral("AutoRTL");
+    return JoystickHelpers::isReturnOrLandingMode(_activeVehicle->flightMode(), fp->rtlFlightMode(),
+                                                  fp->smartRTLFlightMode(), fp->landFlightMode());
 }
 
 void Joystick::_handleApmRtlButton()

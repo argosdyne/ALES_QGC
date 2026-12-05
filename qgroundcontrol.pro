@@ -639,6 +639,7 @@ HEADERS += \
     src/FirmwarePlugin/PX4/px4_custom_mode.h \
     src/FollowMe/FollowMe.h \
     src/Joystick/Joystick.h \
+    src/Joystick/JoystickHelpers.h \
     src/Joystick/JoystickManager.h \
     src/Joystick/JoystickMavCommand.h \
     src/JsonHelper.h \
