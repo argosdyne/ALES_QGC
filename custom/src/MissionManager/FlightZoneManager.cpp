@@ -935,15 +935,22 @@ void FlightZoneManager::checkDroneAndGeoZoneSafe(const QList<Polyhedron>& zoneLi
                             continue; // 이미 알림 줬으면 거리 체크는 스킵 가능
                         }
 
-                        // 꼭짓점들간의 최소거리 확인
-                        double minSquaredDist = std::numeric_limits<double>::max();
+                        // Quick skip by the distance to the zone's bounding box: never more than the real distance.
+                        // The nearest vertex was used before, which skipped a large zone whose side (face) was close
+                        // while all its corners were far away: no approach warning (code review round 3 #10).
+                        double lo[3] = { std::numeric_limits<double>::max(), std::numeric_limits<double>::max(), std::numeric_limits<double>::max() };
+                        double hi[3] = { -std::numeric_limits<double>::max(), -std::numeric_limits<double>::max(), -std::numeric_limits<double>::max() };
                         for (auto v = poly.vertices_begin(); v != poly.vertices_end(); ++v) {
-                            double d = CGAL::squared_distance(dronePoint, v->point());
-                            if (d < minSquaredDist) minSquaredDist = d;
+                            const double c[3] = { CGAL::to_double(v->point().x()), CGAL::to_double(v->point().y()), CGAL::to_double(v->point().z()) };
+                            for (int k = 0; k < 3; ++k) { lo[k] = std::min(lo[k], c[k]); hi[k] = std::max(hi[k], c[k]); }
                         }
-                        double minDist = std::sqrt(minSquaredDist);
-
-                        if(minDist > std::max(alarmDistance, zoneAlarm) + 200) {
+                        const double p[3] = { CGAL::to_double(dronePoint.x()), CGAL::to_double(dronePoint.y()), CGAL::to_double(dronePoint.z()) };
+                        double boxSquaredDist = 0.0;
+                        for (int k = 0; k < 3; ++k) {
+                            const double d = p[k] < lo[k] ? lo[k] - p[k] : p[k] > hi[k] ? p[k] - hi[k] : 0.0;
+                            boxSquaredDist += d * d;
+                        }
+                        if (std::sqrt(boxSquaredDist) > std::max(alarmDistance, zoneAlarm) + 200) {
                             continue;
                         }
 
@@ -2281,8 +2288,10 @@ void FlightZoneManager::calculateCornerCoordinates(double centerLat, double cent
     double metersPerPixel = calculateMetersPerPixel(zoomLevel);
 
     // 위도와 경도 범위 계산
-    double latitudeDelta = (width * metersPerPixel) / 111000.0; // 위도 범위
-    double longitudeDelta = (height * metersPerPixel) / (111000.0 * std::cos(centerLat * M_PI / 180.0)); // 경도 범위
+    // latitude spans the screen height, longitude its width (they were swapped: on a landscape screen zones at the
+    // left / right edges were not fetched, code review round 3 #10)
+    double latitudeDelta = (height * metersPerPixel) / 111000.0; // 위도 범위
+    double longitudeDelta = (width * metersPerPixel) / (111000.0 * std::cos(centerLat * M_PI / 180.0)); // 경도 범위
 
     // 꼭짓점 좌표 계산
     double topRightLat = centerLat + (latitudeDelta / 2);
