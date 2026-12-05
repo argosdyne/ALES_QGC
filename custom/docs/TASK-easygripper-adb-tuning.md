@@ -46,23 +46,24 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 ## 2. 준비
 
 1. **APK**: `JoystickAndroid.cc`는 Android 빌드에서만 컴파일됩니다. Windows 로컬 빌드로는 확인할 수 없습니다.
-   **태그 `simple_ui_v1_2026120402`(`54a17c1c2`, 브랜치 `feature/simple-ui-v1.2`)의 CI APK**를 씁니다. M 2초, 비상 정지 조합,
-   S118/S119가 모두 들어 있습니다(64비트 `QGroundControl64.apk`). `…01`은 Android 빌드 실패라 APK가 없습니다.
+   **태그 `simple_ui_v1_2026120501`(`7996cce41`, 브랜치 `feature/simple-ui-v1.2`, CI Windows·Android 성공)의 CI APK**를 씁니다.
+   M 2초, 비상 정지 조합, S118/S119가 모두 들어 있습니다(64비트 `QGroundControl64.apk`). 조이스틱 코드는 `simple_ui_v1_2026120402`와 같습니다.
    그 뒤 코드가 바뀌면 새 태그 빌드(push·태그는 사용자 확인 뒤)를 만들어 이 칸을 고칩니다.
    - CI APK 패키지는 `org.mavlink.qgroundcontrolbeta`(양산 앱 `org.Agosdyne.alesqgc`와 따로 설치됨).
    - PR 빌드(debug 서명)와 태그 빌드(release 서명)를 바꿔 설치하려면 먼저 삭제해야 합니다.
 2. **adb**: `adb devices`에 조종기가 보여야 합니다. Git Bash에서는 장치 경로 앞에 `MSYS_NO_PATHCONV=1`.
    화면 캡처가 검은색이면 잠금 상태입니다: `adb shell dumpsys window | grep isKeyguardShowing`.
-3. **안전**: 비행 모드·arm 관련 시험(H, M, 스틱 arm)은 **SITL에 연결하거나 프로펠러를 뗀 기체**로만 합니다.
+3. **안전**: 실기체 시험이 끝나면 FC를 재부팅합니다(현재 회사 펌웨어의 RC failsafe 문제, 비공개 메모 `aqgc-build/reviews/` 참고).
+   비행 모드·arm 관련 시험(H, M, 스틱 arm)은 **SITL에 연결하거나 프로펠러를 뗀 기체**로만 합니다.
    실제 기체에 연결된 상태에서 H·M을 누르면 실제로 모드가 바뀝니다.
    **비상 정지 조합(T18)은 실제 기체에서 모터를 바로 끕니다(비행 중이면 추락).** 조이스틱 사용이 꺼져 있거나(보정 전) 다른 버튼
    배정이어도 동작하므로, T18은 SITL에서만 하고 실제 기체로 시험하는 동안 ‖와 +를 함께 누르지 않습니다.
-5. **기체(또는 SITL) 매개변수**: T16·T18 전에 S60에서 회사 기준값과 같은지 확인합니다.
-   `ARMING_RUDDER 2`, `DISARM_DELAY 2`, `GUID_OPTIONS 1`, **`RC_OPTIONS 64`**(없으면 롤·피치가 중앙이 아니라는
-   PreArm으로 양쪽 스틱 arm이 거부됨, SITL 기본값은 0).
 4. **앱 로그 켜기**: 고급 모드 › 분석 도구(S61–S63) › "Developer tools" 스위치 켜기 › App log › 로그 분류
    (S89, `SimpleLogCategories.qml`)에서 `JoystickLog`
    (필요하면 `JoystickValuesLog`, `GimbalLog`)를 켭니다. 기본은 모두 꺼져 있습니다.
+5. **기체(또는 SITL) 매개변수**: T16·T18 전에 S60에서 회사 기준값과 같은지 확인합니다.
+   `ARMING_RUDDER 2`, `DISARM_DELAY 2`, `GUID_OPTIONS 1`, **`RC_OPTIONS 64`**(없으면 롤·피치가 중앙이 아니라는
+   PreArm으로 양쪽 스틱 arm이 거부됨, SITL 기본값은 0).
 
 ## 3. adb 명령 모음
 
@@ -101,6 +102,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T10 | 다이얼 가운데 떨림 | 다이얼 판정 on 0.12 / off 0.06, 움직임 0.006, 유지 120 ms | `Joystick.h:365–369` | 손을 뗐을 때 짐벌이 혼자 움직이지 않는지 |
 | T11 | 스틱→가상 버튼 문턱 | on 0.65 / off 0.45 | `Joystick.h:363–364` | 축을 버튼으로 쓸 때만 |
 | T12 | H 유지 시간 | 2000 ms | `_apmRtlHoldMs` | 1.5 s = 무반응, 2 s 이상 = RTL / RTL 중 복귀 |
+| T12b | H 유지 중 모드 변경 | 무시 | `Joystick.cc` RTL hold 블록 (round-2 #13) | **SITL**: H를 누르고 있는 동안 failsafe LAND(배터리·링크)가 걸리면 RTL로 바뀌지 않음, 로그 `Held RTL ignored` |
 | T13 | M 유지 시간 (RTL 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs` | RTL 밖 짧게 = 바로 전환, RTL 중 짧게 = 무반응, 2 s = Position Hold |
 | T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
 | T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
@@ -132,6 +134,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T9 | | | | | |
 | T10 | | | | | |
 | T12 | | | | | |
+| T12b | | | | | |
 | T13 | | | | | |
 | T14 | | | | | |
 | T15 | | | | | |
