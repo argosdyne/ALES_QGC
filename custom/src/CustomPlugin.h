@@ -192,7 +192,7 @@ private:
     bool                    _advancedMode = false;
     QStringList             _rajantCandidates;
     QTcpSocket* _rajantProbeSocket = nullptr;
-    QString                 _rajantPassword = "breadcrumb-admin";
+    QString                 _rajantPassword;               // no built-in password (code review round 3 #15): empty = no Rajant login
     int                     _rajantDiscoveryRetries = 0;
     QString                 _pinnedRajantLocalNode;
 

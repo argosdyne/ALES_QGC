@@ -674,6 +674,12 @@ void CustomPlugin::_initRajantDiscovery()
     if (!envPass.isEmpty()) {
         _rajantPassword = QString::fromUtf8(envPass);
     }
+    // The factory password was built into the app (public repository): it is gone, and without a password the app
+    // does not log in to a Rajant radio at all (user 2026-12-06: Rajant is not needed now, no UI for a password).
+    if (_rajantPassword.isEmpty()) {
+        qCInfo(ARManagerLog) << "RajantDiscovery: no Rajant password set (RAJANT_PASSWORD), Rajant login off";
+        return;
+    }
 
     // Allow manual override via env var (skips auto-discovery)
     QByteArray envAddr = qgetenv("RAJANT_NODE");
