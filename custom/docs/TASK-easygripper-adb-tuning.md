@@ -78,6 +78,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | 앱 로그 | `adb logcat -v time -s "Ales QGC Daily"` 또는 `adb logcat -v time \| grep -E "Joystick\|EasyGripper\|Held\|Gimbal"` |
 | 로그 파일로 | `adb logcat -v time > eg_YYYYMMDD.log` (끝나면 Ctrl+C) |
 | 화면 캡처 | `adb exec-out screencap -p > eg_shot.png` |
+| USB 장치 목록(T20) | `adb shell 'for d in /sys/bus/usb/devices/*; do [ -f $d/idVendor ] && echo "$d $(cat $d/idVendor):$(cat $d/idProduct) $(cat $d/product 2>/dev/null)"; done'` |
 | 앱 재시작 | `adb shell am force-stop org.mavlink.qgroundcontrolbeta` 후 앱 실행 |
 | 앱 설정 파일(디버그 서명만) | `adb shell run-as org.mavlink.qgroundcontrolbeta ls files/.config` — release 서명 APK는 run-as가 거부됩니다. 그때는 S95 화면으로 확인 |
 
@@ -116,6 +117,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 2 (기준값, 기체에 반영 필요), `GUID_OPTIONS` 1 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |
 | T17 | 앱 재시작 후 유지 | – | QSettings `Joysticks/<이름>` | 재시작 뒤 배정·보정이 그대로인지 |
 | T19 | EasyGripper 장치 확인 | 내장 컨트롤(`isExternal` false) 또는 EG 시스템 이미지 | `JoystickAndroid.cc` (round-3 #5, b0529c191) | 앱 시작 로그 `EasyGripper identity: device … vendor … product … external … build … -> emergency stop combo on` 한 줄을 그대로 기록. **off이면 T18이 동작하지 않음**: 결과를 바로 알려 주세요(장치 이름·VID/PID로 판정을 바꿈) |
+| T20 | 드론 연결 장치 확인 (round-3 #14 서명 키 페어링) | 읽기만, 바꾸는 값 없음 | `custom/src/LinkSecurity.cc` `pairBlock()` | 드론과 연결된 상태에서 (a) 설정 › 연결(S22)에 보이는 드론 링크 종류(USB/시리얼·UDP·TCP)와 포트 이름(화면에 없으면 "없음"), (b) 왼쪽 "USB 장치 목록" 명령 결과 전체, (c) 분석 › 개발자 도구 켜기 → MAVLink 검사기(S62)에서 `AUTOPILOT_VERSION`의 `vendor_id`, `product_id`, `board_version`, `flight_sw_version`. **`uid`·`uid2`는 기체 고유값이라 이 문서(공개 저장소)에 적지 말고 개발 담당에게 따로 전달**. 목적: 서명 키를 FC에 직접 꽂은 USB에서만 보내고, 무선 장치(시리얼로 붙은 무선 모듈)로는 보내지 않도록 FC의 USB VID/PID와 맞춰 보는 규칙을 정함 |
 | T18 | 비상 정지 조합 (‖ + 줌 인) | 2 s 안에 함께, 5 s 유지 | `_eStopComboPressWindowMs` / `_eStopComboHoldMs` (`Joystick.h:379–380`) | **SITL에서만**, arm 상태로: (a) ‖와 +를 함께 5 s → 화면 "비상 정지까지 5…1초" 뒤 disarm (비행 중이면 추락). (b) 4 s에 놓기 → "비상 정지 취소됨", 열화상·줌 변화 없음. (c) + 먼저 누르고 1 s 안에 ‖ → 조합, 줌은 바로 멈춤. (d) 줌 3 s 뒤 ‖ → 조합 아님(줌 + 열화상). (e) ‖ 짧게 → 뗄 때 열화상 전환. (f) ‖ 길게(5 s 이상) 혼자 → 뗄 때 한 번만 전환 |
 
 값을 바꿀 때:
@@ -150,6 +152,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T17 | | | | | |
 | T18 | | | | | |
 | T19 | | | | | |
+| T20 | | | | | |
 
 T6·T7·T11은 바꿀 이유가 생길 때만 기록합니다.
 
