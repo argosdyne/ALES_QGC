@@ -113,7 +113,9 @@ SSheet {
             text: esc.phase === 0 ? qsTr("Start") : esc.phase === 1 ? qsTr("Waiting for the drone…") : esc.phase === 2 ? qsTr("I heard the long beep")
                 : esc.phase === 3 ? qsTr("Waiting for the drone…") : qsTr("Done")
             onClicked: {
-                if (esc.phase === 0) { simpleRoot.escCalMarkPending(true); esc.fact.rawValue = 3; esc.phase = 1 }
+                // phase first: the sheet must count as running before the pending mark, or the SimpleRoot guard starts
+                // and sets the 3 back to 0 at once (SITL 2026-12-05)
+                if (esc.phase === 0) { esc.phase = 1; simpleRoot.escCalMarkPending(true); esc.fact.rawValue = 3 }
                 else if (esc.phase === 2) { esc.phase = 3; if (esc._ready) Qt.callLater(esc.checkDone) }
                 else esc.close()
             }

@@ -54,6 +54,7 @@ Item {
                 readonly property var fact: escFpc.parameterExists(-1, "ESC_CALIBRATION") ? escFpc.getParameterFact(-1, "ESC_CALIBRATION", false) : null
                 Component.onCompleted: Qt.callLater(check)
                 function check() {
+                    if (simpleRoot.escCalSheetRunning) return      // the S83 sheet owns the value while it runs
                     if (!fact || Number(fact.rawValue) === 0) { escCalGuard.pending = false; return }
                     fact.rawValue = 0       // stays pending: the next connection checks the value the drone reports
                     simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."))
