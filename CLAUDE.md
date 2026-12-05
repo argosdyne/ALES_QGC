@@ -494,3 +494,6 @@ Reply to the user in Korean unless they write in English.
    requested from a developer for 2026-12-07 (`custom/docs/TASK-easygripper-adb-tuning.md`). Next: code-review round 3
    (user), the one-off SITL PANIC "Location cannot be (0,0,0)" after a SITL restart with the app connected, memory test.
    State: `handoff.md` 3 "0-0".
+10. (2026-12-06) Code-review round 3 (a0bae2f0f) = Fail, 15 important. EasyGripper joystick #6 / #12 / #5 fixed
+   (9ecc0e3d2..b0529c191, tests f8b6093bb), SITL 19/19 with a virtual pad; tag `simple_ui_v1_2026120601` = test APK for the
+   2026-12-07 EasyGripper tuning (T8 / T19 on the device). Next: the other 12 round-3 findings, then code-review round 4.
