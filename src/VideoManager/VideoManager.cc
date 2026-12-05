@@ -373,6 +373,16 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
     }
     connect(_videoSettings->disableFPVVideo(), &Fact::rawValueChanged, this, &VideoManager::_fpvChanged);
     connect(_videoSettings->fpvUrl(), &Fact::rawValueChanged, this, &VideoManager::_fpvChanged);
+    // Camera sign-in changed (code review round 3 #15): open the streams again with it
+    for (Fact* f : { _videoSettings->rtspUser(), _videoSettings->rtspPassword() }) {
+        connect(f, &Fact::rawValueChanged, this, [this]() { _forceRestartVideo(0); _forceRestartVideo(1); });
+    }
+    for (Fact* f : { _videoSettings->fpvUser(), _videoSettings->fpvPassword() }) {
+        connect(f, &Fact::rawValueChanged, this, [this]() {
+            if (_videoUri[2].isEmpty()) return;
+            if (_videoStarted[2]) _stopReceiver(2); else _startReceiver(2);
+        });
+    }
     // _updateSettings(0);
     // _updateSettings(1);
     // if(isGStreamer()) {
@@ -1326,6 +1336,16 @@ VideoManager::_startReceiver(unsigned id)
             if (id == 0) {
                 _deferPrimaryStartUntilSinkReady = false;
             }
+            // Camera sign-in (code review round 3 #15): only to the host of the address it was entered for
+            QString signInUser, signInPassword;
+            const QUrl target(_videoUri[id]);
+            const QUrl configured((id == 2 ? _videoSettings->fpvUrl() : _videoSettings->rtspUrl())->rawValue().toString());
+            if (target.scheme() == QStringLiteral("rtsp") && !target.host().isEmpty()
+                    && target.host().compare(configured.host(), Qt::CaseInsensitive) == 0) {
+                signInUser     = (id == 2 ? _videoSettings->fpvUser() : _videoSettings->rtspUser())->rawValue().toString();
+                signInPassword = (id == 2 ? _videoSettings->fpvPassword() : _videoSettings->rtspPassword())->rawValue().toString();
+            }
+            _videoReceiver[id]->setCredentials(signInUser, signInPassword);
             _videoReceiver[id]->start(_videoUri[id], timeout, _lowLatencyStreaming[id] ? -1 : 0);
         }
     }

@@ -144,7 +144,35 @@
     "shortDesc":        "Video FPV Url",
     "longDesc":         "FPV url address and port to bind to for video stream. ",
     "type":             "string",
-    "default":          "rtsp://fpv:123456@192.168.2.121:554/stream1"
+    "default":          "rtsp://192.168.2.121:554/stream1"
+},
+{
+    "name":             "rtspUser",
+    "shortDesc":        "RTSP camera user name",
+    "longDesc":         "Sign-in user name for the RTSP camera (kept in the secure store).",
+    "type":             "string",
+    "default":          ""
+},
+{
+    "name":             "rtspPassword",
+    "shortDesc":        "RTSP camera password",
+    "longDesc":         "Sign-in password for the RTSP camera (kept in the secure store).",
+    "type":             "string",
+    "default":          ""
+},
+{
+    "name":             "fpvUser",
+    "shortDesc":        "FPV camera user name",
+    "longDesc":         "Sign-in user name for the FPV camera (kept in the secure store).",
+    "type":             "string",
+    "default":          ""
+},
+{
+    "name":             "fpvPassword",
+    "shortDesc":        "FPV camera password",
+    "longDesc":         "Sign-in password for the FPV camera (kept in the secure store).",
+    "type":             "string",
+    "default":          ""
 },
 {
     "name":             "disableFPVVideo",

@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <QMutex>
 #include <QObject>
 #include <QSize>
 
@@ -28,6 +29,14 @@ public:
     {}
 
     virtual ~VideoReceiver(void) {}
+
+    // Camera sign-in for RTSP (code review round 3 #15): passed to the source element when the stream opens,
+    // never put into the URI (URIs are logged). Empty = no sign-in.
+    void setCredentials(const QString& user, const QString& password) {
+        QMutexLocker lock(&_credentialsMutex);
+        _credentialsUser = user;
+        _credentialsPassword = password;
+    }
 
     typedef enum {
         FILE_FORMAT_MIN = 0,
@@ -75,4 +84,16 @@ public slots:
     virtual void startRecording(const QString& videoFile, FILE_FORMAT format) = 0;
     virtual void stopRecording(void) = 0;
     virtual void takeScreenshot(const QString& imageFile) = 0;
+
+protected:
+    void credentials(QString& user, QString& password) {
+        QMutexLocker lock(&_credentialsMutex);
+        user = _credentialsUser;
+        password = _credentialsPassword;
+    }
+
+private:
+    QMutex  _credentialsMutex;
+    QString _credentialsUser;
+    QString _credentialsPassword;
 };

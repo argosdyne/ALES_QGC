@@ -1298,6 +1298,13 @@ GstVideoReceiver::_makeSource(const QString& uri)
         } else if (isRtsp) {
             if ((source = gst_element_factory_make("rtspsrc", "source")) != nullptr) {
                 g_object_set(static_cast<gpointer>(source), "location", qPrintable(uri), NULL);
+                QString signInUser, signInPassword;
+                credentials(signInUser, signInPassword);
+                if (!signInUser.isEmpty() || !signInPassword.isEmpty()) {
+                    // camera sign-in (code review round 3 #15): rtspsrc properties, not the logged URI
+                    g_object_set(static_cast<gpointer>(source), "user-id", signInUser.toUtf8().constData(),
+                                 "user-pw", signInPassword.toUtf8().constData(), NULL);
+                }
                 const GstRTSPLowerTrans rtspTransport = rtspTransportForUri(uri);
                 qWarning().noquote() << "[GstVideoReceiver][RTSP] make-source"
                                      << "uri=" << uri

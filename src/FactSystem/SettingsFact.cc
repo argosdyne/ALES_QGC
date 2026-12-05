@@ -20,7 +20,8 @@
 // build is moved there once. Both modes.
 static bool _isSecretSetting(const QString& name)
 {
-    static const QStringList secrets = { "passwd", "otaPassword", "onlineLicenseKey", "mapboxToken", "esriToken", "vworldToken" };
+    static const QStringList secrets = { "passwd", "otaPassword", "onlineLicenseKey", "mapboxToken", "esriToken", "vworldToken",
+                                               "rtspUser", "rtspPassword", "fpvUser", "fpvPassword" };
     return secrets.contains(name);
 }
 

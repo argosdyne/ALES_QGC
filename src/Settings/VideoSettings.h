@@ -38,6 +38,14 @@ public:
     DEFINE_SETTINGFACT(forceVideoDecoder)
     DEFINE_SETTINGFACT(fpvUrl)
     DEFINE_SETTINGFACT(disableFPVVideo)
+    DEFINE_SETTINGFACT(rtspUser)                // camera sign-in (secure store), code review round 3 #15
+    DEFINE_SETTINGFACT(rtspPassword)
+    DEFINE_SETTINGFACT(fpvUser)
+    DEFINE_SETTINGFACT(fpvPassword)
+
+    /// Moves "user:password@" out of a stream address into the sign-in settings (secure store) and keeps the
+    /// address without it. Done at start and whenever the RTSP / FPV address changes.
+    void moveUrlCredentials(Fact* url, Fact* user, Fact* password);
 
     enum VideoDecoderOptions {
         ForceVideoDecoderDefault = 0,

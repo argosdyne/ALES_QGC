@@ -14,6 +14,7 @@
 #include <QQmlEngine>
 #include <QtQml>
 #include <QSettings>
+#include <QUrl>
 #include <QVariantList>
 
 #ifndef QGC_DISABLE_UVC
@@ -111,6 +112,12 @@ DECLARE_SETTINGGROUP(Video, "Video")
 
     // Set default value for videoSource
     _setDefaults();
+
+    // Camera sign-in (code review round 3 #15): a "user:password@" in a stream address goes to the secure store
+    moveUrlCredentials(rtspUrl(), rtspUser(), rtspPassword());
+    moveUrlCredentials(fpvUrl(), fpvUser(), fpvPassword());
+    connect(rtspUrl(), &Fact::rawValueChanged, this, [this]() { moveUrlCredentials(rtspUrl(), rtspUser(), rtspPassword()); });
+    connect(fpvUrl(),  &Fact::rawValueChanged, this, [this]() { moveUrlCredentials(fpvUrl(), fpvUser(), fpvPassword()); });
 }
 
 void VideoSettings::_setDefaults()
@@ -135,6 +142,22 @@ DECLARE_SETTINGSFACT(VideoSettings, disableWhenDisarmed)
 DECLARE_SETTINGSFACT(VideoSettings, lowLatencyMode)
 DECLARE_SETTINGSFACT(VideoSettings, fpvUrl)
 DECLARE_SETTINGSFACT(VideoSettings, disableFPVVideo)
+DECLARE_SETTINGSFACT(VideoSettings, rtspUser)
+DECLARE_SETTINGSFACT(VideoSettings, rtspPassword)
+DECLARE_SETTINGSFACT(VideoSettings, fpvUser)
+DECLARE_SETTINGSFACT(VideoSettings, fpvPassword)
+
+void VideoSettings::moveUrlCredentials(Fact* url, Fact* user, Fact* password)
+{
+    QUrl u(url->rawValue().toString());
+    if (!u.isValid() || (u.userName().isEmpty() && u.password().isEmpty())) {
+        return;
+    }
+    user->setRawValue(u.userName());
+    password->setRawValue(u.password());
+    u.setUserInfo(QString());
+    url->setRawValue(u.toString());
+}
 
 DECLARE_SETTINGSFACT_NO_FUNC(VideoSettings, videoSource)
 {
