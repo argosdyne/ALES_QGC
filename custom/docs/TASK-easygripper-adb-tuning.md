@@ -50,6 +50,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
    M 2초, 비상 정지 조합, S118/S119가 모두 들어 있습니다(64비트 `QGroundControl64.apk`). 조이스틱 코드는 `simple_ui_v1_2026120402`와 같습니다.
    그 뒤 코드가 바뀌면 새 태그 빌드(push·태그는 사용자 확인 뒤)를 만들어 이 칸을 고칩니다.
    **2026-12-05: code-review 3차 조이스틱 수정 3건(#6 M, #12 다이얼, #5 비상 정지 장치 확인, `9ecc0e3d2`..`b0529c191`)이 위 태그 뒤에 있습니다.** 새 태그 빌드가 나오면 그 APK로 T8·T13·T18·T19를 시험합니다.
+   **SITL 확인 (2026-12-06, Windows 앱 + 가상 Xbox 패드 `aqgc-build/vpad.py`, `joytest.py`, Z01.08.00): 19/19 통과.** T13 (RTL·Smart RTL·AutoRTL·Land에서 M 0.5 s·1.5 s = 그대로, 2.6 s = Position Hold, 누르는 중 LAND로 바뀌면 무시), T12 / T12b (H 짧게 = 그대로, 2.6 s = RTL, 누르는 중 LAND면 LAND 유지). 실제 EasyGripper에서는 버튼 번호·키 코드만 다시 확인합니다.
    - CI APK 패키지는 `org.mavlink.qgroundcontrolbeta`(양산 앱 `org.Agosdyne.alesqgc`와 따로 설치됨).
    - PR 빌드(debug 서명)와 태그 빌드(release 서명)를 바꿔 설치하려면 먼저 삭제해야 합니다.
 2. **adb**: `adb devices`에 조종기가 보여야 합니다. Git Bash에서는 장치 경로 앞에 `MSYS_NO_PATHCONV=1`.
