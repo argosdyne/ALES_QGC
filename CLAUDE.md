@@ -330,7 +330,7 @@ Reply to the user in Korean unless they write in English.
   FC finds it before changing the app's gimbal command path. The company reference file has MNT1_TYPE 0 (S60 flags 6).
 - `guidedMaximumAltitude` default 120 m. "EasyGripper" is the smart-controller name, not a payload (use "Winch").
 - App version shown in the menu / About is a fixed string in `src/QmlControls/QGroundControlQmlGlobal.cc` qgcVersion()
-  (not APP_VERSION_STR): **V02.00.00BT02** since 2026-11-29 (Tuleap Image Release #37569 under SW Milestone #28591).
+  (not APP_VERSION_STR): **V02.00.00BT03** since 2026-12-05 (BT02 = 2026-11-29, Tuleap Image Release #37569 under SW Milestone #28591).
   Change it for every QA image. Tuleap Image Release links: new image `superseded` → previous, milestone `_is_child`,
   fixed bugs `fixed_in` (user 2026-11-29: keep the bugs' existing V01.30.00BT03 #37279 links).
 - #9225 (user 2026-11-29): an ArduPilot drone that starts in Stabilize is switched to Position Hold on the ground once

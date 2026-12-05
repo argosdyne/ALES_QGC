@@ -264,7 +264,7 @@ void QGroundControlQmlGlobal::setFlightMapZoom(double zoom)
 QString QGroundControlQmlGlobal::qgcVersion(void) const
 {
     //QString versionStr = qgcApp()->applicationVersion();
-    QString versionStr = "V02.00.00BT02";
+    QString versionStr = "V02.00.00BT03";
 #ifdef __androidArm32__
     versionStr += QStringLiteral(" %1").arg(tr("32 bit"));
 #elif __androidArm64__
