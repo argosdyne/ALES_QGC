@@ -229,9 +229,11 @@ void ParameterEditorController::clearDiff(void)
     _diffList.clearAndDeleteContents();
     _diffOtherVehicle = false;
     _diffMultipleComponents = false;
+    _diffUnitState = 2;
 
     emit diffOtherVehicleChanged(_diffOtherVehicle);
     emit diffMultipleComponentsChanged(_diffMultipleComponents);
+    emit diffUnitStateChanged(_diffUnitState);
 }
 
 void ParameterEditorController::sendDiff(void)
@@ -264,8 +266,12 @@ bool ParameterEditorController::buildDiffFromFile(const QString& filename)
     QTextStream stream(&file);
 
     int firstComponentId = -1;
+    QString fileUnit;
     while (!stream.atEnd()) {
         QString line = stream.readLine();
+        if (line.startsWith(QStringLiteral("# Unit: "))) {
+            fileUnit = line.mid(8).trimmed();
+        }
         if (!line.startsWith("#")) {
             QStringList wpParams = line.split("\t");
             if (wpParams.size() == 5) {
@@ -333,8 +339,12 @@ bool ParameterEditorController::buildDiffFromFile(const QString& filename)
 
     file.close();
 
+    const QString unit = _vehicle->unitIdStr();
+    _diffUnitState = (fileUnit.isEmpty() || unit.isEmpty()) ? 2 : (fileUnit == unit ? 0 : 1);
+
     emit diffOtherVehicleChanged(_diffOtherVehicle);
     emit diffMultipleComponentsChanged(_diffMultipleComponents);
+    emit diffUnitStateChanged(_diffUnitState);
 
     return true;
 }

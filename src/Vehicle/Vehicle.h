@@ -912,6 +912,9 @@ public:
     QString gitHash() const { return _gitHash; }
     quint64 vehicleUID() const { return _uid; }
     QString vehicleUIDStr();
+    /// This flight controller's own id for files (e.g. the parameter file "# Unit:" line): uid when the firmware sends
+    /// one, else uid2 (ArduPilot sends uid 0 and the board id in uid2), else empty. Read only.
+    QString unitIdStr() const;
 
     bool soloFirmware() const { return _soloFirmware; }
     void setSoloFirmware(bool soloFirmware);
@@ -1445,6 +1448,7 @@ private:
 
     QString _gitHash;
     quint64 _uid = 0;
+    QByteArray _uid2;                   ///< AUTOPILOT_VERSION uid2 (18 bytes)
 
     uint64_t    _mavlinkSentCount       = 0;
     uint64_t    _mavlinkReceivedCount   = 0;

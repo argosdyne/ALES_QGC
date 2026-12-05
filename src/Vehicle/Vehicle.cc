@@ -1746,6 +1746,19 @@ void Vehicle::_setMaxProtoVersionFromBothSources()
     }
 }
 
+QString Vehicle::unitIdStr() const
+{
+    if (_uid != 0) {
+        return QString::number(_uid, 16).toUpper();
+    }
+    for (char c : _uid2) {
+        if (c != 0) {
+            return QString::fromLatin1(_uid2.toHex().toUpper());
+        }
+    }
+    return QString();
+}
+
 QString Vehicle::vehicleUIDStr()
 {
     QString uid;

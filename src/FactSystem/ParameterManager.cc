@@ -1218,6 +1218,11 @@ void ParameterManager::writeParametersToStream(QTextStream& stream)
            << _vehicle->firmwarePatchVersion() << " "
            << _vehicle->firmwareVersionTypeString() << "\n";
     stream << "# Git Revision: " << _vehicle->gitHash() << "\n";
+    // the flight controller's own id (AUTOPILOT_VERSION uid / uid2): every drone has system id 1, so the vehicle id above
+    // cannot tell two drones apart (code review round 3 #3). A comment line: other readers skip it.
+    if (!_vehicle->unitIdStr().isEmpty()) {
+        stream << "# Unit: " << _vehicle->unitIdStr() << "\n";
+    }
 
     stream << "#\n";
     stream << "# Vehicle-Id Component-Id Name Value Type\n";

@@ -130,6 +130,7 @@ void InitialConnectStateMachine::_autopilotVersionRequestMessageHandler(void* re
         mavlink_msg_autopilot_version_decode(&message, &autopilotVersion);
 
         vehicle->_uid = (quint64)autopilotVersion.uid;
+        vehicle->_uid2 = QByteArray(reinterpret_cast<const char*>(autopilotVersion.uid2), sizeof(autopilotVersion.uid2));
         vehicle->_firmwareBoardVendorId = autopilotVersion.vendor_id;
         vehicle->_firmwareBoardProductId = autopilotVersion.product_id;
         emit vehicle->vehicleUIDChanged();

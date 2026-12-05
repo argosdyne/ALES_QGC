@@ -99,6 +99,9 @@ public:
     // These property are related to the diff associated with a load from file
     Q_PROPERTY(bool                 diffOtherVehicle        MEMBER _diffOtherVehicle        NOTIFY diffOtherVehicleChanged)
     Q_PROPERTY(bool                 diffMultipleComponents  MEMBER _diffMultipleComponents  NOTIFY diffMultipleComponentsChanged)
+    /// The "# Unit:" line of the loaded file against this flight controller's uid: 0 same unit, 1 another unit,
+    /// 2 unknown (no unit line in the file, or the vehicle reported no id; Vehicle::unitIdStr). Read only, set by buildDiffFromFile.
+    Q_PROPERTY(int                  diffUnitState           MEMBER _diffUnitState           NOTIFY diffUnitStateChanged)
     Q_PROPERTY(QmlObjectListModel*  diffList                READ diffList                   CONSTANT)
 
     Q_INVOKABLE QStringList searchParameters(const QString& searchText, bool searchInName=true, bool searchInDescriptions=true);
@@ -125,6 +128,7 @@ signals:
     void showModifiedOnlyChanged        (void);
     void diffOtherVehicleChanged        (bool diffOtherVehicle);
     void diffMultipleComponentsChanged  (bool diffMultipleComponents);
+    void diffUnitStateChanged           (int diffUnitState);
     void parametersChanged              (void);
 
 private slots:
@@ -146,6 +150,7 @@ private:
     bool                        _showModifiedOnly       = false;
     bool                        _diffOtherVehicle       = false;
     bool                        _diffMultipleComponents = false;
+    int                         _diffUnitState          = 2;
 
     QmlObjectListModel          _categories;
     QmlObjectListModel          _diffList;
