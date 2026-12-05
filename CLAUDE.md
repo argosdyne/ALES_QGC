@@ -488,3 +488,9 @@ Reply to the user in Korean unless they write in English.
    commit each (14d2291cb..3cec73f1d), built, not yet tested on SITL. Next: user re-runs code-review, then SITL checks
    and the items cut by the 15-finding limit: `handoff.md` 3 "0-a" (full list kept locally in
    `aqgc-build/reviews/code-review-max-2026-12-04-candidates.md`, not in the public repo).
+9. (2026-12-05) Round-2 fixes (d3e971d41..860f33f73) SITL-tested: all pass except untestable #8 Rajant, #13 joystick
+   (EasyGripper T12b) and the e82e4685e armed lock; #1 had a regression, fixed in 7996cce41. Tag
+   `simple_ui_v1_2026120501` (7996cce41) CI green = current test APK. EasyGripper adb tuning on the real controller is
+   requested from a developer for 2026-12-07 (`custom/docs/TASK-easygripper-adb-tuning.md`). Next: code-review round 3
+   (user), the one-off SITL PANIC "Location cannot be (0,0,0)" after a SITL restart with the app connected, memory test.
+   State: `handoff.md` 3 "0-0".

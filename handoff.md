@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-05 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-05 밤 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,17 +199,24 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-05 기준) — 여기부터 시작**
-- `feature/simple-ui-v1.2` = **origin과 같음(push 완료)**, HEAD `2777a9d0b`(문서). 작업 트리 깨끗함
+**0-0. 현재 상태 (2026-12-05 밤 기준) — 여기부터 시작**
+- `feature/simple-ui-v1.2` = origin과 같음(push 완료). 작업 트리 깨끗함
   (미추적 `controller_stop_EN.png`·`controller_stop_KO.png`는 사용자 그림 — 공개 저장소라 커밋하지 않음).
-- 태그 `simple_ui_v1_2026120401`(`a52bf44e2`): Android CI 실패(RTK 소스 표 `QAbstractSocket::error` 시그널) → `54a17c1c2`로 수정.
-  **태그 `simple_ui_v1_2026120402`(`54a17c1c2`): Windows·Android CI 성공** — EasyGripper 시험은 이 APK로(`custom/docs/TASK-easygripper-adb-tuning.md`).
-- 12-04 저녁 커밋: `01c1e8be5` Core Joystick 비상 정지 조합(‖ + 줌 인 5초), `558481792` S118 레일 비상 정지·S119 카운트다운,
-  `a52bf44e2`·`2777a9d0b` 문서(기준값 DISARM_DELAY 2·GUID_OPTIONS 1, T18 시험 항목·안전 주의, 로그 줄).
-- 아직 안 한 것: 아래 0-a "다음 순서" ①–③ 그대로(펌웨어 RC override SITL 재확인, 2차 수정 14건 SITL 확인, code-review 3차),
-  EG 실기 시험(T1–T18, T18 조합은 SITL에서만), 메모리 화면 이동 60분 시험, PR #311 설명 갱신(v1.2 브랜치는 PR 없음 — 만들지는 사용자 결정).
-- 로컬 도구 묶음 갱신: `works\aqgc-claude-code-handoff_2026-12-05.zip`(aqgc-build 스크립트 + `tools\`·`reviews\`·`patches\`; 빌드·결과·백업 폴더 제외).
-  `reviews\`에 공개하지 않는 리뷰·펌웨어 기록이 있으므로 이 zip은 공유하지 마세요.
+- **태그 `simple_ui_v1_2026120501`(`7996cce41`): Windows·Android CI 성공** — 현재 QA·EasyGripper 시험용 APK.
+  `7996cce41` = 2차 #1 ESC 수정의 회귀 수정(Start가 ESC_CALIBRATION 3을 쓰자마자 SimpleRoot 가드가 0으로 되돌림 → 시트를 먼저 "진행 중"으로).
+- **0-a "다음 순서" ①·② 끝남 (12-05)**:
+  ① 펌웨어 RC override 수정 SITL 재확인: 6가지 경우 모두 기대대로(결과·세부는 로컬 `aqgc-build/reviews/code-review-max-2026-12-04-round2.md`,
+  패치 `aqgc-build/patches/fw-rc-override/`, 3커밋). 펌웨어 팀 전달 여부는 사용자 결정.
+  ② 2차 수정 SITL 확인: 1(회귀 수정 후)·2·3·4·5·7·9·10·11·12·14·15 통과. 미시험 = 8 Rajant(장비 없음), 13 조이스틱(게임패드 없음 → EG 실기 T12b),
+  10의 armed 잠금(e82e4685e). 부수 발견: 앱 연결 중 SITL 재시작 직후 SITL PANIC "Location cannot be (0,0,0)" 1회(재현 안 됨,
+  로그 `aqgc-build/runs/r2_20261205/sitl_panic1.log`·`app5_panic1.log`) — 앱이 갓 부팅한 FC에 위치 0을 보내는지 확인 필요.
+- **EasyGripper 실기 튜닝 (월요일 2026-12-07, 개발자에게 요청)**: 저장소 `custom/docs/TASK-easygripper-adb-tuning.md`(APK 태그·T12b·FC 재부팅 반영),
+  요청서는 claude.ai Docs "EasyGripper 조이스틱 adb 튜닝 작업 요청 (2026-12-07)"(사용자 계정, 비공개). 결과가 오면 6장 표에 기록하고 값 반영.
+- 남은 일: ③ code-review 3차(사용자 실행), SITL PANIC 확인, 메모리 화면 이동 60분 시험, PR #311 설명 갱신
+  (v1.2 브랜치는 PR 없음 — 만들지는 사용자 결정).
+- 로컬 도구 묶음: `works\aqgc-claude-code-handoff_2026-12-05b.zip`(aqgc-build 스크립트 + `tools\`·`reviews\`·`patches\`(펌웨어 패치 포함);
+  빌드·결과·백업 폴더 제외). `reviews\`·`patches\fw-rc-override`는 비공개 기록이므로 이 zip은 공유하지 마세요.
+  새 PC의 WSL에서 펌웨어 수정 브랜치가 필요하면 `~/APM-Z01.08`(z0108-main)에서 `git checkout -b fix/rc-override-failsafe && git am <패치>`.
 
 **0-a. 바로 이어서 할 일 (2026-12-04 10:00 기준, `feature/simple-ui-v1.2`; 이후 push·태그 완료 — 0-0 참고)**
 - **1차 수정 SITL 확인 (02:00)**: 1차 15건 중 2·3·5·6·7·8·11·13 통과. 1(조이스틱 RTL 2초)은 게임패드가 없어 미시험.
@@ -340,7 +347,7 @@ git clone <원격 URL> ales_qgc        # 또는 기존 클론에서 git fetch &&
 ```
 
 **로컬 빌드·시험 도구는 저장소에 없습니다.** 이 PC의 `C:\Users\<사용자>\aqgc-build` 폴더에 있던 스크립트를
-`aqgc-claude-code-handoff_2026-12-05.zip`(저장소 밖, `works` 폴더; 2026-11-29 묶음 대체)으로 묶었습니다(스크립트와 `tools\`·`reviews\`·`patches\`, 빌드·결과·백업 폴더 제외; `reviews\`는 비공개 기록이라 공유 금지). 새 PC의 같은 위치에 풀고,
+`aqgc-claude-code-handoff_2026-12-05b.zip`(저장소 밖, `works` 폴더; 2026-11-29 묶음 대체)으로 묶었습니다(스크립트와 `tools\`·`reviews\`·`patches\`, 빌드·결과·백업 폴더 제외; `reviews\`는 비공개 기록이라 공유 금지). 새 PC의 같은 위치에 풀고,
 사용자 이름이나 저장소 경로가 다르면 각 스크립트 첫 줄의 경로(`set B=...`, `subst Q: ...`, `/mnt/c/Users/...`)를 고치세요.
 
 | 파일 | 용도 |
@@ -369,10 +376,10 @@ WSL Ubuntu-22.04 + 회사 ArduPilot 트리(`~/APM4.5`, `./waf configure --board 
   시험 전에 ini를 백업하고 `savePath`를 임시 폴더로 바꾼 뒤, 끝나면 백업으로 되돌립니다. 실제 데이터를 건드리지 않습니다.
 - SITL 매개변수를 바꿨으면 시험 뒤 원래 값으로 되돌립니다(2026-11-18 짐벌 시험 값은 모두 복구함).
 
-**Claude Code 시작 지시 (2026-12-05 기준, 그대로 붙여 넣기)**
+**Claude Code 시작 지시 (2026-12-05 밤 기준, 그대로 붙여 넣기)**
 ```
-handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"와 0-a "다음 순서"를 확인해 줘.
-펌웨어 RC override SITL 재확인과 code-review 2차 수정의 SITL 확인부터 진행해 줘.
+handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
+EasyGripper 튜닝 결과가 왔으면 TASK-easygripper-adb-tuning.md 6장에 기록하고, 아니면 0-0 "남은 일"부터 진행해 줘.
 ```
 새 PC라면 그 전에: `git fetch && git checkout feature/simple-ui-v1.2 && git pull`, 도구 묶음
-`aqgc-claude-code-handoff_2026-12-05.zip`을 `C:\Users\<사용자>\`에 풀기, WSL에 `~/APM-Z01.08` 빌드(`build_z0108.sh`).
+`aqgc-claude-code-handoff_2026-12-05b.zip`을 `C:\Users\<사용자>\`에 풀기, WSL에 `~/APM-Z01.08` 빌드(`build_z0108.sh`).
