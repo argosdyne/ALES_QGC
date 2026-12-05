@@ -260,6 +260,8 @@ protected:
     /// Applies the EasyGripper button and axis defaults (EasyGripper_keymap, user 2026-12-03 / 2026-12-04) to a
     /// joystick that has no button actions or calibration stored yet. A stored or restored setup is never changed.
     void    _applyEasyGripperDefaults(const EasyGripperLayout& layout);
+    /// Gives an EasyGripper dial axis without a usable calibration range the full raw range. Returns true if changed.
+    bool    _repairDialCalibration  ();
     void    _handleAxis             ();
     void    _handleButtons          ();
     void    _buildActionList        (Vehicle* activeVehicle);
@@ -364,6 +366,7 @@ private:
     // Gimbal centre / down button (EasyGripper C3, user 2026-12-04): a press shorter than this centres the gimbal on
     // release, holding it this long points the gimbal straight down
     static constexpr int   _gimbalDownHoldMs = 3000;
+    int     _easyGripperDialAxis[2] = { -1, -1 };   ///< EasyGripper pitch / yaw dial axes (set from the layout)
 
     static const char*  _rgFunctionSettingsKey[maxFunction];
 
