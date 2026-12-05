@@ -1058,14 +1058,15 @@ void Joystick::_handleButtons()
                     _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
                     continue;
                 }
-                // Position Hold / Guided (EasyGripper M, user 2026-12-04): a press outside RTL acts at once; a press
-                // while RTL is active leaves RTL only after _apmRtlHoldMs, like H (a short press does nothing), and
-                // only if the mode did not change during the hold.
+                // Position Hold / Guided (EasyGripper M, user 2026-12-04): a press outside a return or landing acts at
+                // once; a press during RTL, Smart RTL, Auto RTL or Land acts only after _apmRtlHoldMs, like H (a short
+                // press does nothing), and only if the mode did not change during the hold (user 2026-12-05, code
+                // review round 3: a short M press must not end a return or landing).
                 if (buttonAction == _buttonActionPosHoldGuided) {
                     AssignedButtonAction* held = _buttonActionArray[buttonIndex];
                     if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
                         held->buttonTime.start();
-                        held->holdStartedInRtl = _apmInRtl();
+                        held->holdStartedInRtl = _apmInReturnOrLanding();
                         held->holdStartMode = _activeVehicle ? _activeVehicle->flightMode() : QString();
                         held->holdDone = !held->holdStartedInRtl;
                         if (!held->holdStartedInRtl) {
@@ -1075,8 +1076,8 @@ void Joystick::_handleButtons()
                     } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
                         held->holdDone = true;
                         const QString modeNow = _activeVehicle ? _activeVehicle->flightMode() : QString();
-                        if (_apmInRtl() && modeNow == held->holdStartMode) {
-                            qCDebug(JoystickLog) << "Held action triggered (leave RTL)" << buttonIndex << buttonAction;
+                        if (_apmInReturnOrLanding() && modeNow == held->holdStartMode) {
+                            qCDebug(JoystickLog) << "Held action triggered (leave return / landing)" << buttonIndex << buttonAction;
                             _executeButtonAction(buttonAction, true);
                         } else {
                             qCDebug(JoystickLog) << "Held Position Hold ignored: mode changed during the hold" << buttonIndex;
@@ -1860,6 +1861,21 @@ bool Joystick::_apmInRtl() const
 {
     return _activeVehicle && _activeVehicle->firmwarePlugin()
             && _activeVehicle->flightMode() == _activeVehicle->firmwarePlugin()->rtlFlightMode();
+}
+
+bool Joystick::_apmInReturnOrLanding() const
+{
+    if (!_activeVehicle || !_activeVehicle->firmwarePlugin()) {
+        return false;
+    }
+    FirmwarePlugin* fp = _activeVehicle->firmwarePlugin();
+    const QString mode = _activeVehicle->flightMode();
+    if (mode.isEmpty()) {
+        return false;   // a plugin without Smart RTL / Land names returns an empty string
+    }
+    // ArduCopter names (ArduCopterFirmwarePlugin): RTL, Smart RTL, AutoRTL, Land
+    return mode == fp->rtlFlightMode() || mode == fp->smartRTLFlightMode() || mode == fp->landFlightMode()
+            || mode == QStringLiteral("AutoRTL");
 }
 
 void Joystick::_handleApmRtlButton()
