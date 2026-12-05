@@ -12,6 +12,10 @@
 #include "LinkInterface.h"
 #include "LinkConfiguration.h"
 #include "TCPLink.h"
+#ifndef NO_SERIAL_LINK
+#include "SerialLink.h"
+#include "QGCSerialPortInfo.h"
+#endif
 
 LinkSecurity::LinkSecurity(QObject* parent)
     : QObject(parent)
@@ -84,9 +88,32 @@ QString LinkSecurity::pairBlock() const
         return QStringLiteral("novehicle");
     }
     SharedLinkConfigurationPtr config = link->linkConfiguration();
+#ifndef NO_SERIAL_LINK
+    // A serial link is allowed only when it is the flight controller's own USB port: the port's USB VID / PID equal
+    // the board ids the FC reports in AUTOPILOT_VERSION, or QGC knows the port as a Pixhawk-type FC. Any other serial
+    // port (a radio or a telemetry modem on USB / UART) would send the key over the air (code review round 3 #14).
     if (config && config->type() == LinkConfiguration::TypeSerial) {
-        return QString();       // USB cable (or a serial radio: the operator connects the cable as told)
+        SerialConfiguration* serial = qobject_cast<SerialConfiguration*>(config.get());
+        const QString portName = serial ? serial->portName() : QString();
+        for (const QGCSerialPortInfo& info : QGCSerialPortInfo::availablePorts()) {
+            if (portName.isEmpty() || (info.portName() != portName && info.systemLocation() != portName)) {
+                continue;
+            }
+            if (info.hasVendorIdentifier() && info.hasProductIdentifier() && _vehicle->firmwareBoardVendorId() != 0
+                    && info.vendorIdentifier() == _vehicle->firmwareBoardVendorId()
+                    && info.productIdentifier() == _vehicle->firmwareBoardProductId()) {
+                return QString();
+            }
+            QGCSerialPortInfo::BoardType_t boardType;
+            QString boardName;
+            if (info.getBoardInfo(boardType, boardName) && boardType == QGCSerialPortInfo::BoardTypePixhawk) {
+                return QString();
+            }
+            break;
+        }
+        return QStringLiteral("usb");
     }
+#endif
     // A link to this computer only (SITL): the key never leaves the PC
     if (config && config->type() == LinkConfiguration::TypeTcp) {
         TCPConfiguration* tcp = qobject_cast<TCPConfiguration*>(config.get());
