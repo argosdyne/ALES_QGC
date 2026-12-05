@@ -265,6 +265,8 @@ protected:
     /// Applies the EasyGripper button and axis defaults (EasyGripper_keymap, user 2026-12-03 / 2026-12-04) to a
     /// joystick that has no button actions or calibration stored yet. A stored or restored setup is never changed.
     void    _applyEasyGripperDefaults(const EasyGripperLayout& layout);
+    /// Gives an EasyGripper dial axis without a usable calibration range the full raw range. Returns true if changed.
+    bool    _repairDialCalibration  ();
     void    _handleAxis             ();
     void    _handleButtons          ();
     void    _handleEmergencyStopCombo();
@@ -378,6 +380,7 @@ private:
     // is bound to the two physical keys, whatever actions they have.
     static constexpr int   _eStopComboHoldMs = 5000;
     static constexpr int   _eStopComboPressWindowMs = 2000;
+    int     _easyGripperDialAxis[2] = { -1, -1 };   ///< EasyGripper pitch / yaw dial axes (set from the layout)
     int     _eStopComboButton[2]    = { -1, -1 };   ///< set once from the EasyGripper layout, before the thread starts
     qint64  _eStopComboDownMs[2]    = { 0, 0 };     ///< when each combo key went down (joystick thread only)
     bool    _eStopComboPrevDown[2]  = { false, false };

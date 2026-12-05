@@ -496,6 +496,19 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
     }
 
     // Jog dials = gimbal pitch / yaw. Stick axes are left to the calibration (it maps them by moving the sticks).
+    _easyGripperDialAxis[0] = layout.axisPitchDial;
+    _easyGripperDialAxis[1] = layout.axisYawDial;
+    if (_repairDialCalibration()) {
+        // A calibration stored by an older build (dials at min = max = 0): write only the dial values here (QSettings;
+        // _saveSettings would also write the button keys and the XML backup).
+        for (int axis : { layout.axisPitchDial, layout.axisYawDial }) {
+            if (_validAxis(axis)) {
+                settings.setValue(QStringLiteral("Axis%1Min").arg(axis),  _rgCalibration[axis].min);
+                settings.setValue(QStringLiteral("Axis%1Max").arg(axis),  _rgCalibration[axis].max);
+                settings.setValue(QStringLiteral("Axis%1Trim").arg(axis), _rgCalibration[axis].center);
+            }
+        }
+    }
     if (!_calibrated) {
         _rgFunctionAxis[gimbalPitchFunction] = layout.axisPitchDial;
         _rgFunctionAxis[gimbalYawFunction]   = layout.axisYawDial;
@@ -761,6 +774,13 @@ float Joystick::_adjustRange(int value, Calibration_t calibration, bool withDead
         axisBasis = -1.0f;
         valueNormalized = calibration.center - value;
         axisLength =  calibration.center - calibration.min;
+    }
+
+    // A zero-length side (e.g. min = max = trim = 0 stored for an axis the calibration never moved) would give
+    // NaN or +-1 (code review round 3 #12: EasyGripper dials pinned the gimbal): such an axis reads 0.
+    const float usableLength = withDeadbands ? axisLength - calibration.deadband : axisLength;
+    if (usableLength <= 0.0f) {
+        return 0.0f;
     }
 
     float axisPercent;
@@ -1535,8 +1555,30 @@ void Joystick::setCalibration(int axis, Calibration_t& calibration)
     }
     _calibrated = true;
     _rgCalibration[axis] = calibration;
+    _repairDialCalibration();
     _saveSettings();
     emit calibratedChanged(_calibrated);
+}
+
+bool Joystick::_repairDialCalibration()
+{
+    // EasyGripper jog dials (gimbal pitch / yaw) are mapped by key code, not by the stick calibration, which stores
+    // min = max = trim = 0 for every axis it did not move. A dial axis without a usable range gets the full raw range.
+    bool changed = false;
+    for (int axis : { _easyGripperDialAxis[0], _easyGripperDialAxis[1] }) {
+        if (!_validAxis(axis)) {
+            continue;
+        }
+        const Calibration_t& c = _rgCalibration[axis];
+        if (c.max - c.center <= c.deadband || c.center - c.min <= c.deadband) {
+            const bool reversed = c.reversed;
+            _rgCalibration[axis] = Calibration_t();
+            _rgCalibration[axis].reversed = reversed;
+            qCInfo(JoystickLog) << "EasyGripper dial axis" << axis << "had no calibration range: full range set";
+            changed = true;
+        }
+    }
+    return changed;
 }
 
 Joystick::Calibration_t Joystick::getCalibration(int axis)
