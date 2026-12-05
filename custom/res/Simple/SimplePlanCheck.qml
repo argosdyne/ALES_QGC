@@ -99,13 +99,20 @@ SPanel {
     readonly property bool _altNotHome: {
         if (!_mission) return false
         var m = _mission.globalAltitudeMode
-        if (m === QGroundControl.AltitudeModeRelative) return false
-        if (m !== QGroundControl.AltitudeModeMixed) return true
+        if (m !== QGroundControl.AltitudeModeRelative && m !== QGroundControl.AltitudeModeMixed) return true
+        // every item, whatever the global mode: a survey / corridor / structure scan keeps its own height reference
+        // in cameraCalc.distanceMode (AMSL / terrain), also inside a "relative" plan (code review round 3 #1)
         var items = _mission.visualItems
         for (var i = 0; items && i < items.count; i++) {
             var it = items.get(i)
-            if (it && it.isSimpleItem && it.specifiesCoordinate && it.altitudeMode !== undefined
-                    && it.altitudeMode !== QGroundControl.AltitudeModeRelative) return true
+            if (!it) continue
+            if (it.isSimpleItem) {
+                if (m === QGroundControl.AltitudeModeMixed && it.specifiesCoordinate && it.altitudeMode !== undefined
+                        && it.altitudeMode !== QGroundControl.AltitudeModeRelative) return true
+            } else if (it.cameraCalc && it.cameraCalc.distanceMode !== undefined
+                       && it.cameraCalc.distanceMode !== QGroundControl.AltitudeModeRelative) {
+                return true
+            }
         }
         return false
     }
