@@ -260,6 +260,7 @@ protected:
         int buttonVideo = -1, buttonPicture = -1, buttonThermal = -1, buttonHome = -1, buttonMode = -1;
         int buttonZoomOut = -1, buttonZoomIn = -1, buttonGimbal = -1;
         int axisLeftX = -1, axisLeftY = -1, axisRightX = -1, axisRightY = -1, axisPitchDial = -1, axisYawDial = -1;
+        bool identified = false;   ///< built-in controls or EasyGripper system image: the emergency-stop combo is armed
         bool complete() const;
     };
     /// Applies the EasyGripper button and axis defaults (EasyGripper_keymap, user 2026-12-03 / 2026-12-04) to a

@@ -449,10 +449,17 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
     if (!layout.complete()) {
         return;
     }
-    // Emergency-stop combo keys (always, also when the user changed the button actions)
-    _eStopComboButton[0] = layout.buttonThermal;
-    _eStopComboButton[1] = layout.buttonZoomIn;
-    qCInfo(JoystickLog) << "EasyGripper emergency stop combo: buttons" << _eStopComboButton[0] << _eStopComboButton[1];
+    // Emergency-stop combo keys (also when the user changed the button actions), only on a positively identified
+    // EasyGripper (code review round 3 #5): on another pad with the same key codes, Thermal + Zoom In held 5 s
+    // would force-disarm the vehicle in flight. The combo stays independent of joystickEnabled / calibration:
+    // the stop must not depend on the input mode.
+    if (layout.identified) {
+        _eStopComboButton[0] = layout.buttonThermal;
+        _eStopComboButton[1] = layout.buttonZoomIn;
+        qCInfo(JoystickLog) << "EasyGripper emergency stop combo: buttons" << _eStopComboButton[0] << _eStopComboButton[1];
+    } else {
+        qCInfo(JoystickLog) << "EasyGripper key layout on a device not identified as EasyGripper: no emergency stop combo";
+    }
 
     QSettings settings;
     settings.beginGroup(_settingsGroup);

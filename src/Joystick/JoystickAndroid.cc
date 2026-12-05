@@ -3,6 +3,7 @@
 #include "QGCApplication.h"
 
 #include <QQmlEngine>
+#include <QRegularExpression>
 
 int JoystickAndroid::_androidBtnListCount;
 int *JoystickAndroid::_androidBtnList;
@@ -174,6 +175,35 @@ JoystickAndroid::JoystickAndroid(const QString& name, int axisCount, int buttonC
         layout.axisYawDial   = axisIndex(axisCodeOf("AXIS_RZ"));
         clear_jni_exception();
         if (layout.complete()) {
+            // Identity for the emergency-stop combo (code review round 3 #5): key codes alone also match a generic
+            // USB / Bluetooth pad (BUTTON_3..10 + Z / RZ). The combo needs the controls built into the device
+            // (InputDevice.isExternal() false, Android 10+) or the EasyGripper system image (build "EGnn.nn...").
+            bool external = true;
+            if (QtAndroid::androidSdkVersion() >= 29) {
+                external = inputDevice.callMethod<jboolean>("isExternal");
+                clear_jni_exception();
+            }
+            const QString devName = inputDevice.callObjectMethod("getName", "()Ljava/lang/String;").toString();
+            const int vendorId  = inputDevice.callMethod<jint>("getVendorId");
+            const int productId = inputDevice.callMethod<jint>("getProductId");
+            clear_jni_exception();
+            static const QRegularExpression egBuild(QStringLiteral("(^|[/:_ -])EG\\d{2}\\.\\d{2}"));
+            bool egImage = false;
+            QString buildDisplay;
+            for (const char* field : { "DISPLAY", "ID", "INCREMENTAL", "FINGERPRINT" }) {
+                const QString value = QAndroidJniObject::getStaticObjectField("android/os/Build", field, "Ljava/lang/String;").toString();
+                clear_jni_exception();
+                if (qstrcmp(field, "DISPLAY") == 0) {
+                    buildDisplay = value;
+                }
+                if (egBuild.match(value).hasMatch()) {
+                    egImage = true;
+                }
+            }
+            layout.identified = !external || egImage;
+            qCInfo(JoystickLog) << "EasyGripper identity: device" << devName << "vendor" << vendorId << "product" << productId
+                                << "external" << external << "build" << buildDisplay << "EG image" << egImage
+                                << "-> emergency stop combo" << (layout.identified ? "on" : "off");
             qCInfo(JoystickLog) << "EasyGripper layout found on" << name << "buttons"
                                 << layout.buttonVideo << layout.buttonPicture << layout.buttonThermal << layout.buttonHome
                                 << layout.buttonMode << layout.buttonZoomOut << layout.buttonZoomIn << layout.buttonGimbal
