@@ -5439,10 +5439,6 @@
         <translation>영상 스트림 · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>드론과 이 앱 사이의 카메라 영상은 암호화되지 않습니다</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>암호화 안 됨</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>꺼짐</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>카메라 영상은 암호화되지 않음 · 카메라 로그인은 이 기기에 암호화되어 저장됨(영상 › 카메라 로그인)</translation>
     </message>
 </context>
 <context>
@@ -7821,6 +7821,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>지도, 화면 스틱, 여기로 이동, 추가 버튼입니다.</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>FPV 카메라 로그인</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>FPV 카메라</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9398,6 +9406,57 @@
     <message>
         <source>Flight actions</source>
         <translation>비행 동작</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>카메라 로그인</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>RTSP 카메라</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>%1의 사용자 이름과 비밀번호 · 이 기기에 암호화되어 저장됨</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>설정됨</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>설정 안 됨</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>변경</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>카메라가 로그인을 요구할 때만 입력하세요. 주소(rtsp://…)에는 이름과 비밀번호를 넣지 마세요.</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>사용자 이름</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>비밀번호</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>영상을 열 때만 카메라로 보냅니다. 화면·로그·설정 파일에는 나오지 않습니다. 둘 다 비우면 로그인 없이 연결합니다.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
     </message>
 </context>
 </TS>

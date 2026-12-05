@@ -68,6 +68,7 @@ SimpleSetupGimbal 1.0 SimpleSetupGimbal.qml
 SimpleSetupTuning 1.0 SimpleSetupTuning.qml
 SimpleSetupFrame 1.0 SimpleSetupFrame.qml
 SimpleSetupMotors 1.0 SimpleSetupMotors.qml
+SCameraSignIn 1.0 SCameraSignIn.qml
 SStatusChip 1.0 SStatusChip.qml
 SimpleTakeoffSheet 1.0 SimpleTakeoffSheet.qml
 SimpleTopBar 1.0 SimpleTopBar.qml

@@ -5439,10 +5439,6 @@
         <translation>Videostream · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>Kameravideo er ikke krypteret mellem dronen og denne app</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>Ikke krypteret</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>Fra</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>Kameravideo er ikke krypteret · kameralogin gemmes krypteret på denne enhed (Video › Kameralogin)</translation>
     </message>
 </context>
 <context>
@@ -7823,6 +7823,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>Kortet, skærmpinde, Flyv hertil og ekstra knapper.</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>FPV-kameralogin</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>FPV-kamera</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9406,6 +9414,57 @@
     <message>
         <source>Flight actions</source>
         <translation>Flyvehandlinger</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>Kameralogin</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>RTSP-kamera</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>Brugernavn og adgangskode til %1 · gemt krypteret på denne enhed</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>Indstillet</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Ikke indstillet</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Skift</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>Udfyld kun, når kameraet beder om login. Skriv ikke navn og adgangskode i adressen (rtsp://…).</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Brugernavn</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Adgangskode</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>Sendes kun til kameraet, når videoen åbnes; vises ikke på skærme, i logge eller i indstillingsfilen. Lad begge være tomme for at forbinde uden login.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Gem</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuller</translation>
     </message>
 </context>
 </TS>

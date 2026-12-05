@@ -5439,10 +5439,6 @@
         <translation>映像ストリーム · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>機体とこのアプリ間のカメラ映像は暗号化されていません</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>暗号化なし</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>カメラ映像は暗号化されません · カメラのサインイン情報はこの端末に暗号化して保存(映像 › カメラのサインイン)</translation>
     </message>
 </context>
 <context>
@@ -7821,6 +7821,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>地図、画面上のスティック、ここへ飛行、追加ボタン。</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>FPVカメラのサインイン</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>FPVカメラ</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9398,6 +9406,57 @@
     <message>
         <source>Flight actions</source>
         <translation>飛行操作</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>カメラのサインイン</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>RTSPカメラ</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>%1のユーザー名とパスワード · この端末に暗号化して保存</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>設定済み</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>カメラがサインインを求める場合のみ入力してください。アドレス(rtsp://…)に名前とパスワードを入れないでください。</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>ユーザー名</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>パスワード</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>映像を開くときだけカメラに送ります。画面・ログ・設定ファイルには表示されません。両方空にするとサインインなしで接続します。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
     </message>
 </context>
 </TS>

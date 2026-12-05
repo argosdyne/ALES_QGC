@@ -5439,10 +5439,6 @@
         <translation>影像串流 · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>無人機與此應用程式之間的相機影像未加密</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>未加密</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>關閉</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>相機影像未加密 · 相機登入資訊以加密方式儲存在此裝置(影像 › 相機登入)</translation>
     </message>
 </context>
 <context>
@@ -7821,6 +7821,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>地圖、螢幕搖桿、飛往此處與額外按鈕。</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>FPV 相機登入</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>FPV 相機</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9398,6 +9406,57 @@
     <message>
         <source>Flight actions</source>
         <translation>飛行動作</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>相機登入</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>RTSP 相機</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>%1的使用者名稱與密碼 · 以加密方式儲存在此裝置</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>已設定</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>變更</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>僅在相機要求登入時填寫。請勿將名稱與密碼放入位址(rtsp://…)。</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>使用者名稱</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>密碼</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>僅在開啟影像時傳送給相機;不會顯示在畫面、記錄或設定檔中。兩者皆留空則不登入直接連線。</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
     </message>
 </context>
 </TS>

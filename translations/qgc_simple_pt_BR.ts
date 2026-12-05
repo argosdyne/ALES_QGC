@@ -5439,10 +5439,6 @@
         <translation>Stream de vídeo · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>O vídeo da câmera não é criptografado entre o drone e este app</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>Não criptografado</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>Desligado</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>O vídeo da câmera não é criptografado · o login da câmera fica criptografado neste dispositivo (Vídeo › Login da câmera)</translation>
     </message>
 </context>
 <context>
@@ -7823,6 +7823,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>O mapa, sticks na tela, Ir para cá e botões extras.</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>Login da câmera FPV</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>câmera FPV</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9406,6 +9414,57 @@
     <message>
         <source>Flight actions</source>
         <translation>Ações de voo</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>Login da câmera</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>câmera RTSP</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>Usuário e senha da %1 · guardados criptografados neste dispositivo</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>Definido</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Não definido</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Alterar</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>Preencha só quando a câmera pedir login. Não coloque o nome e a senha no endereço (rtsp://…).</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Usuário</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Senha</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>Enviado à câmera só quando o vídeo abre; não aparece em telas, logs ou no arquivo de configurações. Deixe ambos vazios para conectar sem login.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
     </message>
 </context>
 </TS>

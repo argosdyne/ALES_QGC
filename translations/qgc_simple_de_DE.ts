@@ -5439,10 +5439,6 @@
         <translation>Videostream · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>Kameravideo ist zwischen Drohne und App nicht verschlüsselt</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>Nicht verschlüsselt</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>Kamerabild ist nicht verschlüsselt · die Kamera-Anmeldung ist auf diesem Gerät verschlüsselt gespeichert (Video › Kamera-Anmeldung)</translation>
     </message>
 </context>
 <context>
@@ -7823,6 +7823,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>Karte, Bildschirm-Sticks, Hierhin fliegen und zusätzliche Tasten.</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>FPV-Kamera-Anmeldung</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>FPV-Kamera</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9406,6 +9414,57 @@
     <message>
         <source>Flight actions</source>
         <translation>Flugaktionen</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>Kamera-Anmeldung</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>RTSP-Kamera</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>Benutzername und Passwort der %1 · verschlüsselt auf diesem Gerät gespeichert</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>Gesetzt</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Nicht gesetzt</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Ändern</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>Nur ausfüllen, wenn die Kamera eine Anmeldung verlangt. Name und Passwort nicht in die Adresse (rtsp://…) schreiben.</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Benutzername</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Passwort</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>Wird nur beim Öffnen des Videos an die Kamera gesendet; nicht auf Bildschirmen, in Logs oder in der Einstellungsdatei. Beide leer lassen, um ohne Anmeldung zu verbinden.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
     </message>
 </context>
 </TS>

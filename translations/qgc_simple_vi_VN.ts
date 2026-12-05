@@ -5439,10 +5439,6 @@
         <translation>Luồng video · RTSP</translation>
     </message>
     <message>
-        <source>Camera video is not encrypted between the drone and this app</source>
-        <translation>Video camera không được mã hóa giữa drone và ứng dụng này</translation>
-    </message>
-    <message>
         <source>Not encrypted</source>
         <translation>Không mã hóa</translation>
     </message>
@@ -5549,6 +5545,10 @@
     <message>
         <source>Off</source>
         <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
+        <translation>Video camera không được mã hóa · thông tin đăng nhập camera được lưu mã hóa trên thiết bị này (Video › Đăng nhập camera)</translation>
     </message>
 </context>
 <context>
@@ -7821,6 +7821,14 @@
         <source>The map, on-screen sticks, Go here and extra buttons.</source>
         <translation>Bản đồ, cần ảo, Bay tới đây và nút bổ sung.</translation>
     </message>
+    <message>
+        <source>FPV camera sign-in</source>
+        <translation>Đăng nhập camera FPV</translation>
+    </message>
+    <message>
+        <source>FPV camera</source>
+        <translation>camera FPV</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMoreSheet</name>
@@ -9398,6 +9406,57 @@
     <message>
         <source>Flight actions</source>
         <translation>Thao tác bay</translation>
+    </message>
+</context>
+<context>
+    <name>SCameraSignIn</name>
+    <message>
+        <source>Camera sign-in</source>
+        <translation>Đăng nhập camera</translation>
+    </message>
+    <message>
+        <source>RTSP camera</source>
+        <translation>camera RTSP</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept encrypted on this device</source>
+        <translation>Tên người dùng và mật khẩu của %1 · lưu mã hóa trên thiết bị này</translation>
+    </message>
+    <message>
+        <source>Set</source>
+        <translation>Đã đặt</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Chưa đặt</translation>
+    </message>
+    <message>
+        <source>Change</source>
+        <translation>Thay đổi</translation>
+    </message>
+    <message>
+        <source>Fill in only when the camera asks for a sign-in. Do not put the name and password in the address (rtsp://…).</source>
+        <translation>Chỉ nhập khi camera yêu cầu đăng nhập. Không đưa tên và mật khẩu vào địa chỉ (rtsp://…).</translation>
+    </message>
+    <message>
+        <source>User name</source>
+        <translation>Tên người dùng</translation>
+    </message>
+    <message>
+        <source>Password</source>
+        <translation>Mật khẩu</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.</source>
+        <translation>Chỉ gửi tới camera khi mở video; không hiện trên màn hình, trong nhật ký hay tệp cài đặt. Để trống cả hai để kết nối không cần đăng nhập.</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
     </message>
 </context>
 </TS>

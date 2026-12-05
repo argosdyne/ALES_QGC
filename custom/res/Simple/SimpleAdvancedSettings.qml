@@ -52,6 +52,11 @@ Column {
                 title: qsTr("RTSP address"); sub: qsTr("Filled in by the payload profile; change only for another camera")
                 STextField { designWidth: 460; text: adv._video.rtspUrl.rawValue; onEdited: adv._video.rtspUrl.rawValue = text }
             }
+            SCameraSignIn {     // S64b (code review round 3 #15)
+                visible: src === "RTSP Video Stream"
+                width: parent.width
+                userFact: adv._video.rtspUser; passwordFact: adv._video.rtspPassword
+            }
             SSettingRow {
                 visible: src === "UDP h.264 Video Stream"
                 title: qsTr("UDP port"); sub: qsTr("Port the video arrives on")
@@ -83,6 +88,12 @@ Column {
                 visible: !adv._video.disableFPVVideo.rawValue
                 title: qsTr("FPV address"); sub: qsTr("Stream address of the FPV camera")
                 STextField { designWidth: 460; text: adv._video.fpvUrl.rawValue; onEdited: adv._video.fpvUrl.rawValue = text }
+            }
+            SCameraSignIn {
+                visible: !adv._video.disableFPVVideo.rawValue
+                width: parent.width
+                title: qsTr("FPV camera sign-in"); what: qsTr("FPV camera")
+                userFact: adv._video.fpvUser; passwordFact: adv._video.fpvPassword
             }
         }
     }

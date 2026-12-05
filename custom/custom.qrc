@@ -220,6 +220,7 @@
         <file alias="SimpleSetupTuning.qml">res/Simple/SimpleSetupTuning.qml</file>
         <file alias="SimpleSetupFrame.qml">res/Simple/SimpleSetupFrame.qml</file>
         <file alias="SimpleSetupMotors.qml">res/Simple/SimpleSetupMotors.qml</file>
+        <file alias="SCameraSignIn.qml">res/Simple/SCameraSignIn.qml</file>
         <file alias="SStatusChip.qml">res/Simple/SStatusChip.qml</file>
         <file alias="SimpleTakeoffSheet.qml">res/Simple/SimpleTakeoffSheet.qml</file>
         <file alias="SimpleTheme.qml">res/Simple/SimpleTheme.qml</file>

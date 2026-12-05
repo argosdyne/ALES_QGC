@@ -221,7 +221,7 @@ Column {
     // ---- other links (information)
     Repeater {
         model: [
-            { icon: "video", t: qsTr("Video stream · RTSP"), s: qsTr("Camera video is not encrypted between the drone and this app"), c: qsTr("Not encrypted"), l: "info" },
+            { icon: "video", t: qsTr("Video stream · RTSP"), s: qsTr("Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)"), c: qsTr("Not encrypted"), l: "info" },
             { icon: "gps",   t: qsTr("RTK correction · NTRIP"), s: qsTr("User name and password are sent without encryption (NTRIP 1)"), c: qsTr("Not encrypted"), l: "warn" },
             { icon: "map",   t: qsTr("Flight zone service · Altitude Angel"), s: qsTr("HTTPS · server certificate checked"), c: qsTr("Protected"), l: "ok" }
         ]
