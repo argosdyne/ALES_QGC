@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-05 밤 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-06 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,7 +199,13 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-05 밤 기준) — 여기부터 시작**
+**0-0. 현재 상태 (2026-12-06 기준) — 여기부터 시작**
+- **2026-12-06: code-review 3차(HEAD a0bae2f0f, Fail 15건) 중 EasyGripper 조이스틱 3건 수정·push·태그 `simple_ui_v1_2026120601`**
+  (`9ecc0e3d2` #6 M은 RTL·Smart RTL·AutoRTL·Land에서 2초, `b35742da1` #12 다이얼 축 보정 범위, `b0529c191` #5 비상 정지 조합은
+  EasyGripper로 확인된 장치만(isExternal false 또는 EG 빌드), `614d83918` 판정을 `JoystickHelpers.h`로, `f8b6093bb` `tst_joystick.qml` 9/9).
+  SITL: Windows 앱 + 가상 Xbox 패드(ViGEmBus + vgamepad, `aqgc-build/vpad.py`·`joyini.py`·`joytest.py`) 19/19 통과
+  (2차 #13 T12b 포함). #5·#12 복구는 Android 전용 → 월요일 실기 T19·T8. 개발자 요청서(claude.ai Docs)도 새 태그·T19로 갱신.
+  남은 3차 지적 12건(로컬 `aqgc-build/reviews/code-review-max-2026-12-05-round3.md`)은 다음 작업. `tst_controls` 4건 실패·`tst_gohere` mock 누락은 기존 문제.
 - `feature/simple-ui-v1.2` = origin과 같음(push 완료). 작업 트리 깨끗함
   (미추적 `controller_stop_EN.png`·`controller_stop_KO.png`는 사용자 그림 — 공개 저장소라 커밋하지 않음).
 - **태그 `simple_ui_v1_2026120501`(`7996cce41`): Windows·Android CI 성공** — 현재 QA·EasyGripper 시험용 APK.
