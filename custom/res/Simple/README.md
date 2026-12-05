@@ -81,7 +81,7 @@ The Simple UI does not duplicate flight logic. It calls the existing controllers
 | `SimpleLogCategories.qml` | S89 | App log categories: common groups + all categories (QGroundControl.setCategoryLoggingOn) |
 | `SimpleFolderPicker.qml` | S90 | Save folder picker (desktop): drives, path bar, folders, new folder; helpers in `PrivacyData` (drives, folderInfo, makeFolder) |
 | `SimpleMissionResult.qml` | S91 / S92 | Mission result card after landing (replaces the classic "Flight Plan complete" popup): flight time, distance, photos, battery; Remove from drone, Keep, Continue from waypoint N (actionResumeMission) |
-| `SimpleReference.qml` | S60, S84 | Singleton: company reference parameters (`docs/REF_45_SC_AQ3F_reference.param`, AQUILA-3F) for every drone; per-unit values (calibration, RC ranges, IDs, statistics) are not compared; ARMING_CHECK helpers |
+| `SimpleReference.qml` | S60, S84 | Singleton: company reference parameters (`docs/REF_45_SC_AQ3F_reference.param`, AQUILA-3F) for every drone; per-unit values (calibration incl. battery monitor, RC ranges, IDs, statistics, learned declination, stored mission / fence / rally counts) are not compared; ARMING_CHECK helpers |
 | `SimpleManualLinks.qml` | S93 / S94 | Settings › Connection, Advanced mode: saved serial / UDP / TCP links (LinkManager), Connect / Disconnect / Edit, add / edit sheet |
 | `SimpleGamepad.qml` | S95 | Settings › Devices › USB gamepad: use for this drone, live axes and buttons, button actions, throttle mode, calibration sheet (JoystickConfigController) |
 | `SimpleSetupMission.qml` | S97 | Vehicle setup › Mission: MIS_OPTIONS clear on restart / continue after landing (APMMissionComponentController); only when the firmware has MIS_OPTIONS |

@@ -17,7 +17,10 @@ QtObject {
 
     // per-unit or learned values: not part of the comparison
     // (a RegExp in a property var does not survive in Qt 5 QML: keep it inside a function)
-    function perUnit(name) { return /^(AHRS_TRIM_[XYZ]|BARO_GND_TEMP|BARO_ALT_OFFSET|BARO\d_(DEVID|GND_PRESS)|BATT\d?_SERIAL_NUM|BRD_SERIAL_NUM|COMPASS_(DEV_ID\d?|DIA\d?_[XYZ]|ODI\d?_[XYZ]|OFS\d?_[XYZ]|MOT\d?_[XYZ]|PRIO\d_ID|SCALE\d?)|INS_(ACC|GYR)\d?_ID|INS_(ACC|GYR)\d?_CALTEMP|INS_(ACC|GYR)\d?(OFFS|SCAL)_[XYZ]|INS_TCAL\d?_\w+|RC\d+_(MIN|MAX|TRIM)|STAT_\w+|FORMAT_VERSION|MOT_THST_HOVER|SYSID_THISMAV)$/.test(name) }
+    // Also left out (code review round 3 #2): the battery monitor calibration of each power module (BATT*_VOLT_MULT,
+    // AMP_PERVLT, AMP_OFFSET, VOLT_OFFSET), the learned declination COMPASS_DEC, and FENCE / MIS / RALLY_TOTAL (the
+    // number of items stored on the drone: "reset to reference" would have cleared its mission, fence or rally points)
+    function perUnit(name) { return /^(AHRS_TRIM_[XYZ]|BARO_GND_TEMP|BARO_ALT_OFFSET|BARO\d_(DEVID|GND_PRESS)|BATT\d?_SERIAL_NUM|BATT\d?_(VOLT_MULT|AMP_PERVLT|AMP_OFFSET|VOLT_OFFSET)|COMPASS_DEC|(FENCE|MIS|RALLY)_TOTAL|BRD_SERIAL_NUM|COMPASS_(DEV_ID\d?|DIA\d?_[XYZ]|ODI\d?_[XYZ]|OFS\d?_[XYZ]|MOT\d?_[XYZ]|PRIO\d_ID|SCALE\d?)|INS_(ACC|GYR)\d?_ID|INS_(ACC|GYR)\d?_CALTEMP|INS_(ACC|GYR)\d?(OFFS|SCAL)_[XYZ]|INS_TCAL\d?_\w+|RC\d+_(MIN|MAX|TRIM)|STAT_\w+|FORMAT_VERSION|MOT_THST_HOVER|SYSID_THISMAV)$/.test(name) }
 
     function compared(name) { return values[name] !== undefined && !perUnit(name) }
     function refValue(name)  { return compared(name) ? values[name] : undefined }
