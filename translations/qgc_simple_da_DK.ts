@@ -755,6 +755,10 @@
         <source>E-stop</source>
         <translation>Nødstop</translation>
     </message>
+    <message>
+        <source>Altitude not changed: not available now.</source>
+        <translation>Højden er ikke ændret: ikke tilgængelig nu.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

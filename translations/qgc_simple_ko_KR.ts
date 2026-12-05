@@ -755,6 +755,10 @@
         <source>E-stop</source>
         <translation>비상 정지</translation>
     </message>
+    <message>
+        <source>Altitude not changed: not available now.</source>
+        <translation>높이를 바꾸지 않았습니다: 지금은 사용할 수 없습니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

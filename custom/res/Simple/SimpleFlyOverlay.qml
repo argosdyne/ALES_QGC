@@ -106,6 +106,10 @@ Item {
                                          || fly.sheet === "gohere" || fly.sheet === "sethome" || fly.sheet === "altitude")) fly.closeSheet()
         // Go here / change altitude only while flying (not returning, landing or on the ground)
         if (vs.state !== "flying" && (fly.sheet === "gohere" || fly.sheet === "altitude")) fly.closeSheet()
+        // ... and only while the classic rules allow them: a mission started from the RC or another GCS keeps the
+        // state "flying", and a change of altitude / Go here would switch to Guided and break it (code review round 3 #11)
+        if (fly.sheet === "altitude" && !(fly._guided && fly._guided.showChangeAlt)) fly.closeSheet()
+        if (fly.sheet === "gohere" && !(fly._guided && fly._guided.showGotoLocation)) fly.closeSheet()
         // Return home / Land only while up; Take off / Start mission only on the ground (a sheet left open across
         // landing still sent RTL to the landed drone: payload test 2026-11-20 #58)
         if (vs.state === "ground" && (fly.sheet === "rtl" || fly.sheet === "land")) fly.closeSheet()
@@ -121,6 +125,12 @@ Item {
         function onStateChanged()    { fly._closeConfirmSheet() }
         function onReadyToTakeOffChanged() { fly._closeConfirmSheet() }
         function onPresentChanged()  { if (!vs.present) fly.closeTapMenu() }
+    }
+    Connections {
+        target: fly._guided
+        ignoreUnknownSignals: true
+        function onShowChangeAltChanged()    { fly._closeConfirmSheet() }
+        function onShowGotoLocationChanged() { fly._closeConfirmSheet() }
     }
 
     function _act(code, data, value, option) {
@@ -1052,7 +1062,12 @@ Item {
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         vehicle: fly._veh
         onCloseRequested: fly.closeSheet()
-        onConfirmed: { fly._act(fly._guided.actionChangeAlt, null, changeM); fly.closeSheet() }
+        onConfirmed: {
+            // check again at the slide: the sheet may have been open when a mission / return started (round 3 #11)
+            if (vs.state === "flying" && fly._guided && fly._guided.showChangeAlt) fly._act(fly._guided.actionChangeAlt, null, changeM)
+            else fly.toast(qsTr("Altitude not changed: not available now."), "danger")
+            fly.closeSheet()
+        }
     }
 
     // S119 countdown (bottom centre above the telemetry values, over sheets)

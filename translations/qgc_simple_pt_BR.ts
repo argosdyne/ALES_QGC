@@ -755,6 +755,10 @@
         <source>E-stop</source>
         <translation>Emergência</translation>
     </message>
+    <message>
+        <source>Altitude not changed: not available now.</source>
+        <translation>Altitude não alterada: indisponível agora.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

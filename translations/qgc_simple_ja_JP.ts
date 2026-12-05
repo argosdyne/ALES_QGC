@@ -755,6 +755,10 @@
         <source>E-stop</source>
         <translation>緊急停止</translation>
     </message>
+    <message>
+        <source>Altitude not changed: not available now.</source>
+        <translation>高度は変更されていません: 現在は利用できません。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

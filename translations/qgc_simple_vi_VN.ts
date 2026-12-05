@@ -755,6 +755,10 @@
         <source>E-stop</source>
         <translation>Dừng gấp</translation>
     </message>
+    <message>
+        <source>Altitude not changed: not available now.</source>
+        <translation>Chưa đổi độ cao: hiện không khả dụng.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

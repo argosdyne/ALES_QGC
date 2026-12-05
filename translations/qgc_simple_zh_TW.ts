@@ -755,6 +755,10 @@
         <source>E-stop</source>
         <translation>緊急停槳</translation>
     </message>
+    <message>
+        <source>Altitude not changed: not available now.</source>
+        <translation>未變更高度:目前無法使用。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
