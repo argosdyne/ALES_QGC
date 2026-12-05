@@ -19,7 +19,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | Picture | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 사진 (`Trigger Camera`) | 누르는 순간 | 〃 |
 | ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | **뗄 때** (비상 정지 조합과 구분) | 〃 |
 | H | `BUTTON_6` 193 | RTL 진입 / RTL 중이면 비행 모드 스위치 모드로 복귀 | **2초 이상** (`_apmRtlHoldMs` 2000), 짧게 = 반응 없음 | `Joystick.cc` RTL hold 블록 |
-| M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | RTL 밖 = 누르는 순간, **RTL 중 = 2초 이상**(짧게 = 반응 없음) | `Joystick.cc` Position Hold / Guided 블록 |
+| M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | 귀환·착륙 밖 = 누르는 순간, **RTL·Smart RTL·AutoRTL·Land 중 = 2초 이상**(짧게 = 반응 없음, 2026-12-05 code-review 3차 #6) | `Joystick.cc` Position Hold / Guided 블록 |
 | C2 | `BUTTON_8` 195 | 줌 인 (연속, 떼면 멈춤) | 누르는 동안 | 〃 |
 | C1 | `BUTTON_9` 196 | 줌 아웃 (연속) | 누르는 동안 | 〃 |
 | C3 | `BUTTON_10` 197 | 3초 전에 떼면 짐벌 정면, 3초 누르면 수직 아래(pitch -90°, body yaw 0) | `_gimbalDownHoldMs` 3000 | `Joystick.cc` Gimbal Center / Down 블록 |
@@ -46,10 +46,12 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 ## 2. 준비
 
 1. **APK**: `JoystickAndroid.cc`는 Android 빌드에서만 컴파일됩니다. Windows 로컬 빌드로는 확인할 수 없습니다.
-   **태그 `simple_ui_v1_2026120501`(`7996cce41`, 브랜치 `feature/simple-ui-v1.2`, CI Windows·Android 성공)의 CI APK**를 씁니다.
-   M 2초, 비상 정지 조합, S118/S119가 모두 들어 있습니다(64비트 `QGroundControl64.apk`). 조이스틱 코드는 `simple_ui_v1_2026120402`와 같습니다.
+   **태그 `simple_ui_v1_2026120601`(브랜치 `feature/simple-ui-v1.2`)의 CI APK**를 씁니다(64비트 `QGroundControl64.apk`,
+   앱 버전 표시는 V02.00.00BT03 그대로). 이전 태그 `simple_ui_v1_2026120501`에 더해 code-review 3차 조이스틱 수정 3건이 들어 있습니다:
+   - #6 M: RTL·Smart RTL·AutoRTL·Land 중에는 2초 이상 눌러야 Position Hold (T13)
+   - #12 다이얼: S95 스틱 보정 뒤에도 다이얼 축이 전체 범위를 유지 (T8)
+   - #5 비상 정지 조합: EasyGripper로 확인된 장치(내장 컨트롤 또는 EG 시스템 이미지)에서만 켜짐, 앱 시작 로그 `EasyGripper identity` (T19, **T18보다 먼저**)
    그 뒤 코드가 바뀌면 새 태그 빌드(push·태그는 사용자 확인 뒤)를 만들어 이 칸을 고칩니다.
-   **2026-12-05: code-review 3차 조이스틱 수정 3건(#6 M, #12 다이얼, #5 비상 정지 장치 확인, `9ecc0e3d2`..`b0529c191`)이 위 태그 뒤에 있습니다.** 새 태그 빌드가 나오면 그 APK로 T8·T13·T18·T19를 시험합니다.
    **SITL 확인 (2026-12-06, Windows 앱 + 가상 Xbox 패드 `aqgc-build/vpad.py`, `joytest.py`, Z01.08.00): 19/19 통과.** T13 (RTL·Smart RTL·AutoRTL·Land에서 M 0.5 s·1.5 s = 그대로, 2.6 s = Position Hold, 누르는 중 LAND로 바뀌면 무시), T12 / T12b (H 짧게 = 그대로, 2.6 s = RTL, 누르는 중 LAND면 LAND 유지). 실제 EasyGripper에서는 버튼 번호·키 코드만 다시 확인합니다.
    - CI APK 패키지는 `org.mavlink.qgroundcontrolbeta`(양산 앱 `org.Agosdyne.alesqgc`와 따로 설치됨).
    - PR 빌드(debug 서명)와 태그 빌드(release 서명)를 바꿔 설치하려면 먼저 삭제해야 합니다.
@@ -82,10 +84,13 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 찾을 로그 문구:
 - `EasyGripper layout found on <이름> buttons ... dials ...` : 키·축 코드로 버튼·다이얼을 찾음 (없으면 키 하나가 빠진 것: `dumpsys input`으로 확인)
 - `EasyGripper default buttons applied` / `EasyGripper default gimbal dials applied` : 기본 배정 적용
-- `Held action triggered` (H), `Held action triggered (leave RTL)` (M), `Held gimbal down triggered` (C3)
+- `Held action triggered` (H), `Held action triggered (leave return / landing)` (M), `Held gimbal down triggered` (C3)
 - `Held RTL ignored` / `Held Position Hold ignored: mode changed during the hold`
 - `[GimbalFlow] gimbalAxisControl pitch .. yaw ..` (다이얼, `GimbalLog`)
-- `EasyGripper emergency stop combo: buttons <‖> <+>` : 비상 정지 조합 키 등록 (레이아웃을 찾았을 때만; 없으면 조합 없음)
+- `EasyGripper identity: device <이름> vendor <n> product <n> external <true/false> build <빌드> EG image <true/false> -> emergency stop combo on/off` : 장치 확인 결과 (T19, 한 줄 그대로 6장에 기록)
+- `EasyGripper emergency stop combo: buttons <‖> <+>` : 비상 정지 조합 키 등록 (장치 확인이 on일 때만)
+- `EasyGripper key layout on a device not identified as EasyGripper: no emergency stop combo` : 장치 확인 off → T18 불가, 바로 알려 주세요
+- `EasyGripper dial axis <n> had no calibration range: full range set` : 다이얼 보정 복구 (T8, 예전 보정이 남아 있을 때)
 - `Emergency stop combo started` / `Emergency stop combo released before the stop` / `Emergency stop combo: force disarm` (T18)
 
 ## 4. 튜닝 항목과 현재 값
