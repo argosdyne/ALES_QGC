@@ -278,15 +278,32 @@ Rectangle {
             }
             function p(name) { return ctl.parameterExists(-1, name) ? ctl.getParameterFact(-1, name, false) : null }
             property string running: ""       // "" | compass | accel | level | baro
-            property string result: ""        // "" | ok | failed | cancelled
+            property string result: ""        // "" | ok | failed | cancelled | noanswer
             property bool   cancelAsked: false
             property bool   okSeen: false
+            // A calibration whose command or answer was lost, or a drone that went away, kept the page locked (Back and
+            // every category greyed) until the app was closed (code review round 5, cut V37): the lock ends with this
+            // page, and after 45 s without a word from the drone "Stop waiting" ends it by hand.
+            property bool   stalled: false
+            Component.onDestruction: vsp.calRunning = false
+            Timer {
+                id: quietTimer
+                interval: 45000
+                running: sn.running !== "" && sn.result === ""
+                onTriggered: sn.stalled = true
+            }
+            function heard() { stalled = false; if (quietTimer.running) quietTimer.restart() }
+            function giveUp() {
+                if (cancelBtn.enabled) { cancelAsked = true; ctl.cancelCalibration() }
+                result = "noanswer"
+                vsp.calRunning = false
+            }
             readonly property bool levelDone: { var x = p("AHRS_TRIM_X"), y = p("AHRS_TRIM_Y"); return !!x && !!y && (Number(x.rawValue) !== 0 || Number(y.rawValue) !== 0) }
             readonly property bool motDone: { var m = p("COMPASS_MOTCT"); return !!m && Number(m.rawValue) !== 0 }
             readonly property int compassCount: { var n = 0; ["COMPASS_USE", "COMPASS_USE2", "COMPASS_USE3"].forEach(function(k) { var f = sn.p(k); if (f && Number(f.rawValue) !== 0) n++ }); return n }
             function today() { return Qt.formatDate(new Date(), "yyyy-MM-dd") }
             function start(kind) {
-                result = ""; cancelAsked = false; okSeen = false; statusLog.clear(); progress.value = 0; running = kind; vsp.calRunning = true
+                result = ""; cancelAsked = false; okSeen = false; stalled = false; statusLog.clear(); progress.value = 0; running = kind; vsp.calRunning = true
                 if (kind === "compass")    ctl.calibrateCompass()
                 else if (kind === "accel") ctl.calibrateAccel(false)
                 else if (kind === "level") ctl.levelHorizon()
@@ -548,6 +565,7 @@ Rectangle {
                     Item {
                         id: progress
                         property real value: 0
+                        onValueChanged: sn.heard()
                         width: parent.width; height: SimpleTheme.px(16)
                         Rectangle { anchors.fill: parent; radius: height / 2; color: SimpleTheme.surfaceControl }
                         Rectangle { width: parent.width * Math.max(0, Math.min(1, progress.value)); height: parent.height; radius: height / 2; color: SimpleTheme.brandGreen }
@@ -558,7 +576,7 @@ Rectangle {
                         width: parent.width; height: SimpleTheme.px(150)
                         property var lines: []
                         property string lastLine: lines.length ? lines[lines.length - 1] : ""
-                        function append(text) { var l = lines.slice(); l.push(String(text)); if (l.length > 6) l.shift(); lines = l; return true }
+                        function append(text) { var l = lines.slice(); l.push(String(text)); if (l.length > 6) l.shift(); lines = l; sn.heard(); return true }
                         function clear() { lines = [] }
                         Column {
                             width: parent.width
@@ -575,6 +593,7 @@ Rectangle {
                                 wrapMode: Text.WordWrap; size: 22
                                 text: sn.result === "ok" ? ((sn.running === "compass" || sn.running === "accel") ? qsTr("Calibration done. Restart the drone to use it.") : qsTr("Done."))
                                     : sn.result === "cancelled" ? qsTr("Calibration cancelled. Nothing was changed.")
+                                    : sn.result === "noanswer" ? qsTr("The drone did not answer. Restart the drone before you calibrate again.")
                                     : sn.running === "compass" ? qsTr("Calibration failed. Try again away from metal and wind.")
                                     : sn.running === "accel" ? qsTr("Calibration failed. Hold each position still until the next one is asked, then try again.")
                                     : qsTr("Calibration failed. Keep the drone still and try again.") }
@@ -585,6 +604,7 @@ Rectangle {
                                SButton { id: nb; kind: "primary"; text: qsTr("Next"); enabled_: nextBtn.enabled; objectName: "calNext"; onClicked: ctl.nextClicked() } }
                         Item { id: cancelBtn; enabled: false; width: cb.width; height: cb.height; visible: sn.result === ""
                                SButton { id: cb; text: qsTr("Cancel"); enabled_: cancelBtn.enabled; objectName: "calCancel"; onClicked: { sn.cancelAsked = true; ctl.cancelCalibration() } } }
+                        SButton { visible: sn.result === "" && sn.stalled; text: qsTr("Stop waiting"); objectName: "calGiveUp"; onClicked: sn.giveUp() }
                         SButton { visible: sn.result === "ok" && (sn.running === "compass" || sn.running === "accel"); kind: "primary"; text: qsTr("Restart the drone")
                                   onClicked: { vsp._veh.rebootVehicle(); sn.running = ""; sn.result = "" } }
                         SButton { visible: sn.result !== ""; text: qsTr("Close"); objectName: "calClose"; onClicked: { sn.running = ""; sn.result = "" } }
