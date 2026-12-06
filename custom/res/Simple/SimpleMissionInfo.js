@@ -188,6 +188,15 @@ function maxHeight(mission) {
     return m
 }
 
+// a value over a limit, as two number texts that read "over": whole numbers when they differ after rounding, else one
+// decimal, the value rounded up and the limit down (18.05 over 17.5 → "18.1" / "17.5", never "18" / "18")
+function overLimitTexts(value, limit) {
+    if (Math.round(value) > Math.round(limit)) return [String(Math.round(value)), String(Math.round(limit))]
+    var up = Math.ceil(value * 10) / 10, down = Math.floor(limit * 10) / 10
+    if (up <= down) down = up - 0.1
+    return [up.toFixed(1), down.toFixed(1)]
+}
+
 function iconFor(kind) {
     return kind === "lidar" ? "lidar" : kind === "area" ? "grid" : kind === "waypoint" ? "pin" : kind === "corridor" ? "corridor" : kind === "structure" ? "structure" : "folder"
 }

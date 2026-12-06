@@ -8,6 +8,7 @@ import QtPositioning 5.12
 import QGroundControl 1.0
 import "."
 import "SimpleLidarQueue.js" as LidarQueue
+import "SimpleMissionInfo.js" as MissionInfo
 
 Item {
     id: fly
@@ -54,12 +55,13 @@ Item {
     // short message at the bottom centre (S36: arrived, Go here not sent, choose a new target)
     function setHomeText(result, heightAboveHome, ceiling) {
         var u = QGroundControl.unitsConversion
-        function v(m) { return Math.round(u.metersToAppSettingsVerticalDistanceUnits(m)) + " " + u.appSettingsVerticalDistanceUnitsString }
         if (result === 1)  return qsTr("Home point set")
         if (result === 0)  return qsTr("The drone refused the home point")
         if (result === -1) return qsTr("No answer from the drone · the home point may not have changed")
         if (result === -2) return qsTr("Home point not set: no ground height for this point")
-        return qsTr("Home point not set: the drone would be %1 above it, over its altitude fence (%2)").arg(v(heightAboveHome)).arg(v(ceiling))
+        var t = MissionInfo.overLimitTexts(u.metersToAppSettingsVerticalDistanceUnits(heightAboveHome), u.metersToAppSettingsVerticalDistanceUnits(ceiling))
+        var unit = " " + u.appSettingsVerticalDistanceUnitsString
+        return qsTr("Home point not set: the drone would be %1 above it, over its altitude fence (%2)").arg(t[0] + unit).arg(t[1] + unit)
     }
     function toast(text, level) {
         toastBox.text = text

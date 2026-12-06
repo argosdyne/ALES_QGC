@@ -228,4 +228,17 @@ TestCase {
         compare(MissionInfo.iconFor("waypoint"), "pin")
         compare(MissionInfo.iconFor("nonsense"), "folder")
     }
+    // set home over the altitude fence (round 6 #7, SITL 2026-12-07: "18 m over its fence (18 m)")
+    function test_over_limit_texts_always_read_over() {
+        compare(MissionInfo.overLimitTexts(20.05, 19), ["20", "19"])
+        compare(MissionInfo.overLimitTexts(18.05, 17.5), ["18.1", "17.5"])
+        compare(MissionInfo.overLimitTexts(17.52, 17.48), ["18", "17"])
+        compare(MissionInfo.overLimitTexts(17.44, 17.41), ["17.5", "17.4"])
+        compare(MissionInfo.overLimitTexts(17.5, 17.5), ["17.5", "17.4"])
+        for (var i = 0; i < 500; i++) {
+            var lim = Math.random() * 200, val = lim + 0.001 + Math.random() * 3
+            var t = MissionInfo.overLimitTexts(val, lim)
+            verify(Number(t[0]) > Number(t[1]), val + " over " + lim + " → " + t)
+        }
+    }
 }
