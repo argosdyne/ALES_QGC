@@ -3,6 +3,7 @@
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
+import QGroundControl.FactSystem 1.0
 
 QtObject {
     id: s
@@ -83,6 +84,30 @@ QtObject {
     readonly property int    takeoffBlockers: (connected ? 0 : 1) + (gpsLock >= 3 ? 0 : 1) + (isNaN(batteryPct) || batteryPct > 30 ? 0 : 1)
                                              + (sensorsOk ? 0 : 1) + (!ridAvailable || ridGood ? 0 : 1) + (zoneBlocked ? 1 : 0)
                                              + (tethered && !tetherPowerOk ? 1 : 0)
+
+    // Height limit of everything the app sends (S03, S36, S38, tether, plan heights, S39, return altitude; code review
+    // round 5 #12): the app's Maximum altitude, lowered to the drone's altitude fence (FENCE_ALT_MAX - FENCE_MARGIN)
+    // while FENCE_ENABLE = 1 and FENCE_TYPE has the altitude bit. ArduCopter refuses a Go here above FENCE_ALT_MAX
+    // (DO_REPOSITION FAILED) and drops such an altitude target without an answer (SITL Z01.08).
+    // The parameters come through a FactPanelController made once parameters are ready, rebuilt for another drone.
+    property Loader _fenceFpc: Loader {
+        active: s.paramsReady && !!s.vehicle && s.vehicle.apmFirmware
+        sourceComponent: Component { FactPanelController { } }
+    }
+    function _fenceParam(n) { var f = _fenceFpc.item; return f && f.parameterExists(-1, n) ? f.getParameterFact(-1, n, false) : null }
+    readonly property var    _fenceEnable: _fenceFpc.item ? _fenceParam("FENCE_ENABLE")  : null
+    readonly property var    _fenceType:   _fenceFpc.item ? _fenceParam("FENCE_TYPE")    : null
+    readonly property var    _fenceAltMax: _fenceFpc.item ? _fenceParam("FENCE_ALT_MAX") : null
+    readonly property var    _fenceMargin: _fenceFpc.item ? _fenceParam("FENCE_MARGIN")  : null
+    readonly property real   fenceCeilingM: {
+        if (!_fenceEnable || !_fenceType || !_fenceAltMax) return NaN
+        if (Number(_fenceEnable.rawValue) === 0 || (Number(_fenceType.rawValue) & 1) === 0) return NaN
+        var top = Number(_fenceAltMax.rawValue) - (_fenceMargin ? Math.max(0, Number(_fenceMargin.rawValue)) : 0)
+        return isFinite(top) && top > 0 ? top : NaN
+    }
+    readonly property real   appMaxAltM:    Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue)
+    readonly property real   maxAltM:       isFinite(fenceCeilingM) ? Math.min(appMaxAltM, fenceCeilingM) : appMaxAltM
+    readonly property bool   maxAltByFence: isFinite(fenceCeilingM) && fenceCeilingM < appMaxAltM
 
     // QA F5: why the drone returns / lands / stopped a mission, in plain words (Tuleap bug #28582, code reviews 2026-11-21).
     // - Only the flight controller's warnings count (STATUSTEXT from component 1, severity WARNING or worse, no PreArm):
@@ -191,6 +216,8 @@ QtObject {
     }
     // another active drone: nothing of the previous one is kept (latch, hold times, app alert tier; bug #28594)
     onVehicleChanged: {
+        _fenceFpc.active = false
+        _fenceFpc.active = Qt.binding(function() { return s.paramsReady && !!s.vehicle && s.vehicle.apmFirmware })
         _returnLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
         _clearCause()
         _updateReturnLatch()

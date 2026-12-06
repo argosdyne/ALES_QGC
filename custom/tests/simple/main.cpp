@@ -86,6 +86,7 @@ public slots:
         auto* globals = new QQmlPropertyMap(engine);
         globals->insert(QStringLiteral("planMasterControllerFlyView"), QVariant());
         globals->insert(QStringLiteral("guidedControllerFlyView"), QVariant());    // tests set a double (S35 Go here)
+        globals->insert(QStringLiteral("mockParams"), QVariant());    // FactPanelController mock: { NAME: QtObject { rawValue } }
         engine->rootContext()->setContextProperty(QStringLiteral("globals"), globals);
         engine->rootContext()->setContextProperty(QStringLiteral("signingTest"), new SigningTest(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("joystickTest"), new JoystickTest(engine));

@@ -18,7 +18,11 @@ SPanel {
     readonly property var  _units: QGroundControl.unitsConversion
     readonly property var  _fly:   QGroundControl.settingsManager.flyViewSettings
     readonly property real _minM:  Number(_fly.guidedMinimumAltitude.rawValue)
-    readonly property real _maxM:  Number(_fly.guidedMaximumAltitude.rawValue)
+    // the drone's altitude fence lowers the maximum (SimpleVehicleState.fenceCeilingM; NaN = none; code review round 5 #12)
+    property real fenceCeilingM: NaN
+    readonly property real _appMaxM: Number(_fly.guidedMaximumAltitude.rawValue)
+    readonly property real _maxM:  isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
+    readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
     readonly property real _nowM:  vehicle ? Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property string _vu:  _units.appSettingsVerticalDistanceUnitsString
     readonly property bool  _metric: _vu === "m"
@@ -54,6 +58,8 @@ SPanel {
     }
     onVisibleChanged: if (visible) _init()
     Component.onCompleted: _init()
+    // a lower limit while the sheet is open (fence changed) lowers the chosen height too (round 5 #12 SITL check)
+    on_MaxDChanged: if (targetD > _maxD) _set(_maxD)
 
     Column {
         id: col
@@ -129,6 +135,10 @@ SPanel {
                 text: qsTr("Height above the home point · allowed %1 – %2 %3 · the drone then holds position")
                       .arg(sheet._minD).arg(sheet._maxD).arg(sheet._vu)
             }
+        }
+        SText {
+            visible: sheet._byFence; size: 22; color: SimpleTheme.textSecondary
+            text: qsTr("The drone's altitude fence limits the height to %1.").arg(sheet._maxD + " " + sheet._vu)
         }
 
         SSlideConfirm {

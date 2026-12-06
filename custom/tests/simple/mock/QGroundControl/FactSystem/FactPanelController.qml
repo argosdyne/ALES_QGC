@@ -1,6 +1,8 @@
 import QtQuick 2.12
-// Test mock: SimpleMapTapMenu loads a FactPanelController only with a drone (fence check); tests have none.
+// Test mock: pages load a FactPanelController only with a drone. Without globals.mockParams it has no parameters (as
+// before); a test sets globals.mockParams = { NAME: QtObject { property var rawValue } } to give it some.
 QtObject {
-    function parameterExists(component, name) { return false }
-    function getParameterFact(component, name, report) { return null }
+    function _params() { return typeof globals !== "undefined" && globals.mockParams ? globals.mockParams : null }
+    function parameterExists(component, name) { var p = _params(); return !!p && p[name] !== undefined && p[name] !== null }
+    function getParameterFact(component, name, report) { var p = _params(); return p && p[name] !== undefined ? p[name] : null }
 }

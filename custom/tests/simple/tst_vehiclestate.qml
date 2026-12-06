@@ -51,6 +51,7 @@ TestCase {
             signal geoFenceAlertTierChanged(int tier)
             signal fcFenceBreachCountChanged()
             property int    defaultComponentId: 1
+            property bool   apmFirmware: true
             property bool   fcFenceBreach: true
             function fenceStatusBreached() { return fcFenceBreach }
         }
@@ -598,5 +599,44 @@ TestCase {
             s.vehicle = (i % 2) ? null : v
             compare(s.state, (i % 2) ? "disconnected" : "ground")
         }
+    }
+
+    // ---- round 5 #12: height limit = min(app maximum, FENCE_ALT_MAX - FENCE_MARGIN) while the altitude fence is on
+    function _setFence(enable, type, altMax, margin) {
+        var p = {}
+        p.FENCE_ENABLE  = createTemporaryObject(factComp, tc, { rawValue: enable })
+        p.FENCE_TYPE    = createTemporaryObject(factComp, tc, { rawValue: type })
+        p.FENCE_ALT_MAX = createTemporaryObject(factComp, tc, { rawValue: altMax })
+        p.FENCE_MARGIN  = createTemporaryObject(factComp, tc, { rawValue: margin })
+        globals.mockParams = p
+        s.vehicle = null
+        s.vehicle = v
+    }
+    function test_fence_ceiling() {
+        _setFence(1, 7, 100, 2)
+        tryCompare(s, "fenceCeilingM", 98)
+        compare(s.maxAltM, Math.min(98, s.appMaxAltM))
+        compare(s.maxAltByFence, 98 < s.appMaxAltM)
+        globals.mockParams = null
+    }
+    function test_fence_ceiling_off() {
+        _setFence(1, 6, 100, 2)          // no altitude bit
+        verify(isNaN(s.fenceCeilingM))
+        compare(s.maxAltM, s.appMaxAltM)
+        verify(!s.maxAltByFence)
+        _setFence(0, 7, 100, 2)          // fence off
+        verify(isNaN(s.fenceCeilingM))
+        _setFence(1, 7, 200, -5)         // negative margin counts as 0; above the app maximum the app limit stays
+        tryCompare(s, "fenceCeilingM", 200)
+        compare(s.maxAltM, s.appMaxAltM)
+        verify(!s.maxAltByFence)
+        globals.mockParams = null
+    }
+    function test_fence_ceiling_no_params() {
+        globals.mockParams = null
+        s.vehicle = null
+        s.vehicle = v
+        verify(isNaN(s.fenceCeilingM))
+        compare(s.maxAltM, s.appMaxAltM)
     }
 }

@@ -16,6 +16,30 @@ Rectangle {
     property var vehicle: null
     signal changeTargetRequested()
     signal arrived()
+    signal refused()
+
+    // the progress counts only once the drone accepted the Go here (DO_REPOSITION ACCEPTED, Vehicle.gotoLocationResult):
+    // a target above the altitude fence is refused, and the card then closes with a red toast (code review round 5 #12)
+    property bool answered: false
+    function _expectAnswer() { answered = false }
+    onActiveChanged: if (active) _expectAnswer()
+    onTargetChanged: _expectAnswer()
+    // the core reports "no answer" after its retries (~10 s); nothing at all after 15 s = nothing was sent
+    Timer {
+        interval: 15000
+        running: card.active && !card.answered
+        onTriggered: if (card.active && !card.answered) { card.map.clearGotoProgress(); card.refused() }
+    }
+    Connections {
+        target: card.vehicle
+        ignoreUnknownSignals: true
+        function onGotoLocationResult(accepted) {
+            if (!card.active) return
+            if (accepted) { card.answered = true; return }
+            card.map.clearGotoProgress()
+            card.refused()
+        }
+    }
 
     readonly property var  _units:   QGroundControl.unitsConversion
     readonly property var  _guided:  globals.guidedControllerFlyView
@@ -42,7 +66,7 @@ Rectangle {
     readonly property bool obstacleStopped: obstacle && (!isFinite(speed) || speed <= 0.3)
     readonly property bool obstacleAvoiding: obstacle && !obstacleStopped && obstacleOn
 
-    readonly property bool _hoverCandidate: active && !paused && isFinite(remaining) && remaining <= 2 &&
+    readonly property bool _hoverCandidate: active && answered && !paused && isFinite(remaining) && remaining <= 2 &&
                                             !!vehicle && vehicle.flightMode === vehicle.gotoFlightMode && isFinite(speed) && speed <= 0.3
     Timer {
         interval: 2000
@@ -54,10 +78,11 @@ Rectangle {
     function vDist(m) { return isFinite(m) ? Math.round(_units.metersToAppSettingsVerticalDistanceUnits(m)) + " " + _units.appSettingsVerticalDistanceUnitsString : "—" }
 
     function stop()     { if (_guided) _guided.executeAction(_guided.actionPause, null, 0, false) }
-    function resume()   { if (_guided) _guided.executeAction(_guided.actionContinueGoTo, { map: map, vehicle: vehicle, coordinate: target }, 0, false) }
+    function resume()   { _expectAnswer(); if (_guided) _guided.executeAction(_guided.actionContinueGoTo, { map: map, vehicle: vehicle, coordinate: target }, 0, false) }
     // obstacle "Go around": send the same target again; the drone's own avoidance (BendyRuler / Dijkstra) finds the way
     function goAround() {
         if (!_guided || !target.isValid) return
+        _expectAnswer()
         _guided.executeAction(_guided.actionGoto, { coordinate: target, vehicle: vehicle, map: map,
                                                      altitudeMode: map.gotoProgressAltitudeMode }, 0, false)
     }
@@ -81,7 +106,8 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         SText {
             width: parent.width; size: 28; bold: true
-            text: (card.paused ? qsTr("Stopped") : qsTr("Going to point")) + " · " + qsTr("%1 left").arg(card.hDist(card.remaining))
+            text: !card.answered ? qsTr("Waiting for the drone…")
+                  : (card.paused ? qsTr("Stopped") : qsTr("Going to point")) + " · " + qsTr("%1 left").arg(card.hDist(card.remaining))
         }
         SText {
             width: parent.width; size: 21; color: SimpleTheme.textSecondary

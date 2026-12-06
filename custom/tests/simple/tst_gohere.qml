@@ -221,5 +221,32 @@ TestCase {
             verify(s.targetD >= 2 && s.targetD <= 120, "target " + s.targetD)
         }
     }
+
+    // ---- round 5 #12: the drone's altitude fence lowers the maximum (FENCE_ALT_MAX - FENCE_MARGIN)
+    function test_alt_fence_ceiling() {
+        var s = createTemporaryObject(altComp, root, { vehicle: veh, fenceCeilingM: 98 })
+        verify(s._byFence)
+        compare(s._maxD, 98)
+        for (var i = 0; i < 100; i++) s._step(1)
+        compare(s.targetD, 98, "max = fence ceiling, not 120")
+        s._set(9999); compare(s.targetD, 98)
+        var none = createTemporaryObject(altComp, root, { vehicle: veh, fenceCeilingM: 150 })
+        verify(!none._byFence, "a ceiling above the app maximum changes nothing")
+        compare(none._maxD, 120)
+        var off = createTemporaryObject(altComp, root, { vehicle: veh })
+        verify(!off._byFence); compare(off._maxD, 120)
+        s._set(95); s.fenceCeilingM = 30          // lowered while open: the chosen height follows
+        compare(s.targetD, 30)
+    }
+    function test_go_here_fence_ceiling() {
+        veh.altitudeRelative.rawValue = 110
+        var sh = createTemporaryObject(goComp, root, { vehicle: veh, coordinate: veh.coordinate.atDistanceAndAzimuth(300, 0), fenceCeilingM: 98 })
+        verify(sh._byFence)
+        compare(sh._maxM, 98)
+        sh._init()
+        compare(sh.heightM, 98, "the start height is kept under the fence ceiling")
+        sh.fenceCeilingM = 30                     // the fence was lowered while the sheet is open
+        compare(sh.heightM, 30)
+    }
 }
 }

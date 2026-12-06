@@ -305,7 +305,7 @@ Rectangle {
                 title: qsTr("Return-home altitude"); sub: qsTr("The drone climbs to this height before flying home")
                 locked: !safety._rtlAlt || !vs.connected; lockReason: safety._lockMsg
                 SStepper {
-                    unit: "m"; step: 5; from: 5; to: Number(page._flyView.guidedMaximumAltitude.rawValue)
+                    unit: "m"; step: 5; from: 5; to: Math.floor(vs.maxAltM)       // app maximum or the drone's altitude fence (round 5 #12)
                     value: safety._rtlAlt ? Math.round(safety._rtlAlt.rawValue / safety._rtlScale) : 50
                     onEdited: if (safety._rtlAlt) safety._rtlAlt.rawValue = value * safety._rtlScale   // allowed in flight (state rule C)
                 }

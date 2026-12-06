@@ -258,7 +258,7 @@ Item {
             readonly property bool _can: !!fly._guided && fly._guided.showChangeAlt
             readonly property real _alt: fly._veh ? Number(fly._veh.altitudeRelative.rawValue) : NaN
             readonly property real _min: Number(QGroundControl.settingsManager.flyViewSettings.guidedMinimumAltitude.rawValue)
-            readonly property real _max: Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue)
+            readonly property real _max: vs.maxAltM          // app maximum or the drone's altitude fence (round 5 #12)
             readonly property bool _cableNear: isFinite(tetherCard.cableRatio) && tetherCard.cableRatio >= 0.9
             spacing: SimpleTheme.px(8)
             Rectangle {
@@ -481,6 +481,7 @@ Item {
         map: fly._map
         vehicle: fly._veh
         onChangeTargetRequested: fly.toast(qsTr("Tap the map to choose a new point"))
+        onRefused: fly.toast(qsTr("The drone did not accept Go here. It keeps doing what it was doing."), "danger")
         // chime + voice as well (Tuleap bug #36983); silent when Settings › General › Voice alerts is off
         onArrived: {
             fly.toast(qsTr("Arrived — holding position"), "ok"); arrivedClear.restart()
@@ -887,6 +888,7 @@ Item {
     }
     SimpleTakeoffSheet {
         visible: fly.sheet === "takeoff"
+        fenceCeilingM: fly.vs.fenceCeilingM
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         onCloseRequested: fly.closeSheet()
@@ -991,6 +993,7 @@ Item {
     //------------------------------------------------------------------ S35 / S38 sheets
     SimpleGoHereSheet {
         visible: fly.sheet === "gohere"
+        fenceCeilingM: fly.vs.fenceCeilingM
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         vehicle: fly._veh
@@ -1072,6 +1075,7 @@ Item {
     }
     SimpleAltitudeSheet {
         visible: fly.sheet === "altitude"
+        fenceCeilingM: fly.vs.fenceCeilingM
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         vehicle: fly._veh

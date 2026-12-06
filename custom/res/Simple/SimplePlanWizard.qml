@@ -24,7 +24,8 @@ Item {
     readonly property var _plan:    planView._planMasterController
     readonly property var _mission: _plan ? _plan.missionController : null
     readonly property var _cam:     survey ? survey.cameraCalc : null
-    readonly property real _maxAlt: Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue)
+    // app maximum, or the drone's altitude fence when it is lower (code review round 5 #12): plan heights, S39 limit
+    readonly property real _maxAlt: vs ? vs.maxAltM : Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue)
     // drone geofence (ArduPilot FENCE_ENABLE / FENCE_RADIUS) for the default area size (Tuleap bug #28585)
     readonly property var  _veh:    QGroundControl.multiVehicleManager.activeVehicle
     // FactPanelController binds to the vehicle it is created with: create it again for another active drone

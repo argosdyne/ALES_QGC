@@ -127,3 +127,30 @@ drone becomes active, before anything was read (found in the SITL check of round
 |---|---|---|
 | S32 Upload (button, upload(), core uploadMyZonesFence) | 5 #9 | fixed, SITL: "Reading…" during a 402-item read |
 | S39 Send (drone row and Send) | 5 #9 | fixed (same property) |
+
+## 10. A height limit that ignores the drone's own limit
+
+Every height the app lets the pilot choose (take-off, change altitude, Go here, return height, plan altitudes, tether)
+must stay under the drone's altitude fence: `min(app maximum, FENCE_ALT_MAX − FENCE_MARGIN)` while FENCE_ENABLE ≠ 0 and
+FENCE_TYPE has bit 1. Z01.08 refuses a DO_REPOSITION above FENCE_ALT_MAX and drops an altitude target above it
+without any answer, so a higher choice looks sent but nothing happens.
+
+- Use `vs.maxAltM` (SimpleVehicleState: `fenceCeilingM`, `maxAltByFence`); a sheet that is tested alone takes
+  `fenceCeilingM` from its parent and shows "The drone's altitude fence limits the height to …" while it applies.
+- Static check: a page that reads `guidedMaximumAltitude.rawValue` without `fenceCeilingM` / `maxAltM` fails.
+
+| Place | Round | State |
+|---|---|---|
+| S03 take-off, S38 change altitude, S36 Go here sheet (max + hint) | 5 #12 | fixed, tests in tst_gohere / tst_vehiclestate |
+| S23 / S40–S42 wizard altitudes, S39 max altitude, Settings return height, tether height | 5 #12 (class) | fixed |
+
+## 11. A command whose answer is not read
+
+A command that the drone can refuse must show its result from the drone's answer, not from "sent". The core already
+has the answer in a MAV command result handler: give it to QML with a signal and show a refusal in red.
+
+- Core: `Vehicle.gotoLocationResult(accepted)` (ArduPilot DO_REPOSITION; UNSUPPORTED = the mission item fallback).
+
+| Place | Round | State |
+|---|---|---|
+| S36 Go here progress: "Waiting for the drone…" until ACCEPTED; refused / no answer in 15 s → card closes, red toast | 5 #12 | fixed |

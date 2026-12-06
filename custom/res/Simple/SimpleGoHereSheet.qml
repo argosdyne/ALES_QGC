@@ -24,7 +24,11 @@ SPanel {
     readonly property var  _fly:    QGroundControl.settingsManager.flyViewSettings
     readonly property var  _app:    QGroundControl.settingsManager.appSettings
     readonly property real _minM:   Number(_fly.guidedMinimumAltitude.rawValue)
-    readonly property real _maxM:   Number(_fly.guidedMaximumAltitude.rawValue)
+    // the drone's altitude fence lowers the maximum (SimpleVehicleState.fenceCeilingM; NaN = none; code review round 5 #12)
+    property real fenceCeilingM: NaN
+    readonly property real _appMaxM: Number(_fly.guidedMaximumAltitude.rawValue)
+    readonly property real _maxM:   isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
+    readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
     readonly property real _nowM:   vehicle ? Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property real _homeAMSL: vehicle ? Number(vehicle.altitudeAMSL.rawValue) - Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property real distance: vehicle && vehicle.coordinate.isValid && coordinate.isValid ? vehicle.coordinate.distanceTo(coordinate) : NaN
@@ -59,6 +63,8 @@ SPanel {
     }
     onVisibleChanged: if (visible) _init()
     Component.onCompleted: _init()
+    // a lower limit while the sheet is open (fence changed) lowers the chosen height too (round 5 #12 SITL check)
+    on_MaxMChanged: if (heightM > _maxM) heightM = _toM(Math.floor(_toDisp(_maxM)))
 
     function send() {
         if (typeof recheck === "function") {
@@ -71,7 +77,8 @@ SPanel {
         }
         var g = globals.guidedControllerFlyView
         if (!g || !_ok || !map) { sent(false); return }
-        var target = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, heightM + _homeAMSL)
+        var h = Math.max(_minM, Math.min(_maxM, heightM))
+        var target = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, h + _homeAMSL)
         g.executeAction(g.actionGoto, {
             coordinate:   target,
             vehicle:      vehicle,
@@ -102,6 +109,10 @@ SPanel {
                     size: 22; color: SimpleTheme.textSecondary
                     text: qsTr("Now %1 · allowed %2 – %3").arg(Math.round(sheet._toDisp(sheet._nowM)) + " " + sheet._vu)
                           .arg(Math.ceil(sheet._toDisp(sheet._minM))).arg(Math.floor(sheet._toDisp(sheet._maxM)) + " " + sheet._vu)
+                }
+                SText {
+                    visible: sheet._byFence; size: 22; color: SimpleTheme.textSecondary
+                    text: qsTr("The drone's altitude fence limits the height to %1.").arg(Math.floor(sheet._toDisp(sheet._maxM)) + " " + sheet._vu)
                 }
             }
         }

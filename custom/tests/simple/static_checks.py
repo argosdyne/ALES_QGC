@@ -408,6 +408,10 @@ def check_safety_patterns():
         for m in re.finditer(r'initialPlanRequestComplete', code):
             fail('safety', '%s:%d uses initialPlanRequestComplete (forced true at connect): use initialConnectComplete'
                  % (name, code.count('\n', 0, m.start()) + 1))
+        # 7. a height limit is the app maximum AND the drone's altitude fence: a page that reads guidedMaximumAltitude
+        #    must also use fenceCeilingM / maxAltM (round 5 #12: Go here above FENCE_ALT_MAX refused, progress shown)
+        if re.search(r'guidedMaximumAltitude\.rawValue', code) and not re.search(r'\b(fenceCeilingM|maxAltM)\b', code):
+            fail('safety', '%s reads guidedMaximumAltitude without the drone altitude fence (fenceCeilingM / maxAltM)' % name)
 
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}
