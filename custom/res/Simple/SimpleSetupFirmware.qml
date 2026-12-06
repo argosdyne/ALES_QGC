@@ -28,12 +28,25 @@ Flickable {
         statusLog.clear(); progress.value = 0
         phase = "replug"
         log("Install started: " + fileName)
-        if (_veh) _veh.vehicleLinkManager.autoDisconnect = true
         // FirmwareUpgradeController exists only in desktop builds: it is named only in SimpleFirmwareController.qml,
         // loaded here, so this file still compiles on Android (see that file)
         ctlLoader.setSource("SimpleFirmwareController.qml", { progressBar: progress, statusLog: statusLog })
         if (ctlLoader.item) ctlLoader.item.startBoardSearch()
     }
+
+    // The connected drone is closed (not "link lost") when its link drops only while a board found on USB restarts
+    // into the bootloader, as the classic page did on boardFound. Set it then, and undo it on every way out, or a
+    // later radio dropout makes the drone vanish without the link-lost warning and actions (code review round 5 #4).
+    property var _autoDiscVeh: null
+    function setAutoDisconnect(on) {
+        if (on) {
+            if (_veh && !_veh.armed) { _veh.vehicleLinkManager.autoDisconnect = true; _autoDiscVeh = _veh }
+        } else {
+            if (_autoDiscVeh) _autoDiscVeh.vehicleLinkManager.autoDisconnect = false   // a closed vehicle reads null
+            _autoDiscVeh = null
+        }
+    }
+    Component.onDestruction: setAutoDisconnect(false)
 
     Loader {
         id: ctlLoader
@@ -43,10 +56,11 @@ Flickable {
     Connections {
         target: ctlLoader.item
         ignoreUnknownSignals: true
+        function onBoardFound()            { fw.setAutoDisconnect(true) }
         function onShowFirmwareSelectDlg() { fw.phase = "flashing"; fw.ctl.flashFirmwareUrl(fw.file) }
-        function onFlashComplete()         { fw.phase = "done";   fw.log("Installed: " + fw.fileName) }
-        function onError()                 { fw.phase = "failed"; fw.log("Install failed: " + fw.fileName) }
-        function onFlashCancelled()        { fw.phase = "" }
+        function onFlashComplete()         { fw.phase = "done";   fw.setAutoDisconnect(false); fw.log("Installed: " + fw.fileName) }
+        function onError()                 { fw.phase = "failed"; fw.setAutoDisconnect(false); fw.log("Install failed: " + fw.fileName) }
+        function onFlashCancelled()        { fw.phase = "";       fw.setAutoDisconnect(false) }
     }
 
     QGCFileDialog {
@@ -154,7 +168,7 @@ Flickable {
                                         SText { width: statusLog.width; text: modelData; size: 20; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap } } }
                 }
                 SButton { visible: fw.phase === "replug"; designHeight: 64; textSize: 22; text: qsTr("Cancel")
-                          onClicked: { if (fw.ctl) fw.ctl.cancel(); fw.phase = ""; fw.log("Install cancelled: " + fw.fileName) } }
+                          onClicked: { if (fw.ctl) fw.ctl.cancel(); fw.phase = ""; fw.setAutoDisconnect(false); fw.log("Install cancelled: " + fw.fileName) } }
             }
         }
         SNotice { visible: fw.desktop; level: "warn"
