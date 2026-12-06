@@ -145,8 +145,9 @@ public:
 
     void updateGeoAwareness();
 
+    // runs in a worker thread: every drone value is read by the caller on the main thread (code review round 6 #12)
     void checkDroneAndGeoZoneSafe(const QList<Polyhedron>& zoneList, const QList<AqgcZoneMeta>& meta,
-                                  double lat, double lon, double alt, double alarmDistance);
+                                  double lat, double lon, double alt, double amsl, double alarmDistance);
 
     void checkDroneAndGeoZoneSafe(double lat, double lon, double alt, double alarmDistance);
 

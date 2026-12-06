@@ -104,6 +104,8 @@ static void aqgcSetZoneInfo(QObject* shape, const QJsonObject& props, const QStr
 
 #include <CGAL/Delaunay_triangulation_3.h>
 #include <QtConcurrent>
+#include <QMutex>
+#include <QThread>
 
 #include <QReadWriteLock>
 #include <CGAL/Triangle_3.h>
@@ -138,6 +140,27 @@ QList<AqgcZoneMeta> _noFlyZoneMeta;
 //QList<AABB_tree> _AABBZoneList;
 
 QReadWriteLock _zoneLock; // 클래스 멤버로 선언
+
+// AQGC: the active drone's position for code that runs in a worker thread (zone parsing). A Vehicle may only be read
+// on the main thread (it can be deleted there at any time): the main thread keeps this copy (code review round 6 #12).
+static QMutex         s_droneSnapLock;
+static QGeoCoordinate s_droneSnap;
+static void _snapDrone()        // main thread only
+{
+    QGeoCoordinate pos;
+    MultiVehicleManager* manager = qgcApp()->toolbox()->multiVehicleManager();
+    Vehicle* vehicle = manager ? manager->activeVehicle() : nullptr;
+    if (vehicle) {
+        pos = QGeoCoordinate(vehicle->latitude(), vehicle->longitude());
+    }
+    QMutexLocker locker(&s_droneSnapLock);
+    s_droneSnap = pos;
+}
+static QGeoCoordinate _droneSnap()
+{
+    QMutexLocker locker(&s_droneSnapLock);
+    return s_droneSnap;
+}
 
 struct GeoZone {
     Polyhedron polyhedron;
@@ -417,6 +440,8 @@ FlightZoneManager::FlightZoneManager() : manager(new QNetworkAccessManager(this)
         double droneLat = manager->activeVehicle()->latitude();
         double droneLon = manager->activeVehicle()->longitude();
         double droneAlt = manager->activeVehicle()->altitudeRelative()->rawValue().toDouble();
+        double droneAmsl = manager->activeVehicle()->altitudeAMSL()->rawValue().toDouble();
+        _snapDrone();
 
         double alarmDistance = _settingsManager->flyViewSettings()->alarmDistance()->rawValue().toDouble();
 
@@ -431,7 +456,7 @@ FlightZoneManager::FlightZoneManager() : manager(new QNetworkAccessManager(this)
         // 백그라운드에서 거리 계산
         QtConcurrent::run([=]() {
             try {
-                checkDroneAndGeoZoneSafe(noFlyZones, zoneMeta, droneLat, droneLon, droneAlt, alarmDistance);
+                checkDroneAndGeoZoneSafe(noFlyZones, zoneMeta, droneLat, droneLon, droneAlt, droneAmsl, alarmDistance);
             }catch (const std::exception& e) {
                 qWarning() << "Exception in checkDroneAndGeoZoneSafe QtConcurrent::run:" << e.what();
             } catch (...) {
@@ -527,6 +552,7 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
             _setZoneError(QString());
             const QGeoRectangle area(QGeoCoordinate(reply->property("aqgcN").toDouble(), reply->property("aqgcW").toDouble()),
                                      QGeoCoordinate(reply->property("aqgcS").toDouble(), reply->property("aqgcE").toDouble()));
+            _snapDrone();       // the worker below reads the drone position from this copy
             QtConcurrent::run([=]() {
                 try {
                 }
@@ -878,21 +904,17 @@ Point_3 FlightZoneManager::approximatePolyhedronCenter(const Polyhedron& poly) {
 
 
 void FlightZoneManager::checkDroneAndGeoZoneSafe(const QList<Polyhedron>& zoneList, const QList<AqgcZoneMeta>& meta,
-                                                 double lat, double lon, double alt,
+                                                 double lat, double lon, double alt, double amsl,
                                                  double alarmDistance)
 {
+    // worker thread: only the values the main thread read (the Vehicle may be deleted meanwhile, round 6 #12)
     QtConcurrent::run([=]() {
         try {
-            MultiVehicleManager* manager = qgcApp()->toolbox()->multiVehicleManager();
-            if(manager){
-                if(manager->activeVehicle()){
-                    double droneLat = 0.0;  // Drone's latitude
-                    double droneLon = 0.0; // Drone's longitude
-                    double droneAlt = 0.0;  // Drone's altitude
-
-                    droneLat = manager->activeVehicle()->latitude();
-                    droneLon = manager->activeVehicle()->longitude();
-                    droneAlt = manager->activeVehicle()->altitudeRelative()->rawValue().toDouble();
+            {
+                {
+                    double droneLat = lat;  // Drone's latitude
+                    double droneLon = lon;  // Drone's longitude
+                    double droneAlt = alt;  // Drone's altitude
 
                     if (std::isnan(droneLat) || std::isnan(droneLon) || std::isnan(droneAlt)) {
                         //qWarning() << "Received NaN for vehicle position. Using default values.";
@@ -908,7 +930,7 @@ void FlightZoneManager::checkDroneAndGeoZoneSafe(const QList<Polyhedron>& zoneLi
 
                     // AQGC Simple UI: one structured result per check (zoneStatus signal)
                     // AMSL bands (ED-318 AMSL / WGS84) are compared with the drone's altitude above sea level
-                    double droneAmsl = manager->activeVehicle()->altitudeAMSL()->rawValue().toDouble();
+                    double droneAmsl = amsl;
                     if (std::isnan(droneAmsl)) droneAmsl = droneAlt;
                     const Point_3 dronePointAmsl = latLonAltToCartesian(droneLat, droneLon, droneAmsl);
                     auto rankOf = [&meta](int idx) {
@@ -1572,14 +1594,8 @@ void FlightZoneManager::parseGeometryAndSave(
 #if true
     if (type == "MultiPolygon") {
 
-        // 드론 위치 가져오기
-        MultiVehicleManager* manager = qgcApp()->toolbox()->multiVehicleManager();
-        QGeoCoordinate dronePos;
-
-        if (manager && manager->activeVehicle()) {
-            dronePos = QGeoCoordinate(manager->activeVehicle()->latitude(),
-                                      manager->activeVehicle()->longitude());
-        }
+        // 드론 위치 가져오기 (copy kept by the main thread: this also runs in a worker thread, round 6 #12)
+        const QGeoCoordinate dronePos = _droneSnap();
 
         double maxDistanceMeters = 10000;   // 10 km
 
@@ -1650,6 +1666,9 @@ void FlightZoneManager::parseGeometryAndSave(
 
 #if true
 void FlightZoneManager::processJsonFile(const QString& filePath) {
+    if (QThread::currentThread() == thread()) {
+        _snapDrone();
+    }
 
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
