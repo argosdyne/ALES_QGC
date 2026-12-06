@@ -496,10 +496,6 @@
         <translation>밀어서 여기를 홈으로 설정</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>홈 위치를 드론에 보냈습니다</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>LiDAR 기록을 시작할 수 없음</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>드론이 여기로 이동을 받지 않았습니다. 드론은 하던 일을 계속합니다.</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>홈 위치를 설정했습니다</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>드론이 홈 위치를 거부했습니다</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>드론 응답 없음 · 홈 위치가 바뀌지 않았을 수 있습니다</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>홈 위치 설정 안 됨: 이 지점의 지면 높이를 알 수 없습니다</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>홈 위치 설정 안 됨: 드론이 그 위로 %1, 고도 펜스(%2)보다 높아집니다</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>홈 위치 설정 중…</translation>
     </message>
 </context>
 <context>

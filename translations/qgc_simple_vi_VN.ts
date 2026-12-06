@@ -496,10 +496,6 @@
         <translation>Trượt để đặt Home Point tại đây</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>Đã gửi Home Point tới drone</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>LiDAR không thể bắt đầu ghi</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>Drone không nhận lệnh Bay tới đây. Drone tiếp tục việc đang làm.</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>Đã đặt Home Point</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>Drone từ chối Home Point</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>Drone không phản hồi · Home Point có thể chưa thay đổi</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>Chưa đặt Home Point: không có độ cao mặt đất tại điểm này</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>Chưa đặt Home Point: drone sẽ cao hơn điểm đó %1, vượt hàng rào độ cao (%2)</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>Đang đặt Home Point…</translation>
     </message>
 </context>
 <context>

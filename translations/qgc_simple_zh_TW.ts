@@ -496,10 +496,6 @@
         <translation>滑動以將返航點設於此</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>已將返航點傳送至無人機</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>LiDAR 無法開始記錄</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>無人機未接受「飛往此處」。無人機會繼續先前的動作。</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>已設定返航點</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>無人機拒絕了返航點</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>無人機沒有回應 · 返航點可能未變更</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>未設定返航點：此地點沒有地面高度</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>未設定返航點：無人機會比該點高 %1，超過高度圍欄（%2）</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>正在設定返航點…</translation>
     </message>
 </context>
 <context>

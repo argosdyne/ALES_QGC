@@ -496,10 +496,6 @@
         <translation>Wischen, um den Startpunkt hier zu setzen</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>Startpunkt an die Drohne gesendet</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>LiDAR kann die Aufnahme nicht starten</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>Die Drohne hat „Hierhin fliegen“ nicht angenommen. Sie macht weiter wie bisher.</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>Startpunkt gesetzt</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>Die Drohne hat den Startpunkt abgelehnt</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>Keine Antwort der Drohne · Startpunkt evtl. unverändert</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>Startpunkt nicht gesetzt: keine Geländehöhe für diesen Punkt</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>Startpunkt nicht gesetzt: Die Drohne wäre %1 darüber, über ihrem Höhenzaun (%2)</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>Startpunkt wird gesetzt…</translation>
     </message>
 </context>
 <context>

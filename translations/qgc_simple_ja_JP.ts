@@ -496,10 +496,6 @@
         <translation>スライドしてここをホームに設定</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>ホームポイントを機体に送信しました</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>LiDAR の記録を開始できません</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>機体は「ここへ飛行」を受け付けませんでした。機体はそれまでの動作を続けます。</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>ホームポイントを設定しました</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>ドローンがホームポイントを拒否しました</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>ドローンの応答なし · ホームポイントは変わっていない可能性があります</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>ホームポイント未設定：この地点の地面の高さが不明です</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>ホームポイント未設定：ドローンがその地点から %1 上になり、高度フェンス（%2）を超えます</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>ホームポイントを設定中…</translation>
     </message>
 </context>
 <context>

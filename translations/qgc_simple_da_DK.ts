@@ -496,10 +496,6 @@
         <translation>Skub for at sætte hjem her</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>Hjemsted sendt til dronen</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>LiDAR kan ikke starte optagelse</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>Dronen accepterede ikke “Flyv hertil”. Den fortsætter med det, den var i gang med.</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>Hjemsted angivet</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>Dronen afviste hjemstedet</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>Intet svar fra dronen · hjemstedet er måske ikke ændret</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>Hjemsted ikke angivet: ingen terrænhøjde for dette punkt</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>Hjemsted ikke angivet: dronen ville være %1 over det, over sit højdehegn (%2)</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>Angiver hjemsted…</translation>
     </message>
 </context>
 <context>

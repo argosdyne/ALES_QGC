@@ -496,10 +496,6 @@
         <translation>Deslize para definir o ponto de origem aqui</translation>
     </message>
     <message>
-        <source>Home point sent to the drone</source>
-        <translation>Ponto de origem enviado ao drone</translation>
-    </message>
-    <message>
         <source>LiDAR can't start recording</source>
         <translation>O LiDAR não consegue iniciar a gravação</translation>
     </message>
@@ -766,6 +762,30 @@
     <message>
         <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
         <translation>O drone não aceitou “Ir para cá”. Ele continua fazendo o que estava fazendo.</translation>
+    </message>
+    <message>
+        <source>Home point set</source>
+        <translation>Ponto de origem definido</translation>
+    </message>
+    <message>
+        <source>The drone refused the home point</source>
+        <translation>O drone recusou o ponto de origem</translation>
+    </message>
+    <message>
+        <source>No answer from the drone · the home point may not have changed</source>
+        <translation>Sem resposta do drone · o ponto de origem pode não ter mudado</translation>
+    </message>
+    <message>
+        <source>Home point not set: no ground height for this point</source>
+        <translation>Ponto de origem não definido: sem altura do terreno neste ponto</translation>
+    </message>
+    <message>
+        <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
+        <translation>Ponto de origem não definido: o drone ficaria %1 acima dele, acima da cerca de altitude (%2)</translation>
+    </message>
+    <message>
+        <source>Setting the home point…</source>
+        <translation>Definindo o ponto de origem…</translation>
     </message>
 </context>
 <context>
