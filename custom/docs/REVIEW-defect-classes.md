@@ -70,7 +70,7 @@ rebuilt when its source changes (vehicle switch, reconnect, re-read mission).
 | Place | Round | State |
 |---|---|---|
 | S76 "Undo changes in this flight" baseline | 4 #12 | fixed (outside the page) |
-| S92 Continue from waypoint N | 5 #13 | open (group C) |
+| S92 Continue from waypoint N: live showResumeMission at the same waypoint (button + tap); core: no resume mission from 0–1 items | 5 #13 | fixed, tests in tst_missionresult.qml |
 | FactPanelController Loaders keep the old vehicle after a switch | 5 cut 1 | open |
 
 ## 6. Zone / distance checks on a different shape than the one flown

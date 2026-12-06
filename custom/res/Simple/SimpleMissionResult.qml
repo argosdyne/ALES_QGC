@@ -52,6 +52,10 @@ Rectangle {
     // generateResumeMission returns without a signal during a transfer or with a jump in the mission
     Timer { id: resumeTimeout; interval: 20000; onTriggered: if (mr.resuming) { mr.resuming = false; mr.resumeFailed = true } }
     property bool   canResume: false                  // classic showResumeMission at the decision
+    // checked again now: a battery swap / reboot can clear the drone's mission (MIS_OPTIONS 1) or a re-read can move the
+    // resume point after the decision, so Continue needs the live showResumeMission at the same waypoint (round 5 #13)
+    readonly property bool resumeNow: !!guided && guided.showResumeMission && guided._resumeMissionIndex === resumeIndex
+    readonly property bool _reading: !!guided && guided._missionSyncInProgress
     property bool   stoppedInAir: false               // disarmed in the air (emergency stop, crash)
     property real   _altAtDisarm: NaN
     readonly property bool logSaved: !!QGroundControl.settingsManager.appSettings.telemetrySave.rawValue
@@ -170,12 +174,16 @@ Rectangle {
             }
         }
         SText {
+            objectName: "missionNote"
             width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
             text: (mr.logSaved ? qsTr("Flight log saved.") + " " : "")
                 + (mr.resumed ? qsTr("Ready: the next flight starts at waypoint %1.").arg(mr.resumeIndex)
                    : mr.resuming ? qsTr("Sending the rest of the mission to the drone…")
                    : mr.resumeFailed ? qsTr("The drone did not take the rest of the mission. Check the connection and tap Continue again.")
                    : mr.finished || !mr.canResume ? qsTr("The mission stays on the drone: Start mission flies it again.")
+                   : mr._reading ? qsTr("Reading the drone's mission…")
+                   : !mr.resumeNow && !!mr.vs && mr.vs.connected
+                     ? qsTr("The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.")
                    : qsTr("Next flight can continue from waypoint %1 (photos already taken are kept).").arg(mr.resumeIndex))
         }
         Flow {
@@ -207,9 +215,11 @@ Rectangle {
                 readonly property bool _close: mr.finished || mr.resumed || !mr.canResume
                 icon: _close ? "" : "plan"
                 text: _close ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)
-                enabled_: _close || (!mr.resuming && !!mr.vs && mr.vs.connected)      // not while sending, not without a link
+                // not while sending, not without a link, not when the drone's mission changed since the decision
+                enabled_: _close || (!mr.resuming && !!mr.vs && mr.vs.connected && mr.resumeNow)
                 onClicked: {
                     if (_close) { mr.shown = false; return }
+                    if (!mr.resumeNow) return
                     mr.resumeFailed = false
                     mr.resuming = true
                     resumeTimeout.restart()
