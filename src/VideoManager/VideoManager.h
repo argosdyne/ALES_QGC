@@ -169,6 +169,12 @@ protected:
     VideoReceiver*          _videoReceiver[3]       = { nullptr, nullptr, nullptr };
     void*                   _videoSink[3]           = { nullptr, nullptr, nullptr };
     QString                 _videoUri[3];
+    // a sign-in the camera put in the address it reported (VIDEO_STREAM_INFORMATION): in memory only, never stored or
+    // logged; used when no Camera sign-in is set for that host (code review round 5, cut V30)
+    QString                 _camSignInHost[3];
+    QString                 _camSignInUser[3];
+    QString                 _camSignInPassword[3];
+    void                    _rememberCameraSignIn(unsigned id, const QString& reportedUri);
     // FIXME: AV: _videoStarted seems to be access from 3 different threads, from time to time
     // 1) Video Receiver thread
     // 2) Video Manager/main app thread

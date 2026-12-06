@@ -40,7 +40,10 @@ public:
     Q_PROPERTY(qreal        hfov                READ hfov               NOTIFY infoChanged)
     Q_PROPERTY(bool         isThermal           READ isThermal          NOTIFY infoChanged)
 
-    QString uri             () { return QString(_streamInfo.uri);  }
+    /// the camera's address without a sign-in (user:password@), safe for logs, settings and the screen
+    /// (code review round 5, cut V24); uriWithSignIn() only for the video receiver's credentials (cut V30)
+    QString uri             ();
+    QString uriWithSignIn   () const { return QString(_streamInfo.uri); }
     QString name            () { return QString(_streamInfo.name); }
     qreal   aspectRatio     () const;
     qreal   hfov            () const{ return _streamInfo.hfov; }

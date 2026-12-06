@@ -2104,11 +2104,12 @@ QGCCameraControl::handleVideoInfo(const mavlink_video_stream_information_t* vi)
         vi = &normalizedInfo;
     }
 
-    qCDebug(CameraControlLog) << "handleVideoInfo:" << vi->stream_id << vi->uri;
+    const QString viUri = VideoSettings::withoutUserInfo(_mavlinkFixedString(vi->uri, sizeof(vi->uri)));   // logs and the LastRtsp key: no sign-in
+    qCDebug(CameraControlLog) << "handleVideoInfo:" << vi->stream_id << viUri;
     // The camera definition belongs to the primary EO stream. Alternating EO
     // and IR metadata must not invalidate/reload it on every response.
     if (!isGremsyIrStream) {
-        _checkRtspChangeAndInvalidateCache(_mavlinkFixedString(vi->uri, sizeof(vi->uri)));
+        _checkRtspChangeAndInvalidateCache(viUri);
     }
     _expectedCount = vi->count;
     qCDebug(CameraControlLog) << "THERMAL_TRACE"
@@ -2118,7 +2119,7 @@ QGCCameraControl::handleVideoInfo(const mavlink_video_stream_information_t* vi)
             << "count" << vi->count
             << "type" << vi->type
             << "flags" << vi->flags
-            << "uri" << vi->uri
+            << "uri" << viUri
             << "existingStreams" << _streams.count();
     if(!_findStream(vi->stream_id, false)) {
         qCDebug(CameraControlLog) << "Create stream handler for stream ID:" << vi->stream_id;
@@ -3152,6 +3153,11 @@ QGCCameraControl::mode()
 }
 
 //-----------------------------------------------------------------------------
+QString QGCVideoStreamInfo::uri()
+{
+    return VideoSettings::withoutUserInfo(QString(_streamInfo.uri));
+}
+
 QGCVideoStreamInfo::QGCVideoStreamInfo(QObject* parent, const mavlink_video_stream_information_t *si)
     : QObject(parent)
 {

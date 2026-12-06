@@ -960,7 +960,8 @@ VideoManager::_updateSettings(unsigned id)
         QGCVideoStreamInfo* pInfo = _activeVehicle->cameraManager()->currentStreamInstance();
         if(pInfo) {
             if (id == 0) {
-                qCDebug(VideoManagerLog) << "Configure primary stream:" << VideoSettings::withoutUserInfo(pInfo->uri());
+                qCDebug(VideoManagerLog) << "Configure primary stream:" << pInfo->uri();
+                _rememberCameraSignIn(0, pInfo->uriWithSignIn());
                 switch(pInfo->type()) {
                     case VIDEO_STREAM_TYPE_RTSP:
                     {                       
@@ -1025,6 +1026,7 @@ VideoManager::_updateSettings(unsigned id)
             else if (id == 1) { //-- Thermal stream (if any)
                 QGCVideoStreamInfo* pTinfo = _activeVehicle->cameraManager()->thermalStreamInstance();
                 if (pTinfo) {
+                    _rememberCameraSignIn(1, pTinfo->uriWithSignIn());
                     qCDebug(VideoManagerLog) << "Configure secondary stream:" << pTinfo->uri();
                     qCDebug(VideoManagerLog) << "THERMAL_TRACE"
                             << "updateSettings.thermal"
@@ -1112,6 +1114,25 @@ VideoManager::_updateSettings(unsigned id)
             << "videoUri" << _videoUri[0]
             << "settingsChanged" << settingsChanged;
     return settingsChanged;
+}
+
+//-----------------------------------------------------------------------------
+void
+VideoManager::_rememberCameraSignIn(unsigned id, const QString& reportedUri)
+{
+    if (id > 2) {
+        return;
+    }
+    const QUrl u(reportedUri);
+    if (u.isValid() && !u.host().isEmpty() && (!u.userName().isEmpty() || !u.password().isEmpty())) {
+        _camSignInHost[id]     = u.host();
+        _camSignInUser[id]     = u.userName(QUrl::FullyDecoded);
+        _camSignInPassword[id] = u.password(QUrl::FullyDecoded);
+    } else {
+        _camSignInHost[id].clear();
+        _camSignInUser[id].clear();
+        _camSignInPassword[id].clear();
+    }
 }
 
 //-----------------------------------------------------------------------------
@@ -1348,6 +1369,12 @@ VideoManager::_startReceiver(unsigned id)
                     && target.host().compare(configured.host(), Qt::CaseInsensitive) == 0) {
                 signInUser     = (id == 2 ? _videoSettings->fpvUser() : _videoSettings->rtspUser())->rawValue().toString();
                 signInPassword = (id == 2 ? _videoSettings->fpvPassword() : _videoSettings->rtspPassword())->rawValue().toString();
+            }
+            if (signInUser.isEmpty() && signInPassword.isEmpty() && target.scheme() == QStringLiteral("rtsp")
+                    && !_camSignInHost[id].isEmpty() && target.host().compare(_camSignInHost[id], Qt::CaseInsensitive) == 0) {
+                // no Camera sign-in set: the one the camera reported with its own address, only to that host
+                signInUser     = _camSignInUser[id];
+                signInPassword = _camSignInPassword[id];
             }
             _videoReceiver[id]->setCredentials(signInUser, signInPassword);
             _videoReceiver[id]->start(_videoUri[id], timeout, _lowLatencyStreaming[id] ? -1 : 0);
