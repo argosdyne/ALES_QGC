@@ -40,6 +40,8 @@ public:
 
 
     Q_INVOKABLE void checkOperatorID(const QString& operatorID);
+    /// EU checksum of a typed operator number, without saving anything (checkOperatorID saves operatorIDValid)
+    Q_INVOKABLE bool isEUOperatorIDValid(const QString& operatorID) const { return _isEUOperatorIDValid(operatorID); }
     Q_INVOKABLE void setOperatorID();
 
     // Declare emergency
