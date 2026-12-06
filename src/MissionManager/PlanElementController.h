@@ -56,7 +56,8 @@ public:
 
     /// Removes all from vehicle and controller
     ///     Signals removeAllComplete when done
-    virtual void removeAllFromVehicle(void) = 0;
+    ///     Invokable so a UI can clear only the mission (not fence / rally) on the vehicle (AQGC, round 4 #3)
+    Q_INVOKABLE virtual void removeAllFromVehicle(void) = 0;
 
 signals:
     void supportedChanged       (bool supported);
