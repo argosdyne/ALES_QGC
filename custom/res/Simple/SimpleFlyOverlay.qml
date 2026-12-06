@@ -52,6 +52,15 @@ Item {
     onVideoMainChanged: if (videoMain) { closeTapMenu(); payloadsOpen = false }
 
     // short message at the bottom centre (S36: arrived, Go here not sent, choose a new target)
+    function setHomeText(result, heightAboveHome, ceiling) {
+        var u = QGroundControl.unitsConversion
+        function v(m) { return Math.round(u.metersToAppSettingsVerticalDistanceUnits(m)) + " " + u.appSettingsVerticalDistanceUnitsString }
+        if (result === 1)  return qsTr("Home point set")
+        if (result === 0)  return qsTr("The drone refused the home point")
+        if (result === -1) return qsTr("No answer from the drone · the home point may not have changed")
+        if (result === -2) return qsTr("Home point not set: no ground height for this point")
+        return qsTr("Home point not set: the drone would be %1 above it, over its altitude fence (%2)").arg(v(heightAboveHome)).arg(v(ceiling))
+    }
     function toast(text, level) {
         toastBox.text = text
         toastBox.level = level === undefined ? "info" : level
@@ -493,6 +502,8 @@ Item {
         target: fly._veh
         ignoreUnknownSignals: true
         function onMotorEmergencyStopSent() { fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+        // S35 / S78 set home: the drone's answer, or why the core did not send it (code review round 6 #7)
+        function onSetHomeResult(result, heightAboveHome, ceiling) { fly.toast(fly.setHomeText(result, heightAboveHome, ceiling), result === 1 ? "ok" : result === -1 ? "warn" : "danger") }
         function onArmedChanged(armed) { if (!armed && fly.sheet === "estop") fly.closeSheet() }
     }
     // S119 EasyGripper emergency-stop combo (Thermal + Zoom In held 5 s, core Joystick): countdown while held
@@ -972,6 +983,7 @@ Item {
         anchors.centerIn: parent
         vs: fly.vs
         guided: fly._guided
+        homeCheck: tapMenu.homeBlockAt
         onCloseRequested: fly.closeSheet()
     }
     SimpleChipDetail {
@@ -1026,7 +1038,7 @@ Item {
             fly._act(fly._guided.actionSetHome, fly.tapCoord)
             fly.closeSheet()
             fly.closeTapMenu()
-            fly.toast(qsTr("Home point sent to the drone"), "ok")
+            fly.toast(qsTr("Setting the home point…"), "info")
         }
     }
     SimpleCoordSheet {
@@ -1117,7 +1129,7 @@ Item {
     Rectangle {
         id: toastBox
         property string text:  ""
-        property string level: "info"   // info | ok | danger
+        property string level: "info"   // info | ok | warn | danger
         visible: false
         anchors.horizontalCenter: parent.horizontalCenter
         // under the banners when one is up (they share the top centre)
@@ -1130,8 +1142,9 @@ Item {
             id: toastRow
             anchors.centerIn: parent
             spacing: SimpleTheme.px(12)
-            SIcon { name: toastBox.level === "ok" ? "check" : toastBox.level === "danger" ? "warn" : "info"; size: 28
-                    color: toastBox.level === "ok" ? SimpleTheme.ok : toastBox.level === "danger" ? SimpleTheme.danger : SimpleTheme.info
+            SIcon { name: toastBox.level === "ok" ? "check" : toastBox.level === "danger" || toastBox.level === "warn" ? "warn" : "info"; size: 28
+                    color: toastBox.level === "ok" ? SimpleTheme.ok : toastBox.level === "danger" ? SimpleTheme.danger
+                         : toastBox.level === "warn" ? SimpleTheme.warn : SimpleTheme.info
                     anchors.verticalCenter: parent.verticalCenter }
             SText { id: toastText; width: Math.min(implicitWidth, toastBox.parent.width - SimpleTheme.px(660)); elide: Text.ElideRight
                     text: toastBox.text; size: 22; medium: true; anchors.verticalCenter: parent.verticalCenter }

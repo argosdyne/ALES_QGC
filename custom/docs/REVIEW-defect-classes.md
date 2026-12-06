@@ -150,6 +150,7 @@ without any answer, so a higher choice looks sent but nothing happens.
 |---|---|---|
 | S03 take-off, S38 change altitude, S36 Go here sheet (max + hint) | 5 #12 | fixed, tests in tst_gohere / tst_vehiclestate |
 | S23 / S40–S42 wizard altitudes, S39 max altitude, Settings return height, tether height | 5 #12 (class) | fixed |
+| S35 / S78 set home in flight: a lower home lifts the drone's height above home past FENCE_ALT_MAX (fence action at once); core checks it with the new home's ground height and does not send (setHomeResult -3); S78 also runs the S35 zone / fence checks | 6 #7 | fixed, test in tst_gohere.qml |
 
 ## 11. A command whose answer is not read
 
@@ -167,6 +168,7 @@ has the answer in a MAV command result handler: give it to QML with a signal and
 | S36 Go here progress: "Waiting for the drone…" until ACCEPTED; refused / no answer in 15 s → card closes, red toast | 5 #12 | fixed |
 | S36 Go here card: an answer that came before the card turned active is kept (3 s) and used; no answer = orange "No answer from the drone · watch where it flies" (the drone may fly), not a refusal; no false refusal from the old two-command path | 6 #2 | fixed, tests in tst_goherecard.qml |
 | S81 RC calibration start / end (`SimpleRcCal`, session lifetime): answer read, no answer / duplicate retried, end retried after the sheet is gone; Next only after the answer | 6 #1 | fixed, tests in tst_radiocal.qml |
+| S35 / S78 set home: "Home point set" only from the drone's answer (`Vehicle.setHomeResult`), refused / no answer / no ground height in red / orange | 6 #7 | fixed |
 
 ## 12. Secrets that leave the app
 

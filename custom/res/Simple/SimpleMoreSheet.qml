@@ -16,6 +16,8 @@ SPanel {
     id: more
     property var vs
     property var guided: null
+    property var homeCheck: null        // function(coordinate) -> [{ text, action }]: the S35 home checks (zones, fence)
+    property var homeBlock: []          // reasons shown after a refused "Set home"
     readonly property var _veh: vs ? vs.vehicle : null
     title: qsTr("More actions")
     width: SimpleTheme.px(720)
@@ -112,12 +114,29 @@ SPanel {
                     SText { text: qsTr("Set home here"); size: 28; medium: true }
                     SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
                             text: qsTr("Return home goes to the drone's position now") }
+                    Repeater {
+                        model: more.homeBlock
+                        SText { objectName: "moreHomeReason"; width: hmCol.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                                text: modelData.text + (modelData.action ? " " + modelData.action : "") }
+                    }
                     Row {
                         spacing: SimpleTheme.px(12)
-                        SButton { visible: more.open !== "home"; designHeight: 72; textSize: 24; text: qsTr("Set home here…"); enabled_: parent.parent.parent.can; onClicked: more.open = "home" }
-                        SButton { visible: more.open === "home"; designHeight: 72; textSize: 24; kind: "primary"; text: qsTr("Set home")
-                                  onClicked: { var c = more._veh.coordinate; more.act(more.guided.actionSetHome, QtPositioning.coordinate(c.latitude, c.longitude, c.altitude)); more.open = "" } }
-                        SButton { visible: more.open === "home"; designHeight: 72; textSize: 24; text: qsTr("Cancel"); onClicked: more.open = "" }
+                        SButton { visible: more.open !== "home"; designHeight: 72; textSize: 24; text: qsTr("Set home here…"); enabled_: parent.parent.parent.can
+                                  onClicked: if (enabled_) { more.homeBlock = []; more.open = "home" } }
+                        SButton { visible: more.open === "home"; objectName: "moreSetHome"; designHeight: 72; textSize: 24; kind: "primary"; text: qsTr("Set home")
+                                  enabled_: parent.parent.parent.can
+                                  onClicked: {
+                                      if (!enabled_) return
+                                      // the S35 checks at the drone's position now (prohibited / no-entry zone, fence);
+                                      // the altitude fence is checked by the core with the ground height
+                                      var c = more._veh.coordinate
+                                      var here = QtPositioning.coordinate(c.latitude, c.longitude, c.altitude)
+                                      var block = more.homeCheck ? more.homeCheck(here) : []
+                                      more.homeBlock = block
+                                      if (block.length > 0) return
+                                      more.act(more.guided.actionSetHome, here); more.open = ""
+                                  } }
+                        SButton { visible: more.open === "home"; designHeight: 72; textSize: 24; text: qsTr("Cancel"); onClicked: { more.homeBlock = []; more.open = "" } }
                     }
                 }
             }

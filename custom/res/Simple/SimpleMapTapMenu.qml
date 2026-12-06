@@ -8,7 +8,9 @@
  * - Set as home point is offered when the classic guided bar offers it (showSetHome). Return home and every failsafe
  *   return fly there and land, so it is refused in red like Go here: inside or across a prohibited / "do not enter"
  *   zone, outside the geofence, beyond the Go here distance, or (in flight) with the drone outside the circle fence
- *   around the new home (code review 2026-12-04).
+ *   around the new home (code review 2026-12-04). The same checks run for S78 "Set home here" (homeBlockAt); the
+ *   altitude fence (FENCE_ALT_MAX is above home) needs the ground height of the new home, so the core checks it
+ *   (Vehicle.setHomeResult -3) and the fly overlay shows every result (code review round 6 #7).
  * - Flight zones under the tap (Layers › Flight zones on) are listed at the top; "Details" opens the S15 card.
  * The menu follows the pin when the map moves (drone tracking keeps re-centring the map).
  ****************************************************************************/
@@ -109,30 +111,32 @@ Item {
         return on && circle && rad && Number(rad.rawValue) > 0 ? Number(rad.rawValue) : 0
     }
     // Why the home point cannot be set here ([] = it can): every failed check with what to do, as for Go here
-    readonly property var homeBlock: homeBlockNow()
-    function homeBlockNow() {
+    readonly property var homeBlock: homeBlockAt(coordinate)
+    function homeBlockNow() { return homeBlockAt(coordinate) }
+    function homeBlockAt(c) {
         var r = []
-        if (!_valid) return r
+        if (!c || !c.isValid) return r
+        var dist = _vehPos ? _veh.coordinate.distanceTo(c) : NaN
         if (_zm) {
-            var here = _zm.zoneAt(coordinate)
+            var here = _zm.zoneAt(c)
             if (here && (here.zoneClass === 1 || here.noEntry))
                 r.push({ text: qsTr("Inside %1 — Return home would land there").arg(here.zoneName !== "" ? here.zoneName : qsTr("a prohibited zone")),
                          action: qsTr("Choose a point outside the zone.") })
             if (_vehPos && vs.flying) {
-                var way = _zm.zoneOnPath([_veh.coordinate, coordinate])
+                var way = _zm.zoneOnPath([_veh.coordinate, c])
                 if (way && (way.zoneClass === 1 || way.noEntry) && !(here && way.zoneKey === here.zoneKey))
                     r.push({ text: qsTr("The way home crosses %1").arg(way.zoneName !== "" ? way.zoneName : qsTr("a prohibited zone")),
                              action: qsTr("Choose a point the drone can reach in a straight line without crossing the zone.") })
             }
         }
-        if (_fence && _fence.fenceLoaded && _fence.goToTargetBlockReason(coordinate) !== "")
+        if (_fence && _fence.fenceLoaded && _fence.goToTargetBlockReason(c) !== "")
             r.push({ text: qsTr("Outside the geofence or in an excluded area"), action: qsTr("Choose a point inside the drone's fence.") })
         var rad = _fenceRadius()
-        if (rad > 0 && _vehPos && vs.flying && distance > rad)
+        if (rad > 0 && _vehPos && vs.flying && dist > rad)
             r.push({ text: qsTr("The drone would be outside the fence around the new home (%1)").arg(hDist(rad)),
                      action: qsTr("Choose a point closer to the drone. The fence would start Return home at once.") })
         var maxD = Number(_fly.maxGoToLocationDistance.rawValue)
-        if (maxD > 0 && distance > maxD)
+        if (maxD > 0 && dist > maxD)
             r.push({ text: qsTr("Too far — up to %1 from the drone").arg(hDist(maxD)),
                      action: qsTr("Choose a closer point.") })
         return r

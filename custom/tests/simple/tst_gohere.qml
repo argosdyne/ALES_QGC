@@ -106,6 +106,19 @@ TestCase {
             function goToTargetBlockReason(c) { return "outside" }
         }
     }
+    // round 6 #7: S78 "Set home here" runs the same home checks at the drone's position (homeBlockAt)
+    function test_home_checks_at_any_point() {
+        var m = menuAt(300)
+        compare(m.homeBlockAt(veh.coordinate).length, 0, "the drone's own position is fine without a fence")
+        compare(m.homeBlockAt(QtPositioning.coordinate()).length, 0, "no position: nothing to check")
+        var far = m.homeBlockAt(veh.coordinate.atDistanceAndAzimuth(1001, 90))
+        compare(far.length, 1); verify(far[0].text.indexOf("Too far") === 0, far[0].text)
+        globals.planMasterControllerFlyView = fenceBlocks
+        var here = m.homeBlockAt(veh.coordinate)
+        compare(here.length, 1, "outside the fence at the drone's position")
+        compare(here[0].text, "Outside the geofence or in an excluded area")
+        compare(m.homeBlockNow().length, m.homeBlock.length, "the menu row uses the same checks")
+    }
     function test_menu_lists_every_refusal_with_action() {
         globals.planMasterControllerFlyView = fenceBlocks
         var m = menuAt(1001)                              // outside the fence and too far
