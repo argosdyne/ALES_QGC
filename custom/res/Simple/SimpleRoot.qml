@@ -85,6 +85,32 @@ Item {
             }
         }
     }
+    // S76 "Undo changes in this flight" baseline (code review round 4 #12): taken at the arm event here, not in the
+    // Tuning page (the page is created again each time it opens, also in flight, and then took the already changed
+    // values as the baseline). Kept per Vehicle; a link that comes back on the same Vehicle keeps it.
+    readonly property var tuningNames: ["ATC_RAT_RLL_P", "ATC_RAT_PIT_P", "ATC_RAT_YAW_P", "PSC_POSZ_P", "AUTOTUNE_AGGR", "AUTOTUNE_AXES"]
+    property var tuningAtArm: ({ vehicle: null, values: ({}) })
+    Loader {
+        active: vs.connected && vs.vehicle.parameterManager.parametersReady
+        sourceComponent: Component {
+            Item {
+                FactPanelController { id: tuneFpc }
+                function take() {
+                    var s = {}
+                    for (var i = 0; i < simpleRoot.tuningNames.length; i++) {
+                        var n = simpleRoot.tuningNames[i]
+                        if (tuneFpc.parameterExists(-1, n)) s[n] = Number(tuneFpc.getParameterFact(-1, n, false).rawValue)
+                    }
+                    simpleRoot.tuningAtArm = { vehicle: vs.vehicle, values: s }
+                }
+                Connections {
+                    target: vs.vehicle
+                    function onArmedChanged(armed) { if (armed) take() }
+                }
+                // connected while already flying: the values now are the best baseline there is (once per Vehicle)
+                Component.onCompleted: if (vs.vehicle.armed && simpleRoot.tuningAtArm.vehicle !== vs.vehicle) take()
+            }
+        }
     function showToast(t) {
         restartToast.text = t
         restartToast.visible = true

@@ -1,8 +1,8 @@
 /****************************************************************************
  * AQGC Simple UI — S76 Vehicle setup › Tuning (Figma 128:40107, 2026-11-17).
  * The only category that stays open in flight (user 2026-11-16: pilots tune while flying). In flight: orange banner,
- * only −/+ (one small step at a time), "Undo changes in this flight" = back to the values at arming. Each change is
- * written to the security log.
+ * only −/+ (one small step at a time), "Undo changes in this flight" = back to the values at arming (taken by SimpleRoot
+ * at the arm event, per Vehicle: code review round 4 #12). Each change is written to the security log.
  * Roll & pitch response = ATC_RAT_RLL_P + ATC_RAT_PIT_P (changed together), yaw = ATC_RAT_YAW_P, climb = PSC_POSZ_P,
  * hover throttle = MOT_THST_HOVER (learned, read only), AutoTune = AUTOTUNE_AXES / AUTOTUNE_AGGR / RCx_OPTION 17.
  ****************************************************************************/
@@ -20,12 +20,9 @@ Flickable {
     function p(n) { return fpc.parameterExists(-1, n) ? fpc.getParameterFact(-1, n, false) : null }
     readonly property var  _veh: QGroundControl.multiVehicleManager.activeVehicle
     readonly property bool armed: !!_veh && _veh.armed
-    readonly property var  names: ["ATC_RAT_RLL_P", "ATC_RAT_PIT_P", "ATC_RAT_YAW_P", "PSC_POSZ_P", "AUTOTUNE_AGGR", "AUTOTUNE_AXES"]
-    property var atArm: ({})         // values when the motors were armed (undo in this flight)
+    // values when the motors were armed (undo in this flight); empty for another drone than the one of the baseline
+    readonly property var atArm: simpleRoot.tuningAtArm.vehicle === _veh ? simpleRoot.tuningAtArm.values : ({})
     property int rev: 0
-    function snapshot() { var s = {}; for (var i = 0; i < names.length; i++) { var f = p(names[i]); if (f) s[names[i]] = Number(f.rawValue) } atArm = s }
-    onArmedChanged: if (armed) snapshot()
-    Component.onCompleted: if (armed) snapshot()
     readonly property bool changedInFlight: {
         rev
         if (!armed) return false
