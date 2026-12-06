@@ -2071,6 +2071,10 @@ void MissionController::_managerVehicleChanged(Vehicle* managerVehicle)
         if (_managerVehicle->vehicleLinkManager()) {
             _managerVehicle->vehicleLinkManager()->disconnect(this);
         }
+        // the #7767 parametersReadyChanged connection: switching drones A -> B -> A piled them up (code review round 5, S1)
+        if (_managerVehicle->parameterManager()) {
+            _managerVehicle->parameterManager()->disconnect(this);
+        }
         _managerVehicle = nullptr;
         _missionManager = nullptr;
     }
