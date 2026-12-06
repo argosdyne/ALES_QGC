@@ -506,5 +506,10 @@ Reply to the user in Korean unless they write in English.
    Rajant, earlier NTRIP) must be changed on the devices. Left: round-3 #4, #7, #8, then code-review round 4.
    Facts: ArduPilot AUTOPILOT_VERSION uid = 0, the board id is uid2 (`Vehicle::unitIdStr()`, parameter files get
    `# Unit:`; never write the value in public docs). S60 / S87 per-unit list also has BATT*_VOLT_MULT / AMP_PERVLT /
-   AMP_OFFSET / VOLT_OFFSET, COMPASS_DEC, FENCE / MIS / RALLY_TOTAL. Camera sign-in = VideoSettings rtspUser /
+   AMP_OFFSET / VLT_OFFSET (BATT_VLT_OFFSET, not VOLT), COMPASS_DEC, COMPASS_MOTCT / MOT*_XYZ, FENCE / MIS / RALLY_TOTAL. Camera sign-in = VideoSettings rtspUser /
    rtspPassword / fpvUser / fpvPassword (SecureStore), sent as rtspsrc user-id / user-pw only to the address's host.
+12. (2026-12-06) Code-review round 4 (whole branch, user rule) = Fail, 15 important + 7 cut by the limit: all fixed in topic
+   commits 6bf5b9b8a..d887f0429 (local, not pushed), SITL / app checked except #10, #2 lock, #8 KML, Enpulse, joystick,
+   multi-vehicle key. State: `handoff.md` 3 "0-0". Next: push / tag (user), code-review round 5.
+   Splitting hunks: never `git apply --cached --unidiff-zero` with a subset of -U0 hunks (pure insertions landed on wrong
+   lines); `aqgc-build/hunks.py` writes the index text itself.
