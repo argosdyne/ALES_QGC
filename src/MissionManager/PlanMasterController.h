@@ -126,15 +126,18 @@ signals:
     void planCreatorsChanged                (QmlObjectListModel* planCreators);
     void managerVehicleChanged              (Vehicle* managerVehicle);
     void promptForPlanUsageOnVehicleChange  (void);
+    /// Result of sendToVehicle, once after its last step (rally points): true = that part failed (fence / rally
+    /// false also when the firmware does not support them)
+    void sendPlanComplete                   (bool missionError, bool fenceError, bool rallyError);
 
 private slots:
     void _activeVehicleChanged      (Vehicle* activeVehicle);
     void _loadMissionComplete       (void);
     void _loadGeoFenceComplete      (void);
     void _loadRallyPointsComplete   (void);
-    void _sendMissionComplete       (void);
-    void _sendGeoFenceComplete      (void);
-    void _sendRallyPointsComplete   (void);
+    void _sendMissionComplete       (bool error = false);
+    void _sendGeoFenceComplete      (bool error = false);
+    void _sendRallyPointsComplete   (bool error = false);
     void _updatePlanCreatorsList    (void);
 
 private:
@@ -155,6 +158,9 @@ private:
     bool                    _loadRallyPoints =          false;
     bool                    _sendGeoFence =             false;
     bool                    _sendRallyPoints =          false;
+    bool                    _sendPlanRally =            false;  ///< this controller's sendToVehicle reached the rally step
+    bool                    _sendMissionError =         false;
+    bool                    _sendFenceError =           false;
     QString                 _currentPlanFile;
     bool                    _deleteWhenSendCompleted =  false;
     QmlObjectListModel*     _planCreators =             nullptr;

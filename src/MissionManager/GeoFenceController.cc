@@ -448,6 +448,7 @@ void GeoFenceController::_managerLoadComplete(void)
 
 void GeoFenceController::_managerSendComplete(bool error)
 {
+    emit fenceSendComplete(error);
     // Fly view always reloads on manager sendComplete
     if (!error && _flyView) {
         showPlanFromManagerVehicle();

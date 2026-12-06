@@ -141,6 +141,7 @@ signals:
     void fenceLoadedChanged             (bool loaded);
     void fenceActiveChanged             (bool active);
     void fenceParamsMissingChanged      (bool missing);
+    void fenceSendComplete              (bool error);   ///< the drone's fence manager finished a send (any controller's)
 
 private slots:
     void _polygonDirtyChanged       (bool dirty);

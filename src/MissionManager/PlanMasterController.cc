@@ -271,9 +271,10 @@ void PlanMasterController::_loadRallyPointsComplete(void)
     qCDebug(PlanMasterControllerLog) << "PlanMasterController::_loadRallyPointsComplete";
 }
 
-void PlanMasterController::_sendMissionComplete(void)
+void PlanMasterController::_sendMissionComplete(bool error)
 {
     if (_sendGeoFence) {
+        _sendMissionError = error;
         _sendGeoFence = false;
         _sendRallyPoints = true;
         if (_geoFenceController.supported()) {
@@ -287,10 +288,12 @@ void PlanMasterController::_sendMissionComplete(void)
     }
 }
 
-void PlanMasterController::_sendGeoFenceComplete(void)
+void PlanMasterController::_sendGeoFenceComplete(bool error)
 {
     if (_sendRallyPoints) {
         _sendRallyPoints = false;
+        _sendFenceError = error;
+        _sendPlanRally = true;
         if (_rallyPointController.supported()) {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start rally sendToVehicle";
             _rallyPointController.sendToVehicle();
@@ -301,9 +304,13 @@ void PlanMasterController::_sendGeoFenceComplete(void)
     }
 }
 
-void PlanMasterController::_sendRallyPointsComplete(void)
+void PlanMasterController::_sendRallyPointsComplete(bool error)
 {
     qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle Rally Point send complete";
+    if (_sendPlanRally) {
+        _sendPlanRally = false;
+        emit sendPlanComplete(_sendMissionError, _sendFenceError, error);
+    }
     if (_deleteWhenSendCompleted) {
         this->deleteLater();
     }
@@ -330,6 +337,10 @@ void PlanMasterController::sendToVehicle(void)
     } else {
         qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start mission sendToVehicle";
         _sendGeoFence = true;
+        _sendRallyPoints = false;
+        _sendPlanRally = false;
+        _sendMissionError = false;
+        _sendFenceError = false;
         _missionController.sendToVehicle();
         setDirty(false);
     }
