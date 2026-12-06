@@ -208,8 +208,12 @@ Rectangle {
         readonly property bool bigMission: !!mission && mission.visualItems.count > maxItemVisuals
         property var routePath: []
         readonly property var mission: ctrl ? ctrl.missionController : null
-        // the file really loaded (currentPlanFile is set only on success) — rename / export only then
+        // the file really loaded (currentPlanFile is set only on success) — rename / export only then. It must be the
+        // selected file: after a new selection that did not load (yet), the preview still held the previous one and
+        // Rename saved that one under the new name and deleted the selected file (code review round 4, cut finding).
+        function _norm(p) { var s = String(p).replace(/\\/g, "/").replace(/^file:\/+/, ""); return Qt.platform.os === "windows" ? s.toLowerCase() : s }
         readonly property bool loaded: !!ctrl && ctrl.currentPlanFile !== "" && !!mission && mission.visualItems.count > 1
+                                       && sm.selected !== "" && _norm(ctrl.currentPlanFile) === _norm(sm.selected)
         property var info: null
         // give the controller a moment to compute distance / time, then summarise, cache and fit the map
         Timer {
