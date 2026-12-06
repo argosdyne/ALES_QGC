@@ -554,7 +554,9 @@ Column {
                 STextField {
                     designWidth: 900; label: qsTr("Video stream (RTSP)")
                     text: cg._video.rtspUrl.valueString
-                    onEdited: cg._video.setStreamAddress(cg._video.rtspUrl, text)
+                    // reset(): the stored address has no sign-in; when it did not change the field kept showing the typed
+                    // password (code review round 5, cut V27)
+                    onEdited: { cg._video.setStreamAddress(cg._video.rtspUrl, text); reset() }
                 }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textTertiary
                         text: qsTr("Filled in automatically when the camera connects.") }
