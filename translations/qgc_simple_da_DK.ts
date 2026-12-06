@@ -2815,6 +2815,14 @@
         <source>Locked while the motors are on</source>
         <translation>Låst, mens motorerne er tændt</translation>
     </message>
+    <message>
+        <source>Zone warning distance</source>
+        <translation>Advarselsafstand til zoner</translation>
+    </message>
+    <message>
+        <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
+        <translation>Advarer, når dronen kommer tættere end dette på en flyverestriktionszone eller en af dine zoner (mindst 40 m)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

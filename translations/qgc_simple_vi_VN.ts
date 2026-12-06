@@ -2814,6 +2814,14 @@
         <source>Locked while the motors are on</source>
         <translation>Bị khóa khi động cơ đang bật</translation>
     </message>
+    <message>
+        <source>Zone warning distance</source>
+        <translation>Khoảng cách cảnh báo vùng</translation>
+    </message>
+    <message>
+        <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
+        <translation>Cảnh báo khi drone đến gần vùng hạn chế bay hoặc vùng của bạn hơn khoảng cách này (tối thiểu 40 m)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

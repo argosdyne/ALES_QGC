@@ -2814,6 +2814,14 @@
         <source>Locked while the motors are on</source>
         <translation>馬達開啟時鎖定</translation>
     </message>
+    <message>
+        <source>Zone warning distance</source>
+        <translation>區域警告距離</translation>
+    </message>
+    <message>
+        <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
+        <translation>無人機比此距離更接近禁限航區或您的區域時發出警告（至少 40 m）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
