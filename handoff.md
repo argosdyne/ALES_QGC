@@ -200,16 +200,19 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-07 기준) — 여기부터 시작**
-- **2026-12-07 (2): 5차 잘린 21건 수정 중 (사용자 순서 A 비행 안전 → B 기능 → C 보안·표시), 로컬 커밋 `521365b4f`..`8d2a1a4c4`, push 전.**
-  V25·V38은 5차 #10·#8에서 이미 고쳐짐. **끝남: V10**(S03 최소 이륙 고도 PILOT_TKOFF_ALT, tst_takeoff), **V18**(드론 2대: FactPanelController를
-  `SFactLoader`로 드론이 바뀌면 다시 만듦, 정적 규칙 12, 체크리스트 클래스 17, tst_factloader; 실제 2대 SITL은 안 함), **V08**(꼭짓점 3개 My zone도
-  비행 중 경고, SITL 확인), **V17**(펜스 스위치/자동 켜기 드론은 폴리곤 비트만 추가, 사용자 결정 "add polygon, keep switch", SITL 확인),
-  **V13**(S82 막대 = 드론이 읽는 방향, 스틱 반전 확인, 회사 설정 칩, tst_radioreverse; SITL 화면은 안 봄). Figma 노트 674:8108(v1.2 페이지 x3000 y31240).
-  **다음: A의 V19(서명 보호를 링크 단위 → 송신자 단위), V21(채널 0 서명 시각), V04(비상 정지 ACK 짝), V05(카메라 링크가 primary)**
-  → B: V39·V37·V31·V06·V34·V33·V23 → C: V27·V30·V24·V20·S1. 시험 도구: `aqgc-build/r5ctest.ps1`(setup | app | restore), 폴더 `runs/r5c_20261207`.
-  **고전 UI 대비 빠진 기능 전수 조사(사용자 요청)** 결과는 체크리스트 클래스 16 표 마지막 줄: 비행 안전(비행 중 펜스 상태, C2 링크 품질 경고,
-  펜스 contingency 입력·자체 시험, GeoCage, 경보 거리, 미션 중 웨이포인트 지정), 페이로드(Gremsy/NextVision 줌·촬영, FC 트리거 카메라, 스냅샷,
-  Enpulse 상세, NTRIP 상태), 설정(Follow Me, RCn_OPTION, 대형 기체 나침반, RTK 고정 기지국, 오프라인 지도 가져오기/내보내기) — **사용자 결정 대기**.
+- **2026-12-07 (2): 5차 잘린 21건 모두 끝남, 로컬 커밋 `521365b4f`..`f782f2aeb`, push 전.** V25·V38은 5차 #10·#8에서 이미 고쳐짐.
+  A: **V10**(S03 최소 이륙 고도 PILOT_TKOFF_ALT, tst_takeoff), **V18**(`SFactLoader`, 정적 규칙 12, 체크리스트 클래스 17, tst_factloader; 실제 2대 SITL은 안 함),
+  **V08**(꼭짓점 3개 My zone 비행 중 경고, SITL 확인), **V17**(펜스 스위치/자동 켜기 드론은 폴리곤 비트만, SITL 확인), **V13**(S82, tst_radioreverse),
+  **V19·V21**(서명 보호 = 송신자 sysid 단위, 브리지 PING 허용, 채널 0 시각을 드론 시각으로; tst_signing; SITL 페어링 시험은 안 함),
+  **V04**(비상 정지가 대체한 명령을 조용한 항목으로 남겨 늦은 ACK를 받음, ACK 없는 비상 정지는 HEARTBEAT disarmed면 성공; SITL 화면 시험 안 함),
+  **V05**(카메라 링크는 primary 선택 전에 commLost 표시). B: **V39**(숨은 이륙 고도 ≤ 최대 고도), **V37**(보정 잠금은 페이지와 함께 끝남, 45 s 무응답이면
+  "Stop waiting"; 앱 화면 시험 안 함), **V31**(S47 운영자 번호를 저장 없이 검사, core `isEUOperatorIDValid`), **V06**(거부된 Simple 계획은 dirty 유지),
+  **V34**(DO_GIMBAL_MANAGER_PITCHYAW는 ArduPilot 멀티콥터 4.3+만, 버전 모름 = 사용), **V33**(currentPlanFile을 QString으로), **V23**(NTRIP 표 소켓 람다 context = this,
+  소멸자에서 소켓 먼저 정리). C: **V27**(주소 칸 reset), **V30·V24**(QGCVideoStreamInfo::uri()는 로그인 정보 없음, 카메라가 보낸 로그인은 VideoManager 메모리에만,
+  저장된 Camera sign-in이 없을 때 같은 호스트에만), **V20**(파라미터 로딩 중 Align = 짐벌 매니저), **S1**. Figma 노트 674:8108에 V37·V39 추가.
+  빌드 OK, Qt Quick 시험 302 통과, SITL 앱 시작 경고 없음. 시험 도구: `aqgc-build/r5ctest.ps1`(setup | app | restore), 폴더 `runs/r5c_20261207`.
+  **다음(사용자 결정 2026-12-07): 고전 전용 기능 구현** — 체크리스트 클래스 16 마지막 줄, NextVision·불필요 목록 제외. 순서: 비행 안전(C2 링크 품질 경고,
+  비행 중 펜스 상태, contingency 입력·자체 시험 + GeoCage, 경보 거리, 미션 중 웨이포인트 지정) → 페이로드 → 설정 → 첫 조사의 나머지. 각각 Figma 먼저.
 - **2026-12-07 01:15: code-review 6차(로컬 `aqgc-build/reviews/code-review-max-2026-12-06-round6.md`) 수정 중 — 로컬 커밋 25개 `1ff116963`..`e228a159d`, push 전**
   (마지막 push = `e4ba4bca0`). 사용자 순서: 회귀 #1·#2·#11 → 비행 안전 #3·#7·#8·#6·#10·#5·#4·#12 → #13 Doodle 삭제 → #15 → #9 낙하산 → 5차 잘린 21건.
   **끝남: #1·#2·#11·#3·#7·#8·#6·#10·#5·#4·#12·#13·#15·#9.** 결함 클래스 체크리스트 `custom/docs/REVIEW-defect-classes.md` 12–16, 정적 규칙(MUST_REACH 등) 0 failures, Qt Quick 시험 279+ 통과.
