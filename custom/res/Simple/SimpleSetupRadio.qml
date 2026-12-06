@@ -84,6 +84,7 @@ Flickable {
         values: rd.values
         count: rd.count
         armed: !!rd._veh && rd._veh.armed
+        vehicle: rd._veh
         throttleCh: rd.throttleCh
     }
 

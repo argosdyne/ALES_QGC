@@ -26,7 +26,8 @@ Remote ID emergency switch).
 | S69 Devices: drone link UDP, serial auto-connect, RTK base (+ survey-in values) | 5 #1 (class) | locked |
 | S47 Remote ID: Save, Turn off (emergency switch stays usable) | 5 #1 (class) | locked |
 | S61 Log download: Refresh, Download (Erase was locked); a running list / download stops on arming | 5 #5 | locked |
-| S81 stick calibration: drone must refuse arming during the sweep | 5 #6 | open (group C) |
+| S81 stick calibration: RC calibration flag on the drone while the sheet is open (ArduPilot "RC calibrating" refuses every arming); ended on Save / Cancel / close / destruction / vehicle switch; propeller warning | 5 #6 | fixed, tests in tst_radiocal.qml, SITL |
+| Other calibrations (sensors, CompassMot, ESC, motor test): the FC itself runs them or needs arming on purpose | 5 #6 (sweep) | already fine |
 
 ## 2. A press, slide or hold that does not end on a cancelled touch
 

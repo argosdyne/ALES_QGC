@@ -4,6 +4,9 @@
  * ends (min / max per channel grow live) · 3 check the table and Save → RCn_MIN / RCn_MAX / RCn_TRIM.
  * Only channels that moved (range > 200) are written; the throttle trim is its minimum (ArduPilot rule).
  * The radio page owns the channel values (RCChannelMonitorController) and passes them in.
+ * While the sheet is open the drone is told that the RC is being calibrated (MAV_CMD_PREFLIGHT_CALIBRATION param4 = 1):
+ * ArduPilot then refuses every arming ("RC calibrating"), also the stick gesture that step 2 asks for (code review
+ * round 5 #6). Save, Cancel, close and destruction send the all-zero command, which ends it.
  ****************************************************************************/
 import QtQuick 2.12
 import "."
@@ -20,6 +23,20 @@ SSheet {
     function nameOf(ch) { return page ? page.nameOf(ch) : qsTr("Ch %1").arg(ch + 1) }
     function param(n) { return page ? page.p(n) : null }
     property bool armed: false
+    property var  vehicle: null       // the drone told about the calibration (round 5 #6)
+    property var  _calVehicle: null   // the drone that was told: the end goes to it, not to a newer active vehicle
+    function _rcCal(on) {
+        var v = on ? vehicle : _calVehicle
+        if (!v) return
+        // 241 = MAV_CMD_PREFLIGHT_CALIBRATION; param4 1 = RC calibration, all 0 = end. ArduPilot answers UNSUPPORTED but
+        // applies it (SITL Z01.08), so no error is shown.
+        v.sendCommand(v.defaultComponentId, 241, false, 0, 0, 0, on ? 1 : 0, 0, 0, 0)
+        _calVehicle = on ? v : null
+    }
+    onClosed: _rcCal(false)
+    Component.onDestruction: _rcCal(false)
+    // another drone became active while open: end the calibration on the old one and close
+    onVehicleChanged: if (_calVehicle && vehicle !== _calVehicle) close()
     property int  throttleCh: 2       // 0-based
 
     property var trims: []
@@ -31,7 +48,7 @@ SSheet {
             : step === 1 ? qsTr("Step 2 of 3 · Move both sticks to every corner and all switches to every position. The bars grow while you move.")
             : qsTr("Step 3 of 3 · Check the values. Channels you did not move keep their old values.")
 
-    onAboutToShow: { step = 0; trims = []; mins = []; maxs = []; saved = "" }
+    onAboutToShow: { step = 0; trims = []; mins = []; maxs = []; saved = ""; _rcCal(true) }
 
     onValuesChanged: {
         if (step !== 1) return
@@ -121,7 +138,7 @@ SSheet {
     SNotice { visible: cal.armed; level: "danger"; text: qsTr("The drone is armed. Stop the motors first.") }
     SText { visible: cal.saved !== ""; text: cal.saved; size: 22; color: SimpleTheme.warn }
     SText { visible: cal.step < 2; width: cal.innerWidth; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap
-            text: qsTr("The motors stay off. The drone must not be armed.") }
+            text: qsTr("Remove the propellers first. The drone refuses to arm until you save or cancel.") }
     Row {
         spacing: SimpleTheme.px(12)
         SButton { objectName: "radioCalCancel"; width: (cal.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
