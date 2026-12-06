@@ -870,6 +870,18 @@
         <source>Parachute command sent — watch the drone</source>
         <translation>Comando do paraquedas enviado — observe o drone</translation>
     </message>
+    <message>
+        <source>Choose a waypoint while the mission flies or is paused</source>
+        <translation>Escolha um waypoint enquanto a missão voa ou está pausada</translation>
+    </message>
+    <message>
+        <source>A mission starts with its take-off: use Start mission</source>
+        <translation>Uma missão começa pela decolagem: use Iniciar missão</translation>
+    </message>
+    <message>
+        <source>Not sent: the mission is no longer flying or paused</source>
+        <translation>Não enviado: a missão não está mais voando nem pausada</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9751,6 +9763,71 @@
     <message>
         <source>Hold 3 s to deploy the parachute</source>
         <translation>Segure 3 s para acionar o paraquedas</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMissionCard</name>
+    <message>
+        <source>Mission</source>
+        <translation>Missão</translation>
+    </message>
+    <message>
+        <source>%1 · Waypoint %2/%3</source>
+        <translation>%1 · Waypoint %2/%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min left</source>
+        <translation>
+            <numerusform>≈ falta %n min</numerusform>
+            <numerusform>≈ faltam %n min</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pause mission</source>
+        <translation>Pausar missão</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Pular</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleWaypointSheet</name>
+    <message>
+        <source>Waypoint %1 is skipped (no photos there).</source>
+        <translation>O waypoint %1 é pulado (sem fotos ali).</translation>
+    </message>
+    <message>
+        <source>Waypoints %1 – %2 are skipped (no photos there).</source>
+        <translation>Os waypoints %1 – %2 são pulados (sem fotos ali).</translation>
+    </message>
+    <message>
+        <source>Fly from waypoint %1</source>
+        <translation>Voar a partir do waypoint %1</translation>
+    </message>
+    <message>
+        <source>The drone is already flying to waypoint %1.</source>
+        <translation>O drone já está voando para o waypoint %1.</translation>
+    </message>
+    <message>
+        <source>Resume mission continues from waypoint %1.</source>
+        <translation>Retomar missão continua a partir do waypoint %1.</translation>
+    </message>
+    <message>
+        <source>The drone flies to waypoint %1 now and continues the mission.</source>
+        <translation>O drone voa agora para o waypoint %1 e continua a missão.</translation>
+    </message>
+    <message>
+        <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
+        <translation>O drone volta agora ao waypoint %1 e voa a missão novamente a partir dali.</translation>
+    </message>
+    <message>
+        <source>Slide to fly to waypoint %1</source>
+        <translation>Deslize para voar ao waypoint %1</translation>
+    </message>
+    <message>
+        <source>Slide to continue from waypoint %1</source>
+        <translation>Deslize para continuar a partir do waypoint %1</translation>
     </message>
 </context>
 </TS>

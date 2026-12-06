@@ -870,6 +870,18 @@
         <source>Parachute command sent — watch the drone</source>
         <translation>Faldskærmskommando sendt — hold øje med dronen</translation>
     </message>
+    <message>
+        <source>Choose a waypoint while the mission flies or is paused</source>
+        <translation>Vælg et waypoint, mens missionen flyver eller er sat på pause</translation>
+    </message>
+    <message>
+        <source>A mission starts with its take-off: use Start mission</source>
+        <translation>En mission begynder med letningen: brug Start mission</translation>
+    </message>
+    <message>
+        <source>Not sent: the mission is no longer flying or paused</source>
+        <translation>Ikke sendt: missionen flyver ikke længere og er ikke på pause</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9751,6 +9763,71 @@
     <message>
         <source>Hold 3 s to deploy the parachute</source>
         <translation>Hold 3 s for at udløse faldskærmen</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMissionCard</name>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <source>%1 · Waypoint %2/%3</source>
+        <translation>%1 · Waypoint %2/%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min left</source>
+        <translation>
+            <numerusform>≈ %n min tilbage</numerusform>
+            <numerusform>≈ %n min tilbage</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pause mission</source>
+        <translation>Sæt mission på pause</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Spring over</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleWaypointSheet</name>
+    <message>
+        <source>Waypoint %1 is skipped (no photos there).</source>
+        <translation>Waypoint %1 springes over (ingen fotos der).</translation>
+    </message>
+    <message>
+        <source>Waypoints %1 – %2 are skipped (no photos there).</source>
+        <translation>Waypoint %1 – %2 springes over (ingen fotos der).</translation>
+    </message>
+    <message>
+        <source>Fly from waypoint %1</source>
+        <translation>Flyv fra waypoint %1</translation>
+    </message>
+    <message>
+        <source>The drone is already flying to waypoint %1.</source>
+        <translation>Dronen flyver allerede til waypoint %1.</translation>
+    </message>
+    <message>
+        <source>Resume mission continues from waypoint %1.</source>
+        <translation>Genoptag mission fortsætter fra waypoint %1.</translation>
+    </message>
+    <message>
+        <source>The drone flies to waypoint %1 now and continues the mission.</source>
+        <translation>Dronen flyver nu til waypoint %1 og fortsætter missionen.</translation>
+    </message>
+    <message>
+        <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
+        <translation>Dronen flyver nu tilbage til waypoint %1 og flyver missionen igen derfra.</translation>
+    </message>
+    <message>
+        <source>Slide to fly to waypoint %1</source>
+        <translation>Skub for at flyve til waypoint %1</translation>
+    </message>
+    <message>
+        <source>Slide to continue from waypoint %1</source>
+        <translation>Skub for at fortsætte fra waypoint %1</translation>
     </message>
 </context>
 </TS>

@@ -869,6 +869,18 @@
         <source>Parachute command sent — watch the drone</source>
         <translation>Đã gửi lệnh dù — hãy theo dõi drone</translation>
     </message>
+    <message>
+        <source>Choose a waypoint while the mission flies or is paused</source>
+        <translation>Chọn điểm bay khi nhiệm vụ đang bay hoặc tạm dừng</translation>
+    </message>
+    <message>
+        <source>A mission starts with its take-off: use Start mission</source>
+        <translation>Nhiệm vụ bắt đầu bằng cất cánh: dùng Bắt đầu nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>Not sent: the mission is no longer flying or paused</source>
+        <translation>Chưa gửi: nhiệm vụ không còn bay hoặc tạm dừng</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9742,6 +9754,70 @@
     <message>
         <source>Hold 3 s to deploy the parachute</source>
         <translation>Giữ 3 giây để bung dù</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMissionCard</name>
+    <message>
+        <source>Mission</source>
+        <translation>Nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>%1 · Waypoint %2/%3</source>
+        <translation>%1 · Điểm bay %2/%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min left</source>
+        <translation>
+            <numerusform>≈ còn %n phút</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pause mission</source>
+        <translation>Tạm dừng nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Bỏ qua</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleWaypointSheet</name>
+    <message>
+        <source>Waypoint %1 is skipped (no photos there).</source>
+        <translation>Bỏ qua điểm bay %1 (không chụp ảnh ở đó).</translation>
+    </message>
+    <message>
+        <source>Waypoints %1 – %2 are skipped (no photos there).</source>
+        <translation>Bỏ qua các điểm bay %1 – %2 (không chụp ảnh ở đó).</translation>
+    </message>
+    <message>
+        <source>Fly from waypoint %1</source>
+        <translation>Bay từ điểm bay %1</translation>
+    </message>
+    <message>
+        <source>The drone is already flying to waypoint %1.</source>
+        <translation>Drone đang bay đến điểm bay %1.</translation>
+    </message>
+    <message>
+        <source>Resume mission continues from waypoint %1.</source>
+        <translation>Tiếp tục nhiệm vụ sẽ bay tiếp từ điểm bay %1.</translation>
+    </message>
+    <message>
+        <source>The drone flies to waypoint %1 now and continues the mission.</source>
+        <translation>Drone bay đến điểm bay %1 ngay và tiếp tục nhiệm vụ.</translation>
+    </message>
+    <message>
+        <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
+        <translation>Drone bay ngược lại điểm bay %1 ngay và bay lại nhiệm vụ từ đó.</translation>
+    </message>
+    <message>
+        <source>Slide to fly to waypoint %1</source>
+        <translation>Trượt để bay đến điểm bay %1</translation>
+    </message>
+    <message>
+        <source>Slide to continue from waypoint %1</source>
+        <translation>Trượt để tiếp tục từ điểm bay %1</translation>
     </message>
 </context>
 </TS>

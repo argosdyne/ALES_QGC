@@ -869,6 +869,18 @@
         <source>Parachute command sent — watch the drone</source>
         <translation>パラシュートのコマンドを送信しました — ドローンを見てください</translation>
     </message>
+    <message>
+        <source>Choose a waypoint while the mission flies or is paused</source>
+        <translation>ミッション飛行中または一時停止中にウェイポイントを選んでください</translation>
+    </message>
+    <message>
+        <source>A mission starts with its take-off: use Start mission</source>
+        <translation>ミッションは離陸から始まります：ミッション開始を使ってください</translation>
+    </message>
+    <message>
+        <source>Not sent: the mission is no longer flying or paused</source>
+        <translation>送信しません：ミッションは飛行中でも一時停止中でもありません</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9742,6 +9754,70 @@
     <message>
         <source>Hold 3 s to deploy the parachute</source>
         <translation>3秒長押しでパラシュートを開く</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMissionCard</name>
+    <message>
+        <source>Mission</source>
+        <translation>ミッション</translation>
+    </message>
+    <message>
+        <source>%1 · Waypoint %2/%3</source>
+        <translation>%1 · ウェイポイント %2/%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min left</source>
+        <translation>
+            <numerusform>残り約 %n 分</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pause mission</source>
+        <translation>ミッション一時停止</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>スキップ</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleWaypointSheet</name>
+    <message>
+        <source>Waypoint %1 is skipped (no photos there).</source>
+        <translation>ウェイポイント %1 はスキップされます（そこでは撮影しません）。</translation>
+    </message>
+    <message>
+        <source>Waypoints %1 – %2 are skipped (no photos there).</source>
+        <translation>ウェイポイント %1 – %2 はスキップされます（そこでは撮影しません）。</translation>
+    </message>
+    <message>
+        <source>Fly from waypoint %1</source>
+        <translation>ウェイポイント %1 から飛行</translation>
+    </message>
+    <message>
+        <source>The drone is already flying to waypoint %1.</source>
+        <translation>ドローンはすでにウェイポイント %1 へ飛行中です。</translation>
+    </message>
+    <message>
+        <source>Resume mission continues from waypoint %1.</source>
+        <translation>ミッション再開でウェイポイント %1 から続けます。</translation>
+    </message>
+    <message>
+        <source>The drone flies to waypoint %1 now and continues the mission.</source>
+        <translation>ドローンは今すぐウェイポイント %1 へ飛行し、ミッションを続けます。</translation>
+    </message>
+    <message>
+        <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
+        <translation>ドローンは今すぐウェイポイント %1 へ戻り、そこからミッションをもう一度飛行します。</translation>
+    </message>
+    <message>
+        <source>Slide to fly to waypoint %1</source>
+        <translation>スライドしてウェイポイント %1 へ飛行</translation>
+    </message>
+    <message>
+        <source>Slide to continue from waypoint %1</source>
+        <translation>スライドしてウェイポイント %1 から続行</translation>
     </message>
 </context>
 </TS>

@@ -869,6 +869,18 @@
         <source>Parachute command sent — watch the drone</source>
         <translation>已送出降落傘指令 — 請注意無人機</translation>
     </message>
+    <message>
+        <source>Choose a waypoint while the mission flies or is paused</source>
+        <translation>請在任務飛行中或暫停時選擇航點</translation>
+    </message>
+    <message>
+        <source>A mission starts with its take-off: use Start mission</source>
+        <translation>任務從起飛開始：請使用開始任務</translation>
+    </message>
+    <message>
+        <source>Not sent: the mission is no longer flying or paused</source>
+        <translation>未傳送：任務已不在飛行或暫停中</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9742,6 +9754,70 @@
     <message>
         <source>Hold 3 s to deploy the parachute</source>
         <translation>按住 3 秒開啟降落傘</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMissionCard</name>
+    <message>
+        <source>Mission</source>
+        <translation>任務</translation>
+    </message>
+    <message>
+        <source>%1 · Waypoint %2/%3</source>
+        <translation>%1 · 航點 %2/%3</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min left</source>
+        <translation>
+            <numerusform>約剩 %n 分鐘</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pause mission</source>
+        <translation>暫停任務</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>跳過</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleWaypointSheet</name>
+    <message>
+        <source>Waypoint %1 is skipped (no photos there).</source>
+        <translation>將跳過航點 %1（該處不拍照）。</translation>
+    </message>
+    <message>
+        <source>Waypoints %1 – %2 are skipped (no photos there).</source>
+        <translation>將跳過航點 %1 – %2（該處不拍照）。</translation>
+    </message>
+    <message>
+        <source>Fly from waypoint %1</source>
+        <translation>從航點 %1 飛行</translation>
+    </message>
+    <message>
+        <source>The drone is already flying to waypoint %1.</source>
+        <translation>無人機已在飛往航點 %1。</translation>
+    </message>
+    <message>
+        <source>Resume mission continues from waypoint %1.</source>
+        <translation>繼續任務將從航點 %1 接續飛行。</translation>
+    </message>
+    <message>
+        <source>The drone flies to waypoint %1 now and continues the mission.</source>
+        <translation>無人機現在飛往航點 %1 並繼續任務。</translation>
+    </message>
+    <message>
+        <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
+        <translation>無人機現在飛回航點 %1，並從該處重新飛行任務。</translation>
+    </message>
+    <message>
+        <source>Slide to fly to waypoint %1</source>
+        <translation>滑動以飛往航點 %1</translation>
+    </message>
+    <message>
+        <source>Slide to continue from waypoint %1</source>
+        <translation>滑動以從航點 %1 繼續</translation>
     </message>
 </context>
 </TS>
