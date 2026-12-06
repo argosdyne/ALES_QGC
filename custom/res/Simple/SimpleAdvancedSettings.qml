@@ -24,6 +24,9 @@ Column {
     readonly property var _auto:  _sm.autoConnectSettings
     readonly property var _rtk:   _sm.rtkSettings
     readonly property var _adsb:  _sm.adsbVehicleManagerSettings
+    // Rows that change how the drone is flown or linked are locked while the motors run (code review round 5 #1)
+    readonly property bool _armed: { var v = QGroundControl.multiVehicleManager.activeVehicle; return !!v && v.armed }
+    readonly property string _armedLock: qsTr("Locked while the motors are on")
 
     Loader {
         width: parent.width
@@ -106,11 +109,11 @@ Column {
             SText { text: qsTr("Fly screen"); size: 40; bold: true }
             SText { text: qsTr("The map, on-screen sticks, Go here and extra buttons."); size: 24; color: SimpleTheme.textSecondary }
             SSettingRow { title: qsTr("Keep the map on the drone"); sub: qsTr("The map follows the drone"); SFactToggle { fact: adv._fly.keepMapCenteredOnVehicle } }
-            SSettingRow { title: qsTr("On-screen sticks"); sub: qsTr("Virtual joystick for flying without a controller"); SFactToggle { fact: adv._app.virtualJoystick } }
-            SSettingRow { visible: !!adv._app.virtualJoystick.rawValue; title: qsTr("Throttle stick returns to the middle"); sub: qsTr("On-screen throttle centres itself")
+            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("On-screen sticks"); sub: qsTr("Virtual joystick for flying without a controller"); SFactToggle { fact: adv._app.virtualJoystick } }
+            SSettingRow { visible: !!adv._app.virtualJoystick.rawValue; locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Throttle stick returns to the middle"); sub: qsTr("On-screen throttle centres itself")
                           SFactToggle { fact: adv._app.virtualJoystickAutoCenterThrottle } }
             SSettingRow { title: qsTr("Go here: maximum distance"); sub: qsTr("Farther taps are refused"); SFactField { fact: adv._fly.maxGoToLocationDistance; step: 100; decimals: 0; designWidth: 380 } }
-            SSettingRow { title: qsTr("Go here: height reference"); sub: qsTr("What the Go here height is measured from"); SFactField { fact: adv._fly.gotoAltitudeReference; designWidth: 380 } }
+            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Go here: height reference"); sub: qsTr("What the Go here height is measured from"); SFactField { fact: adv._fly.gotoAltitudeReference; designWidth: 380 } }
             // Custom actions (S96): buttons in Fly › More actions, from a .json file in the CustomActions folder
             SSettingRow { title: qsTr("Custom actions"); sub: qsTr("Extra buttons in Fly › More actions, from a file"); SFactToggle { fact: adv._fly.enableCustomActions } }
             SSettingRow {
@@ -241,7 +244,7 @@ Column {
                         wrapMode: Text.WordWrap; size: 22; medium: true
                         text: dv.openNow.length ? qsTr("Open now: %1. Everything else is off.").arg(dv.openNow.join(", ")) : qsTr("Nothing is open.") }
             }
-            SSettingRow { title: qsTr("Drone link · UDP %1").arg(dv.udpPorts); sub: qsTr("Needed for the Enpulse radio and SITL. Connects to drones on this network.")
+            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Drone link · UDP %1").arg(dv.udpPorts); sub: qsTr("Needed for the Enpulse radio and SITL. Connects to drones on this network.")
                           SFactToggle { fact: adv._auto.autoConnectUDP } }
             SSettingRow { title: qsTr("Forward MAVLink to another app"); sub: adv._app.forwardMavlink.rawValue ? qsTr("Sends all drone data to %1").arg(adv._app.forwardMavlinkHostName.rawValue) : qsTr("Sends all drone data to a second address. Off by default.")
                           SFactToggle { fact: adv._app.forwardMavlink } }
@@ -260,12 +263,12 @@ Column {
                                 STextField { designWidth: 180; numeric: true; text: String(adv._adsb.adsbServerPort.rawValue)
                                              error: !(Number(currentText) >= 1 && Number(currentText) <= 65535)
                                              onEdited: if (Number(text) >= 1 && Number(text) <= 65535) adv._adsb.adsbServerPort.rawValue = String(Number(text)) } } }
-            SSettingRow { title: qsTr("RTK base station · USB"); sub: qsTr("Base receiver for RTK correction (survey-in)."); SFactToggle { fact: adv._auto.autoConnectRTKGPS } }
-            SSettingRow { visible: !!adv._auto.autoConnectRTKGPS.rawValue; title: qsTr("Survey-in accuracy"); sub: qsTr("The base starts sending when it is this accurate")
+            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("RTK base station · USB"); sub: qsTr("Base receiver for RTK correction (survey-in)."); SFactToggle { fact: adv._auto.autoConnectRTKGPS } }
+            SSettingRow { visible: !!adv._auto.autoConnectRTKGPS.rawValue; locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Survey-in accuracy"); sub: qsTr("The base starts sending when it is this accurate")
                           SFactField { fact: adv._rtk.surveyInAccuracyLimit; designWidth: 380 } }
-            SSettingRow { visible: !!adv._auto.autoConnectRTKGPS.rawValue; title: qsTr("Survey-in time"); sub: qsTr("Shortest time the base measures")
+            SSettingRow { visible: !!adv._auto.autoConnectRTKGPS.rawValue; locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Survey-in time"); sub: qsTr("Shortest time the base measures")
                           SFactField { fact: adv._rtk.surveyInMinObservationDuration; designWidth: 380 } }
-            SSettingRow { title: qsTr("Serial auto-connect · USB"); sub: qsTr("Connects to a flight controller or radio plugged in by USB.")
+            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Serial auto-connect · USB"); sub: qsTr("Connects to a flight controller or radio plugged in by USB.")
                           SToggle { id: serT; checked: dv.serialOn; onToggled: { dv.setSerial(checked) } } }
             SSettingRow {
                 readonly property var _joy: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null

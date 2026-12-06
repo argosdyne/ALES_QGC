@@ -829,6 +829,8 @@ Rectangle {
                                              : _set.operatorIDValid.rawValue ? "" : qsTr("The check character does not match. Check the number for typos.")
             readonly property bool fixedOk: dLocation !== 2 || (dLat !== "" && dLon !== "" && Math.abs(Number(dLat)) <= 90 && Math.abs(Number(dLon)) <= 180 && !(Number(dLat) === 0 && Number(dLon) === 0))
             readonly property bool canSave: idError === "" && fixedOk
+            // Save and "Turn off" change what the drone broadcasts: ground only (code review round 5 #1, same class)
+            readonly property bool _armed: !!_veh && _veh.armed
 
             function save() {
                 if (!canSave) return
@@ -968,11 +970,13 @@ Rectangle {
             }
             Row {
                 spacing: SimpleTheme.px(20)
-                SButton { kind: "primary"; text: qsTr("Save"); enabled_: rid.canSave; onClicked: rid.save() }
+                SButton { kind: "primary"; text: qsTr("Save"); enabled_: rid.canSave && !rid._armed; onClicked: if (enabled_) rid.save() }
                 // Not in Figma: way back for places/drones without Remote ID (Save turns it on and it then gates take-off)
                 SButton {
                     visible: rid._enabled; kind: "ghost"; text: qsTr("Turn off Remote ID")
+                    enabled_: !rid._armed
                     onClicked: {
+                        if (!enabled_) return
                         rid._set.enable.rawValue = false
                         if (rid._emerg) rid._veh.remoteIDManager.setEmergency(false)
                         rid.savedMsg = qsTr("Remote ID is off. This app no longer sends Remote ID data.")
@@ -981,10 +985,10 @@ Rectangle {
                 }
                 SText {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: rid.savedMsg !== "" || !rid.canSave
+                    visible: rid.savedMsg !== "" || !rid.canSave || rid._armed
                     size: 24
-                    color: rid.savedMsg !== "" ? SimpleTheme.ok : SimpleTheme.textSecondary
-                    text: rid.savedMsg !== "" ? rid.savedMsg : !rid.fixedOk ? qsTr("Enter a valid fixed point to save") : qsTr("Fix the operator number to save")
+                    color: rid.savedMsg !== "" ? SimpleTheme.ok : rid._armed ? SimpleTheme.warn : SimpleTheme.textSecondary
+                    text: rid.savedMsg !== "" ? rid.savedMsg : rid._armed ? qsTr("Locked while the motors are on") : !rid.fixedOk ? qsTr("Enter a valid fixed point to save") : qsTr("Fix the operator number to save")
                 }
             }
         }
