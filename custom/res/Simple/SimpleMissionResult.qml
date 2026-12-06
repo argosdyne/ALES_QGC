@@ -5,7 +5,8 @@
  * GuidedActionsController.showResumeMission tells whether the mission ended early (S92) or not (S91).
  * Values are taken at the disarm: flight time, flight distance, photos (missionImageCount, else camera trigger
  * points), battery % at arm → disarm, the drone's last warning (why it came back), "flight log saved" (telemetrySave).
- * Done keeps the mission on the drone; Remove = PlanMasterController.removeAllFromVehicle(); Continue from waypoint N =
+ * Done keeps the mission on the drone; Remove = missionController.removeAllFromVehicle() only: the fence (My zones
+ * "do not enter" polygons) and rally points stay on the drone (code review round 4 #3); Continue from waypoint N =
  * actionResumeMission (rebuilds the mission from the last waypoint flown and uploads it). Arming again closes it.
  * Disarmed in the air (emergency stop, crash: still flying at the disarm, or 2 m lower 1.5 s after it; a landing on
  * a roof above home does not drop) is never "complete": S92 with a warning; Continue is offered only when the
@@ -187,7 +188,12 @@ Rectangle {
                 visible: mr.vs && mr.vs.connected
                 width: parent._w; designHeight: 72; textSize: 24; kind: "danger"; icon: "trash"
                 text: mr.finished ? qsTr("Remove mission from drone") : qsTr("Remove from drone")
-                onClicked: { mr.plan.removeAllFromVehicle(); mr.shown = false; mr.toast(qsTr("Mission removed from the drone")) }
+                onClicked: {
+                    // the mission only: PlanMasterController.removeAllFromVehicle() would also clear the fence
+                    // (no-entry zones) and the rally points the drone returns to
+                    mr.plan.missionController.removeAllFromVehicle()
+                    mr.shown = false; mr.toast(qsTr("Mission removed from the drone"))
+                }
             }
             SButton {
                 objectName: "missionKeep"
