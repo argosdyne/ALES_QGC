@@ -17,7 +17,8 @@ Remote ID emergency switch).
 
 - Look for: settings facts that send to the drone or change the link (virtual joystick, Go here reference, auto-connect,
   RTK base), Save / Turn off buttons, commands that ArduPilot ignores while armed (log requests), calibrations.
-- Static check: `ARMED_LOCK_TOKENS` (SSettingRow without `locked:`) — add new facts to the list.
+- Static check: `ARMED_LOCK_TOKENS` (SSettingRow without `locked:`) — add new facts to the list. A page that connects,
+  disconnects or changes a link (`createConnectedLink`, `link.disconnect`, `removeConfiguration`, …) must use `armed`.
 
 | Place | Round | State |
 |---|---|---|
@@ -28,6 +29,8 @@ Remote ID emergency switch).
 | S61 Log download: Refresh, Download (Erase was locked); a running list / download stops on arming | 5 #5 | locked |
 | S81 stick calibration: RC calibration flag on the drone while the sheet is open (ArduPilot "RC calibrating" refuses every arming); ended on Save / Cancel / close / destruction / vehicle switch; propeller warning | 5 #6 | fixed, tests in tst_radiocal.qml, SITL |
 | Other calibrations (sensors, CompassMot, ESC, motor test): the FC itself runs them or needs arming on purpose | 5 #6 (sweep) | already fine |
+| S93 manual connections: Connect / Disconnect / Edit / Add / Save / Delete locked while any drone is armed; Disconnect asks once on the ground | 6 #3 | fixed, tests in tst_manuallinks.qml |
+| S22 Pair / Restart radio, band change | 6 #3 (sweep) | already ground only |
 
 ## 2. A press, slide or hold that does not end on a cancelled touch
 

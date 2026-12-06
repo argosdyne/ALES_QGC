@@ -1,6 +1,7 @@
 // Qt Quick Test runner for the Simple UI. Provides the `globals` context property the app sets in MainRootWindow.
 #include <QtQuickTest>
 #include <QQmlEngine>
+#include <QtQml>
 #include <QQmlContext>
 #include <QQmlPropertyMap>
 
@@ -77,12 +78,22 @@ public:
     }
 };
 
+// LinkConfiguration link type enum for S93 (SimpleManualLinks: LinkConfiguration.TypeSerial / TypeUdp / TypeTcp)
+class LinkConfigurationEnums : public QObject
+{
+    Q_OBJECT
+public:
+    enum LinkType { TypeSerial, TypeUdp, TypeTcp };
+    Q_ENUM(LinkType)
+};
+
 class Setup : public QObject
 {
     Q_OBJECT
 public slots:
     void qmlEngineAvailable(QQmlEngine* engine)
     {
+        qmlRegisterUncreatableType<LinkConfigurationEnums>("QGroundControl", 1, 0, "LinkConfiguration", QStringLiteral("enums only"));
         auto* globals = new QQmlPropertyMap(engine);
         globals->insert(QStringLiteral("planMasterControllerFlyView"), QVariant());
         globals->insert(QStringLiteral("guidedControllerFlyView"), QVariant());    // tests set a double (S35 Go here)

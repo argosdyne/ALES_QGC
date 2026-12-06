@@ -416,6 +416,11 @@ def check_safety_patterns():
         #    must read the answer (onMavCommandResult) and retry (round 6 #1: S81 RC calibration start / end lost)
         if re.search(r'\.sendCommand\(', code) and 'onMavCommandResult' not in code:
             fail('safety', '%s sends a raw command without reading its answer (onMavCommandResult)' % name)
+        # 9. connecting / disconnecting / changing a link deletes or replaces the drone link: the page must lock it
+        #    while the motors run (round 6 #3: S93 Disconnect in flight deleted the vehicle without a link-lost alert)
+        if (re.search(r'createConnectedLink\(|\.link\.disconnect\(|disconnectAll\(|removeConfiguration\(|endConfigurationEditing\(', code)
+                and not re.search(r'\barmed\b', code)):
+            fail('safety', '%s connects / disconnects / changes a link without an armed lock' % name)
 
 def check_android_backup():
     """Round 5 #15: on Android the app settings hold the MAVLink signing key and the SecureStore values without

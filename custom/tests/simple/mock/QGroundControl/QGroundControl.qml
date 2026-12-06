@@ -53,5 +53,7 @@ QtObject {
         function metersToAppSettingsHorizontalDistanceUnits(m) { return m }
         function appSettingsHorizontalDistanceUnitsToMeters(d) { return d }
     }
-    property QtObject multiVehicleManager: QtObject { property var activeVehicle: null }
+    // vehicles: a test sets { count, get(i) } (S93 armed lock reads every vehicle)
+    property QtObject multiVehicleManager: QtObject { property var activeVehicle: null; property var vehicles: null }
+    property var linkManager: null      // S93: a test sets a LinkManager double
 }

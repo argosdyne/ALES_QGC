@@ -3,6 +3,8 @@
  * 2026-11-18). Replaces the classic Comm Links page: saved serial / UDP / TCP links, Connect / Disconnect / Edit,
  * Add connection sheet. Same LinkManager calls as the classic LinkSettings.qml. Links the app made by itself
  * (dynamic: auto-connect) are not listed.
+ * Code review round 6 #3: every change is locked while a drone's motors run (a disconnect deletes the vehicle at once,
+ * with no link-lost alert; a new link can take over the drone link), and Disconnect asks once inline on the ground.
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
@@ -13,6 +15,15 @@ Rectangle {
     readonly property var  _lm: QGroundControl.linkManager
     readonly property bool _serialOk: !!_lm && _lm.linkTypeStrings.length > 0 && LinkConfiguration.TypeSerial !== undefined && Qt.platform.os !== "ios"
     property int rev: 0                 // bumps after a change so names / states are read again
+    property var confirmFor: null       // the configuration whose Disconnect waits for the second tap
+    // any connected drone with its motors on (not only the active one: the link may carry another vehicle)
+    readonly property bool armed: {
+        var vm = QGroundControl.multiVehicleManager
+        var vs_ = vm ? vm.vehicles : null
+        for (var i = 0; vs_ && i < vs_.count; i++) { var v = vs_.get(i); if (v && v.armed) return true }
+        return false
+    }
+    onArmedChanged: if (armed) { confirmFor = null; if (editor.visible) editor.close() }
 
     width: parent ? parent.width : 0
     height: col.height + SimpleTheme.px(48)
@@ -61,39 +72,75 @@ Rectangle {
             width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
             text: qsTr("For links that do not connect by themselves: telemetry radio on a serial port, SITL or another ground station over TCP / UDP.")
         }
+        SText {
+            objectName: "manualLinksLocked"
+            visible: ml.armed
+            width: parent.width; wrapMode: Text.WordWrap; size: 22; medium: true; color: SimpleTheme.warn
+            text: qsTr("Locked while the motors are on")
+        }
 
         Repeater {
             model: ml._lm.linkConfigurations
             Rectangle {
                 readonly property var  cfg: object
                 readonly property bool on: !!cfg && !!cfg.link
+                readonly property bool asking: on && ml.confirmFor === cfg && !ml.armed
                 visible: !!cfg && !cfg.dynamic
                 width: col.width
-                height: visible ? Math.max(SimpleTheme.px(88), lrow.height + SimpleTheme.px(24)) : 0
+                height: visible ? Math.max(SimpleTheme.px(88), lrow.height + SimpleTheme.px(24)) + (asking ? ask.height + SimpleTheme.px(12) : 0) : 0
                 radius: SimpleTheme.px(16)
                 color: SimpleTheme.bgBase
                 Column {
                     anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(20)
                     anchors.right: lrow.left; anchors.rightMargin: SimpleTheme.px(16)
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenter: lrow.verticalCenter
                     spacing: SimpleTheme.px(2)
                     SText { width: parent.width; elide: Text.ElideRight; text: cfg ? cfg.name + (ml.rev, "") : ""; size: 26; medium: true }
                     SText { width: parent.width; wrapMode: Text.WordWrap; text: (ml.rev, ml.detail(cfg)); size: 22; color: SimpleTheme.textSecondary }
                 }
                 Row {
                     id: lrow
-                    anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
+                    anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)
+                    anchors.top: parent.top; anchors.topMargin: Math.max(SimpleTheme.px(12), (SimpleTheme.px(88) - height) / 2)
                     spacing: SimpleTheme.px(12)
                     SStatusChip { visible: on; text: qsTr("Connected"); level: "ok"; anchors.verticalCenter: parent.verticalCenter }
-                    SButton { visible: on; designHeight: 64; textSize: 24; text: qsTr("Disconnect")
-                              onClicked: { cfg.link.disconnect(); cfg.linkChanged() } }
-                    SButton { visible: !on; designHeight: 64; textSize: 24; kind: "primary"; text: qsTr("Connect")
-                              onClicked: ml._lm.createConnectedLink(cfg) }
-                    SButton { visible: !on; designHeight: 64; textSize: 24; text: qsTr("Edit"); onClicked: editor.openFor(cfg) }
+                    SButton { visible: on && !asking; objectName: "linkDisconnect"; designHeight: 64; textSize: 24; text: qsTr("Disconnect…")
+                              enabled_: !ml.armed
+                              onClicked: if (enabled_) ml.confirmFor = cfg }
+                    SButton { visible: !on; objectName: "linkConnect"; designHeight: 64; textSize: 24; kind: "primary"; text: qsTr("Connect")
+                              enabled_: !ml.armed
+                              onClicked: if (enabled_) ml._lm.createConnectedLink(cfg) }
+                    SButton { visible: !on; designHeight: 64; textSize: 24; text: qsTr("Edit"); enabled_: !ml.armed
+                              onClicked: if (enabled_) editor.openFor(cfg) }
+                }
+                // Disconnect asked once: a drone on this link goes offline at once (no link-lost alert)
+                Item {
+                    id: ask
+                    visible: asking
+                    anchors.left: parent.left; anchors.right: parent.right; anchors.margins: SimpleTheme.px(16)
+                    anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(12)
+                    height: Math.max(askText.height, askRow.height)
+                    SText {
+                        id: askText
+                        anchors.left: parent.left; anchors.right: askRow.left; anchors.rightMargin: SimpleTheme.px(16)
+                        anchors.verticalCenter: parent.verticalCenter
+                        wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                        text: qsTr("Disconnect “%1”? A drone on this link goes offline at once.").arg(cfg ? cfg.name : "")
+                    }
+                    Row {
+                        id: askRow
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        spacing: SimpleTheme.px(12)
+                        SButton { designHeight: 64; textSize: 24; text: qsTr("Cancel"); onClicked: ml.confirmFor = null }
+                        SButton { objectName: "linkDisconnectConfirm"; designHeight: 64; textSize: 24; kind: "danger"; text: qsTr("Disconnect")
+                                  enabled_: !ml.armed
+                                  onClicked: if (enabled_ && cfg && cfg.link) { ml.confirmFor = null; cfg.link.disconnect(); cfg.linkChanged() } }
+                    }
                 }
             }
         }
-        SButton { designHeight: 64; textSize: 24; icon: "plus"; text: qsTr("Add connection"); onClicked: editor.openFor(null) }
+        SButton { designHeight: 64; textSize: 24; icon: "plus"; text: qsTr("Add connection"); enabled_: !ml.armed
+                  onClicked: if (enabled_) editor.openFor(null) }
     }
 
     //------------------------------------------------------------------ S94 Add / edit connection
@@ -245,7 +292,9 @@ Rectangle {
                 visible: !!editor.original
                 designHeight: 72; textSize: 24; kind: "danger"
                 text: editor.confirmDelete ? qsTr("Delete") : qsTr("Delete…")
+                enabled_: !ml.armed
                 onClicked: {
+                    if (!enabled_) return
                     if (!editor.confirmDelete) { editor.confirmDelete = true; return }
                     var o = editor.original
                     editor.close()                         // drops the working copy
@@ -256,9 +305,9 @@ Rectangle {
                 anchors.right: parent.right
                 spacing: SimpleTheme.px(14)
                 SButton { designHeight: 72; textSize: 24; text: qsTr("Cancel"); onClicked: editor.close() }
-                SButton { designHeight: 72; textSize: 24; text: qsTr("Save"); enabled_: editor.canSave
+                SButton { designHeight: 72; textSize: 24; text: qsTr("Save"); enabled_: editor.canSave && !ml.armed
                           onClicked: if (enabled_) editor.save(false) }
-                SButton { designHeight: 72; textSize: 24; kind: "primary"; text: qsTr("Save and connect"); enabled_: editor.canSave
+                SButton { designHeight: 72; textSize: 24; kind: "primary"; text: qsTr("Save and connect"); enabled_: editor.canSave && !ml.armed
                           onClicked: if (enabled_) editor.save(true) }
             }
         }
