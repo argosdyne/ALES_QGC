@@ -126,6 +126,21 @@ TestCase {
         var noHome = { isSimpleItem: false, exitCoordinate: coord(0, 0) }
         compare(MissionInfo.positionBefore(mission([noHome, rtl]), 1, rtl), null, "nothing known: the caller uses the map centre")
     }
+    // round 5 #14: the zone check sees the structure-scan orbit (flightPolygon, scan distance out), closed
+    function test_structure_route_is_the_orbit() {
+        var wall = { path: [coord(37.5, 127.0), coord(37.5, 127.001), coord(37.501, 127.001), coord(37.501, 127.0)] }
+        var orbit = { path: [coord(37.4998, 126.9998), coord(37.4998, 127.0012), coord(37.5012, 127.0012), coord(37.5012, 126.9998)] }
+        var r = MissionInfo.route(mission([settingsItem, { isSimpleItem: false, structureHeight: { rawValue: 30 }, structurePolygon: wall, flightPolygon: orbit }]))
+        compare(r.length, 5, "4 corners + back to the first")
+        compare(r[1].longitude, 127.0012, "orbit, not the wall")
+        compare(r[4].latitude, r[0].latitude); compare(r[4].longitude, r[0].longitude)
+        // no orbit yet (fewer than 3 corners): the outline
+        var r2 = MissionInfo.route(mission([settingsItem, { isSimpleItem: false, structureHeight: { rawValue: 30 }, structurePolygon: wall, flightPolygon: { path: [] } }]))
+        compare(r2.length, 5); compare(r2[1].longitude, 127.001)
+        // a corridor line stays open
+        var r3 = MissionInfo.route(mission([settingsItem, { isSimpleItem: false, corridorPolyline: { path: [coord(37.5, 127), coord(37.51, 127), coord(37.51, 127.01)] } }]))
+        compare(r3.length, 3)
+    }
     // ---- abnormal: damaged or unexpected items (a broken .plan, a plan from another QGC)
     function test_abnormal_items() {
         var odd = [null, undefined, {}, { isSimpleItem: true }, { isSimpleItem: true, command: "16" },

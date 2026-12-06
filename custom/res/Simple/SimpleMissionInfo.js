@@ -84,8 +84,8 @@ function text(r, T) {
     return parts.join(" · ")
 }
 
-// every coordinate the drone flies to or around (S39 check route, map preview): survey transects, corridor / structure
-// outlines and all simple items with a position
+// every coordinate the drone flies to or around (S39 check route, map preview): survey transects, the corridor line,
+// the structure-scan orbit (closed) and all simple items with a position
 function route(mission) {
     var pts = []
     if (!mission) return pts
@@ -95,9 +95,17 @@ function route(mission) {
         if (!it) continue
         var t = it.visualTransectPoints
         if (t && t.length > 0) { for (var k = 0; k < t.length; k++) pts.push(t[k]); continue }
-        var poly = it.corridorPolyline !== undefined ? it.corridorPolyline : it.structurePolygon !== undefined ? it.structurePolygon
-                 : it.surveyAreaPolygon !== undefined ? it.surveyAreaPolygon : null
-        if (poly && poly.path && poly.path.length > 0) { for (var j = 0; j < poly.path.length; j++) pts.push(poly.path[j]); continue }
+        // a structure scan flies its outline pushed out by the scan distance (flightPolygon), not the building
+        // outline, all the way round: closed ring (code review round 5 #14)
+        var line = it.corridorPolyline !== undefined ? it.corridorPolyline : null
+        var poly = line ? null : it.flightPolygon !== undefined && it.flightPolygon && it.flightPolygon.path && it.flightPolygon.path.length > 0 ? it.flightPolygon
+                 : it.structurePolygon !== undefined ? it.structurePolygon : it.surveyAreaPolygon !== undefined ? it.surveyAreaPolygon : null
+        var shape = line ? line : poly
+        if (shape && shape.path && shape.path.length > 0) {
+            for (var j = 0; j < shape.path.length; j++) pts.push(shape.path[j])
+            if (poly && shape.path.length > 2) pts.push(shape.path[0])
+            continue
+        }
         if (needsPosition(it) && goodCoord(it.coordinate)) pts.push(it.coordinate)
     }
     return pts

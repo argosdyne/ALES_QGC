@@ -81,7 +81,7 @@ transect point, the drone's home.
 | Place | Round | State |
 |---|---|---|
 | Rally points in the S39 zone check | 4 #5 | fixed |
-| Structure scan: building outline instead of the orbit | 5 #14 | open (group B) |
+| Structure scan: building outline instead of the orbit (route() = flightPolygon, closed ring; also the saved-missions preview) | 5 #14 | fixed, test in tst_missioninfo.qml |
 | S39 distance row from core missionMaxTelemetry | 5 #11 | open (group B) |
 
 ## 7. "Sync finished" read as "sent"
@@ -92,3 +92,20 @@ read from its sendComplete(error).
 | Place | Round | State |
 |---|---|---|
 | S39 "Sent", S32 "Uploaded to the drone" | 5 #10 | open (group B) |
+
+## 8. A mission item without a real position
+
+An item that flies to a position (waypoint, land, hover, circle, ROI) must never keep NaN or 0 N 0 E: a command
+without a position keeps lat / lon 0, and the Android build uploads 0,0, which ArduCopter flies as "here".
+
+- Look for: `.command =` on an item, items inserted with another item's coordinate, positions read with only `isValid`.
+- Static check: `.command =` with anything but a command without a position (`NO_POSITION_COMMANDS`) needs
+  `setMapCenterHintForCommandChange` just before it.
+- Helpers: `SimpleMissionInfo.js` goodCoord / needsPosition / badPositionIndex / positionBefore.
+
+| Place | Round | State |
+|---|---|---|
+| S80 command change and "+" (position = own, else nearest flown before, else map centre) | 5 #8 | fixed, tests in tst_missioninfo.qml |
+| S39: an item without a position blocks the send ("Item N has no position") | 5 #8 | fixed |
+| route() (zone check, preview): 0,0 points left out | 5 #8 | fixed |
+| Wizard (S23 / S40 / S41 / S42) and S23 editor: map centre / map tap positions only | 5 #8 (sweep) | already fine |
