@@ -8243,10 +8243,6 @@
         <translation>Drone đang khởi động động cơ. Hãy tắt động cơ trước.</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>Động cơ vẫn tắt. Drone không được khởi động.</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>
@@ -8257,6 +8253,10 @@
     <message>
         <source>Save</source>
         <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>Hãy tháo cánh quạt trước. Drone sẽ từ chối khởi động động cơ cho đến khi bạn lưu hoặc hủy.</translation>
     </message>
 </context>
 <context>

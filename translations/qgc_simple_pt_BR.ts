@@ -8247,10 +8247,6 @@
         <translation>O drone está armado. Pare os motores primeiro.</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>Os motores ficam desligados. O drone não pode estar armado.</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
@@ -8261,6 +8257,10 @@
     <message>
         <source>Save</source>
         <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>Retire as hélices primeiro. O drone recusa armar até você salvar ou cancelar.</translation>
     </message>
 </context>
 <context>

@@ -8243,10 +8243,6 @@
         <translation>無人機已解鎖。請先停止馬達。</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>馬達不會轉動。無人機必須處於上鎖狀態。</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -8257,6 +8253,10 @@
     <message>
         <source>Save</source>
         <translation>儲存</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>請先拆下螺旋槳。在您儲存或取消之前，無人機會拒絕解鎖。</translation>
     </message>
 </context>
 <context>

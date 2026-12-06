@@ -8247,10 +8247,6 @@
         <translation>Dronen er armeret. Stop motorerne først.</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>Motorerne forbliver slukket. Dronen må ikke være armeret.</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Annullér</translation>
     </message>
@@ -8261,6 +8257,10 @@
     <message>
         <source>Save</source>
         <translation>Gem</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>Afmonter propellerne først. Dronen nægter armering, indtil du gemmer eller annullerer.</translation>
     </message>
 </context>
 <context>

@@ -8243,10 +8243,6 @@
         <translation>機体はアームされています。先にモーターを停止してください。</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>モーターは停止したままです。機体をアームしないでください。</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
@@ -8257,6 +8253,10 @@
     <message>
         <source>Save</source>
         <translation>保存</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>先にプロペラを外してください。保存またはキャンセルするまで機体はアームを拒否します。</translation>
     </message>
 </context>
 <context>

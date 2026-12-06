@@ -8243,10 +8243,6 @@
         <translation>드론 시동이 켜져 있습니다. 먼저 모터를 멈추세요.</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>모터는 돌지 않습니다. 드론 시동이 꺼져 있어야 합니다.</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -8257,6 +8253,10 @@
     <message>
         <source>Save</source>
         <translation>저장</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>먼저 프로펠러를 떼세요. 저장하거나 취소할 때까지 드론은 시동을 거부합니다.</translation>
     </message>
 </context>
 <context>

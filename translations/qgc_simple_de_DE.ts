@@ -8247,10 +8247,6 @@
         <translation>Die Drohne ist scharf. Zuerst die Motoren stoppen.</translation>
     </message>
     <message>
-        <source>The motors stay off. The drone must not be armed.</source>
-        <translation>Die Motoren bleiben aus. Die Drohne darf nicht scharf sein.</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -8261,6 +8257,10 @@
     <message>
         <source>Save</source>
         <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
+        <translation>Zuerst die Propeller abnehmen. Die Drohne verweigert das Scharfschalten, bis Sie speichern oder abbrechen.</translation>
     </message>
 </context>
 <context>
