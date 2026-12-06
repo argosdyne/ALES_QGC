@@ -178,6 +178,8 @@ Rectangle {
             active: sm._previewUsed
             sourceComponent: Component {
                 PlanMasterController {
+                    // read only: loading a file must not change the planning vehicle of the app (round 4 #9)
+                    previewOnly: true
                     // offline (no active vehicle): the preview never switches to the drone's mission
                     Component.onCompleted: startStaticActiveVehicle(null, false)
                 }

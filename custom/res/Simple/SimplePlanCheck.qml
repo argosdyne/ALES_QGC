@@ -138,6 +138,15 @@ SPanel {
         }
         return false
     }
+    // A plan made for another firmware (ArduPilot / PX4) or vehicle class than the connected drone (core
+    // sendToVehiclePreCheck 2; the classic Plan view asked first, the Simple check blocks it: Figma S39d, round 4 #9).
+    // Re-read when the drone or the plan changes (the core check is a function, not a property).
+    readonly property bool _typeMismatch: {
+        vs.connected; vs.present ? vs.vehicle : null
+        if (!_mission) return false
+        _mission.visualItems; _mission.missionItemCount
+        return vs.connected && _mission.sendToVehiclePreCheck() === 2
+    }
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
         { lvl: _alt > maxAlt || _altNotHome ? 2 : 0, t: qsTr("Height"),
@@ -158,9 +167,11 @@ SPanel {
            : _zone.zoneClass === 0 ? (_zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
-        { lvl: vs.connected && !_missionActive ? 0 : 2, t: qsTr("Drone"),
+        { lvl: vs.connected && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
           d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
-           : _missionActive ? qsTr("Flying a mission — pause it or land before you send a new one") : qsTr("Connected") }
+           : _missionActive ? qsTr("Flying a mission — pause it or land before you send a new one")
+           : _typeMismatch ? qsTr("This plan is for another drone type. Make the plan again in the app for this drone.")
+           : qsTr("Connected") }
     ]
     // 0 ready, 1 terrain heights still loading, 2 an item is incomplete (e.g. a survey area without enough points):
     // such a plan would go out with missing or wrong heights (code review round 3 #9). Per item, as only the items
@@ -243,7 +254,8 @@ SPanel {
             text: qsTr("Send to drone")
             onClicked: {
                 // backstop: the core check the classic Plan view uses (3 = SendToVehiclePreCheckStateActiveMission)
-                if (chk._mission && chk._mission.sendToVehiclePreCheck() === 3) return
+                // and 2 = plan for another firmware / vehicle class (round 4 #9)
+                if (chk._mission && chk._mission.sendToVehiclePreCheck() >= 2) return
                 if (chk.plan.readyForSaveState() !== 0) return   // terrain still loading / incomplete item (#9)
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
                 if (chk._zm) chk._zm.applyMyZonesToFence(chk.plan.geoFenceController)
