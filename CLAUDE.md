@@ -519,3 +519,8 @@ Reply to the user in Korean unless they write in English.
    cut list (21 items) — next. #13 Doodle radio removed (user), #15 S39 ground row / S23 leg terrain, #9 S120 parachute
    (Figma 672:8016). Checklist `custom/docs/REVIEW-defect-classes.md` classes 12–16; class 16 lists classic-only features
    with no Simple place yet (user decides). State: `handoff.md` 3 "0-0". Never commit `src/main.cc` (TEMP-DIAG).
+14. (2026-12-07, user) Classic-only features (checklist class 16, both sweeps): **implement all of them** in the Simple UI
+   (Figma first), except NextVision (not used) and the "not needed" list (log replay, plan KML export, MGRS / UTM entry,
+   force arm, orbit, VTOL-only, ROI: company firmware refuses DO_SET_ROI_LOCATION). Order: finish the round-5 cut
+   items first (A -> B -> C), then flight safety (C2 link quality warning, fence state in flight, contingency inputs /
+   self-test with GeoCage, alarm distance, set current waypoint) -> payload -> setup -> the first sweep's other items.
