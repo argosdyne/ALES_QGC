@@ -64,7 +64,12 @@ Item {
         if (sheet === "tetheroff" && _guided) _guided.cancelTetherPowerOff()
         sheet = ""
     }
-    function openSheet(name) { sheet = name }
+    // The menu drawer lies above the fly overlay: close it first, or the sheet's hold / slide goes to the drawer's dim
+    // and the knob sits under the menu panel (code review round 5 #2)
+    function openSheet(name) {
+        if (typeof simpleRoot !== "undefined" && simpleRoot && simpleRoot.menuOpen) simpleRoot.closeMenu()
+        sheet = name
+    }
 
     // S10 Payloads panel (not a dimmed sheet, like the S35 menu)
     property bool payloadsOpen: false

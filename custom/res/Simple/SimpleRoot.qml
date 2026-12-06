@@ -248,6 +248,7 @@ Item {
         function onCriticalChanged() {
             if (!vs.critical) return
             QGroundControl.videoManager.fullScreen = false     // never hide an alert behind full-screen video
+            simpleRoot.closeMenu()                             // nor behind the menu (code review round 5 #2)
             if (simpleRoot.page === "plan") planWizard.interrupted = true
             if (simpleRoot.page !== "fly") simpleRoot.showFly()
         }
