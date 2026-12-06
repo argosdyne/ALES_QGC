@@ -16,6 +16,10 @@ Item {
     readonly property real nextToastY: toastBox.visible ? toastBox.y + toastBox.height + SimpleTheme.px(12) : toastBox.y
     readonly property var  _veh:    vs.vehicle
     readonly property var  _guided: globals.guidedControllerFlyView
+    // The mission on the map is the one on the drone (core vehicleMissionConfirmed: false after a failed re-read, while
+    // the old route stays on the map; code review round 4 #1). Start mission needs it, as the classic Start Mission does.
+    readonly property bool _missionConfirmed: !!_guided && !!_guided._vehicleMissionConfirmed
+                                              && !_guided._missionSyncInProgress && !_guided._missionStartBlocked
     // Resume (mission) only for a paused mission: not after a paused return / landing (the return latch), not for a
     // stopped Go here, and only where the classic showContinueMission allows it (mission confirmed, not on its last
     // item, no Go here in progress). Code review max finding 2: Resume flew the mission out again from a paused
@@ -195,7 +199,7 @@ Item {
             onClicked: fly.openSheet(vs.readyToTakeOff ? "takeoff" : "preflight")
         }
         SRailButton {
-            visible: vs.present && (vs.state === "ground" || vs.lostOnGround) && vs.hasMission
+            visible: vs.present && (vs.state === "ground" || vs.lostOnGround) && vs.hasMission && fly._missionConfirmed
             kind: "action"
             text: qsTr("Start mission"); icon: "play"
             onClicked: fly.openSheet(vs.readyToTakeOff ? "mission" : "preflight")
@@ -902,6 +906,11 @@ Item {
             if (fly.sheet === "rtl") fly._act(fly._guided.actionRTL, null, 0, false)
             else if (fly.sheet === "mission") {
                 if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }  // checked again at the slide
+                if (!fly._missionConfirmed) {
+                    fly.closeSheet()
+                    fly.toast(qsTr("Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again."), "danger")
+                    return
+                }
                 fly._act(fly._guided.actionStartMission)
             }
             else fly._act(fly._guided.actionLand)
