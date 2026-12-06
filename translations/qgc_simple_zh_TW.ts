@@ -6676,6 +6676,14 @@
         <source>Calibrate the gamepad</source>
         <translation>請校正遊戲手把</translation>
     </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>無人機沒有回應。請先重新啟動無人機，再重新校準。</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>停止等待</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

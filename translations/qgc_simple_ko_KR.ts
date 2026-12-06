@@ -6676,6 +6676,14 @@
         <source>Calibrate the gamepad</source>
         <translation>게임패드를 보정하세요</translation>
     </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>드론이 응답하지 않았습니다. 다시 보정하기 전에 드론을 재시작하세요.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>기다리기 중지</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

@@ -6677,6 +6677,14 @@
         <source>Calibrate the gamepad</source>
         <translation>Kalibrér gamepad</translation>
     </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>Dronen svarede ikke. Genstart dronen, før du kalibrerer igen.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Stop med at vente</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
