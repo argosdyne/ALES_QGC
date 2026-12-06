@@ -336,9 +336,60 @@ def check_platform_types():
             fail('platform', '%s names desktop-only type %s: Android cannot compile the file (move it to a wrapper '
                  'loaded with Loader.setSource, see SimpleFirmwareController.qml)' % (os.path.basename(f), m.group(1)))
 
+# ---------------------------------------------------------------- safety patterns (code review round 5, 2026-12-06)
+# Each rule stands for a class of defects the reviews found more than once; the rule makes the whole class fail here,
+# not only the line a review reported (custom/docs/REVIEW-defect-classes.md).
+# Settings that change how the drone is flown or linked: their SSettingRow must be locked while the motors run.
+ARMED_LOCK_TOKENS = ['virtualJoystick', 'virtualJoystickAutoCenterThrottle', 'gotoAltitudeReference',
+                     'autoConnectUDP', 'autoConnectRTKGPS', 'surveyInAccuracyLimit', 'surveyInMinObservationDuration',
+                     'setSerial']
+
+def _qml_code(path):
+    """QML text without comments and string contents (braces inside text do not count)."""
+    t = open(path, encoding='utf-8').read()
+    t = re.sub(r'//[^\n]*|/\*.*?\*/', '', t, flags=re.S)
+    return re.sub(r'"(?:[^"\\\n]|\\.)*"', '""', t)
+
+def _blocks(code, type_name):
+    """(line, text) of every `type_name {` block, braces matched."""
+    out = []
+    for m in re.finditer(r'(?<![\w.])%s\s*\{' % type_name, code):
+        depth, i = 0, m.end() - 1
+        while i < len(code):
+            if code[i] == '{':
+                depth += 1
+            elif code[i] == '}':
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        out.append((code.count('\n', 0, m.start()) + 1, code[m.start():i + 1]))
+    return out
+
+def check_safety_patterns():
+    for f in sorted(glob.glob(os.path.join(SIMPLE, '*.qml'))):
+        name, code = os.path.basename(f), _qml_code(f)
+        # 1. a press that starts a slide or a hold must also end on a cancelled touch (round 5 #7: a knob left at
+        #    the end confirmed on a later tap)
+        for line, b in _blocks(code, 'MouseArea'):
+            if re.search(r'drag\.target|onPressed|onPressAndHold', b) and 'onCanceled' not in b:
+                fail('safety', '%s:%d MouseArea starts a drag / hold but has no onCanceled' % (name, line))
+        # 2. flight-affecting settings rows carry an armed lock (round 4 #2, round 5 #1)
+        for line, b in _blocks(code, 'SSettingRow'):
+            hit = [t for t in ARMED_LOCK_TOKENS if re.search(r'(?<!\w)%s(?!\w)' % t, b)]
+            if hit and not re.search(r'\blocked\s*:', b):
+                fail('safety', '%s:%d SSettingRow changes %s without an armed lock (locked:)' % (name, line, hit[0]))
+        # 3. link-loss handling turned off must be turned on again in the same file (round 5 #4)
+        if re.search(r'autoDisconnect\s*=\s*true', code) and not re.search(r'autoDisconnect\s*=\s*false', code):
+            fail('safety', '%s sets autoDisconnect = true and never back to false' % name)
+        if (re.search(r'setCommunicationLostEnabled\s*\(\s*false', code)
+                and not re.search(r'setCommunicationLostEnabled\s*\(\s*true', code)):
+            fail('safety', '%s turns link-loss detection off and never on again' % name)
+
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}
     check_platform_types()
+    check_safety_patterns()
     aliases = check_resources()
     check_licenses(aliases)
     check_fonts(all_ts)

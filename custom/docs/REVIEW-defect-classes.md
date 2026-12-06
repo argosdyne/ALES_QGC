@@ -1,0 +1,94 @@
+# Simple UI — defect classes from the code reviews (checklist)
+
+Started 2026-12-06 after code review round 5. Most important findings of rounds 3–5 were older code with the same
+mistake in more than one place, and a fix of only the reported line left the others for the next round.
+So every finding is fixed **as a class**: look for the same pattern in every `custom/res/Simple` page, fix all of
+them, and add a rule to `custom/tests/simple/static_checks.py` when the pattern can be found in the text.
+
+How to use: when a review reports a finding, find its class below (or add one), search the whole Simple UI with the
+"Look for" hints, fix every place, and add the place to the table. Run `python custom/tests/simple/static_checks.py`
+(0 failures) and the Qt Quick tests (`aqgc-build/tests.bat`) before committing.
+
+## 1. Flight-affecting control without an armed lock
+
+A control that changes how the drone flies or is linked must be locked while the motors run (SSettingRow
+`locked: <armed>`, lockReason "Locked while the motors are on"), unless flying with it is the point (Tuning S76,
+Remote ID emergency switch).
+
+- Look for: settings facts that send to the drone or change the link (virtual joystick, Go here reference, auto-connect,
+  RTK base), Save / Turn off buttons, commands that ArduPilot ignores while armed (log requests), calibrations.
+- Static check: `ARMED_LOCK_TOKENS` (SSettingRow without `locked:`) — add new facts to the list.
+
+| Place | Round | State |
+|---|---|---|
+| S95 USB gamepad (mode, use, button actions) | 4 #2 | locked |
+| S64 Fly screen: on-screen sticks, throttle centring, Go here height reference | 5 #1 | locked |
+| S69 Devices: drone link UDP, serial auto-connect, RTK base (+ survey-in values) | 5 #1 (class) | locked |
+| S47 Remote ID: Save, Turn off (emergency switch stays usable) | 5 #1 (class) | locked |
+| S61 Log download: Refresh, Download (Erase was locked); a running list / download stops on arming | 5 #5 | locked |
+| S81 stick calibration: drone must refuse arming during the sweep | 5 #6 | open (group C) |
+
+## 2. A press, slide or hold that does not end on a cancelled touch
+
+A MouseArea that starts a drag or a hold must reset on `onCanceled` (system dialog, screen off, window lost focus)
+and must confirm only on a real movement inside the same press.
+
+- Static check: MouseArea with `drag.target` / `onPressed` / `onPressAndHold` and no `onCanceled` fails.
+
+| Place | Round | State |
+|---|---|---|
+| SSlideConfirm (all slide-to-confirm sheets) | 5 #7 | fixed, tests in tst_controls.qml |
+| SHoldButton, SimpleAltitudeSheet, SimpleCameraRail, SimpleFlyOverlay | — | already had onCanceled |
+
+## 3. Link-loss handling switched off and not switched on again
+
+Anything that turns off the link-loss check (`setCommunicationLostEnabled(false)`, `autoDisconnect = true`) must turn
+it back on on every way out (done, cancel, error, page closed) and should run only while it is really needed.
+
+- Static check: a Simple file that sets one of them without the reverse fails.
+
+| Place | Round | State |
+|---|---|---|
+| S68 Firmware: autoDisconnect only when a board is found on USB, reset on cancel / error / done / close | 5 #4 | fixed |
+| S61 Log download (core LogDownloadController): never while armed | 5 #5 | fixed |
+| Sensor calibration (core APMSensorsComponentController): calRunning never cleared on disconnect | 5 cut 16 | open |
+
+## 4. Overlays stacked over a flight sheet
+
+A flight sheet (emergency stop, return, land, take-off, mission) must be on top when it opens. The menu drawer lies
+above the fly overlay, so every sheet opening and every critical alert closes the menu first.
+
+| Place | Round | State |
+|---|---|---|
+| SimpleFlyOverlay.openSheet(), SimpleRoot critical alert | 5 #2 | fixed |
+
+## 5. A cached state that is not checked again when it is used
+
+A value taken once (resume index, baseline, vehicle pointer) must be checked again at the moment it is used, or be
+rebuilt when its source changes (vehicle switch, reconnect, re-read mission).
+
+| Place | Round | State |
+|---|---|---|
+| S76 "Undo changes in this flight" baseline | 4 #12 | fixed (outside the page) |
+| S92 Continue from waypoint N | 5 #13 | open (group C) |
+| FactPanelController Loaders keep the old vehicle after a switch | 5 cut 1 | open |
+
+## 6. Zone / distance checks on a different shape than the one flown
+
+Every plan check must use what the drone really flies: rally points, the structure-scan orbit (flightPolygon), every
+transect point, the drone's home.
+
+| Place | Round | State |
+|---|---|---|
+| Rally points in the S39 zone check | 4 #5 | fixed |
+| Structure scan: building outline instead of the orbit | 5 #14 | open (group B) |
+| S39 distance row from core missionMaxTelemetry | 5 #11 | open (group B) |
+
+## 7. "Sync finished" read as "sent"
+
+The end of `syncInProgress` / `inProgress` is not success: the result of each step (mission, fence, rally) must be
+read from its sendComplete(error).
+
+| Place | Round | State |
+|---|---|---|
+| S39 "Sent", S32 "Uploaded to the drone" | 5 #10 | open (group B) |
