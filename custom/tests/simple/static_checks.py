@@ -413,10 +413,20 @@ def check_safety_patterns():
         if re.search(r'guidedMaximumAltitude\.rawValue', code) and not re.search(r'\b(fenceCeilingM|maxAltM)\b', code):
             fail('safety', '%s reads guidedMaximumAltitude without the drone altitude fence (fenceCeilingM / maxAltM)' % name)
 
+def check_android_backup():
+    """Round 5 #15: on Android the app settings hold the MAVLink signing key and the SecureStore values without
+    encryption (Keystore TODO), so the app must not allow adb / cloud backup of its data."""
+    path = os.path.join(ROOT, 'android', 'AndroidManifest.xml')
+    app = re.search(r'<application\s[^>]*>', open(path, encoding='utf-8').read())
+    if not app or 'android:allowBackup="false"' not in app.group(0) or 'android:fullBackupContent="false"' not in app.group(0):
+        fail('security', 'android/AndroidManifest.xml: <application> needs android:allowBackup="false" and '
+             'android:fullBackupContent="false" (signing key and passwords are plain on Android)')
+
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}
     check_platform_types()
     check_safety_patterns()
+    check_android_backup()
     aliases = check_resources()
     check_licenses(aliases)
     check_fonts(all_ts)

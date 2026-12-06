@@ -154,3 +154,17 @@ has the answer in a MAV command result handler: give it to QML with a signal and
 | Place | Round | State |
 |---|---|---|
 | S36 Go here progress: "Waiting for the drone…" until ACCEPTED; refused / no answer in 15 s → card closes, red toast | 5 #12 | fixed |
+
+## 12. Secrets that leave the app
+
+A key or password must not be readable outside the app. On Android the settings file holds the MAVLink signing key
+and the SecureStore values without encryption (Android Keystore is still a TODO), so the app data must not be
+backed up (adb backup, cloud backup, device transfer).
+
+- Static check: `android/AndroidManifest.xml` `<application>` without `android:allowBackup="false"` and
+  `android:fullBackupContent="false"` fails. Remove the rule only together with the Keystore work.
+
+| Place | Round | State |
+|---|---|---|
+| Android manifest: backup off (the app settings are not restored on a new device) | 5 #15 | fixed |
+| Android SecureStore / signing key in plain settings (Keystore) | 5 #15 | open (TODO) |
