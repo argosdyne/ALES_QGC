@@ -54,6 +54,11 @@ TestCase {
             property bool   apmFirmware: true
             property bool   fcFenceBreach: true
             function fenceStatusBreached() { return fcFenceBreach }
+            property int    sensorsPresentBits: 0
+            property int    sensorsEnabledBits: 0
+            property bool   geoFenceActive: false
+            property bool   geoFenceParamsMissing: false
+            property bool   geoFenceBreached: false
         }
     }
     Component { id: stateComp; SimpleVehicleState { } }
@@ -638,5 +643,26 @@ TestCase {
         s.vehicle = v
         verify(isNaN(s.fenceCeilingM))
         compare(s.maxAltM, s.appMaxAltM)
+    }
+
+    // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
+    function test_fence_from_sys_status() {
+        v.fcFenceBreach = false
+        v.geoFenceActive = false                          // FENCE_ENABLE 0 ...
+        v.sensorsPresentBits = 1048576; v.sensorsEnabledBits = 1048576   // ... but the drone reports the fence on (RC switch)
+        verify(s.fenceOn); compare(s.fenceLevel, "ok"); compare(s.fenceText, "On")
+        v.sensorsEnabledBits = 0
+        verify(!s.fenceOn); compare(s.fenceLevel, "warn"); compare(s.fenceText, "Off")
+    }
+    function test_fence_param_fallback_missing_breach() {
+        v.fcFenceBreach = false
+        v.geoFenceActive = true
+        verify(s.fenceOn); compare(s.fenceLevel, "ok")
+        v.geoFenceParamsMissing = true
+        compare(s.fenceLevel, "warn"); compare(s.fenceText, "Check")
+        v.fcFenceBreach = true; v.fcFenceBreachCountChanged()
+        compare(s.fenceLevel, "danger"); compare(s.fenceText, "Breach")
+        s.vehicle = null
+        compare(s.fenceLevel, "off"); compare(s.fenceText, "—")
     }
 }

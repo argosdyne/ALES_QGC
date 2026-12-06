@@ -46,6 +46,21 @@ QtObject {
     readonly property bool   ridGood:       ridAvailable && rid.armStatusGood && rid.commsGood
     readonly property string ridLevel:      !ridAvailable ? "off" : ridGood ? "ok" : "danger"
 
+    // Geofence state in flight (S121; the classic toolbar FENCE ON / OFF / PARAMS MISSING). On / off from the drone's
+    // SYS_STATUS geofence bit, so a fence turned on by an RC switch or FENCE_AUTOENABLE shows too; FENCE_ENABLE otherwise.
+    readonly property int    _gfBit:        1048576     // MAV_SYS_STATUS_GEOFENCE
+    readonly property bool   fenceReported: present && (vehicle.sensorsPresentBits & _gfBit) !== 0
+    readonly property bool   fenceOn:       present && (fenceReported ? (vehicle.sensorsEnabledBits & _gfBit) !== 0 : vehicle.geoFenceActive)
+    readonly property bool   fenceMissing:  present && vehicle.geoFenceParamsMissing
+    readonly property bool   fenceBreach:   {
+        if (!present) return false
+        void vehicle.fcFenceBreachCount; void vehicle.geoFenceAlertTier       // re-read on every FC fence report
+        return vehicle.geoFenceBreached || (typeof vehicle.fenceStatusBreached === "function" && vehicle.fenceStatusBreached())
+    }
+    readonly property string fenceLevel:    !present ? "off" : fenceBreach ? "danger" : fenceMissing || !fenceOn ? "warn" : "ok"
+    readonly property string fenceText:     !present ? "—" : fenceBreach ? qsTr("Breach") : fenceMissing ? qsTr("Check") : fenceOn ? qsTr("On") : qsTr("Off")
+    function fenceParam(n) { return _fenceParam(n) }
+
     // Pre-flight readiness (S02)
     readonly property bool   homeSet:       present && vehicle.homePosition.isValid
     readonly property bool   sensorsOk:     present && (vehicle.readyToFlyAvailable ? vehicle.readyToFly : vehicle.sensorsUnhealthyBits === 0)

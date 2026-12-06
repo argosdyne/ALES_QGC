@@ -11,8 +11,8 @@ SPanel {
     property var vs
     width:  SimpleTheme.px(640)
     height: col.implicitHeight + SimpleTheme.px(150)
-    title:  kind === "battery" ? qsTr("Battery") : kind === "gps" ? qsTr("GPS") : kind === "link" ? qsTr("Radio link") : qsTr("Remote ID")
-    titleIcon: kind === "battery" ? "battery" : kind === "gps" ? "gps" : kind === "link" ? "signal" : "rid"
+    title:  kind === "battery" ? qsTr("Battery") : kind === "gps" ? qsTr("GPS") : kind === "link" ? qsTr("Radio link") : kind === "fence" ? qsTr("Geofence") : qsTr("Remote ID")
+    titleIcon: kind === "battery" ? "battery" : kind === "gps" ? "gps" : kind === "link" ? "signal" : kind === "fence" ? "fence" : "rid"
 
     readonly property var _b: vs.battery
     readonly property var _sec: QGroundControl.corePlugin.linkSecurity
@@ -38,10 +38,32 @@ SPanel {
             // S27: MAVLink 2 signing state of this link (S66)
             [qsTr("Link protection"), _protText(), _protColor()],
             [qsTr("If the link is lost"), qsTr("Drone follows its failsafe (Settings › Safety)")]]
+        if (kind === "fence") return _fenceRows()
         return [
             [qsTr("Status"), !vs.ridAvailable ? qsTr("Not enabled") : vs.ridGood ? qsTr("Broadcasting") : qsTr("Check")],
             [qsTr("Message"), vs.rid && vs.rid.armStatusError ? vs.rid.armStatusError : "—"],
             [qsTr("Operator ID"), vs.rid ? (vs.rid.operatorIDGood ? qsTr("OK") : qsTr("Missing or invalid")) : "—"]]
+    }
+
+    // S121: the fence the drone uses now (Settings › Safety changes it)
+    function _num(n) { var f = vs.fenceParam(n); return f ? Number(f.rawValue) : NaN }
+    function _fenceActionText(a) {
+        return a === 0 ? qsTr("Only report it") : a === 1 ? qsTr("Return home, else land") : a === 2 ? qsTr("Land")
+             : a === 3 ? qsTr("Smart return, else return home or land") : a === 4 ? qsTr("Brake, else land")
+             : a === 5 ? qsTr("Smart return, else land") : isNaN(a) ? "—" : String(a) }
+    function _fenceRows() {
+        var type = _num("FENCE_TYPE"), unit = " m"
+        var st = !vs.present ? "—" : vs.fenceBreach ? qsTr("Breach") : vs.fenceMissing ? qsTr("No fence settings on the drone") : vs.fenceOn ? qsTr("On (drone)") : qsTr("Off")
+        var stc = !vs.present ? SimpleTheme.textPrimary : vs.fenceBreach ? SimpleTheme.textDanger : (vs.fenceMissing || !vs.fenceOn) ? SimpleTheme.warn : SimpleTheme.ok
+        var r = [[qsTr("Status"), st, stc]]
+        if (!isNaN(type)) {
+            r.push([qsTr("Max altitude"), (type & 1) ? Math.round(_num("FENCE_ALT_MAX")) + unit : qsTr("Off")])
+            r.push([qsTr("Max distance"), (type & 2) ? Math.round(_num("FENCE_RADIUS")) + unit : qsTr("Off")])
+            r.push([qsTr("Areas (polygons)"), (type & 4) ? qsTr("On") : qsTr("Off")])
+            r.push([qsTr("If the fence is reached"), _fenceActionText(_num("FENCE_ACTION"))])
+        }
+        r.push([qsTr("Breaches this connection"), vs.present ? qsTr("%n time(s)", "", vs.vehicle.fcFenceBreachCount) : "—"])
+        return r
     }
 
     Column {

@@ -166,7 +166,9 @@ Rectangle {
                       label: vs.present ? vs.gpsQuality : qsTr("GPS") },
                     { key: "link", icon: "signal", level: vs.linkLevel, value: vs.linkText, label: qsTr("Link") },
                     { key: "rid", icon: "rid", level: vs.ridLevel,
-                      value: !vs.ridAvailable ? qsTr("Off") : vs.ridGood ? qsTr("On") : qsTr("Check"), label: qsTr("Remote ID") }
+                      value: !vs.ridAvailable ? qsTr("Off") : vs.ridGood ? qsTr("On") : qsTr("Check"), label: qsTr("Remote ID") },
+                    // S121 (classic FENCE ON / OFF)
+                    { key: "fence", icon: "fence", level: vs.fenceLevel, value: vs.fenceText, label: qsTr("Fence") }
                 ]
                 Item {
                     objectName: "status_" + modelData.key

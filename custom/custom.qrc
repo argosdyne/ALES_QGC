@@ -277,6 +277,7 @@
         <file alias="icons/plus.svg">res/Simple/icons/plus.svg</file>
         <file alias="icons/power.svg">res/Simple/icons/power.svg</file>
         <file alias="icons/rid.svg">res/Simple/icons/rid.svg</file>
+        <file alias="icons/fence.svg">res/Simple/icons/fence.svg</file>
         <file alias="icons/signal.svg">res/Simple/icons/signal.svg</file>
         <file alias="icons/sliders.svg">res/Simple/icons/sliders.svg</file>
         <file alias="icons/structure.svg">res/Simple/icons/structure.svg</file>
