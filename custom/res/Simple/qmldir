@@ -75,6 +75,7 @@ SimpleTopBar 1.0 SimpleTopBar.qml
 SimpleNavRail 1.0 SimpleNavRail.qml
 SRailButton 1.0 SRailButton.qml
 SimpleRcCal 1.0 SimpleRcCal.qml
+SimpleAutoPosHold 1.0 SimpleAutoPosHold.qml
 SimpleVehicleState 1.0 SimpleVehicleState.qml
 SComboBox 1.0 SComboBox.qml
 SLanguageCombo 1.0 SLanguageCombo.qml
