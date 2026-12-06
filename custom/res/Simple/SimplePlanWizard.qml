@@ -129,9 +129,16 @@ Item {
     // The core take-off item starts in wizard mode ("click to set the launch point") when no home position is known
     // (planning without the drone or before its GPS fix); its readyForSaveState then stays "not ready" and S39 blocks
     // the send for good (code review round 4 #8). The Simple plans place the take-off themselves: no wizard.
+    // The take-off height has no control in Simple mode: the core default (50 m) is capped at Maximum altitude, or
+    // every plan failed S39 "Height" with a limit below 50 m and the take-off climbed above the plan (code review
+    // round 5, cut V39).
     function _insertTakeoff(c) {
         var t = _mission.insertTakeoffItem(c, 1, false)
-        if (t) t.wizardMode = false
+        if (t) {
+            t.wizardMode = false
+            if (t.altitude && isFinite(_maxAlt) && _maxAlt > 0 && Number(t.altitude.rawValue) > _maxAlt)
+                t.altitude.rawValue = _maxAlt
+        }
         return t
     }
 
