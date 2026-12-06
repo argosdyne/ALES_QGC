@@ -70,15 +70,10 @@ public:
     {
         return JoystickHelpers::calibrationUnusable(min, max, center, deadband);
     }
-    /// ArduCopter plugin names: RTL / Smart RTL / Land
-    Q_INVOKABLE bool returnOrLandingApm(const QString& mode)
+    /// EasyGripper M button hold rule (round 5 #3)
+    Q_INVOKABLE bool heldModeActionFires(int elapsedMs, int holdMs, const QString& modeAtPress, const QString& modeNow)
     {
-        return JoystickHelpers::isReturnOrLandingMode(mode, QStringLiteral("RTL"), QStringLiteral("Smart RTL"), QStringLiteral("Land"));
-    }
-    /// a plugin without Smart RTL / Land names (base FirmwarePlugin returns empty strings)
-    Q_INVOKABLE bool returnOrLandingNoNames(const QString& mode)
-    {
-        return JoystickHelpers::isReturnOrLandingMode(mode, QStringLiteral("RTL"), QString(), QString());
+        return JoystickHelpers::heldModeActionFires(elapsedMs, holdMs, modeAtPress, modeNow);
     }
 };
 

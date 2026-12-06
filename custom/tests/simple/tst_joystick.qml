@@ -1,6 +1,6 @@
 // Joystick rules (core src/Joystick/JoystickHelpers.h), code review round 3 #6 / #12:
-// axis range with a zero-length calibration, dial calibration check, modes where the EasyGripper M button needs the
-// 2 s hold. Uses the joystickTest hooks of the test runner (main.cpp).
+// axis range with a zero-length calibration, dial calibration check, and the EasyGripper M button hold rule (2 s in
+// every mode, code review round 5 #3). Uses the joystickTest hooks of the test runner (main.cpp).
 import QtQuick 2.12
 import QtTest 1.12
 
@@ -46,19 +46,20 @@ TestCase {
         verify(!joystickTest.calibrationUnusable(-20000, 25000, 1000, 200))
     }
 
-    // ---- #6: M needs the hold in returns and landing ----
-    function test_returnOrLandingModes() {
-        var hold = ["RTL", "Smart RTL", "AutoRTL", "Land"]
-        for (var i = 0; i < hold.length; i++)
-            verify(joystickTest.returnOrLandingApm(hold[i]), hold[i])
-        var now = ["Position Hold", "Guided", "Loiter", "Auto", "Altitude Hold", "Stabilize", "Brake", "Slow", ""]
-        for (var j = 0; j < now.length; j++)
-            verify(!joystickTest.returnOrLandingApm(now[j]), now[j])
+    // ---- round 5 #3 (user 2026-12-06): M needs the 2 s hold in every mode, also Auto (a mission's own RTL leg) ----
+    function test_mHoldEveryMode() {
+        var modes = ["Position Hold", "Guided", "Loiter", "Auto", "Altitude Hold", "Stabilize", "Brake", "Slow",
+                     "RTL", "Smart RTL", "AutoRTL", "Land", ""]
+        for (var i = 0; i < modes.length; i++) {
+            verify(!joystickTest.heldModeActionFires(0, 2000, modes[i], modes[i]), "press " + modes[i])
+            verify(!joystickTest.heldModeActionFires(1999, 2000, modes[i], modes[i]), "short " + modes[i])
+            verify(joystickTest.heldModeActionFires(2000, 2000, modes[i], modes[i]), "held " + modes[i])
+        }
     }
-    function test_pluginWithoutNames() {
-        // empty Smart RTL / Land names must not match an empty or unknown mode
-        verify(!joystickTest.returnOrLandingNoNames(""))
-        verify(joystickTest.returnOrLandingNoNames("RTL"))
-        verify(!joystickTest.returnOrLandingNoNames("Land"))
+    function test_mHoldModeChanged() {
+        // a failsafe return or landing that started during the hold is never replaced
+        verify(!joystickTest.heldModeActionFires(2500, 2000, "Auto", "RTL"))
+        verify(!joystickTest.heldModeActionFires(2500, 2000, "Position Hold", "Land"))
+        verify(!joystickTest.heldModeActionFires(2500, 2000, "RTL", "Land"))
     }
 }

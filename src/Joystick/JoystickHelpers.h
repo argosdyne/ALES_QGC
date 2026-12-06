@@ -57,14 +57,12 @@ inline bool calibrationUnusable(int min, int max, int center, int deadband)
     return max - center <= deadband || center - min <= deadband;
 }
 
-/// True in a return or landing mode, where the EasyGripper M button needs the 2 s hold (code review round 3 #6).
-/// rtl / smartRtl / land are the firmware plugin's names (empty if it has none); ArduCopter Auto RTL is "AutoRTL".
-inline bool isReturnOrLandingMode(const QString& mode, const QString& rtl, const QString& smartRtl, const QString& land)
+/// EasyGripper M button (Position Hold / Guided): it acts only after a hold of holdMs in every flight mode (user
+/// 2026-12-06, code review round 5 #3; before, only in RTL / Smart RTL / Auto RTL / Land), and only if the flight mode
+/// is still the one it had when the button went down (a failsafe return or landing is never replaced by the hold).
+inline bool heldModeActionFires(qint64 elapsedMs, int holdMs, const QString& modeAtPress, const QString& modeNow)
 {
-    if (mode.isEmpty()) {
-        return false;
-    }
-    return mode == rtl || mode == smartRtl || mode == land || mode == QStringLiteral("AutoRTL");
+    return elapsedMs >= holdMs && modeAtPress == modeNow;
 }
 
 } // namespace JoystickHelpers

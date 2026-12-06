@@ -19,7 +19,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | Picture | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 사진 (`Trigger Camera`) | 누르는 순간 | 〃 |
 | ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | **뗄 때** (비상 정지 조합과 구분) | 〃 |
 | H | `BUTTON_6` 193 | RTL 진입 / RTL 중이면 비행 모드 스위치 모드로 복귀 | **2초 이상** (`_apmRtlHoldMs` 2000), 짧게 = 반응 없음 | `Joystick.cc` RTL hold 블록 |
-| M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | 귀환·착륙 밖 = 누르는 순간, **RTL·Smart RTL·AutoRTL·Land 중 = 2초 이상**(짧게 = 반응 없음, 2026-12-05 code-review 3차 #6) | `Joystick.cc` Position Hold / Guided 블록 |
+| M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | **모든 모드에서 2초 이상**(짧게 = 반응 없음; 누르는 동안 모드가 바뀌면 무시. 2026-12-06 사용자 결정, code-review 5차 #3. 이전: RTL·Smart RTL·AutoRTL·Land 중에만 2초) | `Joystick.cc` Position Hold / Guided 블록 |
 | C2 | `BUTTON_8` 195 | 줌 인 (연속, 떼면 멈춤) | 누르는 동안 | 〃 |
 | C1 | `BUTTON_9` 196 | 줌 아웃 (연속) | 누르는 동안 | 〃 |
 | C3 | `BUTTON_10` 197 | 3초 전에 떼면 짐벌 정면, 3초 누르면 수직 아래(pitch -90°, body yaw 0) | `_gimbalDownHoldMs` 3000 | `Joystick.cc` Gimbal Center / Down 블록 |
@@ -111,7 +111,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T11 | 스틱→가상 버튼 문턱 | on 0.65 / off 0.45 | `Joystick.h:363–364` | 축을 버튼으로 쓸 때만 |
 | T12 | H 유지 시간 | 2000 ms | `_apmRtlHoldMs` | 1.5 s = 무반응, 2 s 이상 = RTL / RTL 중 복귀 |
 | T12b | H 유지 중 모드 변경 | 무시 | `Joystick.cc` RTL hold 블록 (round-2 #13) | **SITL**: H를 누르고 있는 동안 failsafe LAND(배터리·링크)가 걸리면 RTL로 바뀌지 않음, 로그 `Held RTL ignored` |
-| T13 | M 유지 시간 (귀환·착륙 중) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs`, `_apmInReturnOrLanding` (round-3 #6, 9ecc0e3d2) | 귀환·착륙 밖 짧게 = 바로 전환. RTL·Smart RTL·AutoRTL·Land 중 짧게 = 무반응, 2 s = Position Hold. 누르는 중 모드가 바뀌면 무시 |
+| T13 | M 유지 시간 (모든 모드) | 2000 ms (H와 같은 상수) | `_apmRtlHoldMs`, `JoystickHelpers::heldModeActionFires` (round-5 #3, 사용자 2026-12-06; 이전 round-3 #6은 귀환·착륙 중에만) | 어느 모드에서든 짧게 = 무반응, 2 s = 전환(Position Hold → Guided, 그 밖 → Position Hold). 미션 마지막 RTL 구간(Auto)도 같음. 누르는 중 모드가 바뀌면 무시 |
 | T14 | C3 유지 시간 | 3000 ms | `_gimbalDownHoldMs` | 3 s 전 뗌 = 정면, 3 s = 수직 아래, 한 번만 |
 | T15 | 줌 연속 | 누르는 동안 | Continuous Zoom In/Out | 떼면 바로 멈추는지 |
 | T16 | 스틱 arm·disarm (펌웨어) | `ARMING_RUDDER 2`, arm 2 s, `DISARM_DELAY` 2 (기준값, 기체에 반영 필요), `GUID_OPTIONS` 1 | FC `motors.cpp` | **SITL 또는 프로펠러 없이**: EG 양쪽 스틱 안쪽 아래(MANUAL_CONTROL 경유) 2초 → arm, 그대로 두면 착륙 상태에서 몇 초 뒤 disarm. 각 축이 ±4000(끝의 80 %) 넘는지 = 스틱 보정(T2) 확인 |

@@ -460,7 +460,6 @@ private slots:
     bool _exitApmRtlToFlightModeSwitch();
     bool _isApmRtlAction(const QString& action) const;
     bool _apmInRtl() const;
-    bool _apmInReturnOrLanding() const;   ///< RTL, Smart RTL, Auto RTL or Land (M needs the 2 s hold there)
     void _startApmRtlRepeatBeep();
     void _playApmRtlStopBeep();
     void _silenceApmRtlBeep();
