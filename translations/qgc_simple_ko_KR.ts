@@ -4308,6 +4308,10 @@
         <source>Waiting for the drone…</source>
         <translation>드론을 기다리는 중…</translation>
     </message>
+    <message>
+        <source>No answer from the drone · watch where it flies</source>
+        <translation>드론 응답 없음 · 어디로 가는지 지켜보세요</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
