@@ -887,7 +887,7 @@ Item {
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
             if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }      // checked again at the slide
-            fly._act(fly._guided.actionTakeoff, null, altitude); fly.closeSheet()
+            fly._act(fly._guided.actionTakeoff, null, safeAltitude); fly.closeSheet()
         }
     }
     SimpleConfirmSheet {

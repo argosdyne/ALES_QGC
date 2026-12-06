@@ -9,6 +9,10 @@ SPanel {
     id: sheet
     property real altitude: 10
     readonly property real _max: Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue)
+    // the sheet lives for the session: a lower Maximum altitude set later must also lower the stored height
+    // (code review round 4 #11; the slide sends safeAltitude, clamped again there)
+    readonly property real safeAltitude: Math.min(altitude, _max)
+    on_MaxChanged: if (altitude > _max) altitude = _max
     signal confirmed()
 
     // v1.2 S03: description, four height choices (selected = tint + green border), slide (no stepper)
@@ -16,7 +20,7 @@ SPanel {
     height: SimpleTheme.px(400)
     title:  qsTr("Take off")
     titleIcon: "takeoff"
-    onVisibleChanged: if (visible) slider.reset()
+    onVisibleChanged: if (visible) { slider.reset(); if (altitude > _max) altitude = _max }
 
     Column {
         anchors.fill: parent
