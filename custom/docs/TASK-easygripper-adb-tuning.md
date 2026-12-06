@@ -102,7 +102,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | T2 | 스틱 보정 (중앙·끝·방향, Mode 2) | 사용자 보정 | S95 보정 시트 (`SimpleGamepad.qml`, JoystickConfigController) | S95 실시간 막대가 손 방향과 같은지, 놓으면 0인지 |
 | T3 | 스틱 데드밴드 | 꺼짐 (`Deadband` false) | S95 / 설정 `Joysticks/<이름>/Deadband` | 손을 뗐을 때 `JoystickValuesLog`의 roll·pitch·yaw가 0인지 |
 | T4 | 스틱 지수(expo) | 0 (`Exponential`) | S95 | 가운데 근처 감도 |
-| T5 | 스로틀 모드 | 기본 `ThrottleModeDownZero`(아래 끝 = 0). EG 왼쪽 스틱이 가운데로 돌아오는 스틱이면 중앙 0(`ThrottleModeCenterZero`) 검토 | S95 | 스틱을 놓았을 때 고도 유지되는지(SITL, PosHold) |
+| T5 | 스로틀 모드 | 기본 `ThrottleModeDownZero`(S95 "아래 끝 = 스로틀 0": 스틱 중앙 = 50 % = 호버링)를 그대로 쓰세요. EG 왼쪽 스틱처럼 가운데로 돌아오는 스틱에 맞는 모드입니다. **"중앙 = 스로틀 0"(`ThrottleModeCenterZero`)은 쓰지 마세요**: ArduCopter에서는 스틱 중앙이 스로틀 0이라 손을 떼면 하강합니다(2026-12-06 수정 전 S95는 이 모드를 "중앙 = 호버"로 잘못 표시) | S95 | 스틱을 놓았을 때 고도 유지되는지(SITL, PosHold) |
 | T6 | 축 전송 주기 | 25 Hz (`_defaultAxisFrequencyHz`) | `Joystick.cc:109` | 보통 그대로 |
 | T7 | 버튼 반복 주기 | 5 Hz (`_defaultButtonFrequencyHz`) | `Joystick.cc:110` | 줌 연속 동작 반응 |
 | T8 | 다이얼 방향 (짐벌 상하·좌우) | 보정 값 | S95 보정 / 축 reverse | 다이얼을 위로 = 짐벌 위로? (AVIATOR와 같게). **S95 스틱 보정 뒤에도** 다이얼을 놓으면 짐벌이 멈추는지(round-3 #12, b35742da1: 보정이 다이얼을 0으로 저장하던 문제, 로그 `EasyGripper dial axis … full range set`) |

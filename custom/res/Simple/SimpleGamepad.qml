@@ -20,6 +20,9 @@ Column {
     readonly property var  _veh:  QGroundControl.multiVehicleManager.activeVehicle
     readonly property bool _buttonsOnly: !!_joy && _joy.axisCount === 0
     readonly property bool _calOk: !!_joy && (_joy.calibrated || _buttonsOnly)
+    // Settings › Devices opens this page in flight too: gamepad choice, use switch, throttle mode and button actions
+    // are locked while the motors run, as in Vehicle setup (code review round 4 #2, Figma S95 note 653:97)
+    readonly property bool _armed: !!_veh && _veh.armed
     property var  axes: []             // raw axis values, -32768..32767
     property var  pressed: ({})        // button index → true
     property int  rev: 0
@@ -69,8 +72,11 @@ Column {
                               text: gp._buttonsOnly ? qsTr("Buttons only") : gp._calOk ? qsTr("Calibrated") : qsTr("Not calibrated")
                               level: gp._calOk ? "ok" : "warn" }
             }
+            SText { visible: gp._armed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
+                    text: qsTr("These settings cannot be changed while the motors are on.") }
             Row {
                 visible: !!gp._jm && gp._jm.joystickNames.length > 1
+                enabled: !gp._armed; opacity: enabled ? 1 : 0.4
                 spacing: SimpleTheme.px(16)
                 SText { text: qsTr("Gamepad"); size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                 SComboBox {
@@ -81,11 +87,12 @@ Column {
                 }
             }
             Row {
+                enabled: !gp._armed
                 spacing: SimpleTheme.px(16)
                 SToggle {
                     id: useToggle
                     anchors.verticalCenter: parent.verticalCenter
-                    opacity: gp._calOk && !!gp._veh ? 1 : 0.4
+                    opacity: gp._calOk && !!gp._veh && !gp._armed ? 1 : 0.4
                     checked: !!gp._veh && gp._veh.joystickEnabled && gp._calOk
                     onToggled: {
                         if (gp._calOk && gp._veh) {
@@ -132,11 +139,14 @@ Column {
                           text: qsTr("Calibrate sticks…"); enabled_: !gp._veh || !gp._veh.armed; onClicked: if (enabled_) calSheet.open() }
                 Row {
                     visible: !gp._buttonsOnly
+                    enabled: !gp._armed; opacity: enabled ? 1 : 0.4
                     spacing: SimpleTheme.px(12)
                     SText { text: qsTr("Throttle"); size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                     SSegmented {
                         designWidth: 460
-                        model: [qsTr("Centre = hover"), qsTr("Full range")]
+                        // index = Joystick.throttleMode: 0 CenterZero (a centred stick is zero throttle), 1 DownZero
+                        // (full down is zero, centre = half = hover). The old labels were the wrong way round (round 4 #2).
+                        model: [qsTr("Centre = zero throttle"), qsTr("Full down = zero throttle")]
                         currentIndex: gp._joy ? Math.min(1, Math.max(0, gp._joy.throttleMode)) : 0
                         onActivated: { gp._joy.throttleMode = index; currentIndex = Qt.binding(function() { return gp._joy ? Math.min(1, Math.max(0, gp._joy.throttleMode)) : 0 }) }
                     }
@@ -177,6 +187,7 @@ Column {
                         }
                         SComboBox {
                             x: SimpleTheme.px(80); anchors.verticalCenter: parent.verticalCenter
+                            enabled: !gp._armed; opacity: enabled ? 1 : 0.4
                             designWidth: 500
                             model: gp._joy ? gp._joy.assignableActionTitles : []
                             onActivated: gp._joy.setButtonAction(parent.btn, textAt(index))
