@@ -85,7 +85,7 @@ function text(r, T) {
 }
 
 // every coordinate the drone flies to or around (S39 check route, map preview): survey transects, corridor / structure
-// outlines and all simple items with a coordinate
+// outlines and all simple items with a position
 function route(mission) {
     var pts = []
     if (!mission) return pts
@@ -98,9 +98,43 @@ function route(mission) {
         var poly = it.corridorPolyline !== undefined ? it.corridorPolyline : it.structurePolygon !== undefined ? it.structurePolygon
                  : it.surveyAreaPolygon !== undefined ? it.surveyAreaPolygon : null
         if (poly && poly.path && poly.path.length > 0) { for (var j = 0; j < poly.path.length; j++) pts.push(poly.path[j]); continue }
-        if (it.specifiesCoordinate && it.coordinate && it.coordinate.isValid) pts.push(it.coordinate)
+        if (needsPosition(it) && goodCoord(it.coordinate)) pts.push(it.coordinate)
     }
     return pts
+}
+
+// a usable position: valid and not 0 N 0 E (a command without a position keeps lat / lon 0, and the Android build
+// would upload 0,0, which ArduCopter flies as "here"; code review round 5 #8)
+function goodCoord(c) {
+    return !!c && c.isValid && isFinite(c.latitude) && isFinite(c.longitude)
+           && !(Math.abs(c.latitude) < 1e-7 && Math.abs(c.longitude) < 1e-7)
+}
+function needsPosition(it) {
+    return !!it && it.isSimpleItem && (it.specifiesCoordinate || it.isStandaloneCoordinate)
+}
+// index of the first item that needs a position and has none (S39 blocks the send), or -1
+function badPositionIndex(mission) {
+    if (!mission) return -1
+    var items = mission.visualItems
+    for (var i = 1; items && i < items.count; i++) {
+        var it = items.get(i)
+        if (needsPosition(it) && !goodCoord(it.coordinate)) return i
+    }
+    return -1
+}
+// where an item at index i should be when it gets a position: its own position, else the nearest flown position
+// before it (a pattern's exit, the planned home of the settings item at 0), else null (caller uses the map centre)
+function positionBefore(mission, i, ownItem) {
+    if (ownItem && needsPosition(ownItem) && goodCoord(ownItem.coordinate)) return ownItem.coordinate
+    if (!mission) return null
+    var items = mission.visualItems
+    for (var k = Math.min(i, items.count) - 1; k >= 0; k--) {
+        var t = items.get(k)
+        if (!t) continue
+        if (t.isSimpleItem) { if (needsPosition(t) && goodCoord(t.coordinate)) return t.coordinate }
+        else if (goodCoord(t.exitCoordinate)) return t.exitCoordinate
+    }
+    return null
 }
 
 // highest planned height above home over all items (simple altitudes, survey / corridor distance to surface, structure top)

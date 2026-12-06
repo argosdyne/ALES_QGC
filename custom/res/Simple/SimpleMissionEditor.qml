@@ -11,6 +11,7 @@ import QtQuick 2.12
 import QtPositioning 5.12
 import QGroundControl 1.0
 import "."
+import "SimpleMissionInfo.js" as MissionInfo
 
 Item {
     id: me
@@ -87,9 +88,30 @@ Item {
             _rally.addPoint(coord)
         }
     }
+    // a real position for an item at index i (code review round 5 #8): its own position, else the nearest flown
+    // position before it, else the map centre; copied, never a live reference to another item's coordinate
+    function positionFor(i, ownItem) {
+        var c = MissionInfo.positionBefore(_mission, i, ownItem)
+        if (!c && typeof planView !== "undefined") c = planView.mapCenter()
+        return c && MissionInfo.goodCoord(c) ? QtPositioning.coordinate(c.latitude, c.longitude) : null
+    }
     function insertAfterCurrent() {
-        var c = current && current.coordinate && current.coordinate.isValid ? current.coordinate : (typeof planView !== "undefined" ? planView.mapCenter() : QtPositioning.coordinate())
-        _mission.insertSimpleMissionItem(c, insertIndex(), true)
+        var at = insertIndex()
+        // after a Return home / Wait (lat / lon 0) the new point goes to the last flown position, never to 0 N 0 E
+        var cur = current && !current.isSimpleItem && MissionInfo.goodCoord(current.exitCoordinate) ? current.exitCoordinate : null
+        var c = cur ? QtPositioning.coordinate(cur.latitude, cur.longitude) : positionFor(at, null)
+        if (!c) return
+        _mission.insertSimpleMissionItem(c, at, true)
+        rev++
+    }
+    // a command with a position gets one when it replaces a command without (the core takes the hint only then)
+    function setCommand(item, cmd) {
+        if (!item) return
+        if (item.setMapCenterHintForCommandChange) {
+            var c = positionFor(indexOfItem(item), item)
+            if (c) item.setMapCenterHintForCommandChange(c)
+        }
+        item.command = cmd
         rev++
     }
     function deleteCurrent() {
@@ -198,7 +220,7 @@ Item {
                             model: me.commands.map(function(c) { return c.t })
                             currentIndex: { if (!editor.it) return -1; for (var i = 0; i < me.commands.length; i++) if (me.commands[i].c === editor.it.command) return i; return -1 }
                             displayText: editor.it ? me.cmdName(editor.it) : ""
-                            onActivated: { editor.it.command = me.commands[index].c; me.rev++ }
+                            onActivated: me.setCommand(editor.it, me.commands[index].c)
                         }
                     }
                     // altitude (above home)

@@ -88,13 +88,43 @@ TestCase {
     // the S39 check sees every point and the highest one, also in a mixed mission
     function test_route_and_height_cover_everything() {
         var t = [coord(1, 1), coord(1, 2)]
-        var m = mission([settingsItem, simple(22, 10, coord(0, 0)), survey(t, 80), simple(16, 300, coord(5, 5)), simple(21, 0, coord(0, 0))])
+        var m = mission([settingsItem, simple(22, 10, coord(0.5, 0.5)), survey(t, 80), simple(16, 300, coord(5, 5)), simple(21, 0, coord(0.5, 0.6))])
         var r = MissionInfo.route(m)
         compare(r.length, 5, "take-off, 2 transect points, waypoint, land")
         compare(r[3].latitude, 5)
         compare(MissionInfo.maxHeight(m), 300)
         compare(MissionInfo.maxHeight(mission([settingsItem, survey([], 95)])), 95)
         compare(MissionInfo.maxHeight(mission([settingsItem, { isSimpleItem: false, topFlightAlt: 110 }])), 110)
+    }
+    // round 5 #8: an item that flies to a position must have one (not NaN, not 0 N 0 E); the editor gives a new or
+    // changed item the nearest flown position before it
+    function test_positions() {
+        var nan = { latitude: NaN, longitude: NaN, isValid: false }
+        verify(!MissionInfo.goodCoord(coord(0, 0)), "0,0")
+        verify(!MissionInfo.goodCoord(nan), "NaN")
+        verify(!MissionInfo.goodCoord(null), "null")
+        verify(MissionInfo.goodCoord(coord(37.5, 127.0)))
+        var rtl = simple(20, undefined, null); rtl.coordinate = coord(0, 0)          // a command without a position keeps 0,0
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), rtl])), -1, "return home needs none")
+        var land = simple(21, 0, coord(0, 0))
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), land])), 2, "land at 0,0")
+        var wp = simple(16, 50, coord(1, 1)); wp.coordinate = nan
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, wp])), 1, "waypoint NaN")
+        var roi = { isSimpleItem: true, command: 201, specifiesCoordinate: false, isStandaloneCoordinate: true, coordinate: coord(0, 0) }
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, roi])), 1, "ROI at 0,0")
+        verify(MissionInfo.route(mission([settingsItem, land])).length === 0, "0,0 never in the zone route")
+        // position for a new or changed item
+        var home = { isSimpleItem: false, exitCoordinate: coord(37.4, 126.9) }
+        var tk = simple(22, 10, coord(37.5, 127))
+        var sv = survey([coord(1, 1)]); sv.exitCoordinate = coord(37.6, 127.1)
+        var m = mission([home, tk, sv, rtl])
+        compare(MissionInfo.positionBefore(m, 3, rtl).latitude, 37.6, "after a pattern: its exit")
+        compare(MissionInfo.positionBefore(m, 4, null).latitude, 37.6, "after a return home: the last flown position")
+        compare(MissionInfo.positionBefore(m, 2, null).latitude, 37.5, "after the take-off")
+        compare(MissionInfo.positionBefore(m, 1, null).latitude, 37.4, "first item: planned home")
+        compare(MissionInfo.positionBefore(m, 1, tk).latitude, 37.5, "own position kept")
+        var noHome = { isSimpleItem: false, exitCoordinate: coord(0, 0) }
+        compare(MissionInfo.positionBefore(mission([noHome, rtl]), 1, rtl), null, "nothing known: the caller uses the map centre")
     }
     // ---- abnormal: damaged or unexpected items (a broken .plan, a plan from another QGC)
     function test_abnormal_items() {
@@ -146,7 +176,7 @@ TestCase {
     // ---- stress: a heavy user's long mission (several thousand items) stays quick
     function test_stress_big_mission() {
         var items = [settingsItem]
-        for (var i = 0; i < 5000; i++) items.push(simple(16, i % 120, coord(i * 1e-5, 0)))
+        for (var i = 0; i < 5000; i++) items.push(simple(16, i % 120, coord(37 + i * 1e-5, 127)))
         var m = mission(items, 99999, 99999)
         var t0 = Date.now()
         for (var r = 0; r < 20; r++) { MissionInfo.kindOf(m); MissionInfo.info(m); MissionInfo.route(m); MissionInfo.maxHeight(m) }

@@ -5,6 +5,7 @@ import QtQuick 2.12
 import QGroundControl 1.0
 import QGroundControl.FactSystem 1.0
 import "."
+import "SimpleMissionInfo.js" as MissionInfo
 
 SPanel {
     id: chk
@@ -173,11 +174,15 @@ SPanel {
            : _typeMismatch ? qsTr("This plan is for another drone type. Make the plan again in the app for this drone.")
            : qsTr("Connected") }
     ]
-    // 0 ready, 1 terrain heights still loading, 2 an item is incomplete (e.g. a survey area without enough points):
+    // 0 ready, 1 terrain heights still loading, 2 an item is incomplete (e.g. a survey area without enough points),
+    // 3 an item that flies to a position has none (NaN or 0 N 0 E, code review round 5 #8):
     // such a plan would go out with missing or wrong heights (code review round 3 #9). Per item, as only the items
     // notify readyForSaveStateChanged; the send button also asks the core once more.
+    readonly property int _badPosition: MissionInfo.badPositionIndex(_mission)
+    readonly property int _badSeq: { var it = _badPosition > 0 ? _mission.visualItems.get(_badPosition) : null; return it ? it.sequenceNumber : 0 }
     readonly property int _notReady: {
         if (!_mission) return 0
+        if (_badPosition > 0) return 3
         var r = 0, items = _mission.visualItems
         for (var i = 0; items && i < items.count; i++) {
             var it = items.get(i)
@@ -245,6 +250,7 @@ SPanel {
         SText { visible: chk._blocked && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._notReady === 1 ? qsTr("Loading ground heights for the route… Wait a moment, then send.")
                     : chk._notReady === 2 ? qsTr("An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.")
+                    : chk._notReady === 3 ? qsTr("Item %1 has no position. Move it on the map, then send.").arg(chk._badSeq)
                     : qsTr("Fix the red items before sending.") }
         SButton {
             width: parent.width
@@ -257,6 +263,7 @@ SPanel {
                 // and 2 = plan for another firmware / vehicle class (round 4 #9)
                 if (chk._mission && chk._mission.sendToVehiclePreCheck() >= 2) return
                 if (chk.plan.readyForSaveState() !== 0) return   // terrain still loading / incomplete item (#9)
+                if (MissionInfo.badPositionIndex(chk._mission) > 0) return   // an item without a position (round 5 #8)
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
                 if (chk._zm) chk._zm.applyMyZonesToFence(chk.plan.geoFenceController)
                 chk._sendFailed = false; chk._missionOk = false

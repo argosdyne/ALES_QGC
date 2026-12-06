@@ -340,6 +340,8 @@ def check_platform_types():
 # Each rule stands for a class of defects the reviews found more than once; the rule makes the whole class fail here,
 # not only the line a review reported (custom/docs/REVIEW-defect-classes.md).
 # Settings that change how the drone is flown or linked: their SSettingRow must be locked while the motors run.
+# commands without a position that the Simple UI sets directly (20 = NAV_RETURN_TO_LAUNCH)
+NO_POSITION_COMMANDS = {'20'}
 ARMED_LOCK_TOKENS = ['virtualJoystick', 'virtualJoystickAutoCenterThrottle', 'gotoAltitudeReference',
                      'autoConnectUDP', 'autoConnectRTKGPS', 'surveyInAccuracyLimit', 'surveyInMinObservationDuration',
                      'setSerial']
@@ -385,6 +387,16 @@ def check_safety_patterns():
         if (re.search(r'setCommunicationLostEnabled\s*\(\s*false', code)
                 and not re.search(r'setCommunicationLostEnabled\s*\(\s*true', code)):
             fail('safety', '%s turns link-loss detection off and never on again' % name)
+        # 4. a mission item's command set to anything but a command without a position needs a position hint first,
+        #    or the core copies an unset hint (NaN, or 0 N 0 E on Android; round 5 #8)
+        for m in re.finditer(r'\.command\s*=(?!=)\s*([^\n;}]+)', code):
+            val = m.group(1).strip()
+            if val in NO_POSITION_COMMANDS:
+                continue
+            before = code[max(0, m.start() - 600):m.start()]
+            if 'setMapCenterHintForCommandChange' not in before:
+                fail('safety', '%s:%d sets a mission command (%s) without setMapCenterHintForCommandChange'
+                     % (name, code.count('\n', 0, m.start()) + 1, val))
 
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}

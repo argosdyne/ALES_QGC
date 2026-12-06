@@ -1263,6 +1263,10 @@
         <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
         <translation>Dieser Plan ist für einen anderen Drohnentyp. Plan in der App für diese Drohne neu erstellen.</translation>
     </message>
+    <message>
+        <source>Item %1 has no position. Move it on the map, then send.</source>
+        <translation>Element %1 hat keine Position. Auf der Karte verschieben, dann senden.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
