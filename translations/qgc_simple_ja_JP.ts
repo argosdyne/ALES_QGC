@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>機体のミッションとジオフェンスを読み込み中… 完了後に送信してください。</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>地表との間隔</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>ルートの一部が地表より下を通ります。高度を上げるかポイントを移動してください。</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>ルートの一部で地表の高さが不明です — 丘や建物を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>地表より下を通るポイント・区間はありません（地図の標高・建物と樹木は含まない）</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>経路 %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>地表の高さが不明な区間があります</translation>
     </message>
 </context>
 <context>

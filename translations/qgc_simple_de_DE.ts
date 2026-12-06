@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>Mission und Geofence der Drohne werden gelesen … Danach senden.</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>Bodenabstand</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>Ein Teil der Route verläuft unter dem Boden. Höhen anheben oder Punkte verschieben.</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>Bodenhöhe für einen Teil der Route unbekannt — Hügel und Gebäude selbst prüfen</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>Kein Punkt und kein Abschnitt unter dem Boden (Kartenhöhe · ohne Gebäude und Bäume)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>Route %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>Bodenhöhe für einen Teil der Route unbekannt</translation>
     </message>
 </context>
 <context>

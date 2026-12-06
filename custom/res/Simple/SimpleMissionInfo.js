@@ -188,6 +188,50 @@ function maxHeight(mission) {
     return m
 }
 
+// ground clearance on the map elevation (S39, code review round 6 #15). collision: a point or a leg between two points
+// goes below the ground (core terrainCollision of the items, complex items included, and of the legs); missing: the
+// ground height is not known for part of the route (no elevation data, or still loading). Points without a usable
+// position (0 N 0 E = "here", ROI) are left out: the drone does not fly to them.
+function groundCheck(mission) {
+    var r = { collision: false, missing: false }
+    if (!mission || !mission.visualItems) return r
+    var items = mission.visualItems
+    for (var i = 1; i < items.count; i++) {
+        var it = items.get(i)
+        if (!it || !it.specifiesCoordinate || it.isStandaloneCoordinate || !goodCoord(it.coordinate)) continue
+        if (it.terrainCollision) r.collision = true
+        if (it.isSimpleItem && !isFinite(it.terrainAltitude)) r.missing = true
+    }
+    var segs = mission.simpleFlightPathSegments
+    for (var k = 0; segs && k < segs.count; k++) {
+        var s = segs.get(k)
+        if (!s || !goodCoord(s.coordinate1) || !goodCoord(s.coordinate2)) continue
+        if (s.terrainCollision) r.collision = true
+        var h = s.amslTerrainHeights
+        if (!h || h.length === 0) r.missing = true
+    }
+    return r
+}
+
+// ground heights along the leg from a to b (S23 profile): [{ d: metres from a, h: metres AMSL }] from the core leg
+// that joins them (samples every distanceBetween, the last step finalDistanceBetween, as FlightPathSegment), or []
+// when the leg or its heights are not known
+function legGround(mission, a, b) {
+    var segs = mission ? mission.simpleFlightPathSegments : null
+    for (var k = 0; segs && k < segs.count; k++) {
+        var s = segs.get(k)
+        if (!s || !goodCoord(s.coordinate1) || !goodCoord(s.coordinate2)) continue
+        if (s.coordinate1.distanceTo(a) > 0.5 || s.coordinate2.distanceTo(b) > 0.5) continue
+        var h = s.amslTerrainHeights || [], out = [], x = 0
+        for (var i = 0; i < h.length; i++) {
+            if (isFinite(h[i])) out.push({ d: x, h: Number(h[i]) })
+            x += (i === h.length - 2) ? s.finalDistanceBetween : s.distanceBetween
+        }
+        return out
+    }
+    return []
+}
+
 // a value over a limit, as two number texts that read "over": whole numbers when they differ after rounding, else one
 // decimal, the value rounded up and the limit down (18.05 over 17.5 → "18.1" / "17.5", never "18" / "18")
 function overLimitTexts(value, limit) {

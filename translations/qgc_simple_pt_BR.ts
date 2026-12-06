@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>Lendo a missão e a geocerca do drone… Envie quando terminar.</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>Distância do solo</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>Parte da rota passa abaixo do solo. Aumente as alturas ou mova os pontos.</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>Altura do solo desconhecida em parte da rota — verifique você mesmo morros e prédios</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>Nenhum ponto ou trecho abaixo do solo (elevação do mapa · sem prédios e árvores)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>rota %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>Altura do solo desconhecida em parte da rota</translation>
     </message>
 </context>
 <context>

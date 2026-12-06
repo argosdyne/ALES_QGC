@@ -11,6 +11,7 @@
 import QtQuick 2.12
 import QGroundControl 1.0
 import "."
+import "SimpleMissionInfo.js" as MissionInfo
 
 Item {
     id: we
@@ -110,6 +111,37 @@ Item {
         return out
     }
 
+    // ground under the route for the profile (code review round 6 #15): the core's samples along each leg (so a ridge
+    // between two points shows), else the ground at the points; unknown ground is a gap, never drawn at home height.
+    // pts: [{ d: metres along the route, h: metres above home, or NaN = gap }]
+    readonly property var groundProfile: {
+        var out = { pts: [], missing: false }
+        if (!_mission || wps.length === 0) return out
+        var home = _mission.visualItems.get(0).coordinate
+        var stops = [home], ter = [0]          // the home point is on the ground
+        for (var i = 0; i < wps.length; i++) {
+            stops.push(wps[i].coordinate)
+            var t = wps[i].terrainAltitude
+            ter.push(isFinite(t) && isFinite(homeAMSL) ? t - homeAMSL : NaN)
+        }
+        stops.push(home); ter.push(0)
+        var dist = 0
+        for (i = 1; i < stops.length; i++) {
+            var len = stops[i - 1].distanceTo(stops[i])
+            var leg = isFinite(homeAMSL) ? MissionInfo.legGround(_mission, stops[i - 1], stops[i]) : []
+            if (leg.length > 0) {
+                for (var k = 0; k < leg.length; k++) out.pts.push({ d: dist + Math.min(leg[k].d, len), h: leg[k].h - homeAMSL })
+            } else {
+                if (len > 1) out.missing = true    // a leg without samples: the ground between the points is not known
+                out.pts.push({ d: dist, h: ter[i - 1] })
+                out.pts.push({ d: dist + len, h: ter[i] })
+            }
+            if (!isFinite(ter[i])) out.missing = true
+            dist += len
+        }
+        return out
+    }
+
     //---------------------------------------------------------------- height labels next to the points on the map
     Repeater {
         model: we.map ? we.wps : []
@@ -190,38 +222,40 @@ Item {
             SText { text: we.summary; size: 22; color: SimpleTheme.textSecondary; anchors.baseline: parent.children[0].baseline }
         }
         SText {
-            visible: we.lowPoints.length > 0
+            visible: we.lowPoints.length > 0 || we.groundProfile.missing
             anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(20); y: SimpleTheme.px(14)
-            text: qsTr("Point %1: too close to the ground").arg(we.lowPoints.join(", ")); size: 22; color: SimpleTheme.textDanger
+            text: we.lowPoints.length > 0 ? qsTr("Point %1: too close to the ground").arg(we.lowPoints.join(", "))
+                                          : qsTr("Ground height not known for part of the route")
+            size: 22; color: we.lowPoints.length > 0 ? SimpleTheme.textDanger : SimpleTheme.warn
         }
         Canvas {
             id: prof
             x: SimpleTheme.px(20); y: SimpleTheme.px(56)
             width: parent.width - SimpleTheme.px(40); height: parent.height - SimpleTheme.px(72)
-            property var _sig: [we.wps.length, we.selIndex, we.homeAMSL, we.lowPoints.length]
+            property var _sig: [we.wps.length, we.selIndex, we.homeAMSL, we.lowPoints.length, we.groundProfile]
             onPaint: {
                 var g = getContext("2d"); g.reset()
                 var w = we.wps; if (w.length === 0) return
                 // distance along the route: start at the first point's previous item (take-off) = 0
                 var home = we._mission.visualItems.get(0).coordinate
-                var d = [0], alts = [0], ter = [NaN], dist = 0
+                var d = [0], alts = [0], dist = 0
                 for (var i = 0; i < w.length; i++) {
                     dist += (i > 0 ? w[i - 1].coordinate : home).distanceTo(w[i].coordinate)
                     d.push(dist); alts.push(Number(w[i].altitude.rawValue))
-                    var t = w[i].terrainAltitude
-                    ter.push(isFinite(t) && isFinite(we.homeAMSL) ? t - we.homeAMSL : NaN)
                 }
-                d.push(dist + w[w.length - 1].coordinate.distanceTo(home)); alts.push(0); ter.push(NaN)
-                var maxD = Math.max(1, d[d.length - 1]), maxA = 10
-                for (i = 0; i < alts.length; i++) { maxA = Math.max(maxA, alts[i]); if (isFinite(ter[i])) maxA = Math.max(maxA, ter[i]) }
+                d.push(dist + w[w.length - 1].coordinate.distanceTo(home)); alts.push(0)
+                var gp = we.groundProfile.pts
+                var maxD = Math.max(1, d[d.length - 1]), maxA = 10, minA = 0
+                for (i = 0; i < alts.length; i++) maxA = Math.max(maxA, alts[i])
+                for (i = 0; i < gp.length; i++) if (isFinite(gp[i].h)) { maxA = Math.max(maxA, gp[i].h); minA = Math.min(minA, gp[i].h) }
                 function X(v) { return v / maxD * width }
-                function Y(v) { return height - v / (maxA * 1.1) * height }
-                // ground under the points
+                function Y(v) { return height - (v - minA) / ((maxA - minA) * 1.1) * height }
+                // ground along the route: unknown parts are left out (a gap), not drawn at home height
                 g.strokeStyle = SimpleTheme.ok; g.lineWidth = SimpleTheme.px(3); g.beginPath()
-                var started = false
-                for (i = 0; i < d.length; i++) {
-                    var tv = isFinite(ter[i]) ? ter[i] : 0
-                    if (!started) { g.moveTo(X(d[i]), Y(tv)); started = true } else g.lineTo(X(d[i]), Y(tv))
+                var pen = false
+                for (i = 0; i < gp.length; i++) {
+                    if (!isFinite(gp[i].h)) { pen = false; continue }
+                    if (!pen) { g.moveTo(X(gp[i].d), Y(gp[i].h)); pen = true } else g.lineTo(X(gp[i].d), Y(gp[i].h))
                 }
                 g.stroke()
                 // route heights

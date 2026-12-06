@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>Læser dronens mission og geofence … Send, når det er færdigt.</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>Frihøjde over jorden</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>En del af ruten går under jorden. Hæv højderne eller flyt punkterne.</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>Jordhøjden kendes ikke for en del af ruten — kontrollér selv bakker og bygninger</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>Intet punkt eller stræk under jorden (kortets højde · uden bygninger og træer)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>rute %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>Jordhøjden kendes ikke for en del af ruten</translation>
     </message>
 </context>
 <context>

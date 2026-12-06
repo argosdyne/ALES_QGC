@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>正在讀取無人機的任務與地理圍欄… 完成後再傳送。</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>離地高度</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>部分航線低於地面。請提高高度或移動航點。</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>部分航線的地面高度不明 — 請自行確認山丘與建築物</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>沒有航點或航段低於地面（地圖高程 · 不含建築物與樹木）</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>航線 %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>部分航段的地面高度不明</translation>
     </message>
 </context>
 <context>

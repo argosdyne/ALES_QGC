@@ -170,6 +170,9 @@ SPanel {
         _mission.visualItems; _mission.missionItemCount
         return vs.connected && _mission.sendToVehiclePreCheck() === 2
     }
+    // ground clearance on the map elevation (Figma S39 "Ground clearance", code review round 6 #15): red when a point
+    // or a leg goes below the ground, orange when ground heights are missing for part of the route
+    readonly property var _ground: MissionInfo.groundCheck(_mission)
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
         { lvl: _alt > maxAlt || _altNotHome ? 2 : 0, t: qsTr("Height"),
@@ -181,6 +184,10 @@ SPanel {
            : _fenceEn && (Number(_fenceEn.rawValue) !== 0 || _fenceCanTurnOn())
              ? qsTr("Not enforced (no distance limit in the drone's fence): %1, limit %2").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
              : qsTr("Not enforced (geofence off): %1, limit %2").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit)) },
+        { lvl: _ground.collision ? 2 : _ground.missing ? 1 : 0, t: qsTr("Ground clearance"),
+          d: _ground.collision ? qsTr("Part of the route goes below the ground. Raise the heights or move the points.")
+           : _ground.missing ? qsTr("Ground height not known for part of the route — check hills and buildings yourself")
+           : qsTr("No point or leg below the ground (map elevation · buildings and trees not included)") },
         { lvl: _batteries > 1 ? 1 : 0, t: qsTr("Battery"), d: _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
         { lvl: _zoneLvl, t: qsTr("Flight zones"),
           d: !_zm ? qsTr("Check the zones on the map yourself")

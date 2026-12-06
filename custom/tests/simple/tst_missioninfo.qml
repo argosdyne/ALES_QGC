@@ -228,6 +228,54 @@ TestCase {
         compare(MissionInfo.iconFor("waypoint"), "pin")
         compare(MissionInfo.iconFor("nonsense"), "folder")
     }
+    // S39 ground clearance and the S23 profile ground (round 6 #15)
+    function gpt(lat, lon) {
+        return { latitude: lat, longitude: lon, isValid: true,
+                 distanceTo: function(o) { return Math.hypot(o.latitude - this.latitude, o.longitude - this.longitude) * 111000 } }
+    }
+    function wp(c, ter, coll) {
+        var it = simple(16, 30, c); it.terrainAltitude = ter; it.terrainCollision = !!coll; it.isStandaloneCoordinate = false
+        return it
+    }
+    function seg(a, b, heights, coll) {
+        return { coordinate1: a, coordinate2: b, amslTerrainHeights: heights, terrainCollision: !!coll, distanceBetween: 10, finalDistanceBetween: 4 }
+    }
+    function withSegs(items, segs) {
+        var m = mission(items); m.simpleFlightPathSegments = { count: segs.length, get: function(i) { return segs[i] } }; return m
+    }
+    function test_ground_check() {
+        var a = gpt(37.5, 127), b = gpt(37.5003, 127), c = gpt(37.5006, 127)
+        var r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), wp(b, 42)], [seg(a, b, [40, 45, 42])]))
+        verify(!r.collision && !r.missing, "all known, all clear")
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), wp(b, 42)], [seg(a, b, [40, 80, 42], true)]))
+        verify(r.collision, "a ridge between two points (leg collision)")
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40, true), wp(b, 42)], [seg(a, b, [40, 42])]))
+        verify(r.collision, "a point below the ground")
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, NaN), wp(b, 42)], [seg(a, b, [40, 42])]))
+        verify(!r.collision && r.missing, "no ground height at a point")
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), wp(b, 42)], [seg(a, b, [])]))
+        verify(r.missing, "a leg without samples (no data or still loading)")
+        var cx = { isSimpleItem: false, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: c, terrainCollision: true }
+        verify(MissionInfo.groundCheck(withSegs([settingsItem, cx], [])).collision, "a survey / structure item that collides")
+        var roi = wp(c, NaN, true); roi.isStandaloneCoordinate = true
+        var here = wp(gpt(0, 0), NaN, true)
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), roi, here], [seg(a, gpt(0, 0), [], true)]))
+        verify(!r.collision && !r.missing, "ROI and 0 N 0 E (here) are not flown to")
+        r = MissionInfo.groundCheck(mission([settingsItem, wp(a, 40)]))
+        verify(!r.collision && !r.missing, "no leg list (offline double)")
+        verify(!MissionInfo.groundCheck(null).collision)
+    }
+    function test_leg_ground_samples() {
+        var a = gpt(37.5, 127), b = gpt(37.5003, 127), x = gpt(37.6, 127)
+        var m = withSegs([settingsItem], [seg(x, b, [1, 2]), seg(a, b, [40, 45, NaN, 42])])
+        var g = MissionInfo.legGround(m, a, b)
+        compare(g.length, 3, "the matching leg; NaN samples left out")
+        compare(g[0].d, 0); compare(g[1].d, 10); compare(g[1].h, 45)
+        compare(g[2].d, 24, "last step is finalDistanceBetween"); compare(g[2].h, 42)
+        compare(MissionInfo.legGround(m, b, a).length, 0, "direction matters")
+        compare(MissionInfo.legGround(withSegs([settingsItem], [seg(a, b, [])]), a, b).length, 0)
+        compare(MissionInfo.legGround(null, a, b).length, 0)
+    }
     // set home over the altitude fence (round 6 #7, SITL 2026-12-07: "18 m over its fence (18 m)")
     function test_over_limit_texts_always_read_over() {
         compare(MissionInfo.overLimitTexts(20.05, 19), ["20", "19"])

@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>Đang đọc nhiệm vụ và geofence của drone… Gửi khi xong.</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>Khoảng cách mặt đất</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>Một phần lộ trình đi xuống dưới mặt đất. Hãy nâng độ cao hoặc di chuyển các điểm.</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>Không rõ độ cao mặt đất ở một phần lộ trình — hãy tự kiểm tra đồi và tòa nhà</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>Không có điểm hay đoạn nào dưới mặt đất (độ cao bản đồ · không gồm tòa nhà và cây)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>tuyến %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>Không rõ độ cao mặt đất ở một phần lộ trình</translation>
     </message>
 </context>
 <context>

@@ -1307,6 +1307,22 @@
         <source>Reading the drone's mission and fence… Send when it is done.</source>
         <translation>드론의 미션과 지오펜스를 읽는 중… 끝나면 보내세요.</translation>
     </message>
+    <message>
+        <source>Ground clearance</source>
+        <translation>지면 여유</translation>
+    </message>
+    <message>
+        <source>Part of the route goes below the ground. Raise the heights or move the points.</source>
+        <translation>경로의 일부가 지면 아래로 지나갑니다. 높이를 올리거나 지점을 옮기세요.</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route — check hills and buildings yourself</source>
+        <translation>경로 일부의 지면 높이를 알 수 없습니다 — 언덕과 건물을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
+        <translation>어느 지점·구간도 지면 아래로 가지 않음 (지도 고도 · 건물·나무 제외)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5088,6 +5104,10 @@
     <message>
         <source>route %1 km · %2 · %3</source>
         <translation>경로 %1 km · %2 · %3</translation>
+    </message>
+    <message>
+        <source>Ground height not known for part of the route</source>
+        <translation>지면 높이를 모르는 구간이 있습니다</translation>
     </message>
 </context>
 <context>
