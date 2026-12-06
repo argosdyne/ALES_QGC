@@ -756,23 +756,6 @@ Rectangle {
                                     property Fact _remoteIDEnable: QGroundControl.settingsManager.remoteIDSettings.enable
                                 }
 
-                                FactCheckBox {
-                                    text: qsTr("Enable Doodle Labs IP")
-                                    fact: QGroundControl.corePlugin.settings.doodleLabsIPEnable
-                                }
-
-                                RowLayout {
-                                    spacing: _margins
-                                    visible: QGroundControl.corePlugin.settings.doodleLabsIPEnable.value
-                                    QGCLabel {
-                                        text: qsTr("Doodle Labs IP")
-                                    }
-                                    FactTextField {
-                                        Layout.preferredWidth:  _comboFieldWidth
-                                        fact:                   QGroundControl.corePlugin.settings.doodleLabsIP
-                                    }
-                                }
-
                                 // Shows/hides Select Tool > LiDAR Setup, Fly View toolstrip [LiDAR], toolbar LiDAR indicator and LiDAR panel
                                 FactCheckBox {
                                     text: qsTr("Enable YellowScan LiDAR")

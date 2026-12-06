@@ -2037,10 +2037,6 @@
         <translation>無線リンク · M2</translation>
     </message>
     <message>
-        <source>Radio link · DoodleLabs</source>
-        <translation>無線リンク · DoodleLabs</translation>
-    </message>
-    <message>
         <source>Radio link · Enpulse</source>
         <translation>無線リンク · Enpulse</translation>
     </message>
@@ -2547,10 +2543,6 @@
     <message>
         <source>Drone link not protected (no key) — open Link security</source>
         <translation>機体リンク保護なし（キーなし） — リンクセキュリティを開く</translation>
-    </message>
-    <message>
-        <source>Radio factory password still in use — open Link security</source>
-        <translation>無線機の工場出荷時パスワードを使用中 — リンクセキュリティを開く</translation>
     </message>
     <message>
         <source>%1 zones in the visible map area · needs internet · your API key</source>
@@ -5549,94 +5541,6 @@
     <message>
         <source>HTTPS · server certificate checked</source>
         <translation>HTTPS · サーバー証明書確認済み</translation>
-    </message>
-    <message>
-        <source>Radio password</source>
-        <translation>無線のパスワード</translation>
-    </message>
-    <message>
-        <source>The radio showed a different certificate, so the app does not log in. Check the radio before flying.</source>
-        <translation>無線機が異なる証明書を提示したため、アプリはログインしません。飛行前に無線機を確認してください。</translation>
-    </message>
-    <message>
-        <source>Radio login · the factory password is still in use</source>
-        <translation>無線機ログイン · 工場出荷時のパスワードを使用中</translation>
-    </message>
-    <message>
-        <source>Radio login · own password set</source>
-        <translation>無線機ログイン · 独自パスワード設定済み</translation>
-    </message>
-    <message>
-        <source>Certificate changed</source>
-        <translation>証明書が変更されました</translation>
-    </message>
-    <message>
-        <source>Change needed</source>
-        <translation>変更が必要</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>変更</translation>
-    </message>
-    <message>
-        <source>Change the radio password on the ground (motors off).</source>
-        <translation>無線のパスワードは地上で変更してください（モーター停止）。</translation>
-    </message>
-    <message>
-        <source>The radio uses the new password. It is kept in this tablet's secure store.</source>
-        <translation>無線機は新しいパスワードを使用しています。パスワードはこのタブレットの安全な保存領域に保管されます。</translation>
-    </message>
-    <message>
-        <source>The radio did not take the new password. The old password still works.</source>
-        <translation>無線機が新しいパスワードを受け付けませんでした。古いパスワードが引き続き有効です。</translation>
-    </message>
-    <message>
-        <source>Sending the new password to the radio…</source>
-        <translation>新しいパスワードを無線機に送信中…</translation>
-    </message>
-    <message>
-        <source>New password</source>
-        <translation>新しいパスワード</translation>
-    </message>
-    <message>
-        <source>New password again</source>
-        <translation>新しいパスワード（再入力）</translation>
-    </message>
-    <message>
-        <source>At least 8 characters.</source>
-        <translation>8 文字以上にしてください。</translation>
-    </message>
-    <message>
-        <source>The two passwords are not the same.</source>
-        <translation>2 つのパスワードが一致しません。</translation>
-    </message>
-    <message>
-        <source>At least 8 characters. Write it down: the radio's web page uses it too.</source>
-        <translation>8文字以上。控えておいてください：無線機の Web ページでも使います。</translation>
-    </message>
-    <message>
-        <source>Save on the radio</source>
-        <translation>無線機に保存</translation>
-    </message>
-    <message>
-        <source>Radio encryption</source>
-        <translation>無線の暗号化</translation>
-    </message>
-    <message>
-        <source>As reported by the radio</source>
-        <translation>無線機の報告どおり</translation>
-    </message>
-    <message>
-        <source>AES on</source>
-        <translation>AES オン</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>オン</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>オフ</translation>
     </message>
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>

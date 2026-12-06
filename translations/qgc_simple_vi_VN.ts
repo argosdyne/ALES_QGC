@@ -2037,10 +2037,6 @@
         <translation>Liên kết radio · M2</translation>
     </message>
     <message>
-        <source>Radio link · DoodleLabs</source>
-        <translation>Liên kết radio · DoodleLabs</translation>
-    </message>
-    <message>
         <source>Radio link · Enpulse</source>
         <translation>Liên kết radio · Enpulse</translation>
     </message>
@@ -2547,10 +2543,6 @@
     <message>
         <source>Drone link not protected (no key) — open Link security</source>
         <translation>Liên kết drone không được bảo vệ (không có khóa) — mở Bảo mật liên kết</translation>
-    </message>
-    <message>
-        <source>Radio factory password still in use — open Link security</source>
-        <translation>Radio vẫn dùng mật khẩu gốc — mở Bảo mật liên kết</translation>
     </message>
     <message>
         <source>%1 zones in the visible map area · needs internet · your API key</source>
@@ -5549,94 +5541,6 @@
     <message>
         <source>HTTPS · server certificate checked</source>
         <translation>HTTPS · đã kiểm tra chứng chỉ máy chủ</translation>
-    </message>
-    <message>
-        <source>Radio password</source>
-        <translation>Mật khẩu radio</translation>
-    </message>
-    <message>
-        <source>The radio showed a different certificate, so the app does not log in. Check the radio before flying.</source>
-        <translation>Radio đưa ra chứng chỉ khác, nên ứng dụng không đăng nhập. Kiểm tra radio trước khi bay.</translation>
-    </message>
-    <message>
-        <source>Radio login · the factory password is still in use</source>
-        <translation>Đăng nhập radio · vẫn dùng mật khẩu gốc</translation>
-    </message>
-    <message>
-        <source>Radio login · own password set</source>
-        <translation>Đăng nhập radio · đã đặt mật khẩu riêng</translation>
-    </message>
-    <message>
-        <source>Certificate changed</source>
-        <translation>Chứng chỉ đã thay đổi</translation>
-    </message>
-    <message>
-        <source>Change needed</source>
-        <translation>Cần thay đổi</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Thay đổi</translation>
-    </message>
-    <message>
-        <source>Change the radio password on the ground (motors off).</source>
-        <translation>Đổi mật khẩu radio khi ở mặt đất (động cơ tắt).</translation>
-    </message>
-    <message>
-        <source>The radio uses the new password. It is kept in this tablet's secure store.</source>
-        <translation>Radio dùng mật khẩu mới. Mật khẩu được giữ trong kho bảo mật của máy tính bảng này.</translation>
-    </message>
-    <message>
-        <source>The radio did not take the new password. The old password still works.</source>
-        <translation>Radio không nhận mật khẩu mới. Mật khẩu cũ vẫn dùng được.</translation>
-    </message>
-    <message>
-        <source>Sending the new password to the radio…</source>
-        <translation>Đang gửi mật khẩu mới tới radio…</translation>
-    </message>
-    <message>
-        <source>New password</source>
-        <translation>Mật khẩu mới</translation>
-    </message>
-    <message>
-        <source>New password again</source>
-        <translation>Nhập lại mật khẩu mới</translation>
-    </message>
-    <message>
-        <source>At least 8 characters.</source>
-        <translation>Ít nhất 8 ký tự.</translation>
-    </message>
-    <message>
-        <source>The two passwords are not the same.</source>
-        <translation>Hai mật khẩu không giống nhau.</translation>
-    </message>
-    <message>
-        <source>At least 8 characters. Write it down: the radio's web page uses it too.</source>
-        <translation>Ít nhất 8 ký tự. Hãy ghi lại: trang web của radio cũng dùng mật khẩu này.</translation>
-    </message>
-    <message>
-        <source>Save on the radio</source>
-        <translation>Lưu vào radio</translation>
-    </message>
-    <message>
-        <source>Radio encryption</source>
-        <translation>Mã hóa radio</translation>
-    </message>
-    <message>
-        <source>As reported by the radio</source>
-        <translation>Theo báo cáo của radio</translation>
-    </message>
-    <message>
-        <source>AES on</source>
-        <translation>AES bật</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>Bật</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>Tắt</translation>
     </message>
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>

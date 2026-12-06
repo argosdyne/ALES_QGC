@@ -2037,10 +2037,6 @@
         <translation>Link de rádio · M2</translation>
     </message>
     <message>
-        <source>Radio link · DoodleLabs</source>
-        <translation>Link de rádio · DoodleLabs</translation>
-    </message>
-    <message>
         <source>Radio link · Enpulse</source>
         <translation>Link de rádio · Enpulse</translation>
     </message>
@@ -2547,10 +2543,6 @@
     <message>
         <source>Drone link not protected (no key) — open Link security</source>
         <translation>Link do drone não protegido (sem chave) — abrir Segurança do link</translation>
-    </message>
-    <message>
-        <source>Radio factory password still in use — open Link security</source>
-        <translation>Senha de fábrica do rádio ainda em uso — abrir Segurança do link</translation>
     </message>
     <message>
         <source>%1 zones in the visible map area · needs internet · your API key</source>
@@ -5549,94 +5541,6 @@
     <message>
         <source>HTTPS · server certificate checked</source>
         <translation>HTTPS · certificado do servidor verificado</translation>
-    </message>
-    <message>
-        <source>Radio password</source>
-        <translation>Senha do rádio</translation>
-    </message>
-    <message>
-        <source>The radio showed a different certificate, so the app does not log in. Check the radio before flying.</source>
-        <translation>O rádio mostrou um certificado diferente, então o app não faz login. Verifique o rádio antes de voar.</translation>
-    </message>
-    <message>
-        <source>Radio login · the factory password is still in use</source>
-        <translation>Login do rádio · a senha de fábrica ainda está em uso</translation>
-    </message>
-    <message>
-        <source>Radio login · own password set</source>
-        <translation>Login do rádio · senha própria definida</translation>
-    </message>
-    <message>
-        <source>Certificate changed</source>
-        <translation>Certificado alterado</translation>
-    </message>
-    <message>
-        <source>Change needed</source>
-        <translation>Alteração necessária</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Alterar</translation>
-    </message>
-    <message>
-        <source>Change the radio password on the ground (motors off).</source>
-        <translation>Altere a senha do rádio no solo (motores desligados).</translation>
-    </message>
-    <message>
-        <source>The radio uses the new password. It is kept in this tablet's secure store.</source>
-        <translation>O rádio usa a nova senha. Ela fica guardada no armazenamento seguro deste tablet.</translation>
-    </message>
-    <message>
-        <source>The radio did not take the new password. The old password still works.</source>
-        <translation>O rádio não aceitou a nova senha. A senha antiga continua valendo.</translation>
-    </message>
-    <message>
-        <source>Sending the new password to the radio…</source>
-        <translation>Enviando a nova senha ao rádio…</translation>
-    </message>
-    <message>
-        <source>New password</source>
-        <translation>Nova senha</translation>
-    </message>
-    <message>
-        <source>New password again</source>
-        <translation>Repita a nova senha</translation>
-    </message>
-    <message>
-        <source>At least 8 characters.</source>
-        <translation>Pelo menos 8 caracteres.</translation>
-    </message>
-    <message>
-        <source>The two passwords are not the same.</source>
-        <translation>As duas senhas não são iguais.</translation>
-    </message>
-    <message>
-        <source>At least 8 characters. Write it down: the radio's web page uses it too.</source>
-        <translation>Pelo menos 8 caracteres. Anote: a página web do rádio também a usa.</translation>
-    </message>
-    <message>
-        <source>Save on the radio</source>
-        <translation>Salvar no rádio</translation>
-    </message>
-    <message>
-        <source>Radio encryption</source>
-        <translation>Criptografia do rádio</translation>
-    </message>
-    <message>
-        <source>As reported by the radio</source>
-        <translation>Conforme informado pelo rádio</translation>
-    </message>
-    <message>
-        <source>AES on</source>
-        <translation>AES ligado</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>Ligado</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>Desligado</translation>
     </message>
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>

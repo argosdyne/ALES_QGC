@@ -8,8 +8,6 @@ DECLARE_SETTINGGROUP(Custom, "Custom")
 
 DECLARE_SETTINGSFACT(CustomSettings, is3DMap)
 DECLARE_SETTINGSFACT(CustomSettings, rtcmSource)
-DECLARE_SETTINGSFACT(CustomSettings, doodleLabsIP)
-DECLARE_SETTINGSFACT(CustomSettings, doodleLabsIPEnable)
 DECLARE_SETTINGSFACT(CustomSettings, lifeJacketEnable)
 
 DECLARE_SETTINGSFACT(CustomSettings, ysEnable)

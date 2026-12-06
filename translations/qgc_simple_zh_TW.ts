@@ -2037,10 +2037,6 @@
         <translation>無線鏈路 · M2</translation>
     </message>
     <message>
-        <source>Radio link · DoodleLabs</source>
-        <translation>無線鏈路 · DoodleLabs</translation>
-    </message>
-    <message>
         <source>Radio link · Enpulse</source>
         <translation>無線鏈路 · Enpulse</translation>
     </message>
@@ -2547,10 +2543,6 @@
     <message>
         <source>Drone link not protected (no key) — open Link security</source>
         <translation>無人機鏈路未受保護（無金鑰）——開啟鏈路安全</translation>
-    </message>
-    <message>
-        <source>Radio factory password still in use — open Link security</source>
-        <translation>無線電仍在使用原廠密碼——開啟鏈路安全</translation>
     </message>
     <message>
         <source>%1 zones in the visible map area · needs internet · your API key</source>
@@ -5549,94 +5541,6 @@
     <message>
         <source>HTTPS · server certificate checked</source>
         <translation>HTTPS · 已驗證伺服器憑證</translation>
-    </message>
-    <message>
-        <source>Radio password</source>
-        <translation>無線電密碼</translation>
-    </message>
-    <message>
-        <source>The radio showed a different certificate, so the app does not log in. Check the radio before flying.</source>
-        <translation>無線電出示了不同的憑證，因此應用程式不會登入。飛行前請檢查無線電。</translation>
-    </message>
-    <message>
-        <source>Radio login · the factory password is still in use</source>
-        <translation>無線電登入 · 仍在使用原廠密碼</translation>
-    </message>
-    <message>
-        <source>Radio login · own password set</source>
-        <translation>無線電登入 · 已設定自訂密碼</translation>
-    </message>
-    <message>
-        <source>Certificate changed</source>
-        <translation>憑證已變更</translation>
-    </message>
-    <message>
-        <source>Change needed</source>
-        <translation>需變更</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>變更</translation>
-    </message>
-    <message>
-        <source>Change the radio password on the ground (motors off).</source>
-        <translation>請在地面（馬達關閉）時變更無線電密碼。</translation>
-    </message>
-    <message>
-        <source>The radio uses the new password. It is kept in this tablet's secure store.</source>
-        <translation>無線電已使用新密碼。密碼保存在此平板的安全儲存區。</translation>
-    </message>
-    <message>
-        <source>The radio did not take the new password. The old password still works.</source>
-        <translation>無線電未接受新密碼。舊密碼仍然有效。</translation>
-    </message>
-    <message>
-        <source>Sending the new password to the radio…</source>
-        <translation>正在將新密碼傳送至無線電…</translation>
-    </message>
-    <message>
-        <source>New password</source>
-        <translation>新密碼</translation>
-    </message>
-    <message>
-        <source>New password again</source>
-        <translation>再次輸入新密碼</translation>
-    </message>
-    <message>
-        <source>At least 8 characters.</source>
-        <translation>至少 8 個字元。</translation>
-    </message>
-    <message>
-        <source>The two passwords are not the same.</source>
-        <translation>兩次輸入的密碼不一致。</translation>
-    </message>
-    <message>
-        <source>At least 8 characters. Write it down: the radio's web page uses it too.</source>
-        <translation>至少 8 個字元。請記下來：無線電的網頁也使用此密碼。</translation>
-    </message>
-    <message>
-        <source>Save on the radio</source>
-        <translation>儲存至無線電</translation>
-    </message>
-    <message>
-        <source>Radio encryption</source>
-        <translation>無線電加密</translation>
-    </message>
-    <message>
-        <source>As reported by the radio</source>
-        <translation>依無線電回報</translation>
-    </message>
-    <message>
-        <source>AES on</source>
-        <translation>AES 開啟</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>開啟</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>關閉</translation>
     </message>
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>

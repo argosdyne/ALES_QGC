@@ -30,6 +30,7 @@
 #include "QGCPalette.h"
 #include "CodevRTCMManager.h"
 #include "CustomSettings.h"
+#include "SecureStore.h"
 #include "FlyViewSettings.h"
 #include "AutoConnectSettings.h"
 #include "YS/YSManager.h"
@@ -159,7 +160,16 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
         old.remove(QStringLiteral("simpleAdminPin"));
         old.remove(QStringLiteral("simpleAdminFailures"));
         old.remove(QStringLiteral("simpleAdminLockUntil"));
+        // Doodle Labs radio support removed (code review round 6 #13): its IP settings, and the radio password and
+        // certificate pin it kept in the secure store, are deleted at start (a secret must not outlive its feature)
+        old.remove(QStringLiteral("doodleLabsIP"));
+        old.remove(QStringLiteral("doodleLabsIPEnable"));
         old.endGroup();
+        for (const QString& name : SecureStore::names()) {
+            if (name.startsWith(QStringLiteral("doodle/")) || name.startsWith(QStringLiteral("doodlePin/"))) {
+                SecureStore::remove(name);
+            }
+        }
     }
     // Once: a mission hover speed of 10 m/s was written by loading a plan of an earlier build (the default was 10, the
     // loader copied the file's value): back to the 5 m/s default (company WPNAV_SPEED; code review 2026-12-04)
@@ -258,16 +268,12 @@ CustomPlugin::settingsPages()
             _addSettingsEntry(tr("M2Link"), "qrc:/qml/M2Settings.qml");
         }
           else {
-            bool isDoodle = _qmlInterface && _qmlInterface->arManager()
-                && _qmlInterface->arManager()->usingDoodleApi();
-
-            qInfo() << "M2Manager is null, isDoodle:" << isDoodle;
-            // Show Rajant settings if available, otherwise Enpulse/DoodleLab
+            // Show Rajant settings if available, otherwise Enpulse
             if (_rajantManager != nullptr) {
                 _addSettingsEntry(tr("Rajant"), "qrc:/qml/RajantSettings.qml");
             }
             else {
-                _addSettingsEntry(isDoodle ? tr("DoodleLab") : tr("Enpulse"), "qrc:/qml/ARSettings.qml");
+                _addSettingsEntry(tr("Enpulse"), "qrc:/qml/ARSettings.qml");
             }
         }
         _addSettingsEntry(tr("GeoAwareness"), "qrc:/qml/geoFenceSettings.qml");
@@ -624,12 +630,10 @@ QString CustomPlugin::_activeNonRajantLinkName() const
     if (_m2Manager != nullptr) {
         return QStringLiteral("Enpulse M2");
     }
-    // Enpulse M1 / DoodleLab — same QObject (CustomQmlInterface::arManager),
-    // distinguished by the version string. Only block if it's actually connected.
+    // Enpulse M1 (CustomQmlInterface::arManager). Only block if it's actually connected.
     if (_qmlInterface && _qmlInterface->arManager() &&
         _qmlInterface->arManager()->connected()) {
-        const bool isDoodle = _qmlInterface->arManager()->usingDoodleApi();
-        return isDoodle ? QStringLiteral("DoodleLab") : QStringLiteral("Enpulse M1");
+        return QStringLiteral("Enpulse M1");
     }
     return QString();   // empty → no other link active, Rajant may proceed
 }
@@ -649,7 +653,7 @@ void CustomPlugin::_initRajantDiscovery()
     // Works on both Windows (netsh) and Android/Linux (ip -6 neigh).
 
     // Skip if another radio link is already connected — Rajant should never
-    // compete for the link with Enpulse M1/M2 or DoodleLab.
+    // compete for the link with Enpulse M1/M2.
     QString blocking = _activeNonRajantLinkName();
     if (!blocking.isEmpty()) {
         qCInfo(ARManagerLog) << "RajantDiscovery:" << blocking << "is active — skipping Rajant scan.";

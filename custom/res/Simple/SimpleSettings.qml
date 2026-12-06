@@ -373,12 +373,11 @@ Rectangle {
             // ---- radio
             readonly property var  _ar:       typeof CustomQmlInterface !== "undefined" ? CustomQmlInterface.arManager : null
             readonly property bool _m2:       !!QGroundControl.corePlugin.m2Manager
-            readonly property bool _doodle:   !!_ar && _ar.version === "DoodleLabs ubus"
             readonly property bool _paired:   !!_ar && !!_ar.connected
-            readonly property bool _mounted:  !!_ar && (_doodle ? _paired : !!_ar.mounted)
+            readonly property bool _mounted:  !!_ar && !!_ar.mounted
             readonly property bool _pairing:  !!_ar && !!_ar.binding
             readonly property bool _onGround: !vs.armed
-            readonly property bool _canRadio: !_m2 && !_doodle && _mounted && !_pairing && _onGround && !simpleRoot.enpulseBandChanging
+            readonly property bool _canRadio: !_m2 && _mounted && !_pairing && _onGround && !simpleRoot.enpulseBandChanging
             readonly property var  _is24:     _ar ? _ar.is24G : undefined
             readonly property string _band:   _is24 === true ? qsTr("2.4 GHz") : _is24 === false ? qsTr("5.8 GHz") : qsTr("Band unknown")
             readonly property real _rssi:     _ar && _ar.rssiA !== undefined && Number(_ar.rssiA) > 0 ? Number(_ar.rssiA) : NaN
@@ -481,7 +480,7 @@ Rectangle {
                         width: parent.width; height: SimpleTheme.px(52)
                         SText {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: conn._m2 ? qsTr("Radio link · M2") : conn._doodle ? qsTr("Radio link · DoodleLabs") : qsTr("Radio link · Enpulse")
+                            text: conn._m2 ? qsTr("Radio link · M2") : qsTr("Radio link · Enpulse")
                             size: 30; medium: true
                         }
                         Rectangle {
@@ -509,7 +508,7 @@ Rectangle {
                     Flow {
                         width: parent.width
                         spacing: SimpleTheme.px(14)
-                        visible: !conn._m2 && !conn._doodle && conn.confirm === ""
+                        visible: !conn._m2 && conn.confirm === ""
                         Item {
                             width: bandLabel.implicitWidth + SimpleTheme.px(14); height: SimpleTheme.px(72)
                             SText { id: bandLabel; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Band"); size: 26; color: SimpleTheme.textSecondary }
@@ -750,11 +749,8 @@ Rectangle {
             SSettingRow {
                 readonly property var _sec: QGroundControl.corePlugin.linkSecurity
                 readonly property int _st: _sec ? _sec.activeState : -1
-                // Doodle Labs radio still on the factory password (Figma S22 card)
-                readonly property var  _ar: typeof CustomQmlInterface !== "undefined" ? CustomQmlInterface.arManager : null
-                readonly property bool _factory: !!_ar && _ar.version === "DoodleLabs ubus" && _ar.doodleFactoryPassword
                 title: qsTr("Link security")
-                sub: !_sec ? "" : _factory ? qsTr("Radio factory password still in use — open Link security") : _st === 2 ? qsTr("Drone link protected — open Link security")
+                sub: !_sec ? "" : _st === 2 ? qsTr("Drone link protected — open Link security")
                    : _st === 3 ? qsTr("Key mismatch: this app and the drone use different keys — open Link security")
                    : _sec.hasKey ? qsTr("A key is set · this drone link is not protected yet — open Link security")
                    : qsTr("Drone link not protected (no key) — open Link security")

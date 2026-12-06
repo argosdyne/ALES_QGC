@@ -205,7 +205,6 @@ void PrivacyData::_updateAccounts()
     };
     if (has(QStringLiteral("RTCM/passwd")))         accounts << QStringLiteral("NTRIP");
     if (has(QStringLiteral("onlineLicenseKey")))    accounts << QStringLiteral("Altitude Angel");
-    if (has(QStringLiteral("doodle/")))             accounts << QStringLiteral("Radio");
     if (has(QStringLiteral("Token")))               accounts << QStringLiteral("Map tokens");
     if (has(QStringLiteral("otaPassword")))         accounts << QStringLiteral("OTA");
     if (has(QStringLiteral("rtspUser")) || has(QStringLiteral("rtspPassword"))
@@ -239,8 +238,8 @@ void PrivacyData::deleteData(const QStringList& keys)
         dirs << folders.value(key).toStringList();
     }
 
-    // accounts and keys: everything in the secure store except radio certificate pins (not personal data; keeping
-    // them keeps the radio check), plus the MAVLink signing key here (the drone keeps its key: pair it again)
+    // accounts and keys: everything in the secure store, plus the MAVLink signing key here (the drone keeps its key:
+    // pair it again)
     if (keys.contains(QStringLiteral("accounts"))) {
         SettingsManager* sm = qgcApp()->toolbox()->settingsManager();
         sm->flyViewSettings()->onlineLicenseKey()->setRawValue(QString());
@@ -251,9 +250,7 @@ void PrivacyData::deleteData(const QStringList& keys)
         // writes it back on its next change (round 4 #15)
         SettingsFact::clearSecrets();
         for (const QString& name : SecureStore::names()) {
-            if (!name.startsWith(QStringLiteral("doodlePin/"))) {
-                SecureStore::remove(name);
-            }
+            SecureStore::remove(name);
         }
         if (_linkSecurity) {
             _linkSecurity->forgetLocalKey();

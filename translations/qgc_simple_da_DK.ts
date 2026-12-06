@@ -2037,10 +2037,6 @@
         <translation>Radioforbindelse · M2</translation>
     </message>
     <message>
-        <source>Radio link · DoodleLabs</source>
-        <translation>Radioforbindelse · DoodleLabs</translation>
-    </message>
-    <message>
         <source>Radio link · Enpulse</source>
         <translation>Radioforbindelse · Enpulse</translation>
     </message>
@@ -2547,10 +2543,6 @@
     <message>
         <source>Drone link not protected (no key) — open Link security</source>
         <translation>Droneforbindelse ikke beskyttet (ingen nøgle) — åbn Forbindelsessikkerhed</translation>
-    </message>
-    <message>
-        <source>Radio factory password still in use — open Link security</source>
-        <translation>Radioens fabriksadgangskode bruges stadig — åbn Forbindelsessikkerhed</translation>
     </message>
     <message>
         <source>%1 zones in the visible map area · needs internet · your API key</source>
@@ -5549,94 +5541,6 @@
     <message>
         <source>HTTPS · server certificate checked</source>
         <translation>HTTPS · servercertifikat kontrolleret</translation>
-    </message>
-    <message>
-        <source>Radio password</source>
-        <translation>Radioadgangskode</translation>
-    </message>
-    <message>
-        <source>The radio showed a different certificate, so the app does not log in. Check the radio before flying.</source>
-        <translation>Radioen viste et andet certifikat, så appen logger ikke ind. Kontrollér radioen før flyvning.</translation>
-    </message>
-    <message>
-        <source>Radio login · the factory password is still in use</source>
-        <translation>Radiologin · fabriksadgangskoden bruges stadig</translation>
-    </message>
-    <message>
-        <source>Radio login · own password set</source>
-        <translation>Radiologin · egen adgangskode angivet</translation>
-    </message>
-    <message>
-        <source>Certificate changed</source>
-        <translation>Certifikat ændret</translation>
-    </message>
-    <message>
-        <source>Change needed</source>
-        <translation>Skal ændres</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Skift</translation>
-    </message>
-    <message>
-        <source>Change the radio password on the ground (motors off).</source>
-        <translation>Skift radioadgangskoden på jorden (motorer slukket).</translation>
-    </message>
-    <message>
-        <source>The radio uses the new password. It is kept in this tablet's secure store.</source>
-        <translation>Radioen bruger den nye adgangskode. Den opbevares i tablettens sikre lager.</translation>
-    </message>
-    <message>
-        <source>The radio did not take the new password. The old password still works.</source>
-        <translation>Radioen accepterede ikke den nye adgangskode. Den gamle adgangskode virker stadig.</translation>
-    </message>
-    <message>
-        <source>Sending the new password to the radio…</source>
-        <translation>Sender den nye adgangskode til radioen…</translation>
-    </message>
-    <message>
-        <source>New password</source>
-        <translation>Ny adgangskode</translation>
-    </message>
-    <message>
-        <source>New password again</source>
-        <translation>Ny adgangskode igen</translation>
-    </message>
-    <message>
-        <source>At least 8 characters.</source>
-        <translation>Mindst 8 tegn.</translation>
-    </message>
-    <message>
-        <source>The two passwords are not the same.</source>
-        <translation>De to adgangskoder er ikke ens.</translation>
-    </message>
-    <message>
-        <source>At least 8 characters. Write it down: the radio's web page uses it too.</source>
-        <translation>Mindst 8 tegn. Skriv den ned: radioens webside bruger den også.</translation>
-    </message>
-    <message>
-        <source>Save on the radio</source>
-        <translation>Gem på radioen</translation>
-    </message>
-    <message>
-        <source>Radio encryption</source>
-        <translation>Radiokryptering</translation>
-    </message>
-    <message>
-        <source>As reported by the radio</source>
-        <translation>Som rapporteret af radioen</translation>
-    </message>
-    <message>
-        <source>AES on</source>
-        <translation>AES til</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>Til</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>Fra</translation>
     </message>
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>

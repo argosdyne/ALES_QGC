@@ -2037,10 +2037,6 @@
         <translation>Funkverbindung · M2</translation>
     </message>
     <message>
-        <source>Radio link · DoodleLabs</source>
-        <translation>Funkverbindung · DoodleLabs</translation>
-    </message>
-    <message>
         <source>Radio link · Enpulse</source>
         <translation>Funkverbindung · Enpulse</translation>
     </message>
@@ -2547,10 +2543,6 @@
     <message>
         <source>Drone link not protected (no key) — open Link security</source>
         <translation>Drohnenverbindung nicht geschützt (kein Schlüssel) — Verbindungssicherheit öffnen</translation>
-    </message>
-    <message>
-        <source>Radio factory password still in use — open Link security</source>
-        <translation>Werkspasswort des Funkgeräts noch in Gebrauch — Verbindungssicherheit öffnen</translation>
     </message>
     <message>
         <source>%1 zones in the visible map area · needs internet · your API key</source>
@@ -5549,94 +5541,6 @@
     <message>
         <source>HTTPS · server certificate checked</source>
         <translation>HTTPS · Serverzertifikat geprüft</translation>
-    </message>
-    <message>
-        <source>Radio password</source>
-        <translation>Funkpasswort</translation>
-    </message>
-    <message>
-        <source>The radio showed a different certificate, so the app does not log in. Check the radio before flying.</source>
-        <translation>Das Funkgerät hat ein anderes Zertifikat gezeigt, daher meldet sich die App nicht an. Funkgerät vor dem Flug prüfen.</translation>
-    </message>
-    <message>
-        <source>Radio login · the factory password is still in use</source>
-        <translation>Funk-Anmeldung · das Werkspasswort ist noch in Gebrauch</translation>
-    </message>
-    <message>
-        <source>Radio login · own password set</source>
-        <translation>Funk-Anmeldung · eigenes Passwort gesetzt</translation>
-    </message>
-    <message>
-        <source>Certificate changed</source>
-        <translation>Zertifikat geändert</translation>
-    </message>
-    <message>
-        <source>Change needed</source>
-        <translation>Änderung nötig</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Ändern</translation>
-    </message>
-    <message>
-        <source>Change the radio password on the ground (motors off).</source>
-        <translation>Funkpasswort am Boden ändern (Motoren aus).</translation>
-    </message>
-    <message>
-        <source>The radio uses the new password. It is kept in this tablet's secure store.</source>
-        <translation>Das Funkgerät verwendet das neue Passwort. Es wird im sicheren Speicher dieses Tablets aufbewahrt.</translation>
-    </message>
-    <message>
-        <source>The radio did not take the new password. The old password still works.</source>
-        <translation>Das Funkgerät hat das neue Passwort nicht übernommen. Das alte Passwort funktioniert weiter.</translation>
-    </message>
-    <message>
-        <source>Sending the new password to the radio…</source>
-        <translation>Sende das neue Passwort an das Funkgerät…</translation>
-    </message>
-    <message>
-        <source>New password</source>
-        <translation>Neues Passwort</translation>
-    </message>
-    <message>
-        <source>New password again</source>
-        <translation>Neues Passwort wiederholen</translation>
-    </message>
-    <message>
-        <source>At least 8 characters.</source>
-        <translation>Mindestens 8 Zeichen.</translation>
-    </message>
-    <message>
-        <source>The two passwords are not the same.</source>
-        <translation>Die beiden Passwörter sind nicht gleich.</translation>
-    </message>
-    <message>
-        <source>At least 8 characters. Write it down: the radio's web page uses it too.</source>
-        <translation>Mindestens 8 Zeichen. Notieren: die Webseite des Funkgeräts verwendet es auch.</translation>
-    </message>
-    <message>
-        <source>Save on the radio</source>
-        <translation>Im Funkgerät speichern</translation>
-    </message>
-    <message>
-        <source>Radio encryption</source>
-        <translation>Funkverschlüsselung</translation>
-    </message>
-    <message>
-        <source>As reported by the radio</source>
-        <translation>Laut Funkgerät</translation>
-    </message>
-    <message>
-        <source>AES on</source>
-        <translation>AES ein</translation>
-    </message>
-    <message>
-        <source>On</source>
-        <translation>Ein</translation>
-    </message>
-    <message>
-        <source>Off</source>
-        <translation>Aus</translation>
     </message>
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
