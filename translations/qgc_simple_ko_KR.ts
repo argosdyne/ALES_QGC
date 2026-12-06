@@ -9785,11 +9785,11 @@
     <name>SimpleWaypointSheet</name>
     <message>
         <source>Waypoint %1 is skipped (no photos there).</source>
-        <translation>웨이포인트 %1은(는) 건너뜁니다(그곳에서는 사진 없음).</translation>
+        <translation>건너뛴 지점(%1)은 촬영하지 않습니다.</translation>
     </message>
     <message>
         <source>Waypoints %1 – %2 are skipped (no photos there).</source>
-        <translation>웨이포인트 %1 – %2는 건너뜁니다(그곳에서는 사진 없음).</translation>
+        <translation>건너뛴 지점(%1 – %2)은 촬영하지 않습니다.</translation>
     </message>
     <message>
         <source>Fly from waypoint %1</source>
@@ -9805,7 +9805,7 @@
     </message>
     <message>
         <source>The drone flies to waypoint %1 now and continues the mission.</source>
-        <translation>드론이 지금 웨이포인트 %1(으)로 비행하고 미션을 계속합니다.</translation>
+        <translation>드론이 지금 웨이포인트 %1(으)로 가서 미션을 이어 갑니다.</translation>
     </message>
     <message>
         <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
@@ -9813,7 +9813,7 @@
     </message>
     <message>
         <source>Slide to fly to waypoint %1</source>
-        <translation>밀어서 웨이포인트 %1(으)로 비행</translation>
+        <translation>밀어서 웨이포인트 %1(으)로 이동</translation>
     </message>
     <message>
         <source>Slide to continue from waypoint %1</source>
