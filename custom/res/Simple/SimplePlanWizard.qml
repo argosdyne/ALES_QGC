@@ -120,11 +120,20 @@ Item {
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
 
+    // The core take-off item starts in wizard mode ("click to set the launch point") when no home position is known
+    // (planning without the drone or before its GPS fix); its readyForSaveState then stays "not ready" and S39 blocks
+    // the send for good (code review round 4 #8). The Simple plans place the take-off themselves: no wizard.
+    function _insertTakeoff(c) {
+        var t = _mission.insertTakeoffItem(c, 1, false)
+        if (t) t.wizardMode = false
+        return t
+    }
+
     function createAreaMapping(extra) {
         kind = "area"
         _newPlan()
         var c = planView.mapCenter()
-        _mission.insertTakeoffItem(c, 1, false)
+        _insertTakeoff(c)
         var item = _mission.insertComplexMissionItem(_mission.surveyComplexItemName, c, 2, true)
         _mission.insertLandItem(c, 3, false)
         // the transects run past the area by the turnaround distance: keep that inside the fence too
@@ -149,7 +158,7 @@ Item {
     function createWaypointFlight() {
         _newPlan()
         var c = planView.mapCenter()
-        _mission.insertTakeoffItem(c, 1, false)
+        _insertTakeoff(c)
         var rtl = _mission.insertSimpleMissionItem(c, 2, false)
         if (rtl) rtl.command = 20
         survey = null
@@ -161,7 +170,7 @@ Item {
     function openEditor() {
         if (_mission.visualItems.count <= 1) {
             var c = planView.mapCenter()
-            _mission.insertTakeoffItem(c, 1, false)
+            _insertTakeoff(c)
             var rtl = _mission.insertSimpleMissionItem(c, 2, false)
             if (rtl) rtl.command = 20
         }
@@ -206,7 +215,7 @@ Item {
         }
         _newPlan()
         var c = planView.mapCenter()
-        _mission.insertTakeoffItem(c, 1, false)
+        _insertTakeoff(c)
         var item = _mission.insertComplexMissionItemFromKMLOrSHP(_mission.surveyComplexItemName, path, 2, true)
         // the survey is created even when the file has no polygon: check the area
         if (!item || !item.surveyAreaPolygon || item.surveyAreaPolygon.count < 3) {
@@ -214,6 +223,8 @@ Item {
             savedPage.message = qsTr("No area found in this file. Lines (corridors) come with corridor mapping.")
             return
         }
+        // the KML polygon is loaded before the item is put in wizard mode, so the core never clears it (round 4 #8)
+        if (item.surveyAreaPolygon.isValid) item.wizardMode = false
         _mission.insertLandItem(c, 3, false)
         if (item.cameraCalc) item.cameraCalc.distanceToSurface.rawValue = Math.min(80, _maxAlt)
         _plan.fitViewportToItems()
@@ -391,7 +402,7 @@ Item {
         survey = null
         _newPlan()
         var c = planView.mapCenter()
-        _mission.insertTakeoffItem(c, 1, false)
+        _insertTakeoff(c)
         var item = _mission.insertComplexMissionItem(k === "corridor" ? _mission.corridorScanComplexItemName : _mission.structureScanComplexItemName, c, 2, true)
         var rtl = _mission.insertSimpleMissionItem(c, 3, false)
         if (rtl) rtl.command = 20
