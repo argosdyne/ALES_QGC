@@ -1137,8 +1137,9 @@ signals:
     void isROIEnabledChanged            ();
     void roiCoordChanged                (const QGeoCoordinate& centerCoord);
     void initialConnectComplete         ();
-    /// ArduPilot Go here (MAV_CMD_DO_REPOSITION): the drone's answer; false = refused or no answer (AQGC Simple UI S36)
-    void gotoLocationResult             (bool accepted);
+    /// ArduPilot Go here (MAV_CMD_DO_REPOSITION): the drone's answer (AQGC Simple UI S36).
+    /// result: 1 = accepted, 0 = refused, -1 = no answer (lost or not sent: the drone may or may not fly there)
+    void gotoLocationResult             (int result);
 
     void sensorsParametersResetAck      (bool success);
     void vlValueChanged                 (int value); //Vision Lidar

@@ -740,28 +740,48 @@ void APMFirmwarePlugin::pauseVehicle(Vehicle* vehicle)
 
 typedef struct {
     Vehicle*            vehicle;
+    QGeoCoordinate      gotoCoord;          // AQGC: for the guided mission item fallback on UNSUPPORTED
+    bool                useTargetAltitude;
 } MAV_CMD_DO_REPOSITION_HandlerData_t;
 
-static void _MAV_CMD_DO_REPOSITION_ResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, Vehicle::MavCmdResultFailureCode_t /*failureCode*/)
+// Older ArduPilot without DO_REPOSITION: Go here as a guided mission item (custom "current" field value).
+static void _gotoWithGuidedMissionItem(APMFirmwarePlugin* plugin, Vehicle* vehicle, const QGeoCoordinate& gotoCoord, bool useTargetAltitude)
+{
+    plugin->setGuidedMode(vehicle, true);
+    QGeoCoordinate coordWithAltitude = gotoCoord;
+    const double relativeAltitude = vehicle->altitudeRelative()->rawValue().toDouble();
+    coordWithAltitude.setAltitude(useTargetAltitude ? gotoCoord.altitude() - vehicle->altitudeAMSL()->rawValue().toDouble() + relativeAltitude : relativeAltitude);
+    vehicle->missionManager()->writeArduPilotGuidedMissionItem(coordWithAltitude, false /* altChangeOnly */);
+}
+
+static void _MAV_CMD_DO_REPOSITION_ResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, Vehicle::MavCmdResultFailureCode_t failureCode)
 {
     auto* data = (MAV_CMD_DO_REPOSITION_HandlerData_t*)resultHandlerData;
     auto* vehicle = data->vehicle;
     auto* instanceData = qobject_cast<APMFirmwarePluginInstanceData*>(vehicle->firmwarePluginInstanceData());
 
-    // AQGC: report the answer (a target above the altitude fence is refused with FAILED, code review round 5 #12).
-    // UNSUPPORTED counts as accepted: the guided mission item sent as the fallback carries the Go here then.
-    emit vehicle->gotoLocationResult(ack.result == MAV_RESULT_ACCEPTED || ack.result == MAV_RESULT_UNSUPPORTED);
-
-    if (instanceData->MAV_CMD_DO_REPOSITION_supported ||
-        instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
-        // we never change out minds once set
-        goto out;
+    if (failureCode != Vehicle::MavCmdResultCommandResultOnly) {
+        // AQGC: no answer (lost) or not sent (duplicate): unknown, not a refusal
+        emit vehicle->gotoLocationResult(-1);
+    } else if (ack.result == MAV_RESULT_UNSUPPORTED) {
+        // AQGC: the fallback goes out only now, so one Go here is never sent as two commands (code review round 6 #2)
+        auto* plugin = qobject_cast<APMFirmwarePlugin*>(vehicle->firmwarePlugin());
+        if (plugin) {
+            _gotoWithGuidedMissionItem(plugin, vehicle, data->gotoCoord, data->useTargetAltitude);
+        }
+        emit vehicle->gotoLocationResult(1);
+    } else {
+        // AQGC: a target above the altitude fence is refused with FAILED (code review round 5 #12)
+        emit vehicle->gotoLocationResult(ack.result == MAV_RESULT_ACCEPTED ? 1 : 0);
     }
 
-    instanceData->MAV_CMD_DO_REPOSITION_supported = (ack.result == MAV_RESULT_ACCEPTED);
-    instanceData->MAV_CMD_DO_REPOSITION_unsupported = (ack.result == MAV_RESULT_UNSUPPORTED);
+    if (failureCode == Vehicle::MavCmdResultCommandResultOnly && instanceData &&
+            !instanceData->MAV_CMD_DO_REPOSITION_supported && !instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
+        // we never change our minds once set
+        instanceData->MAV_CMD_DO_REPOSITION_supported = (ack.result == MAV_RESULT_ACCEPTED);
+        instanceData->MAV_CMD_DO_REPOSITION_unsupported = (ack.result == MAV_RESULT_UNSUPPORTED);
+    }
 
-out:
     delete data;
 }
 
@@ -775,52 +795,38 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
 
     const float targetAltitude = useTargetAltitude ? static_cast<float>(gotoCoord.altitude()) : vehicle->altitudeAMSL()->rawValue().toFloat();
     // attempt to use MAV_CMD_DO_REPOSITION to move vehicle.  If that
-    // comes back as unsupported, try using the old system of sending
+    // comes back as unsupported, the result handler uses the old system of sending
     // through mission items with custom "current" field values.
     auto* instanceData = qobject_cast<APMFirmwarePluginInstanceData*>(vehicle->firmwarePluginInstanceData());
 
-    // if we know it is supported or we don't know for sure it is
-    // unsupported then send the command:
-    if (instanceData) {
-        if (instanceData->MAV_CMD_DO_REPOSITION_supported ||
-            !instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
-            auto* result_handler_data = new MAV_CMD_DO_REPOSITION_HandlerData_t{
-                vehicle
-            };
+    if (instanceData && !instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
+        auto* result_handler_data = new MAV_CMD_DO_REPOSITION_HandlerData_t{
+            vehicle, gotoCoord, useTargetAltitude
+        };
 
-            Vehicle::MavCmdAckHandlerInfo_t handlerInfo = {};
-            handlerInfo.resultHandler       = _MAV_CMD_DO_REPOSITION_ResultHandler;
-            handlerInfo.resultHandlerData   = result_handler_data;
+        Vehicle::MavCmdAckHandlerInfo_t handlerInfo = {};
+        handlerInfo.resultHandler       = _MAV_CMD_DO_REPOSITION_ResultHandler;
+        handlerInfo.resultHandlerData   = result_handler_data;
 
-            vehicle->sendMavCommandIntWithHandler(
-                &handlerInfo,
-                vehicle->defaultComponentId(),
-                MAV_CMD_DO_REPOSITION,
-                MAV_FRAME_GLOBAL,
-                -1.0f,
-                MAV_DO_REPOSITION_FLAGS_CHANGE_MODE,
-                0.0f,
-                NAN,
-                gotoCoord.latitude(),
-                gotoCoord.longitude(),
-                targetAltitude
-                );
-        }
-        if (instanceData->MAV_CMD_DO_REPOSITION_supported) {
-            // no need to fall back
-            return;
-        }
+        vehicle->sendMavCommandIntWithHandler(
+            &handlerInfo,
+            vehicle->defaultComponentId(),
+            MAV_CMD_DO_REPOSITION,
+            MAV_FRAME_GLOBAL,
+            -1.0f,
+            MAV_DO_REPOSITION_FLAGS_CHANGE_MODE,
+            0.0f,
+            NAN,
+            gotoCoord.latitude(),
+            gotoCoord.longitude(),
+            targetAltitude
+            );
+        return;
     }
 
-    setGuidedMode(vehicle, true);
-    if (instanceData && instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
-        emit vehicle->gotoLocationResult(true);     // AQGC: the guided mission item path has no command answer
-    }
-
-    QGeoCoordinate coordWithAltitude = gotoCoord;
-    const double relativeAltitude = vehicle->altitudeRelative()->rawValue().toDouble();
-    coordWithAltitude.setAltitude(useTargetAltitude ? gotoCoord.altitude() - vehicle->altitudeAMSL()->rawValue().toDouble() + relativeAltitude : relativeAltitude);
-    vehicle->missionManager()->writeArduPilotGuidedMissionItem(coordWithAltitude, false /* altChangeOnly */);
+    // known not to support DO_REPOSITION (or no instance data): the guided mission item has no command answer
+    _gotoWithGuidedMissionItem(this, vehicle, gotoCoord, useTargetAltitude);
+    emit vehicle->gotoLocationResult(1);
 }
 
 void APMFirmwarePlugin::guidedModeRTL(Vehicle* vehicle, bool smartRTL)
