@@ -107,11 +107,20 @@ TestCase {
         var rtl = simple(20, undefined, null); rtl.coordinate = coord(0, 0)          // a command without a position keeps 0,0
         compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), rtl])), -1, "return home needs none")
         var land = simple(21, 0, coord(0, 0))
-        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), land])), 2, "land at 0,0")
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), land])), -1, "land at 0,0 = land here (round 6 #11)")
+        var landNan = simple(21, 0, coord(1, 1)); landNan.coordinate = nan
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), landNan])), 2, "land NaN")
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(22, 10, coord(37.5, 127)), simple(16, 50, coord(0, 0))])), 2, "waypoint at 0,0")
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(82, 50, coord(0, 0))])), 1, "spline at 0,0")
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, simple(17, 50, coord(0, 0)), simple(19, 50, coord(0, 0)), simple(31, 50, coord(0, 0))])), -1, "loiter here")
+        var home0 = { isSimpleItem: true, command: 179, specifiesCoordinate: false, isStandaloneCoordinate: true, coordinate: coord(0, 0) }
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, home0])), -1, "set home = current position")
         var wp = simple(16, 50, coord(1, 1)); wp.coordinate = nan
         compare(MissionInfo.badPositionIndex(mission([settingsItem, wp])), 1, "waypoint NaN")
         var roi = { isSimpleItem: true, command: 201, specifiesCoordinate: false, isStandaloneCoordinate: true, coordinate: coord(0, 0) }
-        compare(MissionInfo.badPositionIndex(mission([settingsItem, roi])), 1, "ROI at 0,0")
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, roi])), -1, "ROI at 0,0 = stop the ROI (round 6 #11)")
+        var roiNan = { isSimpleItem: true, command: 201, specifiesCoordinate: false, isStandaloneCoordinate: true, coordinate: nan }
+        compare(MissionInfo.badPositionIndex(mission([settingsItem, roiNan])), 1, "ROI NaN")
         verify(MissionInfo.route(mission([settingsItem, land])).length === 0, "0,0 never in the zone route")
         // position for a new or changed item
         var home = { isSimpleItem: false, exitCoordinate: coord(37.4, 126.9) }

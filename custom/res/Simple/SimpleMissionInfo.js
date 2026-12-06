@@ -120,13 +120,23 @@ function goodCoord(c) {
 function needsPosition(it) {
     return !!it && it.isSimpleItem && (it.specifiesCoordinate || it.isStandaloneCoordinate)
 }
+// a position that is not a number at all (NaN, invalid): never sent
+function noCoord(c) {
+    return !c || !c.isValid || !isFinite(c.latitude) || !isFinite(c.longitude)
+}
+// commands where 0 N 0 E can only be a mistake: ArduCopter reads lat / lon 0 as "where the drone is now", which is
+// wanted for land / loiter / take-off here, DO_SET_HOME (current position) and an ROI at 0,0 (= stop the ROI), but a
+// waypoint or spline waypoint "here" means a point the planner lost (code review round 6 #11)
+var PLACE_ONLY_COMMANDS = [16, 82]
 // index of the first item that needs a position and has none (S39 blocks the send), or -1
 function badPositionIndex(mission) {
     if (!mission) return -1
     var items = mission.visualItems
     for (var i = 1; items && i < items.count; i++) {
         var it = items.get(i)
-        if (needsPosition(it) && !goodCoord(it.coordinate)) return i
+        if (!needsPosition(it)) continue
+        if (noCoord(it.coordinate)) return i
+        if (!goodCoord(it.coordinate) && PLACE_ONLY_COMMANDS.indexOf(it.command) >= 0) return i
     }
     return -1
 }

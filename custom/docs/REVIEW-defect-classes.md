@@ -100,8 +100,10 @@ read from its sendComplete(error).
 
 ## 8. A mission item without a real position
 
-An item that flies to a position (waypoint, land, hover, circle, ROI) must never keep NaN or 0 N 0 E: a command
-without a position keeps lat / lon 0, and the Android build uploads 0,0, which ArduCopter flies as "here".
+An item that flies to a position (waypoint, land, hover, circle, ROI) must never keep NaN or an invalid position. 0 N 0 E
+is a mistake only for a waypoint / spline waypoint (16, 82): ArduCopter reads lat / lon 0 as "where the drone is now",
+which land / loiter / take-off here, DO_SET_HOME (current position) and an ROI at 0,0 (= stop the ROI) use on purpose,
+so those are not blocked (round 6 #11: the round-5 rule refused such missions loaded from files).
 
 - Look for: `.command =` on an item, items inserted with another item's coordinate, positions read with only `isValid`.
 - Static check: `.command =` with anything but a command without a position (`NO_POSITION_COMMANDS`) needs
@@ -112,6 +114,7 @@ without a position keeps lat / lon 0, and the Android build uploads 0,0, which A
 |---|---|---|
 | S80 command change and "+" (position = own, else nearest flown before, else map centre) | 5 #8 | fixed, tests in tst_missioninfo.qml |
 | S39: an item without a position blocks the send ("Item N has no position") | 5 #8 | fixed |
+| S39 position check: NaN / invalid blocks every item, 0,0 only waypoint / spline (`PLACE_ONLY_COMMANDS`) | 6 #11 | fixed, tests in tst_missioninfo.qml |
 | route() (zone check, preview): 0,0 points left out | 5 #8 | fixed |
 | Wizard (S23 / S40 / S41 / S42) and S23 editor: map centre / map tap positions only | 5 #8 (sweep) | already fine |
 
