@@ -49,6 +49,23 @@ Item {
             mapControls.tappedZones = []
             fly.openTapMenu(coordinate)
         }
+        // S122: a tap on a numbered mission item (classic "Set waypoint"); only while a mission flies or is paused
+        function onSimpleWaypointClicked(seq, vehicle) {
+            if (vehicle !== fly._veh || fly.videoMain || fly.sheet !== "") return
+            fly.openWaypointSheet(seq)
+        }
+    }
+    readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost
+    property int waypointSeq: -1
+    function openWaypointSheet(seq) {
+        if (!fly._canSetWaypoint) {
+            fly.toast(vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
+                                : qsTr("A mission starts with its take-off: use Start mission"))
+            return
+        }
+        closeTapMenu()
+        waypointSeq = seq
+        openSheet("waypoint")
     }
     onVideoMainChanged: if (videoMain) { closeTapMenu(); payloadsOpen = false }
 
@@ -662,6 +679,12 @@ Item {
         spacing: SimpleTheme.px(12)
         // S91 / S92 mission result after landing (replaces the classic "Flight Plan complete" popup)
         SimpleMissionResult { id: missionResult; vs: fly.vs; onToast: fly.toast(text) }
+        // S19 mission progress (Auto, not paused)
+        SimpleMissionCard {
+            vs: fly.vs
+            onPauseRequested: fly._act(fly._guided.actionPause)
+            onSkipRequested: fly.openWaypointSheet(seq)
+        }
         SBanner {
             // in flight only (02 Flows D): on the ground the red status chip is enough and nothing is flying a failsafe
             visible: vs.lostInFlight
@@ -1003,6 +1026,21 @@ Item {
                     }
                 }
             }
+        }
+    }
+    // S122 fly from a waypoint
+    SimpleWaypointSheet {
+        visible: fly.sheet === "waypoint"
+        anchors.centerIn: parent
+        seq: fly.waypointSeq
+        current: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.currentMissionIndex : -1
+        inMission: vs.missionActive
+        onCloseRequested: fly.closeSheet()
+        onConfirmed: {
+            fly.closeSheet()
+            // checked again: the mission may have ended or paused into a return while the sheet was open
+            if (!fly._canSetWaypoint) { fly.toast(qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
+            fly._act(fly._guided.actionSetWaypoint, seq)
         }
     }
     // S78 Advanced: More actions

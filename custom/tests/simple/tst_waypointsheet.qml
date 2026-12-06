@@ -1,0 +1,82 @@
+// S122 fly from a waypoint sheet and S19 mission progress card
+import QtQuick 2.12
+import QtTest 1.12
+import QGroundControl 1.0
+import "../../res/Simple"
+
+Item {
+    id: root
+    width: 1920; height: 1080
+
+    QtObject {
+        id: mc
+        property int currentMissionIndex: 3
+        property int missionItemCount: 11          // home + 10 items
+        property real missionTime: 600             // 10 min
+    }
+    QtObject {
+        id: planD
+        property string currentPlanFile: "C:/missions/Field A.plan"
+        property QtObject missionController: mc
+    }
+    QtObject { id: vsd; property bool missionActive: true }
+
+TestCase {
+    id: tc
+    name: "SimpleWaypointSheet"
+    when: windowShown
+
+    Component { id: sheetComp; SimpleWaypointSheet { } }
+    Component { id: cardComp; SimpleMissionCard { } }
+
+    function text(s) { return String(findChild(s, "wpText").text) }
+
+    function test_ahead_lists_skipped() {
+        var s = createTemporaryObject(sheetComp, root, { seq: 6, current: 3, inMission: true })
+        var t = text(s)
+        verify(t.indexOf("waypoint 6") >= 0, t)
+        verify(t.indexOf("3 – 5") >= 0, t)
+        verify(findChild(s, "wpSlide").enabled)
+        var spy = createTemporaryObject(sigSpy, root, { target: s, signalName: "confirmed" })
+        findChild(s, "wpSlide").confirmed()
+        compare(spy.count, 1)
+        compare(spy.signalArguments[0][0], 6)
+    }
+    function test_next_one_skips_nothing() {
+        var s = createTemporaryObject(sheetComp, root, { seq: 4, current: 3, inMission: true })
+        verify(text(s).indexOf("Waypoint 3 is skipped") >= 0, text(s))
+    }
+    function test_same_is_disabled() {
+        var s = createTemporaryObject(sheetComp, root, { seq: 3, current: 3, inMission: true })
+        verify(text(s).indexOf("already") >= 0, text(s))
+        verify(!findChild(s, "wpSlide").enabled)
+    }
+    function test_behind_and_paused() {
+        var s = createTemporaryObject(sheetComp, root, { seq: 2, current: 5, inMission: true })
+        verify(text(s).indexOf("back to waypoint 2") >= 0, text(s))
+        s.inMission = false; s.seq = 5
+        verify(text(s).indexOf("Resume mission continues from waypoint 5") >= 0, text(s))
+        verify(findChild(s, "wpSlide").enabled, "paused at the same item: Resume from it is allowed")
+    }
+
+    function test_card_progress_and_skip() {
+        mc.currentMissionIndex = 3
+        var c = createTemporaryObject(cardComp, root, { vs: vsd, plan: planD })
+        verify(c.visible)
+        compare(c.total, 10)
+        compare(String(findChild(c, "missionCardTitle").text), "Field A · Waypoint 3/10")
+        compare(Math.round(c.fraction * 100), 20)
+        compare(c.minutesLeft, 8)
+        var spy = createTemporaryObject(sigSpy, root, { target: c, signalName: "skipRequested" })
+        findChild(c, "missionCardSkip").clicked()
+        compare(spy.signalArguments[0][0], 4)
+        mc.currentMissionIndex = 10
+        verify(!findChild(c, "missionCardSkip").enabled_, "no Skip at the last item")
+        vsd.missionActive = false
+        verify(!c.visible)
+        vsd.missionActive = true
+    }
+
+    Component { id: sigSpy; SignalSpy { } }
+}
+}
