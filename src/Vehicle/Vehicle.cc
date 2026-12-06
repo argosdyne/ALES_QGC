@@ -8,6 +8,7 @@
  ****************************************************************************/
 
 #include <QTime>
+#include <QThread>
 #include <QDateTime>
 #include <QLocale>
 #include <QQuaternion>
@@ -6047,6 +6048,16 @@ void Vehicle::clearAllParamMapRC(void)
 
 void Vehicle::sendJoystickDataThreadSafe(float roll, float pitch, float yaw, float thrust, quint16 buttons, float auxPitch, float auxRoll)
 {
+    // The joystick polls in its own thread. Packing a message on the link's channel also advances the channel's
+    // sequence number and, with MAVLink 2 signing, its signing timestamp: two threads packing on the same channel
+    // send timestamps out of order and the drone drops the older ones as replays. Every message of this vehicle is
+    // therefore packed on the vehicle's (main) thread (code review round 6 #4; both modes).
+    if (QThread::currentThread() != thread()) {
+        QMetaObject::invokeMethod(this, [this, roll, pitch, yaw, thrust, buttons, auxPitch, auxRoll]() {
+            sendJoystickDataThreadSafe(roll, pitch, yaw, thrust, buttons, auxPitch, auxRoll);
+        }, Qt::QueuedConnection);
+        return;
+    }
     SharedLinkInterfacePtr sharedLink = vehicleLinkManager()->primaryLink().lock();
     if (!sharedLink) {
         qCDebug(VehicleLog)<< "sendJoystickDataThreadSafe: primary link gone!";
