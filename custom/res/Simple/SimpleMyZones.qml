@@ -55,6 +55,21 @@ Rectangle {
     readonly property var  _fType:   _fact("FENCE_TYPE")
     readonly property var  _fAction: _fact("FENCE_ACTION")
     readonly property bool _polygonOn: !!_fEnable && !!_fType && _fEnable.rawValue > 0 && (_fType.rawValue & 4) !== 0
+    // FENCE_ENABLE is only the ground state: an RC "Fence Enable" switch (RCn_OPTION 11) or FENCE_AUTOENABLE turns the
+    // fence on in flight. Such a drone keeps its fence types and its switch; the upload only adds the polygon type
+    // (code review round 5, cut V17; user 2026-12-07: "add polygon, keep switch"). Same rule as S39 _fenceCanTurnOn.
+    function _fenceSwitched() {
+        var f = fpc.item
+        if (!f) return false
+        if (f.parameterExists(-1, "FENCE_AUTOENABLE") && Number(f.getParameterFact(-1, "FENCE_AUTOENABLE", false).rawValue) !== 0) return true
+        for (var n = 1; n <= 16; n++) {
+            var o = "RC" + n + "_OPTION"
+            if (f.parameterExists(-1, o) && Number(f.getParameterFact(-1, o, false).rawValue) === 11) return true
+        }
+        return false
+    }
+    readonly property bool _bySwitch: !!_fEnable && Number(_fEnable.rawValue) === 0 && _fenceSwitched()
+    readonly property bool _polygonSwitched: _bySwitch && !!_fType && (_fType.rawValue & 4) !== 0
     function actionText(a) {
         return a === 0 ? qsTr("only reports the breach") : a === 2 ? qsTr("lands") : a === 4 ? qsTr("brakes, or lands")
              : (a === 3 || a === 5) ? qsTr("returns on its own path, or lands") : qsTr("returns home, or lands")
@@ -65,7 +80,9 @@ Rectangle {
         if (!_canUpload || !_fence || _fence.syncInProgress) { uploadState = "busy"; return }
         // fence off before: turn on the polygon fence only (FENCE_TYPE 7 would also turn on the circle and the
         // altitude fence); fence already on: add the polygon to what is there
-        if (_fEnable && _fEnable.rawValue === 0) {
+        if (_bySwitch) {
+            if (_fType && (_fType.rawValue & 4) === 0) _fType.rawValue = _fType.rawValue | 4
+        } else if (_fEnable && _fEnable.rawValue === 0) {
             if (_fType) _fType.rawValue = 4
             _fEnable.rawValue = 1
         } else if (_fType && (_fType.rawValue & 4) === 0) {
@@ -320,6 +337,8 @@ Rectangle {
                         : !mz._planRead ? qsTr("Reading the drone's mission and fence… The upload is possible when it is done.")
                         : !mz._fEnable ? qsTr("This drone has no fence parameters.")
                         : mz._polygonOn ? qsTr("Polygon fence on. At a zone edge the drone %1.").arg(mz.actionText(mz._fAction ? mz._fAction.rawValue : 1))
+                        : mz._polygonSwitched ? qsTr("Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.").arg(mz.actionText(mz._fAction ? mz._fAction.rawValue : 1))
+                        : mz._bySwitch ? qsTr("The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.")
                         : qsTr("The drone's polygon fence is off.")
                 }
                 SText {
@@ -342,7 +361,9 @@ Rectangle {
                         x: SimpleTheme.px(18); y: SimpleTheme.px(16); width: parent.width - SimpleTheme.px(36)
                         spacing: SimpleTheme.px(12)
                         SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
-                                text: (mz._fEnable && mz._fEnable.rawValue === 0
+                                text: (mz._bySwitch
+                                       ? qsTr("Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.")
+                                       : mz._fEnable && mz._fEnable.rawValue === 0
                                        ? qsTr("Upload %1 'do not enter' zones to the drone? The drone's fence is off: only the polygon fence is turned on (FENCE_ENABLE = 1, FENCE_TYPE = polygon).")
                                        : qsTr("Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.")).arg(mz._noEntryCount) }
                         Row {
