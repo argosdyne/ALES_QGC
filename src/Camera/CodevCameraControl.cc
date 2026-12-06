@@ -347,7 +347,12 @@ bool CodevCameraControl::_sendGimbalManagerPitchYaw(float pitch, float yaw, uint
         // company SITL). DO_GIMBAL_MANAGER_PITCHYAW is not turned into a vehicle yaw, so use it for such a mount.
         // Otherwise (no autopilot mount, e.g. a camera with its own gimbal, or a mount with yaw control) the legacy
         // DO_MOUNT_CONTROL to the gimbal component is kept: ArduCopter does not yaw the vehicle for it.
-        if (!_apmMountWithoutPan()) {
+        // Parameters not loaded yet (app restarted next to a flying drone): the mount is unknown, so the gimbal manager
+        // command is used too; it never turns the vehicle, a DO_MOUNT_CONTROL yaw 0 could turn it north (code review
+        // round 5, cut V20)
+        ParameterManager* pm = _vehicle->parameterManager();
+        const bool mountKnown = pm && pm->parametersReady();
+        if (mountKnown && !_apmMountWithoutPan()) {
             return false;
         }
         const int autopilotCompId = _vehicle->defaultComponentId();
