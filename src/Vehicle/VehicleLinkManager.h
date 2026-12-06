@@ -70,7 +70,7 @@ private slots:
 
 private:
     int                     _containsLinkIndex      (LinkInterface* link);
-    void                    _addLink                (LinkInterface* link);
+    void                    _addLink                (LinkInterface* link, bool fromAutopilot = true);
     void                    _removeLink             (LinkInterface* link);
     void                    _linkDisconnected       (void);
     bool                    _updatePrimaryLink      (void);

@@ -52,12 +52,9 @@ void VehicleLinkManager::mavlinkMessageReceived(LinkInterface* link, mavlink_mes
         const bool fromAutopilot = message.compid == _vehicle->compId();
         int linkIndex = _containsLinkIndex(link);
         if (linkIndex == -1) {
-            _addLink(link);
+            _addLink(link, fromAutopilot);
             linkIndex = _containsLinkIndex(link);
             if (linkIndex != -1 && !fromAutopilot) {
-                _rgLinkInfo[linkIndex].commLost = true;
-                _rgLinkInfo[linkIndex].autopilotSeen = false;
-                _updatePrimaryLink();
                 emit linkStatusesChanged();
             }
             qCWarning(VehicleLinkManagerLog) << "Vehicle accepted MAVLink message on new link"
@@ -257,7 +254,7 @@ int VehicleLinkManager::_containsLinkIndex(LinkInterface* link)
     return -1;
 }
 
-void VehicleLinkManager::_addLink(LinkInterface* link)
+void VehicleLinkManager::_addLink(LinkInterface* link, bool fromAutopilot)
 {
     if (_containsLinkIndex(link) != -1) {
         qCWarning(VehicleLinkManagerLog) << "_addLink call with link which is already in the list";
@@ -276,6 +273,13 @@ void VehicleLinkManager::_addLink(LinkInterface* link)
         linkInfo.link = sharedLink;
         if (!link->linkConfiguration()->isHighLatency()) {
             linkInfo.heartbeatElapsedTimer.start();
+        }
+        if (!fromAutopilot) {
+            // Marked before the primary link is chosen: a camera link heard first while the flight controller link is
+            // lost must never become primary, or sticks and controller-button commands go to the camera only (code
+            // review round 5, cut V05: the marking came after _updatePrimaryLink, which had already picked it)
+            linkInfo.commLost       = true;
+            linkInfo.autopilotSeen  = false;
         }
         _rgLinkInfo.append(linkInfo);
 
