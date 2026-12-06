@@ -37,6 +37,9 @@ public:
     ~PlanMasterController();
 
     Q_PROPERTY(bool                     flyView                 MEMBER _flyView)
+    /// AQGC: a read-only preview (S24 saved missions): loading a file does not change the offline planning vehicle
+    /// settings (offlineEditingFirmwareClass / VehicleClass). Default false = classic behaviour (code review round 4 #9)
+    Q_PROPERTY(bool                     previewOnly             MEMBER _previewOnly)
     Q_PROPERTY(Vehicle*                 controllerVehicle       READ controllerVehicle                      CONSTANT)                       ///< Offline controller vehicle
     Q_PROPERTY(Vehicle*                 managerVehicle          READ managerVehicle                         NOTIFY managerVehicleChanged)   ///< Either active vehicle or _controllerVehicle if no active vehicle
     Q_PROPERTY(MissionController*       missionController       READ missionController                      CONSTANT)
@@ -89,6 +92,7 @@ public:
     RallyPointController*   rallyPointController(void)  { return &_rallyPointController; }
 
     bool        offline         (void) const { return _offline; }
+    bool        previewOnly     (void) const { return _previewOnly; }
     bool        containsItems   (void) const;
     bool        syncInProgress  (void) const;
     bool        dirty           (void) const;
@@ -141,6 +145,7 @@ private:
     Vehicle*                _controllerVehicle =        nullptr;    ///< Offline controller vehicle
     Vehicle*                _managerVehicle =           nullptr;    ///< Either active vehicle or _controllerVehicle if none
     bool                    _flyView =                  true;
+    bool                    _previewOnly =              false;
     bool                    _offline =                  true;
     MissionController       _missionController;
     GeoFenceController      _geoFenceController;

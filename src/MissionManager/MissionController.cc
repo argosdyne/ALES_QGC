@@ -786,7 +786,8 @@ bool MissionController::_loadJsonMissionFileV2(const QJsonObject& json, QmlObjec
     }
 
     // Update firmware/vehicle offline settings if we aren't connect to a vehicle
-    if (_masterController->offline()) {
+    // (AQGC: not from a read-only preview controller, S24, code review round 4 #9)
+    if (_masterController->offline() && !_masterController->previewOnly()) {
         appSettings->offlineEditingFirmwareClass()->setRawValue(QGCMAVLink::firmwareClass(static_cast<MAV_AUTOPILOT>(json[_jsonFirmwareTypeKey].toInt())));
         if (json.contains(_jsonVehicleTypeKey)) {
             appSettings->offlineEditingVehicleClass()->setRawValue(QGCMAVLink::vehicleClass(planFileVehicleType));
