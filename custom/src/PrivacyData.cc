@@ -10,6 +10,7 @@
 #include "QGCApplication.h"
 #include "SecureStore.h"
 #include "SecurityLog.h"
+#include "SettingsFact.h"
 #include "SettingsManager.h"
 
 #include <QCoreApplication>
@@ -207,6 +208,10 @@ void PrivacyData::_updateAccounts()
     if (has(QStringLiteral("doodle/")))             accounts << QStringLiteral("Radio");
     if (has(QStringLiteral("Token")))               accounts << QStringLiteral("Map tokens");
     if (has(QStringLiteral("otaPassword")))         accounts << QStringLiteral("OTA");
+    if (has(QStringLiteral("rtspUser")) || has(QStringLiteral("rtspPassword"))
+            || has(QStringLiteral("fpvUser")) || has(QStringLiteral("fpvPassword"))) {
+        accounts << QStringLiteral("Camera");      // camera sign-in (S64b), round 4 #15
+    }
     if (_linkSecurity && _linkSecurity->hasKey())   accounts << QStringLiteral("Link key");
     if (accounts != _accounts) {
         _accounts = accounts;
@@ -242,6 +247,9 @@ void PrivacyData::deleteData(const QStringList& keys)
         sm->appSettings()->mapboxToken()->setRawValue(QString());
         sm->appSettings()->esriToken()->setRawValue(QString());
         sm->appSettings()->vworldToken()->setRawValue(QString());
+        // every secret Fact already in memory (camera sign-in, NTRIP, OTA …): else it keeps using the old value and
+        // writes it back on its next change (round 4 #15)
+        SettingsFact::clearSecrets();
         for (const QString& name : SecureStore::names()) {
             if (!name.startsWith(QStringLiteral("doodlePin/"))) {
                 SecureStore::remove(name);
@@ -250,6 +258,8 @@ void PrivacyData::deleteData(const QStringList& keys)
         if (_linkSecurity) {
             _linkSecurity->forgetLocalKey();
         }
+        // the settings file copy (<ini>.bak) still had the deleted entries
+        qgcApp()->writeSettingsBackup();
     }
     if (keys.contains(QStringLiteral("missions"))) {
         QSettings().remove(QStringLiteral("SimpleMissions"));   // cached mission summaries (S24)

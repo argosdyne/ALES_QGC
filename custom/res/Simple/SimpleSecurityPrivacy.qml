@@ -52,7 +52,8 @@ Item {
     function accountNames() {
         if (!_pd) return []
         var names = { "NTRIP": "NTRIP", "Altitude Angel": "Altitude Angel", "Radio": qsTr("radio password"),
-                      "Map tokens": qsTr("map tokens"), "OTA": "OTA", "Link key": qsTr("link key") }
+                      "Map tokens": qsTr("map tokens"), "OTA": "OTA", "Link key": qsTr("link key"),
+                      "Camera": qsTr("camera sign-in") }
         var out = []
         for (var i = 0; i < _pd.accounts.length; i++) out.push(names[_pd.accounts[i]] || _pd.accounts[i])
         return out

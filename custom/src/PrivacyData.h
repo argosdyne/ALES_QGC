@@ -26,7 +26,7 @@ public:
     Q_PROPERTY(bool         busy        READ busy        NOTIFY busyChanged)
     /// key → { files: int, bytes: double, plans: int (missions only) }
     Q_PROPERTY(QVariantMap  sizes       READ sizes       NOTIFY sizesChanged)
-    /// stored accounts and keys, plain names only: "NTRIP", "Altitude Angel", "Radio", "Map tokens", "OTA", "Link key"
+    /// stored accounts and keys, plain names only: "NTRIP", "Altitude Angel", "Radio", "Map tokens", "OTA", "Link key", "Camera"
     Q_PROPERTY(QStringList  accounts    READ accounts    NOTIFY accountsChanged)
     /// "" (checking) | "verified" | "unsigned" | "invalid" | "android" (the system checks the APK at install)
     Q_PROPERTY(QString      signature   READ signature   NOTIFY signatureChanged)
