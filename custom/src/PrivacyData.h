@@ -36,6 +36,7 @@ public:
     /// last delete: "" | "deleted" | "restart" (app settings are cleared at the next start)
     Q_PROPERTY(QString      result      READ result      NOTIFY resultChanged)
     Q_PROPERTY(bool         canOpenFolder READ canOpenFolder CONSTANT)
+    Q_PROPERTY(bool         secretsEncrypted READ secretsEncrypted CONSTANT)   ///< SecureStore protected by the OS (Windows DPAPI; Android not yet)
     // Tuleap #26536 / #26657 (Figma S114): free space on this device, checked at start and every 60 s (smallest of the
     // app data, save and temp folders). low: < 500 MB (cleared at 1 GB); critical: < 200 MB (cleared at 300 MB), the
     // flight log is then not started (MAVLinkProtocol). settingsRestored: settings came back from their backup at start.
@@ -65,6 +66,7 @@ public:
     QStringList securityLog () const { return _securityLog; }
     QString     result      () const { return _result; }
     bool        canOpenFolder() const;
+    bool        secretsEncrypted() const;
     int         storageFreeMB   () const { return _storageFreeMB; }
     bool        storageLow      () const { return _storageLow; }
     bool        storageCritical () const { return _storageCritical; }

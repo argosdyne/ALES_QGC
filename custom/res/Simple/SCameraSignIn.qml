@@ -5,6 +5,7 @@
  * when the stream opens, and only to the host of the address they belong to.
  ****************************************************************************/
 import QtQuick 2.12
+import QGroundControl 1.0
 import "."
 
 Rectangle {
@@ -14,6 +15,8 @@ Rectangle {
     property var    userFact
     property var    passwordFact
     property bool   editing: false
+    // Windows keeps secrets with DPAPI; Android has no Keystore yet (plain in the app settings file): say so (round 4 #14)
+    readonly property bool _encrypted: { var pd = QGroundControl.corePlugin.privacyData; return !!pd && pd.secretsEncrypted }
     readonly property bool _set: !!userFact && !!passwordFact
                                  && (String(userFact.rawValue) !== "" || String(passwordFact.rawValue) !== "")
 
@@ -35,7 +38,8 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 SText { width: parent.width; text: si.title; size: 30; medium: true }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
-                        text: qsTr("User name and password of the %1 · kept encrypted on this device").arg(si.what) }
+                        text: si._encrypted ? qsTr("User name and password of the %1 · kept encrypted on this device").arg(si.what)
+                                            : qsTr("User name and password of the %1 · kept only in this app's storage (not encrypted)").arg(si.what) }
             }
             SStatusChip { id: chip; anchors.right: btn.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
                           text: si._set ? qsTr("Set") : qsTr("Not set"); level: si._set ? "ok" : "off" }
@@ -63,7 +67,9 @@ Rectangle {
                     STextField { id: passField; designWidth: 360; label: qsTr("Password"); password: true; text: si.passwordFact ? String(si.passwordFact.rawValue) : "" }
                 }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
-                        text: qsTr("Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.") }
+                        text: si._encrypted
+                              ? qsTr("Sent to the camera only when the video opens; not shown on screens, in logs or in the settings file. Leave both empty to connect without a sign-in.")
+                              : qsTr("Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.") }
                 Row {
                     spacing: SimpleTheme.px(14)
                     SButton { kind: "primary"; text: qsTr("Save")

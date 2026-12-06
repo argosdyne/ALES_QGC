@@ -554,7 +554,7 @@ Column {
                 STextField {
                     designWidth: 900; label: qsTr("Video stream (RTSP)")
                     text: cg._video.rtspUrl.valueString
-                    onEdited: cg._video.rtspUrl.value = text.trim()
+                    onEdited: cg._video.setStreamAddress(cg._video.rtspUrl, text)
                 }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textTertiary
                         text: qsTr("Filled in automatically when the camera connects.") }

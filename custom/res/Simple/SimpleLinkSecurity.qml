@@ -19,6 +19,7 @@ Column {
     spacing: SimpleTheme.px(16)
 
     readonly property var  _sec:   QGroundControl.corePlugin.linkSecurity
+    readonly property var  _pd:    QGroundControl.corePlugin.privacyData
     readonly property bool _key:   !!_sec && _sec.hasKey
     readonly property int  _state: _sec ? _sec.activeState : -1
     property string confirm: ""            // "" | "set" | "remove"
@@ -221,7 +222,8 @@ Column {
     // ---- other links (information)
     Repeater {
         model: [
-            { icon: "video", t: qsTr("Video stream · RTSP"), s: qsTr("Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)"), c: qsTr("Not encrypted"), l: "info" },
+            { icon: "video", t: qsTr("Video stream · RTSP"), s: ls._pd && ls._pd.secretsEncrypted ? qsTr("Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)")
+                                                       : qsTr("Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)"), c: qsTr("Not encrypted"), l: "info" },
             { icon: "gps",   t: qsTr("RTK correction · NTRIP"), s: qsTr("User name and password are sent without encryption (NTRIP 1)"), c: qsTr("Not encrypted"), l: "warn" },
             { icon: "map",   t: qsTr("Flight zone service · Altitude Angel"), s: qsTr("HTTPS · server certificate checked"), c: qsTr("Protected"), l: "ok" }
         ]

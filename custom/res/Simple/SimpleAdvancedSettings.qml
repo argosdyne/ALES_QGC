@@ -50,7 +50,7 @@ Column {
             SSettingRow {
                 visible: src === "RTSP Video Stream"
                 title: qsTr("RTSP address"); sub: qsTr("Filled in by the payload profile; change only for another camera")
-                STextField { designWidth: 460; text: adv._video.rtspUrl.rawValue; onEdited: adv._video.rtspUrl.rawValue = text }
+                STextField { designWidth: 460; text: adv._video.rtspUrl.rawValue; onEdited: adv._video.setStreamAddress(adv._video.rtspUrl, text) }
             }
             SCameraSignIn {     // S64b (code review round 3 #15)
                 visible: src === "RTSP Video Stream"
@@ -87,7 +87,7 @@ Column {
             SSettingRow {
                 visible: !adv._video.disableFPVVideo.rawValue
                 title: qsTr("FPV address"); sub: qsTr("Stream address of the FPV camera")
-                STextField { designWidth: 460; text: adv._video.fpvUrl.rawValue; onEdited: adv._video.fpvUrl.rawValue = text }
+                STextField { designWidth: 460; text: adv._video.fpvUrl.rawValue; onEdited: adv._video.setStreamAddress(adv._video.fpvUrl, text) }
             }
             SCameraSignIn {
                 visible: !adv._video.disableFPVVideo.rawValue

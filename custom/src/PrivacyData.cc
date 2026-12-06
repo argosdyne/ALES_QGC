@@ -281,6 +281,11 @@ void PrivacyData::clearResult()
     }
 }
 
+bool PrivacyData::secretsEncrypted() const
+{
+    return SecureStore::osProtected();
+}
+
 bool PrivacyData::canOpenFolder() const
 {
 #if defined(Q_OS_ANDROID) || defined(Q_OS_IOS)
