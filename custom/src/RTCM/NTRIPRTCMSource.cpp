@@ -104,7 +104,16 @@ NTRIPRTCMSource::NTRIPRTCMSource(QObject* parent)
 
 NTRIPRTCMSource::~NTRIPRTCMSource()
 {
-
+    // The source-table socket is a child: without this it was destroyed after this object's members, aborted and
+    // emitted disconnected() into a lambda that used the freed _tableData (heap corruption when the RTK source changed
+    // or the app closed during the download; code review round 5, cut V23).
+    if (_tableSocket) {
+        QTcpSocket* socket = _tableSocket;
+        _tableSocket = nullptr;
+        socket->disconnect(this);
+        socket->abort();
+        delete socket;
+    }
 }
 
 QStringList NTRIPRTCMSource::getContentList() const
@@ -138,8 +147,10 @@ int NTRIPRTCMSource::onReadyRead()
         return -1;
     }
     if (_tableSocket) {
-        _tableSocket->abort();
-        _tableSocket->deleteLater();
+        QTcpSocket* old = _tableSocket;
+        _tableSocket = nullptr;            // first: abort() emits disconnected(), which must not parse the cut-off table
+        old->abort();
+        old->deleteLater();
     }
     _tableData.clear();
     QTcpSocket* socket = new QTcpSocket(this);
@@ -153,7 +164,7 @@ int NTRIPRTCMSource::onReadyRead()
     connect(socket, &QTcpSocket::connected, socket, [socket]() {
         socket->write(QByteArrayLiteral("GET / HTTP/1.0\r\nUser-Agent: NTRIP Client/1.0\r\nConnection: close\r\n\r\n"));
     });
-    connect(socket, &QTcpSocket::readyRead, socket, [this, socket]() {
+    connect(socket, &QTcpSocket::readyRead, this, [this, socket]() {
         if (socket != _tableSocket) return;
         _tableData.append(socket->readAll());
         if (_tableData.size() > 4 * 1024 * 1024) {      // a source table is a few hundred kB at most
@@ -161,7 +172,7 @@ int NTRIPRTCMSource::onReadyRead()
             socket->abort();
         }
     });
-    connect(socket, &QTcpSocket::disconnected, socket, [this, socket]() {
+    connect(socket, &QTcpSocket::disconnected, this, [this, socket]() {
         if (socket != _tableSocket) return;
         _tableData.append(socket->readAll());
         _parseSourceTable(_tableData);
@@ -169,7 +180,7 @@ int NTRIPRTCMSource::onReadyRead()
         _tableSocket = nullptr;
         socket->deleteLater();
     });
-    connect(socket, &QAbstractSocket::errorOccurred, socket, [this, socket](QAbstractSocket::SocketError) {
+    connect(socket, &QAbstractSocket::errorOccurred, this, [this, socket](QAbstractSocket::SocketError) {
         if (socket != _tableSocket) return;
         qCDebug(NTRIPRTCMSourceLog) << "Source table: socket error" << socket->errorString();
         if (socket->state() == QAbstractSocket::UnconnectedState) {
