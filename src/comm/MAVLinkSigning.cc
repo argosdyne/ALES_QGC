@@ -23,6 +23,8 @@
 // Qt logging category (not the QGC registry) so the Simple UI test runner can build this file alone
 Q_LOGGING_CATEGORY(MAVLinkSigningLog, "MAVLinkSigningLog")
 
+#include <bitset>
+
 namespace {
     const char*     kGroup      = "MAVLinkSigning";
     const char*     kKeyKey     = "key";
@@ -35,6 +37,12 @@ namespace {
     MAVLinkSigning::State       s_state[MAVLINK_COMM_NUM_BUFFERS];
     bool                        s_inUse[MAVLINK_COMM_NUM_BUFFERS] = {};
     bool                        s_mismatchLogged[MAVLINK_COMM_NUM_BUFFERS] = {};
+    // Protection is per sender (system id), not per link: only a system that has sent a packet signed with our key
+    // loses its unsigned packets. A second, unpaired drone on the same UDP port and the link's own unsigned
+    // helpers stay visible (code review round 5, cut V19: once the paired drone signed, everything unsigned on the
+    // link vanished without a trace).
+    std::bitset<256>            s_protectedSys[MAVLINK_COMM_NUM_BUFFERS];
+    std::bitset<256>            s_dropLogged[MAVLINK_COMM_NUM_BUFFERS];
 
     // The library's own receive checks are turned off (this callback accepts everything, so mavlink_helpers.h never
     // checks or drops a packet). MAVLinkSigning::packetReceived() decides instead: it checks the key (signature hash)
@@ -139,6 +147,8 @@ void MAVLinkSigning::initChannel(uint8_t chan)
     MAVLinkSigning* self = instance();
     s_inUse[chan] = true;
     s_mismatchLogged[chan] = false;
+    s_protectedSys[chan].reset();
+    s_dropLogged[chan].reset();
     _setState(chan, configureChannel(chan, self->_key) ? StateNotProtected : StateNoKey);
 }
 
@@ -148,6 +158,8 @@ void MAVLinkSigning::clearChannel(uint8_t chan)
         return;
     }
     s_inUse[chan] = false;
+    s_protectedSys[chan].reset();
+    s_dropLogged[chan].reset();
     // Channel 0 keeps signing while a key exists: older code packs messages for the vehicle with the plain
     // mavlink_msg_*_pack() / _encode() (channel 0) and sends them on the vehicle link.
     if (chan == MAVLINK_COMM_0 && configureChannel(chan, instance()->_key)) {
@@ -193,6 +205,22 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
 
     if (isSigned) {
         if (signatureMatches(msg, s_signing[chan].secret_key)) {
+            s_protectedSys[chan].set(msg.sysid);
+            // The drone refuses a new signed stream more than 60 s older than its own signing time. Our timestamps
+            // must follow the drone's clock when it is ahead of this tablet, on this channel and on channel 0, which
+            // signs the messages older code packs with mavlink_msg_*_encode() (GPS_RTCM_DATA, PLAY_AUDIO, life
+            // jacket drop) and sends on this link (code review round 5, cut V21: with the drone link not on channel 0
+            // and the tablet clock behind, RTK, megaphone and drop were ignored by the drone while flight commands
+            // worked).
+            uint64_t droneTs = 0;
+            std::memcpy(&droneTs, msg.signature + 1, 6);
+            if (s_signing[chan].timestamp < droneTs) {
+                s_signing[chan].timestamp = droneTs;
+            }
+            if (chan != MAVLINK_COMM_0 && mavlink_get_channel_status(MAVLINK_COMM_0)->signing
+                    && s_signing[MAVLINK_COMM_0].timestamp < s_signing[chan].timestamp) {
+                s_signing[MAVLINK_COMM_0].timestamp = s_signing[chan].timestamp;
+            }
             if (s_state[chan] != StateProtected) {
                 _setState(chan, StateProtected);
                 uint64_t ts = 0;
@@ -204,7 +232,15 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             return true;
         }
         // signed with another key
-        if (s_state[chan] != StateProtected) {
+        if (!s_protectedSys[chan].test(msg.sysid)) {
+            if (s_state[chan] == StateProtected) {
+                // another drone on this link, paired with another app: shown, it ignores our commands anyway
+                if (!s_dropLogged[chan].test(msg.sysid)) {
+                    s_dropLogged[chan].set(msg.sysid);
+                    self->logEvent(QStringLiteral("link %1: system %2 signs with another key").arg(chan).arg(msg.sysid));
+                }
+                return true;
+            }
             if (s_state[chan] != StateKeyMismatch) {
                 _setState(chan, StateKeyMismatch);
                 if (!s_mismatchLogged[chan]) {
@@ -214,6 +250,7 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             }
             return true;    // not paired: show the telemetry, the drone ignores our commands anyway
         }
+        // a paired system: a packet with another key is not from it
         if (!s_mismatchLogged[chan]) {
             s_mismatchLogged[chan] = true;
             self->logEvent(QStringLiteral("link %1: packets with another key dropped (system %2)").arg(chan).arg(msg.sysid));
@@ -222,7 +259,12 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
     }
 
     // unsigned
-    return acceptUnsigned(chan, msg.msgid);
+    return acceptUnsigned(chan, msg);
+}
+
+uint64_t MAVLinkSigning::channelTimestamp(uint8_t chan)
+{
+    return chan < MAVLINK_COMM_NUM_BUFFERS ? s_signing[chan].timestamp : 0;
 }
 
 MAVLinkSigning::State MAVLinkSigning::channelState(uint8_t chan)
@@ -230,13 +272,25 @@ MAVLinkSigning::State MAVLinkSigning::channelState(uint8_t chan)
     return chan < MAVLINK_COMM_NUM_BUFFERS ? s_state[chan] : StateNoKey;
 }
 
-bool MAVLinkSigning::acceptUnsigned(uint8_t chan, uint32_t msgId)
+bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
 {
-    if (chan >= MAVLINK_COMM_NUM_BUFFERS || s_state[chan] != StateProtected) {
-        return true;    // not paired yet (or no key): accept the drone's unsigned packets
+    if (chan >= MAVLINK_COMM_NUM_BUFFERS || s_state[chan] != StateProtected || !s_protectedSys[chan].test(msg.sysid)) {
+        return true;    // no key, or this system never signed with our key: accept its unsigned packets
     }
     // radios insert these unsigned
-    return msgId == MAVLINK_MSG_ID_RADIO_STATUS || msgId == 166 /* RADIO (ardupilotmega) */;
+    if (msg.msgid == MAVLINK_MSG_ID_RADIO_STATUS || msg.msgid == 166 /* RADIO (ardupilotmega) */) {
+        return true;
+    }
+    // the UDP bridge's Local / LTE PING (component 240, the drone's system id) is never signed and carries no command
+    if (msg.msgid == MAVLINK_MSG_ID_PING && msg.compid == MAV_COMP_ID_UDP_BRIDGE) {
+        return true;
+    }
+    if (!s_dropLogged[chan].test(msg.sysid)) {
+        s_dropLogged[chan].set(msg.sysid);
+        instance()->logEvent(QStringLiteral("link %1: unsigned packets from paired system %2 dropped (first: message %3, component %4)")
+                             .arg(chan).arg(msg.sysid).arg(msg.msgid).arg(msg.compid));
+    }
+    return false;
 }
 
 void MAVLinkSigning::_setState(uint8_t chan, State state)

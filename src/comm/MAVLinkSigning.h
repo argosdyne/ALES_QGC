@@ -48,6 +48,7 @@ public:
     /// every decoded packet: false = drop it (protected link: unsigned, or signed with another key)
     static bool packetReceived  (uint8_t chan, const mavlink_message_t& msg);
     static State channelState   (uint8_t chan);
+    static uint64_t channelTimestamp(uint8_t chan);                          ///< next outgoing signing timestamp (tests)
 
     // Key
     bool        hasKey          () const { return !_key.isEmpty(); }
@@ -73,7 +74,7 @@ public:
     QString     securityLogPath () const;
 
     /// Test hooks (unit tests): accept-unsigned rule for a message id on a channel
-    static bool acceptUnsigned  (uint8_t chan, uint32_t msgId);
+    static bool acceptUnsigned  (uint8_t chan, const mavlink_message_t& msg);
 
 signals:
     void keyChanged     ();

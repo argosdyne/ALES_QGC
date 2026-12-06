@@ -28,9 +28,11 @@ public:
     Q_INVOKABLE void    initChannel (int c)     { MAVLinkSigning::initChannel(static_cast<uint8_t>(c)); }
     Q_INVOKABLE void    clearChannel(int c)     { MAVLinkSigning::clearChannel(static_cast<uint8_t>(c)); }
     Q_INVOKABLE int     state       (int c)     { return MAVLinkSigning::channelState(static_cast<uint8_t>(c)); }
-    /// a packet from the drone (system 1): msgId 0 = HEARTBEAT, 109 = RADIO_STATUS; signKey 0 = unsigned,
-    /// else signed with keyOf(signKey); droneAgeSec = how far the drone signing clock is behind ours
-    Q_INVOKABLE bool    feed(int chan, int msgId, int signKey, double droneAgeSec = 0)
+    Q_INVOKABLE double  channelTimestamp(int c) { return static_cast<double>(MAVLinkSigning::channelTimestamp(static_cast<uint8_t>(c))); }
+    /// a packet from a drone (system sysId, default 1): msgId 0 = HEARTBEAT, 109 = RADIO_STATUS, 4 = PING (from
+    /// component compId, default 240 = UDP bridge); signKey 0 = unsigned, else signed with keyOf(signKey);
+    /// droneAgeSec = how far the drone signing clock is behind ours
+    Q_INVOKABLE bool    feed(int chan, int msgId, int signKey, double droneAgeSec = 0, int sysId = 1, int compId = 240)
     {
         const uint8_t packChan = MAVLINK_COMM_NUM_BUFFERS - 1;     // a spare channel to pack the drone's packet
         mavlink_status_t* st = mavlink_get_channel_status(packChan);
@@ -39,15 +41,17 @@ public:
         std::memset(&sg, 0, sizeof(sg));
         if (signKey) {
             sg.flags = MAVLINK_SIGNING_FLAG_SIGN_OUTGOING; sg.link_id = 0;
-            sg.timestamp = MAVLinkSigning::timestampNow() - static_cast<uint64_t>(droneAgeSec * 1e5);
+            sg.timestamp = static_cast<uint64_t>(static_cast<double>(MAVLinkSigning::timestampNow()) - droneAgeSec * 1e5);
             const QByteArray k = keyOf(signKey); std::memcpy(sg.secret_key, k.constData(), 32);
             st->signing = &sg;
         }
         mavlink_message_t msg;
         if (msgId == MAVLINK_MSG_ID_RADIO_STATUS) {
-            mavlink_msg_radio_status_pack_chan(1, 68, packChan, &msg, 200, 190, 100, 90, 10, 0, 0);
+            mavlink_msg_radio_status_pack_chan(static_cast<uint8_t>(sysId), 68, packChan, &msg, 200, 190, 100, 90, 10, 0, 0);
+        } else if (msgId == MAVLINK_MSG_ID_PING) {
+            mavlink_msg_ping_pack_chan(static_cast<uint8_t>(sysId), static_cast<uint8_t>(compId), packChan, &msg, 0, 1, 0, 0);
         } else {
-            mavlink_msg_heartbeat_pack_chan(1, 1, packChan, &msg, MAV_TYPE_QUADROTOR, MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 0, MAV_STATE_STANDBY);
+            mavlink_msg_heartbeat_pack_chan(static_cast<uint8_t>(sysId), 1, packChan, &msg, MAV_TYPE_QUADROTOR, MAV_AUTOPILOT_ARDUPILOTMEGA, 0, 0, MAV_STATE_STANDBY);
         }
         st->signing = nullptr;
         // as received: the parser fills msg.ck, packing does not

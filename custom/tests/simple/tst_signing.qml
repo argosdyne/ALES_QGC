@@ -50,6 +50,38 @@ TestCase {
         verify(signingTest.feed(1, heartbeat, 7), "our key still accepted")
         compare(signingTest.state(1), protectedLink, "stays protected")
     }
+    // code review round 5, cut V19: protection is per system, not per link
+    function test_second_drone_on_protected_link() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        signingTest.feed(1, heartbeat, 7)                              // drone 1 paired
+        compare(signingTest.state(1), protectedLink)
+        verify(signingTest.feed(1, heartbeat, 0, 0, 2), "unpaired drone 2 on the same port: shown")
+        verify(signingTest.feed(1, heartbeat, 9, 0, 3), "drone 3 paired with another app: shown")
+        verify(!signingTest.feed(1, heartbeat, 0, 0, 1), "paired drone 1 unsigned: dropped")
+        verify(!signingTest.feed(1, heartbeat, 9, 0, 1), "paired drone 1 with another key: dropped")
+        compare(signingTest.state(1), protectedLink)
+    }
+    function test_bridge_ping_unsigned() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        signingTest.feed(1, heartbeat, 7)
+        verify(signingTest.feed(1, 4, 0, 0, 1, 240), "UDP bridge Local / LTE PING (component 240) accepted unsigned")
+        verify(!signingTest.feed(1, 4, 0, 0, 1, 1), "an unsigned PING from the autopilot component is dropped")
+    }
+    // code review round 5, cut V21: a drone clock ahead of the tablet raises our timestamps on its channel and on
+    // channel 0 (messages packed with the plain encode functions), or the drone refuses them as too old
+    function test_drone_clock_ahead_raises_channel0() {
+        signingTest.setKey(7); signingTest.initChannel(2)
+        var ahead = signingTest.timestampNow() + 300 * 1e5             // drone 5 min ahead
+        verify(signingTest.feed(2, heartbeat, 7, -300))
+        verify(signingTest.channelTimestamp(2) >= ahead - 1e5, "drone link follows the drone clock")
+        verify(signingTest.channelTimestamp(0) >= ahead - 1e5, "channel 0 follows it too")
+    }
+    function test_new_link_forgets_systems() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        signingTest.feed(1, heartbeat, 7)
+        signingTest.clearChannel(1); signingTest.initChannel(1)
+        verify(signingTest.feed(1, heartbeat, 0), "a new link: not protected until the drone signs again")
+    }
     // ---- abnormal
     function test_key_mismatch() {
         signingTest.setKey(7); signingTest.initChannel(1)
