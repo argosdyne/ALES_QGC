@@ -1375,6 +1375,8 @@ private:
 
     bool    _armed = false;         ///< true: vehicle is armed
     bool    _motorEmergencyStopSet = false; ///< true: motorEmergencyStop() set ArduPilot aux 31 high; released on explicit QGC arm only
+    bool    _motorEmergencyStopReleasePending = false; ///< this Vehicle sent aux 31 low and has no accepted ACK yet (link recovery retries only then)
+    QString _motorEmergencyStopUnit;        ///< unit id saved with the flag (empty: unknown or older build)
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE

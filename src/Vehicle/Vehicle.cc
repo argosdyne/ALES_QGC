@@ -295,16 +295,23 @@ Vehicle::Vehicle(LinkInterface*             link,
     // Joystick motor e-stop may still be latched on the FC after an app restart or lost vehicle.
     // Do not send aux 31 LOW here: that would silently clear an RC-held stop or a reused sysid.
     // The flag is kept so the next explicit QGC arm (or a link-recovery retry below) can release
-    // only what this GCS recorded.
-    _motorEmergencyStopSet = QSettings().value(_motorEmergencyStopSettingsKey(), false).toBool();
+    // only what this GCS recorded. The flag holds the unit id of the drone it was set on (older builds:
+    // "true"), so a different drone with the same system id is not released (code review round 4 #10).
+    {
+        const QString saved = QSettings().value(_motorEmergencyStopSettingsKey()).toString();
+        _motorEmergencyStopSet  = !saved.isEmpty() && saved != QStringLiteral("false");
+        _motorEmergencyStopUnit = (saved == QStringLiteral("true")) ? QString() : saved;
+    }
 
     _commonInit();
 
     // initialConnectComplete runs once per Vehicle. If aux-31 LOW got no ACK and the same link
     // later recovers, retry while the GCS flag is still set and the vehicle is disarmed — otherwise
     // arming stays blocked with "Motors Emergency Stopped" until a manual link remove or FC reboot.
+    // Only a release this Vehicle sent (explicit QGC arm) and that was not accepted is retried: the saved
+    // flag alone never sends LOW, or a link recovery would clear an RC-held e-stop (round 4 #10).
     connect(_vehicleLinkManager, &VehicleLinkManager::communicationLostChanged, this, [this](bool communicationLost) {
-        if (!communicationLost && !_armed && _motorEmergencyStopSet) {
+        if (!communicationLost && !_armed && _motorEmergencyStopSet && _motorEmergencyStopReleasePending) {
             _releaseMotorEmergencyStop();
         }
     });
@@ -3540,10 +3547,13 @@ void Vehicle::motorEmergencyStop()
     _clearPendingMavCommand(_defaultComponentId, static_cast<MAV_CMD>(218));
 
     _motorEmergencyStopSet = true;
+    _motorEmergencyStopReleasePending = false;   // a pending LOW was just dropped
+    _motorEmergencyStopUnit = unitIdStr();
     {
         // Written to disk at once: the app may be closed or killed before the vehicle disarms
         QSettings settings;
-        settings.setValue(_motorEmergencyStopSettingsKey(), true);
+        settings.setValue(_motorEmergencyStopSettingsKey(),
+                          _motorEmergencyStopUnit.isEmpty() ? QStringLiteral("true") : _motorEmergencyStopUnit);
         settings.sync();
     }
     sendMavCommand(
@@ -3571,7 +3581,15 @@ void Vehicle::_releaseMotorEmergencyStop()
     if (!_motorEmergencyStopSet || !apmFirmware()) {
         return;
     }
+    const QString unit = unitIdStr();
+    if (!_motorEmergencyStopUnit.isEmpty() && !unit.isEmpty() && unit != _motorEmergencyStopUnit) {
+        // Saved for another drone that had the same system id: not this GCS's stop on this drone
+        qCDebug(VehicleLog) << "Saved motor emergency stop belongs to another unit: not released";
+        _motorEmergencyStopSet = false;
+        return;
+    }
     _motorEmergencyStopSet = false;
+    _motorEmergencyStopReleasePending = true;
     qCDebug(VehicleLog) << "Releasing joystick motor emergency stop (aux 31 low)";
     // MAV_CMD_DO_AUX_FUNCTION (218), RCn_OPTION 31 Motor Emergency Stop, switch low (0).
     // The saved flag is removed only when the vehicle accepts it. A failed release is tried again on
@@ -3590,6 +3608,7 @@ void Vehicle::_motorEmergencyStopReleaseResultHandler(void* resultHandlerData, i
         return;
     }
     if (failureCode == MavCmdResultCommandResultOnly && ack.result == MAV_RESULT_ACCEPTED) {
+        vehicle->_motorEmergencyStopReleasePending = false;
         QSettings settings;
         settings.remove(vehicle->_motorEmergencyStopSettingsKey());
         settings.sync();
