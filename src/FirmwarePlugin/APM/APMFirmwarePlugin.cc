@@ -748,6 +748,10 @@ static void _MAV_CMD_DO_REPOSITION_ResultHandler(void* resultHandlerData, int /*
     auto* vehicle = data->vehicle;
     auto* instanceData = qobject_cast<APMFirmwarePluginInstanceData*>(vehicle->firmwarePluginInstanceData());
 
+    // AQGC: report the answer (a target above the altitude fence is refused with FAILED, code review round 5 #12).
+    // UNSUPPORTED counts as accepted: the guided mission item sent as the fallback carries the Go here then.
+    emit vehicle->gotoLocationResult(ack.result == MAV_RESULT_ACCEPTED || ack.result == MAV_RESULT_UNSUPPORTED);
+
     if (instanceData->MAV_CMD_DO_REPOSITION_supported ||
         instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
         // we never change out minds once set
@@ -809,6 +813,9 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
     }
 
     setGuidedMode(vehicle, true);
+    if (instanceData && instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
+        emit vehicle->gotoLocationResult(true);     // AQGC: the guided mission item path has no command answer
+    }
 
     QGeoCoordinate coordWithAltitude = gotoCoord;
     const double relativeAltitude = vehicle->altitudeRelative()->rawValue().toDouble();
