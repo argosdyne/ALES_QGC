@@ -114,3 +114,16 @@ void FactPanelController::_checkForMissingParameters(void)
         _missingParametersTimer.start();
     }
 }
+
+void FactPanelController::refreshParameter(int componentId, const QString& name)
+{
+    if (!_vehicle || _vehicle->isOfflineEditingVehicle()) {
+        return;
+    }
+    if (componentId == FactSystem::defaultComponentId) {
+        componentId = _vehicle->defaultComponentId();
+    }
+    if (_vehicle->parameterManager()->parameterExists(componentId, name)) {
+        _vehicle->parameterManager()->refreshParameter(componentId, name);
+    }
+}

@@ -39,6 +39,10 @@ public:
     /// Signals missingParametersAvailable when done. Only works for MAV_COMP_ID_AUTOPILOT1 parameters.
     Q_INVOKABLE void    getMissingParameters(QStringList rgNames);
 
+    /// AQGC: asks the vehicle for the current value of one parameter (PARAM_REQUEST_READ). The Fact's vehicleUpdated
+    /// signal fires when the answer arrives. Used where a cached value may be the app's own write (code review round 4 #7)
+    Q_INVOKABLE void    refreshParameter    (int componentId, const QString& name);
+
 signals:
     void missingParametersAvailable(void);
 
