@@ -57,6 +57,8 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         enabled: control.enabled_
-        onClicked: control.clicked()
+        // take the focus first: a text field being typed in finishes (editingFinished) and saves what is typed now,
+        // before this button reads it (code review round 6 #10: Save while typing saved the old value)
+        onClicked: { control.forceActiveFocus(); control.clicked() }
     }
 }

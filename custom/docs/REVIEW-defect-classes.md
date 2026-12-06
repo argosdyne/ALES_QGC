@@ -196,3 +196,4 @@ the fields now (`currentText`), not only what was saved on the last focus loss.
 | Place | Round | State |
 |---|---|---|
 | STextField (every Simple text field: S54 station IP / port, S46 Altitude Angel key, …): disabled while typing → typed text dropped, not saved | 6 #6 | fixed, test in tst_controls.qml |
+| SButton / SActionButton / SHoldButton / clickable SSettingRow take the focus before they act, so a field being typed in saves first (S47 Remote ID fixed point, tether alarms, S87 parameter file name, S90 folder name, S46 Altitude Angel key, NTRIP, every other Save next to a field) | 6 #10 | fixed, test in tst_controls.qml |

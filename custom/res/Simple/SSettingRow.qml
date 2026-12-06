@@ -25,7 +25,7 @@ Rectangle {
         id: rowMouse
         anchors.fill: parent
         enabled: row.clickable && !row.locked
-        onClicked: row.clicked()
+        onClicked: { row.forceActiveFocus(); row.clicked() }    // a field being typed in saves first (round 6 #10)
     }
 
     Column {

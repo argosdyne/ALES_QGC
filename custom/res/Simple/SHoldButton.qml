@@ -38,7 +38,7 @@ Rectangle {
         id: ma
         anchors.fill: parent
         enabled: hb.enabled_
-        onPressed: fill.restart()
+        onPressed: { hb.forceActiveFocus(); fill.restart() }    // a field being typed in saves first (round 6 #10)
         onReleased: { fill.stop(); hb.progress = 0 }
         onCanceled: { fill.stop(); hb.progress = 0 }
     }

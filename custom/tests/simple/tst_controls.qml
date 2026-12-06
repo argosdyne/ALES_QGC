@@ -273,5 +273,27 @@ TestCase {
         compare(spy.count, 1)
         compare(spy.signalArguments[0][0], "192.168.1.20")
     }
+    // round 6 #10: a Save button reads what is typed now (the button takes the focus, the field saves first)
+    Component {
+        id: formComp
+        Item {
+            width: 900; height: 200
+            property string draft: "37.5"
+            property string saved: ""
+            property alias field: f
+            property alias button: b
+            STextField { id: f; text: parent.draft; decimal: true; onEdited: parent.draft = text }
+            SButton { id: b; y: 120; text: "Save"; onClicked: parent.saved = parent.draft }
+        }
+    }
+    function test_save_while_typing_saves_the_typed_value() {
+        var form = createTemporaryObject(formComp, root)
+        var input = findChild(form.field, "stextInput")
+        input.forceActiveFocus()
+        input.text = "37.6123"                     // typed, focus still in the field
+        mouseClick(form.button)
+        compare(form.saved, "37.6123")
+        verify(!input.activeFocus)
+    }
 }
 }
