@@ -9097,6 +9097,18 @@
         <source>Save and connect</source>
         <translation>保存して接続</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>モーター回転中はロック</translation>
+    </message>
+    <message>
+        <source>Disconnect…</source>
+        <translation>切断…</translation>
+    </message>
+    <message>
+        <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
+        <translation>「%1」を切断しますか？この接続のドローンはすぐにオフラインになります。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>

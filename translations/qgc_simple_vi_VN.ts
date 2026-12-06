@@ -9097,6 +9097,18 @@
         <source>Save and connect</source>
         <translation>Lưu và kết nối</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Bị khóa khi động cơ đang bật</translation>
+    </message>
+    <message>
+        <source>Disconnect…</source>
+        <translation>Ngắt kết nối…</translation>
+    </message>
+    <message>
+        <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
+        <translation>Ngắt kết nối “%1”? Drone trên kết nối này sẽ mất kết nối ngay.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>

@@ -9105,6 +9105,18 @@
         <source>Save and connect</source>
         <translation>Gem og forbind</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Låst, mens motorerne er tændt</translation>
+    </message>
+    <message>
+        <source>Disconnect…</source>
+        <translation>Afbryd…</translation>
+    </message>
+    <message>
+        <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
+        <translation>Afbryd „%1“? En drone på denne forbindelse går straks offline.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>

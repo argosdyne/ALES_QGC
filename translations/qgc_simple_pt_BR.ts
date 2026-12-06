@@ -9105,6 +9105,18 @@
         <source>Save and connect</source>
         <translation>Salvar e conectar</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Bloqueado enquanto os motores estão ligados</translation>
+    </message>
+    <message>
+        <source>Disconnect…</source>
+        <translation>Desconectar…</translation>
+    </message>
+    <message>
+        <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
+        <translation>Desconectar “%1”? Um drone nesta conexão fica offline na hora.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>

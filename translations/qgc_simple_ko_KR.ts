@@ -9097,6 +9097,18 @@
         <source>Save and connect</source>
         <translation>저장 후 연결</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>모터가 켜져 있는 동안 잠금</translation>
+    </message>
+    <message>
+        <source>Disconnect…</source>
+        <translation>연결 끊기…</translation>
+    </message>
+    <message>
+        <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
+        <translation>“%1” 연결을 끊을까요? 이 연결의 드론은 바로 연결이 끊깁니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
