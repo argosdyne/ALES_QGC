@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>Đang đọc nhiệm vụ và geofence của drone… Có thể tải lên khi xong.</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>Đã đặt geofence đa giác. Chỉ có tác dụng khi công tắc geofence của drone (hoặc tự bật) đang bật geofence. Ở mép vùng, drone sẽ %1.</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>Geofence của drone này được bật bằng công tắc geofence (hoặc tự bật); geofence đa giác chưa được đặt.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>Tải %1 vùng 'không được vào' lên drone? Geofence của drone này được bật bằng công tắc geofence (hoặc tự bật): chỉ thêm loại đa giác vào các loại geofence (giữ hình tròn và độ cao), công tắc vẫn điều khiển. Các vùng chỉ được chặn khi geofence đang bật.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7021,10 +7033,6 @@
         <translation>Đảo chiều một kênh</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>Bật khi một thanh di chuyển sai chiều. Kiểm tra thanh sau mỗi thay đổi.</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>Đã đảo chiều</translation>
     </message>
@@ -7035,6 +7043,50 @@
     <message>
         <source>Done</source>
         <translation>Xong</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>Phải = cần sang phải</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>Phải = cần đẩy tới</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>Phải = cần đẩy lên</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>Di chuyển từng cần: thanh phải chạy sang phải khi sang phải, đẩy tới và đẩy lên. Chỉ đảo chiều kênh khi thanh chạy sang trái.</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>Công ty: Đảo chiều</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>Công ty: Bình thường</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>Đặt %1 về bình thường? Drone sẽ chuyển động ngược lại với cần này. Hãy kiểm tra thanh trước khi bay.</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>Đảo chiều %1? Drone sẽ chuyển động ngược lại với cần này. Hãy kiểm tra thanh trước khi bay.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Bình thường</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Đảo chiều</translation>
     </message>
 </context>
 <context>

@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>Læser dronens mission og geofence … Upload er muligt, når det er færdigt.</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>Polygon-geofence sat. Den virker kun, mens dronens geofence-kontakt (eller automatisk tænding) har geofencen tændt. Når dronen når en zonekant: %1.</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>Denne drones geofence tændes med dens geofence-kontakt (eller automatisk tænding); polygon-geofencen er ikke sat.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>Upload %1 'ingen adgang'-zoner til dronen? Dens geofence tændes med geofence-kontakten (eller automatisk tænding): polygon-typen føjes til geofence-typerne (cirkel og højde bliver), og kontakten beholder styringen. Zonerne holdes kun ude, mens geofencen er tændt.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7022,10 +7034,6 @@
         <translation>Vend en kanal</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>Slå til, når en bjælke bevæger sig den forkerte vej. Kontrollér bjælken efter hver ændring.</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>Vendt</translation>
     </message>
@@ -7036,6 +7044,50 @@
     <message>
         <source>Done</source>
         <translation>Færdig</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>Højre = pind til højre</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>Højre = pind frem</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>Højre = pind op</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>Bevæg hver pind: dens bjælke skal gå til højre for højre, frem og op. Vend kun en kanal, når den går til venstre.</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>Firma: Vendt</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>Firma: Normal</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>Sæt %1 tilbage til normal? Dronen bevæger sig så modsat for denne pind. Tjek bjælken før du flyver.</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>Vend %1? Dronen bevæger sig så modsat for denne pind. Tjek bjælken før du flyver.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annullér</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Vend</translation>
     </message>
 </context>
 <context>

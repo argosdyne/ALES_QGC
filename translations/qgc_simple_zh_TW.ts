@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>正在讀取無人機的任務與地理圍欄… 完成後即可上傳。</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>已設定多邊形圍欄。只有在無人機的圍欄開關（或自動開啟）開啟圍欄時才會生效。到達區域邊界時，無人機會%1。</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>此無人機的圍欄由圍欄開關（或自動開啟）開啟；尚未設定多邊形圍欄。</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>要將 %1 個「禁止進入」區域上傳至無人機嗎？此無人機的圍欄由圍欄開關（或自動開啟）開啟：只會在圍欄類型中加入多邊形（圓形與高度圍欄保留），開關仍保有控制權。只有在圍欄開啟時才會阻擋這些區域。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7021,10 +7033,6 @@
         <translation>反轉通道</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>當指示條移動方向相反時開啟。每次變更後請檢查指示條。</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>已反轉</translation>
     </message>
@@ -7035,6 +7043,50 @@
     <message>
         <source>Done</source>
         <translation>完成</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>右 = 搖桿向右</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>右 = 搖桿向前</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>右 = 搖桿向上</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>請移動每支搖桿：向右、向前、向上時，橫條必須往右移。只有往左移時才反轉通道。</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>公司設定：已反轉</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>公司設定：正常</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>要將 %1 改回正常嗎？此搖桿會讓無人機往相反方向動作。飛行前請確認橫條。</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>要反轉 %1 嗎？此搖桿會讓無人機往相反方向動作。飛行前請確認橫條。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>正常</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>反轉</translation>
     </message>
 </context>
 <context>

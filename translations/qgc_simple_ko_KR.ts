@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>드론의 미션과 지오펜스를 읽는 중… 끝나면 업로드할 수 있습니다.</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>폴리곤 펜스 설정됨. 드론의 펜스 스위치(또는 자동 켜기)가 펜스를 켠 동안에만 작동합니다. 구역 경계에서 드론은 %1.</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>이 드론의 펜스는 펜스 스위치(또는 자동 켜기)로 켜집니다. 폴리곤 펜스는 설정되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>'진입 금지' 구역 %1개를 드론에 올릴까요? 이 드론의 펜스는 펜스 스위치(또는 자동 켜기)로 켜집니다. 펜스 종류에 폴리곤만 더하고(원형·고도 펜스 유지) 스위치 제어는 그대로 둡니다. 구역은 펜스가 켜진 동안에만 막힙니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7021,10 +7033,6 @@
         <translation>채널 반전</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>막대가 반대로 움직이면 켜세요. 바꿀 때마다 막대를 확인하세요.</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>반전됨</translation>
     </message>
@@ -7035,6 +7043,50 @@
     <message>
         <source>Done</source>
         <translation>완료</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>오른쪽 = 스틱 오른쪽</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>오른쪽 = 스틱 앞으로</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>오른쪽 = 스틱 위로</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>스틱을 움직여 보세요. 오른쪽·앞·위로 움직이면 막대가 오른쪽으로 가야 합니다. 왼쪽으로 갈 때만 채널을 반전하세요.</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>회사 설정: 반전</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>회사 설정: 정상</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>%1을(를) 정상으로 되돌릴까요? 이 스틱에 대해 드론이 반대로 움직입니다. 비행 전에 막대를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>%1을(를) 반전할까요? 이 스틱에 대해 드론이 반대로 움직입니다. 비행 전에 막대를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>정상</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>반전</translation>
     </message>
 </context>
 <context>

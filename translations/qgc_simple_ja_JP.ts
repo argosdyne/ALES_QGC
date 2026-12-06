@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>機体のミッションとジオフェンスを読み込み中… 完了後にアップロードできます。</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>ポリゴンフェンス設定済み。機体のフェンススイッチ（または自動オン）でフェンスがオンの間だけ働きます。ゾーンの境界で機体の動作：%1。</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>この機体のフェンスはフェンススイッチ（または自動オン）でオンになります。ポリゴンフェンスは設定されていません。</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>「進入禁止」ゾーン %1 個を機体にアップロードしますか？この機体のフェンスはフェンススイッチ（または自動オン）でオンになります。フェンスの種類にポリゴンを追加し（円形・高度フェンスはそのまま）、スイッチの制御は変えません。ゾーンはフェンスがオンの間だけ守られます。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7021,10 +7033,6 @@
         <translation>チャンネルを反転</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>バーが逆に動く場合にオンにします。変更のたびにバーを確認してください。</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>反転</translation>
     </message>
@@ -7035,6 +7043,50 @@
     <message>
         <source>Done</source>
         <translation>完了</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>右 = スティック右</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>右 = スティック前</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>右 = スティック上</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>各スティックを動かしてください。右・前・上でバーが右に動く必要があります。左に動くときだけチャンネルを反転します。</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>会社設定：反転</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>会社設定：標準</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>%1 を標準に戻しますか？このスティックで機体が逆に動くようになります。飛行前にバーを確認してください。</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>%1 を反転しますか？このスティックで機体が逆に動くようになります。飛行前にバーを確認してください。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>標準</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>反転</translation>
     </message>
 </context>
 <context>

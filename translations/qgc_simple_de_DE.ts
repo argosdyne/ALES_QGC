@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>Mission und Geofence der Drohne werden gelesen … Danach ist das Hochladen möglich.</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>Polygon-Geofence gesetzt. Er wirkt nur, solange der Geofence-Schalter der Drohne (oder die automatische Aktivierung) den Geofence einschaltet. An einer Zonengrenze: die Drohne %1.</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>Der Geofence dieser Drohne wird über ihren Geofence-Schalter (oder die automatische Aktivierung) eingeschaltet; der Polygon-Geofence ist nicht gesetzt.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>%1 'Nicht einfliegen'-Zonen auf die Drohne hochladen? Ihr Geofence wird über den Geofence-Schalter (oder die automatische Aktivierung) eingeschaltet: der Polygon-Typ wird zu den Geofence-Typen hinzugefügt (Kreis und Höhe bleiben), der Schalter behält die Kontrolle. Die Zonen werden nur bei eingeschaltetem Geofence gemieden.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7022,10 +7034,6 @@
         <translation>Kanal umkehren</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>Einschalten, wenn sich ein Balken in die falsche Richtung bewegt. Balken nach jeder Änderung prüfen.</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>Umgekehrt</translation>
     </message>
@@ -7036,6 +7044,50 @@
     <message>
         <source>Done</source>
         <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>Rechts = Stick rechts</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>Rechts = Stick nach vorn</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>Rechts = Stick nach oben</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>Bewegen Sie jeden Stick: sein Balken muss bei rechts, vorn und oben nach rechts gehen. Kehren Sie einen Kanal nur um, wenn er nach links geht.</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>Firma: Umgekehrt</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>Firma: Normal</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>%1 wieder auf normal setzen? Die Drohne bewegt sich bei diesem Stick dann andersherum. Prüfen Sie den Balken vor dem Flug.</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>%1 umkehren? Die Drohne bewegt sich bei diesem Stick dann andersherum. Prüfen Sie den Balken vor dem Flug.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Umkehren</translation>
     </message>
 </context>
 <context>

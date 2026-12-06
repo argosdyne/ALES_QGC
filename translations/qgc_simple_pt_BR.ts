@@ -4251,6 +4251,18 @@
         <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
         <translation>Lendo a missão e a geocerca do drone… O envio será possível quando terminar.</translation>
     </message>
+    <message>
+        <source>Polygon fence set. It works only while the drone's fence switch (or auto-enable) has the fence on. At a zone edge the drone %1.</source>
+        <translation>Geocerca de polígono definida. Ela só funciona enquanto o interruptor de geocerca do drone (ou a ativação automática) mantém a geocerca ligada. Na borda de uma zona o drone %1.</translation>
+    </message>
+    <message>
+        <source>The drone's fence is turned on by its fence switch (or auto-enable); the polygon fence is not set.</source>
+        <translation>A geocerca deste drone é ligada pelo interruptor de geocerca (ou ativação automática); a geocerca de polígono não está definida.</translation>
+    </message>
+    <message>
+        <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
+        <translation>Enviar %1 zonas 'não entrar' ao drone? A geocerca dele é ligada pelo interruptor de geocerca (ou ativação automática): o tipo polígono é adicionado aos tipos de geocerca (círculo e altitude continuam) e o interruptor mantém o controle. As zonas só são evitadas enquanto a geocerca estiver ligada.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleAltitudeSheet</name>
@@ -7022,10 +7034,6 @@
         <translation>Inverter um canal</translation>
     </message>
     <message>
-        <source>Turn on when a bar moves the wrong way. Check the bar after each change.</source>
-        <translation>Ligue quando uma barra se mover no sentido errado. Verifique a barra após cada mudança.</translation>
-    </message>
-    <message>
         <source>Reversed</source>
         <translation>Invertido</translation>
     </message>
@@ -7036,6 +7044,50 @@
     <message>
         <source>Done</source>
         <translation>Concluído</translation>
+    </message>
+    <message>
+        <source>Right = stick right</source>
+        <translation>Direita = stick para a direita</translation>
+    </message>
+    <message>
+        <source>Right = stick forward</source>
+        <translation>Direita = stick para a frente</translation>
+    </message>
+    <message>
+        <source>Right = stick up</source>
+        <translation>Direita = stick para cima</translation>
+    </message>
+    <message>
+        <source>Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.</source>
+        <translation>Mova cada stick: a barra deve ir para a direita com direita, frente e cima. Inverta um canal só quando ela for para a esquerda.</translation>
+    </message>
+    <message>
+        <source>Company: Reversed</source>
+        <translation>Empresa: Invertido</translation>
+    </message>
+    <message>
+        <source>Company: Normal</source>
+        <translation>Empresa: Normal</translation>
+    </message>
+    <message>
+        <source>Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>Voltar %1 ao normal? O drone passa a se mover ao contrário com este stick. Verifique a barra antes de voar.</translation>
+    </message>
+    <message>
+        <source>Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.</source>
+        <translation>Inverter %1? O drone passa a se mover ao contrário com este stick. Verifique a barra antes de voar.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>Reverse</source>
+        <translation>Inverter</translation>
     </message>
 </context>
 <context>
