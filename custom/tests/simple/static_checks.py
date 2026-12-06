@@ -427,6 +427,11 @@ def check_safety_patterns():
             m = re.search(r'onEditingFinished\s*:[^\n]*', blk)
             if m and 'enabled' not in m.group(0):
                 fail('safety', '%s:%d TextInput saves on editingFinished without checking enabled' % (name, line))
+        # 11. map.center read in QML is a live reference that follows the map: passed on as a value to keep (a corner,
+        #     a point) it moves with every later pan (round 6 #5: My zone corners collapsed to the centre)
+        for m in re.finditer(r'\(\s*(?:[\w]+\.)*map\.center\s*[,)]', code, flags=re.I):
+            fail('safety', '%s:%d passes map.center on as a live reference: copy it (QtPositioning.coordinate)'
+                 % (name, code.count('\n', 0, m.start()) + 1))
 
 def check_android_backup():
     """Round 5 #15: on Android the app settings hold the MAVLink signing key and the SecureStore values without

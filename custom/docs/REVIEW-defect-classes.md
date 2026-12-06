@@ -77,6 +77,7 @@ rebuilt when its source changes (vehicle switch, reconnect, re-read mission).
 | S92 Continue from waypoint N: live showResumeMission at the same waypoint (button + tap); core: no resume mission from 0–1 items | 5 #13 | fixed, tests in tst_missionresult.qml |
 | FactPanelController Loaders keep the old vehicle after a switch | 5 cut 1 | open |
 | #9225 auto Position Hold: "started in Stabilize" decided at the first known mode of the connection (was latched only by the switch, so a later Stabilize was switched); a pilot choice or arming before the fix is kept (`SimpleAutoPosHold`) | 6 #8 | fixed, tests in tst_autoposhold.qml |
+| S32 My zones "Add corner" stored map.center (a live reference): every corner followed the map and collapsed to the centre at save; corners are copies now. Static rule 11: `map.center` passed on as an argument fails | 6 #5 | fixed (UI check) |
 
 ## 6. Zone / distance checks on a different shape than the one flown
 

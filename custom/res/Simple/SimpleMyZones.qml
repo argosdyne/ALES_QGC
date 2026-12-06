@@ -103,8 +103,11 @@ Rectangle {
         var list = zones.slice(); list.splice(i, 1)
         if (_mgr.saveMyZones(list)) zones = _mgr.myZoneList
     }
-    function addCorner(c) { var a = corners.slice(); a.push(c); corners = a }
-    function moveCorner(i, c) { var a = corners.slice(); a[i] = c; corners = a }
+    // a corner is a copy: map.center (and any QGeoCoordinate property) read in QML is a live reference that follows
+    // the map, so every corner added with "Add corner" moved to the new centre (code review round 6 #5)
+    function _copy(c) { return QtPositioning.coordinate(c.latitude, c.longitude) }
+    function addCorner(c) { if (!c || !c.isValid) return; var a = corners.slice(); a.push(_copy(c)); corners = a }
+    function moveCorner(i, c) { if (!c || !c.isValid) return; var a = corners.slice(); a[i] = _copy(c); corners = a }
     // area in hectares (flat approximation, fine for zone sizes)
     function areaHa(path) {
         if (path.length < 3) return 0
@@ -227,7 +230,7 @@ Rectangle {
                             anchors.fill: parent
                             enabled: !mz._locked
                             onClicked: {
-                                if (modelData[2] === 0) mz.addCorner(map.center)
+                                if (modelData[2] === 0) mz.addCorner(QtPositioning.coordinate(map.center.latitude, map.center.longitude))
                                 else if (modelData[2] === 1) { var a = mz.corners.slice(); a.pop(); mz.corners = a }
                                 else mz.corners = []
                             }
