@@ -29,20 +29,31 @@ Flickable {
     property int  queue: -1             // next motor in "test all"
     readonly property string letters: "ABCDEFGH"
     // a test arms the drone for a moment: the next motor of "test all" may start while it still reports armed
+    // A refused start ends "test all": a queue left behind would spin the next motors after any later single test
+    // (code review round 4, cut finding: the queue advanced before spin() was known to start)
     function spin(i, fromQueue) {
-        if (!propsOff || !_veh || _veh.flying || (_veh.armed && !fromQueue)) return
+        if (!propsOff || !_veh || _veh.flying || (_veh.armed && !fromQueue)) { queue = -1; return false }
         spinning = i
         _veh.motorTest(i + 1, throttle, seconds, true)
         stopTimer.restart()
+        return true
     }
+    function testAll() { queue = 1; if (!spin(0, false)) queue = -1 }
+    function testOne(i) { queue = -1; spin(i, false) }
     Timer {
         id: stopTimer
         interval: mt.seconds * 1000 + 600
         onTriggered: {
             mt.spinning = -1
-            if (mt.queue >= 0 && mt.queue < mt.count) { var n = mt.queue; mt.queue = n + 1 < mt.count ? n + 1 : -1; mt.spin(n, true) }
+            if (mt.queue >= 0 && mt.queue < mt.count) {
+                var n = mt.queue
+                if (mt.spin(n, true)) mt.queue = n + 1 < mt.count ? n + 1 : -1
+            } else {
+                mt.queue = -1
+            }
         }
     }
+    onVisibleChanged: if (!visible) queue = -1
 
     Column {
         id: col
@@ -121,11 +132,11 @@ Flickable {
                     Repeater {
                         model: mt.count
                         SButton { designHeight: 72; textSize: 24; text: qsTr("Motor %1").arg(mt.letters[index]); objectName: "motor" + index
-                                  enabled_: mt.propsOff && mt.spinning < 0 && !!mt._veh && !mt._veh.armed; onClicked: mt.spin(index, false) }
+                                  enabled_: mt.propsOff && mt.spinning < 0 && !!mt._veh && !mt._veh.armed; onClicked: mt.testOne(index) }
                     }
                     SButton { designHeight: 72; textSize: 24; kind: "primary"; text: qsTr("Test all in order")
                               enabled_: mt.propsOff && mt.spinning < 0 && !!mt._veh && !mt._veh.armed
-                              onClicked: { mt.queue = 1; mt.spin(0, false) } }
+                              onClicked: mt.testAll() }
                 }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
                         text: qsTr("If the order or a direction is wrong, check the frame (Frame) or the motor wiring.") }
