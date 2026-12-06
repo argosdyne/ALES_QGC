@@ -28,6 +28,8 @@ TestCase {
     Component { id: rowComp;     SSettingRow { width: 900; title: "Legal & licenses"; sub: "x" } }
     Component { id: actionComp;  SActionButton { icon: "takeoff"; text: "Take off" } }
     Component { id: fitComp;     SText { width: 200; size: 24; fitMin: 0.8 } }
+    Component { id: textComp;    STextField { label: "Station IP"; text: "192.168.1.10" } }
+    Component { id: focusComp;   Item { width: 10; height: 10; focus: true } }
     SignalSpy { id: spy }
 
     function cleanup() { SimpleTheme.scale = 1.0; SimpleTheme.textScale = 1.0; spy.clear() }
@@ -252,6 +254,24 @@ TestCase {
         f.rawValue = 66
         compare(c.currentIndex, c.languageValues.indexOf(66))
         f.rawValue = 0
+    }
+    // round 6 #6: a field disabled while typing (armed lock) drops the half-typed text instead of saving it
+    function test_textfield_disabled_while_typing_does_not_save() {
+        var tf = createTemporaryObject(textComp, tc)
+        var other = createTemporaryObject(focusComp, tc)
+        var spy = createTemporaryObject(spyComp, tc, { target: tf, signalName: "edited" })
+        var input = findChild(tf, "stextInput")
+        input.forceActiveFocus()
+        input.text = "192.168.1."                  // half typed
+        tf.enabled_ = false                        // the motors start: the field locks and loses the focus
+        compare(spy.count, 0, "not saved")
+        compare(tf.currentText, "192.168.1.10", "back to the saved value")
+        tf.enabled_ = true
+        input.forceActiveFocus()
+        input.text = "192.168.1.20"
+        other.forceActiveFocus()                   // normal focus loss saves
+        compare(spy.count, 1)
+        compare(spy.signalArguments[0][0], "192.168.1.20")
     }
 }
 }

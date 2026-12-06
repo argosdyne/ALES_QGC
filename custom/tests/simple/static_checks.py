@@ -421,6 +421,12 @@ def check_safety_patterns():
         if (re.search(r'createConnectedLink\(|\.link\.disconnect\(|disconnectAll\(|removeConfiguration\(|endConfigurationEditing\(', code)
                 and not re.search(r'\barmed\b', code)):
             fail('safety', '%s connects / disconnects / changes a link without an armed lock' % name)
+        # 10. a text input saves on editingFinished, which also fires when the field is disabled (armed lock): the
+        #     handler must check that the field is still enabled (round 6 #6: half-typed station IP saved on arming)
+        for line, blk in _blocks(code, 'TextInput'):
+            m = re.search(r'onEditingFinished\s*:[^\n]*', blk)
+            if m and 'enabled' not in m.group(0):
+                fail('safety', '%s:%d TextInput saves on editingFinished without checking enabled' % (name, line))
 
 def check_android_backup():
     """Round 5 #15: on Android the app settings hold the MAVLink signing key and the SecureStore values without

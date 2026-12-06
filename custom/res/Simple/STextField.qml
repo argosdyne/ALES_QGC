@@ -3,6 +3,8 @@ import "."
 
 // Text input (Figma S22 NTRIP fields): label above, value box below. password: shows dots.
 // Emits edited(text) when the user finishes editing (Enter or focus lost) and the text changed.
+// A field that is disabled while typing (armed lock, link lost) drops the half-typed text: disabling takes the focus,
+// and that focus loss must not save it (code review round 6 #6: S54 station IP, Altitude Angel key).
 Column {
     id: tf
     property string label:      ""
@@ -20,6 +22,7 @@ Column {
     // Show tf.text again (typing breaks the input's binding); also follows later changes of tf.text
     function reset() { input.text = tf.text }
     onTextChanged: input.text = tf.text
+    onEnabled_Changed: if (!enabled_) input.text = tf.text
 
     width:   SimpleTheme.px(designWidth)
     spacing: SimpleTheme.px(8)
@@ -34,6 +37,7 @@ Column {
         border.color: tf.error ? SimpleTheme.danger : SimpleTheme.brandGreen
         TextInput {
             id: input
+            objectName: "stextInput"
             anchors.fill: parent
             anchors.leftMargin: SimpleTheme.px(18); anchors.rightMargin: SimpleTheme.px(18)
             verticalAlignment: TextInput.AlignVCenter
@@ -49,7 +53,7 @@ Column {
             validator: tf.numeric ? portValidator : tf.decimal ? decimalValidator : null
             text: tf.text
             maximumLength: tf.maximumLength
-            onEditingFinished: if (text !== tf.text) tf.edited(text)
+            onEditingFinished: if (tf.enabled_ && text !== tf.text) tf.edited(text)
             IntValidator { id: portValidator; bottom: 0; top: 65535 }
             DoubleValidator { id: decimalValidator; notation: DoubleValidator.StandardNotation; locale: "C" }
         }

@@ -184,3 +184,15 @@ backed up (adb backup, cloud backup, device transfer).
 |---|---|---|
 | Android manifest: backup off (the app settings are not restored on a new device) | 5 #15 | fixed |
 | Android SecureStore / signing key in plain settings (Keystore) | 5 #15 | open (TODO) |
+
+## 13. A typed value saved at the wrong moment
+
+A text field saves when the user finishes typing (Enter or focus lost). Disabling a field (armed lock, link lost)
+also takes the focus, and that must not save the half-typed text. A Save button next to fields must save what is in
+the fields now (`currentText`), not only what was saved on the last focus loss.
+
+- Static check: a `TextInput` whose `onEditingFinished` does not check `enabled` fails.
+
+| Place | Round | State |
+|---|---|---|
+| STextField (every Simple text field: S54 station IP / port, S46 Altitude Angel key, …): disabled while typing → typed text dropped, not saved | 6 #6 | fixed, test in tst_controls.qml |
