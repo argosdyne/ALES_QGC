@@ -763,6 +763,10 @@
         <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
         <translation>Missionen er ikke startet: Missionen på dronen kunne ikke bekræftes. Tjek planen, og send den igen.</translation>
     </message>
+    <message>
+        <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
+        <translation>Dronen accepterede ikke “Flyv hertil”. Den fortsætter med det, den var i gang med.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -2715,6 +2719,10 @@
         <source>Slide to take off</source>
         <translation>Skub for at starte</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Dronens højde-geofence begrænser højden til %1.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
@@ -4222,6 +4230,10 @@
         <source>Slide to change to %1 %2</source>
         <translation>Skub for at ændre til %1 %2</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Dronens højde-geofence begrænser højden til %1.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCoordSheet</name>
@@ -4292,6 +4304,10 @@
         <source>Stop</source>
         <translation>Stop</translation>
     </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Venter på dronen…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
@@ -4338,6 +4354,10 @@
     <message>
         <source>%1 (and %2 more)</source>
         <translation>%1 (og %2 til)</translation>
+    </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Dronens højde-geofence begrænser højden til %1.</translation>
     </message>
 </context>
 <context>

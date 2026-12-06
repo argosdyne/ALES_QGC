@@ -763,6 +763,10 @@
         <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
         <translation>ミッションを開始しませんでした: ドローンのミッションを確認できません。計画を確認して再送信してください。</translation>
     </message>
+    <message>
+        <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
+        <translation>機体は「ここへ飛行」を受け付けませんでした。機体はそれまでの動作を続けます。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -2715,6 +2719,10 @@
         <source>Slide to take off</source>
         <translation>スライドして離陸</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>機体の高度ジオフェンスにより、高度の上限は%1です。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
@@ -4222,6 +4230,10 @@
         <source>Slide to change to %1 %2</source>
         <translation>スライドして %1 %2 に変更</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>機体の高度ジオフェンスにより、高度の上限は%1です。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCoordSheet</name>
@@ -4292,6 +4304,10 @@
         <source>Stop</source>
         <translation>停止</translation>
     </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>機体を待っています…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
@@ -4338,6 +4354,10 @@
     <message>
         <source>%1 (and %2 more)</source>
         <translation>%1（他 %2 件）</translation>
+    </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>機体の高度ジオフェンスにより、高度の上限は%1です。</translation>
     </message>
 </context>
 <context>

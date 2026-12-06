@@ -763,6 +763,10 @@
         <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
         <translation>Mission nicht gestartet: Die Mission auf der Drohne konnte nicht bestätigt werden. Plan prüfen und erneut senden.</translation>
     </message>
+    <message>
+        <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
+        <translation>Die Drohne hat „Hierhin fliegen“ nicht angenommen. Sie macht weiter wie bisher.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -2715,6 +2719,10 @@
         <source>Slide to take off</source>
         <translation>Wischen zum Starten</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Die Höhen-Geofence der Drohne begrenzt die Höhe auf %1.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
@@ -4222,6 +4230,10 @@
         <source>Slide to change to %1 %2</source>
         <translation>Wischen, um auf %1 %2 zu ändern</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Die Höhen-Geofence der Drohne begrenzt die Höhe auf %1.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCoordSheet</name>
@@ -4292,6 +4304,10 @@
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Warte auf die Drohne…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
@@ -4338,6 +4354,10 @@
     <message>
         <source>%1 (and %2 more)</source>
         <translation>%1 (und %2 weitere)</translation>
+    </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Die Höhen-Geofence der Drohne begrenzt die Höhe auf %1.</translation>
     </message>
 </context>
 <context>

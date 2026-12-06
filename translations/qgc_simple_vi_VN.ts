@@ -763,6 +763,10 @@
         <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
         <translation>Chưa bắt đầu nhiệm vụ: không xác nhận được nhiệm vụ trên drone. Kiểm tra kế hoạch và gửi lại.</translation>
     </message>
+    <message>
+        <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
+        <translation>Drone không nhận lệnh Bay tới đây. Drone tiếp tục việc đang làm.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -2715,6 +2719,10 @@
         <source>Slide to take off</source>
         <translation>Trượt để cất cánh</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Hàng rào độ cao của drone giới hạn độ cao ở %1.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
@@ -4222,6 +4230,10 @@
         <source>Slide to change to %1 %2</source>
         <translation>Trượt để đổi sang %1 %2</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Hàng rào độ cao của drone giới hạn độ cao ở %1.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCoordSheet</name>
@@ -4292,6 +4304,10 @@
         <source>Stop</source>
         <translation>Dừng</translation>
     </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Đang chờ drone…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
@@ -4338,6 +4354,10 @@
     <message>
         <source>%1 (and %2 more)</source>
         <translation>%1 (và %2 mục khác)</translation>
+    </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>Hàng rào độ cao của drone giới hạn độ cao ở %1.</translation>
     </message>
 </context>
 <context>

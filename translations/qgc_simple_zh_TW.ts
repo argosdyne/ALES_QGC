@@ -763,6 +763,10 @@
         <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
         <translation>未開始任務：無法確認無人機上的任務。請檢查計畫後重新傳送。</translation>
     </message>
+    <message>
+        <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
+        <translation>無人機未接受「飛往此處」。無人機會繼續先前的動作。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -2715,6 +2719,10 @@
         <source>Slide to take off</source>
         <translation>滑動以起飛</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>無人機的高度地理圍欄將高度限制為 %1。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
@@ -4222,6 +4230,10 @@
         <source>Slide to change to %1 %2</source>
         <translation>滑動以變更為 %1 %2</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>無人機的高度地理圍欄將高度限制為 %1。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCoordSheet</name>
@@ -4292,6 +4304,10 @@
         <source>Stop</source>
         <translation>停止</translation>
     </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>正在等待無人機…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
@@ -4338,6 +4354,10 @@
     <message>
         <source>%1 (and %2 more)</source>
         <translation>%1（還有 %2 則）</translation>
+    </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>無人機的高度地理圍欄將高度限制為 %1。</translation>
     </message>
 </context>
 <context>

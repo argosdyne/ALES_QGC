@@ -763,6 +763,10 @@
         <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
         <translation>미션을 시작하지 않았습니다: 드론의 미션을 확인할 수 없습니다. 계획을 확인하고 다시 전송하세요.</translation>
     </message>
+    <message>
+        <source>The drone did not accept Go here. It keeps doing what it was doing.</source>
+        <translation>드론이 여기로 이동을 받지 않았습니다. 드론은 하던 일을 계속합니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -2715,6 +2719,10 @@
         <source>Slide to take off</source>
         <translation>밀어서 이륙</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>드론 고도 펜스 때문에 최대 %1입니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
@@ -4222,6 +4230,10 @@
         <source>Slide to change to %1 %2</source>
         <translation>밀어서 %1 %2로 변경</translation>
     </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>드론 고도 펜스 때문에 최대 %1입니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCoordSheet</name>
@@ -4292,6 +4304,10 @@
         <source>Stop</source>
         <translation>정지</translation>
     </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>드론을 기다리는 중…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGoHereSheet</name>
@@ -4338,6 +4354,10 @@
     <message>
         <source>%1 (and %2 more)</source>
         <translation>%1 (외 %2건)</translation>
+    </message>
+    <message>
+        <source>The drone's altitude fence limits the height to %1.</source>
+        <translation>드론 고도 펜스 때문에 최대 %1입니다.</translation>
     </message>
 </context>
 <context>
