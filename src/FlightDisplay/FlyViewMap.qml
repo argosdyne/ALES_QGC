@@ -363,6 +363,7 @@ FlightMap {
     property var    _flyViewSettings:           QGroundControl.settingsManager.flyViewSettings
     property bool   simpleShowTrail:            true    // AQGC Simple UI: S30 Layers › Flight trail
     signal simpleMapClicked(var coordinate)             // AQGC Simple UI: map tap (S15 zone details)
+    signal simpleWaypointClicked(int seq, var vehicle)  // AQGC Simple UI: tap on a mission item (S122)
     property bool   _keepMapCenteredOnVehicle:  _flyViewSettings.keepMapCenteredOnVehicle.rawValue
 
     property bool   _disableVehicleTracking:    false

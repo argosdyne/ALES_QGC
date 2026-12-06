@@ -42,7 +42,14 @@ Item {
         delegate: MissionItemMapVisual {
             map:        _map
             vehicle:    _vehicle
-            onClicked:  _guidedController.confirmAction(_guidedController.actionSetWaypoint, Math.max(object.sequenceNumber, 1))
+            onClicked: {
+                // AQGC Simple UI: the classic confirm dialog is hidden; the Simple S122 sheet handles the tap
+                if (mainWindow.simpleUI && typeof _map.simpleWaypointClicked === "function") {
+                    _map.simpleWaypointClicked(Math.max(object.sequenceNumber, 1), _vehicle)
+                } else {
+                    _guidedController.confirmAction(_guidedController.actionSetWaypoint, Math.max(object.sequenceNumber, 1))
+                }
+            }
         }
     }
 
