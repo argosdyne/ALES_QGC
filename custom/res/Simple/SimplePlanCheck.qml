@@ -83,6 +83,10 @@ SPanel {
     property bool _sent: false
     property bool _sendFailed: false        // the drone refused the mission (e.g. a command it does not support)
     property bool _missionOk: false
+    // the fence ("do not enter" My zones) and the rally points follow the mission: "Sent" only when the core reports
+    // every step ended without an error (code review round 5 #10; the end of syncInProgress is not success)
+    property bool _sending: false
+    property string _partFailed: ""         // "fence", "rally" or "unconfirmed"
 
     // FactPanelController binds to the active vehicle when it is created, so create it only once
     // the vehicle's parameters are ready (and again for a new vehicle).
@@ -209,15 +213,26 @@ SPanel {
     }
     readonly property bool _blocked: { if (_notReady) return true; for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
 
-    onVisibleChanged: if (visible) { _sent = false; _sendFailed = false; _missionOk = false }
+    onVisibleChanged: if (visible) { _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
         target: chk.plan
-        // fence and rally points follow the mission: "sent" only when everything ended and the mission was accepted
-        function onSyncInProgressChanged() { if (chk.plan && !chk.plan.syncInProgress && chk.visible && chk._missionOk) chk._sent = true }
+        function onSendPlanComplete(missionError, fenceError, rallyError) {
+            if (!chk._sending) return
+            chk._sending = false; noResult.stop()
+            if (missionError) { chk._sendFailed = true; return }
+            chk._partFailed = fenceError ? "fence" : rallyError ? "rally" : ""
+            chk._sent = chk._partFailed === ""
+        }
+        // the chain stopped without a result (e.g. the link went away): never "Sent"
+        function onSyncInProgressChanged() { if (chk._sending && chk.plan && !chk.plan.syncInProgress) noResult.restart() }
     }
     Connections {
         target: chk.plan ? chk.plan.missionController : null
         function onSendToVehicleFinished(error) { chk._missionOk = !error; chk._sendFailed = error }
+    }
+    Timer {
+        id: noResult; interval: 3000
+        onTriggered: if (chk._sending && !(chk.plan && chk.plan.syncInProgress)) { chk._sending = false; if (!chk._sendFailed) chk._partFailed = "unconfirmed" }
     }
 
     Column {
@@ -262,6 +277,10 @@ SPanel {
         }
         SText { visible: chk._sendFailed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: qsTr("The drone did not accept the mission. Check the message, change the mission and send again.") }
+        SText { visible: chk._partFailed !== "" && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                text: chk._partFailed === "fence" ? qsTr("The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.")
+                    : chk._partFailed === "rally" ? qsTr("The mission and geofence were sent, but the drone did not accept the rally points. Send again.")
+                    : qsTr("The drone did not confirm the plan. Check the link and send again.") }
         SText { visible: chk._blocked && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._notReady === 1 ? qsTr("Loading ground heights for the route… Wait a moment, then send.")
                     : chk._notReady === 2 ? qsTr("An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.")
@@ -271,9 +290,10 @@ SPanel {
             width: parent.width
             kind: "primary"
             visible: !chk._sent
-            enabled_: !chk._blocked && chk.plan && !chk.plan.syncInProgress
+            enabled_: !chk._blocked && chk.plan && !chk.plan.syncInProgress && !chk._sending
             text: qsTr("Send to drone")
             onClicked: {
+                if (!enabled_) return
                 // backstop: the core check the classic Plan view uses (3 = SendToVehiclePreCheckStateActiveMission)
                 // and 2 = plan for another firmware / vehicle class (round 4 #9)
                 if (chk._mission && chk._mission.sendToVehiclePreCheck() >= 2) return
@@ -281,7 +301,7 @@ SPanel {
                 if (MissionInfo.badPositionIndex(chk._mission) > 0) return   // an item without a position (round 5 #8)
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
                 if (chk._zm) chk._zm.applyMyZonesToFence(chk.plan.geoFenceController)
-                chk._sendFailed = false; chk._missionOk = false
+                chk._sendFailed = false; chk._missionOk = false; chk._partFailed = ""; chk._sending = true
                 chk.plan.sendToVehicle()
             }
         }

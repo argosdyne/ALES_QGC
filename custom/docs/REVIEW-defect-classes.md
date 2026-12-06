@@ -89,9 +89,13 @@ transect point, the drone's home.
 The end of `syncInProgress` / `inProgress` is not success: the result of each step (mission, fence, rally) must be
 read from its sendComplete(error).
 
+- Static check: an `onSyncInProgressChanged` / `onInProgressChanged` line that sets `true`, `"done"` or `"sent"` fails.
+- Core: `PlanMasterController.sendPlanComplete(missionError, fenceError, rallyError)`, `GeoFenceController.fenceSendComplete(error)`.
+
 | Place | Round | State |
 |---|---|---|
-| S39 "Sent", S32 "Uploaded to the drone" | 5 #10 | open (group B) |
+| S39 "Sent" (mission + fence + rally results; red text per failed part, "not confirmed" after 3 s without a result) | 5 #10 | fixed, SITL: 700-point fence refused |
+| S32 "Uploaded to the drone" (fenceSendComplete) | 5 #10 | fixed, SITL |
 
 ## 8. A mission item without a real position
 

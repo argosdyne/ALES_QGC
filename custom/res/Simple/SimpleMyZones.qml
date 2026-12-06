@@ -72,9 +72,10 @@ Rectangle {
         if (uploadState === "sending") uploadTimeout.restart()
     }
     Timer { id: uploadTimeout; interval: 20000; onTriggered: if (mz.uploadState === "sending") mz.uploadState = "failed" }
+    // "Uploaded" only when the drone accepted the fence (code review round 5 #10: the end of syncInProgress is not success)
     Connections {
         target: mz._fence
-        function onSyncInProgressChanged() { if (mz.uploadState === "sending" && !mz._fence.syncInProgress) mz.uploadState = "done" }
+        function onFenceSendComplete(error) { if (mz.uploadState === "sending") { uploadTimeout.stop(); mz.uploadState = error ? "failed" : "done" } }
     }
 
     function startEdit(i) {

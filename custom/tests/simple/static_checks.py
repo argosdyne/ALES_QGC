@@ -387,6 +387,12 @@ def check_safety_patterns():
         if (re.search(r'setCommunicationLostEnabled\s*\(\s*false', code)
                 and not re.search(r'setCommunicationLostEnabled\s*\(\s*true', code)):
             fail('safety', '%s turns link-loss detection off and never on again' % name)
+        # 5. the end of a plan / fence / rally sync is not success: read sendComplete(error) / sendPlanComplete
+        #    (round 5 #10: "Sent" / "Uploaded" shown although the drone refused the fence)
+        for m in re.finditer(r'on(?:Sync)?InProgressChanged[^\n]*', code):
+            if re.search(r'=\s*true\b|"done"|"sent"', m.group(0)):
+                fail('safety', '%s:%d reads success from the end of syncInProgress / inProgress'
+                     % (name, code.count('\n', 0, m.start()) + 1))
         # 4. a mission item's command set to anything but a command without a position needs a position hint first,
         #    or the core copies an unset hint (NaN, or 0 N 0 E on Android; round 5 #8)
         for m in re.finditer(r'\.command\s*=(?!=)\s*([^\n;}]+)', code):
