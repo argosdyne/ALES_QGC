@@ -115,7 +115,12 @@ Item {
 
     // A new plan starts with heights above home. removeAll() keeps the altitude mode of a plan opened before (an AMSL
     // file would make every new Simple plan go out as MAV_FRAME_GLOBAL heights: code review 2026-12-04).
+    // With a drone connected the core removeAll() keeps currentPlanFile (it clears it only offline): the new plan then
+    // showed the old file name and Save offered it, overwriting that file (code review round 4, cut finding). The
+    // name of the plan replaced here is remembered and not shown for the new plan.
+    property string _newPlanFrom: ""
     function _newPlan() {
+        _newPlanFrom = _plan.currentPlanFile
         _plan.removeAll()
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
@@ -181,15 +186,25 @@ Item {
     // S24: open a saved mission in the matching editor (area, waypoint) or straight in the check (other kinds)
     // The plan being edited is replaced by Open / Import: ask first when it is not saved on this tablet.
     property var _pending: null
-    function _hasUnsavedPlan() { return !!_plan && _plan.currentPlanFile === "" && _mission.visualItems.count > 2 }
+    function _hasUnsavedPlan() { return !!_plan && _planName === "" && _mission.visualItems.count > 2 }
     function requestOpen(path)   { if (_hasUnsavedPlan()) { _pending = { open: path }; replaceSheet.visible = true } else openFile(path) }
     function requestImport(path) { if (_hasUnsavedPlan()) { _pending = { imp: path }; replaceSheet.visible = true } else importFile(path) }
+    // a task card starts a new plan: ask first too (round 4, cut finding: the card discarded an unsaved plan)
+    function requestTask(key)    { if (_hasUnsavedPlan()) { _pending = { task: key }; replaceSheet.visible = true } else _startTask(key) }
+    function _startTask(key) {
+        if (key === "waypoint") createWaypointFlight()
+        else if (key === "corridor" || key === "structure") _createScan(key)
+        else if (key === "lidar") createLidarSurvey()
+        else createAreaMapping()
+    }
     function _runPending() {
         var p = _pending; _pending = null
         if (p && p.open) openFile(p.open)
         else if (p && p.imp) importFile(p.imp)
+        else if (p && p.task) _startTask(p.task)
     }
     function openFile(path) {
+        _newPlanFrom = ""
         _plan.loadFromFile(path)
         _plan.fitViewportToItems()
         _routeToEditor()
@@ -232,11 +247,13 @@ Item {
     }
     function saveAs(name) {
         var path = QGroundControl.settingsManager.appSettings.missionSavePath + "/" + name + ".plan"
+        _newPlanFrom = ""
         _plan.saveToFile(path)
         savedPage.setCached(name + ".plan", MissionInfo.info(_mission))
         savedPage.refresh()
     }
-    readonly property string _planName: _plan && _plan.currentPlanFile !== "" ? savedPage.baseName(_plan.currentPlanFile) : ""
+    readonly property string _planName: _plan && _plan.currentPlanFile !== "" && _plan.currentPlanFile !== _newPlanFrom
+                                        ? savedPage.baseName(_plan.currentPlanFile) : ""
     QGCFileDialogController { id: wizFdc }
 
     // a map tap while editing a waypoint flight adds a point
@@ -578,12 +595,9 @@ Item {
                                 size: 18; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap }
                     }
                     MouseArea { id: cardMouse; anchors.fill: parent; enabled: modelData.ok
-                                onClicked: modelData.key === "waypoint" ? wiz.createWaypointFlight()
-                                         : modelData.key === "editor" ? wiz.openEditor()
+                                onClicked: modelData.key === "editor" ? wiz.openEditor()
                                          : modelData.key === "open" ? wiz.step = "saved"
-                                         : modelData.key === "corridor" || modelData.key === "structure" ? wiz._createScan(modelData.key)
-                                         : modelData.key === "lidar" ? wiz.createLidarSurvey()
-                                         : wiz.createAreaMapping() }
+                                         : wiz.requestTask(modelData.key) }
                 }
             }
         }
@@ -792,7 +806,8 @@ Item {
         anchors.centerIn: parent
         icon: "warn"
         title: qsTr("Replace the plan being edited?")
-        detail: qsTr("The current plan is not saved on this tablet. It is replaced by the mission you open.")
+        detail: wiz._pending && wiz._pending.task ? qsTr("The current plan is not saved on this tablet. The new mission replaces it.")
+                                                  : qsTr("The current plan is not saved on this tablet. It is replaced by the mission you open.")
         note: qsTr("To keep it, close this and use Save first.")
         slideText: qsTr("Slide to replace")
         onCloseRequested: { visible = false; wiz._pending = null }
