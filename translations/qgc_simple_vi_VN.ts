@@ -8258,6 +8258,14 @@
         <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
         <translation>Hãy tháo cánh quạt trước. Drone sẽ từ chối khởi động động cơ cho đến khi bạn lưu hoặc hủy.</translation>
     </message>
+    <message>
+        <source>Remove the propellers first. Telling the drone not to arm…</source>
+        <translation>Hãy tháo cánh quạt trước. Đang báo drone không khởi động động cơ…</translation>
+    </message>
+    <message>
+        <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
+        <translation>Drone không phản hồi nên vẫn có thể khởi động động cơ. Hãy kiểm tra kết nối, rồi đóng và mở lại.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleEscCal</name>

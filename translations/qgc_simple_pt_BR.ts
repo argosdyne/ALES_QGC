@@ -8262,6 +8262,14 @@
         <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
         <translation>Retire as hélices primeiro. O drone recusa armar até você salvar ou cancelar.</translation>
     </message>
+    <message>
+        <source>Remove the propellers first. Telling the drone not to arm…</source>
+        <translation>Retire as hélices primeiro. Avisando o drone para não armar…</translation>
+    </message>
+    <message>
+        <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
+        <translation>O drone não respondeu e ainda pode armar. Verifique a conexão, feche e abra de novo.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleEscCal</name>

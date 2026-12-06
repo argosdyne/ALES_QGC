@@ -8262,6 +8262,14 @@
         <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
         <translation>Zuerst die Propeller abnehmen. Die Drohne verweigert das Scharfschalten, bis Sie speichern oder abbrechen.</translation>
     </message>
+    <message>
+        <source>Remove the propellers first. Telling the drone not to arm…</source>
+        <translation>Zuerst die Propeller abnehmen. Der Drohne wird mitgeteilt, nicht scharfzuschalten…</translation>
+    </message>
+    <message>
+        <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
+        <translation>Die Drohne hat nicht geantwortet und kann noch scharfgeschaltet werden. Verbindung prüfen, dann schließen und erneut öffnen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleEscCal</name>

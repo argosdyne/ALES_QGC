@@ -8258,6 +8258,14 @@
         <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
         <translation>先にプロペラを外してください。保存またはキャンセルするまで機体はアームを拒否します。</translation>
     </message>
+    <message>
+        <source>Remove the propellers first. Telling the drone not to arm…</source>
+        <translation>先にプロペラを外してください。機体にアーム禁止を通知中…</translation>
+    </message>
+    <message>
+        <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
+        <translation>機体が応答しないため、アームできる状態です。接続を確認してから閉じて開き直してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleEscCal</name>

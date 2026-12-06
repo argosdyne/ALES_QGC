@@ -8262,6 +8262,14 @@
         <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
         <translation>Afmonter propellerne først. Dronen nægter armering, indtil du gemmer eller annullerer.</translation>
     </message>
+    <message>
+        <source>Remove the propellers first. Telling the drone not to arm…</source>
+        <translation>Afmonter propellerne først. Fortæller dronen, at den ikke må armere…</translation>
+    </message>
+    <message>
+        <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
+        <translation>Dronen svarede ikke, så den kan stadig armere. Kontrollér forbindelsen, luk og åbn igen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleEscCal</name>

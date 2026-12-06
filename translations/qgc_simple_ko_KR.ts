@@ -8258,6 +8258,14 @@
         <source>Remove the propellers first. The drone refuses to arm until you save or cancel.</source>
         <translation>먼저 프로펠러를 떼세요. 저장하거나 취소할 때까지 드론은 시동을 거부합니다.</translation>
     </message>
+    <message>
+        <source>Remove the propellers first. Telling the drone not to arm…</source>
+        <translation>먼저 프로펠러를 떼세요. 드론에 시동 금지를 알리는 중…</translation>
+    </message>
+    <message>
+        <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
+        <translation>드론이 응답하지 않아 시동이 걸릴 수 있습니다. 연결을 확인한 뒤 닫고 다시 여세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleEscCal</name>
