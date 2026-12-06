@@ -180,11 +180,15 @@ backed up (adb backup, cloud backup, device transfer).
 
 - Static check: `android/AndroidManifest.xml` `<application>` without `android:allowBackup="false"` and
   `android:fullBackupContent="false"` fails. Remove the rule only together with the Keystore work.
+- A secret must not outlive its feature: when code that keeps a password, token or pin is removed, the app deletes
+  the stored values once at start (`CustomPlugin::setToolbox`, next to the old admin-PIN cleanup) and drops them from
+  the S67 account list. No static rule (the stored names are built at run time).
 
 | Place | Round | State |
 |---|---|---|
 | Android manifest: backup off (the app settings are not restored on a new device) | 5 #15 | fixed |
 | Android SecureStore / signing key in plain settings (Keystore) | 5 #15 | open (TODO) |
+| Doodle Labs radio: a transport error latched the factory password for the session. Radio support removed (user decision): ARManager HTTPS polling, S66 radio password / encryption, S22 card, settings; stored radio password and certificate pin deleted at start | 6 #13 | removed |
 
 ## 13. A typed value saved at the wrong moment
 

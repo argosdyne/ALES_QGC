@@ -6,6 +6,8 @@ row, Android Keystore for the key, and "Other CE RED items" 3-5 below.
 Done 2026-11-17: item 1 (3851bb2e8, the user changes the account password at the provider: it stays in git history),
 `src/Utilities/SecureStore` (DPAPI, 65ba15a6d), item 2 (a8bd0f21d: TOFU certificate pin `doodlePin/<ip>`, own radio
 password via ubus `rpc-sys password_set` kept in SecureStore `doodle/<ip>`, S66 radio rows; not tested on a radio).
+**2026-12-07: the Doodle Labs radio support was removed** (code review round 6 #13, user decision): item 2 no longer
+applies; the stored `doodle/` and `doodlePin/` values are deleted at start.
 Item 3 (1415abbb1): SettingsFact keeps passwd, otaPassword, onlineLicenseKey, mapboxToken, esriToken, vworldToken in
 SecureStore as "<group>/<name>" (NTRIP group is "RTCM"); plain values are moved at start. Altitude Angel key (user
 2026-11-17, option B(a)): removed from `FlyView.SettingsGroup.json` (f0be95cd4); only tagged CI builds carry it (f1fced8a5). Item 4: no TLS
