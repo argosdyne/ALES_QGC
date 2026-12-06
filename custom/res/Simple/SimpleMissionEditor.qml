@@ -147,8 +147,13 @@ Item {
                         width: ListView.view.width; height: SimpleTheme.px(54); radius: SimpleTheme.px(8)
                         color: modelData === me.current ? SimpleTheme.accentTint : "transparent"
                         border.width: modelData === me.current ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
-                        SText { x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter; width: SimpleTheme.px(40); text: index + 1; size: 22; color: SimpleTheme.textSecondary }
-                        SText { x: SimpleTheme.px(56); anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.55; elide: Text.ElideRight
+                        // the drone's item number (sequence number): a pattern takes many numbers, so it differs from the
+                        // row count after one, and "Jump to item" uses this number (code review round 4 #6)
+                        SText { x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter; width: SimpleTheme.px(76); size: 22; color: SimpleTheme.textSecondary
+                                fitMin: 0.7
+                                text: modelData.isSimpleItem || modelData.lastSequenceNumber === undefined || modelData.lastSequenceNumber <= modelData.sequenceNumber
+                                      ? modelData.sequenceNumber : modelData.sequenceNumber + "–" + modelData.lastSequenceNumber }
+                        SText { x: SimpleTheme.px(92); anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.55; elide: Text.ElideRight
                                 text: me.cmdName(modelData); size: 24 }
                         SText { anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary
                                 text: modelData.isSimpleItem && modelData.specifiesCoordinate && modelData.altitude ? SimpleTheme.vText(Number(modelData.altitude.rawValue)) : "" }
@@ -174,7 +179,7 @@ Item {
                     Item {
                         width: parent.width; height: SimpleTheme.px(64)
                         SText { anchors.verticalCenter: parent.verticalCenter; size: 26; bold: true
-                                text: editor.it ? qsTr("Item %1 · %2").arg(me.indexOfItem(editor.it)).arg(me.cmdName(editor.it)) : "" }
+                                text: editor.it ? qsTr("Item %1 · %2").arg(editor.it.sequenceNumber).arg(me.cmdName(editor.it)) : "" }
                         Row {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(8)
@@ -223,6 +228,8 @@ Item {
                             SFactField { id: tf; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; designWidth: 380; fact: object }
                         }
                     }
+                    SText { visible: !!editor.it && editor.it.isSimpleItem && editor.it.command === 177; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
+                            text: qsTr("Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).") }
                     SText { visible: !!editor.it && !editor.it.isSimpleItem; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
                             text: qsTr("A pattern made with the mission wizards. Change its area or settings there; here it can be deleted.") }
                   }
