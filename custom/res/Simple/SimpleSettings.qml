@@ -378,31 +378,19 @@ Rectangle {
             readonly property bool _mounted:  !!_ar && (_doodle ? _paired : !!_ar.mounted)
             readonly property bool _pairing:  !!_ar && !!_ar.binding
             readonly property bool _onGround: !vs.armed
-            readonly property bool _canRadio: !_m2 && !_doodle && _mounted && !_pairing && _onGround
+            readonly property bool _canRadio: !_m2 && !_doodle && _mounted && !_pairing && _onGround && !simpleRoot.enpulseBandChanging
             readonly property var  _is24:     _ar ? _ar.is24G : undefined
             readonly property string _band:   _is24 === true ? qsTr("2.4 GHz") : _is24 === false ? qsTr("5.8 GHz") : qsTr("Band unknown")
             readonly property real _rssi:     _ar && _ar.rssiA !== undefined && Number(_ar.rssiA) > 0 ? Number(_ar.rssiA) : NaN
             property string confirm:  ""        // "" | "band24" | "band58" | "restart" | "pair"
             property string radioMsg: ""        // shown after an action, cleared by a timer
-            property int    _step:    0
-            property bool   _to24:    false
-
+            // the four steps run in SimpleRoot: this page is destroyed when the category changes, and a sequence cut
+            // after the air unit left the two radios on different bands (code review round 4, cut finding)
             function applyBand(to24) {
-                _to24 = to24; _step = 0
-                if (to24) _ar.enableRemote24G(); else _ar.enableRemote58G()
-                bandSeq.start()
+                simpleRoot.enpulseBandChange(_ar, to24)
                 radioMsg = to24 ? qsTr("Changing both radios to 2.4 GHz. The link drops and comes back in about a minute.")
                                 : qsTr("Changing both radios to 5.8 GHz. The link drops and comes back in about a minute.")
                 msgTimer.restart()
-            }
-            Timer {
-                id: bandSeq; interval: 800; repeat: true
-                onTriggered: {
-                    conn._step++
-                    if (conn._step === 1)      { if (conn._to24) conn._ar.enable24G(); else conn._ar.enable58G() }
-                    else if (conn._step === 2) conn._ar.restartRemoteDevice()
-                    else                       { conn._ar.restartDevice(); stop() }
-                }
             }
             Timer { id: msgTimer; interval: 90000; onTriggered: conn.radioMsg = "" }
 

@@ -111,6 +111,30 @@ Item {
                 Component.onCompleted: if (vs.vehicle.armed && simpleRoot.tuningAtArm.vehicle !== vs.vehicle) take()
             }
         }
+    }
+    // Enpulse band change (S22): air unit band, ground unit band, restart air, restart ground, 0.8 s apart. Runs here,
+    // not in the Settings page, so leaving the page cannot cut it half-way (code review round 4, cut finding).
+    property var  _bandAr: null
+    property bool _bandTo24: false
+    property int  _bandStep: 0
+    readonly property bool enpulseBandChanging: bandSeq.running
+    function enpulseBandChange(ar, to24) {
+        if (!ar || bandSeq.running) return
+        _bandAr = ar; _bandTo24 = to24; _bandStep = 0
+        if (to24) ar.enableRemote24G(); else ar.enableRemote58G()
+        bandSeq.start()
+    }
+    Timer {
+        id: bandSeq; interval: 800; repeat: true
+        onTriggered: {
+            var ar = simpleRoot._bandAr
+            if (!ar) { stop(); return }
+            simpleRoot._bandStep++
+            if (simpleRoot._bandStep === 1)      { if (simpleRoot._bandTo24) ar.enable24G(); else ar.enable58G() }
+            else if (simpleRoot._bandStep === 2) ar.restartRemoteDevice()
+            else                                 { ar.restartDevice(); stop(); simpleRoot._bandAr = null }
+        }
+    }
     function showToast(t) {
         restartToast.text = t
         restartToast.visible = true
