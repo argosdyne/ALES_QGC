@@ -8930,6 +8930,14 @@
         <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
         <translation>Drone không nhận phần còn lại của nhiệm vụ. Hãy kiểm tra kết nối và chạm Tiếp tục lần nữa.</translation>
     </message>
+    <message>
+        <source>Reading the drone's mission…</source>
+        <translation>Đang đọc nhiệm vụ của drone…</translation>
+    </message>
+    <message>
+        <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
+        <translation>Nhiệm vụ trên drone đã thay đổi sau khi dừng (thay pin hoặc khởi động lại). Hãy mở lại nhiệm vụ để bay.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>

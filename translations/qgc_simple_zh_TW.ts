@@ -8930,6 +8930,14 @@
         <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
         <translation>無人機未接收剩餘任務。請檢查連線，再點一次「繼續」。</translation>
     </message>
+    <message>
+        <source>Reading the drone's mission…</source>
+        <translation>正在讀取無人機的任務…</translation>
+    </message>
+    <message>
+        <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
+        <translation>停止後無人機上的任務已變更（更換電池或重新啟動）。請重新開啟任務再飛行。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>

@@ -8930,6 +8930,14 @@
         <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
         <translation>드론이 남은 미션을 받지 않았습니다. 연결을 확인하고 이어서 버튼을 다시 누르세요.</translation>
     </message>
+    <message>
+        <source>Reading the drone's mission…</source>
+        <translation>드론의 미션을 읽는 중…</translation>
+    </message>
+    <message>
+        <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
+        <translation>멈춘 뒤 드론의 미션이 바뀌었습니다(배터리 교체 또는 재시작). 미션을 다시 열어 비행하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>

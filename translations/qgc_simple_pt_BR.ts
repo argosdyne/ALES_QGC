@@ -8938,6 +8938,14 @@
         <source>The drone did not take the rest of the mission. Check the connection and tap Continue again.</source>
         <translation>O drone não aceitou o resto da missão. Verifique a conexão e toque em Continuar de novo.</translation>
     </message>
+    <message>
+        <source>Reading the drone's mission…</source>
+        <translation>Lendo a missão do drone…</translation>
+    </message>
+    <message>
+        <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
+        <translation>A missão do drone mudou depois da parada (troca de bateria ou reinício). Abra a missão de novo para voá-la.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleManualLinks</name>
