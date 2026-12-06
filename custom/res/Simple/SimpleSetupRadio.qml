@@ -85,6 +85,7 @@ Flickable {
         count: rd.count
         armed: !!rd._veh && rd._veh.armed
         vehicle: rd._veh
+        rcLink: typeof vs !== "undefined" && vs ? vs.rcCal : null
         throttleCh: rd.throttleCh
     }
 

@@ -227,6 +227,7 @@
         <file alias="SimpleTopBar.qml">res/Simple/SimpleTopBar.qml</file>
         <file alias="SimpleNavRail.qml">res/Simple/SimpleNavRail.qml</file>
         <file alias="SRailButton.qml">res/Simple/SRailButton.qml</file>
+        <file alias="SimpleRcCal.qml">res/Simple/SimpleRcCal.qml</file>
         <file alias="SimpleVehicleState.qml">res/Simple/SimpleVehicleState.qml</file>
         <file alias="qmldir">res/Simple/qmldir</file>
         <file alias="icons/back.svg">res/Simple/icons/back.svg</file>

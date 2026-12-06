@@ -23,20 +23,15 @@ SSheet {
     function nameOf(ch) { return page ? page.nameOf(ch) : qsTr("Ch %1").arg(ch + 1) }
     function param(n) { return page ? page.p(n) : null }
     property bool armed: false
-    property var  vehicle: null       // the drone told about the calibration (round 5 #6)
-    property var  _calVehicle: null   // the drone that was told: the end goes to it, not to a newer active vehicle
-    function _rcCal(on) {
-        var v = on ? vehicle : _calVehicle
-        if (!v) return
-        // 241 = MAV_CMD_PREFLIGHT_CALIBRATION; param4 1 = RC calibration, all 0 = end. ArduPilot answers UNSUPPORTED but
-        // applies it (SITL Z01.08), so no error is shown.
-        v.sendCommand(v.defaultComponentId, 241, false, 0, 0, 0, on ? 1 : 0, 0, 0, 0)
-        _calVehicle = on ? v : null
-    }
-    onClosed: _rcCal(false)
-    Component.onDestruction: _rcCal(false)
-    // another drone became active while open: end the calibration on the old one and close
-    onVehicleChanged: if (_calVehicle && vehicle !== _calVehicle) close()
+    property var  vehicle: null       // the active vehicle: a switch while open closes the sheet
+    // SimpleRcCal (vs.rcCal, whole session): tells the drone, reads its answer, retries (code review round 6 #1)
+    property var  rcLink: null
+    readonly property bool rcBlocked: !!rcLink && rcLink.active        // the drone answered: it refuses arming
+    readonly property bool rcFailed:  !!rcLink && rcLink.want && rcLink.failed
+    property var  _openedFor: null
+    onClosed: { if (rcLink) rcLink.end(); _openedFor = null }
+    Component.onDestruction: if (rcLink && _openedFor) rcLink.end()
+    onVehicleChanged: if (_openedFor && vehicle !== _openedFor) close()
     property int  throttleCh: 2       // 0-based
 
     property var trims: []
@@ -48,7 +43,7 @@ SSheet {
             : step === 1 ? qsTr("Step 2 of 3 · Move both sticks to every corner and all switches to every position. The bars grow while you move.")
             : qsTr("Step 3 of 3 · Check the values. Channels you did not move keep their old values.")
 
-    onAboutToShow: { step = 0; trims = []; mins = []; maxs = []; saved = ""; _rcCal(true) }
+    onAboutToShow: { step = 0; trims = []; mins = []; maxs = []; saved = ""; _openedFor = vehicle; if (rcLink) rcLink.start() }
 
     onValuesChanged: {
         if (step !== 1) return
@@ -137,14 +132,19 @@ SSheet {
             text: qsTr("Minimum · centre · maximum. The throttle centre is its minimum.") }
     SNotice { visible: cal.armed; level: "danger"; text: qsTr("The drone is armed. Stop the motors first.") }
     SText { visible: cal.saved !== ""; text: cal.saved; size: 22; color: SimpleTheme.warn }
-    SText { visible: cal.step < 2; width: cal.innerWidth; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap
-            text: qsTr("Remove the propellers first. The drone refuses to arm until you save or cancel.") }
+    // "refuses to arm" only after the drone answered; Next waits for it (code review round 6 #1)
+    SText { objectName: "radioCalArmNote"; visible: cal.step < 2 && !cal.rcFailed; width: cal.innerWidth; size: 22
+            color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap
+            text: cal.rcBlocked ? qsTr("Remove the propellers first. The drone refuses to arm until you save or cancel.")
+                                : qsTr("Remove the propellers first. Telling the drone not to arm…") }
+    SNotice { objectName: "radioCalNoAnswer"; visible: cal.rcFailed; level: "danger"
+              text: qsTr("The drone did not answer, so it can still arm. Check the link, then close and open this again.") }
     Row {
         spacing: SimpleTheme.px(12)
         SButton { objectName: "radioCalCancel"; width: (cal.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
                   text: qsTr("Cancel"); onClicked: cal.close() }
         SButton { objectName: "radioCalNext"; width: (cal.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; kind: "primary"
-                  enabled_: !cal.armed && (cal.step !== 0 || cal.values.length > 0)
+                  enabled_: !cal.armed && cal.rcBlocked && (cal.step !== 0 || cal.values.length > 0)
                   text: cal.step < 2 ? qsTr("Next") : qsTr("Save")
                   onClicked: cal.step < 2 ? cal.next() : cal.save() }
     }

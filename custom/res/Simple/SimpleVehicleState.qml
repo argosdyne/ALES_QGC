@@ -90,6 +90,8 @@ QtObject {
     // while FENCE_ENABLE = 1 and FENCE_TYPE has the altitude bit. ArduCopter refuses a Go here above FENCE_ALT_MAX
     // (DO_REPOSITION FAILED) and drops such an altitude target without an answer (SITL Z01.08).
     // The parameters come through a FactPanelController made once parameters are ready, rebuilt for another drone.
+    // S81: tells the drone that the RC is being calibrated and checks that it heard it (code review round 6 #1)
+    property SimpleRcCal rcCal: SimpleRcCal { vehicle: s.vehicle }
     property Loader _fenceFpc: Loader {
         active: s.paramsReady && !!s.vehicle && s.vehicle.apmFirmware
         sourceComponent: Component { FactPanelController { } }

@@ -412,6 +412,10 @@ def check_safety_patterns():
         #    must also use fenceCeilingM / maxAltM (round 5 #12: Go here above FENCE_ALT_MAX refused, progress shown)
         if re.search(r'guidedMaximumAltitude\.rawValue', code) and not re.search(r'\b(fenceCeilingM|maxAltM)\b', code):
             fail('safety', '%s reads guidedMaximumAltitude without the drone altitude fence (fenceCeilingM / maxAltM)' % name)
+        # 8. a raw command (sendCommand) is sent once by the core and a duplicate is dropped while one waits: the page
+        #    must read the answer (onMavCommandResult) and retry (round 6 #1: S81 RC calibration start / end lost)
+        if re.search(r'\.sendCommand\(', code) and 'onMavCommandResult' not in code:
+            fail('safety', '%s sends a raw command without reading its answer (onMavCommandResult)' % name)
 
 def check_android_backup():
     """Round 5 #15: on Android the app settings hold the MAVLink signing key and the SecureStore values without

@@ -151,10 +151,14 @@ A command that the drone can refuse must show its result from the drone's answer
 has the answer in a MAV command result handler: give it to QML with a signal and show a refusal in red.
 
 - Core: `Vehicle.gotoLocationResult(accepted)` (ArduPilot DO_REPOSITION; UNSUPPORTED = the mission item fallback).
+- The core sends a command once (no retry, except connect-time requests) and drops a second one of the same kind while
+  the first waits for its answer (5 s): a page that sends a raw command reads `Vehicle.mavCommandResult` and retries.
+- Static check: `.sendCommand(` in a Simple page without `onMavCommandResult` fails.
 
 | Place | Round | State |
 |---|---|---|
 | S36 Go here progress: "Waiting for the drone…" until ACCEPTED; refused / no answer in 15 s → card closes, red toast | 5 #12 | fixed |
+| S81 RC calibration start / end (`SimpleRcCal`, session lifetime): answer read, no answer / duplicate retried, end retried after the sheet is gone; Next only after the answer | 6 #1 | fixed, tests in tst_radiocal.qml |
 
 ## 12. Secrets that leave the app
 
