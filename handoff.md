@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-06 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-07 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,7 +199,18 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-06 기준) — 여기부터 시작**
+**0-0. 현재 상태 (2026-12-07 기준) — 여기부터 시작**
+- **2026-12-07 01:15: code-review 6차(로컬 `aqgc-build/reviews/code-review-max-2026-12-06-round6.md`) 수정 중 — 로컬 커밋 25개 `1ff116963`..`e228a159d`, push 전**
+  (마지막 push = `e4ba4bca0`). 사용자 순서: 회귀 #1·#2·#11 → 비행 안전 #3·#7·#8·#6·#10·#5·#4·#12 → #13 Doodle 삭제 → #15 → #9 낙하산 → 5차 잘린 21건.
+  **끝남: #1·#2·#11·#3·#7·#8·#6·#10·#5·#4·#12·#13·#15·#9.** 결함 클래스 체크리스트 `custom/docs/REVIEW-defect-classes.md` 12–16, 정적 규칙(MUST_REACH 등) 0 failures, Qt Quick 시험 279+ 통과.
+  - #13: Doodle Labs 무선기 지원 삭제(사용자 결정). 시작 시 남은 doodle 설정·SecureStore 값 1회 삭제. S22·S66 Figma 반영.
+  - #15: S39 "지면 여유" 행(빨강 = 지면 아래, 주황 = 지면 높이 모름), S23 프로파일이 구간별 지형 표본을 그림. 앱에서 초록 상태 확인(빨강·주황은 단위 시험만).
+  - #9: S120 낙하산(Figma 672:8016, 노트 672:8321). CHUTE_ENABLED 켜진 드론: S118 시트 → "비상 조치" + "낙하산 펼치기"(3초), 고급 모드 S78 More에도 같은 카드.
+    SITL(CHUTE_TYPE 10, SERVO9_FUNCTION 27, SIM_PARA_ENABLE 1, SIM_PARA_PIN 9): 30 m에서 펼침 → 토스트·모터 정지·"PreArm: Chute is released"(재부팅까지 시동 불가, `sitl.py reboot` 추가).
+    클래스 16 정리에서 고전 UI와 함께 없어진 기능 목록(NextVision DragonEye 조종, Gremsy Lynx 속도·정지, 비MAVLink 카메라 촬영·녹화, 광류 패널,
+    지형 로딩 표시, 펜스 파라미터 누락 배너, RC→파라미터 튜닝, 부트로더 플래시)은 **사용자 결정 필요**(체크리스트 16 표).
+  **다음(이어서 할 일): 5차 잘린 21건**(목록: 로컬 `aqgc-build/reviews/code-review-max-2026-12-06-round5-verdicts.md`·`round5.json`) → push·태그(사용자) → code-review 7차(`--max-findings all`).
+  주의: `src/main.cc`의 TEMP-DIAG 변경은 **절대 커밋하지 말 것**(6차 #14). 시험 ini는 `r5test.ps1 restore`로 되돌림. 테스트 SITL 파라미터(CHUTE_*)는 `sitl.sh run`(-w)으로 초기화.
 - **2026-12-06 (3): code-review 4차(전체 브랜치 대상, Fail 15건 + 한도로 잘린 7건) 모두 수정, 로컬 커밋 `6bf5b9b8a`..`d887f0429`(27개) — push 전(사용자 확인 필요)**.
   사용자 순서: #8·#13·#14 → #1·#2·#11·#10 → #3·#4·#5 → #6·#7·#9·#12·#15 → 잘린 7건(모터 시험 순서, 새 계획 파일 이름, 작업 카드 덮어쓰기 확인,
   이름 바꾸기 미리보기, Enpulse 대역 변경, 조이스틱 "No Action", 서명 키 변경 시 모든 기체 armed 확인). Figma 노트는 v1.2 페이지 x2000/3000, y27480–29450.

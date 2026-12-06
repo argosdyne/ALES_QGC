@@ -225,7 +225,8 @@ Reply to the user in Korean unless they write in English.
   signtest.py, keyswap.py, inject.py, otherkey.py, whichkey.py.
   CE RED items 1-2 done 2026-11-17: no built-in NTRIP caster account (the provider password must be changed; it is in
   git history), no credential logging; secrets go to `src/Utilities/SecureStore` (Windows DPAPI, base64 in QSettings
-  group SecureStore; Android = plain, TODO Keystore). Doodle Labs radio: TLS verification on with a trust-on-first-use
+  group SecureStore; Android = plain, TODO Keystore). Doodle Labs radio (**support removed 2026-12-06, round 6 #13, user;
+  stored values deleted once at start**): was TLS verification on with a trust-on-first-use
   certificate pin (`doodlePin/<ip>`; a changed certificate is refused, S66 red), own password (S66 Change, ground only,
   min 8, ubus rpc-sys password_set) kept in SecureStore `doodle/<ip>`, factory password as fallback; not tested on a radio.
   Settings facts named passwd / otaPassword / onlineLicenseKey / mapboxToken / esriToken / vworldToken live in
@@ -342,8 +343,9 @@ Reply to the user in Korean unless they write in English.
   Key codes (2026-12-04, "EasyGripper_keymap.pdf", not in git): Video KEYCODE_SYSRQ 120 (older images BUTTON_3),
   Picture KEYCODE_MEDIA_RECORD 130 (BUTTON_4), || BUTTON_5 192, H BUTTON_6 193, M BUTTON_7 194, C2 BUTTON_8 195,
   C1 BUTTON_9 196, C3 BUTTON_10 197; sticks AXIS_X / Y / RX / RY, jog dials AXIS_Z (pitch) / AXIS_RZ (yaw); Power = system.
-  User 2026-12-04: **M = Position Hold <-> Guided** (Position Hold -> Guided, any other mode -> Position Hold; **in RTL only
-  after a 2 s hold**, a short press does nothing, like H),
+  User 2026-12-04: **M = Position Hold <-> Guided** (Position Hold -> Guided, any other mode -> Position Hold; **only after a
+  2 s hold in every mode** since user 2026-12-06 (round 5 #3; before only in RTL / Land), a short press does nothing,
+  like H; no countdown on screen),
   **C3 press < 3 s = centre on release, held 3 s = straight down** (pitch -90, body yaw 0). Done in core Joystick
   (actions "Position Hold / Guided", "Gimbal Center / Down (hold 3 s)", signal pointGimbalDown) and JoystickAndroid:
   a gamepad with these keys + both dials gets the default buttons (only if no button action is stored) and the dial
@@ -513,3 +515,7 @@ Reply to the user in Korean unless they write in English.
    multi-vehicle key. State: `handoff.md` 3 "0-0". Next: push / tag (user), code-review round 5.
    Splitting hunks: never `git apply --cached --unidiff-zero` with a subset of -U0 hunks (pure insertions landed on wrong
    lines); `aqgc-build/hunks.py` writes the index text itself.
+13. (2026-12-07) Code-review round 6 fixes (1ff116963..e228a159d, local, not pushed): all 15 done except the round-5
+   cut list (21 items) — next. #13 Doodle radio removed (user), #15 S39 ground row / S23 leg terrain, #9 S120 parachute
+   (Figma 672:8016). Checklist `custom/docs/REVIEW-defect-classes.md` classes 12–16; class 16 lists classic-only features
+   with no Simple place yet (user decides). State: `handoff.md` 3 "0-0". Never commit `src/main.cc` (TEMP-DIAG).
