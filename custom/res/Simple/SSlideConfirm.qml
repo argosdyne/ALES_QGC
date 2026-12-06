@@ -12,6 +12,7 @@ Rectangle {
     color:  SimpleTheme.surfaceControl
 
     function reset() { knob.x = SimpleTheme.px(6) }
+    onVisibleChanged: if (!visible) reset()      // a sheet closed mid-slide starts from the beginning next time
 
     SText {
         anchors.centerIn: parent
@@ -39,15 +40,23 @@ Rectangle {
             drag.axis: Drag.XAxis
             drag.minimumX: SimpleTheme.px(6)
             drag.maximumX: slide.width - knob.width - SimpleTheme.px(6)
+            property real startX: -1        // knob position when this press began; -1 = no press
+            onPressed: startX = knob.x
             onReleased: {
-                // Confirm only after a real slide: the track must leave room to move (a too-narrow
-                // track would otherwise confirm on a plain tap) and the knob must reach the end.
+                // Confirm only after a real slide within this press: the track must leave room to move (a too-narrow
+                // track would otherwise confirm on a plain tap), the press must start at the beginning and the knob
+                // must reach the end. A knob left at the end by a cancelled touch never confirms on a later tap
+                // (code review round 5 #7).
                 var travel = drag.drag.maximumX - drag.drag.minimumX
-                if (travel > SimpleTheme.px(40) && knob.x >= drag.drag.maximumX - SimpleTheme.px(8)) {
+                if (travel > SimpleTheme.px(40) && startX >= 0 && startX <= drag.drag.minimumX + SimpleTheme.px(8)
+                        && knob.x >= drag.drag.maximumX - SimpleTheme.px(8)) {
                     slide.confirmed()
                 }
+                startX = -1
                 slide.reset()
             }
+            // the touch was taken away (system dialog, screen off, window lost focus): nothing is sent
+            onCanceled: { startX = -1; slide.reset() }
         }
     }
 }

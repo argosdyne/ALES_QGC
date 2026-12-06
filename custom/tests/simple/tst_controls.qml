@@ -95,6 +95,29 @@ TestCase {
         for (var i = 0; i < 20; i++) mouseClick(knob)
         compare(spy.count, 0, "a tap must never fly the drone")
     }
+    function test_slide_knob_left_at_end_does_not_confirm_on_tap() {
+        // code review round 5 #7: a cancelled touch (system dialog, screen off) left the knob at the end and a later
+        // plain tap on it confirmed. Put the knob at the end as such a touch would, then tap it.
+        var sl = createTemporaryObject(slideComp, root, { y: 100 })
+        spy.target = null; spy.signalName = "confirmed"; spy.target = sl
+        var knob = sl.children[1]
+        var end = sl.width - knob.width - SimpleTheme.px(6)
+        knob.x = end
+        tryCompare(knob, "x", end, 1000, "knob at the end (after the move animation)")
+        mouseClick(knob)
+        compare(spy.count, 0, "a tap on a knob already at the end must not confirm")
+        tryCompare(knob, "x", SimpleTheme.px(6), 1000, "the knob goes back to the start")
+        mouseDrag(sl, knob.x + knob.width / 2, sl.height / 2, sl.width, 0)
+        compare(spy.count, 1, "a real slide afterwards still confirms")
+    }
+    function test_slide_reset_when_hidden() {
+        var sl = createTemporaryObject(slideComp, root, { y: 100 })
+        var knob = sl.children[1]
+        knob.x = sl.width / 2
+        tryCompare(knob, "x", sl.width / 2, 1000, "knob in the middle (after the move animation)")
+        sl.visible = false
+        tryCompare(knob, "x", SimpleTheme.px(6), 1000, "a hidden slide starts from the beginning")
+    }
     function test_slide_narrow_track() {
         // abnormal: track narrower than the knob (tiny window / wrong layout)
         var sl = createTemporaryObject(slideComp, root, { y: 100, width: 150 })
