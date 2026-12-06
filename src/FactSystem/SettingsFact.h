@@ -19,6 +19,9 @@ class SettingsFact : public Fact
 public:
     /// AQGC: move plain passwords / keys / tokens left by older builds into SecureStore (call once at start)
     static void moveSecretsToSecureStore(void);
+    /// AQGC: empties every secret setting that exists in memory (its SecureStore entry goes with it), so a deleted
+    /// password is not used or written back by a Fact that was already created (code review round 4 #15)
+    static void clearSecrets(void);
 
     SettingsFact(QObject* parent = nullptr);
     SettingsFact(QString settingsGroup, FactMetaData* metaData, QObject* parent = nullptr);

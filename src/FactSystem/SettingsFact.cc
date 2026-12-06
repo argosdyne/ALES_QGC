@@ -13,6 +13,8 @@
 #include "QGCApplication.h"
 #include "SecureStore.h"
 
+#include <QPointer>
+
 #include <QSettings>
 
 // AQGC (CE RED 3.3(d)/(e), EN 18031, 2026-11-17): passwords, licence keys and tokens are kept in SecureStore
@@ -23,6 +25,22 @@ static bool _isSecretSetting(const QString& name)
     static const QStringList secrets = { "passwd", "otaPassword", "onlineLicenseKey", "mapboxToken", "esriToken", "vworldToken",
                                                "rtspUser", "rtspPassword", "fpvUser", "fpvPassword" };
     return secrets.contains(name);
+}
+
+// secret settings facts created so far (clearSecrets); a QPointer goes null when its fact is deleted
+static QList<QPointer<SettingsFact>>& _secretFacts()
+{
+    static QList<QPointer<SettingsFact>> facts;
+    return facts;
+}
+
+void SettingsFact::clearSecrets(void)
+{
+    for (const QPointer<SettingsFact>& fact : _secretFacts()) {
+        if (fact && !fact->rawValue().toString().isEmpty()) {
+            fact->setRawValue(QString());   // _rawValueChanged removes the SecureStore entry
+        }
+    }
 }
 
 static QString _secretName(const QString& group, const QString& name)
@@ -93,6 +111,7 @@ SettingsFact::SettingsFact(QString settingsGroup, FactMetaData* metaData, QObjec
                 QString errorString;
                 QVariant stored = settings.value(_name, rawDefaultValue);
                 if (_isSecretSetting(_name)) {
+                    _secretFacts().append(QPointer<SettingsFact>(this));
                     const QString secretName = _secretName(_settingsGroup, _name);
                     _moveSecret(settings, _settingsGroup, _name);
                     stored = SecureStore::contains(secretName) ? QVariant(QString::fromUtf8(SecureStore::get(secretName))) : rawDefaultValue;

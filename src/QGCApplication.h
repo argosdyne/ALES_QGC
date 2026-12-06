@@ -63,6 +63,9 @@ public:
     /// @brief Sets the persistent flag to delete all settings the next time QGroundControl is started.
     void deleteAllSettingsNextBoot(void);
 
+    /// AQGC: writes the settings file copy (<ini>.bak) again now, e.g. after secrets were deleted (code review round 4 #15)
+    void writeSettingsBackup(void);
+
     /// @brief Clears the persistent flag to delete all settings the next time QGroundControl is started.
     void clearDeleteAllSettingsNextBoot(void);
 

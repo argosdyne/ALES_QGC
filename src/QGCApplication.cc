@@ -241,6 +241,11 @@ static void _writeSettingsBackup(const char* when)
     }
 }
 
+void QGCApplication::writeSettingsBackup(void)
+{
+    _writeSettingsBackup("after a data delete");
+}
+
 QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
     : QApplication          (argc, argv)
     , _runningUnitTests     (unitTesting)
