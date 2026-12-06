@@ -1436,6 +1436,17 @@ Rectangle {
                                                 : qsTr("%1 zones you drew · %2 do not enter, %3 warn only").arg(_mine.length).arg(_noEntry).arg(_mine.length - _noEntry)
                         SButton { designHeight: 72; textSize: 26; icon: "pin"; text: qsTr("Edit on map"); onClicked: page.myZones = true }
                     }
+                    // the classic GeoAwareness alarm distance (checklist class 16): how near a zone the in-flight warning starts
+                    SSettingRow {
+                        objectName: "zoneWarnDistance"
+                        title: qsTr("Zone warning distance")
+                        sub: qsTr("Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)")
+                        SStepper {
+                            unit: "m"; step: 10; from: 40; to: 500
+                            value: Math.max(40, Math.round(Number(zones._fly.alarmDistance.rawValue)))
+                            onEdited: zones._fly.alarmDistance.rawValue = value
+                        }
+                    }
                 }
             }
         }
