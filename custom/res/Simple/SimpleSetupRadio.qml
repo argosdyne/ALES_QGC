@@ -90,31 +90,109 @@ Flickable {
     }
 
     //================================================================== S82 Reverse a channel
+    // Each stick row shows the channel as the drone reads it: RCn_REVERSED applied, and ArduPilot pitch shown inverted
+    // (forward = low PWM is normal there; classic RadioComponentController did the same). So a bar must move right
+    // for roll right, pitch forward, throttle up and yaw right, and reversing flips it at once. Roll, pitch and yaw
+    // ask once before a change; the company reference value is shown (code review round 5, cut V13).
+    function roleOf(ch) {
+        var n = ch + 1, r = [["RCMAP_ROLL", "roll"], ["RCMAP_PITCH", "pitch"], ["RCMAP_THROTTLE", "throttle"], ["RCMAP_YAW", "yaw"]]
+        for (var i = 0; i < r.length; i++) { var f = p(r[i][0]); if (f && Number(f.rawValue) === n) return r[i][1] }
+        return ""
+    }
+    function shownValue(ch, reversed) {
+        var v = rd.values[ch]
+        if (!(v > 0)) return 0
+        var flip = reversed !== (roleOf(ch) === "pitch" && !!rd._veh && rd._veh.apmFirmware)
+        return flip ? 3000 - v : v
+    }
+    function rightText(role) {
+        return role === "roll" ? qsTr("Right = stick right") : role === "pitch" ? qsTr("Right = stick forward")
+             : role === "throttle" ? qsTr("Right = stick up") : role === "yaw" ? qsTr("Right = stick right") : ""
+    }
+    property int confirmCh: -1          // stick channel waiting for "Reverse" / "Normal" to be confirmed
     SSheet {
         id: revSheet
+        objectName: "revSheet"
         title: qsTr("Reverse a channel")
-        subtitle: qsTr("Turn on when a bar moves the wrong way. Check the bar after each change.")
-        designWidth: 860
+        subtitle: qsTr("Move each stick: its bar must move right for right, forward and up. Reverse a channel only when it moves left.")
+        designWidth: 900
         closeOnOutside: true
+        onVisibleChanged: rd.confirmCh = -1
         Repeater {
             model: rd.count
-            Item {
-                width: revSheet.innerWidth; height: SimpleTheme.px(72)
+            Column {
+                id: revRow
+                width: revSheet.innerWidth
+                spacing: SimpleTheme.px(8)
                 readonly property var fact: rd.p("RC" + (index + 1) + "_REVERSED")
                 readonly property bool on: !!fact && Number(fact.rawValue) === 1
                 readonly property bool thr: index === rd.throttleCh
+                readonly property string role: rd.roleOf(index)
+                readonly property var ref: SimpleReference.loaded && !!rd._veh && rd._veh.apmFirmware && rd._veh.multiRotor
+                                           ? SimpleReference.refValue("RC" + (index + 1) + "_REVERSED") : undefined
+                readonly property bool refDiffers: ref !== undefined && Number(ref) !== (on ? 1 : 0)
+                readonly property int shown: rd.shownValue(index, on)
                 visible: !!fact && (rd.values[index] > 0 || on)     // only channels with a signal (or already reversed)
-                SText { anchors.verticalCenter: parent.verticalCenter; text: rd.nameOf(index); size: 28; medium: true }
-                SStatusChip { visible: parent.on; anchors.right: tg.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Reversed"); level: "info" }
-                SToggle {
-                    id: tg
-                    objectName: "rev_" + (index + 1)
-                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    checked: parent.on
-                    opacity: parent.thr && !parent.on ? 0.4 : 1
-                    enabled: !(parent.thr && !parent.on) && !(rd._veh && rd._veh.armed)
-                    onToggled: { parent.fact.rawValue = checked ? 1 : 0 }
+                Item {
+                    width: parent.width; height: SimpleTheme.px(72)
+                    SText { anchors.verticalCenter: parent.verticalCenter; text: rd.nameOf(index); size: 28; medium: true }
+                    Row {
+                        anchors.right: tg.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
+                        spacing: SimpleTheme.px(8)
+                        SStatusChip { visible: revRow.ref !== undefined; level: revRow.refDiffers ? "warn" : "ok"
+                                      text: Number(revRow.ref) === 1 ? qsTr("Company: Reversed") : qsTr("Company: Normal") }
+                        SStatusChip { visible: revRow.on; text: qsTr("Reversed"); level: "info" }
+                    }
+                    SToggle {
+                        id: tg
+                        objectName: "rev_" + (index + 1)
+                        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        checked: revRow.on
+                        opacity: enabled ? 1 : 0.4
+                        enabled: !(revRow.thr && !revRow.on) && !(rd._veh && rd._veh.armed)
+                        onToggled: {
+                            if (revRow.role === "roll" || revRow.role === "pitch" || revRow.role === "yaw") rd.confirmCh = index
+                            else revRow.fact.rawValue = checked ? 1 : 0
+                        }
+                    }
+                }
+                // live bar as the drone reads it (sticks only)
+                Item {
+                    visible: revRow.role !== ""
+                    width: parent.width; height: SimpleTheme.px(40)
+                    Item {
+                        id: rbar
+                        width: parent.width - SimpleTheme.px(300); height: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
+                        Rectangle { anchors.fill: parent; radius: height / 2; color: SimpleTheme.surfaceControl }
+                        Rectangle { visible: revRow.shown > 0; height: parent.height; radius: height / 2; color: SimpleTheme.brandGreen
+                                    width: parent.width * Math.max(0, Math.min(1, (revRow.shown - 800) / 1400)) }
+                        Rectangle { x: parent.width / 2; width: SimpleTheme.px(3); height: SimpleTheme.px(28); y: -SimpleTheme.px(6); color: SimpleTheme.textSecondary }
+                    }
+                    SText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                            text: rd.rightText(revRow.role); size: 22; color: SimpleTheme.textSecondary }
+                }
+                // inline confirm for roll / pitch / yaw
+                Rectangle {
+                    visible: rd.confirmCh === index
+                    width: parent.width; height: cfCol.height + SimpleTheme.px(32)
+                    radius: SimpleTheme.px(16); color: SimpleTheme.tint(SimpleTheme.warn)
+                    border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
+                    Column {
+                        id: cfCol
+                        x: SimpleTheme.px(18); y: SimpleTheme.px(16); width: parent.width - SimpleTheme.px(36)
+                        spacing: SimpleTheme.px(12)
+                        SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
+                                text: (revRow.on ? qsTr("Set %1 back to normal? The drone then turns the other way for this stick. Check the bar before you fly.")
+                                                 : qsTr("Reverse %1? The drone then turns the other way for this stick. Check the bar before you fly.")).arg(rd.nameOf(index)) }
+                        Row {
+                            spacing: SimpleTheme.px(12)
+                            SButton { designHeight: 72; textSize: 24; text: qsTr("Cancel"); onClicked: rd.confirmCh = -1 }
+                            SButton { objectName: "revConfirm_" + (index + 1); designHeight: 72; textSize: 24; kind: "primary"
+                                      text: revRow.on ? qsTr("Normal") : qsTr("Reverse")
+                                      enabled_: !(rd._veh && rd._veh.armed)
+                                      onClicked: { revRow.fact.rawValue = revRow.on ? 0 : 1; rd.confirmCh = -1 } }
+                        }
+                    }
                 }
             }
         }
