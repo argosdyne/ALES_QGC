@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>Angiver hjemsted…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>Nødsituation</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>Faldskærmskommando sendt — hold øje med dronen</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9549,6 +9557,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>Sendes kun til kameraet, når videoen åbnes; vises ikke på skærme eller i logfiler. På Android gemmes det ukrypteret i appens indstillingsfil. Lad begge være tomme for at forbinde uden login.</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>Faldskærmen er slået fra på denne drone (CHUTE_ENABLED 0).</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>Udløs faldskærm</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>Motorerne stopper, og faldskærmen åbner. Brug den, når dronen ikke længere kan flyve sikkert. Den åbner kun under flyvning, mindst %1 oppe.</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>Motorerne stopper, og faldskærmen åbner. Brug den, når dronen ikke længere kan flyve sikkert. Den åbner kun under flyvning.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>Hold 3 s for at udløse faldskærmen</translation>
     </message>
 </context>
 </TS>

@@ -29,6 +29,7 @@ SimpleMapControls 1.0 SimpleMapControls.qml
 SimpleMyZones 1.0 SimpleMyZones.qml
 SimpleAltitudeSheet 1.0 SimpleAltitudeSheet.qml
 SHoldButton 1.0 SHoldButton.qml
+SParachuteCard 1.0 SParachuteCard.qml
 SPayloadCard 1.0 SPayloadCard.qml
 SimpleCameraSheet 1.0 SimpleCameraSheet.qml
 SimpleCameraAll 1.0 SimpleCameraAll.qml

@@ -948,34 +948,58 @@ Item {
         onLandRequested:  fly.openSheet("land")
         onModeRefused:    fly.toast(qsTr("This drone does not have the %1 flight mode.").arg(title), "danger")
     }
-    // S118 Emergency stop (Simple mode): hold 3 s = force disarm (GuidedActionsController actionEmergencyStop, 21196)
+    // S118 Emergency stop (Simple mode): hold 3 s = force disarm (GuidedActionsController actionEmergencyStop, 21196).
+    // S120 (round 6 #9): a drone with the parachute on gets "Deploy parachute" first; the sheet is then "Emergency".
     SPanel {
+        id: estopSheet
         visible: fly.sheet === "estop"
+        readonly property bool chute: chuteCard.on
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(68)
         width: SimpleTheme.px(980); height: estopCol.height + SimpleTheme.px(136)
         border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
-        title: qsTr("Emergency stop"); titleIcon: "power"
+        title: chute ? qsTr("Emergency") : qsTr("Emergency stop"); titleIcon: "power"
         titleColor: SimpleTheme.textDanger; titleIconColor: SimpleTheme.textDanger
         onCloseRequested: fly.closeSheet()
         Column {
             id: estopCol
             width: parent.width
             spacing: SimpleTheme.px(16)
-            SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
-                    text: qsTr("The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.") }
-            Row {
-                spacing: SimpleTheme.px(12)
-                SIcon { name: "info"; size: 28; color: SimpleTheme.textSecondary }
-                SText { width: estopCol.width - SimpleTheme.px(40); wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary
-                        text: qsTr("Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.") }
+            SParachuteCard {
+                id: chuteCard
+                width: parent.width; height: implicitHeight
+                vehicle: fly._veh
+                canDeploy: !!fly._veh && fly._veh.armed && vs.flying && !vs.lost
+                onDeployed: { fly.closeSheet(); fly.toast(qsTr("Parachute command sent — watch the drone"), "danger") }
             }
-            SHoldButton {
-                objectName: "emergencyStopHold"
-                width: parent.width; designHeight: 88; holdMs: 3000
-                text: qsTr("Hold 3 s to stop the motors")
-                enabled_: !!fly._veh && fly._veh.armed && !vs.lost
-                onActivated: { fly._act(fly._guided.actionEmergencyStop); fly.closeSheet(); fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+            // emergency stop: plain in S118, a red card under the parachute in S120
+            Rectangle {
+                width: parent.width; height: stopCol.height + (estopSheet.chute ? SimpleTheme.px(44) : 0)
+                radius: SimpleTheme.px(16)
+                color: estopSheet.chute ? SimpleTheme.tint(SimpleTheme.danger) : "transparent"
+                border.width: estopSheet.chute ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
+                Column {
+                    id: stopCol
+                    readonly property real pad: estopSheet.chute ? SimpleTheme.px(28) : 0
+                    x: pad; y: estopSheet.chute ? SimpleTheme.px(22) : 0; width: parent.width - 2 * pad
+                    spacing: SimpleTheme.px(16)
+                    SText { visible: estopSheet.chute; text: qsTr("Emergency stop"); size: 30; medium: true; color: SimpleTheme.textDanger }
+                    SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
+                            text: qsTr("The motors stop at once — in flight the drone falls. Use it only to prevent a collision or injury.") }
+                    Row {
+                        spacing: SimpleTheme.px(12)
+                        SIcon { name: "info"; size: 28; color: SimpleTheme.textSecondary }
+                        SText { width: stopCol.width - SimpleTheme.px(40); wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary
+                                text: qsTr("Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.") }
+                    }
+                    SHoldButton {
+                        objectName: "emergencyStopHold"
+                        width: parent.width; designHeight: 88; holdMs: 3000
+                        text: qsTr("Hold 3 s to stop the motors")
+                        enabled_: !!fly._veh && fly._veh.armed && !vs.lost
+                        onActivated: { fly._act(fly._guided.actionEmergencyStop); fly.closeSheet(); fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+                    }
+                }
             }
         }
     }
@@ -987,6 +1011,7 @@ Item {
         guided: fly._guided
         homeCheck: tapMenu.homeBlockAt
         onCloseRequested: fly.closeSheet()
+        onParachuteDeployed: { fly.closeSheet(); fly.toast(qsTr("Parachute command sent — watch the drone"), "danger") }
     }
     SimpleChipDetail {
         visible: fly.sheet === "chip"

@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>Definindo o ponto de origem…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>Emergência</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>Comando do paraquedas enviado — observe o drone</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9549,6 +9557,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>Enviados à câmera só quando o vídeo abre; não aparecem nas telas nem nos registros. No Android ficam no arquivo de configurações do app sem criptografia. Deixe ambos vazios para conectar sem login.</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>O paraquedas está desligado neste drone (CHUTE_ENABLED 0).</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>Acionar paraquedas</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>Os motores param e o paraquedas abre. Use quando o drone não puder mais voar com segurança. Ele só abre em voo, a pelo menos %1 de altura.</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>Os motores param e o paraquedas abre. Use quando o drone não puder mais voar com segurança. Ele só abre em voo.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>Segure 3 s para acionar o paraquedas</translation>
     </message>
 </context>
 </TS>

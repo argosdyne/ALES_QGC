@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>홈 위치 설정 중…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>비상 조치</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>낙하산 명령을 보냈습니다 — 드론을 지켜보세요</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9541,6 +9549,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>영상을 열 때만 카메라로 보냅니다. 화면과 로그에는 나오지 않습니다. Android에서는 앱 설정 파일에 암호화 없이 보관됩니다. 로그인 없이 연결하려면 둘 다 비워 두세요.</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>이 드론은 낙하산이 꺼져 있습니다 (CHUTE_ENABLED 0).</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>낙하산 펼치기</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>모터가 멈추고 낙하산이 펴집니다. 드론이 더 이상 안전하게 날 수 없을 때 쓰세요. 비행 중, 최소 높이 %1 이상에서만 펴집니다.</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>모터가 멈추고 낙하산이 펴집니다. 드론이 더 이상 안전하게 날 수 없을 때 쓰세요. 비행 중에만 펴집니다.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>3초 눌러 낙하산 펼치기</translation>
     </message>
 </context>
 </TS>

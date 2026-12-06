@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>Đang đặt Home Point…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>Khẩn cấp</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>Đã gửi lệnh dù — hãy theo dõi drone</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9541,6 +9549,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>Chỉ gửi đến camera khi mở video; không hiện trên màn hình hay trong nhật ký. Trên Android được lưu trong tệp cài đặt của ứng dụng mà không mã hóa. Để trống cả hai để kết nối không cần đăng nhập.</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>Dù đang tắt trên drone này (CHUTE_ENABLED 0).</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>Bung dù</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>Động cơ dừng và dù bung ra. Chỉ dùng khi drone không thể bay an toàn nữa. Dù chỉ bung khi đang bay, ở độ cao ít nhất %1.</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>Động cơ dừng và dù bung ra. Chỉ dùng khi drone không thể bay an toàn nữa. Dù chỉ bung khi đang bay.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>Giữ 3 giây để bung dù</translation>
     </message>
 </context>
 </TS>

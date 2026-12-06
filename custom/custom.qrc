@@ -157,6 +157,7 @@
         <file alias="SimpleMyZones.qml">res/Simple/SimpleMyZones.qml</file>
         <file alias="SimpleAltitudeSheet.qml">res/Simple/SimpleAltitudeSheet.qml</file>
         <file alias="SHoldButton.qml">res/Simple/SHoldButton.qml</file>
+        <file alias="SParachuteCard.qml">res/Simple/SParachuteCard.qml</file>
         <file alias="SPayloadCard.qml">res/Simple/SPayloadCard.qml</file>
         <file alias="SimplePayloadPrefs.qml">res/Simple/SimplePayloadPrefs.qml</file>
         <file alias="SimpleCameraSheet.qml">res/Simple/SimpleCameraSheet.qml</file>

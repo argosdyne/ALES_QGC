@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>ホームポイントを設定中…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>緊急対応</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>パラシュートのコマンドを送信しました — ドローンを見てください</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9541,6 +9549,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>映像を開くときだけカメラに送信します。画面やログには表示されません。Android ではアプリの設定ファイルに暗号化なしで保存されます。サインインなしで接続するには両方を空欄にしてください。</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>このドローンのパラシュートはオフです (CHUTE_ENABLED 0)。</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>パラシュートを開く</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>モーターが停止し、パラシュートが開きます。ドローンが安全に飛べなくなったときに使ってください。飛行中、高さ %1 以上でのみ開きます。</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>モーターが停止し、パラシュートが開きます。ドローンが安全に飛べなくなったときに使ってください。飛行中のみ開きます。</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>3秒長押しでパラシュートを開く</translation>
     </message>
 </context>
 </TS>

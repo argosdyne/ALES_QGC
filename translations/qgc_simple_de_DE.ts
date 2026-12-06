@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>Startpunkt wird gesetzt…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>Notfall</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>Fallschirmbefehl gesendet — Drohne beobachten</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9549,6 +9557,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>Wird nur beim Öffnen des Videos an die Kamera gesendet; nicht auf Bildschirmen oder in Protokollen. Unter Android unverschlüsselt in der Einstellungsdatei der App. Beide leer lassen, um ohne Anmeldung zu verbinden.</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>Der Fallschirm ist bei dieser Drohne aus (CHUTE_ENABLED 0).</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>Fallschirm auslösen</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>Die Motoren stoppen und der Fallschirm öffnet sich. Nur verwenden, wenn die Drohne nicht mehr sicher fliegen kann. Er öffnet sich nur im Flug, ab mindestens %1 Höhe.</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>Die Motoren stoppen und der Fallschirm öffnet sich. Nur verwenden, wenn die Drohne nicht mehr sicher fliegen kann. Er öffnet sich nur im Flug.</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>3 s halten, um den Fallschirm auszulösen</translation>
     </message>
 </context>
 </TS>

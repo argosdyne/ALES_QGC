@@ -1,7 +1,8 @@
 /****************************************************************************
  * AQGC Simple UI — S78 Fly › More actions (Advanced mode, Figma 129:39962, 2026-11-17).
  * Arm motors (on the ground only, no take-off: service / tests), Emergency stop (hold 3 s, motors off at once — the
- * drone falls), Change speed, Set home here, Messages (raw flight controller text). Every action goes through the
+ * drone falls; S120 Deploy parachute above it when the drone has one), Change speed, Set home here, Messages (raw
+ * flight controller text). Every action goes through the
  * classic GuidedActionsController (executeAction), as in the classic fly view.
  * S96 (Figma 169:45516, 2026-11-18): Custom actions from the file set in Settings › Fly screen (CustomActionManager,
  * same as the classic action list); each button asks once, then CustomAction.sendTo(vehicle).
@@ -18,6 +19,7 @@ SPanel {
     property var guided: null
     property var homeCheck: null        // function(coordinate) -> [{ text, action }]: the S35 home checks (zones, fence)
     property var homeBlock: []          // reasons shown after a refused "Set home"
+    signal parachuteDeployed()
     readonly property var _veh: vs ? vs.vehicle : null
     title: qsTr("More actions")
     width: SimpleTheme.px(720)
@@ -59,6 +61,13 @@ SPanel {
                         onActivated: more.act(more.guided.actionArm)
                     }
                 }
+            }
+            // S120 (round 6 #9): parachute, for a drone with CHUTE_ENABLED (card when on, one line when off)
+            SParachuteCard {
+                width: col.width; height: implicitHeight
+                vehicle: more._veh
+                canDeploy: !!more.vs && !!more._veh && more._veh.armed && more.vs.flying && !more.vs.lost
+                onDeployed: more.parachuteDeployed()
             }
             // Emergency stop
             Rectangle {

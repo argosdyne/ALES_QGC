@@ -787,6 +787,14 @@
         <source>Setting the home point…</source>
         <translation>正在設定返航點…</translation>
     </message>
+    <message>
+        <source>Emergency</source>
+        <translation>緊急處置</translation>
+    </message>
+    <message>
+        <source>Parachute command sent — watch the drone</source>
+        <translation>已送出降落傘指令 — 請注意無人機</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9541,6 +9549,29 @@
     <message>
         <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
         <translation>僅在開啟影像時傳送給相機；不會顯示在畫面或記錄中。在 Android 上以未加密方式存放在 App 設定檔中。兩者都留空即可不登入連線。</translation>
+    </message>
+</context>
+<context>
+    <name>SParachuteCard</name>
+    <message>
+        <source>The parachute is off on this drone (CHUTE_ENABLED 0).</source>
+        <translation>這架無人機的降落傘已關閉 (CHUTE_ENABLED 0)。</translation>
+    </message>
+    <message>
+        <source>Deploy parachute</source>
+        <translation>開啟降落傘</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.</source>
+        <translation>馬達會停止並開啟降落傘。請在無人機無法再安全飛行時使用。僅在飛行中、高度至少 %1 時開啟。</translation>
+    </message>
+    <message>
+        <source>The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.</source>
+        <translation>馬達會停止並開啟降落傘。請在無人機無法再安全飛行時使用。僅在飛行中開啟。</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to deploy the parachute</source>
+        <translation>按住 3 秒開啟降落傘</translation>
     </message>
 </context>
 </TS>
