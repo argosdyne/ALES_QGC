@@ -19,6 +19,9 @@ Item {
                                                         property var distances: []; property real maxDistance: 0 }
         property string flightMode: "Guided"
         property string gotoFlightMode: "Guided"
+        // the menu reads the circle fence through a FactPanelController once parameters are ready (2dab808cf)
+        property bool apmFirmware: false
+        property QtObject parameterManager: QtObject { property bool parametersReady: false }
     }
     // vehicle-state double (SimpleVehicleState fields the menu uses)
     QtObject {
@@ -28,6 +31,8 @@ Item {
         property bool lost: false
         property bool connected: present && !lost
         property bool flying: true
+        // Go here only in the plain flying state, not while returning / landing (code review max finding 7)
+        property string state: flying ? "flying" : "ground"
     }
     QtObject {
         id: guided

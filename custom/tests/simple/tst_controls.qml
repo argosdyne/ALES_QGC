@@ -13,7 +13,8 @@ TestCase {
     name: "SimpleControls"
     when: windowShown
 
-    Component { id: stepperComp; SStepper { } }
+    // owner pattern: the stepper never writes `value` itself (5cc0a6937); its owner writes the source in onEdited
+    Component { id: stepperComp; SStepper { id: ownedStepper; onEdited: ownedStepper.value = value } }
     Component { id: slideComp;   SSlideConfirm { width: 640; text: "Slide to start" } }
     Component { id: segComp;     SSegmented { designWidth: 338; model: ["Metric", "Imperial"] } }
     Component { id: toggleComp;  SToggle { } }

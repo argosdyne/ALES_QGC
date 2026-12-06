@@ -1,1 +1,2 @@
 module QGroundControl.FactSystem
+FactPanelController 1.0 FactPanelController.qml
