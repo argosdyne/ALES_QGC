@@ -759,6 +759,10 @@
         <source>Altitude not changed: not available now.</source>
         <translation>未變更高度:目前無法使用。</translation>
     </message>
+    <message>
+        <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
+        <translation>未開始任務：無法確認無人機上的任務。請檢查計畫後重新傳送。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1247,6 +1251,18 @@
         <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
         <translation>任務中有未完成的項目(例如點數不足的區域)。請完成後再傳送。</translation>
     </message>
+    <message>
+        <source>A rally point or the way to it is in a no-fly zone (%1). Move the rally point.</source>
+        <translation>集結點或前往的路徑位於禁航區（%1）。請移動集結點。</translation>
+    </message>
+    <message>
+        <source>A rally point touches %1. Check that you may fly there.</source>
+        <translation>集結點碰到 %1。請確認你可在該處飛行。</translation>
+    </message>
+    <message>
+        <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
+        <translation>此計畫適用於其他機型。請在 App 中為這架無人機重新建立計畫。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1477,6 +1493,10 @@
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
         <translation>所有項目、圍欄與集結點（進階）</translation>
+    </message>
+    <message>
+        <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
+        <translation>目前的計畫尚未儲存在此平板上。新的任務會取代它。</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5570,10 @@
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
         <translation>相機影像未加密 · 相機登入資訊以加密方式儲存在此裝置(影像 › 相機登入)</translation>
     </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
+        <translation>相機影像未加密 · 相機登入資訊以未加密方式存放在此 App 的儲存空間（影像 › 相機登入）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>
@@ -5768,6 +5792,10 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>馬達開啟時鎖定</translation>
+    </message>
+    <message>
+        <source>camera sign-in</source>
+        <translation>相機登入</translation>
     </message>
 </context>
 <context>
@@ -8097,6 +8125,18 @@
         <source>Check &amp; send</source>
         <translation>檢查並傳送</translation>
     </message>
+    <message>
+        <source>Rally point not added: inside a no-fly zone (%1).</source>
+        <translation>未新增集結點：位於禁航區（%1）內。</translation>
+    </message>
+    <message>
+        <source>Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).</source>
+        <translation>項目編號 = 清單左側的編號（無人機的編號；一個航線樣式會使用多個編號）。</translation>
+    </message>
+    <message>
+        <source>Point %1 · in a no-fly zone</source>
+        <translation>點 %1 · 位於禁航區內</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -8482,6 +8522,10 @@
     <message>
         <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
         <translation>無法得知此檔案來自哪架無人機。校正值未勾選:僅在確定是本機時才勾選。</translation>
+    </message>
+    <message>
+        <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
+        <translation>圍欄、集結點與任務數量未勾選：會在傳送區域或任務時設定。</translation>
     </message>
 </context>
 <context>
@@ -9049,14 +9093,6 @@
         <translation>油門</translation>
     </message>
     <message>
-        <source>Centre = hover</source>
-        <translation>中間 = 懸停</translation>
-    </message>
-    <message>
-        <source>Full range</source>
-        <translation>全範圍</translation>
-    </message>
-    <message>
         <source>Buttons</source>
         <translation>按鈕</translation>
     </message>
@@ -9123,6 +9159,18 @@
     <message>
         <source>Start</source>
         <translation>開始</translation>
+    </message>
+    <message>
+        <source>These settings cannot be changed while the motors are on.</source>
+        <translation>馬達運轉時無法變更這些設定。</translation>
+    </message>
+    <message>
+        <source>Centre = zero throttle</source>
+        <translation>中間 = 油門 0</translation>
+    </message>
+    <message>
+        <source>Full down = zero throttle</source>
+        <translation>最下方 = 油門 0</translation>
     </message>
 </context>
 <context>
@@ -9457,6 +9505,14 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept only in this app's storage (not encrypted)</source>
+        <translation>%1 的使用者名稱與密碼 · 僅存放在此 App 的儲存空間（未加密）</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
+        <translation>僅在開啟影像時傳送給相機；不會顯示在畫面或記錄中。在 Android 上以未加密方式存放在 App 設定檔中。兩者都留空即可不登入連線。</translation>
     </message>
 </context>
 </TS>

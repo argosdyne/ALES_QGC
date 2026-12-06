@@ -759,6 +759,10 @@
         <source>Altitude not changed: not available now.</source>
         <translation>Altitude não alterada: indisponível agora.</translation>
     </message>
+    <message>
+        <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
+        <translation>Missão não iniciada: não foi possível confirmar a missão no drone. Verifique o plano e envie de novo.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1247,6 +1251,18 @@
         <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
         <translation>Um item da missão não está completo (ex.: uma área com poucos pontos). Termine-o e envie.</translation>
     </message>
+    <message>
+        <source>A rally point or the way to it is in a no-fly zone (%1). Move the rally point.</source>
+        <translation>Um ponto de reunião ou o caminho até ele está em uma zona proibida (%1). Mova o ponto de reunião.</translation>
+    </message>
+    <message>
+        <source>A rally point touches %1. Check that you may fly there.</source>
+        <translation>Um ponto de reunião toca %1. Verifique se você pode voar ali.</translation>
+    </message>
+    <message>
+        <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
+        <translation>Este plano é para outro tipo de drone. Faça o plano de novo no app para este drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1477,6 +1493,10 @@
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
         <translation>Todos os itens, geocerca e pontos de reunião (Avançado)</translation>
+    </message>
+    <message>
+        <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
+        <translation>O plano atual não está salvo neste tablet. A nova missão o substitui.</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5570,10 @@
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
         <translation>O vídeo da câmera não é criptografado · o login da câmera fica criptografado neste dispositivo (Vídeo › Login da câmera)</translation>
     </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
+        <translation>Vídeo da câmera não criptografado · o login da câmera fica no armazenamento deste app, sem criptografia (Vídeo › Login da câmera)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>
@@ -5768,6 +5792,10 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Bloqueado enquanto os motores estão ligados</translation>
+    </message>
+    <message>
+        <source>camera sign-in</source>
+        <translation>login da câmera</translation>
     </message>
 </context>
 <context>
@@ -8100,6 +8128,18 @@
         <source>Check &amp; send</source>
         <translation>Verificar e enviar</translation>
     </message>
+    <message>
+        <source>Rally point not added: inside a no-fly zone (%1).</source>
+        <translation>Ponto de reunião não adicionado: dentro de uma zona proibida (%1).</translation>
+    </message>
+    <message>
+        <source>Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).</source>
+        <translation>Número do item = o número à esquerda da lista (numeração do drone; um padrão usa vários números).</translation>
+    </message>
+    <message>
+        <source>Point %1 · in a no-fly zone</source>
+        <translation>Ponto %1 · em zona proibida</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -8490,6 +8530,10 @@
     <message>
         <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
         <translation>O arquivo não indica de qual drone é. Os valores de calibração não estão marcados: marque-os só se forem deste drone.</translation>
+    </message>
+    <message>
+        <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
+        <translation>Contagens de geocerca, pontos de reunião e missão não marcadas: elas são definidas ao enviar zonas ou uma missão.</translation>
     </message>
 </context>
 <context>
@@ -9057,14 +9101,6 @@
         <translation>Acelerador</translation>
     </message>
     <message>
-        <source>Centre = hover</source>
-        <translation>Centro = estacionário</translation>
-    </message>
-    <message>
-        <source>Full range</source>
-        <translation>Faixa completa</translation>
-    </message>
-    <message>
         <source>Buttons</source>
         <translation>Botões</translation>
     </message>
@@ -9131,6 +9167,18 @@
     <message>
         <source>Start</source>
         <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>These settings cannot be changed while the motors are on.</source>
+        <translation>Estas configurações não podem ser alteradas com os motores ligados.</translation>
+    </message>
+    <message>
+        <source>Centre = zero throttle</source>
+        <translation>Centro = aceleração zero</translation>
+    </message>
+    <message>
+        <source>Full down = zero throttle</source>
+        <translation>Totalmente abaixo = aceleração zero</translation>
     </message>
 </context>
 <context>
@@ -9465,6 +9513,14 @@
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept only in this app's storage (not encrypted)</source>
+        <translation>Usuário e senha da %1 · guardados só no armazenamento deste app (sem criptografia)</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
+        <translation>Enviados à câmera só quando o vídeo abre; não aparecem nas telas nem nos registros. No Android ficam no arquivo de configurações do app sem criptografia. Deixe ambos vazios para conectar sem login.</translation>
     </message>
 </context>
 </TS>

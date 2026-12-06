@@ -759,6 +759,10 @@
         <source>Altitude not changed: not available now.</source>
         <translation>Chưa đổi độ cao: hiện không khả dụng.</translation>
     </message>
+    <message>
+        <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
+        <translation>Chưa bắt đầu nhiệm vụ: không xác nhận được nhiệm vụ trên drone. Kiểm tra kế hoạch và gửi lại.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1247,6 +1251,18 @@
         <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
         <translation>Một mục của nhiệm vụ chưa hoàn tất (ví dụ: vùng có quá ít điểm). Hoàn tất rồi gửi.</translation>
     </message>
+    <message>
+        <source>A rally point or the way to it is in a no-fly zone (%1). Move the rally point.</source>
+        <translation>Một điểm tập kết hoặc đường đến đó nằm trong vùng cấm bay (%1). Hãy di chuyển điểm tập kết.</translation>
+    </message>
+    <message>
+        <source>A rally point touches %1. Check that you may fly there.</source>
+        <translation>Một điểm tập kết chạm vào %1. Kiểm tra xem bạn có được bay ở đó không.</translation>
+    </message>
+    <message>
+        <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
+        <translation>Kế hoạch này dành cho loại drone khác. Hãy tạo lại kế hoạch trong ứng dụng cho drone này.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1477,6 +1493,10 @@
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
         <translation>Mọi mục, geofence và điểm tập kết (Nâng cao)</translation>
+    </message>
+    <message>
+        <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
+        <translation>Kế hoạch hiện tại chưa được lưu trên máy tính bảng này. Nhiệm vụ mới sẽ thay thế nó.</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5570,10 @@
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
         <translation>Video camera không được mã hóa · thông tin đăng nhập camera được lưu mã hóa trên thiết bị này (Video › Đăng nhập camera)</translation>
     </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
+        <translation>Video camera không mã hóa · đăng nhập camera được lưu trong bộ nhớ của ứng dụng, không mã hóa (Video › Đăng nhập camera)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>
@@ -5768,6 +5792,10 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Bị khóa khi động cơ đang bật</translation>
+    </message>
+    <message>
+        <source>camera sign-in</source>
+        <translation>đăng nhập camera</translation>
     </message>
 </context>
 <context>
@@ -8097,6 +8125,18 @@
         <source>Check &amp; send</source>
         <translation>Kiểm tra &amp; gửi</translation>
     </message>
+    <message>
+        <source>Rally point not added: inside a no-fly zone (%1).</source>
+        <translation>Chưa thêm điểm tập kết: nằm trong vùng cấm bay (%1).</translation>
+    </message>
+    <message>
+        <source>Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).</source>
+        <translation>Số mục = số bên trái danh sách (số thứ tự của drone; một mẫu dùng nhiều số).</translation>
+    </message>
+    <message>
+        <source>Point %1 · in a no-fly zone</source>
+        <translation>Điểm %1 · trong vùng cấm bay</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -8482,6 +8522,10 @@
     <message>
         <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
         <translation>Tệp không cho biết là của drone nào. Các giá trị hiệu chỉnh không được chọn: chỉ chọn nếu là của drone này.</translation>
+    </message>
+    <message>
+        <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
+        <translation>Chưa chọn số lượng geofence, điểm tập kết và nhiệm vụ: chúng được đặt khi gửi vùng hoặc nhiệm vụ.</translation>
     </message>
 </context>
 <context>
@@ -9049,14 +9093,6 @@
         <translation>Ga</translation>
     </message>
     <message>
-        <source>Centre = hover</source>
-        <translation>Giữa = giữ vị trí</translation>
-    </message>
-    <message>
-        <source>Full range</source>
-        <translation>Toàn dải</translation>
-    </message>
-    <message>
         <source>Buttons</source>
         <translation>Nút</translation>
     </message>
@@ -9123,6 +9159,18 @@
     <message>
         <source>Start</source>
         <translation>Bắt đầu</translation>
+    </message>
+    <message>
+        <source>These settings cannot be changed while the motors are on.</source>
+        <translation>Không thể thay đổi các cài đặt này khi động cơ đang chạy.</translation>
+    </message>
+    <message>
+        <source>Centre = zero throttle</source>
+        <translation>Giữa = ga bằng 0</translation>
+    </message>
+    <message>
+        <source>Full down = zero throttle</source>
+        <translation>Dưới cùng = ga bằng 0</translation>
     </message>
 </context>
 <context>
@@ -9457,6 +9505,14 @@
     <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept only in this app's storage (not encrypted)</source>
+        <translation>Tên người dùng và mật khẩu của %1 · chỉ lưu trong bộ nhớ của ứng dụng (không mã hóa)</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
+        <translation>Chỉ gửi đến camera khi mở video; không hiện trên màn hình hay trong nhật ký. Trên Android được lưu trong tệp cài đặt của ứng dụng mà không mã hóa. Để trống cả hai để kết nối không cần đăng nhập.</translation>
     </message>
 </context>
 </TS>

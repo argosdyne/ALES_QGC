@@ -759,6 +759,10 @@
         <source>Altitude not changed: not available now.</source>
         <translation>높이를 바꾸지 않았습니다: 지금은 사용할 수 없습니다.</translation>
     </message>
+    <message>
+        <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
+        <translation>미션을 시작하지 않았습니다: 드론의 미션을 확인할 수 없습니다. 계획을 확인하고 다시 전송하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1247,6 +1251,18 @@
         <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
         <translation>미션에 완성되지 않은 항목이 있습니다(예: 점이 부족한 영역). 완성한 뒤 보내세요.</translation>
     </message>
+    <message>
+        <source>A rally point or the way to it is in a no-fly zone (%1). Move the rally point.</source>
+        <translation>집결점 또는 가는 길이 비행 금지 구역(%1)에 있습니다. 집결점을 옮기세요.</translation>
+    </message>
+    <message>
+        <source>A rally point touches %1. Check that you may fly there.</source>
+        <translation>집결점이 %1에 닿습니다. 그곳에서 비행해도 되는지 확인하세요.</translation>
+    </message>
+    <message>
+        <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
+        <translation>다른 기종용 미션입니다. 이 드론에 맞게 앱에서 다시 만드세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1477,6 +1493,10 @@
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
         <translation>모든 항목, 펜스, 집결점 (고급)</translation>
+    </message>
+    <message>
+        <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
+        <translation>현재 계획은 이 태블릿에 저장되지 않았습니다. 새 미션이 이 계획을 대신합니다.</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5570,10 @@
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
         <translation>카메라 영상은 암호화되지 않음 · 카메라 로그인은 이 기기에 암호화되어 저장됨(영상 › 카메라 로그인)</translation>
     </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
+        <translation>카메라 영상은 암호화되지 않음 · 카메라 로그인은 이 앱 저장소에 암호화 없이 보관 (영상 › 카메라 로그인)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>
@@ -5768,6 +5792,10 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>모터가 켜져 있는 동안 잠금</translation>
+    </message>
+    <message>
+        <source>camera sign-in</source>
+        <translation>카메라 로그인</translation>
     </message>
 </context>
 <context>
@@ -8097,6 +8125,18 @@
         <source>Check &amp; send</source>
         <translation>확인 및 전송</translation>
     </message>
+    <message>
+        <source>Rally point not added: inside a no-fly zone (%1).</source>
+        <translation>집결점을 추가하지 않았습니다: 비행 금지 구역(%1) 안입니다.</translation>
+    </message>
+    <message>
+        <source>Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).</source>
+        <translation>항목 번호 = 목록 왼쪽의 번호 (드론의 번호, 패턴은 여러 번호를 씀).</translation>
+    </message>
+    <message>
+        <source>Point %1 · in a no-fly zone</source>
+        <translation>지점 %1 · 비행 금지 구역 안</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -8482,6 +8522,10 @@
     <message>
         <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
         <translation>어느 드론의 파일인지 알 수 없습니다. 보정값은 선택하지 않았습니다. 이 드론의 파일일 때만 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
+        <translation>펜스 · 집결점 · 미션 개수는 체크하지 않았습니다: 구역이나 미션을 보낼 때 정해집니다.</translation>
     </message>
 </context>
 <context>
@@ -9049,14 +9093,6 @@
         <translation>스로틀</translation>
     </message>
     <message>
-        <source>Centre = hover</source>
-        <translation>가운데 = 호버</translation>
-    </message>
-    <message>
-        <source>Full range</source>
-        <translation>전체 범위</translation>
-    </message>
-    <message>
         <source>Buttons</source>
         <translation>버튼</translation>
     </message>
@@ -9123,6 +9159,18 @@
     <message>
         <source>Start</source>
         <translation>시작</translation>
+    </message>
+    <message>
+        <source>These settings cannot be changed while the motors are on.</source>
+        <translation>모터가 켜져 있는 동안에는 이 설정을 바꿀 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Centre = zero throttle</source>
+        <translation>중앙 = 스로틀 0</translation>
+    </message>
+    <message>
+        <source>Full down = zero throttle</source>
+        <translation>아래 끝 = 스로틀 0</translation>
     </message>
 </context>
 <context>
@@ -9457,6 +9505,14 @@
     <message>
         <source>Cancel</source>
         <translation>취소</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept only in this app's storage (not encrypted)</source>
+        <translation>%1의 사용자 이름과 비밀번호 · 이 앱 저장소에만 보관 (암호화 안 됨)</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
+        <translation>영상을 열 때만 카메라로 보냅니다. 화면과 로그에는 나오지 않습니다. Android에서는 앱 설정 파일에 암호화 없이 보관됩니다. 로그인 없이 연결하려면 둘 다 비워 두세요.</translation>
     </message>
 </context>
 </TS>

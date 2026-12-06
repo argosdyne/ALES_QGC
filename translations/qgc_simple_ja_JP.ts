@@ -759,6 +759,10 @@
         <source>Altitude not changed: not available now.</source>
         <translation>高度は変更されていません: 現在は利用できません。</translation>
     </message>
+    <message>
+        <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
+        <translation>ミッションを開始しませんでした: ドローンのミッションを確認できません。計画を確認して再送信してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1247,6 +1251,18 @@
         <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
         <translation>ミッションに未完成の項目があります(例: 点が足りないエリア)。完成させてから送信してください。</translation>
     </message>
+    <message>
+        <source>A rally point or the way to it is in a no-fly zone (%1). Move the rally point.</source>
+        <translation>ラリーポイントまたはそこへの経路が飛行禁止ゾーン(%1)にあります。ラリーポイントを移動してください。</translation>
+    </message>
+    <message>
+        <source>A rally point touches %1. Check that you may fly there.</source>
+        <translation>ラリーポイントが %1 にかかっています。そこで飛行してよいか確認してください。</translation>
+    </message>
+    <message>
+        <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
+        <translation>この計画は別の機種用です。このドローン用にアプリで計画を作り直してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1477,6 +1493,10 @@
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
         <translation>すべての項目、フェンス、ラリーポイント（詳細）</translation>
+    </message>
+    <message>
+        <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
+        <translation>現在の計画はこのタブレットに保存されていません。新しいミッションに置き換わります。</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5570,10 @@
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
         <translation>カメラ映像は暗号化されません · カメラのサインイン情報はこの端末に暗号化して保存(映像 › カメラのサインイン)</translation>
     </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
+        <translation>カメラ映像は暗号化されません · カメラのサインインはこのアプリの保存領域に暗号化なしで保存 (映像 › カメラのサインイン)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>
@@ -5768,6 +5792,10 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>モーター回転中はロック</translation>
+    </message>
+    <message>
+        <source>camera sign-in</source>
+        <translation>カメラのサインイン</translation>
     </message>
 </context>
 <context>
@@ -8097,6 +8125,18 @@
         <source>Check &amp; send</source>
         <translation>確認と送信</translation>
     </message>
+    <message>
+        <source>Rally point not added: inside a no-fly zone (%1).</source>
+        <translation>ラリーポイントを追加しませんでした: 飛行禁止ゾーン(%1)の中です。</translation>
+    </message>
+    <message>
+        <source>Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).</source>
+        <translation>項目番号 = リスト左の番号 (ドローンの番号。パターンは複数の番号を使います)。</translation>
+    </message>
+    <message>
+        <source>Point %1 · in a no-fly zone</source>
+        <translation>ポイント %1 · 飛行禁止ゾーン内</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -8482,6 +8522,10 @@
     <message>
         <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
         <translation>このファイルがどの機体のものか分かりません。キャリブレーション値はチェックしていません。この機体のファイルの場合だけチェックしてください。</translation>
+    </message>
+    <message>
+        <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
+        <translation>フェンス・ラリーポイント・ミッションの個数はチェックしていません: ゾーンやミッションを送信するときに決まります。</translation>
     </message>
 </context>
 <context>
@@ -9049,14 +9093,6 @@
         <translation>スロットル</translation>
     </message>
     <message>
-        <source>Centre = hover</source>
-        <translation>中央 = ホバリング</translation>
-    </message>
-    <message>
-        <source>Full range</source>
-        <translation>全範囲</translation>
-    </message>
-    <message>
         <source>Buttons</source>
         <translation>ボタン</translation>
     </message>
@@ -9123,6 +9159,18 @@
     <message>
         <source>Start</source>
         <translation>開始</translation>
+    </message>
+    <message>
+        <source>These settings cannot be changed while the motors are on.</source>
+        <translation>モーターが回っている間はこの設定を変更できません。</translation>
+    </message>
+    <message>
+        <source>Centre = zero throttle</source>
+        <translation>中央 = スロットル 0</translation>
+    </message>
+    <message>
+        <source>Full down = zero throttle</source>
+        <translation>一番下 = スロットル 0</translation>
     </message>
 </context>
 <context>
@@ -9457,6 +9505,14 @@
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept only in this app's storage (not encrypted)</source>
+        <translation>%1 のユーザー名とパスワード · このアプリの保存領域のみ (暗号化なし)</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
+        <translation>映像を開くときだけカメラに送信します。画面やログには表示されません。Android ではアプリの設定ファイルに暗号化なしで保存されます。サインインなしで接続するには両方を空欄にしてください。</translation>
     </message>
 </context>
 </TS>

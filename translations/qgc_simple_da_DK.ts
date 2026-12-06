@@ -759,6 +759,10 @@
         <source>Altitude not changed: not available now.</source>
         <translation>Højden er ikke ændret: ikke tilgængelig nu.</translation>
     </message>
+    <message>
+        <source>Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again.</source>
+        <translation>Missionen er ikke startet: Missionen på dronen kunne ikke bekræftes. Tjek planen, og send den igen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1247,6 +1251,18 @@
         <source>An item of the mission is not complete (e.g. an area with too few points). Finish it, then send.</source>
         <translation>Et element i missionen er ikke færdigt (f.eks. et område med for få punkter). Gør det færdigt, og send derefter.</translation>
     </message>
+    <message>
+        <source>A rally point or the way to it is in a no-fly zone (%1). Move the rally point.</source>
+        <translation>Et samlepunkt eller vejen dertil ligger i en flyveforbudszone (%1). Flyt samlepunktet.</translation>
+    </message>
+    <message>
+        <source>A rally point touches %1. Check that you may fly there.</source>
+        <translation>Et samlepunkt berører %1. Tjek, at du må flyve der.</translation>
+    </message>
+    <message>
+        <source>This plan is for another drone type. Make the plan again in the app for this drone.</source>
+        <translation>Denne plan er til en anden dronetype. Lav planen igen i appen til denne drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1477,6 +1493,10 @@
     <message>
         <source>Every item, fence and rally points (Advanced)</source>
         <translation>Alle elementer, geofence og samlepunkter (avanceret)</translation>
+    </message>
+    <message>
+        <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
+        <translation>Den aktuelle plan er ikke gemt på denne tablet. Den nye mission erstatter den.</translation>
     </message>
 </context>
 <context>
@@ -5550,6 +5570,10 @@
         <source>Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)</source>
         <translation>Kameravideo er ikke krypteret · kameralogin gemmes krypteret på denne enhed (Video › Kameralogin)</translation>
     </message>
+    <message>
+        <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
+        <translation>Kameravideo er ikke krypteret · kameralogin gemmes ukrypteret i appens lager (Video › Kameralogin)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>
@@ -5768,6 +5792,10 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Låst, mens motorerne er tændt</translation>
+    </message>
+    <message>
+        <source>camera sign-in</source>
+        <translation>kameralogin</translation>
     </message>
 </context>
 <context>
@@ -8100,6 +8128,18 @@
         <source>Check &amp; send</source>
         <translation>Kontrollér &amp; send</translation>
     </message>
+    <message>
+        <source>Rally point not added: inside a no-fly zone (%1).</source>
+        <translation>Samlepunkt ikke tilføjet: inde i en flyveforbudszone (%1).</translation>
+    </message>
+    <message>
+        <source>Item number = the number on the left of the list (the drone's numbering; a pattern uses several numbers).</source>
+        <translation>Elementnummer = nummeret til venstre i listen (dronens nummerering; et mønster bruger flere numre).</translation>
+    </message>
+    <message>
+        <source>Point %1 · in a no-fly zone</source>
+        <translation>Punkt %1 · i en flyveforbudszone</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -8490,6 +8530,10 @@
     <message>
         <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
         <translation>Filen angiver ikke, hvilken drone den er fra. Kalibreringsværdier er ikke markeret: markér dem kun for denne drone.</translation>
+    </message>
+    <message>
+        <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
+        <translation>Antal for geofence, samlepunkter og mission er ikke markeret: de sættes, når zoner eller en mission sendes.</translation>
     </message>
 </context>
 <context>
@@ -9057,14 +9101,6 @@
         <translation>Gas</translation>
     </message>
     <message>
-        <source>Centre = hover</source>
-        <translation>Midte = svæv</translation>
-    </message>
-    <message>
-        <source>Full range</source>
-        <translation>Fuldt område</translation>
-    </message>
-    <message>
         <source>Buttons</source>
         <translation>Knapper</translation>
     </message>
@@ -9131,6 +9167,18 @@
     <message>
         <source>Start</source>
         <translation>Start</translation>
+    </message>
+    <message>
+        <source>These settings cannot be changed while the motors are on.</source>
+        <translation>Disse indstillinger kan ikke ændres, mens motorerne kører.</translation>
+    </message>
+    <message>
+        <source>Centre = zero throttle</source>
+        <translation>Midte = intet gas</translation>
+    </message>
+    <message>
+        <source>Full down = zero throttle</source>
+        <translation>Helt nede = intet gas</translation>
     </message>
 </context>
 <context>
@@ -9465,6 +9513,14 @@
     <message>
         <source>Cancel</source>
         <translation>Annuller</translation>
+    </message>
+    <message>
+        <source>User name and password of the %1 · kept only in this app's storage (not encrypted)</source>
+        <translation>Brugernavn og adgangskode til %1 · gemmes kun i appens lager (ikke krypteret)</translation>
+    </message>
+    <message>
+        <source>Sent to the camera only when the video opens; not shown on screens or in logs. On Android it is kept in the app settings file without encryption. Leave both empty to connect without a sign-in.</source>
+        <translation>Sendes kun til kameraet, når videoen åbnes; vises ikke på skærme eller i logfiler. På Android gemmes det ukrypteret i appens indstillingsfil. Lad begge være tomme for at forbinde uden login.</translation>
     </message>
 </context>
 </TS>
