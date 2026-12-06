@@ -2676,6 +2676,10 @@
         <source>URL</source>
         <translation>URL</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Gesperrt, solange die Motoren an sind</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -7858,6 +7862,10 @@
     <message>
         <source>FPV camera</source>
         <translation>FPV-Kamera</translation>
+    </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>Gesperrt, solange die Motoren an sind</translation>
     </message>
 </context>
 <context>

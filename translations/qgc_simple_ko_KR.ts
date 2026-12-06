@@ -2676,6 +2676,10 @@
         <source>URL</source>
         <translation>URL</translation>
     </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>모터가 켜져 있는 동안 잠금</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -7856,6 +7860,10 @@
     <message>
         <source>FPV camera</source>
         <translation>FPV 카메라</translation>
+    </message>
+    <message>
+        <source>Locked while the motors are on</source>
+        <translation>모터가 켜져 있는 동안 잠금</translation>
     </message>
 </context>
 <context>
