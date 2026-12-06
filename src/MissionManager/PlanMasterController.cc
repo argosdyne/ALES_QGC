@@ -309,6 +309,13 @@ void PlanMasterController::_sendRallyPointsComplete(bool error)
     qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle Rally Point send complete";
     if (_sendPlanRally) {
         _sendPlanRally = false;
+        // Simple UI: a plan the drone refused (or that a dropout cut off) is not on the drone. The send cleared dirty at
+        // its start; set again, the editor keeps the plan when the drone is power-cycled or the link returns and the
+        // re-read finds only home (MissionController keepUnsentSimplePlan; code review round 5, cut V06). Advanced
+        // mode and the fly view are unchanged.
+        if ((_sendMissionError || _sendFenceError || error) && !_flyView && !qgcApp()->toolbox()->corePlugin()->showAdvancedUI()) {
+            setDirty(true);
+        }
         emit sendPlanComplete(_sendMissionError, _sendFenceError, error);
     }
     if (_deleteWhenSendCompleted) {
