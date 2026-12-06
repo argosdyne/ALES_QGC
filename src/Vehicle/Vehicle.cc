@@ -3571,10 +3571,24 @@ void Vehicle::_clearPendingMavCommand(int targetCompId, MAV_CMD command)
     if (index < 0) {
         return;
     }
-    qCDebug(VehicleLog) << "Clearing pending mav command" << command << "compId" << targetCompId;
-    // Drop without invoking the previous result handler. A superseded aux-31 LOW release must not
-    // schedule another release while this HIGH stop is being sent.
-    _mavCommandList.removeAt(index);
+    qCDebug(VehicleLog) << "Superseding pending mav command" << command << "compId" << targetCompId;
+    // Not removed: the command may already be on its way, and its late ACK carries only (component, command). Kept as
+    // a silent "superseded" entry (no handler, no error, no retry) it takes that ACK, so the emergency stop's own
+    // entry waits for the stop's ACK (code review round 5, cut V04: a late ARM ACK closed the stop entry as accepted
+    // although the stop was lost). A superseded aux-31 LOW release must not schedule another release either.
+    MavCommandListEntry_t& entry = _mavCommandList[index];
+    entry.superseded     = true;
+    entry.ackHandlerInfo = {};
+    entry.showError      = false;
+    entry.maxTries       = entry.tryCount;      // never sent again
+    entry.elapsedTimer.restart();
+}
+
+bool Vehicle::_isEmergencyStopEntry(const MavCommandListEntry_t& entry) const
+{
+    // force disarm (ARM_DISARM 0, 21196) or aux function 31 Motor Emergency Stop high (DO_AUX_FUNCTION 218)
+    return (entry.command == MAV_CMD_COMPONENT_ARM_DISARM && qFuzzyCompare(entry.rgParam2, 21196.0f))
+        || (entry.command == static_cast<MAV_CMD>(218) && qFuzzyCompare(entry.rgParam1, 31.0f) && qFuzzyCompare(entry.rgParam2, 2.0f));
 }
 
 void Vehicle::_releaseMotorEmergencyStop()
@@ -3734,11 +3748,12 @@ bool Vehicle::isMavCommandPending(int targetCompId, MAV_CMD command)
     return pending;
 }
 
-int Vehicle::_findMavCommandListEntryIndex(int targetCompId, MAV_CMD command)
+int Vehicle::_findMavCommandListEntryIndex(int targetCompId, MAV_CMD command, bool includeSuperseded)
 {
+    // oldest first: an ACK goes to the earliest entry it can belong to (a superseded one included)
     for (int i=0; i<_mavCommandList.count(); i++) {
         const MavCommandListEntry_t& entry = _mavCommandList[i];
-        if (entry.targetCompId == targetCompId && entry.command == command) {
+        if (entry.targetCompId == targetCompId && entry.command == command && (includeSuperseded || !entry.superseded)) {
             return i;
         }
     }
@@ -3863,9 +3878,30 @@ void Vehicle::_sendMavCommandFromList(int index)
 
     QString rawCommandName  = _toolbox->missionCommandTree()->rawName(commandEntry.command);
 
+    if (commandEntry.superseded) {
+        if (commandEntry.elapsedTimer.elapsed() > commandEntry.ackTimeoutMSecs) {
+            qCDebug(VehicleLog) << "_sendMavCommandFromList superseded command expired" << rawCommandName;
+            _mavCommandList.removeAt(index);
+        }
+        return;
+    }
     if (++_mavCommandList[index].tryCount > commandEntry.maxTries) {
         qCDebug(VehicleLog) << "_sendMavCommandFromList giving up after max retries" << rawCommandName;
         _mavCommandList.removeAt(index);
+        // An emergency stop whose ACK was taken by a superseded entry (or lost) while the drone shows disarmed in
+        // its heartbeat did stop the motors: no false "did not respond" (code review round 5, cut V04)
+        if (_isEmergencyStopEntry(commandEntry) && !_armed) {
+            qCDebug(VehicleLog) << "Emergency stop without ACK, but the vehicle is disarmed: treated as accepted";
+            mavlink_command_ack_t ack = {};
+            ack.command = static_cast<uint16_t>(commandEntry.command);
+            ack.result  = MAV_RESULT_ACCEPTED;
+            if (commandEntry.ackHandlerInfo.resultHandler) {
+                (*commandEntry.ackHandlerInfo.resultHandler)(commandEntry.ackHandlerInfo.resultHandlerData, commandEntry.targetCompId, ack, MavCmdResultCommandResultOnly);
+            } else {
+                emit mavCommandResult(_id, commandEntry.targetCompId, commandEntry.command, MAV_RESULT_ACCEPTED, MavCmdResultCommandResultOnly);
+            }
+            return;
+        }
         if (commandEntry.ackHandlerInfo.resultHandler) {
             mavlink_command_ack_t ack = {};
             ack.result = MAV_RESULT_FAILED;
@@ -3989,7 +4025,15 @@ void Vehicle::_handleCommandAck(mavlink_message_t& message)
     }
 #endif
 
-    int entryIndex = _findMavCommandListEntryIndex(message.compid, static_cast<MAV_CMD>(ack.command));
+    int entryIndex = _findMavCommandListEntryIndex(message.compid, static_cast<MAV_CMD>(ack.command), true /* includeSuperseded */);
+    if (entryIndex != -1 && _mavCommandList[entryIndex].superseded) {
+        // the late answer to a command an emergency stop replaced: not the stop's result
+        if (ack.result != MAV_RESULT_IN_PROGRESS) {
+            _mavCommandList.removeAt(entryIndex);
+        }
+        qCDebug(VehicleLog) << "ACK of a superseded command taken silently" << rawCommandName << ack.result;
+        return;
+    }
     if (entryIndex != -1) {
         if (ack.result == MAV_RESULT_IN_PROGRESS) {
             MavCommandListEntry_t commandEntry;

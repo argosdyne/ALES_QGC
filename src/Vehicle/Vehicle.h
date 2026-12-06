@@ -1545,6 +1545,7 @@ private:
         int                     tryCount            = 0;
         QElapsedTimer           elapsedTimer;
         int                     ackTimeoutMSecs     = _mavCommandAckTimeoutMSecs;
+        bool                    superseded          = false;    ///< replaced by an emergency stop: kept only to take its own late ACK
     } MavCommandListEntry_t;
 
     QList<MavCommandListEntry_t>    _mavCommandList;
@@ -1560,7 +1561,8 @@ private:
             int compId, MAV_CMD command, MAV_FRAME frame, 
             float param1, float param2, float param3, float param4, double param5, double param6, float param7);
     void _sendMavCommandFromList(int index);
-    int  _findMavCommandListEntryIndex(int targetCompId, MAV_CMD command);
+    int  _findMavCommandListEntryIndex(int targetCompId, MAV_CMD command, bool includeSuperseded = false);
+    bool _isEmergencyStopEntry(const MavCommandListEntry_t& entry) const;
     bool _sendMavCommandShouldRetry(MAV_CMD command);
     bool _commandCanBeDuplicated(MAV_CMD command);
 
