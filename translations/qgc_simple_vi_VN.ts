@@ -177,6 +177,80 @@
         <source>Link protection</source>
         <translation>Bảo vệ liên kết</translation>
     </message>
+    <message>
+        <source>Geofence</source>
+        <translation>Hàng rào địa lý</translation>
+    </message>
+    <message>
+        <source>Only report it</source>
+        <translation>Chỉ báo</translation>
+    </message>
+    <message>
+        <source>Return home, else land</source>
+        <translation>Quay về, nếu không thì hạ cánh</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Hạ cánh</translation>
+    </message>
+    <message>
+        <source>Smart return, else return home or land</source>
+        <translation>Quay về thông minh, nếu không thì quay về hoặc hạ cánh</translation>
+    </message>
+    <message>
+        <source>Brake, else land</source>
+        <translation>Phanh, nếu không thì hạ cánh</translation>
+    </message>
+    <message>
+        <source>Smart return, else land</source>
+        <translation>Quay về thông minh, nếu không thì hạ cánh</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>Vượt rào</translation>
+    </message>
+    <message>
+        <source>No fence settings on the drone</source>
+        <translation>Drone không có cài đặt hàng rào</translation>
+    </message>
+    <message>
+        <source>On (drone)</source>
+        <translation>Bật (drone)</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>Max altitude</source>
+        <translation>Độ cao tối đa</translation>
+    </message>
+    <message>
+        <source>Max distance</source>
+        <translation>Khoảng cách tối đa</translation>
+    </message>
+    <message>
+        <source>Areas (polygons)</source>
+        <translation>Khu vực (đa giác)</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Bật</translation>
+    </message>
+    <message>
+        <source>If the fence is reached</source>
+        <translation>Khi chạm hàng rào</translation>
+    </message>
+    <message>
+        <source>Breaches this connection</source>
+        <translation>Số lần vượt (kết nối này)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n time(s)</source>
+        <translation>
+            <numerusform>%n lần</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -2874,6 +2948,10 @@
         <source>Back</source>
         <translation>Quay lại</translation>
     </message>
+    <message>
+        <source>Fence</source>
+        <translation>Hàng rào</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleState</name>
@@ -2976,6 +3054,22 @@
     <message>
         <source>Strong wind</source>
         <translation>Gió mạnh</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>Vượt rào</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Kiểm tra</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Bật</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
     </message>
 </context>
 <context>

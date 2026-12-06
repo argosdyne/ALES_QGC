@@ -177,6 +177,81 @@
         <source>Link protection</source>
         <translation>Proteção do link</translation>
     </message>
+    <message>
+        <source>Geofence</source>
+        <translation>Cerca virtual</translation>
+    </message>
+    <message>
+        <source>Only report it</source>
+        <translation>Apenas avisar</translation>
+    </message>
+    <message>
+        <source>Return home, else land</source>
+        <translation>Retornar, senão pousar</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Pousar</translation>
+    </message>
+    <message>
+        <source>Smart return, else return home or land</source>
+        <translation>Retorno inteligente, senão retornar ou pousar</translation>
+    </message>
+    <message>
+        <source>Brake, else land</source>
+        <translation>Frear, senão pousar</translation>
+    </message>
+    <message>
+        <source>Smart return, else land</source>
+        <translation>Retorno inteligente, senão pousar</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>Violação</translation>
+    </message>
+    <message>
+        <source>No fence settings on the drone</source>
+        <translation>Sem configurações de cerca no drone</translation>
+    </message>
+    <message>
+        <source>On (drone)</source>
+        <translation>Ligada (drone)</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desligada</translation>
+    </message>
+    <message>
+        <source>Max altitude</source>
+        <translation>Altitude máx.</translation>
+    </message>
+    <message>
+        <source>Max distance</source>
+        <translation>Distância máx.</translation>
+    </message>
+    <message>
+        <source>Areas (polygons)</source>
+        <translation>Áreas (polígonos)</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ligada</translation>
+    </message>
+    <message>
+        <source>If the fence is reached</source>
+        <translation>Ao atingir a cerca</translation>
+    </message>
+    <message>
+        <source>Breaches this connection</source>
+        <translation>Violações (esta conexão)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n time(s)</source>
+        <translation>
+            <numerusform>%n vez</numerusform>
+            <numerusform>%n vezes</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -2874,6 +2949,10 @@
         <source>Back</source>
         <translation>Voltar</translation>
     </message>
+    <message>
+        <source>Fence</source>
+        <translation>Cerca</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleState</name>
@@ -2976,6 +3055,22 @@
     <message>
         <source>Strong wind</source>
         <translation>Vento forte</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>Violação</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Verificar</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ligada</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desligada</translation>
     </message>
 </context>
 <context>

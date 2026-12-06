@@ -177,6 +177,80 @@
         <source>Link protection</source>
         <translation>連線保護</translation>
     </message>
+    <message>
+        <source>Geofence</source>
+        <translation>地理圍欄</translation>
+    </message>
+    <message>
+        <source>Only report it</source>
+        <translation>僅通知</translation>
+    </message>
+    <message>
+        <source>Return home, else land</source>
+        <translation>返航，無法時降落</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>降落</translation>
+    </message>
+    <message>
+        <source>Smart return, else return home or land</source>
+        <translation>智慧返航，無法時返航或降落</translation>
+    </message>
+    <message>
+        <source>Brake, else land</source>
+        <translation>煞停，無法時降落</translation>
+    </message>
+    <message>
+        <source>Smart return, else land</source>
+        <translation>智慧返航，無法時降落</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>越界</translation>
+    </message>
+    <message>
+        <source>No fence settings on the drone</source>
+        <translation>無人機沒有圍欄設定</translation>
+    </message>
+    <message>
+        <source>On (drone)</source>
+        <translation>開啟（無人機）</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>Max altitude</source>
+        <translation>最大高度</translation>
+    </message>
+    <message>
+        <source>Max distance</source>
+        <translation>最大距離</translation>
+    </message>
+    <message>
+        <source>Areas (polygons)</source>
+        <translation>區域（多邊形）</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>開啟</translation>
+    </message>
+    <message>
+        <source>If the fence is reached</source>
+        <translation>到達圍欄時</translation>
+    </message>
+    <message>
+        <source>Breaches this connection</source>
+        <translation>越界次數（本次連線）</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n time(s)</source>
+        <translation>
+            <numerusform>%n 次</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -2874,6 +2948,10 @@
         <source>Back</source>
         <translation>返回</translation>
     </message>
+    <message>
+        <source>Fence</source>
+        <translation>圍欄</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleState</name>
@@ -2976,6 +3054,22 @@
     <message>
         <source>Strong wind</source>
         <translation>強風</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>越界</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>檢查</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>開啟</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
     </message>
 </context>
 <context>

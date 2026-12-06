@@ -177,6 +177,80 @@
         <source>Link protection</source>
         <translation>링크 보호</translation>
     </message>
+    <message>
+        <source>Geofence</source>
+        <translation>지오펜스</translation>
+    </message>
+    <message>
+        <source>Only report it</source>
+        <translation>알림만</translation>
+    </message>
+    <message>
+        <source>Return home, else land</source>
+        <translation>복귀, 안 되면 착륙</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>착륙</translation>
+    </message>
+    <message>
+        <source>Smart return, else return home or land</source>
+        <translation>스마트 복귀, 안 되면 복귀 또는 착륙</translation>
+    </message>
+    <message>
+        <source>Brake, else land</source>
+        <translation>정지, 안 되면 착륙</translation>
+    </message>
+    <message>
+        <source>Smart return, else land</source>
+        <translation>스마트 복귀, 안 되면 착륙</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>이탈</translation>
+    </message>
+    <message>
+        <source>No fence settings on the drone</source>
+        <translation>드론에 펜스 설정이 없음</translation>
+    </message>
+    <message>
+        <source>On (drone)</source>
+        <translation>켜짐 (드론)</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>꺼짐</translation>
+    </message>
+    <message>
+        <source>Max altitude</source>
+        <translation>최대 고도</translation>
+    </message>
+    <message>
+        <source>Max distance</source>
+        <translation>최대 거리</translation>
+    </message>
+    <message>
+        <source>Areas (polygons)</source>
+        <translation>구역(폴리곤)</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>If the fence is reached</source>
+        <translation>펜스에 닿으면</translation>
+    </message>
+    <message>
+        <source>Breaches this connection</source>
+        <translation>이탈 기록(이번 연결)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n time(s)</source>
+        <translation>
+            <numerusform>%n회</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -2874,6 +2948,10 @@
         <source>Back</source>
         <translation>뒤로</translation>
     </message>
+    <message>
+        <source>Fence</source>
+        <translation>펜스</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleState</name>
@@ -2976,6 +3054,22 @@
     <message>
         <source>Strong wind</source>
         <translation>강한 바람</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>이탈</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>확인</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>꺼짐</translation>
     </message>
 </context>
 <context>

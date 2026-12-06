@@ -177,6 +177,81 @@
         <source>Link protection</source>
         <translation>Forbindelsesbeskyttelse</translation>
     </message>
+    <message>
+        <source>Geofence</source>
+        <translation>Geofence</translation>
+    </message>
+    <message>
+        <source>Only report it</source>
+        <translation>Kun melde</translation>
+    </message>
+    <message>
+        <source>Return home, else land</source>
+        <translation>Vend hjem, ellers land</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Land</translation>
+    </message>
+    <message>
+        <source>Smart return, else return home or land</source>
+        <translation>Smart hjem, ellers hjem eller land</translation>
+    </message>
+    <message>
+        <source>Brake, else land</source>
+        <translation>Brems, ellers land</translation>
+    </message>
+    <message>
+        <source>Smart return, else land</source>
+        <translation>Smart hjem, ellers land</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>Brud</translation>
+    </message>
+    <message>
+        <source>No fence settings on the drone</source>
+        <translation>Ingen hegnsindstillinger på dronen</translation>
+    </message>
+    <message>
+        <source>On (drone)</source>
+        <translation>Til (drone)</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Fra</translation>
+    </message>
+    <message>
+        <source>Max altitude</source>
+        <translation>Maks. højde</translation>
+    </message>
+    <message>
+        <source>Max distance</source>
+        <translation>Maks. afstand</translation>
+    </message>
+    <message>
+        <source>Areas (polygons)</source>
+        <translation>Områder (polygoner)</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Til</translation>
+    </message>
+    <message>
+        <source>If the fence is reached</source>
+        <translation>Når hegnet nås</translation>
+    </message>
+    <message>
+        <source>Breaches this connection</source>
+        <translation>Brud (denne forbindelse)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n time(s)</source>
+        <translation>
+            <numerusform>%n gang</numerusform>
+            <numerusform>%n gange</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -2874,6 +2949,10 @@
         <source>Back</source>
         <translation>Tilbage</translation>
     </message>
+    <message>
+        <source>Fence</source>
+        <translation>Hegn</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleState</name>
@@ -2976,6 +3055,22 @@
     <message>
         <source>Strong wind</source>
         <translation>Kraftig vind</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>Brud</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>Kontrollér</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Til</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Fra</translation>
     </message>
 </context>
 <context>

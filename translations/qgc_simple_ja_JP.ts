@@ -177,6 +177,80 @@
         <source>Link protection</source>
         <translation>リンク保護</translation>
     </message>
+    <message>
+        <source>Geofence</source>
+        <translation>ジオフェンス</translation>
+    </message>
+    <message>
+        <source>Only report it</source>
+        <translation>通知のみ</translation>
+    </message>
+    <message>
+        <source>Return home, else land</source>
+        <translation>帰還、できなければ着陸</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>着陸</translation>
+    </message>
+    <message>
+        <source>Smart return, else return home or land</source>
+        <translation>スマート帰還、できなければ帰還または着陸</translation>
+    </message>
+    <message>
+        <source>Brake, else land</source>
+        <translation>ブレーキ、できなければ着陸</translation>
+    </message>
+    <message>
+        <source>Smart return, else land</source>
+        <translation>スマート帰還、できなければ着陸</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>逸脱</translation>
+    </message>
+    <message>
+        <source>No fence settings on the drone</source>
+        <translation>ドローンにフェンス設定がありません</translation>
+    </message>
+    <message>
+        <source>On (drone)</source>
+        <translation>オン（ドローン）</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Max altitude</source>
+        <translation>最大高度</translation>
+    </message>
+    <message>
+        <source>Max distance</source>
+        <translation>最大距離</translation>
+    </message>
+    <message>
+        <source>Areas (polygons)</source>
+        <translation>エリア（ポリゴン）</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>If the fence is reached</source>
+        <translation>フェンスに達したら</translation>
+    </message>
+    <message>
+        <source>Breaches this connection</source>
+        <translation>逸脱回数（この接続）</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n time(s)</source>
+        <translation>
+            <numerusform>%n回</numerusform>
+        </translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -2874,6 +2948,10 @@
         <source>Back</source>
         <translation>戻る</translation>
     </message>
+    <message>
+        <source>Fence</source>
+        <translation>フェンス</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleState</name>
@@ -2976,6 +3054,22 @@
     <message>
         <source>Strong wind</source>
         <translation>強風</translation>
+    </message>
+    <message>
+        <source>Breach</source>
+        <translation>逸脱</translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation>確認</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
     </message>
 </context>
 <context>
