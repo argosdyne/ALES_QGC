@@ -216,3 +216,19 @@ post their work to the main thread (`QMetaObject::invokeMethod(…, Qt::QueuedCo
 |---|---|---|
 | Joystick thread packed MANUAL_CONTROL / RC override on the vehicle channel (signing timestamps out of order → drops as replays): `Vehicle::sendJoystickDataThreadSafe` posts to the vehicle thread | 6 #4 | fixed (core, both modes) |
 | FlightZoneManager zone check worker read `activeVehicle()->altitudeAMSL()` (use after free on disconnect): values read on the main thread; zone parsing (online data in a worker) reads a main-thread copy of the drone position | 6 #12 | fixed |
+
+## 15. A check that shows "clear" when it has no data
+
+A pre-flight check must say what it could not check. Missing input (no elevation data, no zone data, a value still
+loading) is shown orange with "check yourself", never as a green row or as a default value drawn like real data
+(e.g. unknown ground drawn at home height). A check whose own result exists in the core (`terrainCollision`,
+`readyForSaveState`) must be shown, not only the inputs the Simple UI computes itself.
+
+- Look for: `isFinite(x) ? x : 0` (or `|| 0`) in a safety display, a check list without a row for a core result the
+  classic screen showed (the classic TerrainStatus profile showed terrain collisions).
+
+| Place | Round | State |
+|---|---|---|
+| S02 / S39 Flight zones: "No zone data for the whole route — check the zones yourself" (orange) instead of green | 2026-12-04 | fixed (639e4ff07) |
+| S39 had no ground-clearance row: a point or a leg below the map ground (core `terrainCollision`) stayed green, missing ground heights said nothing. New row "Ground clearance" (red / orange), `SimpleMissionInfo.groundCheck` | 6 #15 | fixed, test in tst_missioninfo.qml |
+| S23 height profile drew unknown ground flat at home height and sampled the ground only at the points: now the core's samples along each leg, gaps where unknown, orange note | 6 #15 | fixed (`SimpleMissionInfo.legGround`, test) |
