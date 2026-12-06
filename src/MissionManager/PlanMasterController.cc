@@ -425,7 +425,9 @@ void PlanMasterController::loadFromFile(const QString& filename)
     }
 
     if(success){
-        _currentPlanFile = QString::asprintf("%s/%s.%s", fileInfo.path().toLocal8Bit().data(), fileInfo.completeBaseName().toLocal8Bit().data(), AppSettings::planFileExtension);
+        // built from QStrings: asprintf decodes %s as UTF-8, and toLocal8Bit() is the Windows ANSI code page, so a Korean
+        // or accented file name or folder came out garbled (code review round 5, cut V33)
+        _currentPlanFile = fileInfo.path() + QLatin1Char('/') + fileInfo.completeBaseName() + QLatin1Char('.') + QString::fromLatin1(AppSettings::planFileExtension);
     } else {
         _currentPlanFile.clear();
     }
