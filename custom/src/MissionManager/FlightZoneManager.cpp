@@ -619,8 +619,10 @@ bool checkPointInsidePolyhedron(const Polyhedron& polyhedron, const Point_3& poi
 }
 
 void createPolyhedron(const std::vector<Point_3>& vertices, Polyhedron& polyhedron) {
-    if (vertices.size() < 8 || vertices.size() % 2 != 0) {
-        throw std::runtime_error("Vertices must be even and at least 8 to form a closed polyhedron.");
+    // a prism needs 3 corners (6 vertices): a My zone with 3 corners (S32 minimum, stored without a closing point)
+    // was refused below 8 and then gave no in-flight warning (code review round 5, cut V08)
+    if (vertices.size() < 6 || vertices.size() % 2 != 0) {
+        throw std::runtime_error("Vertices must be even and at least 6 to form a closed polyhedron.");
     }
 
     CGAL::Polyhedron_incremental_builder_3<Polyhedron::HalfedgeDS> builder(polyhedron.hds(), true);
@@ -2693,6 +2695,8 @@ void FlightZoneManager::_loadMyZones()
         if (!ph.empty()) {
             polys.append(std::move(ph));
             metas.append({z.value("name").toString(), 4, z.value("warnDistance").toDouble(), z.value("noEntry").toBool(), false});
+        } else {
+            qCWarning(FlightZoneManagerLog) << "My zone without an in-flight warning shape:" << z.value("name").toString() << path.size();
         }
     }
     if (!polys.isEmpty()) {
