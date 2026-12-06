@@ -31,18 +31,29 @@ LinkSecurity::LinkSecurity(QObject* parent)
 
     MultiVehicleManager* mvm = qgcApp()->toolbox()->multiVehicleManager();
     connect(mvm, &MultiVehicleManager::activeVehicleChanged, this, &LinkSecurity::_activeVehicleChanged);
+    // the key is used on every link: any armed drone blocks a key change, not only the active one (round 4, cut finding)
+    auto watchArmed = [this](Vehicle* v) {
+        if (v) {
+            connect(v, &Vehicle::armedChanged, this, &LinkSecurity::pairBlockChanged, Qt::UniqueConnection);
+        }
+    };
+    connect(mvm, &MultiVehicleManager::vehicleAdded, this, watchArmed);
+    connect(mvm, &MultiVehicleManager::vehicleRemoved, this, &LinkSecurity::pairBlockChanged);
+    QmlObjectListModel* vehicles = mvm->vehicles();
+    for (int i = 0; i < vehicles->count(); i++) {
+        watchArmed(qobject_cast<Vehicle*>(vehicles->get(i)));
+    }
     _activeVehicleChanged(mvm->activeVehicle());
 }
 
 void LinkSecurity::_activeVehicleChanged(Vehicle* vehicle)
 {
     if (_vehicle) {
-        disconnect(_vehicle, nullptr, this, nullptr);
+        // armedChanged stays connected for every vehicle (constructor): only the link manager signals are per active vehicle
         disconnect(_vehicle->vehicleLinkManager(), nullptr, this, nullptr);
     }
     _vehicle = vehicle;
     if (_vehicle) {
-        connect(_vehicle, &Vehicle::armedChanged, this, &LinkSecurity::pairBlockChanged);
         connect(_vehicle->vehicleLinkManager(), &VehicleLinkManager::primaryLinkChanged, this, &LinkSecurity::pairBlockChanged);
         connect(_vehicle->vehicleLinkManager(), &VehicleLinkManager::primaryLinkChanged, this, &LinkSecurity::activeStateChanged);
     }
@@ -82,6 +93,15 @@ QString LinkSecurity::pairBlock() const
     }
     if (_vehicle->armed()) {
         return QStringLiteral("armed");
+    }
+    {
+        QmlObjectListModel* vehicles = qgcApp()->toolbox()->multiVehicleManager()->vehicles();
+        for (int i = 0; i < vehicles->count(); i++) {
+            Vehicle* v = qobject_cast<Vehicle*>(vehicles->get(i));
+            if (v && v->armed()) {
+                return QStringLiteral("armed");     // another connected drone is armed: it uses the same key
+            }
+        }
     }
     SharedLinkInterfacePtr link = _vehicle->vehicleLinkManager()->primaryLink().lock();
     if (!link) {
