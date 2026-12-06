@@ -5111,8 +5111,8 @@ void Vehicle::_doSetHomeTerrainReceived(bool success, QList<double> heights)
             // home at once, and above FENCE_ALT_MAX the fence starts its action (Return home / Land) right away.
             // Not sent then (code review round 6 #7).
             if (apmFirmware() && _flying && _parameterManager) {
-                const int  comp = FactSystem::defaultComponentId;
-                auto param = [this, comp](const char* name) -> Fact* {
+                auto param = [this](const char* name) -> Fact* {
+                    const int comp = FactSystem::defaultComponentId;    // inside: clang -Werror refuses capturing a constant
                     return _parameterManager->parameterExists(comp, name) ? _parameterManager->getParameter(comp, name) : nullptr;
                 };
                 Fact* enable = param("FENCE_ENABLE");
