@@ -1267,6 +1267,22 @@
         <source>Item %1 has no position. Move it on the map, then send.</source>
         <translation>%1번 항목에 위치가 없습니다. 지도에서 옮긴 뒤 보내세요.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.</source>
+        <translation>미션은 보냈지만 드론이 지오펜스(“진입 금지” 구역 포함)를 받지 않았습니다. 다시 보내세요.</translation>
+    </message>
+    <message>
+        <source>The mission and geofence were sent, but the drone did not accept the rally points. Send again.</source>
+        <translation>미션과 지오펜스는 보냈지만 드론이 집결점을 받지 않았습니다. 다시 보내세요.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the plan. Check the link and send again.</source>
+        <translation>드론이 계획을 받았는지 확인되지 않았습니다. 링크를 확인하고 다시 보내세요.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… Send when it is done.</source>
+        <translation>드론의 미션과 지오펜스를 읽는 중… 끝나면 보내세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4178,6 +4194,10 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
         <translation>'진입 금지' 구역 %1개를 드론에 올릴까요? 전에 내 구역에서 올린 구역만 바꾸고, 다른 배제 영역(미션 편집기, 미션 파일)과 원형·고도·포함 펜스는 그대로 둡니다.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
+        <translation>드론의 미션과 지오펜스를 읽는 중… 끝나면 업로드할 수 있습니다.</translation>
     </message>
 </context>
 <context>

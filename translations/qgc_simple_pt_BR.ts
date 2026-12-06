@@ -1267,6 +1267,22 @@
         <source>Item %1 has no position. Move it on the map, then send.</source>
         <translation>O item %1 não tem posição. Mova-o no mapa e envie.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.</source>
+        <translation>A missão foi enviada, mas o drone não aceitou a geocerca (com as zonas “Não entrar”). Envie de novo.</translation>
+    </message>
+    <message>
+        <source>The mission and geofence were sent, but the drone did not accept the rally points. Send again.</source>
+        <translation>A missão e a geocerca foram enviadas, mas o drone não aceitou os pontos de reunião. Envie de novo.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the plan. Check the link and send again.</source>
+        <translation>O drone não confirmou o plano. Verifique o link e envie de novo.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… Send when it is done.</source>
+        <translation>Lendo a missão e a geocerca do drone… Envie quando terminar.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4178,6 +4194,10 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
         <translation>Enviar %1 zonas 'não entrar' ao drone? Elas substituem as zonas enviadas antes de Minhas zonas; outras áreas de exclusão (editor de missão, arquivos de plano) e as geocercas de círculo, altitude e inclusão ficam como estão.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
+        <translation>Lendo a missão e a geocerca do drone… O envio será possível quando terminar.</translation>
     </message>
 </context>
 <context>

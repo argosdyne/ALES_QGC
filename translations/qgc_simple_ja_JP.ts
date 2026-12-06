@@ -1267,6 +1267,22 @@
         <source>Item %1 has no position. Move it on the map, then send.</source>
         <translation>項目 %1 に位置がありません。地図上で移動してから送信してください。</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.</source>
+        <translation>ミッションは送信しましたが、機体がジオフェンス（「進入禁止」ゾーンを含む）を受け付けませんでした。再送信してください。</translation>
+    </message>
+    <message>
+        <source>The mission and geofence were sent, but the drone did not accept the rally points. Send again.</source>
+        <translation>ミッションとジオフェンスは送信しましたが、機体がラリーポイントを受け付けませんでした。再送信してください。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the plan. Check the link and send again.</source>
+        <translation>機体から計画の受信確認がありません。リンクを確認して再送信してください。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… Send when it is done.</source>
+        <translation>機体のミッションとジオフェンスを読み込み中… 完了後に送信してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4178,6 +4194,10 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
         <translation>「進入禁止」ゾーン %1 個を機体にアップロードしますか？以前マイゾーンからアップロードしたゾーンだけを置き換えます。ほかの除外エリア（ミッションエディター、プランファイル）と円形、高度、包含の各フェンスはそのままです。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
+        <translation>機体のミッションとジオフェンスを読み込み中… 完了後にアップロードできます。</translation>
     </message>
 </context>
 <context>

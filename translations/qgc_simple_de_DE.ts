@@ -1267,6 +1267,22 @@
         <source>Item %1 has no position. Move it on the map, then send.</source>
         <translation>Element %1 hat keine Position. Auf der Karte verschieben, dann senden.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.</source>
+        <translation>Die Mission wurde gesendet, aber die Drohne hat den Geofence (mit den „Nicht einfliegen“-Zonen) nicht angenommen. Erneut senden.</translation>
+    </message>
+    <message>
+        <source>The mission and geofence were sent, but the drone did not accept the rally points. Send again.</source>
+        <translation>Mission und Geofence wurden gesendet, aber die Drohne hat die Sammelpunkte nicht angenommen. Erneut senden.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the plan. Check the link and send again.</source>
+        <translation>Die Drohne hat den Plan nicht bestätigt. Verbindung prüfen und erneut senden.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… Send when it is done.</source>
+        <translation>Mission und Geofence der Drohne werden gelesen … Danach senden.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4178,6 +4194,10 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
         <translation>%1 'Nicht einfliegen'-Zonen auf die Drohne hochladen? Sie ersetzen die zuvor aus Meine Zonen hochgeladenen Zonen; andere Ausschlussflächen (Missionseditor, Plandateien) sowie Kreis-, Höhen- und Einschluss-Geofence bleiben unverändert.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
+        <translation>Mission und Geofence der Drohne werden gelesen … Danach ist das Hochladen möglich.</translation>
     </message>
 </context>
 <context>

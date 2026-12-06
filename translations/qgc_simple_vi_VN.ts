@@ -1267,6 +1267,22 @@
         <source>Item %1 has no position. Move it on the map, then send.</source>
         <translation>Mục %1 chưa có vị trí. Di chuyển mục đó trên bản đồ rồi gửi.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.</source>
+        <translation>Đã gửi nhiệm vụ, nhưng drone không nhận geofence (gồm các vùng “Không được vào”). Gửi lại.</translation>
+    </message>
+    <message>
+        <source>The mission and geofence were sent, but the drone did not accept the rally points. Send again.</source>
+        <translation>Đã gửi nhiệm vụ và geofence, nhưng drone không nhận các điểm tập kết. Gửi lại.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the plan. Check the link and send again.</source>
+        <translation>Drone không xác nhận kế hoạch. Kiểm tra liên kết và gửi lại.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… Send when it is done.</source>
+        <translation>Đang đọc nhiệm vụ và geofence của drone… Gửi khi xong.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4178,6 +4194,10 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
         <translation>Tải %1 vùng 'không được vào' lên drone? Chúng chỉ thay thế các vùng đã tải lên trước đó từ Vùng của tôi; các vùng loại trừ khác (trình sửa nhiệm vụ, tệp kế hoạch) và geofence tròn, độ cao, vùng bao giữ nguyên.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
+        <translation>Đang đọc nhiệm vụ và geofence của drone… Có thể tải lên khi xong.</translation>
     </message>
 </context>
 <context>

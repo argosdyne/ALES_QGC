@@ -1267,6 +1267,22 @@
         <source>Item %1 has no position. Move it on the map, then send.</source>
         <translation>項目 %1 沒有位置。請在地圖上移動後再傳送。</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.</source>
+        <translation>任務已傳送，但無人機未接受地理圍欄（含「禁止進入」區域）。請再傳送一次。</translation>
+    </message>
+    <message>
+        <source>The mission and geofence were sent, but the drone did not accept the rally points. Send again.</source>
+        <translation>任務與地理圍欄已傳送，但無人機未接受集結點。請再傳送一次。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the plan. Check the link and send again.</source>
+        <translation>無人機未確認收到計畫。請檢查連線後再傳送。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… Send when it is done.</source>
+        <translation>正在讀取無人機的任務與地理圍欄… 完成後再傳送。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4178,6 +4194,10 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? They replace the zones uploaded from My zones before; other exclusion areas (mission editor, plan files) and the circle, altitude and inclusion fences stay as they are.</source>
         <translation>要將 %1 個「禁止進入」區域上傳至無人機嗎？這只會取代先前從「我的區域」上傳的區域；其他排除區域（任務編輯器、計畫檔）與圓形、高度和包含圍欄維持不變。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's mission and fence… The upload is possible when it is done.</source>
+        <translation>正在讀取無人機的任務與地理圍欄… 完成後即可上傳。</translation>
     </message>
 </context>
 <context>
