@@ -902,11 +902,13 @@ Item {
     SimpleTakeoffSheet {
         visible: fly.sheet === "takeoff"
         fenceCeilingM: fly.vs.fenceCeilingM
+        minTakeoffM: fly.vs.minTakeoffM
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
             if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }      // checked again at the slide
+            if (_minAboveMax) return                                                 // PILOT_TKOFF_ALT above the maximum
             fly._act(fly._guided.actionTakeoff, null, safeAltitude); fly.closeSheet()
         }
     }

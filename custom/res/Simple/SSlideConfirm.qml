@@ -10,6 +10,7 @@ Rectangle {
     height: SimpleTheme.px(96)
     radius: SimpleTheme.px(48)
     color:  SimpleTheme.surfaceControl
+    opacity: enabled ? 1 : 0.4                  // a disabled slide (e.g. S03 minimum above maximum) looks off
 
     function reset() { knob.x = SimpleTheme.px(6) }
     onVisibleChanged: if (!visible) reset()      // a sheet closed mid-slide starts from the beginning next time

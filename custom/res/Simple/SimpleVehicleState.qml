@@ -107,6 +107,18 @@ QtObject {
         var top = Number(_fenceAltMax.rawValue) - (_fenceMargin ? Math.max(0, Number(_fenceMargin.rawValue)) : 0)
         return isFinite(top) && top > 0 ? top : NaN
     }
+    // ArduCopter raises every guided take-off to PILOT_TKOFF_ALT (cm; 0 = 10 m) in APMFirmwarePlugin::_guidedModeTakeoff:
+    // the take-off sheet shows and sends at least this height (code review round 5, cut V10). Other firmware: the
+    // plugin's value once (not a parameter the app can follow).
+    readonly property var    _pilotTkoff:   _fenceFpc.item ? _fenceParam("PILOT_TKOFF_ALT") : null
+    readonly property real   minTakeoffM: {
+        if (!connected || !vehicle) return 0
+        if (vehicle.apmFirmware && !vehicle.vtol) {
+            var cm = _pilotTkoff ? Number(_pilotTkoff.rawValue) : 0
+            return isFinite(cm) && cm > 0 ? cm / 100 : 10
+        }
+        return paramsReady && typeof vehicle.minimumTakeoffAltitude === "function" ? Number(vehicle.minimumTakeoffAltitude()) : 0
+    }
     readonly property real   appMaxAltM:    Number(QGroundControl.settingsManager.flyViewSettings.guidedMaximumAltitude.rawValue)
     readonly property real   maxAltM:       isFinite(fenceCeilingM) ? Math.min(appMaxAltM, fenceCeilingM) : appMaxAltM
     readonly property bool   maxAltByFence: isFinite(fenceCeilingM) && fenceCeilingM < appMaxAltM
