@@ -818,11 +818,15 @@ Rectangle {
                 return ""   // checksum is checked by RemoteIDManager (operatorIDValid)
             }
             readonly property string idText:   idField.currentText
+            // The typed number is checked here without saving: checkOperatorID() saves operatorIDValid, and calling it on
+            // every key press left "not valid" stored when the pilot left without saving, so from the next start the
+            // drone broadcast no operator number while the take-off check stayed green (code review round 5, cut V31).
+            readonly property bool   _idTypedValid: _mgr ? _mgr.isEUOperatorIDValid(idText) : _set.operatorIDValid.rawValue
             readonly property bool   _idSaved: !idEdited && idText === _storedId && _storedId !== ""
             readonly property string idError:  dRegion !== 1 ? ""
                                              : _idSaved ? (_set.operatorIDValid.rawValue ? "" : qsTr("The saved number did not pass the check. Enter it again."))
                                              : euIdProblem(idText) !== "" ? euIdProblem(idText)
-                                             : _set.operatorIDValid.rawValue ? "" : qsTr("The check character does not match. Check the number for typos.")
+                                             : _idTypedValid ? "" : qsTr("The check character does not match. Check the number for typos.")
             readonly property bool fixedOk: dLocation !== 2 || (dLat !== "" && dLon !== "" && Math.abs(Number(dLat)) <= 90 && Math.abs(Number(dLon)) <= 180 && !(Number(dLat) === 0 && Number(dLon) === 0))
             readonly property bool canSave: idError === "" && fixedOk
             // Save and "Turn off" change what the drone broadcasts: ground only (code review round 5 #1, same class)
@@ -896,10 +900,8 @@ Rectangle {
                         text: rid._storedId
                         error: rid.idError !== "" && (rid.idEdited || rid._idSaved)
                         onCurrentTextChanged: {
-                            if (currentText !== rid._storedId) {
-                                rid.idEdited = true
-                                if (rid._mgr) rid._mgr.checkOperatorID(currentText)   // sets operatorIDValid (EU checksum)
-                            }
+                            if (currentText !== rid._storedId)
+                                rid.idEdited = true                     // checked live (rid._idTypedValid), saved only by Save
                         }
                     }
                     SText {
