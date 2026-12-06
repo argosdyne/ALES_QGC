@@ -2759,6 +2759,14 @@
         <source>The drone's altitude fence limits the height to %1.</source>
         <translation>드론 고도 펜스 때문에 최대 %1입니다.</translation>
     </message>
+    <message>
+        <source>This drone always takes off to at least %1 (PILOT_TKOFF_ALT).</source>
+        <translation>이 드론은 항상 %1 이상으로 이륙합니다(PILOT_TKOFF_ALT).</translation>
+    </message>
+    <message>
+        <source>This drone takes off to at least %1, above the maximum %2. Change PILOT_TKOFF_ALT or the maximum altitude.</source>
+        <translation>이 드론은 최소 %1로 이륙하며, 이는 최대 %2보다 높습니다. PILOT_TKOFF_ALT 또는 최대 고도를 바꾸세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>

@@ -2759,6 +2759,14 @@
         <source>The drone's altitude fence limits the height to %1.</source>
         <translation>機体の高度ジオフェンスにより、高度の上限は%1です。</translation>
     </message>
+    <message>
+        <source>This drone always takes off to at least %1 (PILOT_TKOFF_ALT).</source>
+        <translation>このドローンは常に %1 以上まで離陸します（PILOT_TKOFF_ALT）。</translation>
+    </message>
+    <message>
+        <source>This drone takes off to at least %1, above the maximum %2. Change PILOT_TKOFF_ALT or the maximum altitude.</source>
+        <translation>このドローンは %1 以上まで離陸し、最大 %2 を超えます。PILOT_TKOFF_ALT または最大高度を変更してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>

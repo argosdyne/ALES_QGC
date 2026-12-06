@@ -2759,6 +2759,14 @@
         <source>The drone's altitude fence limits the height to %1.</source>
         <translation>無人機的高度地理圍欄將高度限制為 %1。</translation>
     </message>
+    <message>
+        <source>This drone always takes off to at least %1 (PILOT_TKOFF_ALT).</source>
+        <translation>此無人機起飛時至少會爬升到 %1（PILOT_TKOFF_ALT）。</translation>
+    </message>
+    <message>
+        <source>This drone takes off to at least %1, above the maximum %2. Change PILOT_TKOFF_ALT or the maximum altitude.</source>
+        <translation>此無人機起飛時至少會爬升到 %1，高於最大高度 %2。請變更 PILOT_TKOFF_ALT 或最大高度。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>

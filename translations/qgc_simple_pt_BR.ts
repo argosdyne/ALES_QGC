@@ -2759,6 +2759,14 @@
         <source>The drone's altitude fence limits the height to %1.</source>
         <translation>A geocerca de altitude do drone limita a altura a %1.</translation>
     </message>
+    <message>
+        <source>This drone always takes off to at least %1 (PILOT_TKOFF_ALT).</source>
+        <translation>Este drone sempre decola até pelo menos %1 (PILOT_TKOFF_ALT).</translation>
+    </message>
+    <message>
+        <source>This drone takes off to at least %1, above the maximum %2. Change PILOT_TKOFF_ALT or the maximum altitude.</source>
+        <translation>Este drone decola até pelo menos %1, acima do máximo de %2. Altere PILOT_TKOFF_ALT ou a altitude máxima.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>

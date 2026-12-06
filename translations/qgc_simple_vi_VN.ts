@@ -2759,6 +2759,14 @@
         <source>The drone's altitude fence limits the height to %1.</source>
         <translation>Hàng rào độ cao của drone giới hạn độ cao ở %1.</translation>
     </message>
+    <message>
+        <source>This drone always takes off to at least %1 (PILOT_TKOFF_ALT).</source>
+        <translation>Drone này luôn cất cánh lên ít nhất %1 (PILOT_TKOFF_ALT).</translation>
+    </message>
+    <message>
+        <source>This drone takes off to at least %1, above the maximum %2. Change PILOT_TKOFF_ALT or the maximum altitude.</source>
+        <translation>Drone này cất cánh lên ít nhất %1, cao hơn mức tối đa %2. Hãy đổi PILOT_TKOFF_ALT hoặc độ cao tối đa.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>

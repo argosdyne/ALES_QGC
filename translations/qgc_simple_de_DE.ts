@@ -2759,6 +2759,14 @@
         <source>The drone's altitude fence limits the height to %1.</source>
         <translation>Die Höhen-Geofence der Drohne begrenzt die Höhe auf %1.</translation>
     </message>
+    <message>
+        <source>This drone always takes off to at least %1 (PILOT_TKOFF_ALT).</source>
+        <translation>Diese Drohne startet immer auf mindestens %1 (PILOT_TKOFF_ALT).</translation>
+    </message>
+    <message>
+        <source>This drone takes off to at least %1, above the maximum %2. Change PILOT_TKOFF_ALT or the maximum altitude.</source>
+        <translation>Diese Drohne startet auf mindestens %1, über dem Maximum von %2. Ändern Sie PILOT_TKOFF_ALT oder die maximale Höhe.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTopBar</name>
