@@ -5062,29 +5062,74 @@ void Vehicle::_doSetHomeTerrainReceived(bool success, QList<double> heights)
         double terrainAltitude = heights[0];
         // Coord and terrain alt sanity check
         if (_doSetHomeCoordinate.isValid() && terrainAltitude <= SET_HOME_TERRAIN_ALT_MAX && terrainAltitude >= SET_HOME_TERRAIN_ALT_MIN) {
-            sendMavCommand(
+            // ArduPilot's altitude fence is relative to home: in flight a lower home lifts the drone's height above
+            // home at once, and above FENCE_ALT_MAX the fence starts its action (Return home / Land) right away.
+            // Not sent then (code review round 6 #7).
+            if (apmFirmware() && _flying && _parameterManager) {
+                const int  comp = FactSystem::defaultComponentId;
+                auto param = [this, comp](const char* name) -> Fact* {
+                    return _parameterManager->parameterExists(comp, name) ? _parameterManager->getParameter(comp, name) : nullptr;
+                };
+                Fact* enable = param("FENCE_ENABLE");
+                Fact* type   = param("FENCE_TYPE");
+                Fact* altMax = param("FENCE_ALT_MAX");
+                Fact* margin = param("FENCE_MARGIN");
+                const double amsl = _altitudeAMSLFact.rawValue().toDouble();
+                if (enable && enable->rawValue().toInt() != 0 && type && (type->rawValue().toInt() & 1) && altMax && qIsFinite(amsl)) {
+                    const double ceiling = altMax->rawValue().toDouble() - (margin ? margin->rawValue().toDouble() : 0.0);
+                    const double above   = amsl - terrainAltitude;
+                    if (above > ceiling) {
+                        qCWarning(VehicleLog) << "Set home not sent: drone" << above << "m above the new home, altitude fence" << ceiling;
+                        emit setHomeResult(-3, above, ceiling);
+                        _currentDoSetHomeTerrainAtCoordinateQuery = nullptr;
+                        _doSetHomeCoordinate = QGeoCoordinate();
+                        return;
+                    }
+                }
+            }
+            MavCmdAckHandlerInfo_t handlerInfo = {};
+            handlerInfo.resultHandler       = _setHomeResultHandler;
+            handlerInfo.resultHandlerData   = this;
+            sendMavCommandWithHandler(
+                        &handlerInfo,
                         defaultComponentId(),
                         MAV_CMD_DO_SET_HOME,
-                        true, // show error if fails
                         0,
                         0,
                         0,
                         static_cast<float>(qQNaN()),
-                        _doSetHomeCoordinate.latitude(),
-                        _doSetHomeCoordinate.longitude(),
-                        terrainAltitude);
+                        static_cast<float>(_doSetHomeCoordinate.latitude()),
+                        static_cast<float>(_doSetHomeCoordinate.longitude()),
+                        static_cast<float>(terrainAltitude));
 
         } else if (_doSetHomeCoordinate.isValid()) {
             qCDebug(VehicleLog) << "_doSetHomeTerrainReceived: internal error, elevation data out of limits ";
+            emit setHomeResult(-2, qQNaN(), qQNaN());
         } else {
             qCDebug(VehicleLog) << "_doSetHomeTerrainReceived: internal error, cached home coordinate is not valid";
         }
     } else {
         qgcApp()->showAppMessage(tr("Set Home failed, terrain data not available for selected coordinate"));
+        emit setHomeResult(-2, qQNaN(), qQNaN());
     }
     // Clean up
     _currentDoSetHomeTerrainAtCoordinateQuery = nullptr;
     _doSetHomeCoordinate = QGeoCoordinate(); // So isValid() will no longer return true, for extra safety
+}
+
+void Vehicle::_setHomeResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode)
+{
+    Vehicle* vehicle = static_cast<Vehicle*>(resultHandlerData);
+    int result;
+    if (failureCode != MavCmdResultCommandResultOnly) {
+        result = -1;                                            // no answer, or not sent (another one still waiting)
+    } else {
+        result = ack.result == MAV_RESULT_ACCEPTED ? 1 : 0;
+    }
+    if (result != 1) {
+        qCWarning(VehicleLog) << "MAV_CMD_DO_SET_HOME not accepted: result" << ack.result << "failure" << failureCode;
+    }
+    emit vehicle->setHomeResult(result, qQNaN(), qQNaN());
 }
 
 void Vehicle::_updateAltAboveTerrain()

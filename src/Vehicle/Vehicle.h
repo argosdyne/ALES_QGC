@@ -1140,6 +1140,10 @@ signals:
     /// ArduPilot Go here (MAV_CMD_DO_REPOSITION): the drone's answer (AQGC Simple UI S36).
     /// result: 1 = accepted, 0 = refused, -1 = no answer (lost or not sent: the drone may or may not fly there)
     void gotoLocationResult             (int result);
+    /// Set home point (doSetHome) result (AQGC Simple UI S35 / S78): 1 = accepted, 0 = refused by the drone,
+    /// -1 = no answer, -2 = no ground height for the point (not sent), -3 = not sent: the drone would be above its
+    /// altitude fence over the new home (heightAboveHome m above it, ceiling = FENCE_ALT_MAX - FENCE_MARGIN)
+    void setHomeResult                  (int result, double heightAboveHome, double ceiling);
 
     void sensorsParametersResetAck      (bool success);
     void vlValueChanged                 (int value); //Vision Lidar
@@ -1255,6 +1259,7 @@ private:
     void _releaseMotorEmergencyStop     ();
     void _clearPendingMavCommand        (int targetCompId, MAV_CMD command);
     static void _motorEmergencyStopReleaseResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
+    static void _setHomeResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
     QString _motorEmergencyStopSettingsKey() const { return QStringLiteral("Vehicle/motorEmergencyStopSet/%1").arg(_id); }
     bool _apmArmingNotRequired          ();
     void _initializeCsv                 ();
