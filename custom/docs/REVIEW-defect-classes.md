@@ -150,7 +150,8 @@ without any answer, so a higher choice looks sent but nothing happens.
 A command that the drone can refuse must show its result from the drone's answer, not from "sent". The core already
 has the answer in a MAV command result handler: give it to QML with a signal and show a refusal in red.
 
-- Core: `Vehicle.gotoLocationResult(accepted)` (ArduPilot DO_REPOSITION; UNSUPPORTED = the mission item fallback).
+- Core: `Vehicle.gotoLocationResult(result)` (ArduPilot DO_REPOSITION: 1 accepted, 0 refused, -1 no answer; only
+  UNSUPPORTED runs the guided mission item fallback, never a second command while support is unknown).
 - The core sends a command once (no retry, except connect-time requests) and drops a second one of the same kind while
   the first waits for its answer (5 s): a page that sends a raw command reads `Vehicle.mavCommandResult` and retries.
 - Static check: `.sendCommand(` in a Simple page without `onMavCommandResult` fails.
@@ -158,6 +159,7 @@ has the answer in a MAV command result handler: give it to QML with a signal and
 | Place | Round | State |
 |---|---|---|
 | S36 Go here progress: "Waiting for the drone…" until ACCEPTED; refused / no answer in 15 s → card closes, red toast | 5 #12 | fixed |
+| S36 Go here card: an answer that came before the card turned active is kept (3 s) and used; no answer = orange "No answer from the drone · watch where it flies" (the drone may fly), not a refusal; no false refusal from the old two-command path | 6 #2 | fixed, tests in tst_goherecard.qml |
 | S81 RC calibration start / end (`SimpleRcCal`, session lifetime): answer read, no answer / duplicate retried, end retried after the sheet is gone; Next only after the answer | 6 #1 | fixed, tests in tst_radiocal.qml |
 
 ## 12. Secrets that leave the app

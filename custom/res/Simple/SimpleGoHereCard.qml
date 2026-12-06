@@ -18,26 +18,53 @@ Rectangle {
     signal arrived()
     signal refused()
 
-    // the progress counts only once the drone accepted the Go here (DO_REPOSITION ACCEPTED, Vehicle.gotoLocationResult):
-    // a target above the altitude fence is refused, and the card then closes with a red toast (code review round 5 #12)
-    property bool answered: false
-    function _expectAnswer() { answered = false }
+    // the progress counts only once the drone answered the Go here (Vehicle.gotoLocationResult: 1 accepted, 0 refused,
+    // -1 no answer). A refusal (target above the altitude fence) closes the card with a red toast (round 5 #12).
+    // Round 6 #2: the answer can come before the card is active (the core's mode change runs a nested event loop, and
+    // the fallback path answers at once), so every answer is kept with its time and used when the card turns active;
+    // no answer is "unknown", never a refusal (the drone may fly there): the card stays with an orange line.
+    // Only ArduPilot answers (PX4 never does): other drones do not wait.
+    readonly property bool _expects: !!vehicle && !!vehicle.apmFirmware
+    property int  answer: -2                  // -2 waiting, 1 accepted, -1 no answer
+    readonly property bool answered: !_expects || answer !== -2
+    readonly property bool unknown:  _expects && answer === -1
+    property int  _last: -2
+    property real _lastAt: 0
+    function _apply(r) {
+        // a refusal clears the map's Go here: not inside the change of `active` itself (binding loop)
+        if (r === 0) { answer = -2; Qt.callLater(_refuseNow); return }
+        answer = r
+    }
+    function _refuseNow() { if (map) map.clearGotoProgress(); refused() }
+    function _expectAnswer() {
+        var early = _last !== -2 && Date.now() - _lastAt < 3000         // answered while the card was not active yet
+        var r = _last
+        _forgetAnswer()                                                   // an answer is used once
+        if (early) _apply(r)
+        else answer = -2
+    }
+    function _forgetAnswer() { _last = -2; _lastAt = 0 }                  // before a new command from this card
     onActiveChanged: if (active) _expectAnswer()
-    onTargetChanged: _expectAnswer()
-    // the core reports "no answer" after its retries (~10 s); nothing at all after 15 s = nothing was sent
+    onTargetChanged: if (active) _expectAnswer()
+    // the core gives up after 5 s and reports -1; nothing at all after 15 s = unknown too
+    property int answerTimeoutMs: 15000
     Timer {
-        interval: 15000
-        running: card.active && !card.answered
-        onTriggered: if (card.active && !card.answered) { card.map.clearGotoProgress(); card.refused() }
+        interval: card.answerTimeoutMs
+        running: card.active && card._expects && card.answer === -2
+        onTriggered: if (card.active && card.answer === -2) card.answer = -1
     }
     Connections {
         target: card.vehicle
         ignoreUnknownSignals: true
-        function onGotoLocationResult(accepted) {
-            if (!card.active) return
-            if (accepted) { card.answered = true; return }
-            card.map.clearGotoProgress()
-            card.refused()
+        function onGotoLocationResult(result) {
+            // kept for 3 s: before activation it is used then; while active an accepted / unknown answer is kept too,
+            // because Change target sets the new target only after the command went out (a later answer for the new
+            // target still overrides it). A refusal handled while active is not kept.
+            if (card.active) {
+                card._apply(result)
+                if (result === 0) { card._forgetAnswer(); return }
+            }
+            card._last = result; card._lastAt = Date.now()
         }
     }
 
@@ -78,11 +105,11 @@ Rectangle {
     function vDist(m) { return isFinite(m) ? Math.round(_units.metersToAppSettingsVerticalDistanceUnits(m)) + " " + _units.appSettingsVerticalDistanceUnitsString : "—" }
 
     function stop()     { if (_guided) _guided.executeAction(_guided.actionPause, null, 0, false) }
-    function resume()   { _expectAnswer(); if (_guided) _guided.executeAction(_guided.actionContinueGoTo, { map: map, vehicle: vehicle, coordinate: target }, 0, false) }
+    function resume()   { _forgetAnswer(); _expectAnswer(); if (_guided) _guided.executeAction(_guided.actionContinueGoTo, { map: map, vehicle: vehicle, coordinate: target }, 0, false) }
     // obstacle "Go around": send the same target again; the drone's own avoidance (BendyRuler / Dijkstra) finds the way
     function goAround() {
         if (!_guided || !target.isValid) return
-        _expectAnswer()
+        _forgetAnswer(); _expectAnswer()
         _guided.executeAction(_guided.actionGoto, { coordinate: target, vehicle: vehicle, map: map,
                                                      altitudeMode: map.gotoProgressAltitudeMode }, 0, false)
     }
@@ -110,8 +137,8 @@ Rectangle {
                   : (card.paused ? qsTr("Stopped") : qsTr("Going to point")) + " · " + qsTr("%1 left").arg(card.hDist(card.remaining))
         }
         SText {
-            width: parent.width; size: 21; color: SimpleTheme.textSecondary
-            text: card.vDist(card.vehicle ? Number(card.vehicle.altitudeRelative.rawValue) : NaN) + " · "
+            width: parent.width; size: 21; color: card.unknown ? SimpleTheme.warn : SimpleTheme.textSecondary
+            text: card.unknown ? qsTr("No answer from the drone · watch where it flies") : card.vDist(card.vehicle ? Number(card.vehicle.altitudeRelative.rawValue) : NaN) + " · "
                   + (card.obstacleOn ? qsTr("obstacle detection on") : qsTr("no obstacle detection"))
         }
     }
