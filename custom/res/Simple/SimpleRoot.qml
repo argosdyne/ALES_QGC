@@ -43,9 +43,14 @@ Item {
     // every ESC to full throttle. The sheet marks it pending at Start; it is cleared only when a drone that has just
     // connected reports 0 (a PARAM_SET 0 to a drone that is off, or a sheet closed while the drone was away, is not enough).
     // While pending, every new connection reads the value and sets it back to 0. Not while the S83 sheet runs it.
+    // Round 4 #7: the cached value of a Vehicle the app wrote to is the app's own write, not what the drone has (a Cancel
+    // while the drone was going away, or a link that came back on the same Vehicle without a new parameter download):
+    // for that Vehicle the value is asked again, and only a value the drone reports (PARAM_VALUE: a read or the answer to
+    // the write) clears the mark.
     Settings { id: escCalGuard; category: "SimpleEscCal"; property bool pending: false }
     property bool escCalSheetRunning: false
-    function escCalMarkPending(on) { escCalGuard.pending = on }
+    property var  escCalWrittenVehicle: null        // Vehicle whose cached ESC_CALIBRATION is an unconfirmed app write
+    function escCalMarkPending(on) { escCalGuard.pending = on; if (!on) escCalWrittenVehicle = null }
     Loader {
         active: escCalGuard.pending && !simpleRoot.escCalSheetRunning && vs.connected && vs.vehicle.parameterManager.parametersReady
         sourceComponent: Component {
@@ -53,11 +58,29 @@ Item {
                 FactPanelController { id: escFpc }
                 readonly property var fact: escFpc.parameterExists(-1, "ESC_CALIBRATION") ? escFpc.getParameterFact(-1, "ESC_CALIBRATION", false) : null
                 Component.onCompleted: Qt.callLater(check)
+                Connections {
+                    target: fact
+                    // a value from the drone (read answer or write answer): 0 = off for sure
+                    function onVehicleUpdated(value) {
+                        if (simpleRoot.escCalSheetRunning) return
+                        if (Number(value) === 0) { simpleRoot.escCalMarkPending(false); return }
+                        turnOff()
+                    }
+                }
+                function turnOff() {
+                    simpleRoot.escCalWrittenVehicle = vs.vehicle
+                    fact.rawValue = 0       // stays pending until the drone answers with 0
+                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."))
+                }
                 function check() {
                     if (simpleRoot.escCalSheetRunning) return      // the S83 sheet owns the value while it runs
-                    if (!fact || Number(fact.rawValue) === 0) { escCalGuard.pending = false; return }
-                    fact.rawValue = 0       // stays pending: the next connection checks the value the drone reports
-                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."))
+                    if (!fact) { simpleRoot.escCalMarkPending(false); return }
+                    if (vs.vehicle === simpleRoot.escCalWrittenVehicle) {
+                        escFpc.refreshParameter(-1, "ESC_CALIBRATION")      // the answer arrives as vehicleUpdated
+                        return
+                    }
+                    if (Number(fact.rawValue) === 0) { simpleRoot.escCalMarkPending(false); return }   // read at this connection
+                    turnOff()
                 }
             }
         }

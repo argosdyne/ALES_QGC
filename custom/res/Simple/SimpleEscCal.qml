@@ -7,6 +7,9 @@
  *   3 unplug and start normally: when the drone is back, ESC_CALIBRATION = 0 means done (else it is set back to 0)
  * The sheet lives in the Vehicle setup root (not in the Power page): the page is unloaded while the drone is away.
  * Cancel sets ESC_CALIBRATION back to 0 while the drone is connected; SimpleRoot checks it again at the next connection.
+ * Round 4 #7: phase 1 also ends on a link gap (a UDP link keeps the same Vehicle: it is not removed). After a gap on
+ * the same Vehicle the cached value is the app's own write, so phase 3 asks the drone for the value first; every app
+ * write marks the Vehicle (simpleRoot.escCalWrittenVehicle) so the SimpleRoot guard does not trust the cache either.
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
@@ -33,7 +36,10 @@ SSheet {
     // value the drone reports after a new connection clears it (code review 2026-12-04). Warn that the next start may calibrate.
     onClosed: {
         if (phase >= 1 && phase <= 3) {
-            if (fact && esc._veh && !esc._veh.vehicleLinkManager.communicationLost && Number(fact.rawValue) !== 0) fact.rawValue = 0
+            if (fact && esc._veh && !esc._veh.vehicleLinkManager.communicationLost && Number(fact.rawValue) !== 0) {
+                simpleRoot.escCalWrittenVehicle = esc._veh
+                fact.rawValue = 0
+            }
             simpleRoot.showToast(qsTr("ESC calibration may still be on: keep the propellers off at the next start."))
         }
         if (phase === 4) simpleRoot.escCalMarkPending(false)
@@ -49,21 +55,45 @@ SSheet {
         sourceComponent: Item {
             FactPanelController { id: fpc }
             readonly property var fact: fpc.parameterExists(-1, "ESC_CALIBRATION") ? fpc.getParameterFact(-1, "ESC_CALIBRATION", false) : null
+            function refresh() { fpc.refreshParameter(-1, "ESC_CALIBRATION") }
         }
     }
+    readonly property bool _linkLost: !!_veh && _veh.vehicleLinkManager.communicationLost
+    property bool _awaitRead: false     // phase 3: asked the drone for the value, waiting for its answer
     Connections {
         target: esc
         function on_VehChanged() {
             if (!esc._veh && esc.phase === 1) esc.phase = 2
         }
+        function on_LinkLostChanged() {
+            if (esc._linkLost && esc.phase === 1) esc.phase = 2        // UDP: the Vehicle stays, the link goes quiet
+            else if (!esc._linkLost && esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
+        }
         function on_ReadyChanged() {
             if (esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
         }
     }
+    Connections {
+        target: esc.fact
+        function onVehicleUpdated(value) {
+            if (!esc._awaitRead || esc.phase !== 3) return
+            esc._awaitRead = false
+            esc._decide(Number(value))
+        }
+    }
     function checkDone() {
-        if (!fact) return
-        if (Number(fact.rawValue) === 0) phase = 4
-        else { fact.rawValue = 0; phase = 5 }
+        if (!fact || _linkLost) return
+        if (_veh === simpleRoot.escCalWrittenVehicle) {
+            // same Vehicle as the Start write: its cached 3 is ours, ask the drone (answer → onVehicleUpdated)
+            _awaitRead = true
+            factLoader.item.refresh()
+            return
+        }
+        _decide(Number(fact.rawValue))      // a new connection: the value was just downloaded from the drone
+    }
+    function _decide(v) {
+        if (v === 0) phase = 4
+        else { simpleRoot.escCalWrittenVehicle = _veh; fact.rawValue = 0; phase = 5 }
     }
 
     Repeater {
@@ -115,7 +145,7 @@ SSheet {
             onClicked: {
                 // phase first: the sheet must count as running before the pending mark, or the SimpleRoot guard starts
                 // and sets the 3 back to 0 at once (SITL 2026-12-05)
-                if (esc.phase === 0) { esc.phase = 1; simpleRoot.escCalMarkPending(true); esc.fact.rawValue = 3 }
+                if (esc.phase === 0) { esc.phase = 1; simpleRoot.escCalMarkPending(true); simpleRoot.escCalWrittenVehicle = esc._veh; esc.fact.rawValue = 3 }
                 else if (esc.phase === 2) { esc.phase = 3; if (esc._ready) Qt.callLater(esc.checkDone) }
                 else esc.close()
             }
