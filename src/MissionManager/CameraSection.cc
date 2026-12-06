@@ -273,8 +273,15 @@ void CameraSection::appendStopTakingVideo(QList<MissionItem*>& items, int& seqNu
 
 bool CameraSection::_useGimbalManagerItem() const
 {
+    // Only ArduPilot multirotors (#17595 is ArduCopter) with firmware 4.3 or newer: older ArduPilot refuses item 1000
+    // and the whole upload failed, also for planes, rovers and subs that never had the problem (code review round 5,
+    // cut V34). Version not known yet (planning without a drone): the company drones run ArduCopter 4.5; the items are
+    // written again with the drone's version when the plan is sent.
     Vehicle* vehicle = _masterController ? _masterController->controllerVehicle() : nullptr;
-    return vehicle && vehicle->apmFirmware();
+    if (!vehicle || !vehicle->apmFirmware() || !vehicle->multiRotor()) {
+        return false;
+    }
+    return vehicle->firmwareMajorVersion() == Vehicle::versionNotSetValue || vehicle->versionCompare(4, 3, 0) >= 0;
 }
 
 bool CameraSection::_scanGimbal(QmlObjectListModel* visualItems, int scanIndex)
