@@ -1596,10 +1596,12 @@ void Joystick::setButtonAction(int button, const QString& action)
         if(_buttonActionArray[button]) {
             _buttonActionArray[button]->deleteLater();
             _buttonActionArray[button] = nullptr;
-            //-- Clear from settings
-            settings.remove(QString(_buttonActionNameKey).arg(button));
-            settings.remove(QString(_buttonActionRepeatKey).arg(button));
         }
+        // AQGC: stored as "No Action", not removed. With no button key left, the EasyGripper defaults counted the
+        // buttons as never assigned and brought back e.g. RTL on H at the next start (code review round 4, cut finding).
+        // _loadSettings ignores "No Action".
+        settings.setValue(QString(_buttonActionNameKey).arg(button), QString(_buttonActionNone));
+        settings.remove(QString(_buttonActionRepeatKey).arg(button));
     } else {
         if(!_buttonActionArray[button]) {
             _buttonActionArray[button] = new AssignedButtonAction(this, action);
