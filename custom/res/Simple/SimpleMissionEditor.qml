@@ -25,6 +25,7 @@ Item {
     property string tab: "mission"          // mission | fence | rally
     property bool   addMode: true
     property int    rev: 0
+    property string rallyRefused: ""        // last refused rally tap (shown in red in the Rally tab)
 
     onTabChanged: if (typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer(tab)
     onVisibleChanged: if (visible && typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer(tab)
@@ -75,6 +76,14 @@ Item {
             _mission.insertSimpleMissionItem(coord, insertIndex(), true)
             rev++
         } else if (tab === "rally" && _rally) {
+            // a return home flies to the nearest rally point: never inside a no-fly or "do not enter" zone (round 4 #5)
+            var zm = typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
+            var z = zm ? zm.zoneAt(coord) : null
+            if (z && (z.zoneClass === 1 || z.noEntry)) {
+                rallyRefused = qsTr("Rally point not added: inside a no-fly zone (%1).").arg(z.zoneName)
+                return
+            }
+            rallyRefused = ""
             _rally.addPoint(coord)
         }
     }
@@ -239,7 +248,7 @@ Item {
                     Rectangle {
                         width: pcol.width; height: SimpleTheme.px(80); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
                         SText { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22; width: pcol.width - SimpleTheme.px(360); elide: Text.ElideRight
-                                text: qsTr("Polygon %1 · %2 corners").arg(index + 1).arg(object.count) }
+                                text: object ? qsTr("Polygon %1 · %2 corners").arg(index + 1).arg(object.count) : "" }
                         Row {
                             anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(8)
@@ -278,14 +287,27 @@ Item {
                 Repeater {
                     model: me._rally ? me._rally.points : null
                     Rectangle {
-                        width: pcol.width; height: SimpleTheme.px(76); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
-                        SText { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22
-                                text: qsTr("Point %1 · %2, %3").arg(index + 1).arg(object.coordinate.latitude.toFixed(5)).arg(object.coordinate.longitude.toFixed(5)) }
-                        SRoundIconButton { anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
+                        // a point dragged into a no-fly / "do not enter" zone is marked red (S39 blocks the send, round 4 #5)
+                        readonly property bool _bad: {
+                            var zm = typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
+                            if (!zm || !object || !object.coordinate.isValid) return false
+                            var z = zm.zoneAt(object.coordinate)
+                            return z.zoneClass === 1 || !!z.noEntry
+                        }
+                        width: pcol.width; height: SimpleTheme.px(76); radius: SimpleTheme.px(12)
+                        color: _bad ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.surfaceRaised
+                        border.width: _bad ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
+                        SText { anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22
+                                anchors.right: delRally.left; anchors.rightMargin: SimpleTheme.px(12); elide: Text.ElideRight
+                                text: parent._bad ? qsTr("Point %1 · in a no-fly zone").arg(index + 1)
+                                                  : !object ? "" : qsTr("Point %1 · %2, %3").arg(index + 1).arg(object.coordinate.latitude.toFixed(5)).arg(object.coordinate.longitude.toFixed(5)) }
+                        SRoundIconButton { id: delRally; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
                                            icon: "trash"; onClicked: me._rally.removePoint(object) }
                     }
                 }
                 SText { visible: me._rally && me._rally.points.count === 0; size: 22; color: SimpleTheme.textTertiary; text: qsTr("No rally points.") }
+                SText { visible: me.rallyRefused !== ""; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                        text: me.rallyRefused }
             }
         }
         SButton {

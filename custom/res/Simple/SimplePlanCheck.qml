@@ -36,10 +36,32 @@ SPanel {
         _zm.polygons.count; _zm.circles.count       // re-check when the zone data changes
         return _zm.zoneOnPath(_zonePath)
     }
+    // Rally points go to the drone with the plan and a return home flies to the nearest one: each point and the way
+    // from home to it are checked like the route (code review round 4 #5)
+    readonly property var  _rallyPath: {
+        var path = []
+        var pts = plan && plan.rallyPointController ? plan.rallyPointController.points : null
+        if (!pts || pts.count === 0) return path
+        var home = vs.present && vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition : null
+        if (home) path.push(home)
+        for (var i = 0; i < pts.count; i++) {
+            var p = pts.get(i)
+            if (!p || !p.coordinate || !p.coordinate.isValid) continue
+            path.push(p.coordinate)
+            if (home) path.push(home)
+        }
+        return path
+    }
+    readonly property var  _rallyZone: {
+        if (!_zm || !visible || _rallyPath.length === 0) return { zoneClass: 0, zoneName: "", noEntry: false }
+        _zm.polygons.count; _zm.circles.count
+        return _zm.zoneOnPath(_rallyPath)
+    }
+    function _lvlOf(z) { return (z.zoneClass === 1 || z.noEntry) ? 2 : (z.zoneClass === 2 || z.zoneClass === 4) ? 1 : 0 }
+    readonly property bool _rallyBlocked: _lvlOf(_rallyZone) === 2 && _lvlOf(_zone) < 2
     // official data loaded for the whole route (a My zone alone is not zone data: code review 2026-12-04)
-    readonly property bool _zoneDataOk: !!_zm && visible && (_zm.officialDataRevision, _zm.officialDataCovers(_zonePath))
-    readonly property int  _zoneLvl:    !_zm ? 1 : (_zone.zoneClass === 1 || _zone.noEntry) ? 2
-                                        : (_zone.zoneClass === 2 || _zone.zoneClass === 4) ? 1
+    readonly property bool _zoneDataOk: !!_zm && visible && (_zm.officialDataRevision, _zm.officialDataCovers(_zonePath.concat(_rallyPath)))
+    readonly property int  _zoneLvl:    !_zm ? 1 : Math.max(_lvlOf(_zone), _lvlOf(_rallyZone)) > 0 ? Math.max(_lvlOf(_zone), _lvlOf(_rallyZone))
                                         : _zone.zoneClass === 3 ? 0 : (_zoneDataOk ? 0 : 1)
     readonly property int  _batteries:  _mission ? _mission.batteriesRequired : -1
     property bool _sent: false
@@ -130,8 +152,10 @@ SPanel {
         { lvl: _batteries > 1 ? 1 : 0, t: qsTr("Battery"), d: _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
         { lvl: _zoneLvl, t: qsTr("Flight zones"),
           d: !_zm ? qsTr("Check the zones on the map yourself")
-           : _zone.zoneClass === 0 ? (_zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
+           : _rallyBlocked ? qsTr("A rally point or the way to it is in a no-fly zone (%1). Move the rally point.").arg(_rallyZone.zoneName)
            : _zoneLvl === 2 ? qsTr("The route enters a no-fly zone (%1). Move the area.").arg(_zone.zoneName)
+           : _zone.zoneClass === 0 && _lvlOf(_rallyZone) === 1 ? qsTr("A rally point touches %1. Check that you may fly there.").arg(_rallyZone.zoneName)
+           : _zone.zoneClass === 0 ? (_zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
         { lvl: vs.connected && !_missionActive ? 0 : 2, t: qsTr("Drone"),
