@@ -960,11 +960,12 @@ VideoManager::_updateSettings(unsigned id)
         QGCVideoStreamInfo* pInfo = _activeVehicle->cameraManager()->currentStreamInstance();
         if(pInfo) {
             if (id == 0) {
-                qCDebug(VideoManagerLog) << "Configure primary stream:" << pInfo->uri();
+                qCDebug(VideoManagerLog) << "Configure primary stream:" << VideoSettings::withoutUserInfo(pInfo->uri());
                 switch(pInfo->type()) {
                     case VIDEO_STREAM_TYPE_RTSP:
                     {                       
-                        const QString autoUri = pInfo->uri();
+                        // never keep or log a sign-in a camera puts in its address (code review round 4 #14)
+                        const QString autoUri = VideoSettings::withoutUserInfo(pInfo->uri());
                         const QString configuredRtspUrl = _toolbox->settingsManager()->videoSettings()->rtspUrl()->rawValue().toString();
                         const QString configuredVideoSource = _toolbox->settingsManager()->videoSettings()->videoSource()->rawValue().toString();
                         const bool rtspUrlUserSet = _toolbox->settingsManager()->videoSettings()->rtspUrlUserSet();
@@ -993,7 +994,7 @@ VideoManager::_updateSettings(unsigned id)
                             _toolbox->settingsManager()->videoSettings()->videoSource()->setRawValue(VideoSettings::videoSourceRTSP);
                         }
                         if (persistSelectedUri) {
-                            _toolbox->settingsManager()->videoSettings()->rtspUrl()->setRawValue(rtspUri);
+                            _toolbox->settingsManager()->videoSettings()->setStreamAddress(_toolbox->settingsManager()->videoSettings()->rtspUrl(), rtspUri);
                         }
                         break;
                     }
@@ -1115,8 +1116,11 @@ VideoManager::_updateSettings(unsigned id)
 
 //-----------------------------------------------------------------------------
 bool
-VideoManager::_updateVideoUri(unsigned id, const QString& uri)
+VideoManager::_updateVideoUri(unsigned id, const QString& uriIn)
 {
+    // a receiver URI never carries a sign-in: it is logged here and by the receiver (code review round 4 #14);
+    // the sign-in goes to the source element from the Camera sign-in settings (_startReceiver)
+    const QString uri = VideoSettings::withoutUserInfo(uriIn);
 // #if defined(QGC_GST_TAISYNC_ENABLED) && (defined(__android__) || defined(__ios__))
 //     //-- Taisync on iOS or Android sends a raw h.264 stream
 //     if (isTaisync()) {

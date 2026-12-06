@@ -47,6 +47,12 @@ public:
     /// address without it. Done at start and whenever the RTSP / FPV address changes.
     void moveUrlCredentials(Fact* url, Fact* user, Fact* password);
 
+    /// Sets the RTSP or FPV address from what the user typed: a "user:password@" goes to the sign-in settings first,
+    /// so the settings file and the logs never get an address with it (code review round 4 #14).
+    Q_INVOKABLE void setStreamAddress(Fact* url, const QString& text);
+    /// The address without "user:password@" (for addresses that come from elsewhere, e.g. a camera, and for logs).
+    static QString withoutUserInfo(const QString& address);
+
     enum VideoDecoderOptions {
         ForceVideoDecoderDefault = 0,
         ForceVideoDecoderSoftware,

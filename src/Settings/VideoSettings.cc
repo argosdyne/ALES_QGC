@@ -147,6 +147,34 @@ DECLARE_SETTINGSFACT(VideoSettings, rtspPassword)
 DECLARE_SETTINGSFACT(VideoSettings, fpvUser)
 DECLARE_SETTINGSFACT(VideoSettings, fpvPassword)
 
+QString VideoSettings::withoutUserInfo(const QString& address)
+{
+    if (!address.contains(QLatin1Char('@'))) {
+        return address;
+    }
+    QUrl u(address);
+    if (!u.isValid() || (u.userName().isEmpty() && u.password().isEmpty())) {
+        return address;
+    }
+    u.setUserInfo(QString());
+    return u.toString();
+}
+
+void VideoSettings::setStreamAddress(Fact* url, const QString& text)
+{
+    if (!url) {
+        return;
+    }
+    const QString address = text.trimmed();
+    QUrl u(address);
+    if (address.contains(QLatin1Char('@')) && u.isValid() && (!u.userName().isEmpty() || !u.password().isEmpty())) {
+        const bool fpv = (url == fpvUrl());
+        (fpv ? fpvPassword() : rtspPassword())->setRawValue(u.password());
+        (fpv ? fpvUser() : rtspUser())->setRawValue(u.userName());
+    }
+    url->setRawValue(withoutUserInfo(address));
+}
+
 void VideoSettings::moveUrlCredentials(Fact* url, Fact* user, Fact* password)
 {
     QUrl u(url->rawValue().toString());
@@ -247,7 +275,7 @@ bool VideoSettings::streamConfigured(void)
     //-- If RTSP, check for URL
     if(vSource == videoSourceRTSP) {
         const QString url = rtspUrl()->rawValue().toString();
-        qInfo() << "[VideoSettings]" << "streamConfigured RTSP source" << vSource << "url" << url << "configured" << !url.isEmpty();
+        qInfo() << "[VideoSettings]" << "streamConfigured RTSP source" << vSource << "url" << withoutUserInfo(url) << "configured" << !url.isEmpty();
         return !url.isEmpty();
     }
     //-- If TCP, check for URL
