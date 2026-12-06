@@ -130,6 +130,10 @@ Rectangle {
             property int _rev: 0
             readonly property bool _busy: logCtl.requestingList || logCtl.downloadingLogs
             Component.onCompleted: if (an._veh && !an._veh.armed) logCtl.refresh()    // ArduPilot ignores log requests while armed
+            // List and download turn the link-loss check off (LogDownloadController) and never give up by themselves:
+            // never run them while armed, and stop a running one when the drone arms (code review round 5 #5)
+            readonly property bool _armed: !!an._veh && an._veh.armed
+            on_ArmedChanged: if (_armed && _busy) logCtl.cancel()
 
             Column {
                 id: lgHead
@@ -143,11 +147,11 @@ Rectangle {
                     Row {
                         spacing: SimpleTheme.px(14)
                         SButton { designHeight: 80; textSize: 26; icon: "undo"; text: qsTr("Refresh"); objectName: "logRefresh"
-                                  enabled_: !!an._veh && !lg._busy; onClicked: logCtl.refresh() }
+                                  enabled_: !!an._veh && !lg._busy && !lg._armed; onClicked: if (enabled_) logCtl.refresh() }
                         SButton { designHeight: 80; textSize: 26; icon: "download"; kind: "primary"; objectName: "logDownload"
                                   visible: !logCtl.downloadingLogs
                                   text: qsTr("Download selected (%1)").arg(lg._selected)
-                                  enabled_: !!an._veh && !lg._busy && lg._selected > 0; onClicked: logCtl.download() }
+                                  enabled_: !!an._veh && !lg._busy && lg._selected > 0 && !lg._armed; onClicked: if (enabled_) logCtl.download() }
                         SButton { designHeight: 80; textSize: 26; icon: "close"; text: qsTr("Cancel")
                                   visible: logCtl.downloadingLogs || logCtl.requestingList; onClicked: logCtl.cancel() }
                     }
