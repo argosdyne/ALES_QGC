@@ -232,3 +232,20 @@ loading) is shown orange with "check yourself", never as a green row or as a def
 | S02 / S39 Flight zones: "No zone data for the whole route — check the zones yourself" (orange) instead of green | 2026-12-04 | fixed (639e4ff07) |
 | S39 had no ground-clearance row: a point or a leg below the map ground (core `terrainCollision`) stayed green, missing ground heights said nothing. New row "Ground clearance" (red / orange), `SimpleMissionInfo.groundCheck` | 6 #15 | fixed, test in tst_missioninfo.qml |
 | S23 height profile drew unknown ground flat at home height and sampled the ground only at the points: now the core's samples along each leg, gaps where unknown, orange note | 6 #15 | fixed (`SimpleMissionInfo.legGround`, test) |
+
+## 16. A classic feature dropped with the classic UI
+
+The classic screens were removed (D1, 403f7edb0). A drone command or a safety display that only a classic page used
+is now unreachable, although the core still has it. Before a classic page goes, every `Vehicle` action and status
+it used needs a Simple place or a recorded decision.
+
+- Static check: `MUST_REACH` in `static_checks.py` lists the drone actions that must be called from a Simple page
+  (`deployParachute`, emergency stop …); a name no Simple page calls any more fails.
+- Look for: `Q_INVOKABLE` / `Q_PROPERTY` of `Vehicle` that `git grep 403f7edb0~1 -- '*.qml'` finds and the current QML
+  does not (sweep 2026-12-07, list below).
+
+| Place | Round | State |
+|---|---|---|
+| Parachute: classic toolbar PARA ARMED / OFF + deploy confirm. S120: "Deploy parachute" card (hold 3 s) in the S118 emergency sheet (Simple) and S78 More (Advanced) when CHUTE_ENABLED is on; one line when off | 6 #9 | fixed, test tst_parachute.qml, SITL (released, disarmed) |
+| Sweep 2026-12-07, covered elsewhere: sensor health (`sensorsOk` in S02), GPS fix (status strip, S02), fence (S39 / S35 checks), heading to home (map) | 6 #9 | covered |
+| Sweep 2026-12-07, no Simple place yet: NextVision DragonEye fly controls (`nextVisionController`), Gremsy Lynx rate / stop (`sendGremsyGimbalRate`, `stopGremsyGimbal`), non-MAVLink camera trigger / video (`triggerSimpleCamera`, `toggleVideoCapture`), optical flow panel, terrain loading progress (`terrain`), FENCE params missing banner (`geoFenceParamsMissing`), RC-to-parameter tuning map (`clearAllParamMapRC`), bootloader flash (`flashBootloader`) | 6 #9 | open: user decides which need a screen |

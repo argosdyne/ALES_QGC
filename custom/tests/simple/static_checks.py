@@ -433,6 +433,19 @@ def check_safety_patterns():
             fail('safety', '%s:%d passes map.center on as a live reference: copy it (QtPositioning.coordinate)'
                  % (name, code.count('\n', 0, m.start()) + 1))
 
+# Drone actions every pilot needs: each must still be called from a Simple page (class 16, round 6 #9: the parachute
+# deploy went with the classic toolbar and nothing called Vehicle.deployParachute any more)
+MUST_REACH = ['deployParachute', 'actionEmergencyStop', 'actionRTL', 'actionLand', 'actionPause', 'actionTakeoff',
+              'actionStartMission', 'actionChangeAlt', 'actionGoto', 'actionArm']
+
+def check_must_reach():
+    code = ''.join(_qml_code(f) for f in glob.glob(os.path.join(SIMPLE, '*.qml')))
+    for name in MUST_REACH:
+        if not re.search(r'\.%s\b' % name, code):
+            fail('safety', 'no Simple page calls %s any more (MUST_REACH): give it a Simple place or remove it from '
+                 'the list with a recorded decision' % name)
+
+
 def check_android_backup():
     """Round 5 #15: on Android the app settings hold the MAVLink signing key and the SecureStore values without
     encryption (Keystore TODO), so the app must not allow adb / cloud backup of its data."""
@@ -446,6 +459,7 @@ def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}
     check_platform_types()
     check_safety_patterns()
+    check_must_reach()
     check_android_backup()
     aliases = check_resources()
     check_licenses(aliases)
