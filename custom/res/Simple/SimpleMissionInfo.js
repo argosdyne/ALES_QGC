@@ -145,6 +145,21 @@ function positionBefore(mission, i, ownItem) {
     return null
 }
 
+// farthest distance from home to any of the point lists (route, rally points): S39 Distance row (code review round 5
+// #11; core missionMaxTelemetry measures from the planned home and a pattern's inner points from its own exit)
+function maxDistanceFrom(home, lists) {
+    if (!goodCoord(home)) return NaN
+    var m = 0
+    for (var l = 0; lists && l < lists.length; l++) {
+        var pts = lists[l]
+        for (var i = 0; pts && i < pts.length; i++) {
+            var p = pts[i]
+            if (goodCoord(p)) m = Math.max(m, home.distanceTo(p))
+        }
+    }
+    return m
+}
+
 // highest planned height above home over all items (simple altitudes, survey / corridor distance to surface, structure top)
 function maxHeight(mission) {
     var m = 0

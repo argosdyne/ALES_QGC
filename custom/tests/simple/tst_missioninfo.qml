@@ -141,6 +141,21 @@ TestCase {
         var r3 = MissionInfo.route(mission([settingsItem, { isSimpleItem: false, corridorPolyline: { path: [coord(37.5, 127), coord(37.51, 127), coord(37.51, 127.01)] } }]))
         compare(r3.length, 3)
     }
+    // round 5 #11: S39 Distance = farthest flown point (incl. far turnarounds and rally points) from home
+    function test_max_distance_from_home() {
+        // flat metres: x = longitude, y = latitude
+        function pc(x, y) { return { latitude: y, longitude: x, isValid: true,
+                                     distanceTo: function(o) { return Math.sqrt(Math.pow(o.longitude - x, 2) + Math.pow(o.latitude - y, 2)) } } }
+        var home = pc(1, 1)
+        // KML field 175-325 m from home, its entry corner near home: the far turnaround counts
+        var transects = [pc(1, 176), pc(301, 176), pc(301, 326), pc(1, 326)]
+        compare(Math.round(MissionInfo.maxDistanceFrom(home, [transects])), Math.round(Math.sqrt(300 * 300 + 325 * 325)))
+        compare(MissionInfo.maxDistanceFrom(home, [[pc(1, 101)], [pc(1, 401)]]), 400, "a rally point farther than the route")
+        compare(MissionInfo.maxDistanceFrom(home, [[pc(0, 0), pc(1, 51)]]), 50, "0,0 left out")
+        verify(isNaN(MissionInfo.maxDistanceFrom(null, [transects])), "no home")
+        verify(isNaN(MissionInfo.maxDistanceFrom(pc(0, 0), [transects])), "home at 0,0 is no home")
+        compare(MissionInfo.maxDistanceFrom(home, []), 0)
+    }
     // ---- abnormal: damaged or unexpected items (a broken .plan, a plan from another QGC)
     function test_abnormal_items() {
         var odd = [null, undefined, {}, { isSimpleItem: true }, { isSimpleItem: true, command: "16" },

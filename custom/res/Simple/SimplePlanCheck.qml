@@ -20,7 +20,6 @@ SPanel {
 
     readonly property var  _mission:    plan ? plan.missionController : null
     readonly property real _alt:        isFinite(routeHeight) ? routeHeight : survey && survey.cameraCalc ? survey.cameraCalc.distanceToSurface.rawValue : 0
-    readonly property real _maxDist:    _mission ? _mission.missionMaxTelemetry : 0
     // Flight zones on the route (decision 2026-11-15): prohibited / "do not enter" = blocked, others = caution
     readonly property var  _zm:         typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
     readonly property var  _zonePath: {
@@ -52,6 +51,22 @@ SPanel {
             if (home) path.push(home)
         }
         return path
+    }
+    // S39 Distance: the farthest flown point (every route point incl. survey turnarounds and the structure orbit, every
+    // rally point) from the drone's home, the planned home only without a drone (code review round 5 #11)
+    readonly property var  _distHome: {
+        if (vs.present && vs.vehicle.homePosition.isValid) return vs.vehicle.homePosition
+        return _mission && MissionInfo.goodCoord(_mission.plannedHomePosition) ? _mission.plannedHomePosition : null
+    }
+    readonly property var  _rallyPoints: {
+        var r = [], pts = plan && plan.rallyPointController ? plan.rallyPointController.points : null
+        for (var i = 0; pts && i < pts.count; i++) { var p = pts.get(i); if (p && p.coordinate) r.push(p.coordinate) }
+        return r
+    }
+    readonly property real _maxDist: {
+        var t = route ? route : survey ? survey.visualTransectPoints : []
+        var d = MissionInfo.maxDistanceFrom(_distHome, [t, _rallyPoints])
+        return isFinite(d) ? d : 0
     }
     readonly property var  _rallyZone: {
         if (!_zm || !visible || _rallyPath.length === 0) return { zoneClass: 0, zoneName: "", noEntry: false }

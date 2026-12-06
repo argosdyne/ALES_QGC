@@ -82,7 +82,7 @@ transect point, the drone's home.
 |---|---|---|
 | Rally points in the S39 zone check | 4 #5 | fixed |
 | Structure scan: building outline instead of the orbit (route() = flightPolygon, closed ring; also the saved-missions preview) | 5 #14 | fixed, test in tst_missioninfo.qml |
-| S39 distance row from core missionMaxTelemetry | 5 #11 | open (group B) |
+| S39 distance row: farthest route / rally point from the drone's home (was core missionMaxTelemetry; no other user) | 5 #11 | fixed, test in tst_missioninfo.qml |
 
 ## 7. "Sync finished" read as "sent"
 
