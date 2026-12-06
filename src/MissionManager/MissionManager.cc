@@ -94,6 +94,14 @@ void MissionManager::generateResumeMission(int resumeIndex)
         }
     }
 
+    // AQGC: a mission cleared on the vehicle (e.g. ArduPilot MIS_OPTIONS 1 after a reboot) leaves 0 or 1 (home) items:
+    // nothing to resume, and the code below reads _missionItems[resumeIndex] (out of range on an empty list)
+    if (_missionItems.count() < 2) {
+        qCWarning(MissionManagerLog) << "generateResumeMission: no mission items to resume" << _missionItems.count();
+        emit resumeMissionUploadFail();
+        return;
+    }
+
     // Be anal about crap input
     resumeIndex = qMax(0, qMin(resumeIndex, _missionItems.count() - 1));
 
