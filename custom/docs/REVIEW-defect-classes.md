@@ -198,3 +198,17 @@ the fields now (`currentText`), not only what was saved on the last focus loss.
 |---|---|---|
 | STextField (every Simple text field: S54 station IP / port, S46 Altitude Angel key, …): disabled while typing → typed text dropped, not saved | 6 #6 | fixed, test in tst_controls.qml |
 | SButton / SActionButton / SHoldButton / clickable SSettingRow take the focus before they act, so a field being typed in saves first (S47 Remote ID fixed point, tether alarms, S87 parameter file name, S90 folder name, S46 Altitude Angel key, NTRIP, every other Save next to a field) | 6 #10 | fixed, test in tst_controls.qml |
+
+## 14. Shared state used from another thread
+
+A `Vehicle` (and anything it owns) may be read only on the main thread: it is deleted there when the link goes.
+MAVLink packing on a link's channel changes the channel's sequence number and signing timestamp, so it must run on
+one thread only. Worker threads (QtConcurrent, the joystick thread) get plain values copied on the main thread, or
+post their work to the main thread (`QMetaObject::invokeMethod(…, Qt::QueuedConnection)`).
+
+- Look for: `QtConcurrent::run` / `QThread` code that calls `activeVehicle()`, `*_pack_chan` in a thread.
+
+| Place | Round | State |
+|---|---|---|
+| Joystick thread packed MANUAL_CONTROL / RC override on the vehicle channel (signing timestamps out of order → drops as replays): `Vehicle::sendJoystickDataThreadSafe` posts to the vehicle thread | 6 #4 | fixed (core, both modes) |
+| FlightZoneManager zone check worker read `activeVehicle()->altitudeAMSL()` (use after free on disconnect): values read on the main thread; zone parsing (online data in a worker) reads a main-thread copy of the drone position | 6 #12 | fixed |
