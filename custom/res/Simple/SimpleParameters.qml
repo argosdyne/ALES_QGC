@@ -43,10 +43,19 @@ Rectangle {
     }
 
     Loader {
+        id: editorLoader
         anchors.top: header.bottom; anchors.bottom: parent.bottom
         width: parent.width
         active: pp._ready
         sourceComponent: editorComp
+        // ParameterEditorController is a FactPanelController: made again for another active drone (round 5 cut V18)
+        Connections {
+            target: pp
+            function on_VehChanged() {
+                editorLoader.active = false
+                editorLoader.active = Qt.binding(function() { return pp._ready })
+            }
+        }
     }
 
     Component {

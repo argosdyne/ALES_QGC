@@ -505,7 +505,7 @@ Column {
             readonly property var _s: pl.cameraStatus()
             readonly property var _video: QGroundControl.settingsManager.videoSettings
             // FC mount parameters (ArduPilot 4.3+: MNT1_PITCH_MIN/MAX in degrees; older: MNT_ANGMIN/MAX_TIL in centidegrees)
-            Loader { id: fpcLoader; visible: false; active: vs.paramsReady; sourceComponent: Component { FactPanelController { } } }
+            SFactLoader { id: fpcLoader; vehicle: vs.connected ? vs.vehicle : null }      // rebuilt for another drone (round 5 cut V18)
             function _p(name) { var f = fpcLoader.item; return f && f.parameterExists(-1, name) ? f.getParameterFact(-1, name, false) : null }
             readonly property var  _pMin: _p("MNT1_PITCH_MIN") || _p("MNT_ANGMIN_TIL")
             readonly property var  _pMax: _p("MNT1_PITCH_MAX") || _p("MNT_ANGMAX_TIL")

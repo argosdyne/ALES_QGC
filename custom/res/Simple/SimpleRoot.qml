@@ -45,8 +45,9 @@ Item {
     property bool escCalSheetRunning: false
     property var  escCalWrittenVehicle: null        // Vehicle whose cached ESC_CALIBRATION is an unconfirmed app write
     function escCalMarkPending(on) { escCalGuard.pending = on; if (!on) escCalWrittenVehicle = null }
-    Loader {
-        active: escCalGuard.pending && !simpleRoot.escCalSheetRunning && vs.connected && vs.vehicle.parameterManager.parametersReady
+    SFactLoader {       // rebuilt for another drone: FactPanelController keeps the drone it was made with (round 5 cut V18)
+        vehicle: vs.connected ? vs.vehicle : null
+        when: escCalGuard.pending && !simpleRoot.escCalSheetRunning
         sourceComponent: Component {
             Item {
                 FactPanelController { id: escFpc }
@@ -84,8 +85,8 @@ Item {
     // values as the baseline). Kept per Vehicle; a link that comes back on the same Vehicle keeps it.
     readonly property var tuningNames: ["ATC_RAT_RLL_P", "ATC_RAT_PIT_P", "ATC_RAT_YAW_P", "PSC_POSZ_P", "AUTOTUNE_AGGR", "AUTOTUNE_AXES"]
     property var tuningAtArm: ({ vehicle: null, values: ({}) })
-    Loader {
-        active: vs.connected && vs.vehicle.parameterManager.parametersReady
+    SFactLoader {       // rebuilt for another drone (round 5 cut V18: arming B ran take() on the deleted drone A)
+        vehicle: vs.connected ? vs.vehicle : null
         sourceComponent: Component {
             Item {
                 FactPanelController { id: tuneFpc }

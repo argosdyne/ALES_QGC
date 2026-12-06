@@ -153,6 +153,7 @@ without any answer, so a higher choice looks sent but nothing happens.
 | S03 take-off, S38 change altitude, S36 Go here sheet (max + hint) | 5 #12 | fixed, tests in tst_gohere / tst_vehiclestate |
 | S23 / S40–S42 wizard altitudes, S39 max altitude, Settings return height, tether height | 5 #12 (class) | fixed |
 | S35 / S78 set home in flight: a lower home lifts the drone's height above home past FENCE_ALT_MAX (fence action at once); core checks it with the new home's ground height and does not send (setHomeResult -3); S78 also runs the S35 zone / fence checks | 6 #7 | fixed, test in tst_gohere.qml |
+| S03 take-off below the drone's minimum: ArduCopter raises a guided take-off to PILOT_TKOFF_ALT (0 = 10 m); the sheet said 5 m. Now shows and sends at least `minTakeoffM`, blocks when it is above the maximum | 5 cut V10 | fixed (521365b4f), test tst_takeoff.qml |
 
 ## 11. A command whose answer is not read
 
@@ -249,3 +250,23 @@ it used needs a Simple place or a recorded decision.
 | Parachute: classic toolbar PARA ARMED / OFF + deploy confirm. S120: "Deploy parachute" card (hold 3 s) in the S118 emergency sheet (Simple) and S78 More (Advanced) when CHUTE_ENABLED is on; one line when off | 6 #9 | fixed, test tst_parachute.qml, SITL (released, disarmed) |
 | Sweep 2026-12-07, covered elsewhere: sensor health (`sensorsOk` in S02), GPS fix (status strip, S02), fence (S39 / S35 checks), heading to home (map) | 6 #9 | covered |
 | Sweep 2026-12-07, no Simple place yet: NextVision DragonEye fly controls (`nextVisionController`), Gremsy Lynx rate / stop (`sendGremsyGimbalRate`, `stopGremsyGimbal`), non-MAVLink camera trigger / video (`triggerSimpleCamera`, `toggleVideoCapture`), optical flow panel (task 8353: GPS / Optical / Auto, calibration, own command ids 42685–42689; no handler in the company firmware Z01.08 / Z01.07 trees, checked 2026-12-07 — ask who requested 8353), terrain loading progress (`terrain`), FENCE params missing banner (`geoFenceParamsMissing`), RC-to-parameter tuning map (`clearAllParamMapRC`), bootloader flash (`flashBootloader`) | 6 #9 | open: user decides which need a screen |
+
+## 17. A controller that keeps the drone it was made with
+
+`FactPanelController` (and `ParameterEditorController`, `APMSensorsComponentController`, …) takes the active `Vehicle`
+once, when it is created, as a raw pointer. With two drones connected the active drone can change straight from A to
+B (A restarted from S60 / S70 / S86, or disconnected in S93) while "parameters ready" stays true, so a Loader that
+follows only `parametersReady` keeps A's controller; `MultiVehicleManager` deletes A right after the switch. Reading
+or writing through that controller then uses a deleted Vehicle (crash), or writes to the wrong drone.
+
+- Rule: make such a controller in `SFactLoader { vehicle: vs.connected ? vs.vehicle : null }` (built again for every
+  other drone; `fpc` is null while the item belongs to another drone), or rebuild its Loader in a vehicle-change
+  handler (`<id>.active = false` then the binding again). SimpleSetup* pages live in the Vehicle setup content
+  Loader, which is built again for another drone.
+- Static check: rule 12 in `static_checks.py` (a Loader holding a FactPanelController without a rebuild, or one
+  outside any Loader in a page without a vehicle-change rebuild).
+
+| Place | Round | State |
+|---|---|---|
+| SimpleRoot S76 tuning baseline (arming B ran `take()` on the deleted A) and ESC_CALIBRATION guard; S83 `SimpleEscCal`; Settings Safety; Payload settings mount limits; My zones; S120 parachute card; SimpleVehicleState fence values; S60 parameter editor; Vehicle setup pages | 5 cut V18 | fixed, `SFactLoader.qml`, test tst_factloader.qml; not run with two SITL drones |
+| SimplePlanCheck, SimplePlanWizard, SimpleMapTapMenu already rebuilt on a vehicle change | 5 cut V18 | checked |

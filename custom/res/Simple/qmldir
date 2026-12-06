@@ -83,6 +83,7 @@ SLanguageCombo 1.0 SLanguageCombo.qml
 SimpleWelcome 1.0 SimpleWelcome.qml
 SSheet 1.0 SSheet.qml
 SNotice 1.0 SNotice.qml
+SFactLoader 1.0 SFactLoader.qml
 SimpleRadioCal 1.0 SimpleRadioCal.qml
 SimpleEscCal 1.0 SimpleEscCal.qml
 SimplePrearmChecks 1.0 SimplePrearmChecks.qml

@@ -49,9 +49,9 @@ SSheet {
     on_RunningChanged: simpleRoot.escCalSheetRunning = _running
     Component.onDestruction: simpleRoot.escCalSheetRunning = false
 
-    Loader {
+    SFactLoader {
         id: factLoader
-        active: esc._ready          // not tied to visible: onClosed still needs the fact
+        vehicle: esc._veh           // not tied to visible: onClosed still needs the fact; rebuilt for another drone (round 5 cut V18)
         sourceComponent: Item {
             FactPanelController { id: fpc }
             readonly property var fact: fpc.parameterExists(-1, "ESC_CALIBRATION") ? fpc.getParameterFact(-1, "ESC_CALIBRATION", false) : null

@@ -217,6 +217,7 @@
         <file alias="SimpleRadioCal.qml">res/Simple/SimpleRadioCal.qml</file>
         <file alias="SNotice.qml">res/Simple/SNotice.qml</file>
         <file alias="SSheet.qml">res/Simple/SSheet.qml</file>
+        <file alias="SFactLoader.qml">res/Simple/SFactLoader.qml</file>
         <file alias="SimpleSetupGimbal.qml">res/Simple/SimpleSetupGimbal.qml</file>
         <file alias="SimpleSetupTuning.qml">res/Simple/SimpleSetupTuning.qml</file>
         <file alias="SimpleSetupFrame.qml">res/Simple/SimpleSetupFrame.qml</file>

@@ -432,6 +432,30 @@ def check_safety_patterns():
         for m in re.finditer(r'\(\s*(?:[\w]+\.)*map\.center\s*[,)]', code, flags=re.I):
             fail('safety', '%s:%d passes map.center on as a live reference: copy it (QtPositioning.coordinate)'
                  % (name, code.count('\n', 0, m.start()) + 1))
+        # 12. FactPanelController (and its subclasses) keeps the active drone it was created with: with two drones the
+        #     active one can change from A to B while parameters stay ready, and A is deleted (round 5 cut V18: arming B
+        #     crashed). Use SFactLoader, or build the holder again on a vehicle change. SimpleSetup* pages live only
+        #     in the Vehicle setup content Loader, which is built again for another drone.
+        fpc_re = (r'(?<![\w.])(?:FactPanelController|ParameterEditorController|APMSensorsComponentController|'
+                  r'APMMissionComponentController)\s*\{')
+        if name != 'SFactLoader.qml' and not name.startswith('SimpleSetup') and re.search(fpc_re, code):
+            spans = []
+            for line, blk in _blocks(code, 'Loader'):
+                if not re.search(fpc_re, blk):
+                    continue
+                spans.append(blk)
+                lid = re.search(r'\bid\s*:\s*(\w+)', blk)
+                if not lid or not re.search(r'\b%s\.active\s*=\s*false' % lid.group(1), code):
+                    fail('safety', '%s:%d Loader holds a FactPanelController but is not built again for another '
+                         'active drone (use SFactLoader)' % (name, line))
+            for _, blk in _blocks(code, 'SFactLoader'):
+                spans.append(blk)
+            rest = code
+            for blk in spans:
+                rest = rest.replace(blk, '')
+            if re.search(fpc_re, rest) and not re.search(r'(?:on_?VehChanged|onVehicleChanged)[\s\S]{0,400}?\.active\s*=\s*false', code):
+                fail('safety', '%s creates a FactPanelController outside a Loader that is built again for another '
+                     'active drone (use SFactLoader)' % name)
 
 # Drone actions every pilot needs: each must still be called from a Simple page (class 16, round 6 #9: the parachute
 # deploy went with the classic toolbar and nothing called Vehicle.deployParachute any more)

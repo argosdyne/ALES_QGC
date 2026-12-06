@@ -20,7 +20,7 @@ Item {
     implicitHeight: !available ? 0 : on ? card.height : offRow.height
 
     // CHUTE_ALT_MIN: FactPanelController only once the parameters are ready (parachuteAvailable implies it)
-    Loader { id: fpc; active: pc.on; sourceComponent: Component { FactPanelController { } } }
+    SFactLoader { id: fpc; vehicle: pc.vehicle; when: pc.on }      // rebuilt for another drone (round 5 cut V18)
     readonly property var _minAlt: fpc.item && fpc.item.parameterExists(-1, "CHUTE_ALT_MIN")
                                    ? fpc.item.getParameterFact(-1, "CHUTE_ALT_MIN", false) : null
 

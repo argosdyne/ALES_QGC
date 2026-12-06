@@ -92,9 +92,9 @@ QtObject {
     // The parameters come through a FactPanelController made once parameters are ready, rebuilt for another drone.
     // S81: tells the drone that the RC is being calibrated and checks that it heard it (code review round 6 #1)
     property SimpleRcCal rcCal: SimpleRcCal { vehicle: s.vehicle }
-    property Loader _fenceFpc: Loader {
-        active: s.paramsReady && !!s.vehicle && s.vehicle.apmFirmware
-        sourceComponent: Component { FactPanelController { } }
+    property SFactLoader _fenceFpc: SFactLoader {      // built again for another drone (round 5 cut V18)
+        vehicle: s.connected ? s.vehicle : null
+        when: !!s.vehicle && s.vehicle.apmFirmware
     }
     function _fenceParam(n) { var f = _fenceFpc.item; return f && f.parameterExists(-1, n) ? f.getParameterFact(-1, n, false) : null }
     readonly property var    _fenceEnable: _fenceFpc.item ? _fenceParam("FENCE_ENABLE")  : null
@@ -230,8 +230,6 @@ QtObject {
     }
     // another active drone: nothing of the previous one is kept (latch, hold times, app alert tier; bug #28594)
     onVehicleChanged: {
-        _fenceFpc.active = false
-        _fenceFpc.active = Qt.binding(function() { return s.paramsReady && !!s.vehicle && s.vehicle.apmFirmware })
         _returnLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
         _clearCause()
         _updateReturnLatch()

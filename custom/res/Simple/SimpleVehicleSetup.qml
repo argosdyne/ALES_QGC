@@ -119,6 +119,16 @@ Rectangle {
     Loader {
         id: content
         active: vsp._ready || vsp.category === "firmware"      // firmware works without a drone link (USB bootloader)
+        // the setup pages hold FactPanelControllers made for the drone of that moment: another active drone (two
+        // drones, A restarted or disconnected) builds the page again (code review round 5, cut V18)
+        Connections {
+            target: vsp
+            function on_VehChanged() {
+                if (vsp.category === "firmware") return
+                content.active = false
+                content.active = Qt.binding(function() { return vsp._ready || vsp.category === "firmware" })
+            }
+        }
         anchors.left: catPanel.right; anchors.leftMargin: SimpleTheme.px(60)
         anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(40)
         anchors.top: header.bottom; anchors.topMargin: SimpleTheme.px(40)

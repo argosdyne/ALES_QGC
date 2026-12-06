@@ -49,7 +49,7 @@ Rectangle {
     property bool confirmUpload: false
     property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed"
     // FactPanelController binds to the vehicle when created: only once the parameters are ready
-    Loader { id: fpc; active: !!mz.vs && mz.vs.paramsReady; sourceComponent: Component { FactPanelController { } } }
+    SFactLoader { id: fpc; vehicle: mz.vs && mz.vs.connected ? mz.vs.vehicle : null }      // rebuilt for another drone (round 5 cut V18)
     function _fact(name) { return fpc.item && fpc.item.parameterExists(-1, name) ? fpc.item.getParameterFact(-1, name, false) : null }
     readonly property var  _fEnable: _fact("FENCE_ENABLE")
     readonly property var  _fType:   _fact("FENCE_TYPE")

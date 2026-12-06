@@ -14,6 +14,8 @@ Item {
         property bool parachuteAvailable: false
         property bool parachuteEnabled:   false
         property int  deploys: 0
+        // SFactLoader (CHUTE_ALT_MIN) needs the parameters ready, as on a real drone with parachuteAvailable
+        property QtObject parameterManager: QtObject { property bool parametersReady: true }
         function deployParachute() { deploys++ }
     }
     QtObject { id: minAlt; property var rawValue: 10; property string valueString: "10.0"; property string units: "m" }

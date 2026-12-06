@@ -213,7 +213,7 @@ Rectangle {
             readonly property string _lockMsg:  !vs.connected ? qsTr("Connect the drone to change this") : qsTr("Change on the ground (motors off)")
 
             // Created once parameters are ready so it binds to the connected vehicle
-            Loader { id: fpcLoader; visible: false; active: vs.paramsReady; sourceComponent: Component { FactPanelController { } } }
+            SFactLoader { id: fpcLoader; vehicle: vs.connected ? vs.vehicle : null }      // rebuilt for another drone (round 5 cut V18)
             function _p(name) { var f = fpcLoader.item; return f && f.parameterExists(-1, name) ? f.getParameterFact(-1, name, false) : null }
             readonly property var _rtlAlt:    _apm ? _p("RTL_ALT")       : _p("RTL_RETURN_ALT")
             readonly property var _fenceAlt:  _apm ? _p("FENCE_ALT_MAX") : _p("GF_MAX_VER_DIST")
