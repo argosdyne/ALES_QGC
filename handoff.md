@@ -200,6 +200,16 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-07 기준) — 여기부터 시작**
+- **2026-12-07 (2): 5차 잘린 21건 수정 중 (사용자 순서 A 비행 안전 → B 기능 → C 보안·표시), 로컬 커밋 `521365b4f`..`8d2a1a4c4`, push 전.**
+  V25·V38은 5차 #10·#8에서 이미 고쳐짐. **끝남: V10**(S03 최소 이륙 고도 PILOT_TKOFF_ALT, tst_takeoff), **V18**(드론 2대: FactPanelController를
+  `SFactLoader`로 드론이 바뀌면 다시 만듦, 정적 규칙 12, 체크리스트 클래스 17, tst_factloader; 실제 2대 SITL은 안 함), **V08**(꼭짓점 3개 My zone도
+  비행 중 경고, SITL 확인), **V17**(펜스 스위치/자동 켜기 드론은 폴리곤 비트만 추가, 사용자 결정 "add polygon, keep switch", SITL 확인),
+  **V13**(S82 막대 = 드론이 읽는 방향, 스틱 반전 확인, 회사 설정 칩, tst_radioreverse; SITL 화면은 안 봄). Figma 노트 674:8108(v1.2 페이지 x3000 y31240).
+  **다음: A의 V19(서명 보호를 링크 단위 → 송신자 단위), V21(채널 0 서명 시각), V04(비상 정지 ACK 짝), V05(카메라 링크가 primary)**
+  → B: V39·V37·V31·V06·V34·V33·V23 → C: V27·V30·V24·V20·S1. 시험 도구: `aqgc-build/r5ctest.ps1`(setup | app | restore), 폴더 `runs/r5c_20261207`.
+  **고전 UI 대비 빠진 기능 전수 조사(사용자 요청)** 결과는 체크리스트 클래스 16 표 마지막 줄: 비행 안전(비행 중 펜스 상태, C2 링크 품질 경고,
+  펜스 contingency 입력·자체 시험, GeoCage, 경보 거리, 미션 중 웨이포인트 지정), 페이로드(Gremsy/NextVision 줌·촬영, FC 트리거 카메라, 스냅샷,
+  Enpulse 상세, NTRIP 상태), 설정(Follow Me, RCn_OPTION, 대형 기체 나침반, RTK 고정 기지국, 오프라인 지도 가져오기/내보내기) — **사용자 결정 대기**.
 - **2026-12-07 01:15: code-review 6차(로컬 `aqgc-build/reviews/code-review-max-2026-12-06-round6.md`) 수정 중 — 로컬 커밋 25개 `1ff116963`..`e228a159d`, push 전**
   (마지막 push = `e4ba4bca0`). 사용자 순서: 회귀 #1·#2·#11 → 비행 안전 #3·#7·#8·#6·#10·#5·#4·#12 → #13 Doodle 삭제 → #15 → #9 낙하산 → 5차 잘린 21건.
   **끝남: #1·#2·#11·#3·#7·#8·#6·#10·#5·#4·#12·#13·#15·#9.** 결함 클래스 체크리스트 `custom/docs/REVIEW-defect-classes.md` 12–16, 정적 규칙(MUST_REACH 등) 0 failures, Qt Quick 시험 279+ 통과.
