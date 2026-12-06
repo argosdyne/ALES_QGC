@@ -200,7 +200,21 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-07 기준) — 여기부터 시작**
-- **2026-12-07 (2): 5차 잘린 21건 모두 끝남, 로컬 커밋 `521365b4f`..`f782f2aeb`, push 전.** V25·V38은 5차 #10·#8에서 이미 고쳐짐.
+- **2026-12-07 (3): push·태그 완료, 고전 전용 기능 구현 시작.** 브랜치 `feature/simple-ui-v1.2`, 모두 push됨(작업 트리 깨끗함, 사용자 그림 2개·`.claude/`만 미추적).
+  - 태그 `simple_ui_v1_2026120701`: Android 실패(Vehicle.cc set-home 람다 `comp` 캡처, clang -Werror) → `c356a2e51` 수정 →
+    **태그 `simple_ui_v1_2026120702`(`c356a2e51`): Windows·Android CI 성공 = 현재 시험용 빌드.** 파일·SHA256SUMS: `aqgc-build/builds/simple_ui_v1_2026120702/`.
+    이 태그에는 S121·S46까지 들어 있고, S19·S122는 태그 뒤 커밋(다음 태그에 포함).
+  - 체크리스트 클래스 16 비행 안전 항목 진행(각각 Figma 먼저, v1.2 페이지):
+    **S121 지오펜스 상태**(`b9e1db3a5`, Figma 676:8198): 상태 줄 5번째 "펜스" 항목(켜짐 / 꺼짐 / 확인 / 이탈, SYS_STATUS geofence 비트 → 없으면
+    geoFenceActive), 누르면 최대 고도·거리·폴리곤·펜스 동작·이번 연결 이탈 횟수. SITL 확인(FENCE_ENABLE 0 → 주황 꺼짐, 1 → 초록 켜짐 (드론)).
+    **S46 구역 경고 거리**(`e88a3271a`, Figma 678:8175): 고전 GeoAwareness alarmDistance 40–500 m 스테퍼. 시험만, 앱 화면 미확인.
+    **S19 미션 진행 카드 + S122 웨이포인트부터 비행**(`6f57ae0fe` Core: 미션 항목 탭 → `simpleWaypointClicked`, `d16bca2e3`, Figma 679:21·S122b 683:102·S19 386:56756):
+    카드 = 계획 이름 · 웨이포인트 i/n, 진행률 (i−1)/n, "약 m분 남음"(계획 시간 × 남은 비율), 미션 일시 정지 · 건너뛰기("고도 변경"은 없음, 2026-11-16 결정).
+    지도 항목 탭 / 건너뛰기 → S122 시트(앞 = 건너뛴 지점 안내, 뒤 = 다시 비행, 일시 정지 = 재개 시 그 지점부터), 밀어서 확인 → actionSetWaypoint.
+    지상 탭 = 안내 토스트만. SITL 확인: 비행 중 4번으로 이동, 일시 정지 문구, 지상 안내. 시험 `tst_waypointsheet.qml`, Qt Quick 시험 311 통과.
+  - **사용자 결정 대기: C2 링크 품질 경고** — 고전 앱에서도 일부러 꺼져 있음(core `#if 0` + 배너 `visible:false`, PR #180, 2026-06-08). 켤지 사용자가 정함.
+  - **다음: 펜스 contingency 입력·자체 시험(GeoFenceController cv*, geoFenceSelfTestReport) + GeoCage 편집기(#121)** → 페이로드 → 설정 → 첫 조사 나머지.
+- **2026-12-07 (2): 5차 잘린 21건 모두 끝남, 커밋 `521365b4f`..`f782f2aeb`, push 완료(12-07 (3) 참고).** V25·V38은 5차 #10·#8에서 이미 고쳐짐.
   A: **V10**(S03 최소 이륙 고도 PILOT_TKOFF_ALT, tst_takeoff), **V18**(`SFactLoader`, 정적 규칙 12, 체크리스트 클래스 17, tst_factloader; 실제 2대 SITL은 안 함),
   **V08**(꼭짓점 3개 My zone 비행 중 경고, SITL 확인), **V17**(펜스 스위치/자동 켜기 드론은 폴리곤 비트만, SITL 확인), **V13**(S82, tst_radioreverse),
   **V19·V21**(서명 보호 = 송신자 sysid 단위, 브리지 PING 허용, 채널 0 시각을 드론 시각으로; tst_signing; SITL 페어링 시험은 안 함),
