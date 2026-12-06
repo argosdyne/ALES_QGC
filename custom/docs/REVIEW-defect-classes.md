@@ -113,3 +113,17 @@ without a position keeps lat / lon 0, and the Android build uploads 0,0, which A
 | S39: an item without a position blocks the send ("Item N has no position") | 5 #8 | fixed |
 | route() (zone check, preview): 0,0 points left out | 5 #8 | fixed |
 | Wizard (S23 / S40 / S41 / S42) and S23 editor: map centre / map tap positions only | 5 #8 (sweep) | already fine |
+
+## 9. Writing to the drone before its plan was read
+
+After a connect the app reads the drone's mission, fence and rally points. A write before that replaces what the
+drone has with an empty or stale copy and drops the pending read (the connect sequence then stalls). Wait for
+`vehicle.initialConnectComplete`. **Not** `initialPlanRequestComplete`: PlanMasterController forces it true when the
+drone becomes active, before anything was read (found in the SITL check of round 5 #9).
+
+- Static check: `initialPlanRequestComplete` in a Simple page fails.
+
+| Place | Round | State |
+|---|---|---|
+| S32 Upload (button, upload(), core uploadMyZonesFence) | 5 #9 | fixed, SITL: "Reading…" during a 402-item read |
+| S39 Send (drone row and Send) | 5 #9 | fixed (same property) |

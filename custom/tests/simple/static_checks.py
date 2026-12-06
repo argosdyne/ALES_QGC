@@ -403,6 +403,11 @@ def check_safety_patterns():
             if 'setMapCenterHintForCommandChange' not in before:
                 fail('safety', '%s:%d sets a mission command (%s) without setMapCenterHintForCommandChange'
                      % (name, code.count('\n', 0, m.start()) + 1, val))
+        # 6. "the drone's plan was read" is initialConnectComplete: PlanMasterController forces
+        #    initialPlanRequestComplete true when the drone becomes active, before anything was read (round 5 #9)
+        for m in re.finditer(r'initialPlanRequestComplete', code):
+            fail('safety', '%s:%d uses initialPlanRequestComplete (forced true at connect): use initialConnectComplete'
+                 % (name, code.count('\n', 0, m.start()) + 1))
 
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}

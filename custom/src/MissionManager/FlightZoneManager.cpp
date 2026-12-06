@@ -31,6 +31,7 @@
 #include "FlyViewSettings.h"
 #include "QGCApplication.h"
 #include "GeoFenceController.h"
+#include "PlanMasterController.h"
 #include <QLineF>
 #include "QGCFenceCircle.h"
 #include "QGCFencePolygon.h"
@@ -2778,6 +2779,16 @@ int FlightZoneManager::uploadMyZonesFence(QObject* geoFenceController)
     auto* fence = qobject_cast<GeoFenceController*>(geoFenceController);
     if (!fence || fence->syncInProgress()) {
         return -2;                          // busy (e.g. still loading the fence after connecting): try again
+    }
+    // not before the connect sequence has read the drone's mission, fence and rally points: until then the fence
+    // controller is empty (the write would replace the whole fence) and a write would drop the pending read, which
+    // stalls the connect sequence (code review round 5 #9)
+    // (initialConnectComplete, not initialPlanRequestComplete: PlanMasterController forces that one true when the
+    // drone becomes active, before the parameters and the mission are read)
+    PlanMasterController* pmc = fence->masterController();
+    Vehicle* veh = pmc ? pmc->managerVehicle() : nullptr;
+    if (!veh || pmc->offline() || !veh->isInitialConnectComplete()) {
+        return -2;
     }
     const int n = applyMyZonesToFence(geoFenceController);
     if (n >= 0) {

@@ -40,7 +40,10 @@ Rectangle {
 
     // ---- drone fence (5b): "do not enter" zones go to the ArduPilot fence as exclusion polygons
     readonly property int  _noEntryCount: { var n = 0; for (var i = 0; i < zones.length; i++) if (zones[i].noEntry) n++; return n }
-    readonly property bool _canUpload: !!vs && vs.connected && !vs.armed && vs.paramsReady
+    // and only after the connect sequence has read the drone's mission, fence and rally points: before that the fence
+    // here is empty and the upload would replace the drone's whole fence (code review round 5 #9)
+    readonly property bool _planRead: !!vs && !!vs.vehicle && vs.vehicle.initialConnectComplete
+    readonly property bool _canUpload: !!vs && vs.connected && !vs.armed && vs.paramsReady && _planRead
     readonly property var  _plan:  globals.planMasterControllerFlyView
     readonly property var  _fence: _plan ? _plan.geoFenceController : null
     property bool confirmUpload: false
@@ -59,7 +62,7 @@ Rectangle {
     function upload() {
         confirmUpload = false
         // nothing changes on the drone unless the fence can be sent now (e.g. not while it is still being loaded)
-        if (!_fence || _fence.syncInProgress) { uploadState = "busy"; return }
+        if (!_canUpload || !_fence || _fence.syncInProgress) { uploadState = "busy"; return }
         // fence off before: turn on the polygon fence only (FENCE_TYPE 7 would also turn on the circle and the
         // altitude fence); fence already on: add the polygon to what is there
         if (_fEnable && _fEnable.rawValue === 0) {
@@ -311,6 +314,7 @@ Rectangle {
                     color: mz._canUpload ? SimpleTheme.textPrimary : SimpleTheme.textSecondary
                     text: !mz.vs || !mz.vs.connected ? qsTr("Connect the drone to upload the 'do not enter' zones to its fence.")
                         : mz.vs.armed ? qsTr("The fence can be uploaded only on the ground with the motors off.")
+                        : !mz._planRead ? qsTr("Reading the drone's mission and fence… The upload is possible when it is done.")
                         : !mz._fEnable ? qsTr("This drone has no fence parameters.")
                         : mz._polygonOn ? qsTr("Polygon fence on. At a zone edge the drone %1.").arg(mz.actionText(mz._fAction ? mz._fAction.rawValue : 1))
                         : qsTr("The drone's polygon fence is off.")

@@ -80,6 +80,9 @@ SPanel {
     readonly property int  _zoneLvl:    !_zm ? 1 : Math.max(_lvlOf(_zone), _lvlOf(_rallyZone)) > 0 ? Math.max(_lvlOf(_zone), _lvlOf(_rallyZone))
                                         : _zone.zoneClass === 3 ? 0 : (_zoneDataOk ? 0 : 1)
     readonly property int  _batteries:  _mission ? _mission.batteriesRequired : -1
+    // the connect sequence reads the drone's mission, fence and rally points first: a send before that would drop the
+    // pending read and stall the sequence (code review round 5 #9, same class as My zones)
+    readonly property bool _planRead: vs.present && !!vs.vehicle && vs.vehicle.initialConnectComplete
     property bool _sent: false
     property bool _sendFailed: false        // the drone refused the mission (e.g. a command it does not support)
     property bool _missionOk: false
@@ -187,8 +190,9 @@ SPanel {
            : _zone.zoneClass === 0 ? (_zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
-        { lvl: vs.connected && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
+        { lvl: vs.connected && _planRead && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
           d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
+           : !_planRead ? qsTr("Reading the drone's mission and fence… Send when it is done.")
            : _missionActive ? qsTr("Flying a mission — pause it or land before you send a new one")
            : _typeMismatch ? qsTr("This plan is for another drone type. Make the plan again in the app for this drone.")
            : qsTr("Connected") }
