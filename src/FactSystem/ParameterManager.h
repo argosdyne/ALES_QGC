@@ -131,6 +131,7 @@ private:
     void    _ftpDownloadProgress                (float progress);
     bool    _parseParamFile                     (const QString& filename);
     void    _logInitialLoadProgress             (const QString& event, int componentId = -1, const QString& paramName = QString()) const;
+    void    _reportReadFailures                 (void);
 
     static QVariant _stringToTypedVariant(const QString& string, FactMetaData::ValueType_t type, bool failOk = false);
 
@@ -189,6 +190,9 @@ private:
     bool _initialLoadTraceActive = false;
     QMap<int, QStringList> _receivedParamNamesByComp;
     QMap<int, QStringList> _timedOutReadParamNamesByComp;
+    QTimer                 _readFailureReportTimer;     ///< collects read failures into one message
+    QMap<int, QStringList> _readFailuresToReport;       ///< component id → names not read yet reported
+    QElapsedTimer          _readFailureFirstElapsed;    ///< since the first failure in _readFailuresToReport
 
     Fact _defaultFact;   ///< Used to return default fact, when parameter not found
 

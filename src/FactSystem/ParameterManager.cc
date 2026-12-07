@@ -102,8 +102,31 @@ ParameterManager::ParameterManager(Vehicle* vehicle)
     _waitingParamTimeoutTimer.setInterval(3000);
     connect(&_waitingParamTimeoutTimer, &QTimer::timeout, this, &ParameterManager::_waitingParamTimeout);
 
+    // Longer than one retry round (_waitingParamTimeoutTimer), so the failures of following rounds go into one message
+    _readFailureReportTimer.setSingleShot(true);
+    _readFailureReportTimer.setInterval(4000);
+    connect(&_readFailureReportTimer, &QTimer::timeout, this, &ParameterManager::_reportReadFailures);
+
     // Ensure the cache directory exists
     QFileInfo(QSettings().fileName()).dir().mkdir("ParamCache");
+}
+
+/// Shows the values that could not be read in one message per component: the first few names and how many more
+void ParameterManager::_reportReadFailures(void)
+{
+    const int maxNamesShown = 5;
+    for (auto it = _readFailuresToReport.constBegin(); it != _readFailuresToReport.constEnd(); ++it) {
+        const QStringList& names = it.value();
+        if (names.isEmpty()) {
+            continue;
+        }
+        QString list = QStringList(names.mid(0, maxNamesShown)).join(QStringLiteral(", "));
+        if (names.count() > maxNamesShown) {
+            list += QStringLiteral(" (+%1)").arg(names.count() - maxNamesShown);
+        }
+        qgcApp()->showAppMessage(tr("Parameter read failed: veh:%1 comp:%2 param:%3").arg(_vehicle->id()).arg(it.key()).arg(list));
+    }
+    _readFailuresToReport.clear();
 }
 
 void ParameterManager::_logInitialLoadProgress(const QString& event, int componentId, const QString& paramName) const
@@ -908,10 +931,18 @@ void ParameterManager::_waitingParamTimeout(void)
                     // Exceeded max retry count, notify user
                     _waitingReadParamNameMap[componentId].remove(paramName);
                     _timedOutReadParamNamesByComp[componentId] << paramName;
-                    QString errorMsg = tr("Parameter read failed: veh:%1 comp:%2 param:%3").arg(_vehicle->id()).arg(componentId).arg(paramName);
-                    qCDebug(ParameterManagerLog) << errorMsg;
+                    qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "Parameter read failed:" << paramName;
                     _logInitialLoadProgress(QStringLiteral("param-read-timeout"), componentId, paramName);
-                    qgcApp()->showAppMessage(errorMsg);
+                    // One message for all values that failed together (it was one message per value)
+                    // the values of one burst run out of retries over several rounds: wait for the last of them
+                    // (restart the timer), at most 20 s after the first failure
+                    if (_readFailuresToReport.isEmpty()) {
+                        _readFailureFirstElapsed.start();
+                    }
+                    _readFailuresToReport[componentId] << paramName;
+                    if (!_readFailureReportTimer.isActive() || _readFailureFirstElapsed.elapsed() < 20000) {
+                        _readFailureReportTimer.start();
+                    }
                 }
             }
         }
