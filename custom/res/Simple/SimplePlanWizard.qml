@@ -122,6 +122,7 @@ Item {
     property string _newPlanFrom: ""
     function _newPlan() {
         _newPlanFrom = _plan.currentPlanFile
+        droneGeo = null
         // With a drone the Plan controller also holds its fence (inclusion areas, breach return) and rally points, and
         // Send uploads all three: clearing them here deleted them on the drone without a word (code review 7 #5). A
         // new plan replaces only the mission; without a drone there is nothing to keep.
@@ -215,8 +216,16 @@ Item {
         else if (p && p.imp) importFile(p.imp)
         else if (p && p.task) _startTask(p.task)
     }
+    // With a drone, opening a .plan file also replaces the drone's fence and rally points in the plan with the file's
+    // (often none) and Send uploads them: what the drone had is noted so S39 can say what Send replaces (code review 8 #3)
+    property var droneGeo: null
+    function _geoCounts() {
+        var f = _plan.geoFenceController, r = _plan.rallyPointController
+        return { areas: f ? f.polygons.count + f.circles.count : 0, rally: r ? r.points.count : 0 }
+    }
     function openFile(path) {
         _newPlanFrom = ""
+        droneGeo = _plan.offline ? null : _geoCounts()
         _plan.loadFromFile(path)
         _plan.fitViewportToItems()
         _routeToEditor()
@@ -246,7 +255,9 @@ Item {
         var item = _mission.insertComplexMissionItemFromKMLOrSHP(_mission.surveyComplexItemName, path, 2, true)
         // the survey is created even when the file has no polygon: check the area
         if (!item || !item.surveyAreaPolygon || item.surveyAreaPolygon.count < 3) {
-            _plan.removeAll()
+            // only the mission: with a drone the fence and rally points in the plan are the drone's (code review 8 #3)
+            if (_plan.offline) _plan.removeAll()
+            else _mission.removeAll()
             savedPage.message = qsTr("No area found in this file. Lines (corridors) come with corridor mapping.")
             return
         }
@@ -778,6 +789,7 @@ Item {
         route: wiz._route
         routeHeight: wiz._routeHeight
         maxAlt: wiz._maxAlt
+        droneGeo: wiz.droneGeo
     }
 
     //------------------------------------------------------------------ S24 saved missions

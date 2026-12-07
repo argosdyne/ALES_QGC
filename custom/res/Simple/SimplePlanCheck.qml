@@ -15,6 +15,10 @@ SPanel {
     property var  route: null           // S23: waypoint coordinates (instead of the survey transects)
     property real routeHeight: NaN      // S23: highest waypoint (instead of the survey height)
     property real maxAlt: 120
+    property var  droneGeo: null        // the drone's fence areas / rally points before a .plan file replaced them (round 8 #3)
+    readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
+                                        rally: plan && plan.rallyPointController ? plan.rallyPointController.points.count : 0 })
+    readonly property bool _geoReplaced: !!droneGeo && vs.connected && (droneGeo.areas !== _planGeo.areas || droneGeo.rally !== _planGeo.rally)
     closable: false
     title: qsTr("Check before sending")
 
@@ -215,6 +219,11 @@ SPanel {
                                     : _zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
+        { lvl: _geoReplaced ? 1 : 0, t: qsTr("Fence and rally points"),
+          d: _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
+                            .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)
+                          : vs.connected && !droneGeo ? qsTr("The drone's fence and rally points stay as they are")
+                          : qsTr("%1 fence areas and %2 rally points go to the drone with the mission").arg(_planGeo.areas).arg(_planGeo.rally) },
         { lvl: vs.connected && _planRead && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
           d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
            : !_planRead ? qsTr("Reading the drone's mission and fence… Send when it is done.")
