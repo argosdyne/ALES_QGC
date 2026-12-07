@@ -469,7 +469,7 @@ Column {
                     STextField { designWidth: 160; numeric: true; text: tt.dPower; enabled_: !tt.locked && tt._haveSet; error: !tt.powerOk && tt._haveSet; onEdited: tt.dPower = text }
                 }
                 CardRow {
-                    title: qsTr("Cable end alert"); sub: tt.lengthOk || !tt._haveSet ? qsTr("Metres before the cable runs out") : qsTr("Allowed 0–200 m")
+                    title: qsTr("Cable end alert"); sub: tt.lengthOk || !tt._haveSet ? qsTr("Alarm when this much cable is out") : qsTr("Allowed 0–200 m")
                     STextField { designWidth: 160; numeric: true; text: tt.dLength; enabled_: !tt.locked && tt._haveSet; error: !tt.lengthOk && tt._haveSet; onEdited: tt.dLength = text }
                 }
                 CardRow {
