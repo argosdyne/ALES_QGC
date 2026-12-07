@@ -6806,6 +6806,10 @@
         <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
         <translation>Đã hủy hiệu chỉnh. Không có gì thay đổi. Nếu drone vẫn yêu cầu đặt tư thế, hãy khởi động lại drone.</translation>
     </message>
+    <message>
+        <source>The measurement failed. Nothing was saved.</source>
+        <translation>Đo không thành công. Không có gì được lưu.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

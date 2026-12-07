@@ -313,7 +313,8 @@ Rectangle {
                 else if (kind === "baro")  ctl.calibratePressure()
             }
             function finished() {
-                if (motSheet.phase === 1) { motSheet.phase = 2; vsp.calRunning = false; return }
+                // CompassMot: a failed run (refused, no answer, failed end) is not shown as a result (PR #336 review)
+                if (motSheet.phase === 1) { motSheet.failed = !(okSeen || progress.value >= 1); motSheet.phase = 2; vsp.calRunning = false; return }
                 var ok = okSeen || progress.value >= 1
                 result = ok ? "ok" : (cancelAsked ? "cancelled" : "failed")
                 if (ok) {
@@ -391,6 +392,7 @@ Rectangle {
                 steps: 3; step: Math.min(2, phase)
                 designWidth: 1000
                 property int  phase: 0          // 0 prepare · 1 measuring · 2 result
+                property bool failed: false     // phase 2 after a failed run: nothing was saved
                 property var  checks: [false, false, false]
                 readonly property bool allChecked: checks[0] && checks[1] && checks[2]
                 readonly property bool noCurrent: { var m = sn.p("BATT_MONITOR"); return !m || [0, 3].indexOf(Number(m.rawValue)) >= 0 }
@@ -431,7 +433,7 @@ Rectangle {
                             model: [
                                 { t: qsTr("Throttle"), v: ctl.compassMotThrottle, u: "%", max: 100, show: motSheet.phase === 1, intf: false },
                                 { t: qsTr("Current"), v: ctl.compassMotCurrent, u: "A", max: 40, show: motSheet.phase === 1, intf: false },
-                                { t: qsTr("Interference · compass 1"), v: motSheet.phase === 2 ? motSheet.lastInterference : ctl.compassMotInterference, u: "%", max: 100, show: true, intf: true }
+                                { t: qsTr("Interference · compass 1"), v: motSheet.phase === 2 ? motSheet.lastInterference : ctl.compassMotInterference, u: "%", max: 100, show: !motSheet.failed, intf: true }
                             ]
                             Item {
                                 visible: modelData.show
@@ -453,7 +455,9 @@ Rectangle {
                 }
                 SText { visible: motSheet.phase >= 1; width: motSheet.innerWidth; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap
                         text: qsTr("Under 30 % is good. 30–60 % is acceptable. Over 60 %: move the compass or the GPS mast away from power wires.") }
-                SNotice { visible: motSheet.phase === 2 && motSheet.lastInterference < 0; level: "warn"
+                SNotice { visible: motSheet.phase === 2 && motSheet.failed; level: "danger"
+                          text: qsTr("The measurement failed. Nothing was saved.") + (statusLog.lastLine !== "" ? " " + statusLog.lastLine : "") }
+                SNotice { visible: motSheet.phase === 2 && !motSheet.failed && motSheet.lastInterference < 0; level: "warn"
                           text: qsTr("The drone sent no measurement. Raise the throttle higher next time and keep it there for 5 seconds.") }
                 SNotice { visible: motSheet.phase <= 1; level: "danger"
                           text: qsTr("Propellers are on and flipped: the drone pushes into the ground. Keep it tied down and stand back.") }
@@ -465,12 +469,13 @@ Rectangle {
                               kind: "danger"; text: qsTr("Stop and save"); onClicked: ctl.nextClicked() }
                     SButton {
                         objectName: "motStart"
+                        visible: !(motSheet.phase === 2 && motSheet.failed)
                         width: (motSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
                         kind: motSheet.phase === 1 ? "secondary" : "primary"
                         enabled_: motSheet.phase === 0 ? motSheet.allChecked && !vsp._armed && !vsp.calRunning : motSheet.phase === 2
                         text: motSheet.phase === 0 ? qsTr("Start") : motSheet.phase === 1 ? qsTr("Measuring…") : qsTr("Done")
                         onClicked: {
-                            if (motSheet.phase === 0) { sn.okSeen = false; sn.cancelAsked = false; motSheet.phase = 1; vsp.calRunning = true; ctl.calibrateMotorInterference() }
+                            if (motSheet.phase === 0) { sn.okSeen = false; sn.cancelAsked = false; motSheet.failed = false; statusLog.clear(); progress.value = 0; motSheet.phase = 1; vsp.calRunning = true; ctl.calibrateMotorInterference() }
                             else motSheet.close()
                         }
                     }

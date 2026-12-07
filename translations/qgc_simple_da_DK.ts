@@ -6808,6 +6808,10 @@
         <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
         <translation>Kalibrering annulleret. Intet blev ændret. Hvis dronen stadig beder om positioner, så genstart dronen.</translation>
     </message>
+    <message>
+        <source>The measurement failed. Nothing was saved.</source>
+        <translation>Målingen mislykkedes. Intet blev gemt.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

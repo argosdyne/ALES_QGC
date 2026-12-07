@@ -6806,6 +6806,10 @@
         <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
         <translation>キャリブレーションをキャンセルしました。変更はありません。機体が引き続き姿勢を要求する場合は、機体を再起動してください。</translation>
     </message>
+    <message>
+        <source>The measurement failed. Nothing was saved.</source>
+        <translation>測定に失敗しました。何も保存されていません。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
