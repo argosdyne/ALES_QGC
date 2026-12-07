@@ -1011,11 +1011,23 @@ void APMFirmwarePlugin::startMissionAfterCountCheck(Vehicle* vehicle)
         auto stillStarting = [vehiclePtr, startMode]() {
             return vehiclePtr && vehiclePtr->armed() && !vehiclePtr->flying() && vehiclePtr->flightMode() == startMode;
         };
+        // A dropped start was only a debug line: with the throttle stick down the drone disarms by itself after
+        // DISARM_DELAY (company value 2 s) before the 3 s are over, and the pilot saw nothing (code review 8, cut C1)
+        auto tellCancelled = [vehiclePtr, startMode]() {
+            qCWarning(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+            if (!vehiclePtr) {
+                return;
+            }
+            qgcApp()->showAppMessage(!vehiclePtr->armed()
+                ? tr("Mission not started: the motors stopped before the start (throttle stick down disarms the drone). Start again with the throttle stick in the middle.")
+                : vehiclePtr->flightMode() != startMode ? tr("Mission not started: the flight mode was changed during the start.")
+                                                        : tr("Mission not started: the drone was already flying."));
+        };
         if (monitor) {
             //Add Delay 3000ms = 3s
-            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting]() {
+            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting, tellCancelled]() {
                 if (!stillStarting()) {
-                    qCDebug(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+                    tellCancelled();
                     return;
                 }
                 auto* liveMonitor = qobject_cast<APMMissionResetMonitor*>(vehiclePtr->missionResetMonitor());
@@ -1033,9 +1045,9 @@ void APMFirmwarePlugin::startMissionAfterCountCheck(Vehicle* vehicle)
             });
         } else {
             //Add Delay 3000ms = 3s
-            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting]() {
+            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting, tellCancelled]() {
                 if (!stillStarting()) {
-                    qCDebug(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+                    tellCancelled();
                     return;
                 }
                 vehiclePtr->sendMavCommand(vehiclePtr->defaultComponentId(), MAV_CMD_MISSION_START, true /*show error */);
