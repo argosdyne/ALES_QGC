@@ -315,9 +315,13 @@ void APMFirmwarePlugin::_handleIncomingHeartbeat(Vehicle* vehicle, mavlink_messa
         if (vehicle->armed()) {
 
             flying = heartbeat.system_status == MAV_STATE_ACTIVE;
-            if (!flying && vehicle->flying()) {
-                // If we were previously flying, and we go into critical or emergency assume we are still flying
-                flying = heartbeat.system_status == MAV_STATE_CRITICAL || heartbeat.system_status == MAV_STATE_EMERGENCY;
+            const bool failsafeState = heartbeat.system_status == MAV_STATE_CRITICAL || heartbeat.system_status == MAV_STATE_EMERGENCY;
+            if (!flying && failsafeState) {
+                // If we were previously flying, and we go into critical or emergency assume we are still flying.
+                // A failsafe state hides "landed": a Vehicle made while the drone is already in a latched failsafe (app
+                // restart or reconnect in flight) never saw it flying, so also take it as flying when it is more than
+                // 1 m above home; else Return home / Land / Pause disappear while it hovers (code review 7 #4)
+                flying = vehicle->flying() || vehicle->altitudeRelative()->rawValue().toDouble() > 1.0;
             }
         }
         vehicle->_setFlying(flying);
