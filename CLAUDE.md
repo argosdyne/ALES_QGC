@@ -543,6 +543,6 @@ Reply to the user in Korean unless they write in English.
    pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Pushed, tag `simple_ui_v1_2026120801` (40a394b8f) CI green
    = current test build. Code-review round 8 (max) = Fail 15.
 18. (2026-12-08) Round-8 15 fixed (38ef66e9f..8b590b334) + 9 of 10 cut items (d98d194a2..2a8552335), local, not pushed; Figma note
-   674:8108. L3 (RC RSSI 0 = no signal vs not reported) waits for the user. Signing: a paired sysid now refuses unsigned flight-state
+   674:8108. L3 (user 2026-12-08): RC RSSI 0 = no signal (255 = not reported). Signing: a paired sysid now refuses unsigned flight-state
    messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
    stored (rtspSignInHost / fpvSignInHost). Next: push / tag (user), L3, code-review round 9. State: `handoff.md` 3 "0-0".
