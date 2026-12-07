@@ -127,8 +127,8 @@ JoystickAndroid::JoystickAndroid(const QString& name, int axisCount, int buttonC
 
     qCDebug(JoystickLog) << "axis:" <<_axisCount << "buttons:" <<_buttonCount;
 
-    // EasyGripper smart controller (EasyGripper_keymap, 2026-12-04): it is the gamepad that has the Video
-    // (SYSRQ, older images BUTTON_3), Picture (MEDIA_RECORD / BUTTON_4) and BUTTON_5..10 keys plus the
+    // EasyGripper smart controller (EasyGripper_keymap, 2026-12-04): it is the gamepad that has the Picture
+    // (SYSRQ, older images BUTTON_3), Record (MEDIA_RECORD / BUTTON_4) and BUTTON_5..10 keys plus the
     // AXIS_Z / AXIS_RZ jog dials. Its defaults are applied only where nothing is stored yet.
     {
         auto keyCode = [](const char* name) {
@@ -159,8 +159,10 @@ JoystickAndroid::JoystickAndroid(const QString& name, int axisCount, int buttonC
             return -1;
         };
         EasyGripperLayout layout;
-        layout.buttonVideo   = buttonIndex(keyCode("KEYCODE_SYSRQ"));
-        layout.buttonPicture = buttonIndex(keyCode("KEYCODE_MEDIA_RECORD"));
+        // On the device (adb tuning T1, 2026-12-07) the Picture key sends SYSRQ (Android: screenshot) and the Record key
+        // MEDIA_RECORD (Android: record); the keymap names had them the other way round.
+        layout.buttonPicture = buttonIndex(keyCode("KEYCODE_SYSRQ"));
+        layout.buttonVideo   = buttonIndex(keyCode("KEYCODE_MEDIA_RECORD"));
         layout.buttonThermal = buttonIndex(keyCode("KEYCODE_BUTTON_5"));     // || button
         layout.buttonHome    = buttonIndex(keyCode("KEYCODE_BUTTON_6"));     // H
         layout.buttonMode    = buttonIndex(keyCode("KEYCODE_BUTTON_7"));     // M

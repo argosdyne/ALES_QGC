@@ -62,4 +62,15 @@ TestCase {
         verify(!joystickTest.heldModeActionFires(2500, 2000, "Position Hold", "Land"))
         verify(!joystickTest.heldModeActionFires(2500, 2000, "RTL", "Land"))
     }
+
+    // ---- EasyGripper Picture / Record (adb tuning T1, 2026-12-07) ----
+    function test_photoRecordSwapped() {
+        // the pair older builds stored: Picture key = record, Record key = photo
+        verify(joystickTest.photoRecordSwapped("Toggle Recording Video", "Trigger Camera"))
+        // already right, or changed by the user: kept
+        verify(!joystickTest.photoRecordSwapped("Trigger Camera", "Toggle Recording Video"))
+        verify(!joystickTest.photoRecordSwapped("Toggle Recording Video", "No Action"))
+        verify(!joystickTest.photoRecordSwapped("No Action", "Trigger Camera"))
+        verify(!joystickTest.photoRecordSwapped("Toggle Recording Video", "Toggle Recording Video"))
+    }
 }

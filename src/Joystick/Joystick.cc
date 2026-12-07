@@ -503,6 +503,24 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
         emit buttonActionsChanged();
     }
 
+    // Picture / Record (adb tuning T1, 2026-12-07): older builds stored the record action on the Picture key and the
+    // photo action on the Record key. Swapped back once per install, and only if both still hold those old defaults.
+    static const QString photoRecordFixedKey = QStringLiteral("EasyGripperPhotoRecordFixed");
+    if (!settings.value(photoRecordFixedKey, false).toBool()) {
+        AssignedButtonAction* pictureKey = _validButton(layout.buttonPicture) ? _buttonActionArray[layout.buttonPicture] : nullptr;
+        AssignedButtonAction* recordKey  = _validButton(layout.buttonVideo)   ? _buttonActionArray[layout.buttonVideo]   : nullptr;
+        if (buttonsStored && pictureKey && recordKey
+                && JoystickHelpers::photoRecordSwapped(pictureKey->action, recordKey->action,
+                                                       QString(_buttonActionToggleVideoRecord), QString(_buttonActionTriggerCamera))) {
+            std::swap(_buttonActionArray[layout.buttonPicture], _buttonActionArray[layout.buttonVideo]);
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper Picture / Record actions swapped back" << _name
+                                << layout.buttonPicture << layout.buttonVideo;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(photoRecordFixedKey, true);
+    }
+
     // Jog dials = gimbal pitch / yaw. Stick axes are left to the calibration (it maps them by moving the sticks).
     _easyGripperDialAxis[0] = layout.axisPitchDial;
     _easyGripperDialAxis[1] = layout.axisYawDial;

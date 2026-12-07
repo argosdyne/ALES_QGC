@@ -13,10 +13,14 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 
 ## 1. 지금까지 정해진 것 (2026-12-04)
 
+2026-12-07 수정: keymap 문서의 Video / Picture 이름이 실제 버튼과 반대였습니다(T1). 사진 버튼 = `SYSRQ`, 녹화 버튼 =
+`MEDIA_RECORD`. 이전 빌드가 저장한 반대 배정(사진 키 = 녹화, 녹화 키 = 사진)은 앱이 한 번만 바로잡습니다(둘 다 예전
+기본값일 때만, 설정 `EasyGripperPhotoRecordFixed`).
+
 | 조작 | Android 코드 | 앱 동작 (기본 배정) | 시간 조건 | 코드 |
 |---|---|---|---|---|
-| Video | `KEYCODE_SYSRQ` 120 (옛 이미지 `BUTTON_3`) | 녹화 시작/정지 (`Toggle Video Record`) | 누르는 순간 | `Joystick.cc` `_applyEasyGripperDefaults` |
-| Picture | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 사진 (`Trigger Camera`) | 누르는 순간 | 〃 |
+| Picture | `KEYCODE_SYSRQ` 120 (옛 이미지 `BUTTON_3`) | 사진 (`Trigger Camera`) | 누르는 순간 | `Joystick.cc` `_applyEasyGripperDefaults` |
+| Record | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 녹화 시작/정지 (`Toggle Recording Video`) | 누르는 순간 | 〃 |
 | ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | **뗄 때** (비상 정지 조합과 구분) | 〃 |
 | H | `BUTTON_6` 193 | RTL 진입 / RTL 중이면 비행 모드 스위치 모드로 복귀 | **2초 이상** (`_apmRtlHoldMs` 2000), 짧게 = 반응 없음 | `Joystick.cc` RTL hold 블록 |
 | M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | **모든 모드에서 2초 이상**(짧게 = 반응 없음; 누르는 동안 모드가 바뀌면 무시. 2026-12-06 사용자 결정, code-review 5차 #3. 이전: RTL·Smart RTL·AutoRTL·Land 중에만 2초) | `Joystick.cc` Position Hold / Guided 블록 |

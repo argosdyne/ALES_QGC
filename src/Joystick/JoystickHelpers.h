@@ -65,4 +65,13 @@ inline bool heldModeActionFires(qint64 elapsedMs, int holdMs, const QString& mod
     return elapsedMs >= holdMs && modeAtPress == modeNow;
 }
 
+/// EasyGripper Picture / Record keys (adb tuning T1, 2026-12-07): builds before the fix gave the Picture key (SYSRQ)
+/// the record action and the Record key (MEDIA_RECORD) the photo action. True only for exactly that stored pair, so
+/// an assignment the user changed is kept.
+inline bool photoRecordSwapped(const QString& pictureKeyAction, const QString& recordKeyAction,
+                               const QString& recordAction, const QString& photoAction)
+{
+    return pictureKeyAction == recordAction && recordKeyAction == photoAction;
+}
+
 } // namespace JoystickHelpers
