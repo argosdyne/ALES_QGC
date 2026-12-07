@@ -121,6 +121,7 @@ public:
     Q_PROPERTY(bool                 uploading           READ    uploading                                       NOTIFY uploadingChanged)
     Q_PROPERTY(bool                 logRunning          READ    logRunning                                      NOTIFY logRunningChanged)
     Q_PROPERTY(bool                 canStartLog         READ    canStartLog                                     NOTIFY canStartLogChanged)
+    Q_PROPERTY(bool                 logCommandPending   READ    logCommandPending                               NOTIFY logCommandPendingChanged)
     Q_PROPERTY(QmlObjectListModel*  logFiles            READ    logFiles                                        NOTIFY logFilesChanged)
     Q_PROPERTY(int                  windSpeed           READ    windSpeed           WRITE setWindSpeed          NOTIFY windSpeedChanged)
     Q_PROPERTY(QString              rating              READ    rating              WRITE setRating             NOTIFY ratingChanged)
@@ -140,6 +141,7 @@ public:
     bool        enableAutoStart     () const{ return _enableAutoStart; }
     bool        uploading                ();
     bool        logRunning          () const{ return _logRunning; }
+    bool        logCommandPending   () const { return _logCommandPending; }
     bool        canStartLog         () { return _vehicle != nullptr && !_logginDenied; }
     bool        deleteAfterUpload   () const{ return _deleteAfterUpload; }
     bool        publicLog           () const{ return _publicLog; }
@@ -179,6 +181,7 @@ signals:
     void succeed                    ();
     void abortUpload                ();
     void logRunningChanged          ();
+    void logCommandPendingChanged   ();
     void canStartLogChanged         ();
     void deleteAfterUploadChanged   ();
     void windSpeedChanged           ();
@@ -193,7 +196,7 @@ private slots:
     void _activeVehicleChanged      (Vehicle* vehicle);
     void _mavlinkLogData            (Vehicle* vehicle, uint8_t target_system, uint8_t target_component, uint16_t sequence, uint8_t first_message, QByteArray data, bool acked);
     void _armedChanged              (bool armed);
-    void _mavCommandResult          (int vehicleId, int component, int command, int result, bool noReponseFromVehicle);
+    void _mavCommandResult          (int vehicleId, int component, int command, int result, int failureCode);
 
 private:
     bool _sendLog                   (const QString& logFile);
@@ -203,6 +206,8 @@ private:
     void _insertNewLog              (MAVLinkLogFiles* newLog);
     void _deleteLog                 (MAVLinkLogFiles* log);
     void _discardLog                ();
+    void _finishLogging             ();
+    void _setLogCommandPending      (bool pending);
     QString _makeFilename           (const QString& baseName);
 
 private:
@@ -219,6 +224,9 @@ private:
     MAVLinkLogFiles*        _currentLogfile;
     Vehicle*                _vehicle;
     bool                    _logRunning;
+    bool                    _logCommandPending = false;
+    int                     _pendingLogCommand = 0;
+    bool                    _stopAfterStart = false;
     bool                    _loggingDisabled;
     MAVLinkLogProcessor*    _logProcessor;
     bool                    _deleteAfterUpload;
