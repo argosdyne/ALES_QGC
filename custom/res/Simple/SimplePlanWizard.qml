@@ -448,10 +448,29 @@ Item {
             scanItem.scanBottomAlt.rawValue = 5
             scanItem.structureHeight.rawValue = Math.min(45, _maxAlt)
             scanItem.entranceAlt.rawValue = Math.min(Number(scanItem.entranceAlt.rawValue), _maxAlt)
+            _keepAboveStructure()
         }
         _editScan()
         _plan.fitViewportToItems()
         step = "edit"
+    }
+    // S41: the take-off height and the way in / out of a structure scan (entranceAlt) are straight legs: keep them at
+    // least 5 m over the top of the structure (at most the maximum altitude), or they fly through a taller structure
+    // (code review 7 #2). Only raised, never lowered; S39 blocks a plan where they are still under the top.
+    function _keepAboveStructure() {
+        if (kind !== "structure" || !scanItem || !_mission) return
+        var safe = Number(scanItem.structureHeight.rawValue) + 5
+        if (isFinite(_maxAlt) && _maxAlt > 0) safe = Math.min(safe, _maxAlt)
+        if (Number(scanItem.entranceAlt.rawValue) < safe) scanItem.entranceAlt.rawValue = safe
+        for (var i = 0; i < _mission.visualItems.count; i++) {
+            var it = _mission.visualItems.get(i)
+            if (it && it.isTakeoffItem && it.altitude && Number(it.altitude.rawValue) < safe) it.altitude.rawValue = safe
+        }
+    }
+    Connections {
+        target: wiz.kind === "structure" && wiz.scanItem && wiz.scanItem.structureHeight ? wiz.scanItem.structureHeight : null
+        ignoreUnknownSignals: true
+        function onRawValueChanged() { wiz._keepAboveStructure() }
     }
     // the classic map shows the drag handles of the current item only
     function _editScan() { if (scanItem) _mission.setCurrentPlanViewSeqNum(scanItem.sequenceNumber, true) }
