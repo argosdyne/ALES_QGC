@@ -531,3 +531,8 @@ Reply to the user in Korean unless they write in English.
    loss (`linkLossRecentPercent`), SiK dBm only, RC RSSI, with hysteresis; banner in flight only. APMFirmwarePlugin
    already scales ArduPilot RC RSSI 0-254 to %: do not scale again. Next: user runs code-review max, then fence
    contingency inputs / self-test + GeoCage editor. State: `handoff.md` 3 "0-0".
+16. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
+   (`fix/eg-joystick-defaults` -> `feature/simple-ui-v1.2`, not merged): Picture / Record defaults fixed, dial virtual
+   buttons = Gimbal Up / Down / Right / Left, R3 Picture / Record keys switch the camera mode (Picture while recording
+   = nothing). The R3 moves only through the gimbal button actions (QGCCameraManager -> CodevCameraControl), not the
+   dial axes; its speed is the camera setting GB_SPEED. User-checked on EasyGripper + R3.
