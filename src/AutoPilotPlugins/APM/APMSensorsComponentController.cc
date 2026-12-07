@@ -139,6 +139,15 @@ void APMSensorsComponentController::abortCalibration(void)
     // accelerometer, level, barometer, gyro and CompassMot turned the link-loss check off; only _stopCalibration turned it
     // on again, so "Stop waiting" or leaving the page left it off for the rest of the session
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(true);
+    // ArduCopter leaves CompassMot (motors armed, throttle passed through, failsafes off) only on a COMMAND_ACK from the
+    // GCS: a page closed in the middle (Back, the emergency-stop combo jumping to the fly screen) must end it too. No
+    // retries are possible from here, so the ACK goes out three times (code review 8 #7).
+    if (_calTypeInProgress == CalTypeCompassMot) {
+        for (int i = 0; i < 3; i++) {
+            _sendCalibrationAck();
+        }
+        qCWarning(APMSensorsComponentControllerLog) << "CompassMot ended from the app (page closed)";
+    }
     if (_calTypeInProgress == CalTypeOnboardCompass || magCalPending) {
         if (!_vehicle->isMavCommandPending(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL)) {
             _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
