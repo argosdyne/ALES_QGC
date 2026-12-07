@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QDateTime>
+#include <QTimeZone>
 #include <algorithm>
 #include <cmath>
 #include <algorithm>
@@ -137,6 +138,7 @@ static constexpr qint64 kZoomStepDebounceMs = 150;
 static constexpr int kHoldZoomStepIntervalMs = 150;
 static constexpr qint64 kZoomSettingsSyncSuppressMs = 800;
 static constexpr int kPostZoomSettingsSyncDelayMs = 1000;
+static constexpr int kZoomResetTravelTimeoutMs = 10000;
 static constexpr qint64 kFreshCameraReportMaxAgeMs = 5000;
 static constexpr int kMaxZoomStepsInFlight = 2;
 static constexpr int kMaxZoomCatchUpAttempts = 3;
@@ -277,6 +279,10 @@ CodevCameraControl::CodevCameraControl(const mavlink_camera_information_t *info,
     _postZoomSettingsSyncTimer.setSingleShot(true);
     _postZoomSettingsSyncTimer.setInterval(kPostZoomSettingsSyncDelayMs);
     connect(&_postZoomSettingsSyncTimer, &QTimer::timeout, this, &CodevCameraControl::_requestCameraSettings);
+
+    _zoomResetTimeoutTimer.setSingleShot(true);
+    _zoomResetTimeoutTimer.setInterval(kZoomResetTravelTimeoutMs);
+    connect(&_zoomResetTimeoutTimer, &QTimer::timeout, this, &CodevCameraControl::_onZoomResetTimeout);
 
     _zoomSettleTimer.setSingleShot(true);
     _zoomSettleTimer.setInterval(kZoomSettleResendDelayMs);
@@ -431,9 +437,12 @@ void CodevCameraControl::_sendR3TimeZone()
     }
 
     mavlink_param_ext_set_t param{};
-    // R3 already converts SYSTEM_TIME to its local time. Keep this parameter at
-    // UTC to prevent the local offset from being applied a second time.
-    const QByteArray timeZone = QByteArrayLiteral("UTC");
+    // SYSTEM_TIME is a UTC Unix timestamp; the camera uses TIME_ZONE for display.
+    const QByteArray timeZone = QTimeZone::systemTimeZoneId();
+    if (timeZone.isEmpty() || timeZone.size() > MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN) {
+        qWarning() << "Cannot send R3 system time zone:" << timeZone;
+        return;
+    }
     memcpy(param.param_value,
            timeZone.constData(),
            static_cast<size_t>(qMin(timeZone.size(), MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN)));
@@ -630,8 +639,81 @@ void CodevCameraControl::centerGimbal()
         0,0,0,0,0,0,1);
 }
 
+void CodevCameraControl::resetGimbalAndZoom()
+{
+    if (!_vehicle) {
+        return;
+    }
+
+    centerGimbal();
+    if (!_isR3CameraModel(modelName())) {
+        return;
+    }
+
+    _cancelZoomReset();
+    stopZoom();
+    _zoomSettleTimer.stop();
+    _postZoomSettingsSyncTimer.stop();
+
+    if (_dZoomFact) {
+        _dZoomFact->setRawValue(1.0f);
+    }
+
+    if (hasZoom()) {
+        // An ACK accepts the target; CAMERA_SETTINGS confirms lens travel ended.
+        _zoomResetPending = true;
+        _zoomResetAcked = false;
+        _commandedRange = 1.0f;
+        _zoomCatchUpAttempts = 0;
+        _queueZoomRange(1.0f, "resetGimbalAndZoom");
+    }
+}
+
+void CodevCameraControl::_cancelZoomReset()
+{
+    if (!_zoomResetPending) {
+        return;
+    }
+    _zoomResetPending = false;
+    _zoomResetAcked = false;
+    _zoomResetTimeoutTimer.stop();
+    _postZoomSettingsSyncTimer.stop();
+    _zoomSettingsSyncSuppressUntilMs = 0;
+}
+
+bool CodevCameraControl::_handleZoomResetReport(float reported)
+{
+    if (!_zoomResetPending) {
+        return false;
+    }
+    if (_zoomResetAcked && reported <= 1.1f) {
+        _cancelZoomReset();
+        _opticalRangeBootstrapped = true;
+        _pendingDownwardReport = -1;
+        _zoomCatchUpAttempts = 0;
+        _adoptCameraReportedOptical(1.0f, "reset-complete");
+        _zoomSettingsSyncSuppressUntilMs = QDateTime::currentMSecsSinceEpoch() + kZoomSettingsSyncSuppressMs;
+    }
+    // Intermediate reports must not replace RANGE 1 or enter idle catch-up.
+    return true;
+}
+
+void CodevCameraControl::_onZoomResetTimeout()
+{
+    if (!_zoomResetPending) {
+        return;
+    }
+    qCWarning(CodevCameraLog) << "Zoom reset travel timed out; reading actual lens position";
+    _cancelZoomReset();
+    _opticalRangeBootstrapped = false;
+    _pendingDownwardReport = -1;
+    _zoomCatchUpAttempts = 0;
+    _requestCameraSettings();
+}
+
 void CodevCameraControl::syncZoomUiAfterReset()
 {
+    _cancelZoomReset();
     _setTrustedOpticalRange(1.0f);
     _lastAckedOpticalRange = 1.0f;
     _commandedRange = 1.0f;
@@ -982,7 +1064,7 @@ bool CodevCameraControl::takePhoto()
                 0,                                                                          // Reserved (Set to 0)
                 static_cast<float>(_photoMode == PHOTO_CAPTURE_SINGLE ? 0 : _photoLapse),   // Duration between two consecutive pictures (in seconds--ignored if single image)
                 _photoMode == PHOTO_CAPTURE_SINGLE ? 1 : _photoLapseCount,                  // Number of images to capture total - 0 for unlimited capture
-                NAN);                                                                      // Codev requires NaN for capture param4
+                static_cast<float>(_photoIndex+1));                                                                      // Codev requires NaN for capture param4
             _setPhotoStatus(PHOTO_CAPTURE_IN_PROGRESS);
             _captureInfoRetries = 0;
             //-- Capture local image as well
@@ -1158,7 +1240,7 @@ bool CodevCameraControl::_isZoomHoldActive() const
 
 void CodevCameraControl::_schedulePostZoomSettingsSync()
 {
-    if (!hasZoom()) {
+    if (!hasZoom() || (_zoomResetPending && !_zoomResetAcked)) {
         return;
     }
     _postZoomSettingsSyncTimer.start();
@@ -1295,6 +1377,7 @@ void CodevCameraControl::setZoomLevel(qreal level)
         stepZoom(0);
         return;
     }
+    _cancelZoomReset();
     const float snapped = static_cast<float>(qBound(1, qRound(level), qRound(_maxOpticalX)));
     _zoomSettingsSyncSuppressUntilMs = QDateTime::currentMSecsSinceEpoch() + kZoomSettingsSyncSuppressMs;
     // UI (_opticalRange) follows on ACK, like every other RANGE command.
@@ -1393,6 +1476,7 @@ QStringList CodevCameraControl::activeSettings()
 
 void CodevCameraControl::_clearCameraDefinitionState()
 {
+    _cancelZoomReset();
     qCDebug(CodevCameraLog) << "[CodevCamera]"
             << "clearing Codev camera definition state for compId" << compID();
 
@@ -1648,6 +1732,11 @@ bool CodevCameraControl::_consumeQueuedCommandAck(int ackCompId, const mavlink_c
 void CodevCameraControl::_onZoomRangeAck(float value, uint8_t result)
 {
     if (result == MAV_RESULT_ACCEPTED || result == MAV_RESULT_IN_PROGRESS) {
+        if (_zoomResetPending && !_zoomResetAcked && qAbs(value - 1.0f) < 0.01f) {
+            _zoomResetAcked = true;
+            _zoomResetTimeoutTimer.start();
+            _schedulePostZoomSettingsSync();
+        }
         // The camera accepted this target: this is the moment the UI advances.
         _lastAckedOpticalRange = value;
         _setTrustedOpticalRange(value);
@@ -1663,6 +1752,11 @@ void CodevCameraControl::_onZoomRangeAck(float value, uint8_t result)
 
 void CodevCameraControl::_onZoomRangeFailed(float value)
 {
+    if (_zoomResetPending && qAbs(value - 1.0f) < 0.01f) {
+        _cancelZoomReset();
+        _opticalRangeBootstrapped = false;
+        _schedulePostZoomSettingsSync();
+    }
     if (_hasPendingZoomCommand()) {
         return;
     }
@@ -1923,11 +2017,6 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
 {
     mavlink_camera_tracking_image_status_t tracking_image_status;
     memcpy(&tracking_image_status, tis, sizeof(tracking_image_status));
-    // Codev firmware reports mode 3 with rectangle coordinates. Normalize it
-    // before both the Codev coordinate handling and the base-class overlay.
-    if (tracking_image_status.tracking_mode == 3) {
-        tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
-    }
     // qInfo() << "Tracking image status:"
     //         << "status" << tracking_image_status.tracking_status
     //         << "mode" << tracking_image_status.tracking_mode
@@ -2034,6 +2123,10 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
     }
     if(changed) emit busyInSetupChanged();
     if(tracking_image_status.tracking_status < 3) {
+        // Mode 3 reports rectangle coordinates; normalize only for display.
+        if (tracking_image_status.tracking_mode == 3) {
+            tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
+        }
         QGCCameraControl::handleTrackingImageStatus(&tracking_image_status);
     }
 }
@@ -2115,7 +2208,9 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
         const bool suppressSync = _zoomSettingsSyncSuppressUntilMs > 0
                                   && nowMs < _zoomSettingsSyncSuppressUntilMs;
 
-        if (!_opticalRangeBootstrapped) {
+        if (_handleZoomResetReport(reported)) {
+            // Reset owns zoom synchronization until the lens reaches 1x.
+        } else if (!_opticalRangeBootstrapped) {
             _setTrustedOpticalRange(reported);
             _lastAckedOpticalRange = _opticalRange;
             _commandedRange = _opticalRange;
@@ -2233,6 +2328,7 @@ void CodevCameraControl::_applyOpticalZoomStep(int direction, const char* source
         return;
     }
     
+    _cancelZoomReset();
     _rebaseOnFreshCameraReport(sourceTag);
     _zoomCatchUpAttempts = 0;
     _zoomSettleTimer.stop();
@@ -2309,6 +2405,7 @@ void CodevCameraControl::_applyZoomStep(int direction, bool allowDigital, const 
         return;
     }
 
+    _cancelZoomReset();
     const double dMin = _dZoomFact ? _dZoomFact->cookedMin().toDouble() : 1.0;
     const double dMax = _dZoomFact ? _dZoomFact->cookedMax().toDouble() : 1.0;
     const double dInc = _dZoomFact ? _dZoomFact->cookedIncrement() : 0.2;
@@ -2709,6 +2806,10 @@ void CodevCameraControl::_sendMavCommandAgain()
                                   << "queueSize" << _mavCommandQueue.count();
         _mavCommandAckTimer.stop();
         _mavCommandQueue.clear();
+        if (_zoomResetPending) {
+            _cancelZoomReset();
+            _opticalRangeBootstrapped = false;
+        }
         return;
     }
 
@@ -2916,6 +3017,17 @@ void CodevCameraControl::_requestCaptureStatus()
 
 void CodevCameraControl::_requestCameraSettings()
 {
+    if (_zoomResetPending) {
+        if (!_zoomResetAcked) {
+            return;
+        }
+        _schedulePostZoomSettingsSync();
+        for (const MavCommandQueueEntry_t& entry : _mavCommandQueue) {
+            if (entry.command == MAV_CMD_REQUEST_CAMERA_SETTINGS) {
+                return;
+            }
+        }
+    }
     qCDebug(CodevCameraLog) << "_requestCameraSettings()";
     sendMavCommand(
         MAV_CMD_REQUEST_CAMERA_SETTINGS,        // command id
