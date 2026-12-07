@@ -22,9 +22,10 @@ SPanel {
     readonly property real _alt:        isFinite(routeHeight) ? routeHeight : survey && survey.cameraCalc ? survey.cameraCalc.distanceToSurface.rawValue : 0
     // Flight zones on the route (decision 2026-11-15): prohibited / "do not enter" = blocked, others = caution
     readonly property var  _zm:         typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
-    // Home for the legs to and from the route: the drone's home, else the planned home (without a drone the way to and
-    // from the route was not checked while the row stayed green: code review 7, cut V5-b)
-    readonly property var  _home: vs.present && vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition
+    // Home for the legs to and from the route and for the distance: with a drone only the drone's own home (before its
+    // first fix the plan's home is a point the app made up next to the first tap: code review 8 #12); without a drone
+    // the planned home (code review 7, cut V5-b). No home = the rows are orange.
+    readonly property var  _home: vs.present ? (vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition : null)
                                 : _mission && MissionInfo.goodCoord(_mission.plannedHomePosition) ? _mission.plannedHomePosition : null
     readonly property var  _zonePath: {
         var path = []
@@ -54,10 +55,7 @@ SPanel {
     }
     // S39 Distance: the farthest flown point (every route point incl. survey turnarounds and the structure orbit, every
     // rally point) from the drone's home, the planned home only without a drone (code review round 5 #11)
-    readonly property var  _distHome: {
-        if (vs.present && vs.vehicle.homePosition.isValid) return vs.vehicle.homePosition
-        return _mission && MissionInfo.goodCoord(_mission.plannedHomePosition) ? _mission.plannedHomePosition : null
-    }
+    readonly property var  _distHome: _home
     readonly property var  _rallyPoints: {
         var r = [], pts = plan && plan.rallyPointController ? plan.rallyPointController.points : null
         for (var i = 0; pts && i < pts.count; i++) { var p = pts.get(i); if (p && p.coordinate) r.push(p.coordinate) }
@@ -196,8 +194,9 @@ SPanel {
           d: _altNotHome ? qsTr("Heights in this plan are not above home (set in the plan file). Make the plan again in the app.")
            : _structTop >= 0 ? qsTr("Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.").arg(SimpleTheme.vText(_structTop))
            : qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
-        { lvl: _maxDist > _distLimit ? (_fenceOn ? 2 : 1) : 0, t: qsTr("Distance"),
-          d: _maxDist <= _distLimit ? qsTr("Farthest point %1 (limit %2)").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
+        { lvl: !_home ? 1 : _maxDist > _distLimit ? (_fenceOn ? 2 : 1) : 0, t: qsTr("Distance"),
+          d: !_home ? qsTr("Home is not known yet: the distance is not checked — wait for the drone's GPS")
+           : _maxDist <= _distLimit ? qsTr("Farthest point %1 (limit %2)").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
            : _fenceOn ? qsTr("Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
            : _fenceEn && (Number(_fenceEn.rawValue) !== 0 || _fenceCanTurnOn())
              ? qsTr("Not enforced (no distance limit in the drone's fence): %1, limit %2").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
