@@ -124,6 +124,8 @@ Item {
         target: fly._st
         function onPowerOffConfirmationRequested() { fly.openSheet("tetheroff") }
         function onNoPowerActionRequested(rtl, incident) { fly.tetherRtl = rtl; fly.tetherIncident = incident; fly.openSheet("tethernp") }
+        // refusals (Land / To station / power off / confirm drone) went only to the classic system messages
+        function onActionRefused(reason) { fly.toast(reason, "danger") }
     }
 
     // S51: LiDAR start refused (shown for 10 s)
@@ -767,6 +769,8 @@ Item {
             detail: !fly._st ? "" : fly._st.noPowerVehicleNeedsConfirmation
                     ? (_confirm ? qsTr("Is drone %1 the one on this tether? Check it, then confirm. Confirming sends nothing to the drone.").arg(fly._veh.id)
                                 : qsTr("The drone on the tether is not connected. Land it with its own controls."))
+                  : fly._st.noPowerActionSent ? qsTr("Command sent to the drone. Watch it and keep the area below clear.")
+                  : fly._st.noPowerAutoLandFailed ? qsTr("The automatic landing was not sent. Choose Land or To station now.")
                   : fly._st.noPowerFailsafe === 2 ? qsTr("The drone lands by itself. Keep the area below clear.")
                   : fly._st.noPowerFailsafe === 1 ? qsTr("Check the generator and the ground unit. Land if power does not return.")
                   : qsTr("Landing is recommended. Keep the area below clear.")
