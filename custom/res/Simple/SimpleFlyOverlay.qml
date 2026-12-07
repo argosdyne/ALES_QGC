@@ -57,7 +57,17 @@ Item {
     }
     readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost
     property int waypointSeq: -1
+    // a map waypoint (own position, on the flight line): not an ROI or a command without position
+    function _isWaypointSeq(seq) {
+        var vi = globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
+        for (var i = 0; vi && i < vi.count; i++) {
+            var it = vi.get(i)
+            if (it && it.sequenceNumber === seq) return it.specifiesCoordinate && !it.isStandaloneCoordinate
+        }
+        return false
+    }
     function openWaypointSheet(seq) {
+        if (!fly._isWaypointSeq(seq)) return
         if (!fly._canSetWaypoint) {
             fly.toast(vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
                                 : qsTr("A mission starts with its take-off: use Start mission"))
@@ -1049,6 +1059,7 @@ Item {
         anchors.centerIn: parent
         seq: fly.waypointSeq
         current: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.currentMissionIndex : -1
+        items: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
         inMission: vs.missionActive
         onCloseRequested: fly.closeSheet()
         onConfirmed: {

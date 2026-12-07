@@ -18,6 +18,18 @@ Rectangle {
     readonly property int  current:  _mc ? _mc.currentMissionIndex : -1
     readonly property int  total:    _mc ? Math.max(0, _mc.missionItemCount - 1) : 0     // items without home (seq 0)
     readonly property real fraction: total > 0 && current > 0 ? Math.min(1, Math.max(0, (current - 1) / total)) : 0
+    // Skip goes to the next map waypoint (an item with its own position), never to the next raw mission item: right
+    // after a waypoint that is usually its own photo / gripper / speed command, which the drone would run where it is
+    // (code review 7 #1). -1 = no waypoint left.
+    readonly property int nextWaypoint: {
+        var vi = _mc ? _mc.visualItems : null
+        if (!vi || current < 1) return -1
+        for (var i = 0; i < vi.count; i++) {
+            var it = vi.get(i)
+            if (it && it.specifiesCoordinate && !it.isStandaloneCoordinate && it.sequenceNumber > current) return it.sequenceNumber
+        }
+        return -1
+    }
     readonly property string planName: {
         var f = plan ? String(plan.currentPlanFile) : ""
         if (f === "") return qsTr("Mission")
@@ -80,8 +92,8 @@ Rectangle {
             SButton {
                 objectName: "missionCardSkip"
                 designHeight: 80; kind: "ghost"; text: qsTr("Skip")
-                enabled_: card.current >= 1 && card.current < card.total
-                onClicked: card.skipRequested(card.current + 1)
+                enabled_: card.nextWaypoint > 0
+                onClicked: if (card.nextWaypoint > 0) card.skipRequested(card.nextWaypoint)
             }
         }
     }
