@@ -249,6 +249,21 @@ Item {
         }
     }
 
+    // S119: the EasyGripper emergency-stop combo force-disarms whatever page is shown, and both keys' own actions are held
+    // back: its countdown ("release to cancel") must be in front of the pilot, so leave full-screen video, close the
+    // menu and go back to the fly screen at the first second (code review 7 #3)
+    Connections {
+        target: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
+        ignoreUnknownSignals: true
+        function onEmergencyStopComboProgress(secondsLeft) {
+            if (secondsLeft <= 0) return
+            QGroundControl.videoManager.fullScreen = false
+            simpleRoot.closeMenu()
+            if (simpleRoot.page === "plan") planWizard.interrupted = true
+            if (simpleRoot.page !== "fly") simpleRoot.showFly()
+        }
+    }
+
     // Tuleap #26536 (Figma S114 note): the settings file was missing, empty or unreadable and came back from its backup
     Timer {
         interval: 3000; running: !!QGroundControl.corePlugin.privacyData && QGroundControl.corePlugin.privacyData.settingsRestored
