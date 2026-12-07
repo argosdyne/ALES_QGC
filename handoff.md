@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-07 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-08 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,7 +199,23 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-07 기준) — 여기부터 시작**
+**0-0. 현재 상태 (2026-12-08 기준) — 여기부터 시작**
+- **2026-12-08: code-review 7차(max, Fail 15건) 수정 + 잘린 7건·기존 버그 2건 수정, 모두 로컬 커밋(push 전).** 브랜치 `feature/simple-ui-v1.2`.
+  - 7차 15건: 한 건당 한 커밋(#8·#9는 한 커밋), Figma 노트 674:8108. SITL 확인 #1·#10·#15·#8. 미시험 #3·#11(게임패드), #4(래치된 페일세이프),
+    #7(위조 링크), #9(AA 키 없음), #12, #13(비행 중), #14(Go here 두 번), #2·#5·#6.
+  - **개발자 PR #336**(`dec76c9c5`, 센서 보정 시작 거부·무응답·가속도계 취소, bug #40946)이 원격에 먼저 들어와 있어 7차 커밋을 그 위로 rebase
+    (충돌은 `APMSensorsComponentController.h` include 1줄; 백업 `backup/r7-before-rebase-20261208`). 겹친 부분은 `0c86df268`로 맞춤:
+    `abortCalibration()`(7차 #12)이 #336의 40초 응답 타이머와 나침반 probe·시작 대기도 끝냄.
+  - 잘린 7건(확인된 important): V19-b S02 배터리 값 없음 = 주황(`ad27fcb60`), V5-b S39 마지막 점 → 집결점 구간·계획 홈 사용(`33e9c5b03`),
+    V19-a 펜스 = FENCE_ENABLE · 드론 보고(SYS_STATUS) · RC 펜스 스위치(`27b83a468` core, `d50ad86ec`), V11-b 링크 보호를 드론(sysid)별로(`7e2080cf3`),
+    V3-b 파일 필터 패턴은 번역 밖(`72387cc33`), V3-a S54 "케이블이 이만큼 풀리면 경보"(`00bbb82db`). V15-a는 7차 #11에서 이미 고쳐짐.
+  - 기존 버그 2건: V16-b CompassMot "멈추고 저장"은 드론 확인(최종 ACK, 또는 상태 멈춤 + 시동 꺼짐)까지 ACK 재전송, 6초 뒤 실패 안내
+    (`56a12d6b5` core, `ff34ee121` S85 "멈추는 중…"), V17-b 기체 변경 시 진행 중 로그 다운로드 정리(`245cc264b`). 번역 `d9e8ed0bc`.
+  - Figma: 674:8108 노트 끝에 "Code review 7 — cut items and pre-existing bugs (2026-12-08)" 추가. 빌드 OK, Qt Quick 시험 312 통과, 정적 검사 0 failures.
+  - 미시험(SITL): 위 잘린 항목 전부. 확인 순서 제안: V19-b(BATT_MONITOR 0) → V5-b(집결점 있는 계획) → V19-a(RC9_OPTION 11) → V16-b(SITL은
+    CompassMot 끝에서 죽을 수 있음: 끝난 뒤 SITL 재시작) → V17-b. PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
+  - **다음: SITL 확인 → push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
+
 - **2026-12-07 (3): push·태그 완료, 고전 전용 기능 구현 시작.** 브랜치 `feature/simple-ui-v1.2`, 모두 push됨(작업 트리 깨끗함, 사용자 그림 2개·`.claude/`만 미추적).
   - 태그 `simple_ui_v1_2026120701`: Android 실패(Vehicle.cc set-home 람다 `comp` 캡처, clang -Werror) → `c356a2e51` 수정 →
     **태그 `simple_ui_v1_2026120702`(`c356a2e51`): Windows·Android CI 성공 = 현재 시험용 빌드.** 파일·SHA256SUMS: `aqgc-build/builds/simple_ui_v1_2026120702/`.
