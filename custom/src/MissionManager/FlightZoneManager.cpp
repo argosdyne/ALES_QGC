@@ -543,13 +543,111 @@ void FlightZoneManager::autoDeleteUSBFile()
     }
 }
 
+
+// AQGC (code review 7 #8): zone data may hold circles (a Point with a radius, or an ED-318 "Circle"); the readers know
+// only polygons and skipped them without a word, while the data was still taken as complete. Circles become 36-point
+// polygons here, MultiPolygons are split when the reader needs single polygons, and what still cannot be read is
+// counted so the app does not claim it knows every zone.
+static double aqgcNumber(const QJsonValue& v)
+{
+    return v.isString() ? v.toString().toDouble() : v.toDouble();
+}
+static QJsonArray aqgcNormalizeZoneFeatures(const QJsonArray& in, bool splitMulti, int* skipped)
+{
+    QJsonArray out;
+    int bad = 0;
+    for (const QJsonValue& v : in) {
+        if (!v.isObject()) {
+            continue;
+        }
+        QJsonObject feature = v.toObject();
+        QJsonObject geometry = feature.value("geometry").toObject();
+        const QJsonObject properties = feature.value("properties").toObject();
+        const QString type = geometry.value("type").toString();
+        if (type == QLatin1String("Polygon")) {
+            out.append(feature);
+            continue;
+        }
+        if (type == QLatin1String("MultiPolygon")) {
+            if (!splitMulti) {
+                out.append(feature);
+                continue;
+            }
+            const QJsonArray polys = geometry.value("coordinates").toArray();
+            for (int i = 0; i < polys.size(); i++) {
+                QJsonObject g = geometry;           // keeps "layer" (the zone's height band)
+                g["type"] = QStringLiteral("Polygon");
+                g["coordinates"] = polys.at(i);
+                QJsonObject f = feature;
+                f["geometry"] = g;
+                if (polys.size() > 1 && feature.contains("id")) {
+                    f["id"] = feature.value("id").toString() + QStringLiteral("#%1").arg(i);
+                }
+                out.append(f);
+            }
+            continue;
+        }
+        if (type == QLatin1String("Point") || type == QLatin1String("Circle")) {
+            QJsonArray c = geometry.value(type == QLatin1String("Circle") && geometry.contains("center") ? "center" : "coordinates").toArray();
+            double radius = 0;
+            for (const QJsonObject& o : { geometry, properties, geometry.value("extent").toObject(), properties.value("extent").toObject() }) {
+                if (radius <= 0 && o.contains("radius")) {
+                    radius = aqgcNumber(o.value("radius"));
+                }
+            }
+            if (c.size() >= 2 && radius > 0) {
+                const QGeoCoordinate center(aqgcNumber(c.at(1)), aqgcNumber(c.at(0)));
+                QJsonArray ring;
+                for (int a = 0; a <= 360; a += 10) {
+                    const QGeoCoordinate p = center.atDistanceAndAzimuth(radius, a % 360);
+                    ring.append(QJsonArray{p.longitude(), p.latitude()});
+                }
+                QJsonObject f = feature;
+                QJsonObject g = geometry;           // keeps "layer" (the zone's height band)
+                g["type"] = QStringLiteral("Polygon");
+                QJsonArray rings;                   // not QJsonArray{ring}: that is a copy of ring
+                rings.append(ring);
+                g["coordinates"] = rings;
+                g.remove("center");
+                g.remove("radius");
+                g.remove("extent");
+                f["geometry"] = g;
+                out.append(f);
+                continue;
+            }
+        }
+        bad++;
+    }
+    if (skipped) {
+        *skipped = bad;
+    }
+    qCDebug(FlightZoneManagerLog) << "zone data:" << in.size() << "features," << out.size() << "areas," << bad << "not readable";
+    return out;
+}
+
 void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
+    // An older request answered after a newer one: its area is not the current one (code review 7 #9)
+    if (reply->property("aqgcSeq").isValid() && reply->property("aqgcSeq").toInt() != _onlineRequestSeq) {
+        reply->deleteLater();
+        return;
+    }
     if (reply->error() == QNetworkReply::NoError) {
         QByteArray responseData = reply->readAll();
         QJsonDocument jsonDoc = QJsonDocument::fromJson(responseData);
+        int skipped = 0;
+        if (!jsonDoc.isNull() && jsonDoc.isObject()) {
+            // the online reader handles single polygons only (code review 7 #8)
+            QJsonObject root = jsonDoc.object();
+            root["features"] = aqgcNormalizeZoneFeatures(root.value("features").toArray(), true, &skipped);
+            jsonDoc = QJsonDocument(root);
+        }
 
         if (!jsonDoc.isNull()) {
-            _setZoneError(QString());
+            _setZoneError(skipped > 0 ? tr("%n zone(s) in the data could not be read. Check the zones on the map yourself.", "", skipped) : QString());
+            // The new area replaces the zones only now that it is here: start() no longer clears them first, so a
+            // moved map or a failed download never leaves a flying drone without its zones (code review 7 #9)
+            removeAll();
+            _loadMyZones();
             const QGeoRectangle area(QGeoCoordinate(reply->property("aqgcN").toDouble(), reply->property("aqgcW").toDouble()),
                                      QGeoCoordinate(reply->property("aqgcS").toDouble(), reply->property("aqgcE").toDouble()));
             _snapDrone();       // the worker below reads the drone position from this copy
@@ -562,8 +660,8 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
                     qWarning() << "Unknown exception onReplyFinished in QtConcurrent::run";
                 }
                 processJsonFile(jsonDoc);
-                // the data of this area is in now: checks may count on it there
-                QMetaObject::invokeMethod(this, [this, area]() { _setOfficialCoverage(false, area.isValid(), area); }, Qt::QueuedConnection);
+                // the data of this area is in now: checks may count on it there (not when zones were skipped)
+                QMetaObject::invokeMethod(this, [this, area, skipped]() { _setOfficialCoverage(false, skipped == 0 && area.isValid(), area); }, Qt::QueuedConnection);
             });
         } else {
             _setOfficialCoverage(false, false);
@@ -1209,6 +1307,7 @@ void FlightZoneManager::fetchGeoJsonDataForRegion(double n, double e, double s, 
 
     // Send GET request; the reply keeps its area (several requests can be in flight while the map moves)
     QNetworkReply* reply = manager->get(request);
+    reply->setProperty("aqgcSeq", ++_onlineRequestSeq);
     reply->setProperty("aqgcN", n);
     reply->setProperty("aqgcE", e);
     reply->setProperty("aqgcS", s);
@@ -1271,9 +1370,8 @@ void FlightZoneManager::updateGeoAwareness(){
     // Only for online
     if(dataType == "1"){
         if(_polygons.count() > 0) {
-            removeAll();
             qInfo(FlightZoneManagerLog) << "updateGeoAwareness";
-            start();
+            start();                    // replaced when the reply is in (code review 7 #9)
         }
     }
 }
@@ -1692,13 +1790,18 @@ void FlightZoneManager::processJsonFile(const QString& filePath) {
         return;
     }
 
-    const QJsonArray features = findJsonValue(doc.isObject() ? QJsonValue(doc.object()) : QJsonValue(doc.array()), "features").toArray();
+    int skipped = 0;
+    const QJsonArray features = aqgcNormalizeZoneFeatures(findJsonValue(doc.isObject() ? QJsonValue(doc.object()) : QJsonValue(doc.array()), "features").toArray(), false, &skipped);
     if (features.isEmpty()) {
         qWarning() << "No features found in GeoZone file";
+        if (skipped > 0) {
+            _setZoneError(tr("%n zone(s) in the data could not be read. Check the zones on the map yourself.", "", skipped));
+        }
         return;
     }
 
-    _setZoneError(QString());
+    // a zone that could not be read: the data is not complete, so no check claims "no restricted zone" (code review 7 #8)
+    _setZoneError(skipped > 0 ? tr("%n zone(s) in the data could not be read. Check the zones on the map yourself.", "", skipped) : QString());
     // Clear existing polygons to start fresh and show batches incrementally
     removeAll();
 
@@ -2279,10 +2382,19 @@ void FlightZoneManager::start(void){
     //Index 번호를 가져오는 듯함 0 = USB, 1 = Online
     QString dataType = _settingsManager->flyViewSettings()->dataType()->rawValueString();
 
-    // AQGC Simple UI: always start from an empty set, then add the official data and the user's own zones (S32)
-    removeAll();
     _setZoneError(QString());
     _setOfficialCoverage(false, false);     // unknown until the new data is in (code review 2026-12-04)
+    if (dataType != "0") {
+        // Online: the zones shown now stay until a reply replaces them (onReplyFinished), also when the request fails
+        // (code review 7 #9). The user's own zones are there from the first start on.
+        if (_polygons.count() == 0) {
+            _loadMyZones();
+        }
+        getOnlineGeoJsonData();
+        return;
+    }
+    // AQGC Simple UI: always start from an empty set, then add the official data and the user's own zones (S32)
+    removeAll();
     if(dataType == "0") // USB
     {
         if (!_settingsManager->flyViewSettings()->filePath()->rawValueString().isEmpty()) {
@@ -2343,6 +2455,26 @@ void FlightZoneManager::calculateCornerCoordinates(double centerLat, double cent
         return;
     }
 
+    // The box always holds the flying drone (1 km around it) too, not only the map the pilot looks at: the zones the
+    // in-flight check needs must not drop out when the map is moved away (code review 7 #9). A drone too far from the
+    // map for one request gets the box around itself.
+    MultiVehicleManager* mvm = qgcApp()->toolbox()->multiVehicleManager();
+    Vehicle* vehicle = mvm ? mvm->activeVehicle() : nullptr;
+    const QGeoCoordinate drone = vehicle ? vehicle->coordinate() : QGeoCoordinate();
+    if (drone.isValid() && !(qFuzzyIsNull(drone.latitude()) && qFuzzyIsNull(drone.longitude()))) {
+        const double dLat = 1000.0 / 111000.0;
+        const double dLon = 1000.0 / (111000.0 * std::max(0.01, std::cos(drone.latitude() * M_PI / 180.0)));
+        double n = std::max(topRightLat, drone.latitude() + dLat);
+        double e = std::max(topRightLon, drone.longitude() + dLon);
+        double s = std::min(bottomLeftLat, drone.latitude() - dLat);
+        double w = std::min(bottomLeftLon, drone.longitude() - dLon);
+        if (QGeoCoordinate((n + s) / 2, (e + w) / 2).distanceTo(QGeoCoordinate(n, e)) > maxRadiusMeters) {
+            n = drone.latitude() + latitudeDelta / 2;  s = drone.latitude() - latitudeDelta / 2;
+            e = drone.longitude() + longitudeDelta / 2; w = drone.longitude() - longitudeDelta / 2;
+        }
+        topRightLat = n; topRightLon = e; bottomLeftLat = s; bottomLeftLon = w;
+    }
+
     //Draw Line
     fetchGeoJsonDataForRegion(topRightLat, topRightLon, bottomLeftLat, bottomLeftLon);
 }
@@ -2375,8 +2507,7 @@ static QString aqgcOfficialZoneDir()
 
 void FlightZoneManager::reload()
 {
-    removeAll();
-    start();
+    start();        // a file is read again from an empty set; online zones are replaced when the reply is in
 }
 
 QString FlightZoneManager::importZoneFile(const QString& path)
@@ -2394,14 +2525,8 @@ QString FlightZoneManager::importZoneFile(const QString& path)
     if (doc.isNull() || !doc.isObject()) {
         return tr("This is not a GeoJSON file (%1).").arg(err.errorString());
     }
-    const QJsonArray features = doc.object().value("features").toArray();
-    int areas = 0;
-    for (const QJsonValue& f : features) {
-        const QString t = f.toObject().value("geometry").toObject().value("type").toString();
-        if (t == QStringLiteral("Polygon") || t == QStringLiteral("MultiPolygon")) {
-            areas++;
-        }
-    }
+    // circle zones count too: they are read as polygons (code review 7 #8)
+    const int areas = aqgcNormalizeZoneFeatures(doc.object().value("features").toArray(), false, nullptr).size();
     if (areas == 0) {
         return tr("The file has no zone areas (GeoJSON Polygon or MultiPolygon features).");
     }

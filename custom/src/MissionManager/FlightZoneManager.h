@@ -239,6 +239,7 @@ private:
     //MultiVehicleManager* multiVehicleManager;
     QGCPositionManager* qgcpositionManager;
     bool _oneTime = false;
+    int  _onlineRequestSeq = 0;     ///< only the newest online reply replaces the zones (code review 7 #9)
     bool _isGroundHazard = false;
 
     // AQGC Simple UI zone status
