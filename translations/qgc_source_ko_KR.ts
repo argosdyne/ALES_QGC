@@ -493,6 +493,18 @@
       <source>Follow failed: Ground station cannot provide required position information.</source>
       <translation>추적 실패: 지상 기지가 요구되는 위치 정보를 제공할 수 없음</translation>
     </message>
+    <message>
+      <source>Mission not started: the motors stopped before the start (throttle stick down disarms the drone). Start again with the throttle stick in the middle.</source>
+      <translation>미션이 시작되지 않았습니다: 시작 전에 모터가 멈췄습니다(스로틀 스틱을 내리면 시동이 꺼집니다). 스로틀 스틱을 가운데에 두고 다시 시작하세요.</translation>
+    </message>
+    <message>
+      <source>Mission not started: the flight mode was changed during the start.</source>
+      <translation>미션이 시작되지 않았습니다: 시작하는 동안 비행 모드가 바뀌었습니다.</translation>
+    </message>
+    <message>
+      <source>Mission not started: the drone was already flying.</source>
+      <translation>미션이 시작되지 않았습니다: 드론이 이미 비행 중이었습니다.</translation>
+    </message>
   </context>
   <context>
     <name>APMFlightModesComponent</name>
@@ -19970,6 +19982,10 @@ Confirm change?</source>
       <location filename="../src/Vehicle/Vehicle.cc" line="3021"/>
       <source>%1 command failed</source>
       <translation>%1 명령이 실패하였습니다</translation>
+    </message>
+    <message>
+      <source>%1 command failed (result %2)</source>
+      <translation>%1 명령 실패 (결과 %2)</translation>
     </message>
   </context>
   <context>
