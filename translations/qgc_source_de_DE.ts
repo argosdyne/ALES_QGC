@@ -4434,7 +4434,17 @@ Click Ok to start the auto-tuning process.
       <source>Function</source>
       <translation>Funktion</translation>
     </message>
-  </context>
+
+    <message>
+      <source>Cycle Count</source>
+      <translation>Ladezyklen</translation>
+    </message>
+
+    <message>
+      <source>cycles</source>
+      <translation>Zyklen</translation>
+    </message>
+</context>
   <context>
     <name>BlankPlanCreator</name>
     <message>
@@ -7181,6 +7191,21 @@ Click Ok to start the auto-tuning process.
         <source>GeoZone</source>
         <translation>GeoZone</translation>
     </message>
+
+    <message>
+      <source>Tether</source>
+      <translation>Anbindung</translation>
+    </message>
+
+    <message>
+      <source>Life Jacket</source>
+      <translation>Rettungsweste</translation>
+    </message>
+
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
 </context>
   <context>
     <name>FlyViewVideo</name>
@@ -7806,6 +7831,21 @@ Click Ok to start the auto-tuning process.
     <message>
       <source>Enable YellowScan LiDAR</source>
       <translation>Aktivieren Sie YellowScan LiDAR</translation>
+    </message>
+
+    <message>
+      <source>GoTo Altitude Reference</source>
+      <translation>GoTo Höhenreferenz</translation>
+    </message>
+
+    <message>
+      <source>Enable Optical Flow Sensor</source>
+      <translation>Aktivieren Sie den optischen Flusssensor</translation>
+    </message>
+
+    <message>
+      <source>Enable Life Jacket</source>
+      <translation>Aktivieren Sie die Rettungsweste</translation>
     </message>
 </context>
   <context>
@@ -10244,6 +10284,16 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/ui/toolbar/MainStatusIndicator.qml" line="343" />
         <source>Edit Parameter</source>
         <translation>Parameter bearbeiten</translation>
+    </message>
+
+    <message>
+      <source>Parachute</source>
+      <translation>Fallschirm</translation>
+    </message>
+
+    <message>
+      <source>Deploy parachute now?</source>
+      <translation>Jetzt Fallschirm auslösen?</translation>
     </message>
 </context>
   <context>
@@ -13740,6 +13790,21 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
         <location filename="../src/FlightMap/Widgets/PhotoVideoControl.qml" line="448" />
         <source>Gimbal Yaw</source>
         <translation>Gimbal-Gier</translation>
+    </message>
+
+    <message>
+      <source>SD Card Missing</source>
+      <translation>SD-Karte fehlt</translation>
+    </message>
+
+    <message>
+      <source>Tracking Algorithm</source>
+      <translation>Tracking-Algorithmus</translation>
+    </message>
+
+    <message>
+      <source>If the target is close, camera runaway may occur.</source>
+      <translation>Wenn sich das Ziel in der Nähe befindet, kann es zu einem Durchgehen der Kamera kommen.</translation>
     </message>
 </context>
   <context>
@@ -20467,6 +20532,36 @@ Confirm change?</source>
         <source>Mock Link</source>
         <translation>Mock-Link</translation>
     </message>
+
+    <message>
+      <source>Maps</source>
+      <translation>Karten</translation>
+    </message>
+
+    <message>
+      <source>Yellow Scan</source>
+      <translation>Gelber Scan</translation>
+    </message>
+
+    <message>
+      <source>Payload</source>
+      <translation>Nutzlast</translation>
+    </message>
+
+    <message>
+      <source>Microhard</source>
+      <translation>Mikrohard</translation>
+    </message>
+
+    <message>
+      <source>Rajant</source>
+      <translation>Rajant</translation>
+    </message>
+
+    <message>
+      <source>DoodleLab</source>
+      <translation>DoodleLab</translation>
+    </message>
 </context>
 <context>
 
@@ -20629,6 +20724,36 @@ Confirm change?</source>
         <location filename="../custom/res/Custom/FlightDisplay/FlyViewOverlay.qml" line="262" />
         <source>NONE:</source>
         <translation>KEINE:</translation>
+    </message>
+
+    <message>
+      <source>Life Jacket</source>
+      <translation>Rettungsweste</translation>
+    </message>
+
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+
+    <message>
+      <source>Drop Life Jacket</source>
+      <translation>Rettungsweste abwerfen</translation>
+    </message>
+
+    <message>
+      <source>Searchlight</source>
+      <translation>Suchscheinwerfer</translation>
+    </message>
+
+    <message>
+      <source>OFF</source>
+      <translation>AUS</translation>
+    </message>
+
+    <message>
+      <source>ON</source>
+      <translation>EIN</translation>
     </message>
 </context>
 <context>
@@ -31097,6 +31222,334 @@ Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation
     <message>
       <source>Device</source>
       <translation>Gerät</translation>
+    </message>
+  </context>
+  <context>
+    <name>APMMissionComponent</name>
+    <message>
+      <source>Current value: MIS_OPTIONS = —</source>
+      <translation>Aktueller Wert: MIS_OPTIONS = —</translation>
+    </message>
+    <message>
+      <source>Current value: MIS_OPTIONS = %1 (bit0 = %2, bit2 = %3)</source>
+      <translation>Aktueller Wert: MIS_OPTIONS = %1 (Bit0 = %2, Bit2 = %3)</translation>
+    </message>
+    <message>
+      <source>Current value: MIS_OPTIONS = %1 (bit0 = %2)</source>
+      <translation>Aktueller Wert: MIS_OPTIONS = %1 (Bit0 = %2)</translation>
+    </message>
+    <message>
+      <source>Clear mission on reboot</source>
+      <translation>Mission beim Neustart löschen</translation>
+    </message>
+    <message>
+      <source>MIS_OPTIONS bit0 · Clear Mission on reboot</source>
+      <translation>MIS_OPTIONS bit0 · Mission beim Neustart löschen</translation>
+    </message>
+    <message>
+      <source>Cannot be changed while armed.</source>
+      <translation>Kann bei aktiviertem Antrieb nicht geändert werden.</translation>
+    </message>
+    <message>
+      <source>The change takes effect after the next reboot.</source>
+      <translation>Die Änderung wird nach dem nächsten Neustart wirksam.</translation>
+    </message>
+    <message>
+      <source>Continue mission after landing</source>
+      <translation>Setzen Sie die Mission nach der Landung fort</translation>
+    </message>
+    <message>
+      <source>MIS_OPTIONS bit2 · ContinueAfterLand</source>
+      <translation>MIS_OPTIONS bit2 · ContinueAfterLand</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Anwenden</translation>
+    </message>
+    <message>
+      <source>Applied.</source>
+      <translation>Angewandt.</translation>
+    </message>
+    <message>
+      <source>Clear mission on reboot takes effect after the next reboot.</source>
+      <translation>Die Löschmission beim Neustart wird erst nach dem nächsten Neustart wirksam.</translation>
+    </message>
+    <message>
+      <source>Continue after land takes effect on the next landing.</source>
+      <translation>Die Fortsetzung nach der Landung gilt ab der nächsten Landung.</translation>
+    </message>
+    <message>
+      <source>Failed to apply the setting. The previous value has been restored.</source>
+      <translation>Die Einstellung konnte nicht angewendet werden. Der vorherige Wert wurde wiederhergestellt.</translation>
+    </message>
+    <message>
+      <source>Could not read MIS_OPTIONS.</source>
+      <translation>MIS_OPTIONS konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>Mission</translation>
+    </message>
+    <message>
+      <source>Mission options control whether the stored mission is cleared on reboot. The change takes effect after the next reboot.</source>
+      <translation>Die Missionsoptionen steuern, ob die gespeicherte Mission beim Neustart gelöscht wird. Die Änderung wird nach dem nächsten Neustart wirksam.</translation>
+    </message>
+    <message>
+      <source>ON: The stored mission is cleared when the vehicle reboots. Re-upload the mission after a reboot.
+OFF: The previous mission is retained after reboot. Verify the mission before starting it.</source>
+      <translation>EIN: Die gespeicherte Mission wird beim Neustart des Fluggeräts gelöscht. Laden Sie die Mission nach dem Neustart erneut hoch.
+AUS: Die bisherige Mission bleibt nach dem Neustart erhalten. Prüfen Sie die Mission vor dem Start.</translation>
+    </message>
+    <message>
+      <source>ON: If the next item after landing is a takeoff, the mission continues.
+OFF: After landing, the vehicle disarms and the mission stops.</source>
+      <translation>EIN: Ist der nächste Missionspunkt nach der Landung ein Start, wird die Mission fortgesetzt.
+AUS: Nach der Landung wird der Antrieb deaktiviert und die Mission beendet.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MapsSettings</name>
+    <message>
+      <source>Map</source>
+      <translation>Karte</translation>
+    </message>
+    <message>
+      <source>Provider</source>
+      <translation>Anbieter</translation>
+    </message>
+    <message>
+      <source>Type</source>
+      <translation>Typ</translation>
+    </message>
+    <message>
+      <source>Elevation Provider</source>
+      <translation>Höhenanbieter</translation>
+    </message>
+    <message>
+      <source>Offline Maps</source>
+      <translation>Offline-Karten</translation>
+    </message>
+    <message>
+      <source>Download map tiles for use when offline</source>
+      <translation>Laden Sie Kartenkacheln herunter, um sie offline zu verwenden</translation>
+    </message>
+    <message>
+      <source>tiles</source>
+      <translation>Fliesen</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Bearbeiten</translation>
+    </message>
+    <message>
+      <source>Add New Set</source>
+      <translation>Neuen Satz hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Hinzufügen</translation>
+    </message>
+    <message>
+      <source>Import Map Tiles</source>
+      <translation>Kartenkacheln importieren</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>Importieren</translation>
+    </message>
+    <message>
+      <source>Export Map Tiles</source>
+      <translation>Kartenkacheln exportieren</translation>
+    </message>
+    <message>
+      <source>Export</source>
+      <translation>Exportieren</translation>
+    </message>
+    <message>
+      <source>Tokens</source>
+      <translation>Token</translation>
+    </message>
+    <message>
+      <source>Allows access to additional providers</source>
+      <translation>Ermöglicht den Zugriff auf zusätzliche Anbieter</translation>
+    </message>
+    <message>
+      <source>Mapbox</source>
+      <translation>Kartenbox</translation>
+    </message>
+    <message>
+      <source>Esri</source>
+      <translation>Esri</translation>
+    </message>
+    <message>
+      <source>VWorld</source>
+      <translation>VWelt</translation>
+    </message>
+    <message>
+      <source>To enable VWorld maps, enter your access token.</source>
+      <translation>Um VWorld-Karten zu aktivieren, geben Sie Ihr Zugriffstoken ein.</translation>
+    </message>
+    <message>
+      <source>Mapbox Login</source>
+      <translation>Mapbox-Anmeldung</translation>
+    </message>
+    <message>
+      <source>Account</source>
+      <translation>Konto</translation>
+    </message>
+    <message>
+      <source>Map Style</source>
+      <translation>Kartenstil</translation>
+    </message>
+    <message>
+      <source>Custom Map URL</source>
+      <translation>Benutzerdefinierte Karten-URL</translation>
+    </message>
+    <message>
+      <source>URL with {x} {y} {z} or {zoom} substitutions</source>
+      <translation>URL mit {x} {y} {z} oder {zoom}-Ersetzungen</translation>
+    </message>
+    <message>
+      <source>Server URL</source>
+      <translation>Server-URL</translation>
+    </message>
+    <message>
+      <source>Tile Cache</source>
+      <translation>Kachel-Cache</translation>
+    </message>
+    <message>
+      <source>Max disk cache</source>
+      <translation>Maximaler Festplatten-Cache</translation>
+    </message>
+    <message>
+      <source>MB</source>
+      <translation>MB</translation>
+    </message>
+    <message>
+      <source>Max memory cache</source>
+      <translation>Maximaler Speichercache</translation>
+    </message>
+  </context>
+  <context>
+    <name>PayloadSettings</name>
+    <message>
+      <source>Payload</source>
+      <translation>Nutzlast</translation>
+    </message>
+    <message>
+      <source>Select a payload type and its IP address, then Connect.</source>
+      <translation>Wählen Sie einen Nutzlasttyp und seine IP-Adresse aus und klicken Sie dann auf „Verbinden“.</translation>
+    </message>
+    <message>
+      <source>Payload type</source>
+      <translation>Nutzlasttyp</translation>
+    </message>
+    <message>
+      <source>Gremsy Lynx</source>
+      <translation>Gremsy Lynx</translation>
+    </message>
+    <message>
+      <source>NextVision DragonEye2</source>
+      <translation>NextVision DragonEye2</translation>
+    </message>
+    <message>
+      <source>IP address</source>
+      <translation>IP-Adresse</translation>
+    </message>
+    <message>
+      <source>Disconnect</source>
+      <translation>Trennen</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>Verbinden</translation>
+    </message>
+    <message>
+      <source>Connected</source>
+      <translation>Verbunden</translation>
+    </message>
+    <message>
+      <source>Connecting…</source>
+      <translation>Verbinden…</translation>
+    </message>
+    <message>
+      <source>Cannot connect</source>
+      <translation>Es kann keine Verbindung hergestellt werden</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+      <source>RTSP: </source>
+      <translation>RTSP:</translation>
+    </message>
+    <message>
+      <source>Attitude   Pitch %1°   Yaw %2°</source>
+      <translation>Fluglage, Neigung %1°, Gier %2°</translation>
+    </message>
+    <message>
+      <source>Gimbal control  (also controllable by USB joystick from any screen)</source>
+      <translation>Gimbal-Steuerung (auch per USB-Joystick von jedem Bildschirm aus steuerbar)</translation>
+    </message>
+    <message>
+      <source>UP</source>
+      <translation>UP</translation>
+    </message>
+    <message>
+      <source>LEFT</source>
+      <translation>LINKS</translation>
+    </message>
+    <message>
+      <source>STOP</source>
+      <translation>STOP</translation>
+    </message>
+    <message>
+      <source>RIGHT</source>
+      <translation>RICHTIG</translation>
+    </message>
+    <message>
+      <source>DOWN</source>
+      <translation>RUNTER</translation>
+    </message>
+    <message>
+      <source>Camera control</source>
+      <translation>Kamerasteuerung</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Zuhause</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Vergrößern</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Herauszoomen</translation>
+    </message>
+    <message>
+      <source>Snapshot</source>
+      <translation>Schnappschuss</translation>
+    </message>
+    <message>
+      <source>Record</source>
+      <translation>Aufnahme</translation>
+    </message>
+    <message>
+      <source>Stop Record</source>
+      <translation>Aufzeichnung stoppen</translation>
+    </message>
+  </context>
+  <context>
+    <name>UASWarning</name>
+    <message>
+      <source>PreArm: Compass not calibrated</source>
+      <translation>Vor dem Start: Kompass nicht kalibriert</translation>
     </message>
   </context>
 </TS>
