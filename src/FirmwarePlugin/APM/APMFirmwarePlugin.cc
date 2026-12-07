@@ -1107,8 +1107,8 @@ void APMFirmwarePlugin::_handleRCChannelsRaw(Vehicle* vehicle, mavlink_message_t
         mavlink_rc_channels_raw_t   channels;
 
         mavlink_msg_rc_channels_raw_decode(message, &channels);
-        //-- Ardupilot uses 0-255 to indicate 0-100% where QGC expects 0-100
-        if(channels.rssi) {
+        //-- Ardupilot uses 0-255 to indicate 0-100% where QGC expects 0-100; 255 = not reported stays 255 (was shown as 100 %)
+        if(channels.rssi && channels.rssi != 255) {
             channels.rssi = static_cast<uint8_t>(static_cast<double>(channels.rssi) / 255.0 * 100.0);
         }
         MAVLinkProtocol* mavlink = qgcApp()->toolbox()->mavlinkProtocol();

@@ -5908,7 +5908,8 @@ void Vehicle::_updateLinkQuality(void)
         } else if (worst <= -90 || ((wasWarning || wasCritical) && worst <= -87)) {
             warning = true;
         }
-    } else if (_rcRSSI > 0 && _rcRSSI <= 100) {
+    } else if (_rcRSSI >= 0 && _rcRSSI <= 100) {
+        // 0 is no signal, not "not reported": ArduPilot sends 255 when RSSI is not set up (user 2026-12-08, code review 8 L3)
         if (_rcRSSI < 20 || (wasCritical && _rcRSSI < 25)) {
             critical = true;
         } else if (_rcRSSI < 40 || ((wasWarning || wasCritical) && _rcRSSI < 45)) {

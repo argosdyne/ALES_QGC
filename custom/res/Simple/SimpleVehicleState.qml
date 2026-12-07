@@ -36,7 +36,8 @@ QtObject {
     readonly property string gpsLevel:      !present ? "off" : gpsLock < 3 ? "danger" : gpsQuality === qsTr("Weak") ? "warn" : "ok"
 
     // Link (RC / telemetry RSSI when the radio reports it, otherwise connection state)
-    readonly property int    rssi:          present ? (vehicle.rcRSSI > 0 && vehicle.rcRSSI <= 100 ? vehicle.rcRSSI : -1) : -1
+    // RC RSSI 0-100; 0 = no signal (user 2026-12-08, code review 8 L3), 255 / out of range = not reported (-1)
+    readonly property int    rssi:          present ? (vehicle.rcRSSI >= 0 && vehicle.rcRSSI <= 100 ? vehicle.rcRSSI : -1) : -1
     // S123: C2 link quality from the drone link (core Vehicle: last 5 s packet loss, SiK RSSI dBm or RC RSSI, hysteresis)
     readonly property bool   linkWeak:      present && !lost && vehicle.linkQualityWarning
     readonly property bool   linkVeryWeak:  present && !lost && vehicle.linkQualityCritical
