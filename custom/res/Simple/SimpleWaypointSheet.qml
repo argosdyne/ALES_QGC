@@ -12,17 +12,27 @@ SPanel {
     property int  seq:       -1        // the chosen mission item
     property int  current:   -1        // the item the drone flies to now
     property bool inMission: false     // false: paused in a mission (Resume continues from seq)
+    property var  items:     null      // MissionController.visualItems: the skipped waypoints are named by their map numbers
     signal confirmed(int seq)
 
     readonly property bool _same:   inMission && seq === current
     readonly property bool _ahead:  seq > current
-    readonly property string _skipped: {
-        if (!_ahead || current < 1) return ""
-        var a = current, b = seq - 1
-        if (b < a) return ""
-        return a === b ? qsTr("Waypoint %1 is skipped (no photos there).").arg(a)
-                       : qsTr("Waypoints %1 – %2 are skipped (no photos there).").arg(a).arg(b)
+    // The map waypoints (items with their own position) not flown when the drone goes on at seq: the one it flies to now
+    // and those between. Their actions (photo, gripper …) are mission commands inside them, so they are skipped too
+    // (code review 7 #1: the raw numbers named DO commands as waypoints).
+    readonly property var _skippedList: {
+        var out = []
+        if (!_ahead || current < 1 || !items) return out
+        for (var i = 0; i < items.count; i++) {
+            var it = items.get(i)
+            if (!it || !it.specifiesCoordinate || it.isStandaloneCoordinate || it.sequenceNumber < 1) continue
+            if (it.lastSequenceNumber >= current && it.sequenceNumber < seq) out.push(it.sequenceNumber)
+        }
+        return out
     }
+    readonly property string _skipped: _skippedList.length === 0 ? ""
+                                     : _skippedList.length === 1 ? qsTr("Waypoint %1 is skipped (no photos there).").arg(_skippedList[0])
+                                     : qsTr("Waypoints %1 – %2 are skipped (no photos there).").arg(_skippedList[0]).arg(_skippedList[_skippedList.length - 1])
 
     width:  SimpleTheme.px(980)
     height: col.implicitHeight + SimpleTheme.px(136)
