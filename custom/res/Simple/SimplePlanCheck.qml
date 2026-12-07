@@ -22,9 +22,13 @@ SPanel {
     readonly property real _alt:        isFinite(routeHeight) ? routeHeight : survey && survey.cameraCalc ? survey.cameraCalc.distanceToSurface.rawValue : 0
     // Flight zones on the route (decision 2026-11-15): prohibited / "do not enter" = blocked, others = caution
     readonly property var  _zm:         typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
+    // Home for the legs to and from the route: the drone's home, else the planned home (without a drone the way to and
+    // from the route was not checked while the row stayed green: code review 7, cut V5-b)
+    readonly property var  _home: vs.present && vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition
+                                : _mission && MissionInfo.goodCoord(_mission.plannedHomePosition) ? _mission.plannedHomePosition : null
     readonly property var  _zonePath: {
         var path = []
-        var home = vs.present && vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition : null
+        var home = _home
         if (home) path.push(home)
         var t = route ? route : survey ? survey.visualTransectPoints : []
         for (var i = 0; i < t.length; i++) path.push(t[i])
@@ -37,19 +41,24 @@ SPanel {
         return _zm.zoneOnPath(_zonePath)
     }
     // Rally points go to the drone with the plan and a return home flies to the nearest one: each point and the way
-    // from home to it are checked like the route (code review round 4 #5)
+    // from home to it are checked like the route (code review round 4 #5). The mission ends with a return from its
+    // last point, which also flies to the nearest rally point: the way from the last point is checked too (code review
+    // 7, cut V5-b). Every joint of the line is a leg the drone may fly: home, R, last, R, home, R2, last, R2, home ...
     readonly property var  _rallyPath: {
         var path = []
         var pts = plan && plan.rallyPointController ? plan.rallyPointController.points : null
         if (!pts || pts.count === 0) return path
-        var home = vs.present && vs.vehicle.homePosition.isValid ? vs.vehicle.homePosition : null
-        if (home) path.push(home)
+        var home = _home
+        var t = route ? route : survey ? survey.visualTransectPoints : []
+        var last = t.length > 0 ? t[t.length - 1] : null
         for (var i = 0; i < pts.count; i++) {
             var p = pts.get(i)
             if (!p || !p.coordinate || !p.coordinate.isValid) continue
-            path.push(p.coordinate)
             if (home) path.push(home)
+            path.push(p.coordinate)
+            if (last) { path.push(last); path.push(p.coordinate) }
         }
+        if (home && path.length > 0) path.push(home)
         return path
     }
     // S39 Distance: the farthest flown point (every route point incl. survey turnarounds and the structure orbit, every
@@ -78,7 +87,7 @@ SPanel {
     // official data loaded for the whole route (a My zone alone is not zone data: code review 2026-12-04)
     readonly property bool _zoneDataOk: !!_zm && visible && (_zm.officialDataRevision, _zm.officialDataCovers(_zonePath.concat(_rallyPath)))
     readonly property int  _zoneLvl:    !_zm ? 1 : Math.max(_lvlOf(_zone), _lvlOf(_rallyZone)) > 0 ? Math.max(_lvlOf(_zone), _lvlOf(_rallyZone))
-                                        : _zone.zoneClass === 3 ? 0 : (_zoneDataOk ? 0 : 1)
+                                        : _zone.zoneClass === 3 ? 0 : (_zoneDataOk && !!_home ? 0 : 1)
     readonly property int  _batteries:  _mission ? _mission.batteriesRequired : -1
     // the connect sequence reads the drone's mission, fence and rally points first: a send before that would drop the
     // pending read and stall the sequence (code review round 5 #9, same class as My zones)
@@ -212,7 +221,8 @@ SPanel {
            : _rallyBlocked ? qsTr("A rally point or the way to it is in a no-fly zone (%1). Move the rally point.").arg(_rallyZone.zoneName)
            : _zoneLvl === 2 ? qsTr("The route enters a no-fly zone (%1). Move the area.").arg(_zone.zoneName)
            : _zone.zoneClass === 0 && _lvlOf(_rallyZone) === 1 ? qsTr("A rally point touches %1. Check that you may fly there.").arg(_rallyZone.zoneName)
-           : _zone.zoneClass === 0 ? (_zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
+           : _zone.zoneClass === 0 ? (!_home ? qsTr("Home is not known yet: the way to and from the route is not checked — check the zones yourself")
+                                    : _zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
         { lvl: vs.connected && _planRead && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
