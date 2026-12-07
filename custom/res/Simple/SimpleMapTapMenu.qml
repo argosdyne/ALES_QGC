@@ -107,7 +107,7 @@ Item {
         if (!_veh || !_veh.apmFirmware) return 0
         var en = _param("FENCE_ENABLE"), rad = _param("FENCE_RADIUS"), typ = _param("FENCE_TYPE")
         var circle = !typ || (Number(typ.rawValue) & 2) !== 0
-        var on = !en || Number(en.rawValue) !== 0
+        var on = !en || Number(en.rawValue) !== 0 || (!!vs && vs.fenceMayBeOn)     // RC switch / turned on in flight (cut V19-a)
         return on && circle && rad && Number(rad.rawValue) > 0 ? Number(rad.rawValue) : 0
     }
     // Why the home point cannot be set here ([] = it can): every failed check with what to do, as for Go here

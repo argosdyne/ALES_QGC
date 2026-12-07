@@ -121,9 +121,17 @@ QtObject {
     readonly property var    _fenceType:   _fenceFpc.item ? _fenceParam("FENCE_TYPE")    : null
     readonly property var    _fenceAltMax: _fenceFpc.item ? _fenceParam("FENCE_ALT_MAX") : null
     readonly property var    _fenceMargin: _fenceFpc.item ? _fenceParam("FENCE_MARGIN")  : null
+    // FENCE_ENABLE is the value read at connect: an RC fence switch (RCn_OPTION 11) or DO_FENCE_ENABLE turns the fence
+    // on in flight without changing it, so the drone's own report (fenceOn) and the switch count too (code review 7, cut V19-a)
+    readonly property bool   fenceSwitch: {
+        if (!_fenceFpc.item) return false
+        for (var ch = 1; ch <= 16; ch++) { var o = _fenceParam("RC" + ch + "_OPTION"); if (o && Number(o.rawValue) === 11) return true }
+        return false
+    }
+    readonly property bool   fenceMayBeOn:  (!!_fenceEnable && Number(_fenceEnable.rawValue) !== 0) || fenceOn || fenceSwitch
     readonly property real   fenceCeilingM: {
         if (!_fenceEnable || !_fenceType || !_fenceAltMax) return NaN
-        if (Number(_fenceEnable.rawValue) === 0 || (Number(_fenceType.rawValue) & 1) === 0) return NaN
+        if (!fenceMayBeOn || (Number(_fenceType.rawValue) & 1) === 0) return NaN
         var top = Number(_fenceAltMax.rawValue) - (_fenceMargin ? Math.max(0, Number(_fenceMargin.rawValue)) : 0)
         return isFinite(top) && top > 0 ? top : NaN
     }
