@@ -45,6 +45,7 @@
 #include "ADSBVehicleManager.h"
 #include "QGCCameraManager.h"
 #include "QGCCameraControl.h"
+#include "CodevCameraControl.h"
 #include "VideoReceiver.h"
 #include "VideoManager.h"
 #include "VideoSettings.h"
@@ -4514,7 +4515,15 @@ void Vehicle::toggleVideoCapture()
         if (nextVisionActive) {
             startVideoCapture();
         } else if (_cameraManager && _cameraManager->currentCameraInstance()) {
-            _cameraManager->currentCameraInstance()->toggleVideo();
+            QGCCameraControl* camera = _cameraManager->currentCameraInstance();
+            // R3 / Codev (EasyGripper Record key, 2026-12-07): same rule as the AVIATOR record key. A camera in photo
+            // mode is switched to video mode (the camera panel follows) and then starts recording; a running
+            // recording is stopped.
+            if (CodevCameraControl* codev = qobject_cast<CodevCameraControl*>(camera)) {
+                codev->buttonToggleVideo();
+            } else {
+                camera->toggleVideo();
+            }
         }
     }
 }

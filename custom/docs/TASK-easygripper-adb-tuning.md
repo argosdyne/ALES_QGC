@@ -19,8 +19,8 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 
 | 조작 | Android 코드 | 앱 동작 (기본 배정) | 시간 조건 | 코드 |
 |---|---|---|---|---|
-| Picture | `KEYCODE_SYSRQ` 120 (옛 이미지 `BUTTON_3`) | 사진 (`Trigger Camera`) | 누르는 순간 | `Joystick.cc` `_applyEasyGripperDefaults` |
-| Record | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 녹화 시작/정지 (`Toggle Recording Video`) | 누르는 순간 | 〃 |
+| Picture | `KEYCODE_SYSRQ` 120 (옛 이미지 `BUTTON_3`) | 사진 (`Trigger Camera`). R3: 녹화 모드면 사진 모드로 바꾼 뒤 촬영, **녹화 중이면 반응 없음**(녹화를 먼저 멈춰야 함) | 누르는 순간 | `Joystick.cc` `_applyEasyGripperDefaults`, `QGCCameraManager::_triggerCamera` |
+| Record | `KEYCODE_MEDIA_RECORD` 130 (옛 이미지 `BUTTON_4`) | 녹화 시작/정지 (`Toggle Recording Video`). R3: 사진 모드면 녹화 모드로 바꾼 뒤 녹화 시작(카메라 패널도 녹화 모드로) | 누르는 순간 | 〃, `Vehicle::toggleVideoCapture` |
 | ‖ (II) | `BUTTON_5` 192 | 열화상 켜기/끄기 (`Thermal Mode`) | **뗄 때** (비상 정지 조합과 구분) | 〃 |
 | H | `BUTTON_6` 193 | RTL 진입 / RTL 중이면 비행 모드 스위치 모드로 복귀 | **2초 이상** (`_apmRtlHoldMs` 2000), 짧게 = 반응 없음 | `Joystick.cc` RTL hold 블록 |
 | M | `BUTTON_7` 194 | Position Hold ↔ Guided (Position Hold → Guided, 그 밖의 모드 → Position Hold) | **모든 모드에서 2초 이상**(짧게 = 반응 없음; 누르는 동안 모드가 바뀌면 무시. 2026-12-06 사용자 결정, code-review 5차 #3. 이전: RTL·Smart RTL·AutoRTL·Land 중에만 2초) | `Joystick.cc` Position Hold / Guided 블록 |

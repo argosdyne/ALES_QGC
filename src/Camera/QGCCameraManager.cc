@@ -1246,6 +1246,13 @@ QGCCameraManager::_joystickPointGimbalDown()
 void
 QGCCameraManager::_triggerCamera()
 {
+    // R3 / Codev (EasyGripper Picture key, 2026-12-07): same rule as the AVIATOR photo key. A camera in video mode is
+    // switched to photo mode (the camera panel follows) and then takes the photo; while it records, the key does
+    // nothing (the recording has to be stopped first).
+    if (CodevCameraControl* codev = _codevCameraInstance()) {
+        codev->buttonTakePhoto();
+        return;
+    }
     QGCCameraControl* pCamera = currentCameraInstance();
     if(pCamera) {
         pCamera->takePhoto();
