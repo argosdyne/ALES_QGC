@@ -29,7 +29,7 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | C3 | `BUTTON_10` 197 | 3초 전에 떼면 짐벌 정면, 3초 누르면 수직 아래(pitch -90°, body yaw 0) | `_gimbalDownHoldMs` 3000 | `Joystick.cc` Gimbal Center / Down 블록 |
 | 왼쪽 스틱 | `AXIS_X` / `AXIS_Y` | 비행 입력 (보정으로 배정) | – | S95 보정 |
 | 오른쪽 스틱 | `AXIS_RX` / `AXIS_RY` | 비행 입력 (보정으로 배정) | – | S95 보정 |
-| 위 다이얼 왼쪽 | `AXIS_Z` | 짐벌 상하 (pitch). 가상 버튼 화면 22 / 23(로그 21 / 22) = Gimbal Up / Down | 누르는 동안 움직임 | 가상 버튼: 설치마다 한 번, 비어 있는 버튼만 (`EasyGripperDialButtonsApplied`). 축: 보정 전이면 기본 배정 |
+| 위 다이얼 왼쪽 | `AXIS_Z` | 짐벌 상하 (pitch). 가상 버튼 화면 22 / 23(로그 21 / 22) = Gimbal Up / Down | 누르는 동안 움직임 | 가상 버튼: EasyGripper로 확인된 장치에서 설치마다 한 번(버튼 배정이 하나도 없으면 다시), 저장된 배정이 없는 버튼만 (`EasyGripperDialButtonsApplied`). 축: 짐벌에 배정하지 않음(예전 배정은 지움, PR #338 리뷰 · 사용자 2026-12-07 "버튼만") |
 | 위 다이얼 오른쪽 | `AXIS_RZ` | 짐벌 좌우 (yaw). 가상 버튼 화면 16 / 17(로그 15 / 16) = Gimbal Right / Left | 〃 | 〃 |
 
 다이얼 가상 버튼 (2026-12-07, T8): R3는 가상 버튼의 Gimbal 동작으로만 움직입니다(카메라 관리자 → `CodevCameraControl`,
