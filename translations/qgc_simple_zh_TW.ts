@@ -1449,6 +1449,10 @@
         <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
         <translation>起飛或進出航線低於結構物頂部（%1）。變更頂部高度即可一併升高。</translation>
     </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>尚不知道返航點：往返航線的路徑未檢查，請自行檢查區域</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1724,10 +1728,6 @@
         <translation>電池</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>未回報電量</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 %——起飛至少需要 30 %</translation>
     </message>
@@ -1866,6 +1866,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>此處未載入區域資料，請自行檢查區域</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
     </message>
 </context>
 <context>
@@ -2575,10 +2579,6 @@
         <translation>選擇飛行區域檔案</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>區域檔案 (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>飛行區域資料</translation>
     </message>
@@ -2865,6 +2865,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>無人機比此距離更接近禁限航區或您的區域時發出警告（至少 40 m）</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>區域檔案</translation>
     </message>
 </context>
 <context>
@@ -3465,10 +3469,6 @@
         <translation>手動</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>纜線用盡前的距離（m）</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>型號</translation>
     </message>
@@ -4011,6 +4011,10 @@
     <message>
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>從第一個掃描項目（LiDAR 規劃中的初始化路徑 8 字飛行）開始，在最後一個項目後停止。飛行畫面上的開始 / 停止仍可使用。</translation>
+    </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>纜線放出到此長度時警報</translation>
     </message>
 </context>
 <context>
@@ -6852,6 +6856,10 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>量測失敗，未儲存任何資料。</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>正在停止…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8956,10 +8964,6 @@
         <translation>選擇韌體檔案</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>韌體檔案 (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>韌體</translation>
     </message>
@@ -9050,6 +9054,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>安裝期間請勿拔除無人機。若電源中斷，請重新連接後再安裝一次。</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>韌體檔案</translation>
     </message>
 </context>
 <context>

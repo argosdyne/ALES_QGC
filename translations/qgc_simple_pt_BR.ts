@@ -1450,6 +1450,10 @@
         <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
         <translation>A decolagem ou a entrada e saída estão abaixo do topo da estrutura (%1). Altere a Altura superior para elevá-las.</translation>
     </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>Home ainda desconhecido: o trajeto até a rota e de volta não foi verificado — verifique você mesmo as zonas</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1725,10 +1729,6 @@
         <translation>Bateria</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>Nível da bateria não informado</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — pelo menos 30 % para decolar</translation>
     </message>
@@ -1867,6 +1867,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Sem dados de zonas carregados aqui — verifique você mesmo as zonas</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>O drone não informa o nível da bateria — verifique você mesmo a bateria antes de decolar</translation>
     </message>
 </context>
 <context>
@@ -2576,10 +2580,6 @@
         <translation>Escolha um arquivo de zonas de voo</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>Arquivos de zonas (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>DADOS DE ZONAS DE VOO</translation>
     </message>
@@ -2866,6 +2866,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>Avisa quando o drone fica mais perto que isto de uma zona de restrição de voo ou de uma das suas zonas (mínimo 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>Arquivos de zona</translation>
     </message>
 </context>
 <context>
@@ -3466,10 +3470,6 @@
         <translation>Manual</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>Metros antes de o cabo acabar</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>Modelo</translation>
     </message>
@@ -4012,6 +4012,10 @@
     <message>
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>Começa no primeiro item de varredura (o oito do caminho de init em um plano LiDAR) e para após o último. Iniciar / Parar na tela de voo continua funcionando.</translation>
+    </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>Alarme quando esta quantidade de cabo estiver solta</translation>
     </message>
 </context>
 <context>
@@ -6855,6 +6859,10 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>A medição falhou. Nada foi salvo.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Parando…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8966,10 +8974,6 @@
         <translation>Escolha um arquivo de firmware</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>Arquivos de firmware (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9060,6 +9064,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>Não desconecte o drone durante a instalação. Se a energia cair, conecte-o de novo e instale mais uma vez.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>Arquivos de firmware</translation>
     </message>
 </context>
 <context>

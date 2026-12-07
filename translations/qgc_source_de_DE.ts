@@ -3096,6 +3096,14 @@ Click Ok to start calibration.</source>
       <source>Continue rotating...</source>
       <translation>Weiter drehen ...</translation>
     </message>
+    <message>
+      <source>Stopping: waiting for the drone to end the measurement...</source>
+      <translation>Wird gestoppt: Warten, bis die Drohne die Messung beendet...</translation>
+    </message>
+    <message>
+      <source>The drone did not confirm the end of the measurement. Lower the throttle, disarm or restart the drone.</source>
+      <translation>Die Drohne hat das Ende der Messung nicht bestätigt. Gas zurücknehmen, entschärfen oder die Drohne neu starten.</translation>
+    </message>
   </context>
   <context>
     <name>APMSensorsComponentSummary</name>

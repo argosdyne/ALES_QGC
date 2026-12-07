@@ -1449,6 +1449,10 @@
         <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
         <translation>Cất cánh hoặc đường vào và ra thấp hơn đỉnh công trình (%1). Đổi Độ cao đỉnh để nâng chúng lên.</translation>
     </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>Chưa biết Home Point: đường đến và về từ tuyến bay chưa được kiểm tra — hãy tự kiểm tra các vùng</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1724,10 +1728,6 @@
         <translation>Pin</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>Không có thông tin mức pin</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — cần ít nhất 30 % để cất cánh</translation>
     </message>
@@ -1866,6 +1866,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Chưa tải dữ liệu vùng ở đây — hãy tự kiểm tra các vùng</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Drone không báo mức pin — hãy tự kiểm tra pin trước khi cất cánh</translation>
     </message>
 </context>
 <context>
@@ -2575,10 +2579,6 @@
         <translation>Chọn tệp vùng bay</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>Tệp vùng (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>DỮ LIỆU VÙNG BAY</translation>
     </message>
@@ -2865,6 +2865,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>Cảnh báo khi drone đến gần vùng hạn chế bay hoặc vùng của bạn hơn khoảng cách này (tối thiểu 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>Tệp vùng</translation>
     </message>
 </context>
 <context>
@@ -3465,10 +3469,6 @@
         <translation>Thủ công</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>Số mét trước khi hết cáp</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>Kiểu</translation>
     </message>
@@ -4011,6 +4011,10 @@
     <message>
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>Bắt đầu ở mục quét đầu tiên (hình số 8 của đường init trong kế hoạch LiDAR) và dừng sau mục cuối cùng. Bắt đầu / Dừng trên màn hình bay vẫn dùng được.</translation>
+    </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>Báo động khi cáp ra đến độ dài này</translation>
     </message>
 </context>
 <context>
@@ -6852,6 +6856,10 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>Đo không thành công. Không có gì được lưu.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Đang dừng…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8956,10 +8964,6 @@
         <translation>Chọn tệp firmware</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>Tệp firmware (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9050,6 +9054,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>Không rút drone khi đang cài đặt. Nếu mất nguồn, hãy cắm lại và cài thêm lần nữa.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>Tệp firmware</translation>
     </message>
 </context>
 <context>

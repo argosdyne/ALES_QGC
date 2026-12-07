@@ -3100,6 +3100,14 @@ Click Ok to start calibration.</source>
       <source>Continue rotating...</source>
       <translation>回転継続中...</translation>
     </message>
+    <message>
+      <source>Stopping: waiting for the drone to end the measurement...</source>
+      <translation>停止中: ドローンが測定を終えるのを待っています...</translation>
+    </message>
+    <message>
+      <source>The drone did not confirm the end of the measurement. Lower the throttle, disarm or restart the drone.</source>
+      <translation>ドローンが測定の終了を確認しませんでした。スロットルを下げ、ディスアームするかドローンを再起動してください。</translation>
+    </message>
   </context>
   <context>
     <name>APMSensorsComponentSummary</name>

@@ -1450,6 +1450,10 @@
         <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
         <translation>Start eller ind- og udflyvning ligger under toppen af konstruktionen (%1). Skift Øverste højde for at hæve dem.</translation>
     </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>Hjem er ikke kendt endnu: vejen til og fra ruten er ikke kontrolleret — kontrollér selv zonerne</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1725,10 +1729,6 @@
         <translation>Batteri</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>Batteriniveau ikke rapporteret</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — mindst 30 % kræves for at starte</translation>
     </message>
@@ -1867,6 +1867,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Ingen zonedata indlæst her — kontrollér selv zonerne</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
     </message>
 </context>
 <context>
@@ -2576,10 +2580,6 @@
         <translation>Vælg en flyzonefil</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>Zonefiler (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>FLYZONEDATA</translation>
     </message>
@@ -2866,6 +2866,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>Advarer, når dronen kommer tættere end dette på en flyverestriktionszone eller en af dine zoner (mindst 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>Zonefiler</translation>
     </message>
 </context>
 <context>
@@ -3466,10 +3470,6 @@
         <translation>Manuel</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>Meter, før kablet slipper op</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>Model</translation>
     </message>
@@ -4012,6 +4012,10 @@
     <message>
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>Starter ved første scanningselement (init-rutens ottetal i en LiDAR-plan) og stopper efter det sidste. Start / Stop på flyveskærmen virker stadig.</translation>
+    </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>Alarm når så meget kabel er ude</translation>
     </message>
 </context>
 <context>
@@ -6855,6 +6859,10 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>Målingen mislykkedes. Intet blev gemt.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Stopper…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8966,10 +8974,6 @@
         <translation>Vælg en firmwarefil</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>Firmwarefiler (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9060,6 +9064,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>Tag ikke dronen ud under installationen. Hvis strømmen forsvinder, så sæt den i igen, og installér en gang til.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>Firmwarefiler</translation>
     </message>
 </context>
 <context>

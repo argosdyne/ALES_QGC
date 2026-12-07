@@ -1449,6 +1449,10 @@
         <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
         <translation>이륙 또는 진입·이탈 경로가 구조물 꼭대기(%1)보다 낮습니다. 위 높이를 바꾸면 함께 올라갑니다.</translation>
     </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>홈 위치를 아직 모름: 경로까지 오가는 길은 확인하지 않았음 — 구역을 직접 확인하세요</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1724,10 +1728,6 @@
         <translation>배터리</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>배터리 잔량 정보 없음</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — 이륙하려면 30 % 이상 필요</translation>
     </message>
@@ -1866,6 +1866,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>이곳의 구역 데이터가 없음 — 구역을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>드론이 배터리 잔량을 보내지 않음 — 이륙 전에 배터리를 직접 확인하세요</translation>
     </message>
 </context>
 <context>
@@ -2575,10 +2579,6 @@
         <translation>비행 구역 파일 선택</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>구역 파일 (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>비행 구역 데이터</translation>
     </message>
@@ -2865,6 +2865,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>드론이 비행 제한 구역이나 내 구역에 이 거리보다 가까워지면 경고합니다 (최소 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>구역 파일</translation>
     </message>
 </context>
 <context>
@@ -3465,10 +3469,6 @@
         <translation>수동</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>케이블이 끝나기 전 남은 거리(m)</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>모델</translation>
     </message>
@@ -4011,6 +4011,10 @@
     <message>
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>첫 스캔 항목(LiDAR 계획에서는 초기화 경로 8자 비행)에서 시작하고 마지막 항목이 끝나면 정지합니다. 비행 화면의 시작·정지도 그대로 쓸 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>이만큼 케이블이 풀리면 경보</translation>
     </message>
 </context>
 <context>
@@ -6852,6 +6856,10 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>측정에 실패했습니다. 저장된 것은 없습니다.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>멈추는 중…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8956,10 +8964,6 @@
         <translation>펌웨어 파일 선택</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>펌웨어 파일 (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>펌웨어</translation>
     </message>
@@ -9050,6 +9054,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>설치 중에는 드론을 분리하지 마세요. 전원이 끊기면 다시 연결해 한 번 더 설치하세요.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>펌웨어 파일</translation>
     </message>
 </context>
 <context>

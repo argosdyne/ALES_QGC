@@ -1449,6 +1449,10 @@
         <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
         <translation>離陸または進入・離脱の経路が構造物の上端（%1）より低くなっています。上端高度を変更すると一緒に上がります。</translation>
     </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>ホームポイントがまだ不明: 経路への往復は確認していません — ゾーンを自分で確認してください</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1724,10 +1728,6 @@
         <translation>バッテリー</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>バッテリー残量の報告なし</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — 離陸には 30 % 以上が必要</translation>
     </message>
@@ -1866,6 +1866,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>ここのゾーンデータが読み込まれていません — ゾーンを自分で確認してください</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
     </message>
 </context>
 <context>
@@ -2575,10 +2579,6 @@
         <translation>飛行ゾーンファイルを選択</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>ゾーンファイル（*.geojson *.json）</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>飛行ゾーンデータ</translation>
     </message>
@@ -2865,6 +2865,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>ドローンが飛行制限エリアまたはマイエリアにこの距離より近づくと警告します（最小 40 m）</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>ゾーンファイル</translation>
     </message>
 </context>
 <context>
@@ -3465,10 +3469,6 @@
         <translation>手動</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>ケーブルが尽きる前の残り距離（m）</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>モデル</translation>
     </message>
@@ -4011,6 +4011,10 @@
     <message>
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>最初のスキャン項目（LiDAR プランでは初期化経路の 8 の字飛行）で開始し、最後の項目の後に停止します。飛行画面の開始 / 停止も引き続き使えます。</translation>
+    </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>ケーブルがこの長さまで出たら警報</translation>
     </message>
 </context>
 <context>
@@ -6852,6 +6856,10 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>測定に失敗しました。何も保存されていません。</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>停止中…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8956,10 +8964,6 @@
         <translation>ファームウェアファイルを選択</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>ファームウェアファイル（*.apj）</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9050,6 +9054,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>インストール中は機体を取り外さないでください。電源が切れた場合は、再接続してもう一度インストールしてください。</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>ファームウェアファイル</translation>
     </message>
 </context>
 <context>
