@@ -135,24 +135,27 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 
 | # | 날짜 | APK(커밋/태그) | 결과 | 측정값·메모 | 후속 |
 |---|---|---|---|---|---|
-| T1 | | | | | |
-| T2 | | | | | |
-| T3 | | | | | |
-| T4 | | | | | |
-| T5 | | | | | |
-| T8 | | | | | |
-| T9 | | | | | |
-| T10 | | | | | |
-| T12 | | | | | |
-| T12b | | | | | |
-| T13 | | | | | |
-| T14 | | | | | |
-| T15 | | | | | |
-| T16 | | | | | |
-| T17 | | | | | |
-| T18 | | | | | |
-| T19 | | | | | |
-| T20 | | | | | |
+| T1 | 2026-12-07 | CI Daily APK ¹ | ⚠️ 부분 합격 | 앱 화면 버튼 번호(로그 번호 + 1): **Picture = 14, Record(동영상) = 15**, ‖ = 3, H = 4, M = 5, C2 = 6, C1 = 7, C3 = 8. 다이얼 = 축 3 / 0, 스틱 = 축 1·2·4·5. 로그(0부터 셈) `EasyGripper layout found … buttons 13 14 2 3 4 6 5 7 dials 3 0`. **Picture·Record 바인딩이 반대**: 실제 Picture 버튼 = `KEYCODE_SYSRQ`(화면 14)인데 녹화(`Toggle Recording Video`)가, 실제 Record 버튼 = `KEYCODE_MEDIA_RECORD`(화면 15)인데 사진(`Trigger Camera`)이 배정됨(1장 표와 코드가 keymap PDF의 이름을 바꿔 적음). **Record(화면 15)는 앱에 오지 않음**: ROM이 `KEYCODE_MEDIA_RECORD`를 양산 패키지 `org.Agosdyne.alesqgc`에만 넘기고, 다른 앱에서는 시스템 "화면 녹화" 창을 띄움. `KEYCODE_BUTTON_14`가 부팅 뒤 계속 눌린 상태로 보고됨(앱 배정 없음). 원시 값 범위 548–3548 / 4095(약 ±73 %). 1장에 없는 축 없음 | 배포 APK는 양산 패키지 이름과 회사 키로 서명 (Tuleap #41000). 기본 배정 SYSRQ = 사진, MEDIA_RECORD = 녹화로 바로잡기(코드, 1장 표). BUTTON_14 확인 (하드웨어 담당) |
+| T2 | 2026-12-07 | 〃 | ✅ | 네 축 모두 손 방향과 같고 끝값 ±1(pitch 아래는 0.99). 다른 축으로 새는 값 0.01 이하. 왼쪽 스틱은 스프링으로 가운데 복귀(스로틀 0.49–0.50). 로그의 pitch는 부호가 반대(위 = −1, 앞으로 전송) | – |
+| T3 | 2026-12-07 | 〃 | ✅ | 손 뗀 35 s(837개): roll 0, pitch +0.004 고정, yaw +0.0065(폭 0.012), throttle 0.4959(폭 0.006). 떨림 없음 | 데드밴드 꺼짐 유지 |
+| T4 | 2026-12-07 | 〃 | ✅ | SITL Position Hold에서 가운데 근처 감도 적당(조종자 판단) | expo 0 유지 |
+| T5 | 2026-12-07 | 〃 | ✅ | SITL Position Hold, 스틱 놓음 15 s: 고도 30.0 m 유지, 수직 속도 0, 방향 172° 유지, throttle 0.4956 고정. T16 중 05:34:55에 설정이 저장되며 스로틀 모드가 0(가운데 = 0)으로 바뀌었다가 05:35:47에 1로 돌아옴(원인 미확인). 모드 0에서는 arm 2 s 뒤 자동 disarm | `ThrottleModeDownZero` 유지. 모드가 바뀐 원인 확인(S95 조작인지) |
+| T8 | 2026-12-07 | 〃 | ✅ (버튼 배정) | Aquila 실기체 + R3(시동 꺼짐). 다이얼이 켜는 가상 버튼 화면 16·17·22·23(로그 15·16·21·22)에 S95에서 Gimbal Right / Left / Up / Down을 배정해 시험. 다이얼 방향대로 짐벌이 움직이고 놓으면 바로 멈춤(눈으로 확인). 앱: 누름·뗌 50쌍이 모두 짝 맞음. 경로: 버튼 → 카메라 관리자 → R3 제어(`CodevCameraControl`)가 누르는 동안 RC 1500 ± 300, 떼면 1500(정지) 전송. 로그의 `active gimbal is nullptr`는 같은 신호를 받는 일반 짐벌 기능(GimbalController)이 R3를 모르는 것이라 동작과 무관. 다이얼 **축**(AXIS_Z / AXIS_RZ)은 배정 없음(값 0) → 축 경로는 미시험 | 다이얼 기본 배정을 축 대신 가상 버튼 16·17·22·23 = Gimbal Right / Left / Up / Down으로 (코드, 5장 4번) |
+| T9 | 2026-12-07 | 〃 | ✅ | 속도는 R3 카메라 설정 Gimbal Speed에 따라 바뀜(조종자 확인). 다이얼을 빨리·천천히 돌리는 것과는 관계없음: 앱은 누르는 동안 RC 1500 ± 300(고정)만 보내고, 실제 속도는 R3 카메라 설정 Gimbal Speed(`GB_SPEED` 1–100, 기본 50)가 정함. 앱 설정 Payloads › 짐벌 속도(`simpleGimbalSpeed`)는 Gremsy·NextVision 경로에만 쓰임. 각속도(deg/s)는 재지 않음 | AVIATOR와 속도 비교가 필요하면 측정 |
+| T10 | 2026-12-07 | 〃 | ✅ | 다이얼에서 손을 뗀 뒤 짐벌이 흐르지 않음(눈으로 확인). 뗄 때 1500(정지) 전송 | – |
+| T12 | 2026-12-07 | 〃 | ✅ | 2 s 이상 = RTL, 짧게 = 무반응, RTL 중 2 s = 복귀(2회 반복). 복귀 모드는 FLTMODE_CH 값을 따름: SITL은 ch5 = 1800 → FLTMODE6 = Stabilize(SITL 값). 회사 기준값은 FLTMODE6 = 16(Position Hold) | SITL FLTMODE를 기준값으로. 기준값도 FLTMODE1·2·3·5 = 0(Stabilize)이라 모드 스위치가 없는 EG에서 비행 중 Stabilize로 돌아갈 수 있음 → "RTL 복귀는 Position Hold 고정" 여부 결정 필요 |
+| T12b | 2026-12-07 | 〃 | ✅ | SITL, Position Hold 공중. H를 누르고(06:29:50.7) 약 1 s 뒤 화면에서 Land → 2 s 시점(06:29:52.7)에 `Held RTL ignored: mode changed during the hold 3`, H를 5.6 s 누르고 떼도 RTL로 바뀌지 않고 Land 유지. 화면 모드 변경으로 failsafe LAND를 대신함(앱은 누른 순간과 2 s 시점의 모드만 비교하므로 같은 코드 경로). 비교: 모드 변화 없이 H 2 s → RTL 정상 | 실제 배터리·링크 failsafe로는 미확인 |
+| T13 | 2026-12-07 | 〃 | ✅ | 짧게 = 모든 모드에서 무반응(RTL 중 17회 포함). 2 s 유지 = 손을 떼기 전에 전환. Position Hold → Guided, Guided → Position Hold, RTL → Position Hold. 결과 모드는 앱 로그에 남지 않아 화면 확인 | – |
+| T14 | 2026-12-07 | 〃 | ✅ | Aquila + R3. 짧게(10회) → 뗄 때 `Short gimbal button: centre`, 짐벌이 정면으로(눈). 3 s 유지(2회) → `Held gimbal down triggered` 한 번씩, 수직 아래(눈), 뗀 뒤 정면 명령 없음. 짐벌이 매번 `DO_MOUNT_CONTROL`(205) ACK result 0. 누른 시각은 로그에 없어 3 s는 앱 타이머 기준 | – |
+| T15 | 2026-12-07 | 〃 | ✅ | Aquila + R3. C2 / C1 길게(1.6–2.0 s) 각 2회 이상과 짧게 여러 번: 누름·뗌 짝 맞음, 누르는 동안 계속 줌, 떼면 멈춤(눈). R3 줌은 0.15 s마다 한 단계(최대 2단계 처리 중) | – |
+| T16 | 2026-12-07 | 〃 | ✅ | SITL(ARMING_CHECK 0, GUID_OPTIONS 1). 안쪽 아래 2 s = arm (Position Hold, Guided). 축을 거의 끝까지 밀어야 함: 롤 −0.7~−0.8로는 9 s 유지해도 arm 안 됨, −1이면 2 s. Land 모드에서는 FC가 "LAND mode not armable"로 거부. 착륙 후 스로틀 아래 → 약 3 s 뒤 disarm(Position Hold). Guided에서는 스로틀 아래 9 s에도 disarm 안 됨. 왼쪽 스틱 왼쪽 아래 → disarm(자동 disarm과 시간으로 구분 안 됨). 왼쪽 아래 구석은 왼쪽부터 밀어야 요 −1까지 감(아래부터 밀면 −0.35). **시동 꺼진 상태에서 양쪽 스틱 바깥쪽 아래 → FC "Locate Copter alarm"** | 사용 안내: 스틱을 끝까지, 구석은 옆부터. "Locate Copter alarm" 동작은 펌웨어 쪽에 확인. RC_OPTIONS PreArm은 회사 기준 ARMING_CHECK로 다시 확인 |
+| T17 | 2026-12-07 | 〃 | ✅ | adb로 앱 재시작 전후 비교: 보정·txmode 2·스로틀 모드 1·축 6개 범위/중앙/반전·버튼 8개 배정이 모두 같음. 재연결 뒤 조이스틱 자동 켜짐 | – |
+| T18 | 2026-12-07 | 〃 | ✅ | SITL, arm 상태. (a) 함께 유지 → 정확히 5.0 s에 `force disarm`, 카운트다운 표시. (b) 5 s 전에 놓기 → 취소, 열화상·줌 없음. (c) + 뒤 0.45–1.2 s에 ‖ → 조합, 줌 멈춤. (d) + 3 s 뒤 ‖ → 조합 아님, 줌 계속, 뗄 때 열화상(2회). (e) ‖ 짧게 → 뗄 때 열화상 1번(4회). (f) ‖ 길게 → 뗄 때 1번 | – |
+| T19 | 2026-12-07 | 〃 | ✅ | `EasyGripper identity: device "STMicroelectronics ARGOSDYNE DR-1000" vendor 1155 product 4176 external true build "EG01.12.01-CE test-keys" EG image true -> emergency stop combo on`. 조합 버튼 = 화면 3·6 (로그 2·5). 재시작 뒤에도 같음 | – |
+| T20 | | | 미시험 | 실제 드론 연결 필요 | – |
+
+¹ `org.mavlink.qgroundcontrolbeta` ("Ales QGC Daily"), 2026-12-07 04:10 설치. 태그는 설치한 분이 기록해 주세요.
+시험 환경: EasyGripper 이미지 EG01.12.01-CE, 회사 펌웨어 SITL. SITL 매개변수는 회사 기준값과 다름(ARMING_CHECK 0, FLTMODE6 = 0).
 
 T6·T7·T11은 바꿀 이유가 생길 때만 기록합니다.
 
