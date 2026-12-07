@@ -408,7 +408,9 @@ Item {
         stale: vs.lost
         tether: vs.tethered ? fly._st : null     // S11: CABLE OUT and TENSION instead of DISTANCE and SPEED
         // S38: tap ALTITUDE in flight (not during a mission, return or landing: classic showChangeAlt)
-        altitudeTappable: vs.state === "flying" && !!fly._guided && fly._guided.showChangeAlt
+        // not during a Go here: the altitude change stops the drone while the card still runs, and Stop / Continue then
+        // send the old target with its old height (code review 8 #4); cancel the Go here first
+        altitudeTappable: vs.state === "flying" && !!fly._guided && fly._guided.showChangeAlt && !goCard.active
         onAltitudeClicked: { fly.closeTapMenu(); fly.openSheet("altitude") }
     }
 
