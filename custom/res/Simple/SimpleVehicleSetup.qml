@@ -395,6 +395,9 @@ Rectangle {
                 designWidth: 1000
                 property int  phase: 0          // 0 prepare · 1 measuring · 2 result
                 property bool failed: false     // phase 2 after a failed run: nothing was saved
+                // "Stop and save" pressed: the app waits for the drone to confirm the end (code review 7, V16-b)
+                property bool stopping: false
+                onPhaseChanged: stopping = false
                 property var  checks: [false, false, false]
                 readonly property bool allChecked: checks[0] && checks[1] && checks[2]
                 readonly property bool noCurrent: { var m = sn.p("BATT_MONITOR"); return !m || [0, 3].indexOf(Number(m.rawValue)) >= 0 }
@@ -468,7 +471,8 @@ Rectangle {
                     SButton { objectName: "motCancel"; visible: motSheet.phase !== 1; width: (motSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
                               text: motSheet.phase === 2 ? qsTr("Close") : qsTr("Cancel"); onClicked: motSheet.close() }
                     SButton { objectName: "motStop"; visible: motSheet.phase === 1; width: (motSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
-                              kind: "danger"; text: qsTr("Stop and save"); onClicked: ctl.nextClicked() }
+                              kind: "danger"; enabled_: !motSheet.stopping
+                              text: motSheet.stopping ? qsTr("Stopping…") : qsTr("Stop and save"); onClicked: { motSheet.stopping = true; ctl.nextClicked() } }
                     SButton {
                         objectName: "motStart"
                         visible: !(motSheet.phase === 2 && motSheet.failed)
