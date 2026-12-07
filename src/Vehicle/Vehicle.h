@@ -205,6 +205,7 @@ public:
     Q_PROPERTY(bool                 geoFenceParamsMissing       READ geoFenceParamsMissing                                          NOTIFY geoFenceParamsMissingChanged)
     Q_PROPERTY(bool                 linkQualityWarning          READ linkQualityWarning                                             NOTIFY linkQualityWarningChanged)
     Q_PROPERTY(bool                 linkQualityCritical         READ linkQualityCritical                                            NOTIFY linkQualityCriticalChanged)
+    Q_PROPERTY(double               linkLossRecentPercent       READ linkLossRecentPercent                                          NOTIFY linkLossRecentPercentChanged)   ///< MAVLink packet loss over the last 5 s, -1 = too few packets
     Q_PROPERTY(bool                 parachuteAvailable          READ parachuteAvailable                                             NOTIFY parachuteAvailableChanged)
     Q_PROPERTY(bool                 parachuteEnabled            READ parachuteEnabled                                               NOTIFY parachuteEnabledChanged)
     Q_PROPERTY(QObject*             missionResetMonitor         READ missionResetMonitor                                            NOTIFY missionResetMonitorChanged)
@@ -662,6 +663,7 @@ public:
     bool            geoFenceParamsMissing       () const { return _geoFenceParamsMissing; }
     bool            linkQualityWarning          () const { return _linkQualityWarning; }
     bool            linkQualityCritical         () const { return _linkQualityCritical; }
+    double          linkLossRecentPercent       () const { return _linkLossRecentPercent; }
     bool            parachuteAvailable          () const { return _parachuteAvailable; }
     bool            parachuteEnabled            () const { return _parachuteEnabled; }
     int             newMessageCount             () const{ return _currentMessageCount; }
@@ -1059,6 +1061,7 @@ signals:
     void geoFenceParamsMissingChanged  (bool missing);
     void linkQualityWarningChanged     (bool warning);
     void linkQualityCriticalChanged    (bool critical);
+    void linkLossRecentPercentChanged  (double percent);
     void parachuteAvailableChanged     (bool available);
     void parachuteEnabledChanged       (bool enabled);
     void newMessageCountChanged         ();
@@ -1336,6 +1339,11 @@ private:
     bool            _geoFenceParamsMissing                  = false;
     bool            _linkQualityWarning                     = false;
     bool            _linkQualityCritical                    = false;
+    // C2 link quality over a recent window (the running _mavlinkLossPercent covers the whole connection)
+    struct LinkLossSample { qint64 ms; quint64 received; quint64 lost; };
+    QQueue<LinkLossSample> _linkLossSamples;
+    double          _linkLossRecentPercent                  = -1;
+    bool            _telemetryRssiIsDbm                     = false;    ///< RADIO_STATUS from a SiK radio (rssi converted to dBm)
     bool            _parachuteAvailable                     = false;
     bool            _parachuteEnabled                       = false;
     double          _defaultCruiseSpeed = qQNaN();

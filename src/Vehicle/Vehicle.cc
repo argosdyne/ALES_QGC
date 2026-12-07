@@ -2256,6 +2256,7 @@ void Vehicle::_handleRadioStatus(mavlink_message_t& message)
          */
         rssi    = qMin(qMax(qRound(static_cast<qreal>(rssi)    / 1.9 - 127.0), - 120), 0);
         remrssi = qMin(qMax(qRound(static_cast<qreal>(remrssi) / 1.9 - 127.0), - 120), 0);
+        _telemetryRssiIsDbm = true;
     } else {
         rssi    = (int)(int8_t)rstatus.rssi;
         remrssi = (int)(int8_t)rstatus.remrssi;
@@ -4912,6 +4913,30 @@ void Vehicle::_mavlinkMessageStatus(int uasId, uint64_t totalSent, uint64_t tota
         _mavlinkLossPercent     = lossPercent;
         emit mavlinkStatusChanged();
 
+        // Loss over the last 5 s (sampled at most every 200 ms): the link quality warning follows the link now
+        {
+            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+            if (_linkLossSamples.isEmpty() || nowMs - _linkLossSamples.last().ms >= 200) {
+                _linkLossSamples.enqueue({nowMs, totalReceived, totalLoss});
+            }
+            while (!_linkLossSamples.isEmpty() && nowMs - _linkLossSamples.head().ms > 5000) {
+                _linkLossSamples.dequeue();
+            }
+            double pct = -1;
+            if (_linkLossSamples.count() >= 2) {
+                const LinkLossSample& a = _linkLossSamples.head();
+                const quint64 rx   = totalReceived >= a.received ? totalReceived - a.received : 0;
+                const quint64 lost = totalLoss     >= a.lost     ? totalLoss     - a.lost     : 0;
+                if (rx + lost >= 30) {
+                    pct = 100.0 * static_cast<double>(lost) / static_cast<double>(rx + lost);
+                }
+            }
+            if ((pct < 0) != (_linkLossRecentPercent < 0) || qAbs(pct - _linkLossRecentPercent) >= 0.5) {
+                _linkLossRecentPercent = pct;
+                emit linkLossRecentPercentChanged(pct);
+            }
+        }
+
         // C2Link 5 s rate logger disabled. Re-enable by removing the #if 0 / #endif guard.
 #if 0
         // Per-second rate logger: prints msg/s arriving + lost + total + lossPct
@@ -5795,49 +5820,44 @@ void Vehicle::_updateParachuteState(void)
 
 void Vehicle::_updateLinkQuality(void)
 {
-    // C2 link quality detection disabled — body short-circuited so all
-    // threshold checks, state toggles, arm-grace tracking, signal emits and
-    // STATUSTEXT generation are skipped. Re-enable by removing the #if 0 / #endif guard.
-#if 0
-    const bool wasWarning = _linkQualityWarning;
+    // C2 link quality (re-enabled 2026-12-07 for the Simple UI S123; PR #180 had turned it off). It now judges the
+    // last 5 s of packet loss (the running value covered the whole connection and never recovered) and uses RADIO_STATUS
+    // RSSI only from a SiK radio (other radios do not report dBm). A state ends only clearly below its threshold, so it
+    // does not blink. No STATUSTEXT: the Simple UI shows the state in the status strip and a banner in flight.
+    const bool wasWarning  = _linkQualityWarning;
     const bool wasCritical = _linkQualityCritical;
-
-    bool warning = false;
+    bool warning  = false;
     bool critical = false;
 
-    const bool lossStatsValid = (_mavlinkReceivedCount >= 50 || _mavlinkSentCount >= 50);
-    if (lossStatsValid) {
-        if (_mavlinkLossPercent >= 25.0f) {
+    const double loss = _linkLossRecentPercent;
+    if (loss >= 0) {
+        if (loss >= 25.0 || (wasCritical && loss >= 18.0)) {
             critical = true;
-        } else if (_mavlinkLossPercent >= 10.0f) {
+        } else if (loss >= 10.0 || ((wasWarning || wasCritical) && loss >= 6.0)) {
             warning = true;
         }
     }
 
-    int rssiLocal = _telemetryLRSSI;
-    int rssiRemote = _telemetryRRSSI;
-    const bool rssiValid = (rssiLocal != 0 || rssiRemote != 0) && (rssiLocal > -120 || rssiRemote > -120);
-    int rssiWorst = 0;
-    if (rssiValid) {
-        if (rssiLocal == 0) {
-            rssiWorst = rssiRemote;
-        } else if (rssiRemote == 0) {
-            rssiWorst = rssiLocal;
-        } else {
-            rssiWorst = qMin(rssiLocal, rssiRemote);
-        }
-
-        if (rssiWorst <= -100) {
+    const int rssiLocal  = _telemetryLRSSI;
+    const int rssiRemote = _telemetryRRSSI;
+    const bool localOk   = rssiLocal  < 0 && rssiLocal  > -120;
+    const bool remoteOk  = rssiRemote < 0 && rssiRemote > -120;
+    if (_telemetryRssiIsDbm && (localOk || remoteOk)) {
+        const int worst = localOk && remoteOk ? qMin(rssiLocal, rssiRemote) : (localOk ? rssiLocal : rssiRemote);
+        if (worst <= -100 || (wasCritical && worst <= -97)) {
             critical = true;
-        } else if (rssiWorst <= -90) {
+        } else if (worst <= -90 || ((wasWarning || wasCritical) && worst <= -87)) {
             warning = true;
         }
     } else if (_rcRSSI > 0 && _rcRSSI <= 100) {
-        if (_rcRSSI < 20) {
+        if (_rcRSSI < 20 || (wasCritical && _rcRSSI < 25)) {
             critical = true;
-        } else if (_rcRSSI < 40) {
+        } else if (_rcRSSI < 40 || ((wasWarning || wasCritical) && _rcRSSI < 45)) {
             warning = true;
         }
+    }
+    if (critical) {
+        warning = false;
     }
 
     if (_linkQualityWarning != warning) {
@@ -5848,32 +5868,6 @@ void Vehicle::_updateLinkQuality(void)
         _linkQualityCritical = critical;
         emit linkQualityCriticalChanged(critical);
     }
-
-    //const int newTrigger = (warning || critical) ? triggeredBy : 0;
-    //if (_linkQualityTrigger != newTrigger) {
-    //    _linkQualityTrigger = newTrigger;
-    //    emit linkQualityTriggerChanged(newTrigger);
-    //}
-    //// Pulse: bump the sequence each eval that finds bad state. QML banner listens
-    //// to this to show a brief 2-blink flash, instead of staying lit continuously.
-    //if (warning || critical) {
-    //    _linkQualityEvalSeq++;
-    //    emit linkQualityEvalSeqChanged(_linkQualityEvalSeq);
-    //}
-    // C2 link STATUSTEXT messages disabled. Re-enable by removing the #if 0 / #endif guard.
-#if 0
-    // Fire STATUSTEXT on transition into bad state, with a 10s cooldown per severity
-    // so a flapping link can't spam the message indicator.
-    static qint64 lastC2CriticalEmitMs = 0;
-    static qint64 lastC2WarningEmitMs  = 0;
-    if (!wasCritical && critical && (nowMs - lastC2CriticalEmitMs) > 10000) {
-        lastC2CriticalEmitMs = nowMs;
-        emit textMessageReceived(id(), defaultComponentId(), MAV_SEVERITY_ERROR, tr("C2 link quality critical").toHtmlEscaped(), "");
-    } else if (!wasWarning && warning) {
-        emit textMessageReceived(id(), defaultComponentId(), MAV_SEVERITY_WARNING, tr("C2 link quality degraded").toHtmlEscaped(), "");
-    }
-#endif // STATUSTEXT block
-#endif // entire _updateLinkQuality body
 }
 
 void Vehicle::_logGeoFenceEvent(const QString& reason, const QString& details)
