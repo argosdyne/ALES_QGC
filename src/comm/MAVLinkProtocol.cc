@@ -149,9 +149,7 @@ void MAVLinkProtocol::resetMetadataForLink(LinkInterface *link)
     totalReceiveCounter[channel] = 0;
     totalLossCounter[channel]    = 0;
     runningLossPercent[channel]  = 0.0f;
-    for(int i = 0; i < 256; i++) {
-        firstMessage[channel][i] =  1;
-    }
+    memset(firstMessage[channel], 1, sizeof(firstMessage[channel]));
     link->setDecodedFirstMavlinkPacket(false);
 }
 
@@ -230,14 +228,14 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b)
 
             //-----------------------------------------------------------------
             // MAVLink Status
-            uint8_t lastSeq = lastIndex[_message.sysid][_message.compid];
+            uint8_t lastSeq = lastIndex[mavlinkChannel][_message.sysid][_message.compid];
             uint8_t expectedSeq = lastSeq + 1;
             // Increase receive counter
             totalReceiveCounter[mavlinkChannel]++;
             // Determine what the next expected sequence number is, accounting for
             // never having seen a message for this system/component pair.
-            if(firstMessage[_message.sysid][_message.compid]) {
-                firstMessage[_message.sysid][_message.compid] = 0;
+            if(firstMessage[mavlinkChannel][_message.sysid][_message.compid]) {
+                firstMessage[mavlinkChannel][_message.sysid][_message.compid] = 0;
                 lastSeq     = _message.seq;
                 expectedSeq = _message.seq;
             }
@@ -258,7 +256,7 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b)
             }
 
             // And update the last sequence number for this system/component pair
-            lastIndex[_message.sysid][_message.compid] = _message.seq;;
+            lastIndex[mavlinkChannel][_message.sysid][_message.compid] = _message.seq;
             // Calculate new loss ratio
             uint64_t totalSent = totalReceiveCounter[mavlinkChannel] + totalLossCounter[mavlinkChannel];
             float receiveLossPercent = static_cast<float>(static_cast<double>(totalLossCounter[mavlinkChannel]) / static_cast<double>(totalSent));

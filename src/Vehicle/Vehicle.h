@@ -1342,6 +1342,8 @@ private:
     // C2 link quality over a recent window (the running _mavlinkLossPercent covers the whole connection)
     struct LinkLossSample { qint64 ms; quint64 received; quint64 lost; };
     QQueue<LinkLossSample> _linkLossSamples;
+    QTimer          _linkQualityTimer;
+    int             _linkLossChannel                        = -1;
     double          _linkLossRecentPercent                  = -1;
     bool            _telemetryRssiIsDbm                     = false;    ///< RADIO_STATUS from a SiK radio (rssi converted to dBm)
     bool            _parachuteAvailable                     = false;
@@ -1571,6 +1573,7 @@ private:
     void _sendMavCommandFromList(int index);
     int  _findMavCommandListEntryIndex(int targetCompId, MAV_CMD command, bool includeSuperseded = false);
     bool _isEmergencyStopEntry(const MavCommandListEntry_t& entry) const;
+    void _sampleLinkLoss(void);
     bool _sendMavCommandShouldRetry(MAV_CMD command);
     bool _commandCanBeDuplicated(MAV_CMD command);
 

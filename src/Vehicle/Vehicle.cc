@@ -283,6 +283,11 @@ Vehicle::Vehicle(LinkInterface*             link,
     connect(_mavlink, &MAVLinkProtocol::messageReceived,        this, &Vehicle::_mavlinkMessageReceived);
     connect(_mavlink, &MAVLinkProtocol::mavlinkMessageStatus,   this, &Vehicle::_mavlinkMessageStatus);
 
+    // S123 link quality: sample the primary link's own counters every second (code review 7 #10)
+    _linkQualityTimer.setInterval(1000);
+    connect(&_linkQualityTimer, &QTimer::timeout, this, &Vehicle::_sampleLinkLoss);
+    _linkQualityTimer.start();
+
     connect(this, &Vehicle::flightModeChanged,          this, &Vehicle::_handleFlightModeChanged);
     connect(this, &Vehicle::armedChanged,               this, &Vehicle::_announceArmedChanged);
 
@@ -4913,30 +4918,6 @@ void Vehicle::_mavlinkMessageStatus(int uasId, uint64_t totalSent, uint64_t tota
         _mavlinkLossPercent     = lossPercent;
         emit mavlinkStatusChanged();
 
-        // Loss over the last 5 s (sampled at most every 200 ms): the link quality warning follows the link now
-        {
-            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
-            if (_linkLossSamples.isEmpty() || nowMs - _linkLossSamples.last().ms >= 200) {
-                _linkLossSamples.enqueue({nowMs, totalReceived, totalLoss});
-            }
-            while (!_linkLossSamples.isEmpty() && nowMs - _linkLossSamples.head().ms > 5000) {
-                _linkLossSamples.dequeue();
-            }
-            double pct = -1;
-            if (_linkLossSamples.count() >= 2) {
-                const LinkLossSample& a = _linkLossSamples.head();
-                const quint64 rx   = totalReceived >= a.received ? totalReceived - a.received : 0;
-                const quint64 lost = totalLoss     >= a.lost     ? totalLoss     - a.lost     : 0;
-                if (rx + lost >= 30) {
-                    pct = 100.0 * static_cast<double>(lost) / static_cast<double>(rx + lost);
-                }
-            }
-            if ((pct < 0) != (_linkLossRecentPercent < 0) || qAbs(pct - _linkLossRecentPercent) >= 0.5) {
-                _linkLossRecentPercent = pct;
-                emit linkLossRecentPercentChanged(pct);
-            }
-        }
-
         // C2Link 5 s rate logger disabled. Re-enable by removing the #if 0 / #endif guard.
 #if 0
         // Per-second rate logger: prints msg/s arriving + lost + total + lossPct
@@ -5816,6 +5797,49 @@ void Vehicle::_updateParachuteState(void)
         _parachuteEnabled = enabled;
         emit parachuteEnabledChanged(enabled);
     }
+}
+
+void Vehicle::_sampleLinkLoss(void)
+{
+    // Loss over the last 5 s on the primary link only: one sample a second from that channel's own counters (the old
+    // samples came with MAVLinkProtocol's status signal, every 32nd packet of any channel, so a nearly dead link gave
+    // too few samples and cleared the warning; code review 7 #10). The window starts again when the primary link changes.
+    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    SharedLinkInterfacePtr link = _vehicleLinkManager ? _vehicleLinkManager->primaryLink().lock() : nullptr;
+    const int channel = link && link->mavlinkChannelIsSet() ? link->mavlinkChannel() : -1;
+    if (channel != _linkLossChannel) {
+        _linkLossChannel = channel;
+        _linkLossSamples.clear();
+    }
+    double pct = -1;
+    if (channel >= 0) {
+        const quint64 rxNow   = _mavlink->receivedCount(channel);
+        const quint64 lostNow = _mavlink->lostCount(channel);
+        if (!_linkLossSamples.isEmpty() && (rxNow < _linkLossSamples.last().received || lostNow < _linkLossSamples.last().lost)) {
+            _linkLossSamples.clear();                   // counters reset (link restarted)
+        }
+        _linkLossSamples.enqueue({nowMs, rxNow, lostNow});
+        // keep the newest sample that is at least 5 s old as the window start (with a 1 s timer, dropping every sample
+        // over 5 s left a window of ~4 s, never "full")
+        while (_linkLossSamples.count() > 1 && nowMs - _linkLossSamples.at(1).ms >= 5000) {
+            _linkLossSamples.dequeue();
+        }
+        const LinkLossSample& a = _linkLossSamples.head();
+        if (nowMs - a.ms >= 4500) {                     // a full window
+            const quint64 rx   = rxNow   - a.received;
+            const quint64 lost = lostNow - a.lost;
+            if (rx < 5) {
+                pct = 100;                              // under one packet a second (heartbeat alone is more): starving
+            } else if (rx + lost >= 10) {
+                pct = 100.0 * static_cast<double>(lost) / static_cast<double>(rx + lost);
+            }
+        }
+    }
+    if ((pct < 0) != (_linkLossRecentPercent < 0) || qAbs(pct - _linkLossRecentPercent) >= 0.5) {
+        _linkLossRecentPercent = pct;
+        emit linkLossRecentPercentChanged(pct);
+    }
+    _updateLinkQuality();
 }
 
 void Vehicle::_updateLinkQuality(void)
