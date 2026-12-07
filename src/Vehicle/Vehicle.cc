@@ -5835,7 +5835,11 @@ void Vehicle::_sampleLinkLoss(void)
     // Loss over the last 5 s on the primary link only: one sample a second from that channel's own counters (the old
     // samples came with MAVLinkProtocol's status signal, every 32nd packet of any channel, so a nearly dead link gave
     // too few samples and cleared the warning; code review 7 #10). The window starts again when the primary link changes.
-    const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    // a monotonic clock: a system time change (NTP, GPS time, the user) stretched or emptied the window (code review 8, cut L4)
+    if (!_linkLossClock.isValid()) {
+        _linkLossClock.start();
+    }
+    const qint64 nowMs = _linkLossClock.elapsed();
     SharedLinkInterfacePtr link = _vehicleLinkManager ? _vehicleLinkManager->primaryLink().lock() : nullptr;
     const int channel = link && link->mavlinkChannelIsSet() ? link->mavlinkChannel() : -1;
     if (channel != _linkLossChannel) {

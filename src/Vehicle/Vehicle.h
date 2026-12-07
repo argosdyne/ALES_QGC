@@ -1345,6 +1345,7 @@ private:
     QQueue<LinkLossSample> _linkLossSamples;
     QTimer          _linkQualityTimer;
     int             _linkLossChannel                        = -1;
+    QElapsedTimer   _linkLossClock;                         ///< monotonic time for the loss window (round 8 L4)
     double          _linkLossRecentPercent                  = -1;
     bool            _telemetryRssiIsDbm                     = false;    ///< RADIO_STATUS from a SiK radio (rssi converted to dBm)
     bool            _parachuteAvailable                     = false;
