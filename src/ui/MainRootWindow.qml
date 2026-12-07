@@ -465,7 +465,11 @@ ApplicationWindow {
                 criticalVehicleMessagePopup.close()
                 if (criticalVehicleMessagePopup.dropMessageIndicatorOnClose) {
                     criticalVehicleMessagePopup.dropMessageIndicatorOnClose = false;
-                    QGroundControl.multiVehicleManager.activeVehicle.resetErrorLevelMessages();
+                    // AQGC: the further errors are shown in the Simple message list (code review 8, cut T3)
+                    if (!(simpleUILoader.item && simpleUILoader.item.showMessages())) {
+                        var v = QGroundControl.multiVehicleManager.activeVehicle
+                        if (v) v.resetErrorLevelMessages()
+                    }
                 }
             }
         }

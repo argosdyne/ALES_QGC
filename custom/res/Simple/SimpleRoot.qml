@@ -180,6 +180,16 @@ Item {
 
     // Link state messages from the core (link error, failed connect, primary link switched; QGCApplication::showLinkMessage):
     // a toast instead of the classic message box. The top-bar chip and the link-lost banner already show the state.
+    // MainRootWindow critical message popup closed with "Additional errors received": show the message list (the
+    // classic message indicator it opened is gone; code review 8, cut T3). Returns true = handled.
+    function showMessages() {
+        var v = QGroundControl.multiVehicleManager.activeVehicle
+        if (!v) return false
+        showFly()
+        v.resetAllMessages()
+        flyOverlay.openSheet("messages")
+        return true
+    }
     function showLinkMessage(text) {
         flyOverlay.toast(text, "info")
         return true
