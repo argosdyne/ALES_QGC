@@ -530,3 +530,9 @@ Reply to the user in Korean unless they write in English.
    loss (`linkLossRecentPercent`), SiK dBm only, RC RSSI, with hysteresis; banner in flight only. APMFirmwarePlugin
    already scales ArduPilot RC RSSI 0-254 to %: do not scale again. Next: user runs code-review max, then fence
    contingency inputs / self-test + GeoCage editor. State: `handoff.md` 3 "0-0".
+16. (2026-12-07) Code-review round 7 (max) = Fail, 15 important. All 15 fixed, one commit per number (6292ae855..cbdcc058f;
+   #8 and #9 share one commit), Figma UX note 674:8108 updated. SITL-checked: #1, #10 (S27 loss 0 %), #15 (frame
+   + -> X confirmed then restart), #8 (circle zone from a file drawn). Not tested: #3 / #11 (no gamepad), #4 latched
+   failsafe, #7 forged link, #9 online zones (no AA key), #12 Stop waiting, #13 in flight, #14 double Go here, #2 / #5 / #6
+   on SITL. Next: the 7 cut items and 2 pre-existing bugs of round 7 (`aqgc-build/reviews/code-review-max-2026-12-07-round7/`),
+   then code-review round 8. Gotcha: `QJsonArray{arr}` copies arr (no nesting): append into a new array.
