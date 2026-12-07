@@ -756,7 +756,18 @@ GstVideoReceiver::start(const QString& uri, unsigned timeout, int buffer)
                 gst_object_unref(_source);
                 _source = nullptr;
             }
+        } else {
+            // The elements were owned by the pipeline unref'd above and are freed now.
+            // Do not leave dangling pointers for a later stop() (e.g. one dispatched by a
+            // bus error posted during the failed state change).
+            _recorderValve = nullptr;
+            _decoderValve = nullptr;
+            _tee = nullptr;
+            _source = nullptr;
         }
+
+        // The tee probe (if added) went away with the tee.
+        _teeProbeId = 0;
 
         _dispatchSignal([this](){
             emit onStartComplete(STATUS_FAIL);
@@ -788,14 +799,16 @@ GstVideoReceiver::stop(void)
 
     qCDebug(VideoReceiverLog) << "Stopping" << _uri;
 
-    if (_teeProbeId != 0) {
+    // Only touch the tee while the pipeline that owns it is alive.
+    if (_teeProbeId != 0 && _tee != nullptr && _pipeline != nullptr) {
         GstPad* sinkpad;
         if ((sinkpad = gst_element_get_static_pad(_tee, "sink")) != nullptr) {
             gst_pad_remove_probe(sinkpad, _teeProbeId);
+            gst_object_unref(sinkpad);
             sinkpad = nullptr;
         }
-        _teeProbeId = 0;
     }
+    _teeProbeId = 0;
 
     if (_pipeline != nullptr) {
         GstBus* bus;
@@ -1727,11 +1740,13 @@ GstVideoReceiver::_addVideoSink(GstPad* pad)
     if (_decoderValve != nullptr) {
         // Extracing video size from source is more guaranteed
         GstPad* valveSrcPad = gst_element_get_static_pad(_decoderValve, "src");
-        GstCaps* valveSrcPadCaps = gst_pad_query_caps(valveSrcPad, nullptr);
-        GstStructure* s = gst_caps_get_structure(valveSrcPadCaps, 0);
+        GstCaps* valveSrcPadCaps = (valveSrcPad != nullptr) ? gst_pad_query_caps(valveSrcPad, nullptr) : nullptr;
+        GstStructure* s = (valveSrcPadCaps != nullptr && gst_caps_get_size(valveSrcPadCaps) > 0)
+                              ? gst_caps_get_structure(valveSrcPadCaps, 0)
+                              : nullptr;
 
         if (s != nullptr) {
-            gint width, height;
+            gint width = 0, height = 0;
             gst_structure_get_int(s, "width", &width);
             gst_structure_get_int(s, "height", &height);
             _dispatchSignal([this, width, height](){
@@ -1739,12 +1754,23 @@ GstVideoReceiver::_addVideoSink(GstPad* pad)
             });
         }
 
-        gst_caps_unref(caps);
-        caps = nullptr;
+        if (valveSrcPadCaps != nullptr) {
+            gst_caps_unref(valveSrcPadCaps);
+            valveSrcPadCaps = nullptr;
+        }
+        if (valveSrcPad != nullptr) {
+            gst_object_unref(valveSrcPad);
+            valveSrcPad = nullptr;
+        }
     } else {
         _dispatchSignal([this](){
             emit videoSizeChanged(QSize(0, 0));
         });
+    }
+
+    if (caps != nullptr) {
+        gst_caps_unref(caps);
+        caps = nullptr;
     }
 
     return true;

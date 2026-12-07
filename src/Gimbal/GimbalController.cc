@@ -92,7 +92,9 @@ GimbalController::GimbalController(MAVLinkProtocol* mavlink, Vehicle* vehicle)
 
 GimbalController::~GimbalController()
 {
-    _gimbals.clearAndDeleteContents();
+    // _gimbals only holds pointers to Gimbal values owned by _potentialGimbals (QMap),
+    // so deleting them here would free memory the map still owns.
+    _gimbals.clear();
 }
 
 void
