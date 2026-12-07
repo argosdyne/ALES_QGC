@@ -74,4 +74,11 @@ inline bool photoRecordSwapped(const QString& pictureKeyAction, const QString& r
     return pictureKeyAction == recordAction && recordKeyAction == photoAction;
 }
 
+/// Button index of an axis virtual button: after the real buttons and the hat buttons, two per axis from startAxis
+/// (negative direction first). Joystick::_handleButtons uses the same order.
+inline int axisVirtualButton(int buttonCount, int hatButtonCount, int startAxis, int axis, bool positive)
+{
+    return buttonCount + hatButtonCount + (axis - startAxis) * 2 + (positive ? 1 : 0);
+}
+
 } // namespace JoystickHelpers

@@ -29,8 +29,12 @@ custom/docs/TASK-easygripper-adb-tuning.md를 읽고 EasyGripper adb 튜닝을 �
 | C3 | `BUTTON_10` 197 | 3초 전에 떼면 짐벌 정면, 3초 누르면 수직 아래(pitch -90°, body yaw 0) | `_gimbalDownHoldMs` 3000 | `Joystick.cc` Gimbal Center / Down 블록 |
 | 왼쪽 스틱 | `AXIS_X` / `AXIS_Y` | 비행 입력 (보정으로 배정) | – | S95 보정 |
 | 오른쪽 스틱 | `AXIS_RX` / `AXIS_RY` | 비행 입력 (보정으로 배정) | – | S95 보정 |
-| 위 다이얼 왼쪽 | `AXIS_Z` | 짐벌 상하 (pitch) | – | 보정 전이면 기본 배정 |
-| 위 다이얼 오른쪽 | `AXIS_RZ` | 짐벌 좌우 (yaw) | – | 〃 |
+| 위 다이얼 왼쪽 | `AXIS_Z` | 짐벌 상하 (pitch). 가상 버튼 화면 22 / 23(로그 21 / 22) = Gimbal Up / Down | 누르는 동안 움직임 | 가상 버튼: 설치마다 한 번, 비어 있는 버튼만 (`EasyGripperDialButtonsApplied`). 축: 보정 전이면 기본 배정 |
+| 위 다이얼 오른쪽 | `AXIS_RZ` | 짐벌 좌우 (yaw). 가상 버튼 화면 16 / 17(로그 15 / 16) = Gimbal Right / Left | 〃 | 〃 |
+
+다이얼 가상 버튼 (2026-12-07, T8): R3는 가상 버튼의 Gimbal 동작으로만 움직입니다(카메라 관리자 → `CodevCameraControl`,
+RC 1500 ± 300). 다이얼 축 경로(`GimbalController` / `PayloadManager`)는 R3에 닿지 않습니다. 속도는 R3 카메라 설정
+Gimbal Speed(`GB_SPEED`)로 정합니다. 화면 번호는 버튼 15개·hat 없음 기준입니다.
 | Power | 시스템 | 앱이 쓰지 않음 | – | – |
 
 - 버튼은 **번호가 아니라 키·축 코드로** 찾습니다(`JoystickAndroid.cc`, "EasyGripper layout found" 로그). Android가 보고하는 키 목록에 따라 번호가 바뀌기 때문입니다.

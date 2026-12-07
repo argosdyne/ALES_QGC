@@ -521,6 +521,50 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
         settings.setValue(photoRecordFixedKey, true);
     }
 
+    // Jog dials -> gimbal buttons (adb tuning T8, 2026-12-07): each dial also drives two axis virtual buttons
+    // (negative / positive direction). Gimbal Up / Down / Right / Left on them is the path that moves the R3
+    // (QGCCameraManager -> CodevCameraControl, moves while held, stops on release); the dial axes reach only
+    // GimbalController / PayloadManager, which do not drive the R3. Filled once per install, and only on virtual
+    // buttons without an action, so a stored user choice is kept.
+    static const QString dialButtonsKey = QStringLiteral("EasyGripperDialButtonsApplied");
+    if (!settings.value(dialButtonsKey, false).toBool()) {
+        auto virtualButton = [this](int axis, bool positive) {
+            return JoystickHelpers::axisVirtualButton(_buttonCount, _hatButtonCount, _axisVirtualButtonStartAxis, axis, positive);
+        };
+        // Directions as tested on the device with the R3 (T8)
+        const QList<QPair<int, QString>> dialDefaults = {
+            { virtualButton(layout.axisPitchDial, false), QString(_buttonActionGimbalUp) },
+            { virtualButton(layout.axisPitchDial, true),  QString(_buttonActionGimbalDown) },
+            { virtualButton(layout.axisYawDial,   false), QString(_buttonActionGimbalRight) },
+            { virtualButton(layout.axisYawDial,   true),  QString(_buttonActionGimbalLeft) },
+        };
+        bool changed = false;
+        for (const auto& d : dialDefaults) {
+            if (!_validButton(d.first)) {
+                continue;
+            }
+            AssignedButtonAction* current = _buttonActionArray[d.first];
+            if (current && !current->action.isEmpty() && current->action != _buttonActionNone) {
+                continue;
+            }
+            if (current) {
+                current->deleteLater();
+            }
+            AssignedButtonAction* ap = new AssignedButtonAction(this, d.second);
+            ap->repeat = false;
+            ap->buttonTime.start();
+            _buttonActionArray[d.first] = ap;
+            changed = true;
+        }
+        if (changed) {
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper dial gimbal buttons applied" << _name
+                                << dialDefaults[0].first << dialDefaults[1].first << dialDefaults[2].first << dialDefaults[3].first;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(dialButtonsKey, true);
+    }
+
     // Jog dials = gimbal pitch / yaw. Stick axes are left to the calibration (it maps them by moving the sticks).
     _easyGripperDialAxis[0] = layout.axisPitchDial;
     _easyGripperDialAxis[1] = layout.axisYawDial;

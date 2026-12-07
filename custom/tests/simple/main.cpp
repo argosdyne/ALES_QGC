@@ -86,6 +86,11 @@ public:
         return JoystickHelpers::photoRecordSwapped(pictureKeyAction, recordKeyAction,
                                                    QStringLiteral("Toggle Recording Video"), QStringLiteral("Trigger Camera"));
     }
+    /// axis virtual button index (adb tuning T8)
+    Q_INVOKABLE int axisVirtualButton(int buttonCount, int hatButtonCount, int startAxis, int axis, bool positive)
+    {
+        return JoystickHelpers::axisVirtualButton(buttonCount, hatButtonCount, startAxis, axis, positive);
+    }
 };
 
 // LinkConfiguration link type enum for S93 (SimpleManualLinks: LinkConfiguration.TypeSerial / TypeUdp / TypeTcp)
