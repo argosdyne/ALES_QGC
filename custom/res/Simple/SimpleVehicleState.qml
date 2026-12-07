@@ -37,8 +37,13 @@ QtObject {
 
     // Link (RC / telemetry RSSI when the radio reports it, otherwise connection state)
     readonly property int    rssi:          present ? (vehicle.rcRSSI > 0 && vehicle.rcRSSI <= 100 ? vehicle.rcRSSI : -1) : -1
-    readonly property string linkText:      !present ? qsTr("None") : lost ? qsTr("Lost") : rssi < 0 ? qsTr("Connected") : rssi >= 60 ? qsTr("Strong") : rssi >= 30 ? qsTr("Fair") : qsTr("Weak")
-    readonly property string linkLevel:     !present ? "off" : lost ? "danger" : (rssi >= 0 && rssi < 30) ? "warn" : "ok"
+    // S123: C2 link quality from the drone link (core Vehicle: last 5 s packet loss, SiK RSSI dBm or RC RSSI, hysteresis)
+    readonly property bool   linkWeak:      present && !lost && vehicle.linkQualityWarning
+    readonly property bool   linkVeryWeak:  present && !lost && vehicle.linkQualityCritical
+    readonly property real   linkLossPct:   present && vehicle.linkLossRecentPercent !== undefined ? vehicle.linkLossRecentPercent : -1
+    readonly property string linkText:      !present ? qsTr("None") : lost ? qsTr("Lost") : linkVeryWeak ? qsTr("Very weak") : linkWeak ? qsTr("Weak")
+                                          : rssi < 0 ? qsTr("Connected") : rssi >= 60 ? qsTr("Strong") : rssi >= 30 ? qsTr("Fair") : qsTr("Weak")
+    readonly property string linkLevel:     !present ? "off" : (lost || linkVeryWeak) ? "danger" : (linkWeak || (rssi >= 0 && rssi < 30)) ? "warn" : "ok"
 
     // Remote ID
     readonly property var    rid:           present ? vehicle.remoteIDManager : null

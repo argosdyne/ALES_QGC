@@ -55,6 +55,9 @@ TestCase {
             property bool   fcFenceBreach: true
             function fenceStatusBreached() { return fcFenceBreach }
             property int    sensorsPresentBits: 0
+            property bool   linkQualityWarning: false
+            property bool   linkQualityCritical: false
+            property real   linkLossRecentPercent: -1
             property int    sensorsEnabledBits: 0
             property bool   geoFenceActive: false
             property bool   geoFenceParamsMissing: false
@@ -646,6 +649,17 @@ TestCase {
     }
 
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
+    // S123: the C2 link state from the core decides the link item (lost stays first)
+    function test_link_quality() {
+        v.rcRSSI = 0
+        compare(s.linkLevel, "ok")
+        v.linkQualityWarning = true; v.linkLossRecentPercent = 12
+        compare(s.linkText, "Weak"); compare(s.linkLevel, "warn"); verify(s.linkWeak); compare(Math.round(s.linkLossPct), 12)
+        v.linkQualityWarning = false; v.linkQualityCritical = true
+        compare(s.linkText, "Very weak"); compare(s.linkLevel, "danger"); verify(s.linkVeryWeak)
+        v.linkQualityCritical = false; v.linkLossRecentPercent = -1
+        compare(s.linkLevel, "ok"); compare(s.linkLossPct, -1)
+    }
     function test_fence_from_sys_status() {
         v.fcFenceBreach = false
         v.geoFenceActive = false                          // FENCE_ENABLE 0 ...

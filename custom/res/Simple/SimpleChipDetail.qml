@@ -34,6 +34,9 @@ SPanel {
         if (kind === "link") return [
             [qsTr("Signal"), vs.linkText],
             [qsTr("RSSI"), vs.rssi >= 0 ? vs.rssi + " %" : qsTr("not reported")],
+            // S123: the loss the link warning uses
+            [qsTr("Packet loss (last 5 s)"), vs.linkLossPct >= 0 ? Math.round(vs.linkLossPct) + " %" : "—",
+             vs.linkLossPct >= 25 ? SimpleTheme.textDanger : vs.linkLossPct >= 10 ? SimpleTheme.warn : SimpleTheme.textPrimary],
             [qsTr("Distance to drone"), vs.present ? vs.vehicle.distanceToGCS.valueString + " " + vs.vehicle.distanceToGCS.units : "—"],
             // S27: MAVLink 2 signing state of this link (S66)
             [qsTr("Link protection"), _protText(), _protColor()],

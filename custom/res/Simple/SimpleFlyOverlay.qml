@@ -692,6 +692,21 @@ Item {
             title: qsTr("Radio signal lost — the drone follows its failsafe (usually Return home)")
             detail: qsTr("Move closer or raise the controller antenna. Controls return when the signal is back.")
         }
+        // S123 / S123b: C2 link weak (in flight only; on the ground the status strip item is enough)
+        SBanner {
+            objectName: "linkQualityBanner"
+            visible: (vs.linkWeak || vs.linkVeryWeak) && (vs.armed || vs.flying)
+            level: vs.linkVeryWeak ? "danger" : "warn"; icon: "signal"
+            // the cause: packet loss when it is part of it (from 6 %), else the controller signal (RC RSSI)
+            readonly property string _loss: vs.linkLossPct >= 6 ? qsTr("Packet loss in the last 5 s: %1 %.").arg(Math.round(vs.linkLossPct))
+                                          : vs.rssi >= 0 ? qsTr("Controller signal: %1 %.").arg(vs.rssi) : ""
+            title: vs.linkVeryWeak ? qsTr("Radio link very weak — the signal may be lost") : qsTr("Radio link weak — reduce the distance to the drone")
+            detail: [_loss, vs.linkVeryWeak ? qsTr("Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.")
+                                            : qsTr("Point the controller antenna at the drone and do not fly further away.")]
+                    .filter(function(t) { return t !== "" }).join(" ")
+            actionText: vs.linkVeryWeak && vs.flying && !vs.returning && !vs.landing ? qsTr("Return home") : ""
+            onAction: fly.openSheet("rtl")
+        }
         // Drone restarted / mission kept or cleared on reboot (ArduPilot MIS_OPTIONS, APMMissionResetMonitor #294).
         // Replaces the classic MissionResetBanner dialog in the Simple UI (Tuleap bug #28564).
         SBanner {
