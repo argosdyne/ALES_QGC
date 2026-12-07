@@ -1445,6 +1445,10 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>어느 지점·구간도 지면 아래로 가지 않음 (지도 고도 · 건물·나무 제외)</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>이륙 또는 진입·이탈 경로가 구조물 꼭대기(%1)보다 낮습니다. 위 높이를 바꾸면 함께 올라갑니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4197,6 +4201,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>높이는 해발 기준</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>데이터의 구역 %n개를 읽지 못했습니다. 지도에서 구역을 직접 확인하세요.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7554,6 +7564,14 @@
     <message>
         <source>Cancel</source>
         <translation>취소</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>드론에 프레임을 저장하는 중…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>드론이 새 프레임을 확인하지 않아 다시 시작하지 않았습니다. 링크를 확인하고 다시 시도하세요.</translation>
     </message>
 </context>
 <context>

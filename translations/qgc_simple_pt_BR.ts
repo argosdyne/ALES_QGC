@@ -1446,6 +1446,10 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>Nenhum ponto ou trecho abaixo do solo (elevação do mapa · sem prédios e árvores)</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>A decolagem ou a entrada e saída estão abaixo do topo da estrutura (%1). Altere a Altura superior para elevá-las.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4198,6 +4202,13 @@
     <message>
         <source>heights above sea level</source>
         <translation>alturas acima do nível do mar</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>%n zona nos dados não pôde ser lida. Verifique as zonas no mapa você mesmo.</numerusform>
+            <numerusform>%n zonas nos dados não puderam ser lidas. Verifique as zonas no mapa você mesmo.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7556,6 +7567,14 @@
     <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>Salvando o frame no drone…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>O drone não confirmou o novo frame, por isso não foi reiniciado. Verifique o link e tente novamente.</translation>
     </message>
 </context>
 <context>

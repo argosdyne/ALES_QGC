@@ -1445,6 +1445,10 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>地表より下を通るポイント・区間はありません（地図の標高・建物と樹木は含まない）</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>離陸または進入・離脱の経路が構造物の上端（%1）より低くなっています。上端高度を変更すると一緒に上がります。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4197,6 +4201,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>高度は海抜基準</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>データの区域 %n 件を読み込めませんでした。地図で区域を自分で確認してください。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7554,6 +7564,14 @@
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>機体にフレームを保存しています…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>機体が新しいフレームを確認しなかったため、再起動していません。リンクを確認して、もう一度お試しください。</translation>
     </message>
 </context>
 <context>

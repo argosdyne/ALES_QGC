@@ -1445,6 +1445,10 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>Không có điểm hay đoạn nào dưới mặt đất (độ cao bản đồ · không gồm tòa nhà và cây)</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>Cất cánh hoặc đường vào và ra thấp hơn đỉnh công trình (%1). Đổi Độ cao đỉnh để nâng chúng lên.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4197,6 +4201,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>độ cao so với mực nước biển</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>Không đọc được %n vùng trong dữ liệu. Hãy tự kiểm tra các vùng trên bản đồ.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7554,6 +7564,14 @@
     <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>Đang lưu khung trên drone…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>Drone chưa xác nhận khung mới nên chưa khởi động lại. Kiểm tra liên kết và thử lại.</translation>
     </message>
 </context>
 <context>
