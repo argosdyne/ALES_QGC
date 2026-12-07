@@ -4404,7 +4404,17 @@ Click Ok to start the auto-tuning process.
       <source>Function</source>
       <translation>機能</translation>
     </message>
-  </context>
+
+    <message>
+      <source>Cycle Count</source>
+      <translation>充電回数</translation>
+    </message>
+
+    <message>
+      <source>cycles</source>
+      <translation>回</translation>
+    </message>
+</context>
   <context>
     <name>BlankPlanCreator</name>
     <message>
@@ -7021,7 +7031,22 @@ Click Ok to start the auto-tuning process.
       <source>Tether</source>
       <translation>テザー</translation>
     </message>
-  </context>
+
+    <message>
+      <source>GeoZone</source>
+      <translation>ジオゾーン</translation>
+    </message>
+
+    <message>
+      <source>Life Jacket</source>
+      <translation>救命胴衣</translation>
+    </message>
+
+    <message>
+      <source>LiDAR</source>
+      <translation>ライダー</translation>
+    </message>
+</context>
   <context>
     <name>FlyViewVideo</name>
     <message>
@@ -7544,6 +7569,106 @@ Click Ok to start the auto-tuning process.
     <message>
       <source>Enable YellowScan LiDAR</source>
       <translation>YellowScan LiDAR を有効にする</translation>
+    </message>
+
+    <message>
+      <source>Disabled</source>
+      <translation>障害者</translation>
+    </message>
+
+    <message>
+      <source>Update home position based on device location. This will affect return to home</source>
+      <translation>デバイスの位置に基づいてホームポジションを更新します。帰国に影響が出ます</translation>
+    </message>
+
+    <message>
+      <source>Enable Custom Actions</source>
+      <translation>カスタムアクションを有効にする</translation>
+    </message>
+
+    <message>
+      <source>Custom Action Definitions</source>
+      <translation>カスタムアクションの定義</translation>
+    </message>
+
+    <message>
+      <source>Choose the Custom Action Definitions file</source>
+      <translation>カスタム アクション定義ファイルを選択します</translation>
+    </message>
+
+    <message>
+      <source>Reload</source>
+      <translation>リロード</translation>
+    </message>
+
+    <message>
+      <source>GoTo Altitude Reference</source>
+      <translation>GoTo 高度リファレンス</translation>
+    </message>
+
+    <message>
+      <source>Record File Format</source>
+      <translation>記録ファイル形式</translation>
+    </message>
+
+    <message>
+      <source>Disable FPV Video</source>
+      <translation>FPV ビデオを無効にする</translation>
+    </message>
+
+    <message>
+      <source>Audio Settings</source>
+      <translation>オーディオ設定</translation>
+    </message>
+
+    <message>
+      <source>Enable Audio</source>
+      <translation>オーディオを有効にする</translation>
+    </message>
+
+    <message>
+      <source>Enable Optical Flow Sensor</source>
+      <translation>オプティカル フロー センサーを有効にする</translation>
+    </message>
+
+    <message>
+      <source>Restart Required</source>
+      <translation>再起動が必要です</translation>
+    </message>
+
+    <message>
+      <source>Language change requires restarting %1. Turn off now?</source>
+      <translation>言語を変更するには、%1 を再起動する必要があります。今すぐ電源を切りますか？</translation>
+    </message>
+
+    <message>
+      <source>Save application data to SD Card</source>
+      <translation>アプリデータをSDカードに保存</translation>
+    </message>
+
+    <message>
+      <source>Enable Remote ID</source>
+      <translation>リモートIDを有効にする</translation>
+    </message>
+
+    <message>
+      <source>Enable Doodle Labs IP</source>
+      <translation>Doodle Labs IP を有効にする</translation>
+    </message>
+
+    <message>
+      <source>Doodle Labs IP</source>
+      <translation>Doodle Labs IP</translation>
+    </message>
+
+    <message>
+      <source>Enable Life Jacket</source>
+      <translation>ライフジャケットを有効にする</translation>
+    </message>
+
+    <message>
+      <source>Serial &lt;none available&gt;</source>
+      <translation>シリアル &lt;なし&gt;</translation>
     </message>
 </context>
   <context>
@@ -9763,6 +9888,41 @@ Click Ok to start the auto-tuning process.
       <source>LiDAR Setup</source>
       <translation>LiDAR設定</translation>
     </message>
+
+    <message>
+      <source>AlesQGC Smart Controller v1.0</source>
+      <translation>AlesQGC スマート コントローラー v1.0</translation>
+    </message>
+
+    <message>
+      <source>Close %1</source>
+      <translation>%1を閉じる</translation>
+    </message>
+
+    <message>
+      <source>Debug Touch Areas</source>
+      <translation>タッチ領域のデバッグ</translation>
+    </message>
+
+    <message>
+      <source>Touch Area display toggled</source>
+      <translation>タッチエリア表示の切り替え</translation>
+    </message>
+
+    <message>
+      <source>Turn off Advanced Mode?</source>
+      <translation>詳細モードをオフにしますか?</translation>
+    </message>
+
+    <message>
+      <source>Vehicle Error</source>
+      <translation>車両エラー</translation>
+    </message>
+
+    <message>
+      <source>Additional errors received</source>
+      <translation>追加のエラーを受信しました</translation>
+    </message>
 </context>
   <context>
     <name>MainStatusIndicator</name>
@@ -9841,7 +10001,52 @@ Click Ok to start the auto-tuning process.
       <source>Transition to Fixed Wing</source>
       <translation>固定翼機へ移行</translation>
     </message>
-  </context>
+
+    <message>
+      <source>PARA ARMED</source>
+      <translation>パラ武装</translation>
+    </message>
+
+    <message>
+      <source>PARA OFF</source>
+      <translation>パラオフ</translation>
+    </message>
+
+    <message>
+      <source>Parachute</source>
+      <translation>パラシュート</translation>
+    </message>
+
+    <message>
+      <source>Deploy parachute now?</source>
+      <translation>今すぐパラシュートを展開しますか?</translation>
+    </message>
+
+    <message>
+      <source>FENCE PARAMS MISSING</source>
+      <translation>フェンスパラメータが見つかりません</translation>
+    </message>
+
+    <message>
+      <source>FENCE ON</source>
+      <translation>フェンスオン</translation>
+    </message>
+
+    <message>
+      <source>FENCE OFF</source>
+      <translation>フェンスオフ</translation>
+    </message>
+
+    <message>
+      <source>Arming Check Report:</source>
+      <translation>監視チェックレポート:</translation>
+    </message>
+
+    <message>
+      <source>Edit Parameter</source>
+      <translation>パラメータの編集</translation>
+    </message>
+</context>
   <context>
     <name>MainToolBar</name>
     <message>
@@ -12769,7 +12974,32 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
       <source>Confirm erasing all files?</source>
       <translation>すべてのファイルを消去してもよろしいですか？</translation>
     </message>
-  </context>
+
+    <message>
+      <source>Gimbal Pitch</source>
+      <translation>ジンバルピッチ</translation>
+    </message>
+
+    <message>
+      <source>Gimbal Yaw</source>
+      <translation>ジンバルヨー</translation>
+    </message>
+
+    <message>
+      <source>SD Card Missing</source>
+      <translation>SDカードがありません</translation>
+    </message>
+
+    <message>
+      <source>Tracking Algorithm</source>
+      <translation>追跡アルゴリズム</translation>
+    </message>
+
+    <message>
+      <source>If the target is close, camera runaway may occur.</source>
+      <translation>ターゲットが近い場合、カメラの暴走が発生する可能性があります。</translation>
+    </message>
+</context>
   <context>
     <name>PlanManager</name>
     <message>
@@ -20983,6 +21213,643 @@ Only enable for the vehicle tethered to this station.</source>
     <message>
       <source>Acquisition OFF</source>
       <translation>記録停止</translation>
+    </message>
+  </context>
+  <context>
+    <name>APMMissionComponent</name>
+    <message>
+      <source>Current value: MIS_OPTIONS = —</source>
+      <translation>現在の値: MIS_OPTIONS = —</translation>
+    </message>
+    <message>
+      <source>Current value: MIS_OPTIONS = %1 (bit0 = %2, bit2 = %3)</source>
+      <translation>現在の値: MIS_OPTIONS = %1 (ビット0 = %2、ビット2 = %3)</translation>
+    </message>
+    <message>
+      <source>Current value: MIS_OPTIONS = %1 (bit0 = %2)</source>
+      <translation>現在の値: MIS_OPTIONS = %1 (ビット0 = %2)</translation>
+    </message>
+    <message>
+      <source>Clear mission on reboot</source>
+      <translation>再起動でミッションクリア</translation>
+    </message>
+    <message>
+      <source>MIS_OPTIONS bit0 · Clear Mission on reboot</source>
+      <translation>MIS_OPTIONS bit0 · 再起動時にミッションをクリア</translation>
+    </message>
+    <message>
+      <source>Cannot be changed while armed.</source>
+      <translation>アーム中は変更できません。</translation>
+    </message>
+    <message>
+      <source>The change takes effect after the next reboot.</source>
+      <translation>変更は次回の再起動後に有効になります。</translation>
+    </message>
+    <message>
+      <source>Continue mission after landing</source>
+      <translation>着陸後もミッションを続行</translation>
+    </message>
+    <message>
+      <source>MIS_OPTIONS bit2 · ContinueAfterLand</source>
+      <translation>MIS_OPTIONS bit2 · ContinueAfterLand</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>適用する</translation>
+    </message>
+    <message>
+      <source>Applied.</source>
+      <translation>適用済み。</translation>
+    </message>
+    <message>
+      <source>Clear mission on reboot takes effect after the next reboot.</source>
+      <translation>再起動時にミッションをクリアすると、次回の再起動後に有効になります。</translation>
+    </message>
+    <message>
+      <source>Continue after land takes effect on the next landing.</source>
+      <translation>着陸後の続行設定は次回の着陸から有効になります。</translation>
+    </message>
+    <message>
+      <source>Failed to apply the setting. The previous value has been restored.</source>
+      <translation>設定の適用に失敗しました。以前の値が復元されました。</translation>
+    </message>
+    <message>
+      <source>Could not read MIS_OPTIONS.</source>
+      <translation>MIS_OPTIONS を読み取れませんでした。</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>ミッション</translation>
+    </message>
+    <message>
+      <source>Mission options control whether the stored mission is cleared on reboot. The change takes effect after the next reboot.</source>
+      <translation>ミッション オプションは、保存されたミッションを再起動時にクリアするかどうかを制御します。変更は次回の再起動後に有効になります。</translation>
+    </message>
+    <message>
+      <source>ON: The stored mission is cleared when the vehicle reboots. Re-upload the mission after a reboot.
+OFF: The previous mission is retained after reboot. Verify the mission before starting it.</source>
+      <translation>オン：機体の再起動時に保存済みミッションが消去されます。再起動後にミッションを再アップロードしてください。
+オフ：再起動後も以前のミッションが保持されます。開始前にミッションを確認してください。</translation>
+    </message>
+    <message>
+      <source>ON: If the next item after landing is a takeoff, the mission continues.
+OFF: After landing, the vehicle disarms and the mission stops.</source>
+      <translation>オン：着陸後の次の項目が離陸の場合、ミッションを続行します。
+オフ：着陸後に機体がディスアームし、ミッションが停止します。</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomPlugin</name>
+    <message>
+      <source>General</source>
+      <translation>一般</translation>
+    </message>
+    <message>
+      <source>Comm Links</source>
+      <translation>通信リンク</translation>
+    </message>
+    <message>
+      <source>Maps</source>
+      <translation>地図</translation>
+    </message>
+    <message>
+      <source>Yellow Scan</source>
+      <translation>イエロースキャン</translation>
+    </message>
+    <message>
+      <source>MAVLink</source>
+      <translation>MAVリンク</translation>
+    </message>
+    <message>
+      <source>Console</source>
+      <translation>コンソール</translation>
+    </message>
+    <message>
+      <source>RTCM</source>
+      <translation>RTCM</translation>
+    </message>
+    <message>
+      <source>Payload</source>
+      <translation>ペイロード</translation>
+    </message>
+    <message>
+      <source>Microhard</source>
+      <translation>マイクロハード</translation>
+    </message>
+    <message>
+      <source>M2Link</source>
+      <translation>M2リンク</translation>
+    </message>
+    <message>
+      <source>Rajant</source>
+      <translation>ラジャント</translation>
+    </message>
+    <message>
+      <source>DoodleLab</source>
+      <translation>ドゥードルラボ</translation>
+    </message>
+    <message>
+      <source>Enpulse</source>
+      <translation>エンパルス</translation>
+    </message>
+    <message>
+      <source>GeoAwareness</source>
+      <translation>地理認識</translation>
+    </message>
+    <message>
+      <source>Mock Link</source>
+      <translation>モックリンク</translation>
+    </message>
+  </context>
+  <context>
+    <name>FlyViewOverlay</name>
+    <message>
+      <source>NO GPS</source>
+      <translation>GPSなし</translation>
+    </message>
+    <message>
+      <source>INFO:</source>
+      <translation>情報:</translation>
+    </message>
+    <message>
+      <source>CRITICAL:</source>
+      <translation>クリティカル:</translation>
+    </message>
+    <message>
+      <source>WARNING:</source>
+      <translation>警告:</translation>
+    </message>
+    <message>
+      <source>SUCCESS:</source>
+      <translation>成功:</translation>
+    </message>
+    <message>
+      <source>NONE:</source>
+      <translation>なし:</translation>
+    </message>
+    <message>
+      <source>Life Jacket</source>
+      <translation>救命胴衣</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>閉じる</translation>
+    </message>
+    <message>
+      <source>Drop Life Jacket</source>
+      <translation>救命胴衣を投下</translation>
+    </message>
+    <message>
+      <source>Searchlight</source>
+      <translation>サーチライト</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>オフ</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>オン</translation>
+    </message>
+  </context>
+  <context>
+    <name>GeoZoneMakeView</name>
+    <message>
+      <source>Vehicle is currently armed. Do you want to upload the mission to the vehicle?</source>
+      <translation>車両は現在武装しています。ミッションを車両にアップロードしますか?</translation>
+    </message>
+    <message>
+      <source>Save GeoZone</source>
+      <translation>ジオゾーンを保存する</translation>
+    </message>
+    <message>
+      <source>Plan</source>
+      <translation>計画</translation>
+    </message>
+    <message>
+      <source>Go to main</source>
+      <translation>メインに移動</translation>
+    </message>
+    <message>
+      <source>Select Area</source>
+      <translation>エリアを選択</translation>
+    </message>
+    <message>
+      <source>Delete Area</source>
+      <translation>エリアの削除</translation>
+    </message>
+    <message>
+      <source>GeoZone Download</source>
+      <translation>ジオゾーンのダウンロード</translation>
+    </message>
+    <message>
+      <source>Center</source>
+      <translation>センター</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>緯度</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>経度</translation>
+    </message>
+    <message>
+      <source>Area</source>
+      <translation>エリア</translation>
+    </message>
+    <message>
+      <source>Vertical</source>
+      <translation>垂直</translation>
+    </message>
+    <message>
+      <source>Horizontal</source>
+      <translation>水平</translation>
+    </message>
+    <message>
+      <source>DOWNLOAD</source>
+      <translation>ダウンロード</translation>
+    </message>
+  </context>
+  <context>
+    <name>M2Settings</name>
+    <message>
+      <source>Link Status</source>
+      <translation>リンクステータス</translation>
+    </message>
+    <message>
+      <source>Status:</source>
+      <translation>ステータス:</translation>
+    </message>
+    <message>
+      <source>Connected</source>
+      <translation>接続済み</translation>
+    </message>
+    <message>
+      <source>Not Connected</source>
+      <translation>接続されていません</translation>
+    </message>
+    <message>
+      <source>SSID:</source>
+      <translation>SSID:</translation>
+    </message>
+    <message>
+      <source>Bind Status:</source>
+      <translation>バインドステータス:</translation>
+    </message>
+    <message>
+      <source>Binding</source>
+      <translation>バインディング</translation>
+    </message>
+    <message>
+      <source>Finished</source>
+      <translation>完了しました</translation>
+    </message>
+    <message>
+      <source>Not Binded</source>
+      <translation>バインドされていません</translation>
+    </message>
+    <message>
+      <source>Frequency:</source>
+      <translation>頻度:</translation>
+    </message>
+    <message>
+      <source>RSSI:</source>
+      <translation>RSSI:</translation>
+    </message>
+    <message>
+      <source>LinkSpeed:</source>
+      <translation>リンク速度:</translation>
+    </message>
+    <message>
+      <source>RSSI A/B:</source>
+      <translation>RSSI A/B:</translation>
+    </message>
+    <message>
+      <source>Sky RSSI A/B:</source>
+      <translation>スカイ RSSI A/B:</translation>
+    </message>
+    <message>
+      <source>CPU Temp:</source>
+      <translation>CPU温度:</translation>
+    </message>
+    <message>
+      <source>RF Temp:</source>
+      <translation>RF温度:</translation>
+    </message>
+    <message>
+      <source>Version:</source>
+      <translation>バージョン:</translation>
+    </message>
+    <message>
+      <source>Channel Information &amp; Selection</source>
+      <translation>チャンネル情報と選択</translation>
+    </message>
+    <message>
+      <source>Scan</source>
+      <translation>スキャン</translation>
+    </message>
+  </context>
+  <context>
+    <name>MapsSettings</name>
+    <message>
+      <source>Map</source>
+      <translation>地図</translation>
+    </message>
+    <message>
+      <source>Provider</source>
+      <translation>プロバイダー</translation>
+    </message>
+    <message>
+      <source>Type</source>
+      <translation>タイプ</translation>
+    </message>
+    <message>
+      <source>Elevation Provider</source>
+      <translation>標高プロバイダー</translation>
+    </message>
+    <message>
+      <source>Offline Maps</source>
+      <translation>オフラインマップ</translation>
+    </message>
+    <message>
+      <source>Download map tiles for use when offline</source>
+      <translation>オフライン時に使用するためにマップ タイルをダウンロードする</translation>
+    </message>
+    <message>
+      <source>tiles</source>
+      <translation>タイル</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>編集</translation>
+    </message>
+    <message>
+      <source>Add New Set</source>
+      <translation>新しいセットを追加</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>追加</translation>
+    </message>
+    <message>
+      <source>Import Map Tiles</source>
+      <translation>マップタイルのインポート</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>インポート</translation>
+    </message>
+    <message>
+      <source>Export Map Tiles</source>
+      <translation>マップタイルのエクスポート</translation>
+    </message>
+    <message>
+      <source>Export</source>
+      <translation>エクスポート</translation>
+    </message>
+    <message>
+      <source>Tokens</source>
+      <translation>トークン</translation>
+    </message>
+    <message>
+      <source>Allows access to additional providers</source>
+      <translation>追加のプロバイダーへのアクセスを許可します</translation>
+    </message>
+    <message>
+      <source>Mapbox</source>
+      <translation>マップボックス</translation>
+    </message>
+    <message>
+      <source>Esri</source>
+      <translation>エスリ</translation>
+    </message>
+    <message>
+      <source>VWorld</source>
+      <translation>Vワールド</translation>
+    </message>
+    <message>
+      <source>To enable VWorld maps, enter your access token.</source>
+      <translation>VWorld マップを有効にするには、アクセス トークンを入力します。</translation>
+    </message>
+    <message>
+      <source>Mapbox Login</source>
+      <translation>マップボックスログイン</translation>
+    </message>
+    <message>
+      <source>Account</source>
+      <translation>アカウント</translation>
+    </message>
+    <message>
+      <source>Map Style</source>
+      <translation>マップスタイル</translation>
+    </message>
+    <message>
+      <source>Custom Map URL</source>
+      <translation>カスタム マップ URL</translation>
+    </message>
+    <message>
+      <source>URL with {x} {y} {z} or {zoom} substitutions</source>
+      <translation>{x} {y} {z} または {zoom} 置換を含む URL</translation>
+    </message>
+    <message>
+      <source>Server URL</source>
+      <translation>サーバーURL</translation>
+    </message>
+    <message>
+      <source>Tile Cache</source>
+      <translation>タイルキャッシュ</translation>
+    </message>
+    <message>
+      <source>Max disk cache</source>
+      <translation>最大ディスクキャッシュ</translation>
+    </message>
+    <message>
+      <source>MB</source>
+      <translation>MB</translation>
+    </message>
+    <message>
+      <source>Max memory cache</source>
+      <translation>最大メモリキャッシュ</translation>
+    </message>
+  </context>
+  <context>
+    <name>PayloadSettings</name>
+    <message>
+      <source>Payload</source>
+      <translation>ペイロード</translation>
+    </message>
+    <message>
+      <source>Select a payload type and its IP address, then Connect.</source>
+      <translation>ペイロードの種類とその IP アドレスを選択し、接続します。</translation>
+    </message>
+    <message>
+      <source>Payload type</source>
+      <translation>ペイロードの種類</translation>
+    </message>
+    <message>
+      <source>Gremsy Lynx</source>
+      <translation>グレムシー・リンクス</translation>
+    </message>
+    <message>
+      <source>NextVision DragonEye2</source>
+      <translation>NextVision ドラゴンアイ 2</translation>
+    </message>
+    <message>
+      <source>IP address</source>
+      <translation>IPアドレス</translation>
+    </message>
+    <message>
+      <source>Disconnect</source>
+      <translation>切断する</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>接続する</translation>
+    </message>
+    <message>
+      <source>Connected</source>
+      <translation>接続済み</translation>
+    </message>
+    <message>
+      <source>Connecting…</source>
+      <translation>接続中…</translation>
+    </message>
+    <message>
+      <source>Cannot connect</source>
+      <translation>接続できません</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>接続されていません</translation>
+    </message>
+    <message>
+      <source>RTSP: </source>
+      <translation>RTSP:</translation>
+    </message>
+    <message>
+      <source>Attitude   Pitch %1°   Yaw %2°</source>
+      <translation>姿勢ピッチ %1° ヨー %2°</translation>
+    </message>
+    <message>
+      <source>Gimbal control  (also controllable by USB joystick from any screen)</source>
+      <translation>ジンバル制御 (どの画面からでも USB ジョイスティックで制御可能)</translation>
+    </message>
+    <message>
+      <source>UP</source>
+      <translation>上へ</translation>
+    </message>
+    <message>
+      <source>LEFT</source>
+      <translation>左</translation>
+    </message>
+    <message>
+      <source>STOP</source>
+      <translation>停止</translation>
+    </message>
+    <message>
+      <source>RIGHT</source>
+      <translation>右</translation>
+    </message>
+    <message>
+      <source>DOWN</source>
+      <translation>下へ</translation>
+    </message>
+    <message>
+      <source>Camera control</source>
+      <translation>カメラ制御</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>ホーム</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>ズームイン</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>ズームアウト</translation>
+    </message>
+    <message>
+      <source>Snapshot</source>
+      <translation>スナップショット</translation>
+    </message>
+    <message>
+      <source>Record</source>
+      <translation>記録</translation>
+    </message>
+    <message>
+      <source>Stop Record</source>
+      <translation>記録の停止</translation>
+    </message>
+  </context>
+  <context>
+    <name>RTCMSettings</name>
+    <message>
+      <source>General</source>
+      <translation>一般</translation>
+    </message>
+    <message>
+      <source>RTCM Source:</source>
+      <translation>RTCM ソース:</translation>
+    </message>
+    <message>
+      <source>RTCM Max Hz:</source>
+      <translation>RTCM 最大 Hz:</translation>
+    </message>
+    <message>
+      <source> RTCM Source</source>
+      <translation>RTCMソース</translation>
+    </message>
+  </context>
+  <context>
+    <name>geoFenceSettings</name>
+    <message>
+      <source>Select Geozone File</source>
+      <translation>Geozone ファイルの選択</translation>
+    </message>
+    <message>
+      <source>GeoAwareness Settings</source>
+      <translation>地理認識設定</translation>
+    </message>
+    <message>
+      <source>Set Alarm Distance (meters) </source>
+      <translation>アラーム距離の設定 (メートル)</translation>
+    </message>
+    <message>
+      <source>Select GeoAwareness Data Type</source>
+      <translation>GeoAwareness データ タイプの選択</translation>
+    </message>
+    <message>
+      <source>Application Load/Save Path</source>
+      <translation>アプリケーションのロード/保存パス</translation>
+    </message>
+    <message>
+      <source>Browse</source>
+      <translation>閲覧する</translation>
+    </message>
+    <message>
+      <source>Get Online GeoAwareness </source>
+      <translation>オンラインで地理認識を取得する</translation>
+    </message>
+  </context>
+  <context>
+    <name>UASWarning</name>
+    <message>
+      <source>PreArm: Compass not calibrated</source>
+      <translation>アーム前チェック：コンパスがキャリブレーションされていません</translation>
+    </message>
+  </context>
+  <context>
+    <name>APMCopterMode</name>
+    <message>
+      <source>Altitude Hold</source>
+      <translation>高度維持</translation>
     </message>
   </context>
 </TS>

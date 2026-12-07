@@ -4471,7 +4471,17 @@ Click Ok to start the auto-tuning process.
       <source>Function</source>
       <translation>기능</translation>
     </message>
-  </context>
+
+    <message>
+      <source>Cycle Count</source>
+      <translation>충전 횟수</translation>
+    </message>
+
+    <message>
+      <source>cycles</source>
+      <translation>회</translation>
+    </message>
+</context>
   <context>
     <name>BlankPlanCreator</name>
     <message>
@@ -7877,7 +7887,12 @@ Click Ok to start the auto-tuning process.
       <source>Enable YellowScan LiDAR</source>
       <translation>YellowScan LiDAR 사용</translation>
     </message>
-  </context>
+
+    <message>
+      <source>GoTo Altitude Reference</source>
+      <translation>GoTo 고도 참조</translation>
+    </message>
+</context>
   <context>
     <name>GeoFenceController</name>
     <message>
@@ -10520,6 +10535,16 @@ Click Ok to start the auto-tuning process.
       <source>Station Setup</source>
       <translation>스테이션 설정</translation>
     </message>
+
+    <message>
+      <source>AlesQGC Smart Controller v1.0</source>
+      <translation>AlesQGC 스마트 컨트롤러 v1.0</translation>
+    </message>
+
+    <message>
+      <source>Unknown</source>
+      <translation>알 수 없음</translation>
+    </message>
 </context>
   <context>
     <name>MainStatusIndicator</name>
@@ -10641,6 +10666,16 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/ui/toolbar/MainStatusIndicator.qml" line="343"/>
         <source>Edit Parameter</source>
         <translation>매개변수 편집</translation>
+    </message>
+
+    <message>
+      <source>Parachute</source>
+      <translation>낙하산</translation>
+    </message>
+
+    <message>
+      <source>Deploy parachute now?</source>
+      <translation>지금 낙하산을 전개하시겠습니까?</translation>
     </message>
 </context>
   <context>
@@ -21175,6 +21210,31 @@ Confirm change?</source>
     <source>SAFE-T Station</source>
     <translation>SAFE-T 스테이션</translation>
   </message>
+
+    <message>
+      <source>Yellow Scan</source>
+      <translation>노란색 스캔</translation>
+    </message>
+
+    <message>
+      <source>Payload</source>
+      <translation>임무장비</translation>
+    </message>
+
+    <message>
+      <source>Microhard</source>
+      <translation>마이크로하드</translation>
+    </message>
+
+    <message>
+      <source>Rajant</source>
+      <translation>라잔트</translation>
+    </message>
+
+    <message>
+      <source>DoodleLab</source>
+      <translation>DoodleLab</translation>
+    </message>
 </context>
 <context>
 
@@ -21357,6 +21417,16 @@ Confirm change?</source>
       <location filename="../custom/res/Custom/FlightDisplay/FlyViewOverlay.qml" line="772"/>
       <source>Searchlight</source>
       <translation>서치라이트</translation>
+    </message>
+
+    <message>
+      <source>OFF</source>
+      <translation>꺼짐</translation>
+    </message>
+
+    <message>
+      <source>ON</source>
+      <translation>켜짐</translation>
     </message>
 </context>
 <context>
@@ -32548,6 +32618,124 @@ hovering</source><translation>GoTo: 목표점에 도착하여
       <location filename="../custom/src/YS/YSManager.cpp" line="905"/>
       <source>OK</source>
       <translation>정상</translation>
+    </message>
+  </context>
+  <context>
+    <name>PayloadSettings</name>
+    <message>
+      <source>Payload</source>
+      <translation>임무장비</translation>
+    </message>
+    <message>
+      <source>Select a payload type and its IP address, then Connect.</source>
+      <translation>페이로드 유형과 해당 IP 주소를 선택한 다음 연결을 선택하세요.</translation>
+    </message>
+    <message>
+      <source>Payload type</source>
+      <translation>페이로드 유형</translation>
+    </message>
+    <message>
+      <source>Gremsy Lynx</source>
+      <translation>그렘시 링크스</translation>
+    </message>
+    <message>
+      <source>NextVision DragonEye2</source>
+      <translation>다음Vision DragonEye2</translation>
+    </message>
+    <message>
+      <source>IP address</source>
+      <translation>IP 주소</translation>
+    </message>
+    <message>
+      <source>Disconnect</source>
+      <translation>연결 끊기</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>연결하다</translation>
+    </message>
+    <message>
+      <source>Connected</source>
+      <translation>연결됨</translation>
+    </message>
+    <message>
+      <source>Connecting…</source>
+      <translation>연결 중…</translation>
+    </message>
+    <message>
+      <source>Cannot connect</source>
+      <translation>연결할 수 없습니다</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>연결되지 않음</translation>
+    </message>
+    <message>
+      <source>RTSP: </source>
+      <translation>RTSP:</translation>
+    </message>
+    <message>
+      <source>Attitude   Pitch %1°   Yaw %2°</source>
+      <translation>자세 피치 %1° 요 %2°</translation>
+    </message>
+    <message>
+      <source>Gimbal control  (also controllable by USB joystick from any screen)</source>
+      <translation>짐벌 제어(모든 화면에서 USB 조이스틱으로도 제어 가능)</translation>
+    </message>
+    <message>
+      <source>UP</source>
+      <translation>위로</translation>
+    </message>
+    <message>
+      <source>LEFT</source>
+      <translation>왼쪽</translation>
+    </message>
+    <message>
+      <source>STOP</source>
+      <translation>중지</translation>
+    </message>
+    <message>
+      <source>RIGHT</source>
+      <translation>오른쪽</translation>
+    </message>
+    <message>
+      <source>DOWN</source>
+      <translation>아래로</translation>
+    </message>
+    <message>
+      <source>Camera control</source>
+      <translation>카메라 제어</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>홈</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>확대</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>축소</translation>
+    </message>
+    <message>
+      <source>Snapshot</source>
+      <translation>스냅샷</translation>
+    </message>
+    <message>
+      <source>Record</source>
+      <translation>기록</translation>
+    </message>
+    <message>
+      <source>Stop Record</source>
+      <translation>녹화 중지</translation>
+    </message>
+  </context>
+  <context>
+    <name>UASWarning</name>
+    <message>
+      <source>PreArm: Compass not calibrated</source>
+      <translation>시동 전 점검: 나침반이 보정되지 않았습니다</translation>
     </message>
   </context>
 </TS>
