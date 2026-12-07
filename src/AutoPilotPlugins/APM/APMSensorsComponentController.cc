@@ -74,6 +74,33 @@ APMSensorsComponentController::APMSensorsComponentController(void)
         qWarning() << "Sensors component is missing";
     }
 
+    _answerTimer.setSingleShot(true);
+    _answerTimer.setInterval(_answerTimeoutMsecs);
+    connect(&_answerTimer, &QTimer::timeout, this, &APMSensorsComponentController::_answerTimeout);
+}
+
+/// A calibration was requested: it fails if the vehicle shows no sign of it in time
+void APMSensorsComponentController::_startAnswerTimeout(void)
+{
+    _calStarted = false;
+    _answerTimer.start();
+}
+
+/// The vehicle answered the start of the calibration (accepted it or sent its first step)
+void APMSensorsComponentController::_vehicleAnswered(void)
+{
+    _calStarted = true;
+    _answerTimer.stop();
+}
+
+void APMSensorsComponentController::_answerTimeout(void)
+{
+    if (_calTypeInProgress == CalTypeNone) {
+        return;
+    }
+    qCDebug(APMSensorsComponentControllerLog) << "No answer from the vehicle, calibration type" << _calTypeInProgress;
+    _appendStatusLog(tr("The vehicle did not answer. Try again, or restart the vehicle."));
+    _stopCalibration(StopCalibrationFailed);
 }
 
 APMSensorsComponentController::~APMSensorsComponentController()
@@ -150,6 +177,11 @@ void APMSensorsComponentController::_resetInternalState(void)
 
 void APMSensorsComponentController::_stopCalibration(APMSensorsComponentController::StopCalibrationCode code)
 {
+    _answerTimer.stop();
+    // a compass command result still to come belongs to this calibration only
+    _magCalProbePending = false;
+    _magCalStartPending = false;
+    disconnect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult);
     disconnect(qgcApp()->toolbox()->mavlinkProtocol(), &MAVLinkProtocol::messageReceived, this, &APMSensorsComponentController::_mavlinkMessageReceived);
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(true);
 
@@ -176,7 +208,7 @@ void APMSensorsComponentController::_stopCalibration(APMSensorsComponentControll
     _waitingForCancel = false;
     emit waitingForCancelChanged();
 
-    _refreshParams();
+    _refreshParams(_calTypeInProgress);
     
     switch (code) {
     case StopCalibrationSuccess:
@@ -207,75 +239,96 @@ void APMSensorsComponentController::_stopCalibration(APMSensorsComponentControll
 void APMSensorsComponentController::_mavCommandResult(int vehicleId, int component, int command, int result, bool noReponseFromVehicle)
 {
     Q_UNUSED(component);
-    Q_UNUSED(noReponseFromVehicle);
 
     if (_vehicle->id() != vehicleId) {
         return;
     }
 
     if (command == MAV_CMD_DO_CANCEL_MAG_CAL) {
+        // Only the probe sent by calibrateCompass() starts a calibration: the result of a user cancel is not a start
+        if (!_magCalProbePending) {
+            return;
+        }
+        _magCalProbePending = false;
+        if (result != MAV_RESULT_ACCEPTED) {
+            // No onboard compass calibration, or no answer: end it, it would otherwise stay "in progress"
+            qCDebug(APMSensorsComponentControllerLog) << "Onboard compass calibration probe failed, result" << result << "no response" << noReponseFromVehicle;
+            _appendStatusLog(noReponseFromVehicle ? tr("The vehicle did not answer. Try again, or restart the vehicle.")
+                                                  : tr("The vehicle refused to start the calibration."));
+            _stopCalibration(StopCalibrationFailed);
+            return;
+        }
+
+        // Onboard mag cal is supported
+        _calTypeInProgress = CalTypeOnboardCompass;
+        _rgCompassCalProgress[0] = 0;
+        _rgCompassCalProgress[1] = 0;
+        _rgCompassCalProgress[2] = 0;
+        _rgCompassCalComplete[0] = false;
+        _rgCompassCalComplete[1] = false;
+        _rgCompassCalComplete[2] = false;
+
+        _startLogCalibration();
+        uint8_t compassBits = 0;
+        bool    compassFound = false;
+        const char* devIdParams[3] = { "COMPASS_DEV_ID", "COMPASS_DEV_ID2", "COMPASS_DEV_ID3" };
+        const char* useParams[3]   = { "COMPASS_USE",    "COMPASS_USE2",    "COMPASS_USE3" };
+        for (int i = 0; i < 3; i++) {
+            const bool present = getParameterFact(FactSystem::defaultComponentId, QString::fromLatin1(devIdParams[i]))->rawValue().toInt() > 0;
+            compassFound |= present;
+            if (present && getParameterFact(FactSystem::defaultComponentId, QString::fromLatin1(useParams[i]))->rawValue().toBool()) {
+                compassBits |= 1 << i;
+                qCDebug(APMSensorsComponentControllerLog) << "Performing onboard compass cal for compass" << i + 1;
+            } else {
+                _rgCompassCalComplete[i] = true;
+                _rgCompassCalSucceeded[i] = true;
+                _rgCompassCalFitness[i] = 0;
+            }
+        }
+
+        if (compassBits == 0) {
+            // A mask of 0 means "all compasses" to the vehicle: never send it. Every COMPASS_DEV_IDn = 0 means the
+            // vehicle found no compass (it refuses the start); found but all COMPASS_USEn = 0 means none is in use.
+            _appendStatusLog(compassFound ? tr("No compass is in use. Turn on a compass (COMPASS_USE) and try again.")
+                                          : tr("No compass found. Check the compass connection and restart the vehicle."));
+            _stopCalibration(StopCalibrationFailed);
+            return;
+        }
+
+        // We bump up the fitness value so calibration will always succeed
+        Fact* compassCalFitness = getParameterFact(FactSystem::defaultComponentId, _compassCalFitnessParam);
+        _restoreCompassCalFitness = true;
+        _previousCompassCalFitness = compassCalFitness->rawValue().toFloat();
+        getParameterFact(FactSystem::defaultComponentId, _compassCalFitnessParam)->setRawValue(100.0);
+
+        _appendStatusLog(tr("Rotate the vehicle randomly around all axes until the progress bar fills all the way to the right ."));
+        _magCalStartPending = true;
+        _vehicle->sendMavCommand(_vehicle->defaultComponentId(),
+                                 MAV_CMD_DO_START_MAG_CAL,
+                                 false,         // showError: a refusal ends the calibration with its own text
+                                 compassBits,   // which compass(es) to calibrate
+                                 0,             // no retry on failure
+                                 1,             // save values after complete
+                                 0,             // no delayed start
+                                 0);            // no auto-reboot
+    } else if (command == MAV_CMD_DO_START_MAG_CAL) {
+        if (!_magCalStartPending) {
+            return;
+        }
+        _magCalStartPending = false;
         disconnect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult);
         if (result == MAV_RESULT_ACCEPTED) {
-            // Onboard mag cal is supported
-            _calTypeInProgress = CalTypeOnboardCompass;
-            _rgCompassCalProgress[0] = 0;
-            _rgCompassCalProgress[1] = 0;
-            _rgCompassCalProgress[2] = 0;
-            _rgCompassCalComplete[0] = false;
-            _rgCompassCalComplete[1] = false;
-            _rgCompassCalComplete[2] = false;
-
-            _startLogCalibration();
-            uint8_t compassBits = 0;
-            if (getParameterFact(FactSystem::defaultComponentId, QStringLiteral("COMPASS_DEV_ID"))->rawValue().toInt() > 0 &&
-                    getParameterFact(FactSystem::defaultComponentId, QStringLiteral("COMPASS_USE"))->rawValue().toBool()) {
-                compassBits |= 1 << 0;
-                qCDebug(APMSensorsComponentControllerLog) << "Performing onboard compass cal for compass 1";
-            } else {
-                _rgCompassCalComplete[0] = true;
-                _rgCompassCalSucceeded[0] = true;
-                _rgCompassCalFitness[0] = 0;
-            }
-            if (getParameterFact(FactSystem::defaultComponentId, QStringLiteral("COMPASS_DEV_ID2"))->rawValue().toInt() > 0 &&
-                    getParameterFact(FactSystem::defaultComponentId, QStringLiteral("COMPASS_USE2"))->rawValue().toBool()) {
-                compassBits |= 1 << 1;
-                qCDebug(APMSensorsComponentControllerLog) << "Performing onboard compass cal for compass 2";
-            } else {
-                _rgCompassCalComplete[1] = true;
-                _rgCompassCalSucceeded[1] = true;
-                _rgCompassCalFitness[1] = 0;
-            }
-            if (getParameterFact(FactSystem::defaultComponentId, QStringLiteral("COMPASS_DEV_ID3"))->rawValue().toInt() > 0 &&
-                    getParameterFact(FactSystem::defaultComponentId, QStringLiteral("COMPASS_USE3"))->rawValue().toBool()) {
-                compassBits |= 1 << 2;
-                qCDebug(APMSensorsComponentControllerLog) << "Performing onboard compass cal for compass 3";
-            } else {
-                _rgCompassCalComplete[2] = true;
-                _rgCompassCalSucceeded[2] = true;
-                _rgCompassCalFitness[2] = 0;
-            }
-
-            // We bump up the fitness value so calibration will always succeed
-            Fact* compassCalFitness = getParameterFact(FactSystem::defaultComponentId, _compassCalFitnessParam);
-            _restoreCompassCalFitness = true;
-            _previousCompassCalFitness = compassCalFitness->rawValue().toFloat();
-            getParameterFact(FactSystem::defaultComponentId, _compassCalFitnessParam)->setRawValue(100.0);
-
-            _appendStatusLog(tr("Rotate the vehicle randomly around all axes until the progress bar fills all the way to the right ."));
-            _vehicle->sendMavCommand(_vehicle->defaultComponentId(),
-                                     MAV_CMD_DO_START_MAG_CAL,
-                                     true,          // showError
-                                     compassBits,   // which compass(es) to calibrate
-                                     0,             // no retry on failure
-                                     1,             // save values after complete
-                                     0,             // no delayed start
-                                     0);            // no auto-reboot
-
+            _vehicleAnswered();
+        } else {
+            qCDebug(APMSensorsComponentControllerLog) << "DO_START_MAG_CAL refused, result" << result << "no response" << noReponseFromVehicle;
+            _appendStatusLog(noReponseFromVehicle ? tr("The vehicle did not answer. Try again, or restart the vehicle.")
+                                                  : tr("The vehicle refused to start the calibration."));
+            _stopCalibration(StopCalibrationFailed);     // also restores COMPASS_CAL_FIT
         }
-    } else if (command == MAV_CMD_DO_START_MAG_CAL && result != MAV_RESULT_ACCEPTED) {
-        _restorePreviousCompassCalFitness();
     } else if (command == MAV_CMD_FIXED_MAG_CAL_YAW) {
         if (result == MAV_RESULT_ACCEPTED) {
+            _calStarted = true;
+            _refreshParams(CalTypeOnboardCompass);      // the north calibration runs without a calibration type
             _appendStatusLog(tr("Successfully completed"));
             _stopCalibration(StopCalibrationSuccessShowLog);
         } else {
@@ -289,16 +342,34 @@ void APMSensorsComponentController::calibrateCompass(void)
 {
     // First we need to determine if the vehicle support onboard compass cal. There isn't an easy way to
     // do this. A hack is to send the mag cancel command and see if it is accepted.
-    connect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult);
-    _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
+    _calStarted = false;
+    _magCalProbePending = true;
+    _magCalStartPending = false;
+    connect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult, Qt::UniqueConnection);
+    _sendMagCalProbe();
 
-    // Now we wait for the result to come back
+    // Now we wait for the result to come back (sendMavCommand reports no answer as a failed result)
+}
+
+/// Sends the DO_CANCEL_MAG_CAL probe. The cancel of a previous calibration may still wait for its answer: the
+/// probe would then be refused at once as a duplicate command (it looks like a refusal), so wait for it first.
+void APMSensorsComponentController::_sendMagCalProbe(void)
+{
+    if (!_magCalProbePending) {
+        return;
+    }
+    if (_vehicle->isMavCommandPending(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL)) {
+        QTimer::singleShot(500, this, &APMSensorsComponentController::_sendMagCalProbe);
+        return;
+    }
+    _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
 }
 
 void APMSensorsComponentController::calibrateCompassNorth(float lat, float lon, int mask)
 {
+    _calStarted = false;
     _startLogCalibration();
-    connect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult);
+    connect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult, Qt::UniqueConnection);
     _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_FIXED_MAG_CAL_YAW, true /* showError */, 0 /* north*/, mask, lat, lon);
 }
 
@@ -309,12 +380,12 @@ void APMSensorsComponentController::calibrateAccel(bool doSimpleAccelCal)
     if (doSimpleAccelCal) {
         _startLogCalibration();
         _calTypeInProgress = CalTypeAccelFast;
+        _startAnswerTimeout();
         _vehicle->startCalibration(Vehicle::CalibrationAPMAccelSimple);
         return;
     }
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(false);
-    _startVisualCalibration();
-    _cancelButton->setEnabled(false);
+    _startVisualCalibration();      // Cancel stays on (Simple UI): see cancelCalibration()
     _orientationCalAreaHelpText->setProperty("text", tr("Hold still in the current orientation and press Next when ready"));
 
     // Reset all progress indication
@@ -352,6 +423,7 @@ void APMSensorsComponentController::calibrateAccel(bool doSimpleAccelCal)
     emit orientationCalSidesInProgressChanged();
     _updateAndEmitShowOrientationCalArea(true);
 
+    _startAnswerTimeout();
     _vehicle->startCalibration(Vehicle::CalibrationAccel);
 }
 
@@ -365,6 +437,7 @@ void APMSensorsComponentController::calibrateMotorInterference(void)
     _appendStatusLog(tr("Raise the throttle slowly to between 50% ~ 75% (the props will spin!) for 5 ~ 10 seconds."));
     _appendStatusLog(tr("Quickly bring the throttle back down to zero"));
     _appendStatusLog(tr("Press the Next button to complete the calibration"));
+    _startAnswerTimeout();
     _vehicle->startCalibration(Vehicle::CalibrationAPMCompassMot);
 }
 
@@ -374,6 +447,7 @@ void APMSensorsComponentController::levelHorizon(void)
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(false);
     _startLogCalibration();
     _appendStatusLog(tr("Hold the vehicle in its level flight position."));
+    _startAnswerTimeout();
     _vehicle->startCalibration(Vehicle::CalibrationLevel);
 }
 
@@ -383,6 +457,7 @@ void APMSensorsComponentController::calibratePressure(void)
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(false);
     _startLogCalibration();
     _appendStatusLog(tr("Requesting pressure calibration..."));
+    _startAnswerTimeout();
     _vehicle->startCalibration(Vehicle::CalibrationAPMPressureAirspeed);
 }
 
@@ -392,6 +467,7 @@ void APMSensorsComponentController::calibrateGyro(void)
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(false);
     _startLogCalibration();
     _appendStatusLog(tr("Requesting gyro calibration..."));
+    _startAnswerTimeout();
     _vehicle->startCalibration(Vehicle::CalibrationGyro);
 }
 
@@ -418,19 +494,43 @@ void APMSensorsComponentController::_handleUASTextMessage(int uasId, int compId,
     qCDebug(APMSensorsComponentControllerLog) << originalMessageText << severity;
 }
 
-void APMSensorsComponentController::_refreshParams(void)
+/// Reads again the values the calibration of this type writes. It used to read every COMPASS_* and INS_* value
+/// (about 100) after any calibration end, also a refused one: the vehicle drops part of such a burst on a slow
+/// link and every value read 5 times in vain opened its own "Parameter read failed" message.
+void APMSensorsComponentController::_refreshParams(CalType_t calType)
 {
-    QStringList fastRefreshList;
-    
-    fastRefreshList << QStringLiteral("COMPASS_OFS_X") << QStringLiteral("COMPASS_OFS_X") << QStringLiteral("COMPASS_OFS_X")
-                    << QStringLiteral("INS_ACCOFFS_X") << QStringLiteral("INS_ACCOFFS_Y") << QStringLiteral("INS_ACCOFFS_Z");
-    foreach (const QString &paramName, fastRefreshList) {
-        _vehicle->parameterManager()->refreshParameter(FactSystem::defaultComponentId, paramName);
+    if (!_calStarted) {
+        return;     // the vehicle never started it: nothing changed
     }
-    
-    // Now ask for all to refresh
-    _vehicle->parameterManager()->refreshParametersPrefix(FactSystem::defaultComponentId, QStringLiteral("COMPASS_"));
-    _vehicle->parameterManager()->refreshParametersPrefix(FactSystem::defaultComponentId, QStringLiteral("INS_"));
+    _calStarted = false;
+
+    QStringList prefixes;
+    switch (calType) {
+    case CalTypeOnboardCompass:
+        prefixes << QStringLiteral("COMPASS_OFS") << QStringLiteral("COMPASS_DIA") << QStringLiteral("COMPASS_ODI")
+                 << QStringLiteral("COMPASS_SCALE") << QStringLiteral("COMPASS_ORIENT");
+        break;
+    case CalTypeCompassMot:
+        prefixes << QStringLiteral("COMPASS_MOT");
+        break;
+    case CalTypeAccel:
+    case CalTypeAccelFast:
+        prefixes << QStringLiteral("INS_ACCOFFS") << QStringLiteral("INS_ACC2OFFS") << QStringLiteral("INS_ACC3OFFS")
+                 << QStringLiteral("INS_ACCSCAL") << QStringLiteral("INS_ACC2SCAL") << QStringLiteral("INS_ACC3SCAL")
+                 << QStringLiteral("AHRS_TRIM");
+        break;
+    case CalTypeLevelHorizon:
+        prefixes << QStringLiteral("AHRS_TRIM");
+        break;
+    case CalTypeGyro:
+        prefixes << QStringLiteral("INS_GYROFFS") << QStringLiteral("INS_GYR2OFFS") << QStringLiteral("INS_GYR3OFFS");
+        break;
+    default:
+        break;      // barometer: no stored value the app shows
+    }
+    for (const QString& prefix: prefixes) {
+        _vehicle->parameterManager()->refreshParametersPrefix(FactSystem::defaultComponentId, prefix);
+    }
 }
 
 void APMSensorsComponentController::_updateAndEmitShowOrientationCalArea(bool show)
@@ -450,6 +550,13 @@ void APMSensorsComponentController::cancelCalibration(void)
 
     if (_calTypeInProgress == CalTypeOnboardCompass) {
         _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, true /* showError */);
+        _stopCalibration(StopCalibrationCancelled);
+    } else if (_calTypeInProgress == CalTypeAccel) {
+        // Simple UI: the six-position accelerometer calibration can be left at any step. ArduPilot has no sure cancel
+        // for it over MAVLink: ask it to stop and end here at once (the screen tells to restart the drone if it still
+        // asks for positions; a restart ends it and keeps the old calibration).
+        _vehicle->stopCalibration(false /* showError */);
+        _calStarted = false;            // nothing saved: no parameters to read again
         _stopCalibration(StopCalibrationCancelled);
     } else {
         _waitingForCancel = true;
@@ -517,9 +624,11 @@ void APMSensorsComponentController::_handleCommandAck(mavlink_message_t& message
         if (commandAck.command == MAV_CMD_PREFLIGHT_CALIBRATION) {
             switch (commandAck.result) {
             case MAV_RESULT_IN_PROGRESS:
+                _vehicleAnswered();
                 _appendStatusLog(tr("In progress"));
                 break;
             case MAV_RESULT_ACCEPTED:
+                _vehicleAnswered();
                 _appendStatusLog(tr("Successfully completed"));
                 _stopCalibration(StopCalibrationSuccessShowLog);
                 break;
@@ -527,6 +636,28 @@ void APMSensorsComponentController::_handleCommandAck(mavlink_message_t& message
                 _appendStatusLog(tr("Failed"));
                 _stopCalibration(StopCalibrationFailed);
                 break;
+            }
+        }
+    } else if (_calTypeInProgress == CalTypeAccel || _calTypeInProgress == CalTypeCompassMot) {
+        // These run on after the start is accepted (positions / throttle). A refused start used to be ignored, so the
+        // calibration waited for ever with Next and Cancel off.
+        mavlink_command_ack_t commandAck;
+        mavlink_msg_command_ack_decode(&message, &commandAck);
+
+        if (commandAck.command == MAV_CMD_PREFLIGHT_CALIBRATION) {
+            if (commandAck.result == MAV_RESULT_ACCEPTED || commandAck.result == MAV_RESULT_IN_PROGRESS) {
+                if (!_calStarted) {
+                    _vehicleAnswered();
+                }
+            } else if (!_calStarted) {
+                qCDebug(APMSensorsComponentControllerLog) << "Calibration start refused, type" << _calTypeInProgress << "result" << commandAck.result;
+                _appendStatusLog(tr("The vehicle refused to start the calibration."));
+                _stopCalibration(StopCalibrationFailed);
+            } else if (_calTypeInProgress == CalTypeCompassMot) {
+                // CompassMot answers only at its end: a failure there must not be left to Next, which means success
+                qCDebug(APMSensorsComponentControllerLog) << "CompassMot failed, result" << commandAck.result;
+                _appendStatusLog(tr("Failed"));
+                _stopCalibration(StopCalibrationFailed);
             }
         }
     }
@@ -616,6 +747,7 @@ void APMSensorsComponentController::_handleCommandLong(mavlink_message_t& messag
     mavlink_msg_command_long_decode(&message, &commandLong);
 
     if (commandLong.command == MAV_CMD_ACCELCAL_VEHICLE_POS) {
+        _vehicleAnswered();
         switch (static_cast<ACCELCAL_VEHICLE_POS>(static_cast<int>(commandLong.param1))) {
         case ACCELCAL_VEHICLE_POS_LEVEL:
             if (!_orientationCalDownSideInProgress) {
@@ -711,6 +843,7 @@ void APMSensorsComponentController::_mavlinkMessageReceived(LinkInterface* link,
         break;
     case MAVLINK_MSG_ID_COMPASSMOT_STATUS:
         if (_calTypeInProgress == CalTypeCompassMot) {
+            _vehicleAnswered();
             mavlink_compassmot_status_t st;
             mavlink_msg_compassmot_status_decode(&message, &st);
             _compassMotThrottle     = st.throttle / 10.0;     // 0..1000 → %

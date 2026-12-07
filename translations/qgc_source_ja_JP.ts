@@ -2990,6 +2990,22 @@ Click Ok to start calibration.</source>
   <context>
     <name>APMSensorsComponentController</name>
     <message>
+      <source>The vehicle did not answer. Try again, or restart the vehicle.</source>
+      <translation>機体から応答がありません。もう一度試すか、機体を再起動してください。</translation>
+    </message>
+    <message>
+      <source>The vehicle refused to start the calibration.</source>
+      <translation>機体がキャリブレーションの開始を拒否しました。</translation>
+    </message>
+    <message>
+      <source>No compass is in use. Turn on a compass (COMPASS_USE) and try again.</source>
+      <translation>使用中のコンパスがありません。コンパスの使用（COMPASS_USE）をオンにして、もう一度試してください。</translation>
+    </message>
+    <message>
+      <source>No compass found. Check the compass connection and restart the vehicle.</source>
+      <translation>コンパスが見つかりません。コンパスの接続を確認し、機体を再起動してください。</translation>
+    </message>
+    <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="186"/>
       <source>Calibration complete</source>
       <translation>キャリブレーション完了</translation>

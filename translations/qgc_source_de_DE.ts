@@ -2986,6 +2986,22 @@ Click Ok to start calibration.</source>
   <context>
     <name>APMSensorsComponentController</name>
     <message>
+      <source>The vehicle did not answer. Try again, or restart the vehicle.</source>
+      <translation>Das Fluggerät antwortet nicht. Erneut versuchen oder das Fluggerät neu starten.</translation>
+    </message>
+    <message>
+      <source>The vehicle refused to start the calibration.</source>
+      <translation>Das Fluggerät hat den Start der Kalibrierung abgelehnt.</translation>
+    </message>
+    <message>
+      <source>No compass is in use. Turn on a compass (COMPASS_USE) and try again.</source>
+      <translation>Kein Kompass in Verwendung. Einen Kompass einschalten (COMPASS_USE) und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>No compass found. Check the compass connection and restart the vehicle.</source>
+      <translation>Kein Kompass gefunden. Kompassanschluss prüfen und das Fluggerät neu starten.</translation>
+    </message>
+    <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="186" />
       <source>Calibration complete</source>
       <translation>Kalibrierung abgeschlossen</translation>

@@ -10,6 +10,7 @@
 #pragma once
 
 #include <QObject>
+#include <QTimer>
 
 #include "UASInterface.h"
 #include "FactPanelController.h"
@@ -146,7 +147,11 @@ private:
     void _startLogCalibration               (void);
     void _startVisualCalibration            (void);
     void _appendStatusLog                   (const QString& text);
-    void _refreshParams                     (void);
+    void _refreshParams                     (CalType_t calType);
+    void _startAnswerTimeout                (void);
+    void _vehicleAnswered                   (void);
+    void _answerTimeout                     (void);
+    void _sendMagCalProbe                   (void);
     void _hideAllCalAreas                   (void);
     void _resetInternalState                (void);
     void _handleCommandAck                  (mavlink_message_t& message);
@@ -218,6 +223,15 @@ private:
 
     bool _restoreCompassCalFitness;
     float _previousCompassCalFitness;
+
+    // A calibration the vehicle refuses or never answers must end (it used to stay "in progress" for ever)
+    QTimer  _answerTimer;                       ///< no first answer from the vehicle in time = failed
+    bool    _magCalProbePending     = false;    ///< DO_CANCEL_MAG_CAL sent to find onboard compass calibration
+    bool    _magCalStartPending     = false;    ///< DO_START_MAG_CAL sent, waiting for its result
+    bool    _calStarted             = false;    ///< the vehicle accepted / answered: parameters may have changed
+    // ArduPilot runs gyro, level, barometer and the gyro part of an accel start synchronously and answers only at
+    // the end; its gyro calibration may take up to 30 s on a vehicle that is not still.
+    static const int _answerTimeoutMsecs = 40000;
     static const char* _compassCalFitnessParam;
     
     static const int _supportedFirmwareCalVersion = 2;

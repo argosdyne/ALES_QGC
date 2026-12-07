@@ -2994,6 +2994,22 @@ Click Ok to start calibration.</source>
   <context>
     <name>APMSensorsComponentController</name>
     <message>
+      <source>The vehicle did not answer. Try again, or restart the vehicle.</source>
+      <translation>無人機沒有回應。請再試一次，或重新啟動無人機。</translation>
+    </message>
+    <message>
+      <source>The vehicle refused to start the calibration.</source>
+      <translation>無人機拒絕開始校準。</translation>
+    </message>
+    <message>
+      <source>No compass is in use. Turn on a compass (COMPASS_USE) and try again.</source>
+      <translation>沒有使用中的指南針。請開啟指南針（COMPASS_USE）後再試一次。</translation>
+    </message>
+    <message>
+      <source>No compass found. Check the compass connection and restart the vehicle.</source>
+      <translation>找不到指南針。請檢查指南針連接並重新啟動無人機。</translation>
+    </message>
+    <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="186"/>
       <source>Calibration complete</source>
       <translation>校正完成</translation>
