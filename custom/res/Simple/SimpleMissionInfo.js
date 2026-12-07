@@ -170,6 +170,23 @@ function maxDistanceFrom(home, lists) {
     return m
 }
 
+// S39 rally legs as one line for the zone check: a return flies from home or from the route's last point to the nearest
+// rally point (code review round 4 #5, code review 7 cut V5-b). Every joint of the line is such a leg (or one back):
+// home, R1, last, R1, home, R2, last, R2, home. No home / no last point: those legs are left out.
+function rallyLegs(home, last, rallies) {
+    var path = []
+    var h = goodCoord(home) ? home : null, e = goodCoord(last) ? last : null
+    for (var i = 0; rallies && i < rallies.length; i++) {
+        var r = rallies[i]
+        if (!goodCoord(r)) continue
+        if (h) path.push(h)
+        path.push(r)
+        if (e) { path.push(e); path.push(r) }
+    }
+    if (h && path.length > 0) path.push(h)
+    return path
+}
+
 // highest planned height above home over all items (simple altitudes, survey / corridor distance to surface, structure top)
 function maxHeight(mission) {
     var m = 0

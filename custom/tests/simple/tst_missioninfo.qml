@@ -165,6 +165,23 @@ TestCase {
         verify(isNaN(MissionInfo.maxDistanceFrom(pc(0, 0), [transects])), "home at 0,0 is no home")
         compare(MissionInfo.maxDistanceFrom(home, []), 0)
     }
+    // S39 rally legs (code review 7 cut V5-b): every joint is home-R or last-R, never home-last or R1-R2
+    function test_rally_legs() {
+        function pc(x, y) { return { latitude: y, longitude: x, isValid: true, distanceTo: function() { return 0 } } }
+        var home = pc(1, 1), last = pc(5, 5), r1 = pc(9, 1), r2 = pc(1, 9)
+        var p = MissionInfo.rallyLegs(home, last, [r1, r2])
+        compare(p.length, 9)
+        for (var i = 1; i < p.length; i++) {
+            var a = p[i - 1], b = p[i]
+            var rally = (a === r1 || a === r2) ? a : b, other = rally === a ? b : a
+            verify((rally === r1 || rally === r2) && (other === home || other === last), "leg " + i + " is home/last to a rally point")
+        }
+        verify(p.indexOf(last) >= 0, "the way from the route's last point is checked")
+        compare(MissionInfo.rallyLegs(null, last, [r1]).length, 3, "no home: R-last-R only")
+        compare(MissionInfo.rallyLegs(home, null, [r1]).length, 3, "no route: home-R-home")
+        compare(MissionInfo.rallyLegs(home, last, []).length, 0)
+        compare(MissionInfo.rallyLegs(home, last, [pc(0, 0), null]).length, 0, "bad rally points left out")
+    }
     // ---- abnormal: damaged or unexpected items (a broken .plan, a plan from another QGC)
     function test_abnormal_items() {
         var odd = [null, undefined, {}, { isSimpleItem: true }, { isSimpleItem: true, command: "16" },

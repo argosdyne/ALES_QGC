@@ -45,21 +45,12 @@ SPanel {
     // last point, which also flies to the nearest rally point: the way from the last point is checked too (code review
     // 7, cut V5-b). Every joint of the line is a leg the drone may fly: home, R, last, R, home, R2, last, R2, home ...
     readonly property var  _rallyPath: {
-        var path = []
         var pts = plan && plan.rallyPointController ? plan.rallyPointController.points : null
-        if (!pts || pts.count === 0) return path
-        var home = _home
+        if (!pts || pts.count === 0) return []
         var t = route ? route : survey ? survey.visualTransectPoints : []
-        var last = t.length > 0 ? t[t.length - 1] : null
-        for (var i = 0; i < pts.count; i++) {
-            var p = pts.get(i)
-            if (!p || !p.coordinate || !p.coordinate.isValid) continue
-            if (home) path.push(home)
-            path.push(p.coordinate)
-            if (last) { path.push(last); path.push(p.coordinate) }
-        }
-        if (home && path.length > 0) path.push(home)
-        return path
+        var rallies = []
+        for (var i = 0; i < pts.count; i++) { var p = pts.get(i); if (p && p.coordinate && p.coordinate.isValid) rallies.push(p.coordinate) }
+        return MissionInfo.rallyLegs(_home, t.length > 0 ? t[t.length - 1] : null, rallies)
     }
     // S39 Distance: the farthest flown point (every route point incl. survey turnarounds and the structure orbit, every
     // rally point) from the drone's home, the planned home only without a drone (code review round 5 #11)
