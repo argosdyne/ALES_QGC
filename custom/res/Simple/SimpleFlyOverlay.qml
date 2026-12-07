@@ -25,8 +25,10 @@ Item {
     // stopped Go here, and only where the classic showContinueMission allows it (mission confirmed, not on its last
     // item, no Go here in progress). Code review max finding 2: Resume flew the mission out again from a paused
     // failsafe return.
+    // not while the link is lost: the retried command could still arrive late and pull the drone out of a failsafe
+    // return (code review 8 #5)
     readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused
-                                       && !!_guided && _guided.showContinueMission
+                                       && !!_guided && _guided.showContinueMission && !vs.lost
     readonly property real _W:      width
     readonly property real _H:      height
 
@@ -150,7 +152,8 @@ Item {
     // Layer rule 1: a critical alert closes confirm sheets; so does a lost link on the ground (nothing can be sent)
     function _closeConfirmSheet() {
         if ((vs.critical || vs.lost) && (fly.sheet === "takeoff" || fly.sheet === "mission" || fly.sheet === "rtl" || fly.sheet === "land"
-                                         || fly.sheet === "gohere" || fly.sheet === "sethome" || fly.sheet === "altitude")) fly.closeSheet()
+                                         || fly.sheet === "gohere" || fly.sheet === "sethome" || fly.sheet === "altitude"
+                                         || fly.sheet === "more")) fly.closeSheet()     // S78 More: hold-to-stop, speed, home (round 8 #5)
         // Go here / change altitude only while flying (not returning, landing or on the ground)
         if (vs.state !== "flying" && (fly.sheet === "gohere" || fly.sheet === "altitude")) fly.closeSheet()
         // ... and only while the classic rules allow them: a mission started from the RC or another GCS keeps the
@@ -522,6 +525,7 @@ Item {
         visible: active && vs.present && !fly.videoMain
         map: fly._map
         vehicle: fly._veh
+        lost: vs.lost
         onChangeTargetRequested: fly.toast(qsTr("Tap the map to choose a new point"))
         onRefused: fly.toast(qsTr("The drone did not accept Go here. It keeps doing what it was doing."), "danger")
         // chime + voice as well (Tuleap bug #36983); silent when Settings › General › Voice alerts is off
@@ -876,7 +880,7 @@ Item {
             title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead").arg(_kind).arg(_dist)
             detail: (_z && _z.zoneStatusName !== "" ? _z.zoneStatusName + " · " : "")
                     + (_lvl === 2 ? qsTr("Leave the zone: return home or fly back out.") : qsTr("Turn back or stop."))
-            actionText: _lvl === 2 ? qsTr("Return home") : ""
+            actionText: _lvl === 2 && !vs.lost ? qsTr("Return home") : ""     // nothing can be sent while the link is lost (round 8 #5)
             onAction: fly.openSheet("rtl")
         }
         // Battery warning (decision 2026-11-15): flying at 30 % or less shows a banner, not only the orange chip.

@@ -14,6 +14,7 @@ Rectangle {
     id: card
     property var map:     null
     property var vehicle: null
+    property bool lost:   false             // link lost: Stop / Continue / Cancel would change the card, not the drone (round 8 #5)
     signal changeTargetRequested()
     signal arrived()
     signal refused()
@@ -150,11 +151,13 @@ Rectangle {
         SButton {
             designHeight: 76; textSize: 26
             kind: card.paused ? "primary" : "secondary"
+            enabled_: !card.lost
             text: card.paused ? qsTr("Continue") : qsTr("Change target")
             onClicked: card.paused ? card.resume() : card.changeTargetRequested()
         }
         SButton {
             designHeight: 76; textSize: 26
+            enabled_: !card.lost
             text: card.paused ? qsTr("Cancel") : qsTr("Stop")
             onClicked: card.paused ? card.map.clearGotoProgress() : card.stop()
         }
