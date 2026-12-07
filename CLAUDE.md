@@ -540,4 +540,9 @@ Reply to the user in Korean unless they write in English.
    overlap fixed in 0c86df268 (abortCalibration also ends #336's answer timer and compass probe). Round-7 cut items
    (V19-b, V5-b, V19-a, V11-b, V3-b, V3-a; V15-a was already fixed by #11) and pre-existing V16-b (CompassMot stop waits
    for the drone) / V17-b (log download on vehicle change) fixed, ad27fcb60..d9e8ed0bc, Figma note 674:8108. Local, not
-   pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Next: push / tag (user), code-review round 8. State: `handoff.md` 3 "0-0".
+   pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Pushed, tag `simple_ui_v1_2026120801` (40a394b8f) CI green
+   = current test build. Code-review round 8 (max) = Fail 15.
+18. (2026-12-08) Round-8 15 fixed (38ef66e9f..8b590b334) + 9 of 10 cut items (d98d194a2..2a8552335), local, not pushed; Figma note
+   674:8108. L3 (RC RSSI 0 = no signal vs not reported) waits for the user. Signing: a paired sysid now refuses unsigned flight-state
+   messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
+   stored (rtspSignInHost / fpvSignInHost). Next: push / tag (user), L3, code-review round 9. State: `handoff.md` 3 "0-0".
