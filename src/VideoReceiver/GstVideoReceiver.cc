@@ -792,6 +792,7 @@ GstVideoReceiver::stop(void)
         GstPad* sinkpad;
         if ((sinkpad = gst_element_get_static_pad(_tee, "sink")) != nullptr) {
             gst_pad_remove_probe(sinkpad, _teeProbeId);
+            gst_object_unref(sinkpad);
             sinkpad = nullptr;
         }
         _teeProbeId = 0;
@@ -1727,11 +1728,13 @@ GstVideoReceiver::_addVideoSink(GstPad* pad)
     if (_decoderValve != nullptr) {
         // Extracing video size from source is more guaranteed
         GstPad* valveSrcPad = gst_element_get_static_pad(_decoderValve, "src");
-        GstCaps* valveSrcPadCaps = gst_pad_query_caps(valveSrcPad, nullptr);
-        GstStructure* s = gst_caps_get_structure(valveSrcPadCaps, 0);
+        GstCaps* valveSrcPadCaps = (valveSrcPad != nullptr) ? gst_pad_query_caps(valveSrcPad, nullptr) : nullptr;
+        GstStructure* s = (valveSrcPadCaps != nullptr && gst_caps_get_size(valveSrcPadCaps) > 0)
+                              ? gst_caps_get_structure(valveSrcPadCaps, 0)
+                              : nullptr;
 
         if (s != nullptr) {
-            gint width, height;
+            gint width = 0, height = 0;
             gst_structure_get_int(s, "width", &width);
             gst_structure_get_int(s, "height", &height);
             _dispatchSignal([this, width, height](){
@@ -1739,12 +1742,23 @@ GstVideoReceiver::_addVideoSink(GstPad* pad)
             });
         }
 
-        gst_caps_unref(caps);
-        caps = nullptr;
+        if (valveSrcPadCaps != nullptr) {
+            gst_caps_unref(valveSrcPadCaps);
+            valveSrcPadCaps = nullptr;
+        }
+        if (valveSrcPad != nullptr) {
+            gst_object_unref(valveSrcPad);
+            valveSrcPad = nullptr;
+        }
     } else {
         _dispatchSignal([this](){
             emit videoSizeChanged(QSize(0, 0));
         });
+    }
+
+    if (caps != nullptr) {
+        gst_caps_unref(caps);
+        caps = nullptr;
     }
 
     return true;

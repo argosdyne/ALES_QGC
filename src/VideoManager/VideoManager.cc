@@ -193,6 +193,19 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
     _videoReceiver[1] = toolbox->corePlugin()->createVideoReceiver(this);
     _videoReceiver[2] = toolbox->corePlugin()->createVideoReceiver(this);
 
+    for (int i = 0; i < kRestartBackoffReceivers; i++) {
+        _restartBackoffTimer[i].setSingleShot(true);
+        connect(&_restartBackoffTimer[i], &QTimer::timeout, this, [this, i]() {
+            qCInfo(VideoManagerLog) << "[VideoManager]" << "restart back-off elapsed"
+                    << "id" << i << "attempt" << _restartAttempts[i];
+            if (_restartViaRestartVideo[i]) {
+                _restartVideo(static_cast<unsigned>(i));
+            } else {
+                _startReceiver(static_cast<unsigned>(i));
+            }
+        });
+    }
+
     connect(_videoReceiver[0], &VideoReceiver::streamingChanged, this, [this](bool active){
         qCDebug(VideoManagerLog) << "[VideoManager]" << "video0 streamingChanged" << active;
         _streaming = active;
@@ -223,7 +236,7 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
         } else if (status == VideoReceiver::STATUS_INVALID_STATE) {
             // Already running
         } else {
-            _restartVideo(0);
+            _restartAfterStop(0, true);
         }
     });
 
@@ -234,12 +247,15 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
         if (status == VideoReceiver::STATUS_INVALID_URL) {
             qCDebug(VideoManagerLog) << "Invalid video URL. Not restarting";
         } else {
-            _startReceiver(0);
+            _restartAfterStop(0, false);
         }
     });
 
     connect(_videoReceiver[0], &VideoReceiver::decodingChanged, this, [this](bool active){
         qCDebug(VideoManagerLog) << "[VideoManager]" << "video0 decodingChanged" << active;
+        if (active) {
+            _resetRestartBackoff(0);
+        }
         _decoding = active;
         emit decodingChanged();
     });
@@ -303,7 +319,7 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
             } else if (status == VideoReceiver::STATUS_INVALID_STATE) {
                 // Already running
             } else {
-                _restartVideo(1);
+                _restartAfterStop(1, true);
             }
         });
 
@@ -314,9 +330,12 @@ VideoManager::setToolbox(QGCToolbox *toolbox)
                     << "video1.onStopComplete"
                     << "uri" << _videoUri[1];
             _videoStarted[1] = false;
-            _startReceiver(1);
+            _restartAfterStop(1, false);
         });
         connect(_videoReceiver[1], &VideoReceiver::decodingChanged, this, [this](bool active){
+            if (active) {
+                _resetRestartBackoff(1);
+            }
             qWarning().noquote() << "[VideoManager][THERMAL] decodingChanged"
                                  << "active=" << active
                                  << "uri=" << _videoUri[1]
@@ -1170,6 +1189,10 @@ VideoManager::_restartVideo(unsigned id)
                 << "receiver" << _videoReceiver[id];
     }
     qCDebug(VideoManagerLog) << "New Video URI " << newUri;
+    if (oldUri != newUri || oldLowLatencyStreaming != newLowLatencyStreaming) {
+        // New stream settings: retry right away rather than waiting out an old back-off.
+        _resetRestartBackoff(id);
+    }
     // FIXME: AV: use _updateSettings() result to check if settings were changed
     if (_videoStarted[id] && oldUri == newUri && oldLowLatencyStreaming == newLowLatencyStreaming) {
         qCDebug(VideoManagerLog) << "No sense to restart video streaming, skipped"  << id;
@@ -1199,6 +1222,7 @@ VideoManager::_forceRestartVideo(unsigned id)
     }
 
     _updateSettings(id);
+    _resetRestartBackoff(id);
     qCDebug(VideoManagerLog) << "[VideoManager]" << "forceRestartVideo"
             << "id" << id
             << "uri" << _videoUri[id]
@@ -1266,9 +1290,69 @@ VideoManager::_restartAllVideos()
 }
 
 //----------------------------------------------------------------------------------------
+// Restart a receiver after it stopped or failed to start. The first restart after a
+// stream that delivered frames is immediate (unchanged behaviour for user actions such
+// as photo/video switching). Consecutive restarts that never got a frame back off
+// 2 s, 4 s, 8 s, 16 s, then 20 s, so a dead stream no longer spins the pipeline.
+void
+VideoManager::_restartAfterStop(unsigned id, bool viaRestartVideo)
+{
+    if (id >= static_cast<unsigned>(kRestartBackoffReceivers)) {
+        if (viaRestartVideo) {
+            _restartVideo(id);
+        } else {
+            _startReceiver(id);
+        }
+        return;
+    }
+
+    if (_frameSinceStart[id]) {
+        _restartAttempts[id] = 0;
+    }
+    _frameSinceStart[id] = false;
+    if (_restartAttempts[id] < 1000) {
+        _restartAttempts[id]++;
+    }
+
+    int delayMs = 0;
+    if (_restartAttempts[id] > 1) {
+        const int shift = qMin(_restartAttempts[id] - 1, 5);
+        delayMs = qMin(1000 << shift, kRestartBackoffMaxMs);
+    }
+
+    if (delayMs == 0) {
+        if (viaRestartVideo) {
+            _restartVideo(id);
+        } else {
+            _startReceiver(id);
+        }
+        return;
+    }
+
+    qCInfo(VideoManagerLog) << "[VideoManager]" << "stream restarting without frames, back-off"
+            << "id" << id << "attempt" << _restartAttempts[id] << "delayMs" << delayMs;
+    _restartViaRestartVideo[id] = viaRestartVideo;
+    _restartBackoffTimer[id].start(delayMs);
+}
+
+void
+VideoManager::_resetRestartBackoff(unsigned id)
+{
+    if (id >= static_cast<unsigned>(kRestartBackoffReceivers)) {
+        return;
+    }
+    _frameSinceStart[id] = true;
+    _restartAttempts[id] = 0;
+    _restartBackoffTimer[id].stop();
+}
+
+//----------------------------------------------------------------------------------------
 void
 VideoManager::_startReceiver(unsigned id)
 {
+    if (id < static_cast<unsigned>(kRestartBackoffReceivers)) {
+        _restartBackoffTimer[id].stop();
+    }
 #if defined(QGC_GST_STREAMING)
     if(!_videoSettings->streamEnabled()->rawValue().toBool()) return;
     const QString source = _videoSettings->videoSource()->rawValue().toString();
