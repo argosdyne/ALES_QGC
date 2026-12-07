@@ -3894,6 +3894,22 @@ void Vehicle::_sendMavCommandFromList(int index)
     if (++_mavCommandList[index].tryCount > commandEntry.maxTries) {
         qCDebug(VehicleLog) << "_sendMavCommandFromList giving up after max retries" << rawCommandName;
         _mavCommandList.removeAt(index);
+        if (commandEntry.borrowedAckResult >= 0) {
+            // its answer was taken by the superseded entry before it (see _handleCommandAck): use that one
+            qCDebug(VehicleLog) << "No own ACK: using the one the superseded entry took" << rawCommandName << commandEntry.borrowedAckResult;
+            mavlink_command_ack_t ack = {};
+            ack.command = static_cast<uint16_t>(commandEntry.command);
+            ack.result  = static_cast<uint8_t>(commandEntry.borrowedAckResult);
+            if (commandEntry.ackHandlerInfo.resultHandler) {
+                (*commandEntry.ackHandlerInfo.resultHandler)(commandEntry.ackHandlerInfo.resultHandlerData, commandEntry.targetCompId, ack, MavCmdResultCommandResultOnly);
+            } else {
+                emit mavCommandResult(_id, commandEntry.targetCompId, commandEntry.command, ack.result, MavCmdResultCommandResultOnly);
+            }
+            if (commandEntry.showError && ack.result != MAV_RESULT_ACCEPTED) {
+                qgcApp()->showAppMessage(tr("%1 command failed (result %2)").arg(rawCommandName).arg(ack.result));
+            }
+            return;
+        }
         // An emergency stop whose ACK was taken by a superseded entry (or lost) while the drone shows disarmed in
         // its heartbeat did stop the motors: no false "did not respond" (code review round 5, cut V04)
         if (_isEmergencyStopEntry(commandEntry) && !_armed) {
@@ -4035,6 +4051,13 @@ void Vehicle::_handleCommandAck(mavlink_message_t& message)
     if (entryIndex != -1 && _mavCommandList[entryIndex].superseded) {
         // the late answer to a command an emergency stop replaced: not the stop's result
         if (ack.result != MAV_RESULT_IN_PROGRESS) {
+            // An ACK carries only (component, command): when the superseded command's own answer was lost, this one was
+            // the newer command's (a second Go here then showed "No answer" and hid a refusal). The newer entry keeps it
+            // and uses it if nothing else comes before it gives up. Never for an emergency stop (code review 8, cut F5).
+            const int liveIndex = _findMavCommandListEntryIndex(message.compid, static_cast<MAV_CMD>(ack.command), false);
+            if (liveIndex != -1 && !_isEmergencyStopEntry(_mavCommandList[liveIndex])) {
+                _mavCommandList[liveIndex].borrowedAckResult = ack.result;
+            }
             _mavCommandList.removeAt(entryIndex);
         }
         qCDebug(VehicleLog) << "ACK of a superseded command taken silently" << rawCommandName << ack.result;
