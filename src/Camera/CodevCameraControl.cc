@@ -109,6 +109,13 @@ static bool _isR3CameraModel(const QString& modelName)
             || modelName.contains(QStringLiteral("RHYTHM"), Qt::CaseInsensitive);
 }
 
+static bool _isSonyRlr1CameraModel(const QString& modelName)
+{
+    const QString model = modelName.trimmed();
+    return model.compare(QStringLiteral("RLR1"), Qt::CaseInsensitive) == 0
+            || model.compare(QStringLiteral("ILX-LR1"), Qt::CaseInsensitive) == 0;
+}
+
 // Sony R1 / LR1 / IR1 (and similar) ride CodevCameraControl but have no optical zoom.
 // CAMERA_INFORMATION may still advertise HAS_BASIC_ZOOM; optimistic R3 zoom UI would
 // then raise displayZoomLevel with no real lens motion.
@@ -437,7 +444,7 @@ void CodevCameraControl::_sendR3TimeZone()
     }
 
     mavlink_param_ext_set_t param{};
-    // SYSTEM_TIME is a UTC Unix timestamp; the camera uses TIME_ZONE for display.
+    // SYSTEM_TIME is a UTC Unix timestamp; R3 uses TIME_ZONE for display.
     const QByteArray timeZone = QTimeZone::systemTimeZoneId();
     if (timeZone.isEmpty() || timeZone.size() > MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN) {
         qWarning() << "Cannot send R3 system time zone:" << timeZone;
@@ -1532,6 +1539,8 @@ void CodevCameraControl::_parametersReady()
     if(fact) {
         if (_isR3CameraModel(modelName())) {
             QTimer::singleShot(1000, this, &CodevCameraControl::_startR3TimeSync);
+        } else if (_isSonyRlr1CameraModel(modelName())) {
+            fact->forceSetRawValue(QVariant(QByteArrayLiteral("UTC")));
         } else {
             fact->forceSetRawValue(QVariant(QTimeZone::systemTimeZoneId()));
         }
