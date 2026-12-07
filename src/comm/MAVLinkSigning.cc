@@ -43,6 +43,7 @@ namespace {
     // link vanished without a trace).
     std::bitset<256>            s_protectedSys[MAVLINK_COMM_NUM_BUFFERS];
     std::bitset<256>            s_dropLogged[MAVLINK_COMM_NUM_BUFFERS];
+    std::bitset<256>            s_otherKeySys[MAVLINK_COMM_NUM_BUFFERS];    ///< systems seen signing with another key
     // Systems that signed with our key on any link (this session, this key). Their autopilot must sign on every link:
     // a new link starts "not protected", so unsigned packets as system 1 / component 1 on another UDP port were taken
     // and the vehicle adopted that link (code review 7 #7). Cleared when the key changes.
@@ -153,6 +154,7 @@ void MAVLinkSigning::initChannel(uint8_t chan)
     s_mismatchLogged[chan] = false;
     s_protectedSys[chan].reset();
     s_dropLogged[chan].reset();
+    s_otherKeySys[chan].reset();
     _setState(chan, configureChannel(chan, self->_key) ? StateNotProtected : StateNoKey);
 }
 
@@ -164,6 +166,7 @@ void MAVLinkSigning::clearChannel(uint8_t chan)
     s_inUse[chan] = false;
     s_protectedSys[chan].reset();
     s_dropLogged[chan].reset();
+    s_otherKeySys[chan].reset();
     // Channel 0 keeps signing while a key exists: older code packs messages for the vehicle with the plain
     // mavlink_msg_*_pack() / _encode() (channel 0) and sends them on the vehicle link.
     if (chan == MAVLINK_COMM_0 && configureChannel(chan, instance()->_key)) {
@@ -188,6 +191,9 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
     if (!self->hasKey()) {
         // No key here, but the drone signs its packets: it was paired with another app / key and ignores our
         // unsigned commands, so show it as a key mismatch. Its telemetry is still shown.
+        if (isSigned && s_inUse[chan]) {
+            _markSystem(s_otherKeySys[chan], chan, msg.sysid);
+        }
         if (isSigned && s_inUse[chan] && s_state[chan] != StateKeyMismatch) {
             _setState(chan, StateKeyMismatch);
             if (!s_mismatchLogged[chan]) {
@@ -209,7 +215,8 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
 
     if (isSigned) {
         if (signatureMatches(msg, s_signing[chan].secret_key)) {
-            s_protectedSys[chan].set(msg.sysid);
+            s_otherKeySys[chan].reset(msg.sysid);
+            _markSystem(s_protectedSys[chan], chan, msg.sysid);
             s_pairedSys.set(msg.sysid);
             // The drone refuses a new signed stream more than 60 s older than its own signing time. Our timestamps
             // must follow the drone's clock when it is ahead of this tablet, on this channel and on channel 0, which
@@ -238,6 +245,7 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
         }
         // signed with another key
         if (!s_protectedSys[chan].test(msg.sysid)) {
+            _markSystem(s_otherKeySys[chan], chan, msg.sysid);
             if (s_state[chan] == StateProtected) {
                 // another drone on this link, paired with another app: shown, it ignores our commands anyway
                 if (!s_dropLogged[chan].test(msg.sysid)) {
@@ -275,6 +283,32 @@ uint64_t MAVLinkSigning::channelTimestamp(uint8_t chan)
 MAVLinkSigning::State MAVLinkSigning::channelState(uint8_t chan)
 {
     return chan < MAVLINK_COMM_NUM_BUFFERS ? s_state[chan] : StateNoKey;
+}
+
+// The state of one drone on a channel. The channel state is set by whichever system signed first: with two drones on
+// one UDP port, a drone signing with another key was shown Protected because the other drone was paired (code review
+// 7, cut V11-b).
+MAVLinkSigning::State MAVLinkSigning::systemState(uint8_t chan, uint8_t sysid)
+{
+    if (chan >= MAVLINK_COMM_NUM_BUFFERS || !s_inUse[chan]) {
+        return StateNoKey;
+    }
+    if (s_otherKeySys[chan].test(sysid)) {
+        return StateKeyMismatch;
+    }
+    if (!instance()->hasKey()) {
+        return StateNoKey;
+    }
+    return s_protectedSys[chan].test(sysid) ? StateProtected : StateNotProtected;
+}
+
+/// A system's state on the channel changed: listeners read systemState() again
+void MAVLinkSigning::_markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sysid)
+{
+    if (!set.test(sysid)) {
+        set.set(sysid);
+        emit instance()->channelStateChanged(chan, s_state[chan]);
+    }
 }
 
 bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
