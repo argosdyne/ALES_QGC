@@ -33,6 +33,45 @@ Flickable {
     property int chosen: -1
     property bool confirm: false
     property string done: ""
+    // The restart goes out only after the drone has sent back both new values: a PARAM_SET lost on the radio would
+    // otherwise be cut off by the reboot (its retries and "write failed" die with the Vehicle) and the drone would
+    // restart with the old frame (code review 7 #15). -1 = nothing to wait for.
+    property int  waitClass: -1
+    property int  waitType:  -1
+    readonly property bool saving: waitClass >= 0 || waitType >= 0
+    function apply() {
+        var f = frames[chosen]
+        var fc = p("FRAME_CLASS"), ft = p("FRAME_TYPE")
+        var setType = !!ft                                  // Y6 writes its own type (10) too, as before
+        waitClass = Number(fc.rawValue) !== f.c ? f.c : -1
+        waitType  = setType && Number(ft.rawValue) !== f.ty ? f.ty : -1
+        confirm = false; chosen = -1
+        done = qsTr("Saving the frame on the drone…")
+        if (waitClass >= 0) fc.value = f.c
+        if (waitType  >= 0) ft.value = f.ty
+        if (!saving) restartNow()                           // both values were already on the drone
+        else saveTimer.restart()
+    }
+    function restartNow() {
+        saveTimer.stop()
+        _veh.rebootVehicle()
+        done = qsTr("Frame saved. The drone restarts; then test each motor in Motors.")
+    }
+    function heard(isClass, value) {
+        if (isClass && waitClass >= 0 && Number(value) === waitClass) waitClass = -1
+        if (!isClass && waitType >= 0 && Number(value) === waitType) waitType = -1
+        if (saveTimer.running && !saving) restartNow()
+    }
+    Connections { target: fr.p("FRAME_CLASS"); ignoreUnknownSignals: true; function onVehicleUpdated(value) { fr.heard(true, value) } }
+    Connections { target: fr.p("FRAME_TYPE");  ignoreUnknownSignals: true; function onVehicleUpdated(value) { fr.heard(false, value) } }
+    Timer {
+        id: saveTimer
+        interval: 15000                                     // the parameter writer tries 5 times before it gives up
+        onTriggered: {
+            fr.waitClass = -1; fr.waitType = -1
+            fr.done = qsTr("The drone did not confirm the new frame, so it was not restarted. Check the link and try again.")
+        }
+    }
 
     Column {
         id: col
@@ -77,17 +116,10 @@ Flickable {
                             : qsTr("After choosing another frame the drone restarts and the motors must be tested (Motors).") }
                 Row {
                     spacing: SimpleTheme.px(12)
-                    SButton { visible: !fr.confirm; kind: "primary"; text: qsTr("Apply and restart"); enabled_: fr.chosen >= 0 && !!fr._veh && !fr._veh.armed
+                    SButton { visible: !fr.confirm; kind: "primary"; text: qsTr("Apply and restart"); enabled_: fr.chosen >= 0 && !!fr._veh && !fr._veh.armed && !fr.saving
                               onClicked: fr.confirm = true }
                     SButton { visible: fr.confirm; kind: "danger"; text: qsTr("Change and restart")
-                              onClicked: {
-                                  var f = fr.frames[fr.chosen]
-                                  fr.p("FRAME_CLASS").value = f.c
-                                  if (f.c !== 5 || fr.p("FRAME_TYPE")) fr.p("FRAME_TYPE").value = f.ty
-                                  fr._veh.rebootVehicle()
-                                  fr.done = qsTr("Frame saved. The drone restarts; then test each motor in Motors.")
-                                  fr.confirm = false; fr.chosen = -1
-                              } }
+                              onClicked: fr.apply() }
                     SButton { visible: fr.confirm; text: qsTr("Cancel"); onClicked: fr.confirm = false }
                 }
             }
