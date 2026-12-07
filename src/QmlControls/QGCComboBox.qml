@@ -32,6 +32,7 @@ T.ComboBox {
     rightPadding:   padding + (control.mirrored || !indicator || !indicator.visible ? 0 : indicator.width)
 
     property bool   centeredLabel:  false
+    property bool   leftAligned:    false
     property bool   sizeToContents: false
     property string alternateText:  ""
 
@@ -88,6 +89,7 @@ T.ComboBox {
             font:                   control.font
             color:                  control.currentIndex === index ? _qgcPal.buttonHighlightText : _qgcPal.buttonText
             verticalAlignment:      Text.AlignVCenter
+            horizontalAlignment:    control.leftAligned ? Text.AlignLeft : Text.AlignHCenter
         }
 
         background: Rectangle {
@@ -119,6 +121,7 @@ T.ComboBox {
             text:                       control.alternateText === "" ? control.currentText : control.alternateText
             font:                       control.font
             color:                      _qgcPal.text
+            horizontalAlignment:        control.leftAligned ? Text.AlignLeft : Text.AlignHCenter
         }
     }
 

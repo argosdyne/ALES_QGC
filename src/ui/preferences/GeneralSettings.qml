@@ -584,6 +584,7 @@ Rectangle {
                                     model:                  QGroundControl.settingsManager.appSettings.qLocaleLanguage.enumStrings
                                     currentIndex:           QGroundControl.settingsManager.appSettings.qLocaleLanguage.enumIndex
                                     visible:                QGroundControl.settingsManager.appSettings.qLocaleLanguage.visible
+                                    leftAligned:            true
 
                                     onActivated: {
                                         var selectedIndex = index
