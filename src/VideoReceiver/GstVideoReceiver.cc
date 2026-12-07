@@ -756,7 +756,18 @@ GstVideoReceiver::start(const QString& uri, unsigned timeout, int buffer)
                 gst_object_unref(_source);
                 _source = nullptr;
             }
+        } else {
+            // The elements were owned by the pipeline unref'd above and are freed now.
+            // Do not leave dangling pointers for a later stop() (e.g. one dispatched by a
+            // bus error posted during the failed state change).
+            _recorderValve = nullptr;
+            _decoderValve = nullptr;
+            _tee = nullptr;
+            _source = nullptr;
         }
+
+        // The tee probe (if added) went away with the tee.
+        _teeProbeId = 0;
 
         _dispatchSignal([this](){
             emit onStartComplete(STATUS_FAIL);
@@ -788,15 +799,16 @@ GstVideoReceiver::stop(void)
 
     qCDebug(VideoReceiverLog) << "Stopping" << _uri;
 
-    if (_teeProbeId != 0) {
+    // Only touch the tee while the pipeline that owns it is alive.
+    if (_teeProbeId != 0 && _tee != nullptr && _pipeline != nullptr) {
         GstPad* sinkpad;
         if ((sinkpad = gst_element_get_static_pad(_tee, "sink")) != nullptr) {
             gst_pad_remove_probe(sinkpad, _teeProbeId);
             gst_object_unref(sinkpad);
             sinkpad = nullptr;
         }
-        _teeProbeId = 0;
     }
+    _teeProbeId = 0;
 
     if (_pipeline != nullptr) {
         GstBus* bus;
