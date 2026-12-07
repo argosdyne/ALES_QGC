@@ -374,12 +374,14 @@ Item {
         border.width: 1; border.color: SimpleTheme.lineSoft
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
+        // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
+        function num(x, d, unit) { var n = Number(x); return isFinite(n) ? n.toFixed(d) + unit : "—" }
         readonly property var items: !v ? [] : [
-            { k: qsTr("V.SPEED"),     t: (Number(v.climbRate.value) >= 0 ? "+" : "") + Number(v.climbRate.value).toFixed(1) + " " + v.climbRate.units },
-            { k: qsTr("HEADING"),     t: Math.round(Number(v.heading.rawValue)) + "°" },
-            { k: qsTr("SATS · HDOP"), t: v.gps.count.valueString + " · " + Number(v.gps.hdop.rawValue).toFixed(1) },
-            { k: qsTr("BATTERY"),     t: b ? Number(b.voltage.rawValue).toFixed(1) + " V" : "—" },
-            { k: qsTr("CURRENT"),     t: b ? Number(b.current.rawValue).toFixed(1) + " A" : "—" },
+            { k: qsTr("V.SPEED"),     t: isFinite(Number(v.climbRate.value)) ? (Number(v.climbRate.value) >= 0 ? "+" : "") + num(v.climbRate.value, 1, " " + v.climbRate.units) : "—" },
+            { k: qsTr("HEADING"),     t: num(v.heading.rawValue, 0, "°") },
+            { k: qsTr("SATS · HDOP"), t: v.gps.count.valueString + " · " + num(v.gps.hdop.rawValue, 1, "") },
+            { k: qsTr("BATTERY"),     t: b ? num(b.voltage.rawValue, 1, " V") : "—" },
+            { k: qsTr("CURRENT"),     t: b ? num(b.current.rawValue, 1, " A") : "—" },
             { k: qsTr("TO NEXT WP"),  t: isFinite(Number(v.distanceToNextWP.rawValue)) && Number(v.distanceToNextWP.rawValue) > 0 ? Math.round(Number(v.distanceToNextWP.rawValue)) + " m" : "—" }
         ]
         Grid {
