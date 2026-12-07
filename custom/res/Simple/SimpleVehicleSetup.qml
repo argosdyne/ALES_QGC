@@ -300,6 +300,9 @@ Rectangle {
             }
             readonly property bool levelDone: { var x = p("AHRS_TRIM_X"), y = p("AHRS_TRIM_Y"); return !!x && !!y && (Number(x.rawValue) !== 0 || Number(y.rawValue) !== 0) }
             readonly property bool motDone: { var m = p("COMPASS_MOTCT"); return !!m && Number(m.rawValue) !== 0 }
+            // every COMPASS_DEV_IDn = 0: the drone found no compass, it refuses a compass calibration (unknown = found)
+            readonly property bool compassFound: { var f = p("COMPASS_DEV_ID"); if (!f) return true
+                                                   return ["COMPASS_DEV_ID", "COMPASS_DEV_ID2", "COMPASS_DEV_ID3"].some(function(k) { var d = sn.p(k); return !!d && Number(d.rawValue) > 0 }) }
             readonly property int compassCount: { var n = 0; ["COMPASS_USE", "COMPASS_USE2", "COMPASS_USE3"].forEach(function(k) { var f = sn.p(k); if (f && Number(f.rawValue) !== 0) n++ }); return n }
             function today() { return Qt.formatDate(new Date(), "yyyy-MM-dd") }
             function start(kind) {
@@ -310,7 +313,8 @@ Rectangle {
                 else if (kind === "baro")  ctl.calibratePressure()
             }
             function finished() {
-                if (motSheet.phase === 1) { motSheet.phase = 2; vsp.calRunning = false; return }
+                // CompassMot: a failed run (refused, no answer, failed end) is not shown as a result (PR #336 review)
+                if (motSheet.phase === 1) { motSheet.failed = !(okSeen || progress.value >= 1); motSheet.phase = 2; vsp.calRunning = false; return }
                 var ok = okSeen || progress.value >= 1
                 result = ok ? "ok" : (cancelAsked ? "cancelled" : "failed")
                 if (ok) {
@@ -324,8 +328,9 @@ Rectangle {
 
             readonly property var rows: [
                 { key: "compass", icon: "gps",   t: qsTr("Compass"),
-                  s: ctl.compassSetupNeeded ? qsTr("Not calibrated") : (calDates.compass !== "" ? qsTr("Done %1").arg(calDates.compass) : qsTr("Done · date unknown")) + " · " + qsTr("%n compass(es)", "", compassCount),
-                  st: ctl.compassSetupNeeded ? "needs" : "done", btn: qsTr("Calibrate") },
+                  s: !compassFound ? qsTr("No compass found. Check the compass connection and restart the drone.")
+                   : ctl.compassSetupNeeded ? qsTr("Not calibrated") : (calDates.compass !== "" ? qsTr("Done %1").arg(calDates.compass) : qsTr("Done · date unknown")) + " · " + qsTr("%n compass(es)", "", compassCount),
+                  st: !compassFound || ctl.compassSetupNeeded ? "needs" : "done", btn: qsTr("Calibrate"), off: !compassFound },
                 { key: "accel",   icon: "drone", t: qsTr("Accelerometer"),
                   s: ctl.accelSetupNeeded ? qsTr("Not calibrated") : (calDates.accel !== "" ? qsTr("Done %1").arg(calDates.accel) : qsTr("Done · date unknown")),
                   st: ctl.accelSetupNeeded ? "needs" : "done", btn: qsTr("Calibrate") },
@@ -335,7 +340,7 @@ Rectangle {
                 { key: "baro",    icon: "undo",  t: qsTr("Barometer"),
                   s: qsTr("Sets the altitude reading to 0 where the drone stands"), st: "optional", btn: qsTr("Start") },
                 { key: "mot",     icon: "power", t: qsTr("Motor interference"),
-                  s: qsTr("Measures compass error from the motors (CompassMot). Propellers on and flipped, drone tied down"), st: motDone ? "done" : "optional", btn: qsTr("Start"), sheet: "mot" },
+                  s: qsTr("Measures compass error from the motors (CompassMot). Propellers on and flipped, drone tied down"), st: motDone ? "done" : "optional", btn: qsTr("Start"), sheet: "mot", off: !compassFound },
                 { key: "orient",  icon: "undo",  t: qsTr("Orientation"),
                   s: qsTr("Board: %1 · Compass 1: %2").arg(p("AHRS_ORIENTATION") ? p("AHRS_ORIENTATION").enumOrValueString : "—").arg(p("COMPASS_ORIENT") ? p("COMPASS_ORIENT").enumOrValueString : "—"),
                   st: "done", btn: qsTr("Change"), sheet: "orient" }
@@ -372,8 +377,8 @@ Rectangle {
                             designHeight: 72; textSize: 24
                             kind: modelData.st === "needs" ? "primary" : "secondary"
                             text: modelData.btn
-                            enabled_: !vsp._armed && !vsp.calRunning
-                            onClicked: modelData.sheet === "mot" ? motSheet.open() : modelData.sheet === "orient" ? orientSheet.open() : sn.start(modelData.key)
+                            enabled_: !vsp._armed && !vsp.calRunning && !modelData.off
+                            onClicked: if (!modelData.off) modelData.sheet === "mot" ? motSheet.open() : modelData.sheet === "orient" ? orientSheet.open() : sn.start(modelData.key)
                         }
                     }
                 }
@@ -387,6 +392,7 @@ Rectangle {
                 steps: 3; step: Math.min(2, phase)
                 designWidth: 1000
                 property int  phase: 0          // 0 prepare · 1 measuring · 2 result
+                property bool failed: false     // phase 2 after a failed run: nothing was saved
                 property var  checks: [false, false, false]
                 readonly property bool allChecked: checks[0] && checks[1] && checks[2]
                 readonly property bool noCurrent: { var m = sn.p("BATT_MONITOR"); return !m || [0, 3].indexOf(Number(m.rawValue)) >= 0 }
@@ -427,7 +433,7 @@ Rectangle {
                             model: [
                                 { t: qsTr("Throttle"), v: ctl.compassMotThrottle, u: "%", max: 100, show: motSheet.phase === 1, intf: false },
                                 { t: qsTr("Current"), v: ctl.compassMotCurrent, u: "A", max: 40, show: motSheet.phase === 1, intf: false },
-                                { t: qsTr("Interference · compass 1"), v: motSheet.phase === 2 ? motSheet.lastInterference : ctl.compassMotInterference, u: "%", max: 100, show: true, intf: true }
+                                { t: qsTr("Interference · compass 1"), v: motSheet.phase === 2 ? motSheet.lastInterference : ctl.compassMotInterference, u: "%", max: 100, show: !motSheet.failed, intf: true }
                             ]
                             Item {
                                 visible: modelData.show
@@ -449,7 +455,9 @@ Rectangle {
                 }
                 SText { visible: motSheet.phase >= 1; width: motSheet.innerWidth; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap
                         text: qsTr("Under 30 % is good. 30–60 % is acceptable. Over 60 %: move the compass or the GPS mast away from power wires.") }
-                SNotice { visible: motSheet.phase === 2 && motSheet.lastInterference < 0; level: "warn"
+                SNotice { visible: motSheet.phase === 2 && motSheet.failed; level: "danger"
+                          text: qsTr("The measurement failed. Nothing was saved.") + (statusLog.lastLine !== "" ? " " + statusLog.lastLine : "") }
+                SNotice { visible: motSheet.phase === 2 && !motSheet.failed && motSheet.lastInterference < 0; level: "warn"
                           text: qsTr("The drone sent no measurement. Raise the throttle higher next time and keep it there for 5 seconds.") }
                 SNotice { visible: motSheet.phase <= 1; level: "danger"
                           text: qsTr("Propellers are on and flipped: the drone pushes into the ground. Keep it tied down and stand back.") }
@@ -461,12 +469,13 @@ Rectangle {
                               kind: "danger"; text: qsTr("Stop and save"); onClicked: ctl.nextClicked() }
                     SButton {
                         objectName: "motStart"
+                        visible: !(motSheet.phase === 2 && motSheet.failed)
                         width: (motSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
                         kind: motSheet.phase === 1 ? "secondary" : "primary"
                         enabled_: motSheet.phase === 0 ? motSheet.allChecked && !vsp._armed && !vsp.calRunning : motSheet.phase === 2
                         text: motSheet.phase === 0 ? qsTr("Start") : motSheet.phase === 1 ? qsTr("Measuring…") : qsTr("Done")
                         onClicked: {
-                            if (motSheet.phase === 0) { sn.okSeen = false; sn.cancelAsked = false; motSheet.phase = 1; vsp.calRunning = true; ctl.calibrateMotorInterference() }
+                            if (motSheet.phase === 0) { sn.okSeen = false; sn.cancelAsked = false; motSheet.failed = false; statusLog.clear(); progress.value = 0; motSheet.phase = 1; vsp.calRunning = true; ctl.calibrateMotorInterference() }
                             else motSheet.close()
                         }
                     }
@@ -525,8 +534,20 @@ Rectangle {
                 closable: false
                 anchors.right: parent.right; anchors.top: parent.top; anchors.bottom: parent.bottom
                 width: SimpleTheme.px(560)
+                // scrolls when the content is taller than the panel (accelerometer pictures + log + result + buttons)
+                Flickable {
+                    id: sheetFlick
+                    anchors.fill: parent
+                    clip: true
+                    contentWidth: width
+                    contentHeight: sheetCol.height + SimpleTheme.px(56)
+                    boundsBehavior: Flickable.StopAtBounds
+                    // the result and its buttons come at the end: show them
+                    function showEnd() { contentY = Math.max(0, contentHeight - height) }
+                    Connections { target: sn; function onResultChanged() { if (sn.result !== "") Qt.callLater(sheetFlick.showEnd) } }
                 Column {
-                    x: SimpleTheme.px(28); y: SimpleTheme.px(28); width: parent.width - SimpleTheme.px(56)
+                    id: sheetCol
+                    x: SimpleTheme.px(28); y: SimpleTheme.px(28); width: sheetFlick.width - SimpleTheme.px(56)
                     spacing: SimpleTheme.px(14)
                     SText { text: sn.running === "compass" ? qsTr("Compass") : sn.running === "accel" ? qsTr("Accelerometer")
                                 : sn.running === "level" ? qsTr("Level horizon") : qsTr("Barometer"); size: 32; bold: true }
@@ -573,12 +594,13 @@ Rectangle {
                     // status log (last lines from the drone)
                     Item {
                         id: statusLog
-                        width: parent.width; height: SimpleTheme.px(150)
+                        width: parent.width; height: Math.max(SimpleTheme.px(40), logCol.height)
                         property var lines: []
                         property string lastLine: lines.length ? lines[lines.length - 1] : ""
                         function append(text) { var l = lines.slice(); l.push(String(text)); if (l.length > 6) l.shift(); lines = l; sn.heard(); return true }
                         function clear() { lines = [] }
                         Column {
+                            id: logCol
                             width: parent.width
                             Repeater { model: statusLog.lines
                                        SText { width: statusLog.width; text: modelData; size: 20; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight } }
@@ -592,7 +614,8 @@ Rectangle {
                         SText { id: resText; anchors.left: parent.left; anchors.right: parent.right; anchors.margins: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
                                 wrapMode: Text.WordWrap; size: 22
                                 text: sn.result === "ok" ? ((sn.running === "compass" || sn.running === "accel") ? qsTr("Calibration done. Restart the drone to use it.") : qsTr("Done."))
-                                    : sn.result === "cancelled" ? qsTr("Calibration cancelled. Nothing was changed.")
+                                    : sn.result === "cancelled" ? (sn.running === "accel" ? qsTr("Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.")
+                                                                                          : qsTr("Calibration cancelled. Nothing was changed."))
                                     : sn.result === "noanswer" ? qsTr("The drone did not answer. Restart the drone before you calibrate again.")
                                     : sn.running === "compass" ? qsTr("Calibration failed. Try again away from metal and wind.")
                                     : sn.running === "accel" ? qsTr("Calibration failed. Hold each position still until the next one is asked, then try again.")
@@ -609,6 +632,7 @@ Rectangle {
                                   onClicked: { vsp._veh.rebootVehicle(); sn.running = ""; sn.result = "" } }
                         SButton { visible: sn.result !== ""; text: qsTr("Close"); objectName: "calClose"; onClicked: { sn.running = ""; sn.result = "" } }
                     }
+                }
                 }
             }
         }

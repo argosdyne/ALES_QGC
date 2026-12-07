@@ -6832,6 +6832,18 @@
         <source>Stop waiting</source>
         <translation>Stop med at vente</translation>
     </message>
+    <message>
+        <source>No compass found. Check the compass connection and restart the drone.</source>
+        <translation>Intet kompas fundet. Kontrollér kompassets forbindelse, og genstart dronen.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
+        <translation>Kalibrering annulleret. Intet blev ændret. Hvis dronen stadig beder om positioner, så genstart dronen.</translation>
+    </message>
+    <message>
+        <source>The measurement failed. Nothing was saved.</source>
+        <translation>Målingen mislykkedes. Intet blev gemt.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

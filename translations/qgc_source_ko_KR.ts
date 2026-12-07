@@ -2996,6 +2996,22 @@ Click Ok to start calibration.</source>
   <context>
     <name>APMSensorsComponentController</name>
     <message>
+      <source>The vehicle did not answer. Try again, or restart the vehicle.</source>
+      <translation>기체가 응답하지 않습니다. 다시 시도하거나 기체를 다시 시작하세요.</translation>
+    </message>
+    <message>
+      <source>The vehicle refused to start the calibration.</source>
+      <translation>기체가 캘리브레이션 시작을 거부했습니다.</translation>
+    </message>
+    <message>
+      <source>No compass is in use. Turn on a compass (COMPASS_USE) and try again.</source>
+      <translation>사용 중인 나침반이 없습니다. 나침반 사용(COMPASS_USE)을 켜고 다시 시도하세요.</translation>
+    </message>
+    <message>
+      <source>No compass found. Check the compass connection and restart the vehicle.</source>
+      <translation>나침반을 찾지 못했습니다. 나침반 연결을 확인하고 기체를 다시 시작하세요.</translation>
+    </message>
+    <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="186"/>
       <source>Calibration complete</source>
       <translation>캘리브레이션 완료</translation>

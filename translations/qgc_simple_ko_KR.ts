@@ -6830,6 +6830,18 @@
         <source>Stop waiting</source>
         <translation>기다리기 중지</translation>
     </message>
+    <message>
+        <source>No compass found. Check the compass connection and restart the drone.</source>
+        <translation>나침반을 찾지 못했습니다. 나침반 연결을 확인하고 드론을 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
+        <translation>보정을 취소했습니다. 바뀐 것은 없습니다. 드론이 계속 자세를 요청하면 드론을 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>The measurement failed. Nothing was saved.</source>
+        <translation>측정에 실패했습니다. 저장된 것은 없습니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
