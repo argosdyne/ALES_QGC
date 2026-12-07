@@ -31,6 +31,15 @@ Item {
     onTabChanged: if (typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer(tab)
     onVisibleChanged: if (visible && typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer(tab)
 
+    // Gimbal angle: DO_MOUNT_CONTROL (205) turns an ArduCopter to its yaw when the mount has no yaw axis (#17595, code
+    // review 8 RT-5); DO_GIMBAL_MANAGER_PITCHYAW (1000) only moves the mount. Same rule as the core CameraSection:
+    // ArduPilot multirotors from 4.3 (version not known yet = company ArduCopter 4.5), others keep 205.
+    readonly property int _gimbalCmd: {
+        var v = plan ? plan.managerVehicle : null
+        if (!v || !v.apmFirmware || !v.multiRotor) return 205
+        if (v.isOfflineEditingVehicle || v.firmwareMajorVersion < 0) return 1000
+        return v.versionCompare(4, 3, 0) >= 0 ? 1000 : 205
+    }
     // commands the company firmware accepts (MAV_CMD numbers), plain names
     readonly property var commands: [
         { c: 16,   t: qsTr("Waypoint") },        { c: 22,  t: qsTr("Take off") },        { c: 21,  t: qsTr("Land") },
@@ -38,12 +47,13 @@ Item {
         { c: 17,   t: qsTr("Hover until next command") }, { c: 93, t: qsTr("Wait") },     { c: 178, t: qsTr("Change speed") },
         { c: 201,  t: qsTr("Point camera at (ROI)") }, { c: 177, t: qsTr("Jump to item") },  { c: 2000, t: qsTr("Take photo") },
         { c: 206,  t: qsTr("Photos every distance") }, { c: 2500, t: qsTr("Start video") }, { c: 2501, t: qsTr("Stop video") },
-        { c: 205,  t: qsTr("Gimbal angle") },    { c: 211, t: qsTr("Gripper") },         { c: 183, t: qsTr("Set servo") }
+        { c: _gimbalCmd, t: qsTr("Gimbal angle") },    { c: 211, t: qsTr("Gripper") },         { c: 183, t: qsTr("Set servo") }
     ]
     function cmdName(item) {
         if (!item) return ""
         if (!item.isSimpleItem) return item.commandName
         for (var i = 0; i < commands.length; i++) if (commands[i].c === item.command) return commands[i].t
+        if (item.command === 205 || item.command === 1000) return qsTr("Gimbal angle")     // a plan from a file / older app
         return item.commandName
     }
     // mission items (index 0 = the mission settings / home item, not listed)
@@ -218,7 +228,7 @@ Item {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             designWidth: 380
                             model: me.commands.map(function(c) { return c.t })
-                            currentIndex: { if (!editor.it) return -1; for (var i = 0; i < me.commands.length; i++) if (me.commands[i].c === editor.it.command) return i; return -1 }
+                            currentIndex: { if (!editor.it) return -1; var c = editor.it.command === 205 ? me._gimbalCmd : editor.it.command; for (var i = 0; i < me.commands.length; i++) if (me.commands[i].c === c) return i; return -1 }
                             displayText: editor.it ? me.cmdName(editor.it) : ""
                             onActivated: me.setCommand(editor.it, me.commands[index].c)
                         }
