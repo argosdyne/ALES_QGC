@@ -527,9 +527,12 @@ Rectangle {
                 Row {
                     spacing: SimpleTheme.px(12)
                     SButton { width: (orientSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; text: qsTr("Close"); onClicked: orientSheet.close() }
+                    // only once the drone has sent every new value back: a reboot cuts off the writer's retries (code review 8 #13)
                     SButton { objectName: "orientRestart"; width: (orientSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; kind: "primary"
-                              enabled_: orientSheet.changed && !vsp._armed; text: qsTr("Restart the drone")
-                              onClicked: { vsp._veh.rebootVehicle(); orientSheet.close() } }
+                              readonly property bool saving: !!vsp._veh && vsp._veh.parameterManager.pendingWrites
+                              enabled_: orientSheet.changed && !vsp._armed && !saving
+                              text: saving ? qsTr("Saving on the drone…") : qsTr("Restart the drone")
+                              onClicked: { if (saving || !vsp._veh) return; vsp._veh.rebootVehicle(); orientSheet.close() } }
                 }
             }
 

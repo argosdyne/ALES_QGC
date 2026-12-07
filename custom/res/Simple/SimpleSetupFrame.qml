@@ -64,13 +64,25 @@ Flickable {
     }
     Connections { target: fr.p("FRAME_CLASS"); ignoreUnknownSignals: true; function onVehicleUpdated(value) { fr.heard(true, value) } }
     Connections { target: fr.p("FRAME_TYPE");  ignoreUnknownSignals: true; function onVehicleUpdated(value) { fr.heard(false, value) } }
+    // The writer retries for longer than a fixed time (5 tries, ~18 s): decide only when it has stopped (pendingWrites off),
+    // then read both values back so the page does not show an unconfirmed frame as current (code review 8 #13)
+    function checkSaved() {
+        if (!saveTimer.running || !saving) return
+        if (_veh && _veh.parameterManager.pendingWrites) return
+        saveTimer.stop()
+        waitClass = -1; waitType = -1
+        fpc.refreshParameter(-1, "FRAME_CLASS"); fpc.refreshParameter(-1, "FRAME_TYPE")
+        done = qsTr("The drone did not confirm the new frame, so it was not restarted. Check the link and try again.")
+    }
+    Connections {
+        target: fr._veh ? fr._veh.parameterManager : null
+        ignoreUnknownSignals: true
+        function onPendingWritesChanged(pending) { if (!pending) Qt.callLater(fr.checkSaved) }
+    }
     Timer {
         id: saveTimer
-        interval: 15000                                     // the parameter writer tries 5 times before it gives up
-        onTriggered: {
-            fr.waitClass = -1; fr.waitType = -1
-            fr.done = qsTr("The drone did not confirm the new frame, so it was not restarted. Check the link and try again.")
-        }
+        interval: 30000                                     // fallback only: pendingWritesChanged decides
+        onTriggered: { if (fr._veh && fr._veh.parameterManager.pendingWrites) restart(); else { start(); fr.checkSaved() } }
     }
 
     Column {

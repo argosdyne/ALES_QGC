@@ -31,7 +31,10 @@ SSheet {
     readonly property var fact: factLoader.item ? factLoader.item.fact : null
 
     step: phase <= 0 ? 0 : phase <= 2 ? 1 : 2
-    onAboutToShow: { phase = 0; propsOff = false }
+    onAboutToShow: { phase = 0; propsOff = false; _startConfirmed = false }
+    // the drone sent ESC_CALIBRATION = 3 back after Start: only then can a 0 after the restart mean "done"
+    // (a lost write also reads 0; code review 8 #13)
+    property bool _startConfirmed: false
     // Cancel / close in phases 1-3: set it back to 0 when possible, but keep it pending (SimpleRoot escCalGuard): only a
     // value the drone reports after a new connection clears it (code review 2026-12-04). Warn that the next start may calibrate.
     onClosed: {
@@ -76,6 +79,7 @@ SSheet {
     Connections {
         target: esc.fact
         function onVehicleUpdated(value) {
+            if (esc.phase >= 1 && esc.phase <= 2 && Number(value) === 3) esc._startConfirmed = true
             if (!esc._awaitRead || esc.phase !== 3) return
             esc._awaitRead = false
             esc._decide(Number(value))
@@ -92,7 +96,7 @@ SSheet {
         _decide(Number(fact.rawValue))      // a new connection: the value was just downloaded from the drone
     }
     function _decide(v) {
-        if (v === 0) phase = 4
+        if (v === 0) phase = _startConfirmed ? 4 : 5
         else { simpleRoot.escCalWrittenVehicle = _veh; fact.rawValue = 0; phase = 5 }
     }
 
@@ -140,7 +144,7 @@ SSheet {
             width: (esc.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
             kind: esc.phase === 1 || esc.phase === 3 ? "secondary" : "primary"
             enabled_: esc.phase === 0 ? (esc.propsOff && !!esc.fact && !(esc._veh && esc._veh.armed)) : (esc.phase === 2 || esc.phase >= 4)
-            text: esc.phase === 0 ? qsTr("Start") : esc.phase === 1 ? qsTr("Waiting for the drone…") : esc.phase === 2 ? qsTr("I heard the long beep")
+            text: esc.phase === 0 ? qsTr("Start") : esc.phase === 1 ? (esc._startConfirmed ? qsTr("Waiting for the drone…") : qsTr("Saving on the drone…")) : esc.phase === 2 ? qsTr("I heard the long beep")
                 : esc.phase === 3 ? qsTr("Waiting for the drone…") : qsTr("Done")
             onClicked: {
                 // phase first: the sheet must count as running before the pending mark, or the SimpleRoot guard starts
