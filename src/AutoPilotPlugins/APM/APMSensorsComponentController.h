@@ -10,6 +10,7 @@
 #pragma once
 
 #include <QObject>
+#include <QPointer>
 
 #include "UASInterface.h"
 #include "FactPanelController.h"
@@ -91,6 +92,9 @@ public:
     Q_INVOKABLE void levelHorizon               (void);
     Q_INVOKABLE void calibratePressure          (void);
     Q_INVOKABLE void cancelCalibration          (void);
+    /// Simple UI S59: the page gives up or closes while a calibration runs. Ends it on the app side (link-loss check
+    /// back on, compass fitness restored) without touching the page items; the drone may still finish on its own.
+    Q_INVOKABLE void abortCalibration           (void);
     Q_INVOKABLE void nextClicked                (void);
     Q_INVOKABLE bool usingUDPLink               (void);
 
@@ -166,6 +170,7 @@ private:
     void _updateAndEmitShowOrientationCalArea(bool show);
 
     APMSensorsComponent*    _sensorsComponent;
+    QPointer<Vehicle>       _vehicleAlive;      ///< null once the Vehicle is deleted (the page may go after it)
 
     QQuickItem* _statusLog;
     QQuickItem* _progressBar;
