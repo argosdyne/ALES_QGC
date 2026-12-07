@@ -243,16 +243,13 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b)
             //int foo = 0;
             if (_message.seq != expectedSeq)
             {
-                //foo = 1;
-                int lostMessages = 0;
-                //-- Account for overflow during packet loss
-                if(_message.seq < expectedSeq) {
-                    lostMessages = (_message.seq + 255) - expectedSeq;
-                } else {
-                    lostMessages = _message.seq - expectedSeq;
+                // AQGC (code review 8, cut L2): the gap modulo 256. A packet at or behind the last one (a duplicate from
+                // two radios / a router, or two packets swapped) was counted as ~254 lost, which turned the 5 s loss
+                // window critical. Only a gap ahead (under half the sequence range) counts as lost.
+                const uint8_t gap = static_cast<uint8_t>(_message.seq - expectedSeq);
+                if (gap < 128) {
+                    totalLossCounter[mavlinkChannel] += static_cast<uint64_t>(gap);
                 }
-                // Log how many were lost
-                totalLossCounter[mavlinkChannel] += static_cast<uint64_t>(lostMessages);
             }
 
             // And update the last sequence number for this system/component pair
