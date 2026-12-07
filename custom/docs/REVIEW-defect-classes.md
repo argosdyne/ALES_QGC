@@ -9,6 +9,19 @@ How to use: when a review reports a finding, find its class below (or add one), 
 "Look for" hints, fix every place, and add the place to the table. Run `python custom/tests/simple/static_checks.py`
 (0 failures) and the Qt Quick tests (`aqgc-build/tests.bat`) before committing.
 
+## Product scope for reviews (user decision 2026-12-08, after round 9)
+
+Findings outside this scope are not fixed as important; they are rated lower or closed.
+
+- **One drone at a time.** AQGC Simple UI connects one drone; several drones are handled by argosALES. Findings that need
+  two or more drones connected at once (active-vehicle switch, sheets acting on another drone, second drone hidden)
+  are out of scope (not fixed). Enforcing one connection in the app is a separate decision.
+- **TCP links and PX4 vehicles** are used but are not key functions: findings that occur only on a TCP link or only with
+  PX4 firmware are rated low (nit / Tuleap Low), not important.
+- **Forged packets:** the radio-link threat is handled only within MAVLink 2 signing. In scope: gaps in the signing
+  rules themselves (a message that must be signed but is accepted unsigned, key handling, pairing). Out of scope: other
+  forgery paths when signing is off, or attacks that do not go through the drone link.
+
 ## 1. Flight-affecting control without an armed lock
 
 A control that changes how the drone flies or is linked must be locked while the motors run (SSettingRow

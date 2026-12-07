@@ -33,6 +33,10 @@ Reply to the user in Korean unless they write in English.
 
 ## Decisions so far (do not change without asking)
 
+- **Product scope for code reviews (user 2026-12-08, after round 9):** one drone at a time (several drones = argosALES;
+  multi-vehicle findings out of scope); TCP links and PX4 vehicles are used but not key functions (their findings rated
+  low, not important); forged packets / radio threats only within MAVLink 2 signing (gaps in the signing rules stay in
+  scope). Details: `custom/docs/REVIEW-defect-classes.md` "Product scope for reviews".
 - **Changed 2026-11-16 (user): no PIN for Advanced mode.** The Advanced mode switch in the menu turns it on at once;
   "Return to Simple" in the S44 panel turns it off. The last state (Simple or Advanced) is kept when the app
   restarts (user 2026-11-16; the old rule returned to Simple on restart). Done 2026-11-17: the PIN dialog, hashing and
