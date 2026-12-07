@@ -212,9 +212,13 @@
   - 기존 버그 2건: V16-b CompassMot "멈추고 저장"은 드론 확인(최종 ACK, 또는 상태 멈춤 + 시동 꺼짐)까지 ACK 재전송, 6초 뒤 실패 안내
     (`56a12d6b5` core, `ff34ee121` S85 "멈추는 중…"), V17-b 기체 변경 시 진행 중 로그 다운로드 정리(`245cc264b`). 번역 `d9e8ed0bc`.
   - Figma: 674:8108 노트 끝에 "Code review 7 — cut items and pre-existing bugs (2026-12-08)" 추가. 빌드 OK, Qt Quick 시험 312 통과, 정적 검사 0 failures.
-  - 미시험(SITL): 위 잘린 항목 전부. 확인 순서 제안: V19-b(BATT_MONITOR 0) → V5-b(집결점 있는 계획) → V19-a(RC9_OPTION 11) → V16-b(SITL은
-    CompassMot 끝에서 죽을 수 있음: 끝난 뒤 SITL 재시작) → V17-b. PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
-  - **다음: SITL 확인 → push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
+  - **SITL 확인(2026-12-08, `aqgc-build/r7ctest.ps1`, 폴더 `runs/r7c_20261208`, ini 복원 해시 일치)**: V19-b 통과(BATT_MONITOR 0 → S02 주황),
+    V19-a 통과(FENCE_ENABLE 0 + RC9_OPTION 11 + FENCE_ALT_MAX 60 → S03 "최대 58 m", 상태 줄 펜스 꺼짐), V16-b 통과(S85 멈추고 저장 → 0.3초 안에
+    드론 최종 ACK로 결과 단계; 그 뒤 SITL은 기존대로 CompassMot 종료 시 죽음), V5-b는 `MissionInfo.rallyLegs` 단위 시험(`7e8bf1fa4`)으로 확인.
+    미시험: V16-b ACK 유실 재전송 경로, V17-b(로그 다운로드 중 기체 변경), V11-b(한 포트에 드론 2대), V3-b(Android 파일 대화상자).
+    시험 중 발견: S78 고급 값 "NaN V / NaN A" → "—"(`6db902e03`, Figma 노트 한 줄). Qt Quick 시험 313 통과.
+    PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
+  - **다음: push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
 
 - **2026-12-07 (3): push·태그 완료, 고전 전용 기능 구현 시작.** 브랜치 `feature/simple-ui-v1.2`, 모두 push됨(작업 트리 깨끗함, 사용자 그림 2개·`.claude/`만 미추적).
   - 태그 `simple_ui_v1_2026120701`: Android 실패(Vehicle.cc set-home 람다 `comp` 캡처, clang -Werror) → `c356a2e51` 수정 →

@@ -540,4 +540,4 @@ Reply to the user in Korean unless they write in English.
    overlap fixed in 0c86df268 (abortCalibration also ends #336's answer timer and compass probe). Round-7 cut items
    (V19-b, V5-b, V19-a, V11-b, V3-b, V3-a; V15-a was already fixed by #11) and pre-existing V16-b (CompassMot stop waits
    for the drone) / V17-b (log download on vehicle change) fixed, ad27fcb60..d9e8ed0bc, Figma note 674:8108. Local, not
-   pushed, not SITL-tested. Next: SITL checks, push / tag (user), code-review round 8. State: `handoff.md` 3 "0-0".
+   pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Next: push / tag (user), code-review round 8. State: `handoff.md` 3 "0-0".
