@@ -1445,6 +1445,10 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>沒有航點或航段低於地面（地圖高程 · 不含建築物與樹木）</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>起飛或進出航線低於結構物頂部（%1）。變更頂部高度即可一併升高。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -4197,6 +4201,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>高度以海平面為基準</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>資料中有 %n 個區域無法讀取。請自行在地圖上確認區域。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -7566,6 +7576,14 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>正在將機架儲存到無人機…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>無人機未確認新的機架，因此未重新啟動。請檢查連結後再試一次。</translation>
     </message>
 </context>
 <context>
