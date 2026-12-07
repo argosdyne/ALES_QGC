@@ -51,6 +51,7 @@ public:
     static bool packetReceived  (uint8_t chan, const mavlink_message_t& msg);
     static State channelState   (uint8_t chan);
     static State systemState    (uint8_t chan, uint8_t sysid);              ///< one drone on the channel
+    static void forgetSystem    (uint8_t sysid);                            ///< its Vehicle is gone: another drone may use the id
     static uint64_t channelTimestamp(uint8_t chan);                          ///< next outgoing signing timestamp (tests)
 
     // Key
@@ -90,6 +91,7 @@ private:
     void _applyToAllChannels();
     static void _setState(uint8_t chan, State state);
     static void _markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sysid);
+    static bool _flightStateMessage(uint32_t msgid);
 
     QByteArray  _key;
     QDateTime   _keyDate;

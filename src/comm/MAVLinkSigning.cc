@@ -243,8 +243,10 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             }
             return true;
         }
-        // signed with another key
-        if (!s_protectedSys[chan].test(msg.sysid)) {
+        // signed with another key. A system that signed with our key on any link is paired: its packets with
+        // another key are dropped on every link, also on one where it has not signed yet (a new UDP port could
+        // otherwise carry a forged stream that becomes the primary link; code review 8 #2)
+        if (!s_protectedSys[chan].test(msg.sysid) && !s_pairedSys.test(msg.sysid)) {
             _markSystem(s_otherKeySys[chan], chan, msg.sysid);
             if (s_state[chan] == StateProtected) {
                 // another drone on this link, paired with another app: shown, it ignores our commands anyway
@@ -319,8 +321,18 @@ bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
     // Only the paired autopilot signs. Packets the drone relays for its other components (YellowScan 25, searchlight
     // 162, Vision LiDAR 111, camera 100) arrive unsigned and are kept; they never keep a link alive or make it primary
     // (VehicleLinkManager), and commands are answered by the autopilot component (code review 7 #7).
+    // The core handlers read flight state by system id only, so the messages that carry it must come signed from the
+    // autopilot (a forged HOME_POSITION, SYS_STATUS, mission or fence message from "component 25"; code review 8 #1).
     if (msg.compid != MAV_COMP_ID_AUTOPILOT1) {
-        return true;
+        if (!_flightStateMessage(msg.msgid)) {
+            return true;
+        }
+        if (!s_dropLogged[chan].test(msg.sysid)) {
+            s_dropLogged[chan].set(msg.sysid);
+            instance()->logEvent(QStringLiteral("link %1: unsigned flight-state message %2 from component %3 of paired system %4 dropped")
+                                 .arg(chan).arg(msg.msgid).arg(msg.compid).arg(msg.sysid));
+        }
+        return false;
     }
     // radios insert these unsigned
     if (msg.msgid == MAVLINK_MSG_ID_RADIO_STATUS || msg.msgid == 166 /* RADIO (ardupilotmega) */) {
@@ -336,6 +348,52 @@ bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
                              .arg(chan).arg(msg.sysid).arg(msg.msgid).arg(msg.compid));
     }
     return false;
+}
+
+/// Messages the vehicle and plan handlers take as the drone's own state whatever component sent them
+bool MAVLinkSigning::_flightStateMessage(uint32_t msgid)
+{
+    switch (msgid) {
+    case MAVLINK_MSG_ID_SYS_STATUS:
+    case MAVLINK_MSG_ID_GPS_RAW_INT:
+    case MAVLINK_MSG_ID_ATTITUDE:
+    case MAVLINK_MSG_ID_GLOBAL_POSITION_INT:
+    case MAVLINK_MSG_ID_MISSION_ITEM:
+    case MAVLINK_MSG_ID_MISSION_REQUEST:
+    case MAVLINK_MSG_ID_MISSION_CURRENT:
+    case MAVLINK_MSG_ID_MISSION_COUNT:
+    case MAVLINK_MSG_ID_MISSION_ITEM_REACHED:
+    case MAVLINK_MSG_ID_MISSION_ACK:
+    case MAVLINK_MSG_ID_MISSION_REQUEST_INT:
+    case MAVLINK_MSG_ID_RC_CHANNELS:
+    case MAVLINK_MSG_ID_NAV_CONTROLLER_OUTPUT:
+    case MAVLINK_MSG_ID_MISSION_ITEM_INT:
+    case MAVLINK_MSG_ID_VFR_HUD:
+    case MAVLINK_MSG_ID_GPS2_RAW:
+    case MAVLINK_MSG_ID_BATTERY_STATUS:
+    case MAVLINK_MSG_ID_FENCE_STATUS:
+    case MAVLINK_MSG_ID_EKF_STATUS_REPORT:
+    case MAVLINK_MSG_ID_WIND:
+    case MAVLINK_MSG_ID_ESTIMATOR_STATUS:
+    case MAVLINK_MSG_ID_HIGH_LATENCY:
+    case MAVLINK_MSG_ID_HIGH_LATENCY2:
+    case MAVLINK_MSG_ID_VIBRATION:
+    case MAVLINK_MSG_ID_HOME_POSITION:
+    case MAVLINK_MSG_ID_EXTENDED_SYS_STATE:
+        return true;
+    default:
+        return false;
+    }
+}
+
+void MAVLinkSigning::forgetSystem(uint8_t sysid)
+{
+    // s_pairedSys was cleared only on a key change: another drone with the same id stayed hidden on every link until
+    // the app restarted (code review 8 #15). The paired drone is known again from its first signed packet.
+    if (s_pairedSys.test(sysid)) {
+        s_pairedSys.reset(sysid);
+        instance()->logEvent(QStringLiteral("system %1 disconnected: its id is not paired any more until it signs again").arg(sysid));
+    }
 }
 
 void MAVLinkSigning::_setState(uint8_t chan, State state)
