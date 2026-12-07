@@ -285,7 +285,8 @@ Rectangle {
             // every category greyed) until the app was closed (code review round 5, cut V37): the lock ends with this
             // page, and after 45 s without a word from the drone "Stop waiting" ends it by hand.
             property bool   stalled: false
-            Component.onDestruction: vsp.calRunning = false
+            // leaving the page ends the calibration on the app side too: the link-loss check is on again (code review 7 #12)
+            Component.onDestruction: { vsp.calRunning = false; if (ctl) ctl.abortCalibration() }
             Timer {
                 id: quietTimer
                 interval: 45000
@@ -295,6 +296,7 @@ Rectangle {
             function heard() { stalled = false; if (quietTimer.running) quietTimer.restart() }
             function giveUp() {
                 if (cancelBtn.enabled) { cancelAsked = true; ctl.cancelCalibration() }
+                ctl.abortCalibration()            // link-loss check on again, compass fitness restored (code review 7 #12)
                 result = "noanswer"
                 vsp.calRunning = false
             }
