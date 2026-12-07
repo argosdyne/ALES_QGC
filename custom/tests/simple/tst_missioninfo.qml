@@ -1,6 +1,7 @@
 // S24: mission kind, numbers, text, route and height (SimpleMissionInfo.js) with mission-controller doubles
 import QtQuick 2.12
 import QtTest 1.12
+import QtPositioning 5.12
 import "../../res/Simple/SimpleMissionInfo.js" as MissionInfo
 
 TestCase {
@@ -164,6 +165,22 @@ TestCase {
         verify(isNaN(MissionInfo.maxDistanceFrom(null, [transects])), "no home")
         verify(isNaN(MissionInfo.maxDistanceFrom(pc(0, 0), [transects])), "home at 0,0 is no home")
         compare(MissionInfo.maxDistanceFrom(home, []), 0)
+    }
+    // S39 route (code review 8 #6): an ROI target is not a flown point, a loiter is flown around its radius
+    function test_route_roi_and_loiter() {
+        var wp1 = simple(16, 30, coord(37.5, 127)), wp2 = simple(16, 30, coord(37.5, 127.01))
+        var roi = simple(201, 0, coord(37.51, 127.005)); roi.isStandaloneCoordinate = true; roi.specifiesCoordinate = false
+        var r = MissionInfo.route(mission([settingsItem, wp1, roi, wp2]))
+        compare(r.length, 2, "ROI left out: WP1 -> WP2")
+        var centre = QtPositioning.coordinate(37.5, 127.02)
+        var loiter = simple(18, 30, centre); loiter.loiterRadius = -50
+        var r2 = MissionInfo.route(mission([settingsItem, wp1, loiter]))
+        compare(r2.length, 1 + 1 + 9 + 1, "WP1, centre, 9 orbit points (closed), centre")
+        var far = 0
+        for (var i = 2; i < r2.length - 1; i++) far = Math.max(far, centre.distanceTo(r2[i]))
+        verify(Math.abs(far - 50) < 1, "orbit points 50 m from the centre (negative radius = turn the other way)")
+        loiter.loiterRadius = NaN
+        compare(MissionInfo.route(mission([settingsItem, loiter])).length, 1, "no radius: centre only")
     }
     // S39 rally legs (code review 7 cut V5-b): every joint is home-R or last-R, never home-last or R1-R2
     function test_rally_legs() {

@@ -106,7 +106,19 @@ function route(mission) {
             if (poly && shape.path.length > 2) pts.push(shape.path[0])
             continue
         }
-        if (needsPosition(it) && goodCoord(it.coordinate)) pts.push(it.coordinate)
+        // a standalone coordinate (ROI target) is not flown to: WP1 -> ROI -> WP2 would check legs the drone does not
+        // fly (code review 8 #6)
+        if (it.isStandaloneCoordinate) continue
+        if (needsPosition(it) && goodCoord(it.coordinate)) {
+            pts.push(it.coordinate)
+            // a loiter (circle) is flown around its centre at its radius: an octagon on the circle, entered and left at
+            // its north point, so the zone and distance checks see the orbit, not only the centre (code review 8 #6)
+            var r = Math.abs(Number(it.loiterRadius))
+            if (isFinite(r) && r > 0 && typeof it.coordinate.atDistanceAndAzimuth === "function") {
+                for (var a = 0; a <= 360; a += 45) pts.push(it.coordinate.atDistanceAndAzimuth(r, a % 360))
+                pts.push(it.coordinate)
+            }
+        }
     }
     return pts
 }
