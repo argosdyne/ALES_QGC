@@ -812,6 +812,11 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
         handlerInfo.resultHandler       = _MAV_CMD_DO_REPOSITION_ResultHandler;
         handlerInfo.resultHandlerData   = result_handler_data;
 
+        // A new Go here while the last one still waits for its answer: the pending one would make this one a
+        // "duplicate" (dropped, reported as unknown) and its late ACCEPTED would be shown as the answer for the new
+        // target. Supersede it: its entry takes its own late ACK silently and this command goes out (code review 7 #14).
+        // The superseded handler is never called, so its small data block is not freed (one per superseded Go here).
+        vehicle->_clearPendingMavCommand(vehicle->defaultComponentId(), MAV_CMD_DO_REPOSITION);
         vehicle->sendMavCommandIntWithHandler(
             &handlerInfo,
             vehicle->defaultComponentId(),
