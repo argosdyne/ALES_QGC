@@ -617,11 +617,13 @@ MAVLinkLogManager::startLogging()
     //-- If we are allowed to persist data
     AppSettings* appSettings = qgcApp()->toolbox()->settingsManager()->appSettings();
     if(!appSettings->disableAllPersistence()->rawValue().toBool()) {
-        if(_vehicle && _vehicle->px4Firmware() && !_logginDenied) {
+        if(_vehicle && _vehicle->px4Firmware() && !_logginDenied && !_logRunning && !_logCommandPending) {
             if(_createNewLog()) {
-                _vehicle->startMavlinkLog();
                 _logRunning = true;
                 emit logRunningChanged();
+                _pendingLogCommand = MAV_CMD_LOGGING_START;
+                _setLogCommandPending(true);
+                _vehicle->startMavlinkLog();
             }
         }
     }
@@ -631,10 +633,31 @@ MAVLinkLogManager::startLogging()
 void
 MAVLinkLogManager::stopLogging()
 {
-    if(_vehicle && _vehicle->px4Firmware()) {
-        //-- Tell vehicle to stop sending logs
-        _vehicle->stopMavlinkLog();
+    if (_logCommandPending) {
+        if (_pendingLogCommand == MAV_CMD_LOGGING_START) {
+            _stopAfterStart = true;
+        }
+        return;
     }
+    if(_vehicle && _vehicle->px4Firmware() && _logRunning) {
+        _pendingLogCommand = MAV_CMD_LOGGING_STOP;
+        _setLogCommandPending(true);
+        _vehicle->stopMavlinkLog();
+    } else if (!_vehicle || !_vehicle->px4Firmware()) {
+        _finishLogging();
+    }
+}
+
+void MAVLinkLogManager::_setLogCommandPending(bool pending)
+{
+    if (_logCommandPending != pending) {
+        _logCommandPending = pending;
+        emit logCommandPendingChanged();
+    }
+}
+
+void MAVLinkLogManager::_finishLogging()
+{
     if(_logProcessor) {
         _logProcessor->close();
         if(_logProcessor->record()) {
@@ -649,6 +672,8 @@ MAVLinkLogManager::stopLogging()
         }
         delete _logProcessor;
         _logProcessor = nullptr;
+    }
+    if (_logRunning) {
         _logRunning = false;
         emit logRunningChanged();
     }
@@ -844,7 +869,9 @@ MAVLinkLogManager::_activeVehicleChanged(Vehicle* vehicle)
         disconnect(_vehicle, &Vehicle::mavCommandResult,    this, &MAVLinkLogManager::_mavCommandResult);
         _vehicle = nullptr;
         //-- Stop logging (if that's the case)
-        stopLogging();
+        _setLogCommandPending(false);
+        _stopAfterStart = false;
+        _finishLogging();
         emit canStartLogChanged();
     }
     // Connect new system
@@ -879,13 +906,19 @@ MAVLinkLogManager::_mavlinkLogData(Vehicle* /*vehicle*/, uint8_t /*target_system
 
 //-----------------------------------------------------------------------------
 void
-MAVLinkLogManager::_mavCommandResult(int vehicleId, int component, int command, int result, bool noReponseFromVehicle)
+MAVLinkLogManager::_mavCommandResult(int vehicleId, int component, int command, int result, int failureCode)
 {
     Q_UNUSED(vehicleId);
     Q_UNUSED(component);
-    Q_UNUSED(noReponseFromVehicle)
-
     if(command == MAV_CMD_LOGGING_START || command == MAV_CMD_LOGGING_STOP) {
+        if (!_logCommandPending || command != _pendingLogCommand) {
+            return;
+        }
+        _setLogCommandPending(false);
+        if (command == MAV_CMD_LOGGING_STOP && result == MAV_RESULT_ACCEPTED) {
+            _finishLogging();
+            return;
+        }
         //-- Did it fail?
         if(result != MAV_RESULT_ACCEPTED) {
             if(command == MAV_CMD_LOGGING_STOP) {
@@ -893,13 +926,22 @@ MAVLinkLogManager::_mavCommandResult(int vehicleId, int component, int command, 
                 qCWarning(MAVLinkLogManagerLog) << "Stop MAVLink log command failed.";
             } else {
                 //-- Could not start logging for some reason.
-                if(result == MAV_RESULT_DENIED) {
+                if(result == MAV_RESULT_DENIED && failureCode == Vehicle::MavCmdResultCommandResultOnly) {
                     _logginDenied = true;
+                    emit canStartLogChanged();
                     qCWarning(MAVLinkLogManagerLog) << "Start MAVLink log command denied.";
                 } else {
                     qCWarning(MAVLinkLogManagerLog) << "Start MAVLink log command failed.";
                 }
-                _discardLog();
+                if (failureCode != Vehicle::MavCmdResultFailureNoResponseToCommand) {
+                    _discardLog();
+                }
+            }
+        }
+        if (command == MAV_CMD_LOGGING_START && _stopAfterStart) {
+            _stopAfterStart = false;
+            if (_logRunning) {
+                stopLogging();
             }
         }
     }
