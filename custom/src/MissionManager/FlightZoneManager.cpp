@@ -626,10 +626,16 @@ static QJsonArray aqgcNormalizeZoneFeatures(const QJsonArray& in, bool splitMult
 }
 
 void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
-    // An older request answered after a newer one: its area is not the current one (code review 7 #9)
-    if (reply->property("aqgcSeq").isValid() && reply->property("aqgcSeq").toInt() != _onlineRequestSeq) {
-        reply->deleteLater();
-        return;
+    // An older request answered after a newer one was applied: its area is not the current one (code review 7 #9).
+    // A reply newer than the last applied one is used even if the timer has sent another since (code review 8 #8);
+    // nothing online is applied once a file is the zone source (code review 8 #11).
+    if (reply->property("aqgcSeq").isValid()) {
+        const int seq = reply->property("aqgcSeq").toInt();
+        if (seq <= _onlineAppliedSeq || _settingsManager->flyViewSettings()->dataType()->rawValueString() == QStringLiteral("0")) {
+            reply->deleteLater();
+            return;
+        }
+        _onlineAppliedSeq = seq;
     }
     if (reply->error() == QNetworkReply::NoError) {
         QByteArray responseData = reply->readAll();
@@ -1305,8 +1311,16 @@ void FlightZoneManager::fetchGeoJsonDataForRegion(double n, double e, double s, 
     request.setRawHeader("Authorization", authorizationHeader.toUtf8());
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
 
+    // The same area is already being downloaded: wait for it (the zoom timer calls this every second; code review 8 #8)
+    const QGeoRectangle area(QGeoCoordinate(n, w), QGeoCoordinate(s, e));
+    if (_onlineReply && _onlineReply->isRunning() && _onlineReplyArea == area) {
+        return;
+    }
+
     // Send GET request; the reply keeps its area (several requests can be in flight while the map moves)
     QNetworkReply* reply = manager->get(request);
+    _onlineReply = reply;
+    _onlineReplyArea = area;
     reply->setProperty("aqgcSeq", ++_onlineRequestSeq);
     reply->setProperty("aqgcN", n);
     reply->setProperty("aqgcE", e);
@@ -2394,6 +2408,7 @@ void FlightZoneManager::start(void){
         return;
     }
     // AQGC Simple UI: always start from an empty set, then add the official data and the user's own zones (S32)
+    _cancelOnlineRequest();
     removeAll();
     if(dataType == "0") // USB
     {
@@ -2503,6 +2518,14 @@ void FlightZoneManager::getOnlineGeoJsonData() {
 static QString aqgcOfficialZoneDir()
 {
     return qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath() + QStringLiteral("/Official");
+}
+
+void FlightZoneManager::_cancelOnlineRequest()
+{
+    _onlineAppliedSeq = _onlineRequestSeq;      // every reply sent so far is now too old to be applied
+    if (_onlineReply) {
+        _onlineReply->abort();                  // finished() → onReplyFinished drops it (seq not newer)
+    }
 }
 
 void FlightZoneManager::reload()
