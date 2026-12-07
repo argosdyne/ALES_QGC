@@ -43,6 +43,10 @@ namespace {
     // link vanished without a trace).
     std::bitset<256>            s_protectedSys[MAVLINK_COMM_NUM_BUFFERS];
     std::bitset<256>            s_dropLogged[MAVLINK_COMM_NUM_BUFFERS];
+    // Systems that signed with our key on any link (this session, this key). Their autopilot must sign on every link:
+    // a new link starts "not protected", so unsigned packets as system 1 / component 1 on another UDP port were taken
+    // and the vehicle adopted that link (code review 7 #7). Cleared when the key changes.
+    std::bitset<256>            s_pairedSys;
 
     // The library's own receive checks are turned off (this callback accepts everything, so mavlink_helpers.h never
     // checks or drops a packet). MAVLinkSigning::packetReceived() decides instead: it checks the key (signature hash)
@@ -206,6 +210,7 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
     if (isSigned) {
         if (signatureMatches(msg, s_signing[chan].secret_key)) {
             s_protectedSys[chan].set(msg.sysid);
+            s_pairedSys.set(msg.sysid);
             // The drone refuses a new signed stream more than 60 s older than its own signing time. Our timestamps
             // must follow the drone's clock when it is ahead of this tablet, on this channel and on channel 0, which
             // signs the messages older code packs with mavlink_msg_*_encode() (GPS_RTCM_DATA, PLAY_AUDIO, life
@@ -274,8 +279,14 @@ MAVLinkSigning::State MAVLinkSigning::channelState(uint8_t chan)
 
 bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
 {
-    if (chan >= MAVLINK_COMM_NUM_BUFFERS || s_state[chan] != StateProtected || !s_protectedSys[chan].test(msg.sysid)) {
+    if (chan >= MAVLINK_COMM_NUM_BUFFERS || !instance()->hasKey() || !s_pairedSys.test(msg.sysid)) {
         return true;    // no key, or this system never signed with our key: accept its unsigned packets
+    }
+    // Only the paired autopilot signs. Packets the drone relays for its other components (YellowScan 25, searchlight
+    // 162, Vision LiDAR 111, camera 100) arrive unsigned and are kept; they never keep a link alive or make it primary
+    // (VehicleLinkManager), and commands are answered by the autopilot component (code review 7 #7).
+    if (msg.compid != MAV_COMP_ID_AUTOPILOT1) {
+        return true;
     }
     // radios insert these unsigned
     if (msg.msgid == MAVLINK_MSG_ID_RADIO_STATUS || msg.msgid == 166 /* RADIO (ardupilotmega) */) {
@@ -348,6 +359,7 @@ void MAVLinkSigning::setKey(const QByteArray& key)
     _key = key;
     _keyDate = QDateTime::currentDateTime();
     _saveKey();
+    s_pairedSys.reset();
     _applyToAllChannels();
     logEvent(QStringLiteral("key %1, fingerprint %2").arg(change ? QStringLiteral("changed") : QStringLiteral("set"), fingerprint()));
     emit keyChanged();
@@ -364,6 +376,7 @@ void MAVLinkSigning::removeKey()
     _keyDate = QDateTime();
     QSettings settings;
     settings.remove(QString::fromLatin1(kGroup));
+    s_pairedSys.reset();
     _applyToAllChannels();
     logEvent(QStringLiteral("key removed, fingerprint %1").arg(fp));
     emit keyChanged();
