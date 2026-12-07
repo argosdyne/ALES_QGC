@@ -526,5 +526,7 @@ Reply to the user in Korean unless they write in English.
    self-test with GeoCage, alarm distance, set current waypoint) -> payload -> setup -> the first sweep's other items.
 15. (2026-12-07) Round-5 cut items all done and pushed; tag `simple_ui_v1_2026120702` (c356a2e51) CI green = test build.
    Class 16 done so far: S121 fence state, S46 zone warning distance, S19 mission progress card + S122 fly from a
-   waypoint (Figma S122b paused). C2 link quality warning was off in the classic app too (PR #180): user decides.
-   Next: fence contingency inputs / self-test + GeoCage editor. State: `handoff.md` 3 "0-0".
+   waypoint (Figma S122b paused). C2 link quality warning (user: support it) = S123 / S123b: core judges the last 5 s
+   loss (`linkLossRecentPercent`), SiK dBm only, RC RSSI, with hysteresis; banner in flight only. APMFirmwarePlugin
+   already scales ArduPilot RC RSSI 0-254 to %: do not scale again. Next: user runs code-review max, then fence
+   contingency inputs / self-test + GeoCage editor. State: `handoff.md` 3 "0-0".

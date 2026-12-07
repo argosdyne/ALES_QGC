@@ -212,8 +212,15 @@
     카드 = 계획 이름 · 웨이포인트 i/n, 진행률 (i−1)/n, "약 m분 남음"(계획 시간 × 남은 비율), 미션 일시 정지 · 건너뛰기("고도 변경"은 없음, 2026-11-16 결정).
     지도 항목 탭 / 건너뛰기 → S122 시트(앞 = 건너뛴 지점 안내, 뒤 = 다시 비행, 일시 정지 = 재개 시 그 지점부터), 밀어서 확인 → actionSetWaypoint.
     지상 탭 = 안내 토스트만. SITL 확인: 비행 중 4번으로 이동, 일시 정지 문구, 지상 안내. 시험 `tst_waypointsheet.qml`, Qt Quick 시험 311 통과.
-  - **사용자 결정 대기: C2 링크 품질 경고** — 고전 앱에서도 일부러 꺼져 있음(core `#if 0` + 배너 `visible:false`, PR #180, 2026-06-08). 켤지 사용자가 정함.
-  - **다음: 펜스 contingency 입력·자체 시험(GeoFenceController cv*, geoFenceSelfTestReport) + GeoCage 편집기(#121)** → 페이로드 → 설정 → 첫 조사 나머지.
+  - **C2 링크 품질 경고(S123 / S123b, 사용자 2026-12-07 "지원")**: core `Vehicle::_updateLinkQuality` 다시 켬(PR #180이 끈 이유 = 연결 전체 누적 손실).
+    최근 5초 손실(30패킷 이상, `linkLossRecentPercent`), RADIO_STATUS RSSI는 SiK(dBm)만, 아니면 RC RSSI %; 약함 10 % / -90 dBm / RC 40 %, 매우 약함
+    25 % / -100 dBm / RC 20 %, 해제는 6·18 % / 3 dB / 5 % 더 좋아져야(깜빡임 없음). STATUSTEXT 없음. Simple: 상태 줄 링크 "약함"/"매우 약함",
+    비행 중 배너(원인 = 손실 6 % 이상이면 손실, 아니면 조종기 신호), 매우 약함이면 "귀환"(S33), S27 "패킷 손실 (최근 5초)" 행. Figma S123 684:8370,
+    S123b 684:8699. SITL(RSSI_TYPE 2 · RSSI_CHANNEL 8, RSSI_CHAN_HIGH로 % 조절: SITL ch8 = 1800, RC override는 AP_RSSI에 안 들어감)에서
+    80 → 10 → 21(매우 약함 유지) → 29(약함) → 41(약함 유지) → 80(해제) 확인. 패킷 손실 경로와 SiK dBm 경로는 SITL에서 못 만듦(ArduPilot이
+    RADIO_STATUS를 다른 링크로 안 넘김) → 실제 무선기로 확인 필요. 주의: ArduPilot RC RSSI 0–254 → % 변환은 APMFirmwarePlugin이 이미 함.
+  - **다음: 사용자가 code-review max 실행(2026-12-07 요청)** → 지적 수정 → 펜스 contingency 입력·자체 시험(GeoFenceController cv*, geoFenceSelfTestReport)
+    + GeoCage 편집기(#121) → 페이로드 → 설정 → 첫 조사 나머지.
 - **2026-12-07 (2): 5차 잘린 21건 모두 끝남, 커밋 `521365b4f`..`f782f2aeb`, push 완료(12-07 (3) 참고).** V25·V38은 5차 #10·#8에서 이미 고쳐짐.
   A: **V10**(S03 최소 이륙 고도 PILOT_TKOFF_ALT, tst_takeoff), **V18**(`SFactLoader`, 정적 규칙 12, 체크리스트 클래스 17, tst_factloader; 실제 2대 SITL은 안 함),
   **V08**(꼭짓점 3개 My zone 비행 중 경고, SITL 확인), **V17**(펜스 스위치/자동 켜기 드론은 폴리곤 비트만, SITL 확인), **V13**(S82, tst_radioreverse),
