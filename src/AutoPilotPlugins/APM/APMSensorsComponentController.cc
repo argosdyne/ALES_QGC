@@ -58,6 +58,7 @@ APMSensorsComponentController::APMSensorsComponentController(void)
     , _waitingForCancel(false)
     , _restoreCompassCalFitness(false)
 {
+    _vehicleAlive = _vehicle;
     APMAutoPilotPlugin * apmPlugin = qobject_cast<APMAutoPilotPlugin*>(_vehicle->autopilotPlugin());
 
     // Find the sensors component
@@ -105,7 +106,34 @@ void APMSensorsComponentController::_answerTimeout(void)
 
 APMSensorsComponentController::~APMSensorsComponentController()
 {
-    _restorePreviousCompassCalFitness();
+    // The Simple page can be destroyed after the Vehicle (MultiVehicleManager deletes it first): never write through a
+    // deleted Vehicle; with a live one, end a calibration still running (code review 7 #12)
+    if (_vehicleAlive) {
+        abortCalibration();
+        _restorePreviousCompassCalFitness();
+    }
+}
+
+void APMSensorsComponentController::abortCalibration(void)
+{
+    if (!_vehicleAlive || _calTypeInProgress == CalTypeNone) {
+        return;
+    }
+    disconnect(qgcApp()->toolbox()->mavlinkProtocol(), &MAVLinkProtocol::messageReceived, this, &APMSensorsComponentController::_mavlinkMessageReceived);
+    disconnect(_vehicle, &Vehicle::textMessageReceived, this, &APMSensorsComponentController::_handleUASTextMessage);
+    disconnect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult);
+    // accelerometer, level, barometer, gyro and CompassMot turned the link-loss check off; only _stopCalibration turned it
+    // on again, so "Stop waiting" or leaving the page left it off for the rest of the session
+    _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(true);
+    if (_calTypeInProgress == CalTypeOnboardCompass) {
+        _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
+        _restorePreviousCompassCalFitness();
+    }
+    _calTypeInProgress = CalTypeNone;
+    if (_waitingForCancel) {
+        _waitingForCancel = false;
+        emit waitingForCancelChanged();
+    }
 }
 
 /// Appends the specified text to the status log area in the ui
