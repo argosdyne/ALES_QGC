@@ -173,10 +173,28 @@ SPanel {
     // ground clearance on the map elevation (Figma S39 "Ground clearance", code review round 6 #15): red when a point
     // or a leg goes below the ground, orange when ground heights are missing for part of the route
     readonly property var _ground: MissionInfo.groundCheck(_mission)
+    // Structure scan: the take-off height and the way in / out (entranceAlt) are straight legs; under the top of the
+    // structure they fly through it (code review 7 #2). Returns the lowest of them when it is under the top, else -1.
+    readonly property real _structTop: {
+        if (!_mission || !_mission.visualItems) return -1
+        var top = -1, low = Infinity
+        for (var i = 0; i < _mission.visualItems.count; i++) {
+            var it = _mission.visualItems.get(i)
+            if (!it) continue
+            if (it.structureHeight !== undefined && it.entranceAlt) {
+                top = Math.max(top, Number(it.structureHeight.rawValue))
+                low = Math.min(low, Number(it.entranceAlt.rawValue))
+            } else if (it.isTakeoffItem && it.altitude) {
+                low = Math.min(low, Number(it.altitude.rawValue))
+            }
+        }
+        return top >= 0 && low < top ? top : -1
+    }
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
-        { lvl: _alt > maxAlt || _altNotHome ? 2 : 0, t: qsTr("Height"),
+        { lvl: _alt > maxAlt || _altNotHome || _structTop >= 0 ? 2 : 0, t: qsTr("Height"),
           d: _altNotHome ? qsTr("Heights in this plan are not above home (set in the plan file). Make the plan again in the app.")
+           : _structTop >= 0 ? qsTr("Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.").arg(SimpleTheme.vText(_structTop))
            : qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
         { lvl: _maxDist > _distLimit ? (_fenceOn ? 2 : 1) : 0, t: qsTr("Distance"),
           d: _maxDist <= _distLimit ? qsTr("Farthest point %1 (limit %2)").arg(SimpleTheme.hText(_maxDist)).arg(SimpleTheme.hText(_distLimit))
