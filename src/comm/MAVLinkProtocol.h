@@ -68,6 +68,10 @@ public:
      */
     virtual void resetMetadataForLink(LinkInterface *link);
 
+    /// Packets received on / lost on a channel since the link started (link quality window, Vehicle S123)
+    uint64_t receivedCount(int channel) const { return channel >= 0 && channel < MAVLINK_COMM_NUM_BUFFERS ? totalReceiveCounter[channel] : 0; }
+    uint64_t lostCount    (int channel) const { return channel >= 0 && channel < MAVLINK_COMM_NUM_BUFFERS ? totalLossCounter[channel] : 0; }
+
     /// Suspend/Restart logging during replay.
     void suspendLogForReplay(bool suspend);
 
@@ -103,8 +107,10 @@ public slots:
 
 protected:
     bool        m_enable_version_check;                         ///< Enable checking of version match of MAV and QGC
-    uint8_t     lastIndex[256][256];                            ///< Store the last received sequence ID for each system/componenet pair
-    uint8_t     firstMessage[256][256];                         ///< First message flag
+    // Per channel: the same system / component on two links (RF + LTE, a camera bridge) must not count the other
+    // link's packets as lost (code review 7 #10)
+    uint8_t     lastIndex[MAVLINK_COMM_NUM_BUFFERS][256][256];      ///< Store the last received sequence ID for each system/componenet pair
+    uint8_t     firstMessage[MAVLINK_COMM_NUM_BUFFERS][256][256];   ///< First message flag
     uint64_t    totalReceiveCounter[MAVLINK_COMM_NUM_BUFFERS];  ///< The total number of successfully received messages
     uint64_t    totalLossCounter[MAVLINK_COMM_NUM_BUFFERS];     ///< Total messages lost during transmission.
     float       runningLossPercent[MAVLINK_COMM_NUM_BUFFERS];   ///< Loss rate
