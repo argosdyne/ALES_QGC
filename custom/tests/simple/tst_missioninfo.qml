@@ -291,6 +291,13 @@ TestCase {
         verify(r.missing, "a leg without samples (no data or still loading)")
         var cx = { isSimpleItem: false, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: c, terrainCollision: true }
         verify(MissionInfo.groundCheck(withSegs([settingsItem, cx], [])).collision, "a survey / structure item that collides")
+        // code review 8, cut RT-4: the legs inside a survey are checked too
+        var sv = { isSimpleItem: false, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: a, terrainCollision: false,
+                   flightPathSegments: { count: 2, get: function(i) { return [seg(a, b, [40, 41]), seg(b, c, [])][i] } } }
+        r = MissionInfo.groundCheck(withSegs([settingsItem, sv], []))
+        verify(r.missing && !r.collision, "a survey leg without ground heights")
+        sv.flightPathSegments = { count: 1, get: function(i) { return seg(a, b, [40, 90, 41], true) } }
+        verify(MissionInfo.groundCheck(withSegs([settingsItem, sv], [])).collision, "a survey leg into a ridge")
         var roi = wp(c, NaN, true); roi.isStandaloneCoordinate = true
         var here = wp(gpt(0, 0), NaN, true)
         r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), roi, here], [seg(a, gpt(0, 0), [], true)]))

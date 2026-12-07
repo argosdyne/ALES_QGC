@@ -231,13 +231,23 @@ function groundCheck(mission) {
         if (it.terrainCollision) r.collision = true
         if (it.isSimpleItem && !isFinite(it.terrainAltitude)) r.missing = true
     }
-    var segs = mission.simpleFlightPathSegments
-    for (var k = 0; segs && k < segs.count; k++) {
-        var s = segs.get(k)
-        if (!s || !goodCoord(s.coordinate1) || !goodCoord(s.coordinate2)) continue
-        if (s.terrainCollision) r.collision = true
-        var h = s.amslTerrainHeights
-        if (!h || h.length === 0) r.missing = true
+    // the legs between items, then the legs inside each survey / corridor / structure item: a scan above home is
+    // "ready" without its ground heights (TransectStyleComplexItem), so missing heights there were not seen (code
+    // review 8, cut RT-4)
+    var lists = [mission.simpleFlightPathSegments]
+    for (var j = 1; j < items.count; j++) {
+        var ci = items.get(j)
+        if (ci && !ci.isSimpleItem && ci.flightPathSegments) lists.push(ci.flightPathSegments)
+    }
+    for (var l = 0; l < lists.length; l++) {
+        var segs = lists[l]
+        for (var k = 0; segs && k < segs.count; k++) {
+            var s = segs.get(k)
+            if (!s || !goodCoord(s.coordinate1) || !goodCoord(s.coordinate2)) continue
+            if (s.terrainCollision) r.collision = true
+            var h = s.amslTerrainHeights
+            if (!h || h.length === 0) r.missing = true
+        }
     }
     return r
 }
