@@ -251,6 +251,10 @@
             <numerusform>%n 次</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Packet loss (last 5 s)</source>
+        <translation>封包遺失（最近 5 秒）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -880,6 +884,30 @@
     <message>
         <source>Not sent: the mission is no longer flying or paused</source>
         <translation>未傳送：任務已不在飛行或暫停中</translation>
+    </message>
+    <message>
+        <source>Packet loss in the last 5 s: %1 %.</source>
+        <translation>最近 5 秒封包遺失：%1 %。</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — the signal may be lost</source>
+        <translation>無線電連線極弱——訊號可能中斷</translation>
+    </message>
+    <message>
+        <source>Radio link weak — reduce the distance to the drone</source>
+        <translation>無線電連線偏弱——請縮短與無人機的距離</translation>
+    </message>
+    <message>
+        <source>Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.</source>
+        <translation>請讓無人機飛近或返航。訊號中斷時，無人機會執行失效保護。</translation>
+    </message>
+    <message>
+        <source>Point the controller antenna at the drone and do not fly further away.</source>
+        <translation>請將遙控器天線朝向無人機，不要再飛遠。</translation>
+    </message>
+    <message>
+        <source>Controller signal: %1 %.</source>
+        <translation>遙控器訊號：%1 %。</translation>
     </message>
 </context>
 <context>
@@ -3090,6 +3118,10 @@
     <message>
         <source>Off</source>
         <translation>關閉</translation>
+    </message>
+    <message>
+        <source>Very weak</source>
+        <translation>極弱</translation>
     </message>
 </context>
 <context>

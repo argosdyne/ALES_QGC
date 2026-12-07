@@ -252,6 +252,10 @@
             <numerusform>%n Mal</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Packet loss (last 5 s)</source>
+        <translation>Paketverlust (letzte 5 s)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -881,6 +885,30 @@
     <message>
         <source>Not sent: the mission is no longer flying or paused</source>
         <translation>Nicht gesendet: Die Mission fliegt nicht mehr und ist nicht pausiert</translation>
+    </message>
+    <message>
+        <source>Packet loss in the last 5 s: %1 %.</source>
+        <translation>Paketverlust in den letzten 5 s: %1 %.</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — the signal may be lost</source>
+        <translation>Funkverbindung sehr schwach — das Signal kann abreißen</translation>
+    </message>
+    <message>
+        <source>Radio link weak — reduce the distance to the drone</source>
+        <translation>Funkverbindung schwach — Abstand zur Drohne verringern</translation>
+    </message>
+    <message>
+        <source>Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.</source>
+        <translation>Holen Sie die Drohne näher heran oder lassen Sie sie zurückkehren. Reißt das Signal ab, folgt die Drohne ihrem Failsafe.</translation>
+    </message>
+    <message>
+        <source>Point the controller antenna at the drone and do not fly further away.</source>
+        <translation>Richten Sie die Antenne der Fernsteuerung auf die Drohne und fliegen Sie nicht weiter weg.</translation>
+    </message>
+    <message>
+        <source>Controller signal: %1 %.</source>
+        <translation>Signal der Fernsteuerung: %1 %.</translation>
     </message>
 </context>
 <context>
@@ -3091,6 +3119,10 @@
     <message>
         <source>Off</source>
         <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Very weak</source>
+        <translation>Sehr schwach</translation>
     </message>
 </context>
 <context>

@@ -251,6 +251,10 @@
             <numerusform>%n lần</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Packet loss (last 5 s)</source>
+        <translation>Mất gói (5 giây gần nhất)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -880,6 +884,30 @@
     <message>
         <source>Not sent: the mission is no longer flying or paused</source>
         <translation>Chưa gửi: nhiệm vụ không còn bay hoặc tạm dừng</translation>
+    </message>
+    <message>
+        <source>Packet loss in the last 5 s: %1 %.</source>
+        <translation>Mất gói trong 5 giây gần nhất: %1 %.</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — the signal may be lost</source>
+        <translation>Liên kết radio rất yếu — tín hiệu có thể bị mất</translation>
+    </message>
+    <message>
+        <source>Radio link weak — reduce the distance to the drone</source>
+        <translation>Liên kết radio yếu — hãy giảm khoảng cách tới drone</translation>
+    </message>
+    <message>
+        <source>Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.</source>
+        <translation>Đưa drone lại gần hoặc cho quay về. Nếu mất tín hiệu, drone sẽ thực hiện failsafe.</translation>
+    </message>
+    <message>
+        <source>Point the controller antenna at the drone and do not fly further away.</source>
+        <translation>Hướng ăng-ten bộ điều khiển về phía drone và đừng bay xa hơn.</translation>
+    </message>
+    <message>
+        <source>Controller signal: %1 %.</source>
+        <translation>Tín hiệu bộ điều khiển: %1 %.</translation>
     </message>
 </context>
 <context>
@@ -3090,6 +3118,10 @@
     <message>
         <source>Off</source>
         <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>Very weak</source>
+        <translation>Rất yếu</translation>
     </message>
 </context>
 <context>

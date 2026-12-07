@@ -251,6 +251,10 @@
             <numerusform>%n回</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Packet loss (last 5 s)</source>
+        <translation>パケットロス（直近5秒）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -880,6 +884,30 @@
     <message>
         <source>Not sent: the mission is no longer flying or paused</source>
         <translation>送信しません：ミッションは飛行中でも一時停止中でもありません</translation>
+    </message>
+    <message>
+        <source>Packet loss in the last 5 s: %1 %.</source>
+        <translation>直近5秒のパケットロス：%1 %。</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — the signal may be lost</source>
+        <translation>無線リンクが非常に弱い — 信号が途切れるおそれがあります</translation>
+    </message>
+    <message>
+        <source>Radio link weak — reduce the distance to the drone</source>
+        <translation>無線リンクが弱い — 機体との距離を縮めてください</translation>
+    </message>
+    <message>
+        <source>Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.</source>
+        <translation>機体を近づけるか帰還させてください。信号が途切れると機体はフェールセーフに従います。</translation>
+    </message>
+    <message>
+        <source>Point the controller antenna at the drone and do not fly further away.</source>
+        <translation>送信機のアンテナを機体に向け、これ以上遠くへ飛ばさないでください。</translation>
+    </message>
+    <message>
+        <source>Controller signal: %1 %.</source>
+        <translation>送信機の信号：%1 %。</translation>
     </message>
 </context>
 <context>
@@ -3090,6 +3118,10 @@
     <message>
         <source>Off</source>
         <translation>オフ</translation>
+    </message>
+    <message>
+        <source>Very weak</source>
+        <translation>非常に弱</translation>
     </message>
 </context>
 <context>

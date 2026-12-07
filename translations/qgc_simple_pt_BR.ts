@@ -252,6 +252,10 @@
             <numerusform>%n vezes</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Packet loss (last 5 s)</source>
+        <translation>Perda de pacotes (últimos 5 s)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -881,6 +885,30 @@
     <message>
         <source>Not sent: the mission is no longer flying or paused</source>
         <translation>Não enviado: a missão não está mais voando nem pausada</translation>
+    </message>
+    <message>
+        <source>Packet loss in the last 5 s: %1 %.</source>
+        <translation>Perda de pacotes nos últimos 5 s: %1 %.</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — the signal may be lost</source>
+        <translation>Link de rádio muito fraco — o sinal pode ser perdido</translation>
+    </message>
+    <message>
+        <source>Radio link weak — reduce the distance to the drone</source>
+        <translation>Link de rádio fraco — reduza a distância até o drone</translation>
+    </message>
+    <message>
+        <source>Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.</source>
+        <translation>Traga o drone para mais perto ou retorne à base. Se o sinal for perdido, o drone segue seu failsafe.</translation>
+    </message>
+    <message>
+        <source>Point the controller antenna at the drone and do not fly further away.</source>
+        <translation>Aponte a antena do controle para o drone e não voe para mais longe.</translation>
+    </message>
+    <message>
+        <source>Controller signal: %1 %.</source>
+        <translation>Sinal do controle: %1 %.</translation>
     </message>
 </context>
 <context>
@@ -3091,6 +3119,10 @@
     <message>
         <source>Off</source>
         <translation>Desligada</translation>
+    </message>
+    <message>
+        <source>Very weak</source>
+        <translation>Muito fraco</translation>
     </message>
 </context>
 <context>

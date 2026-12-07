@@ -252,6 +252,10 @@
             <numerusform>%n gange</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Packet loss (last 5 s)</source>
+        <translation>Pakketab (sidste 5 s)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -881,6 +885,30 @@
     <message>
         <source>Not sent: the mission is no longer flying or paused</source>
         <translation>Ikke sendt: missionen flyver ikke længere og er ikke på pause</translation>
+    </message>
+    <message>
+        <source>Packet loss in the last 5 s: %1 %.</source>
+        <translation>Pakketab de sidste 5 s: %1 %.</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — the signal may be lost</source>
+        <translation>Radioforbindelsen er meget svag — signalet kan gå tabt</translation>
+    </message>
+    <message>
+        <source>Radio link weak — reduce the distance to the drone</source>
+        <translation>Radioforbindelsen er svag — mindsk afstanden til dronen</translation>
+    </message>
+    <message>
+        <source>Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.</source>
+        <translation>Bring dronen tættere på, eller lad den vende hjem. Går signalet tabt, følger dronen sin failsafe.</translation>
+    </message>
+    <message>
+        <source>Point the controller antenna at the drone and do not fly further away.</source>
+        <translation>Ret fjernbetjeningens antenne mod dronen, og flyv ikke længere væk.</translation>
+    </message>
+    <message>
+        <source>Controller signal: %1 %.</source>
+        <translation>Fjernbetjeningens signal: %1 %.</translation>
     </message>
 </context>
 <context>
@@ -3091,6 +3119,10 @@
     <message>
         <source>Off</source>
         <translation>Fra</translation>
+    </message>
+    <message>
+        <source>Very weak</source>
+        <translation>Meget svagt</translation>
     </message>
 </context>
 <context>
