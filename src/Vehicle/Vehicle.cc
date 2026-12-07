@@ -5126,7 +5126,15 @@ void Vehicle::_doSetHomeTerrainReceived(bool success, QList<double> heights)
                 Fact* altMax = param("FENCE_ALT_MAX");
                 Fact* margin = param("FENCE_MARGIN");
                 const double amsl = _altitudeAMSLFact.rawValue().toDouble();
-                if (enable && enable->rawValue().toInt() != 0 && type && (type->rawValue().toInt() & 1) && altMax && qIsFinite(amsl)) {
+                // FENCE_ENABLE is the value read at connect: an RC fence switch (RCn_OPTION 11) or DO_FENCE_ENABLE turns
+                // the fence on in flight without changing it, so the drone's own report and the switch count too
+                // (code review 7, cut V19-a)
+                bool fenceOn = (enable && enable->rawValue().toInt() != 0) || (_onboardControlSensorsEnabled & MAV_SYS_STATUS_GEOFENCE);
+                for (int ch = 1; !fenceOn && ch <= 16; ch++) {
+                    Fact* option = param(QStringLiteral("RC%1_OPTION").arg(ch).toLatin1().constData());
+                    fenceOn = option && option->rawValue().toInt() == 11;      // RC aux function Fence
+                }
+                if (fenceOn && type && (type->rawValue().toInt() & 1) && altMax && qIsFinite(amsl)) {
                     const double ceiling = altMax->rawValue().toDouble() - (margin ? margin->rawValue().toDouble() : 0.0);
                     const double above   = amsl - terrainAltitude;
                     if (above > ceiling) {
