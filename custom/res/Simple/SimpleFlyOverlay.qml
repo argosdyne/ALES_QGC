@@ -884,7 +884,9 @@ Item {
             title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead").arg(_kind).arg(_dist)
             detail: (_z && _z.zoneStatusName !== "" ? _z.zoneStatusName + " · " : "")
                     + (_lvl === 2 ? qsTr("Leave the zone: return home or fly back out.") : qsTr("Turn back or stop."))
-            actionText: _lvl === 2 && !vs.lost ? qsTr("Return home") : ""     // nothing can be sent while the link is lost (round 8 #5)
+            // nothing can be sent while the link is lost (round 8 #5); not while landing or already returning: a battery
+            // failsafe landing must not be turned into a return by a tap (code review 8, cut F4b)
+            actionText: _lvl === 2 && !vs.lost && !vs.landing && !vs.returning ? qsTr("Return home") : ""
             onAction: fly.openSheet("rtl")
         }
         // Battery warning (decision 2026-11-15): flying at 30 % or less shows a banner, not only the orange chip.
