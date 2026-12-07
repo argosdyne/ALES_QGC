@@ -16,6 +16,7 @@
 #include <QThread>
 #include <QSet>
 #include <QElapsedTimer>
+#include <QMutex>
 #include <atomic>
 
 #include "QGCLoggingCategory.h"
@@ -321,6 +322,10 @@ protected:
     float   _axisFrequencyHz        = _defaultAxisFrequencyHz;
     float   _buttonFrequencyHz      = _defaultButtonFrequencyHz;
     Vehicle* _activeVehicle         = nullptr;
+    // Held by the poll thread for one button / axis pass and by the main thread while it changes _activeVehicle, so the
+    // thread never uses a vehicle that stopPolling() / startPolling() already let go of (it is deleted right after;
+    // code review 7 #11). Recursive: a direct signal connection must not lock the thread out of its own pass.
+    QMutex   _vehicleMutex          { QMutex::Recursive };
     int     _rcChannelCount         = 0;
     int     _rcChannelPwm[Vehicle::cMaxRcChannels];
     QSoundEffect* _rtlRepeatSound   = nullptr;
