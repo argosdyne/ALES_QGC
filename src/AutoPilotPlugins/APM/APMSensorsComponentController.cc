@@ -78,6 +78,8 @@ APMSensorsComponentController::APMSensorsComponentController(void)
     _answerTimer.setSingleShot(true);
     _answerTimer.setInterval(_answerTimeoutMsecs);
     connect(&_answerTimer, &QTimer::timeout, this, &APMSensorsComponentController::_answerTimeout);
+    _motStopTimer.setInterval(_motStopIntervalMsecs);
+    connect(&_motStopTimer, &QTimer::timeout, this, &APMSensorsComponentController::_compassMotStopTick);
 }
 
 /// A calibration was requested: it fails if the vehicle shows no sign of it in time
@@ -120,6 +122,8 @@ void APMSensorsComponentController::abortCalibration(void)
     // "Stop waiting" ended it again as failed, and a late probe answer started a compass calibration nobody waited for.
     // The probe runs before _calTypeInProgress is set, so it counts as running.
     _answerTimer.stop();
+    _motStopTimer.stop();
+    _motStopping = false;
     const bool magCalPending = _magCalProbePending || _magCalStartPending;
     _magCalProbePending = false;
     _magCalStartPending = false;
@@ -218,6 +222,9 @@ void APMSensorsComponentController::_resetInternalState(void)
 void APMSensorsComponentController::_stopCalibration(APMSensorsComponentController::StopCalibrationCode code)
 {
     _answerTimer.stop();
+    _motStopTimer.stop();
+    _motStopping = false;
+    _motLastStatus.invalidate();
     // a compass command result still to come belongs to this calibration only
     _magCalProbePending = false;
     _magCalStartPending = false;
@@ -610,6 +617,23 @@ void APMSensorsComponentController::cancelCalibration(void)
 
 void APMSensorsComponentController::nextClicked(void)
 {
+    if (_calTypeInProgress == CalTypeCompassMot) {
+        if (_motStopping) {
+            return;
+        }
+        _motStopping = true;
+        _motStopTries = 0;
+        _appendStatusLog(tr("Stopping: waiting for the drone to end the measurement..."));
+        _sendCalibrationAck();
+        _motStopTimer.start();
+        return;
+    }
+    _sendCalibrationAck();
+}
+
+/// The COMMAND_ACK ArduPilot waits for to go to the next accelerometer position or to end CompassMot
+void APMSensorsComponentController::_sendCalibrationAck(void)
+{
     WeakLinkInterfacePtr weakLink = _vehicle->vehicleLinkManager()->primaryLink();
     if (!weakLink.expired()) {
         mavlink_message_t       msg;
@@ -627,11 +651,32 @@ void APMSensorsComponentController::nextClicked(void)
                                           0);   // target_component
 
         _vehicle->sendMessageOnLinkThreadSafe(sharedLink.get(), msg);
-
-        if (_calTypeInProgress == CalTypeCompassMot) {
-            _stopCalibration(StopCalibrationSuccess);
-        }
     }
+}
+
+/// CompassMot is ending: the drone's final PREFLIGHT_CALIBRATION answer ends it (_handleCommandAck). Without that
+/// answer, a drone that stopped reporting COMPASSMOT_STATUS and is disarmed has ended too (the answer was lost);
+/// otherwise the ACK is sent again, and after the last try the measurement ends as failed with a warning.
+void APMSensorsComponentController::_compassMotStopTick(void)
+{
+    if (!_motStopping || _calTypeInProgress != CalTypeCompassMot) {
+        _motStopTimer.stop();
+        return;
+    }
+    // only a measurement that reported at least once can have ended this way
+    const bool statusStopped = _motLastStatus.isValid() && _motLastStatus.elapsed() > 2 * _motStopIntervalMsecs;
+    if (statusStopped && !_vehicle->armed()) {
+        qCDebug(APMSensorsComponentControllerLog) << "CompassMot ended without its final answer: status stopped, disarmed";
+        _stopCalibration(StopCalibrationSuccess);
+        return;
+    }
+    if (++_motStopTries >= _motStopMaxTries) {
+        qCWarning(APMSensorsComponentControllerLog) << "CompassMot: the drone did not confirm the end";
+        _appendStatusLog(tr("The drone did not confirm the end of the measurement. Lower the throttle, disarm or restart the drone."));
+        _stopCalibration(StopCalibrationFailed);
+        return;
+    }
+    _sendCalibrationAck();
 }
 
 bool APMSensorsComponentController::compassSetupNeeded(void) const
@@ -688,6 +733,8 @@ void APMSensorsComponentController::_handleCommandAck(mavlink_message_t& message
             if (commandAck.result == MAV_RESULT_ACCEPTED || commandAck.result == MAV_RESULT_IN_PROGRESS) {
                 if (!_calStarted) {
                     _vehicleAnswered();
+                } else if (_calTypeInProgress == CalTypeCompassMot && _motStopping && commandAck.result == MAV_RESULT_ACCEPTED) {
+                    _stopCalibration(StopCalibrationSuccess);     // the drone confirmed the end and saved COMPASS_MOT*
                 }
             } else if (!_calStarted) {
                 qCDebug(APMSensorsComponentControllerLog) << "Calibration start refused, type" << _calTypeInProgress << "result" << commandAck.result;
@@ -899,6 +946,7 @@ void APMSensorsComponentController::_mavlinkMessageReceived(LinkInterface* link,
     case MAVLINK_MSG_ID_COMPASSMOT_STATUS:
         if (_calTypeInProgress == CalTypeCompassMot) {
             _vehicleAnswered();
+            _motLastStatus.start();
             mavlink_compassmot_status_t st;
             mavlink_msg_compassmot_status_decode(&message, &st);
             _compassMotThrottle     = st.throttle / 10.0;     // 0..1000 → %
