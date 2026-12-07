@@ -142,6 +142,17 @@ LogDownloadController::_stopForVehicleChange()
         _downloadingLogs = false;
         emit downloadingLogsChanged();
     }
+    // The download state points at an entry of the list that the vehicle change clears next: kept, a later Cancel
+    // (or the arming auto-cancel) wrote its status into a deleted entry, and the partial file stayed open
+    // (code review 7, pre-existing V17-b; both modes)
+    if (_downloadData) {
+        _downloadData->file.close();
+        if (_downloadData->file.exists()) {
+            _downloadData->file.remove();
+        }
+        delete _downloadData;
+        _downloadData = nullptr;
+    }
 }
 
 //----------------------------------------------------------------------------------------
