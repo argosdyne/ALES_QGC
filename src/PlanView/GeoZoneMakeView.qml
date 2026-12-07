@@ -280,6 +280,12 @@ Item {
             z:                  QGroundControl.zOrderWidgets
             maxHeight:          parent.height - toolStrip.y
             title:              qsTr("Plan")
+            _idealWidth: Math.max(ScreenTools.minTouchPixels,
+                                  goToMainMetrics.width, selectAreaMetrics.width, deleteAreaMetrics.width) + ScreenTools.defaultFontPixelWidth * 2
+
+            TextMetrics { id: goToMainMetrics; font.pointSize: toolStrip.fontSize; font.family: ScreenTools.normalFontFamily; text: qsTr("Go to main") }
+            TextMetrics { id: selectAreaMetrics; font.pointSize: toolStrip.fontSize; font.family: ScreenTools.normalFontFamily; text: qsTr("Select Area") }
+            TextMetrics { id: deleteAreaMetrics; font.pointSize: toolStrip.fontSize; font.family: ScreenTools.normalFontFamily; text: qsTr("Delete Area") }
 
             readonly property int flyButtonIndex:       0
             readonly property int fileButtonIndex:      1
