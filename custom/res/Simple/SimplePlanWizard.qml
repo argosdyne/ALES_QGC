@@ -122,7 +122,11 @@ Item {
     property string _newPlanFrom: ""
     function _newPlan() {
         _newPlanFrom = _plan.currentPlanFile
-        _plan.removeAll()
+        // With a drone the Plan controller also holds its fence (inclusion areas, breach return) and rally points, and
+        // Send uploads all three: clearing them here deleted them on the drone without a word (code review 7 #5). A
+        // new plan replaces only the mission; without a drone there is nothing to keep.
+        if (_plan.offline) _plan.removeAll()
+        else _mission.removeAll()
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
 
