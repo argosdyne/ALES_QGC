@@ -910,6 +910,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>Signal der Fernsteuerung: %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>Befehl an die Drohne gesendet. Beobachten Sie sie und halten Sie den Bereich darunter frei.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>Die automatische Landung wurde nicht gesendet. Wählen Sie jetzt Landen oder Zur Station.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1453,6 +1461,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>Startpunkt noch unbekannt: Weg zur Route und zurück nicht geprüft — Zonen selbst prüfen</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>Home ist noch nicht bekannt: Die Entfernung wird nicht geprüft — warten Sie auf das GPS der Drohne</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>Geofence und Sammelpunkte</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>Senden ersetzt den Geofence (%1 Bereiche) und die Sammelpunkte (%2) der Drohne durch die dieses Plans (%3 Bereiche, %4 Sammelpunkte). Meine Zonen werden wieder hinzugefügt.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>Geofence und Sammelpunkte der Drohne bleiben unverändert</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 Geofence-Bereiche und %2 Sammelpunkte gehen mit der Mission an die Drohne</translation>
     </message>
 </context>
 <context>
@@ -4712,6 +4740,22 @@
         <source>Choose a closer point.</source>
         <translation>Einen näheren Punkt wählen.</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>Kabellänge unbekannt</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>„Hierhin fliegen“ braucht den Kabellängen-Alarm der Station (Einstellungen › Nutzlasten › Tether).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>Außerhalb des Tethers — braucht %1 Kabel, der Alarm liegt bei %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>Wählen Sie einen Punkt näher an der Station.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6863,6 +6907,10 @@
         <source>Stopping…</source>
         <translation>Wird gestoppt…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Wird auf der Drohne gespeichert…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8570,6 +8618,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>Die ESC-Kalibrierung kann noch eingeschaltet sein: beim nächsten Start die Propeller abgenommen lassen.</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Wird auf der Drohne gespeichert…</translation>
     </message>
 </context>
 <context>

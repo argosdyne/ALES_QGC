@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>Tín hiệu bộ điều khiển: %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>Đã gửi lệnh cho drone. Theo dõi drone và giữ khu vực bên dưới trống.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>Lệnh hạ cánh tự động chưa được gửi. Hãy chọn Hạ cánh hoặc Về trạm ngay.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1452,6 +1460,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>Chưa biết Home Point: đường đến và về từ tuyến bay chưa được kiểm tra — hãy tự kiểm tra các vùng</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>Chưa biết điểm Home: khoảng cách chưa được kiểm tra — hãy chờ GPS của drone</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>Hàng rào và điểm tập kết</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>Gửi sẽ thay hàng rào (%1 vùng) và điểm tập kết (%2) của drone bằng của kế hoạch này (%3 vùng, %4 điểm tập kết). Vùng của tôi được thêm lại.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>Hàng rào và điểm tập kết của drone giữ nguyên</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 vùng hàng rào và %2 điểm tập kết được gửi đến drone cùng nhiệm vụ</translation>
     </message>
 </context>
 <context>
@@ -4710,6 +4738,22 @@
         <source>Choose a closer point.</source>
         <translation>Hãy chọn điểm gần hơn.</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>Không rõ chiều dài cáp</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>Bay đến đây cần mức cảnh báo chiều dài cáp của trạm (Cài đặt › Tải trọng › Tether).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>Vượt quá tether — cần %1 cáp, cảnh báo ở %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>Chọn một điểm gần trạm hơn.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6860,6 +6904,10 @@
         <source>Stopping…</source>
         <translation>Đang dừng…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8564,6 +8612,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>Hiệu chỉnh ESC có thể vẫn đang bật: hãy giữ cánh quạt được tháo ở lần khởi động tới.</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
     </message>
 </context>
 <context>

@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>遙控器訊號：%1 %。</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>已向無人機發送指令。請注意無人機並淨空下方區域。</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>自動降落指令未發送。請立即選擇「降落」或「返回繫留站」。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1452,6 +1460,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>尚不知道返航點：往返航線的路徑未檢查，請自行檢查區域</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>尚未得知起飛點：未檢查距離 — 請等待無人機的 GPS</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>地理圍欄與集結點</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>發送後，無人機的地理圍欄（%1 個區域）與集結點（%2 個）將換成此計畫的內容（%3 個區域、%4 個集結點）。我的區域會重新加入。</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>無人機的地理圍欄與集結點保持不變</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 個圍欄區域與 %2 個集結點將隨任務一起送到無人機</translation>
     </message>
 </context>
 <context>
@@ -4710,6 +4738,22 @@
         <source>Choose a closer point.</source>
         <translation>請選擇較近的點。</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>纜線長度未知</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>「飛到這裡」需要站台的纜線長度警報值（設定 › 酬載 › 繫留）。</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>超出繫留範圍 — 需要 %1 纜線，警報值為 %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>請選擇離站台較近的位置。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6860,6 +6904,10 @@
         <source>Stopping…</source>
         <translation>正在停止…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8564,6 +8612,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC 校正可能仍為開啟：下次啟動時請保持螺旋槳拆下。</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
     </message>
 </context>
 <context>

@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>조종기 신호 %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>드론에 명령을 보냈습니다. 드론을 지켜보고 아래 구역을 비워 두세요.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>자동 착륙 명령이 보내지지 않았습니다. 지금 착륙 또는 스테이션으로를 선택하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1452,6 +1460,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>홈 위치를 아직 모름: 경로까지 오가는 길은 확인하지 않았음 — 구역을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>홈을 아직 모릅니다: 거리를 확인하지 않았습니다 — 드론의 GPS를 기다리세요</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>지오펜스와 집결점</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>보내기를 하면 드론의 지오펜스(%1개 구역)와 집결점(%2개)이 이 계획의 것(%3개 구역, 집결점 %4개)으로 바뀝니다. 내 구역은 다시 추가됩니다.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>드론의 지오펜스와 집결점은 그대로 유지됩니다</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>지오펜스 구역 %1개와 집결점 %2개가 미션과 함께 드론으로 갑니다</translation>
     </message>
 </context>
 <context>
@@ -4710,6 +4738,22 @@
         <source>Choose a closer point.</source>
         <translation>더 가까운 지점을 고르세요.</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>케이블 길이를 알 수 없음</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>여기로 이동하려면 스테이션의 케이블 길이 경보 값이 필요합니다(설정 › 임무장비 › 테더).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>테더 범위 밖 — 케이블 %1 필요, 경보는 %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>스테이션에 더 가까운 지점을 고르세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6860,6 +6904,10 @@
         <source>Stopping…</source>
         <translation>멈추는 중…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8564,6 +8612,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC 보정이 아직 켜져 있을 수 있습니다: 다음에 켤 때 프로펠러를 뗀 채로 두세요.</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
     </message>
 </context>
 <context>

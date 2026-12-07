@@ -910,6 +910,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>Sinal do controle: %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>Comando enviado ao drone. Observe-o e mantenha a área abaixo livre.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>O pouso automático não foi enviado. Escolha Pousar ou Para a estação agora.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1453,6 +1461,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>Home ainda desconhecido: o trajeto até a rota e de volta não foi verificado — verifique você mesmo as zonas</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>A posição inicial ainda não é conhecida: a distância não é verificada — aguarde o GPS do drone</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>Cerca e pontos de reunião</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>Enviar substitui a cerca (%1 áreas) e os pontos de reunião (%2) do drone pelos deste plano (%3 áreas, %4 pontos de reunião). Minhas zonas são adicionadas de volta.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>A cerca e os pontos de reunião do drone permanecem como estão</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 áreas de cerca e %2 pontos de reunião vão para o drone com a missão</translation>
     </message>
 </context>
 <context>
@@ -4712,6 +4740,22 @@
         <source>Choose a closer point.</source>
         <translation>Escolha um ponto mais perto.</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>Comprimento do cabo desconhecido</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>Ir para cá precisa do alarme de comprimento do cabo da estação (Configurações › Cargas úteis › Tether).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>Além do tether — precisa de %1 de cabo, o alarme está em %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>Escolha um ponto mais perto da estação.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6863,6 +6907,10 @@
         <source>Stopping…</source>
         <translation>Parando…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Salvando no drone…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8570,6 +8618,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>A calibração de ESC ainda pode estar ligada: mantenha as hélices removidas na próxima partida.</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Salvando no drone…</translation>
     </message>
 </context>
 <context>

@@ -910,6 +910,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>Fjernbetjeningens signal: %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>Kommandoen er sendt til dronen. Hold øje med den, og hold området nedenunder frit.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>Den automatiske landing blev ikke sendt. Vælg Land eller Til station nu.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1453,6 +1461,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>Hjem er ikke kendt endnu: vejen til og fra ruten er ikke kontrolleret — kontrollér selv zonerne</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>Hjem er endnu ikke kendt: afstanden er ikke kontrolleret — vent på dronens GPS</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>Geofence og samlepunkter</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>Send erstatter dronens geofence (%1 områder) og samlepunkter (%2) med denne plans (%3 områder, %4 samlepunkter). Mine zoner tilføjes igen.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>Dronens geofence og samlepunkter forbliver som de er</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 geofence-områder og %2 samlepunkter sendes til dronen med missionen</translation>
     </message>
 </context>
 <context>
@@ -4712,6 +4740,22 @@
         <source>Choose a closer point.</source>
         <translation>Vælg et punkt tættere på.</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>Kabellængde ukendt</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>Flyv hertil kræver stationens kabellængdealarm (Indstillinger › Nyttelast › Tether).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>Uden for tetheren — kræver %1 kabel, alarmen er ved %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>Vælg et punkt tættere på stationen.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6863,6 +6907,10 @@
         <source>Stopping…</source>
         <translation>Stopper…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8570,6 +8618,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC-kalibrering kan stadig være slået til: hold propellerne af ved næste start.</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
     </message>
 </context>
 <context>

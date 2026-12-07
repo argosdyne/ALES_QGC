@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>送信機の信号：%1 %。</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>ドローンにコマンドを送信しました。ドローンを監視し、下の区域に人を入れないでください。</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>自動着陸は送信されませんでした。今すぐ「着陸」または「ステーションへ」を選んでください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1452,6 +1460,26 @@
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
         <translation>ホームポイントがまだ不明: 経路への往復は確認していません — ゾーンを自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>ホームがまだ不明です：距離は確認されていません — ドローンの GPS を待ってください</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>フェンスとラリーポイント</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>送信すると、ドローンのフェンス（%1 区域）とラリーポイント（%2）がこの計画のもの（%3 区域、ラリーポイント %4）に置き換わります。マイゾーンは再び追加されます。</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>ドローンのフェンスとラリーポイントはそのままです</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>フェンス区域 %1 とラリーポイント %2 がミッションと一緒にドローンへ送られます</translation>
     </message>
 </context>
 <context>
@@ -4710,6 +4738,22 @@
         <source>Choose a closer point.</source>
         <translation>もっと近い地点を選択してください。</translation>
     </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>ケーブル長が不明</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>「ここへ移動」にはステーションのケーブル長アラームが必要です（設定 › ペイロード › テザー）。</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>テザーの範囲外 — ケーブル %1 が必要、アラームは %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>ステーションに近い地点を選んでください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6860,6 +6904,10 @@
         <source>Stopping…</source>
         <translation>停止中…</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -8564,6 +8612,10 @@
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC キャリブレーションがまだオンの可能性があります：次の起動時もプロペラを外したままにしてください。</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
     </message>
 </context>
 <context>
