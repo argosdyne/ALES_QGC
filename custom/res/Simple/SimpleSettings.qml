@@ -1346,7 +1346,7 @@ Rectangle {
                     id: zoneFileDialog
                     title: qsTr("Choose a flight zone file")
                     folder: QGroundControl.settingsManager.appSettings.geoZoneSavePath
-                    nameFilters: [qsTr("Zone files (*.geojson *.json)")]
+                    nameFilters: [qsTr("Zone files") + " (*.geojson *.json)"]   // pattern outside qsTr: ja used full-width brackets (cut V3-b)
                     selectExisting: true
                     onAcceptedForLoad: {
                         zones.error = zones._mgr.importZoneFile(file)
