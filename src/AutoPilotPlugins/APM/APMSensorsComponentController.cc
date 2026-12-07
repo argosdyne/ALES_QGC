@@ -116,8 +116,18 @@ APMSensorsComponentController::~APMSensorsComponentController()
 
 void APMSensorsComponentController::abortCalibration(void)
 {
-    if (!_vehicleAlive || _calTypeInProgress == CalTypeNone) {
+    // The answer timeout and the compass probe / start (bug #40946) belong to the calibration too: a timeout after
+    // "Stop waiting" ended it again as failed, and a late probe answer started a compass calibration nobody waited for.
+    // The probe runs before _calTypeInProgress is set, so it counts as running.
+    _answerTimer.stop();
+    const bool magCalPending = _magCalProbePending || _magCalStartPending;
+    _magCalProbePending = false;
+    _magCalStartPending = false;
+    if (!_vehicleAlive || (_calTypeInProgress == CalTypeNone && !magCalPending)) {
         return;
+    }
+    if (_calStarted) {
+        _refreshParams(_calTypeInProgress);     // the drone may have written values before it was stopped
     }
     disconnect(qgcApp()->toolbox()->mavlinkProtocol(), &MAVLinkProtocol::messageReceived, this, &APMSensorsComponentController::_mavlinkMessageReceived);
     disconnect(_vehicle, &Vehicle::textMessageReceived, this, &APMSensorsComponentController::_handleUASTextMessage);
@@ -125,8 +135,10 @@ void APMSensorsComponentController::abortCalibration(void)
     // accelerometer, level, barometer, gyro and CompassMot turned the link-loss check off; only _stopCalibration turned it
     // on again, so "Stop waiting" or leaving the page left it off for the rest of the session
     _vehicle->vehicleLinkManager()->setCommunicationLostEnabled(true);
-    if (_calTypeInProgress == CalTypeOnboardCompass) {
-        _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
+    if (_calTypeInProgress == CalTypeOnboardCompass || magCalPending) {
+        if (!_vehicle->isMavCommandPending(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL)) {
+            _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
+        }
         _restorePreviousCompassCalFitness();
     }
     _calTypeInProgress = CalTypeNone;
