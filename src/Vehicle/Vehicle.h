@@ -107,6 +107,7 @@ class Vehicle : public FactGroup
     friend class SendMavCommandWithHandlerTest;     // Unit test
     friend class RequestMessageTest;                // Unit test
     friend class GimbalController;                  // Allow GimbalController to call _addFactGroup
+    friend class APMFirmwarePlugin;                 // Go here supersedes its own pending DO_REPOSITION (code review 7 #14)
 
 public:
     Vehicle(LinkInterface*          link,
