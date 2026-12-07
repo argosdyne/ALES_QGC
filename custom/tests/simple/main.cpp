@@ -76,6 +76,10 @@ public:
     {
         return static_cast<double>(JoystickHelpers::adjustRange(value, min, max, center, deadband, reversed, withDeadbands));
     }
+    Q_INVOKABLE double adjustThrottleRange(int value, int min, int max, int center, int deadband, bool reversed, bool withDeadbands)
+    {
+        return static_cast<double>(JoystickHelpers::adjustThrottleRange(value, min, max, center, deadband, reversed, withDeadbands));
+    }
     Q_INVOKABLE bool calibrationUnusable(int min, int max, int center, int deadband)
     {
         return JoystickHelpers::calibrationUnusable(min, max, center, deadband);

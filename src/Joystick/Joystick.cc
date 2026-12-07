@@ -1330,7 +1330,9 @@ void Joystick::_handleAxis()
             float   yaw = _adjustRange(_rgAxisValues[axis],     _rgCalibration[axis],_deadband);
 
             axis = _rgFunctionAxis[throttleFunction];
-            float   throttle = _adjustRange(_rgAxisValues[axis],_rgCalibration[axis], _throttleMode==ThrottleModeDownZero?false:_deadband);
+            const Calibration_t& tc = _rgCalibration[axis];     // centre at an end stop: see adjustThrottleRange (round 8 C3)
+            float   throttle = JoystickHelpers::adjustThrottleRange(_rgAxisValues[axis], tc.min, tc.max, tc.center, tc.deadband,
+                                                                    tc.reversed, _throttleMode==ThrottleModeDownZero?false:_deadband);
 
             if (_accumulator) {
                 static float throttle_accu = 0.f;

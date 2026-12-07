@@ -51,6 +51,18 @@ inline float adjustRange(int value, int min, int max, int center, int deadband, 
     return std::max(-1.0f, std::min(correctedValue, 1.0f));
 }
 
+/// Throttle axis. A throttle that does not spring back (USB RC transmitter, HOTAS) is often calibrated with its centre
+/// at an end stop: that side then had no length and full down read 0 = 50 % throttle (no descent, no stick disarm;
+/// code review 8, cut C3). With one side empty the middle of min..max is the centre. Other axes keep adjustRange:
+/// a centring stick with a broken side must not read full deflection at rest.
+inline float adjustThrottleRange(int value, int min, int max, int center, int deadband, bool reversed, bool withDeadbands)
+{
+    if (max > min && (center <= min || center >= max)) {
+        center = min + (max - min) / 2;
+    }
+    return adjustRange(value, min, max, center, deadband, reversed, withDeadbands);
+}
+
 /// True when an axis calibration has no usable range on one side (EasyGripper dials get the full range then).
 inline bool calibrationUnusable(int min, int max, int center, int deadband)
 {
