@@ -6798,6 +6798,14 @@
         <source>Stop waiting</source>
         <translation>待機を中止</translation>
     </message>
+    <message>
+        <source>No compass found. Check the compass connection and restart the drone.</source>
+        <translation>コンパスが見つかりません。コンパスの接続を確認し、機体を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
+        <translation>キャリブレーションをキャンセルしました。変更はありません。機体が引き続き姿勢を要求する場合は、機体を再起動してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

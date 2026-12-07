@@ -6800,6 +6800,14 @@
         <source>Stop waiting</source>
         <translation>Parar de esperar</translation>
     </message>
+    <message>
+        <source>No compass found. Check the compass connection and restart the drone.</source>
+        <translation>Nenhuma bússola encontrada. Verifique a conexão da bússola e reinicie o drone.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
+        <translation>Calibração cancelada. Nada foi alterado. Se o drone ainda pedir posições, reinicie o drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

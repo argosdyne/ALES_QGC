@@ -6798,6 +6798,14 @@
         <source>Stop waiting</source>
         <translation>停止等待</translation>
     </message>
+    <message>
+        <source>No compass found. Check the compass connection and restart the drone.</source>
+        <translation>找不到指南針。請檢查指南針連接並重新啟動無人機。</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
+        <translation>已取消校準，沒有任何變更。如果無人機仍要求擺放姿勢，請重新啟動無人機。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>

@@ -6798,6 +6798,14 @@
         <source>Stop waiting</source>
         <translation>Ngừng chờ</translation>
     </message>
+    <message>
+        <source>No compass found. Check the compass connection and restart the drone.</source>
+        <translation>Không tìm thấy la bàn. Kiểm tra kết nối la bàn và khởi động lại drone.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
+        <translation>Đã hủy hiệu chỉnh. Không có gì thay đổi. Nếu drone vẫn yêu cầu đặt tư thế, hãy khởi động lại drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
