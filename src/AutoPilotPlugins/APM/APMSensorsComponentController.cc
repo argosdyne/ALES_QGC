@@ -663,9 +663,21 @@ void APMSensorsComponentController::_handleCommandAck(mavlink_message_t& message
     }
 }
 
+void APMSensorsComponentController::_magCalStartAnswered(void)
+{
+    // The drone sends calibration messages only after it accepted DO_START_MAG_CAL: on a lossy link the ACK can be
+    // lost while the calibration runs (and saves). The first message counts as the answer (PR #336 review).
+    if (_magCalStartPending) {
+        _magCalStartPending = false;
+        disconnect(_vehicle, &Vehicle::mavCommandResult, this, &APMSensorsComponentController::_mavCommandResult);
+        _vehicleAnswered();
+    }
+}
+
 void APMSensorsComponentController::_handleMagCalProgress(mavlink_message_t& message)
 {
     if (_calTypeInProgress == CalTypeOnboardCompass) {
+        _magCalStartAnswered();
         mavlink_mag_cal_progress_t magCalProgress;
         mavlink_msg_mag_cal_progress_decode(&message, &magCalProgress);
 
@@ -694,6 +706,7 @@ void APMSensorsComponentController::_handleMagCalProgress(mavlink_message_t& mes
 void APMSensorsComponentController::_handleMagCalReport(mavlink_message_t& message)
 {
     if (_calTypeInProgress == CalTypeOnboardCompass) {
+        _magCalStartAnswered();
         mavlink_mag_cal_report_t magCalReport;
         mavlink_msg_mag_cal_report_decode(&message, &magCalReport);
 
@@ -746,7 +759,9 @@ void APMSensorsComponentController::_handleCommandLong(mavlink_message_t& messag
 
     mavlink_msg_command_long_decode(&message, &commandLong);
 
-    if (commandLong.command == MAV_CMD_ACCELCAL_VEHICLE_POS) {
+    // only for a running accelerometer calibration: after a cancel the drone may keep asking for positions, which
+    // must not count as the answer of the next calibration (PR #336 review)
+    if (commandLong.command == MAV_CMD_ACCELCAL_VEHICLE_POS && _calTypeInProgress == CalTypeAccel) {
         _vehicleAnswered();
         switch (static_cast<ACCELCAL_VEHICLE_POS>(static_cast<int>(commandLong.param1))) {
         case ACCELCAL_VEHICLE_POS_LEVEL:

@@ -152,6 +152,7 @@ private:
     void _vehicleAnswered                   (void);
     void _answerTimeout                     (void);
     void _sendMagCalProbe                   (void);
+    void _magCalStartAnswered               (void);
     void _hideAllCalAreas                   (void);
     void _resetInternalState                (void);
     void _handleCommandAck                  (mavlink_message_t& message);
