@@ -333,3 +333,8 @@ bool RallyPointController::isEmpty(void) const
 {
     return _points.count() == 0;
 }
+
+bool RallyPointController::lastLoadSucceeded(void) const
+{
+    return _rallyPointManager && _rallyPointManager->lastReadSucceeded();
+}

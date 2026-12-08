@@ -76,6 +76,8 @@ public:
     /// Clears the interactive bit from all fence items
     Q_INVOKABLE void clearAllInteractive(void);
     Q_INVOKABLE QString geoFenceSelfTestReport(void) const;
+    /// AQGC Simple UI: the last fence read from the drone ended without an error (a failed read loads an empty fence)
+    Q_INVOKABLE bool lastLoadSucceeded(void) const;
 
     /// Returns an empty string when a GoTo target is permitted by the active fence.
     /// A non-empty result is a user-facing reason why it must be blocked.

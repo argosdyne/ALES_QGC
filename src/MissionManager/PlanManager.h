@@ -49,6 +49,8 @@ public:
     /// True after the vehicle successfully returned its mission list.
     /// False after a failed read, and before the first successful read or upload.
     bool lastMissionReadSucceeded(void) const { return _lastMissionReadSucceeded; }
+    /// AQGC Simple UI: the last read of this plan type (mission, fence or rally) ended without an error
+    bool lastReadSucceeded(void) const { return _lastReadSucceeded; }
 
     /// Writes the specified set of mission items to the vehicle
     /// IMPORTANT NOTE: PlanManager will take control of the MissionItem objects with the missionItems list. It will free them when done.
@@ -165,6 +167,7 @@ private:
     void _restoreMissionSnapshot(void);
 
     bool                _lastMissionReadSucceeded = false;
+    bool                _lastReadSucceeded = false;
     bool                _haveMissionSnapshot = false;
     QList<MissionItem*> _missionSnapshot;
 };

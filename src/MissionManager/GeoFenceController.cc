@@ -999,3 +999,8 @@ bool GeoFenceController::isEmpty(void) const
     return _polygons.count() == 0 && _circles.count() == 0 && !_breachReturnPoint.isValid();
 
 }
+
+bool GeoFenceController::lastLoadSucceeded(void) const
+{
+    return _geoFenceManager && _geoFenceManager->lastReadSucceeded();
+}

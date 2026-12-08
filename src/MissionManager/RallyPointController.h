@@ -34,6 +34,8 @@ public:
     Q_PROPERTY(QObject*             currentRallyPoint       READ currentRallyPoint      WRITE setCurrentRallyPoint  NOTIFY currentRallyPointChanged)
 
     Q_INVOKABLE void addPoint       (QGeoCoordinate point);
+    /// AQGC Simple UI: the last rally read from the drone ended without an error (a failed read loads no points)
+    Q_INVOKABLE bool lastLoadSucceeded(void) const;
     Q_INVOKABLE void removePoint    (QObject* rallyPoint);
 
     void start                      (bool flyView) final;

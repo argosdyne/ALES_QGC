@@ -848,6 +848,7 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
 
     switch (currentTransactionType) {
     case TransactionRead:
+        _lastReadSucceeded = success;
         if (_planType == MAV_MISSION_TYPE_MISSION) {
             _lastMissionReadSucceeded = success;
             if (success) {
