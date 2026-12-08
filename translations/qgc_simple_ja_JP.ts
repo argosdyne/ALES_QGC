@@ -1510,16 +1510,20 @@
         <translation>マイゾーンファイルを読み込めないかフォルダーがないため、「進入禁止」ゾーンをフェンスに入れられません。マイゾーン画面で修復するか、設定 › データとログでフォルダーを確認してください。</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>機体のフェンスとラリーポイントを読み込み中…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>機体のフェンスとラリーポイントを読み込めませんでした。送信すると空のリストに置き換わります。この行をタップして再読み込みしてください。</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>送信すると機体のフェンスとラリーポイントがこのプランのもの(エリア %1、ラリーポイント %2)に置き換わります。マイゾーンは再度追加されます。</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>処理中: 機体がまだプランを送信しています。完了後にフェンスとラリーポイントの読み込みを開始します。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>機体のフェンスとラリーポイントを読み込み中… この行をタップすると再読み込みします。</translation>
     </message>
 </context>
 <context>
@@ -1755,6 +1759,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>現在の計画はこのタブレットに保存されていません。新しいミッションに置き換わります。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>機体のフェンスとラリーポイントを読み込み中です。少し待ってからミッションを開き直してください。</translation>
     </message>
 </context>
 <context>
@@ -4211,6 +4219,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>復元ゾーン %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>ファイルを開けません。</translation>
     </message>
@@ -4512,16 +4524,24 @@
         <translation>保存できませんでした: 保存フォルダーがないか、マイゾーンファイルを読み込めません。設定 › データとログでフォルダーを確認してください。</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>マイゾーンファイルを読み込めないため、プランとフェンスを送信できません。修復すると最後の正常なコピーに戻します(壊れたファイルは隣に保存されます)。</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>マイゾーンファイルを修復</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>修復できませんでした: 保存フォルダーがないか書き込めません。設定 › データとログで確認してください。</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>マイゾーンファイルを読み込めないため、プランとフェンスを送信できません。修復すると、アプリが最後に読み込んだリストと、アプリが機体のフェンスに入れたすべての「進入禁止」ゾーンを戻します(壊れたファイルは隣に保存されます)。</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>修復しました。機体のフェンスから %1 個のゾーンを戻しました。名前と高さを確認してください。</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>修復しました。</translation>
     </message>
 </context>
 <context>

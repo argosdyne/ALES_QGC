@@ -1510,16 +1510,20 @@
         <translation>내 구역 파일을 읽을 수 없거나 폴더가 없어 ‘진입 금지’ 구역을 펜스에 넣을 수 없습니다. 내 구역 화면에서 복구하거나 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>드론의 펜스와 집결점을 읽는 중…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>드론의 펜스와 집결점을 읽지 못했습니다. 지금 보내면 빈 목록으로 바뀝니다. 이 줄을 눌러 다시 읽으세요.</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>보내면 드론의 펜스와 집결점이 이 계획의 것(구역 %1개, 집결점 %2개)으로 바뀝니다. 내 구역은 다시 추가됩니다.</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>바쁨: 드론이 아직 계획을 보내는 중입니다. 끝나면 펜스와 집결점 읽기를 시작합니다.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>드론의 펜스와 집결점을 읽는 중… 이 줄을 눌러 다시 읽을 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -1755,6 +1759,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>현재 계획은 이 태블릿에 저장되지 않았습니다. 새 미션이 이 계획을 대신합니다.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>드론의 펜스와 집결점을 읽는 중입니다. 잠시 후 미션을 다시 여세요.</translation>
     </message>
 </context>
 <context>
@@ -4211,6 +4219,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>복구된 구역 %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>파일을 열 수 없습니다.</translation>
     </message>
@@ -4512,16 +4524,24 @@
         <translation>저장하지 못했습니다: 저장 폴더가 없거나 내 구역 파일을 읽을 수 없습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>내 구역 파일을 읽을 수 없어 계획과 펜스를 보낼 수 없습니다. 복구하면 마지막 정상 사본으로 되돌립니다(손상된 파일은 옆에 보관됩니다).</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>내 구역 파일 복구</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>복구하지 못했습니다: 저장 폴더가 없거나 쓸 수 없습니다. 설정 › 데이터 및 로그에서 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>내 구역 파일을 읽을 수 없어 계획과 펜스를 보낼 수 없습니다. 복구하면 앱이 마지막으로 읽은 목록과, 앱이 드론 펜스에 넣은 모든 ‘진입 금지’ 구역을 되돌립니다(손상된 파일은 옆에 보관됩니다).</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>복구했습니다. 드론 펜스에서 구역 %1개를 되찾았습니다: 이름과 높이를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>복구했습니다.</translation>
     </message>
 </context>
 <context>

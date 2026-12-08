@@ -1510,16 +1510,20 @@
         <translation>無法讀取我的區域檔案(或資料夾不存在),「禁止進入」區域無法加入圍欄。請在我的區域頁面修復,或到 設定 › 資料與記錄 確認資料夾。</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>正在讀取無人機的圍欄與集結點…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>無法讀取無人機的圍欄與集結點,傳送會以空白清單取代。請點此列重新讀取。</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>傳送會以此計畫的圍欄與集結點(%1 個區域、%2 個集結點)取代無人機的。我的區域會重新加入。</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>忙碌中:無人機仍在傳送計畫,完成後將開始讀取圍欄與集結點。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>正在讀取無人機的圍欄與集結點… 點此列可重新讀取。</translation>
     </message>
 </context>
 <context>
@@ -1755,6 +1759,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>目前的計畫尚未儲存在此平板上。新的任務會取代它。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>正在讀取無人機的圍欄與集結點,請稍後再開啟任務。</translation>
     </message>
 </context>
 <context>
@@ -4211,6 +4219,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>復原區域 %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>無法開啟檔案。</translation>
     </message>
@@ -4512,16 +4524,24 @@
         <translation>未儲存:儲存資料夾不存在,或無法讀取我的區域檔案。請到 設定 › 資料與記錄 確認資料夾。</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>無法讀取我的區域檔案,因此無法傳送計畫與圍欄。修復會還原最後一份正常副本(損壞的檔案會保留在旁)。</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>修復我的區域檔案</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>未修復:儲存資料夾不存在或無法寫入。請到 設定 › 資料與記錄 確認。</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>無法讀取我的區域檔案,因此無法傳送計畫與圍欄。修復會還原本 App 最後讀取的清單,以及它放入無人機圍欄的所有「禁止進入」區域(損壞的檔案會保留在旁)。</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>已修復。已從無人機圍欄取回 %1 個區域,請確認名稱與高度。</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>已修復。</translation>
     </message>
 </context>
 <context>

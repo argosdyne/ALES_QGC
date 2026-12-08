@@ -1511,16 +1511,20 @@
         <translation>Filen Mine zoner kan ikke læses (eller dens mappe mangler), så “Ingen adgang”-zoner kan ikke komme med i hegnet. Reparer den på siden Mine zoner, eller tjek mappen under Indstillinger › Data &amp; logs.</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>Læser dronens hegn og samlepunkter…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Dronens hegn og samlepunkter kunne ikke læses: Send ville erstatte dem med en tom liste. Tryk på rækken for at læse dem igen.</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Send erstatter dronens hegn og samlepunkter med denne plans (%1 områder, %2 samlepunkter). Mine zoner tilføjes igen.</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>Optaget: Dronen sender stadig sin plan. Læsning af geofence og samlingspunkter starter, når den er færdig.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>Læser dronens geofence og samlingspunkter … Tryk på rækken for at læse dem igen.</translation>
     </message>
 </context>
 <context>
@@ -1756,6 +1760,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>Den aktuelle plan er ikke gemt på denne tablet. Den nye mission erstatter den.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>Læser dronens geofence og samlingspunkter. Åbn missionen igen om lidt.</translation>
     </message>
 </context>
 <context>
@@ -4212,6 +4220,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>Gendannet zone %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>Filen kan ikke åbnes.</translation>
     </message>
@@ -4514,16 +4526,24 @@
         <translation>Ikke gemt: gemmemappen mangler, eller filen Mine zoner kan ikke læses. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>Filen Mine zoner kan ikke læses, så planer og hegnet kan ikke sendes. Reparer sætter den sidste gode kopi tilbage (den ødelagte fil gemmes ved siden af).</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>Reparer filen Mine zoner</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>Ikke repareret: gemmemappen mangler eller kan ikke skrives. Tjek den under Indstillinger › Data &amp; logs.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>Filen Mine zoner kan ikke læses, så planer og geofence kan ikke sendes. Reparer genskaber den sidste liste, appen læste, og hver “ingen adgang”-zone, appen lagde i dronens geofence (den beskadigede fil gemmes ved siden af).</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>Repareret. %1 zone(r) hentet tilbage fra dronens geofence: kontrollér navne og højder.</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>Repareret.</translation>
     </message>
 </context>
 <context>

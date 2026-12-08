@@ -1511,16 +1511,20 @@
         <translation>Die Datei „Meine Zonen“ kann nicht gelesen werden (oder ihr Ordner fehlt), daher können „Nicht einfliegen“-Zonen nicht in den Geofence. Auf der Seite „Meine Zonen“ reparieren oder den Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>Geofence und Sammelpunkte der Drohne werden gelesen…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Geofence und Sammelpunkte der Drohne konnten nicht gelesen werden: Senden würde sie durch eine leere Liste ersetzen. Zeile antippen, um sie erneut zu lesen.</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Senden ersetzt Geofence und Sammelpunkte der Drohne durch die dieses Plans (%1 Bereiche, %2 Sammelpunkte). Meine Zonen werden wieder hinzugefügt.</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>Beschäftigt: Die Drohne sendet noch ihren Plan. Das Lesen von Geofence und Sammelpunkten beginnt danach.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>Geofence und Sammelpunkte der Drohne werden gelesen … Zeile antippen, um erneut zu lesen.</translation>
     </message>
 </context>
 <context>
@@ -1756,6 +1760,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>Der aktuelle Plan ist auf diesem Tablet nicht gespeichert. Die neue Mission ersetzt ihn.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>Geofence und Sammelpunkte der Drohne werden gelesen. Mission gleich noch einmal öffnen.</translation>
     </message>
 </context>
 <context>
@@ -4212,6 +4220,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>Wiederhergestellte Zone %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>Die Datei kann nicht geöffnet werden.</translation>
     </message>
@@ -4514,16 +4526,24 @@
         <translation>Nicht gespeichert: Der Speicherordner fehlt oder die Datei „Meine Zonen“ kann nicht gelesen werden. Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>Die Datei „Meine Zonen“ kann nicht gelesen werden, daher können Pläne und Geofence nicht gesendet werden. Reparieren stellt die letzte gute Kopie wieder her (die defekte Datei bleibt daneben erhalten).</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>Datei „Meine Zonen“ reparieren</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>Nicht repariert: Der Speicherordner fehlt oder ist nicht beschreibbar. Unter Einstellungen › Daten &amp; Logs prüfen.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>Die Datei „Meine Zonen“ kann nicht gelesen werden, daher können Pläne und Geofence nicht gesendet werden. Reparieren stellt die zuletzt gelesene Liste und jede „Nicht einfliegen“-Zone wieder her, die die App in den Geofence der Drohne gelegt hat (die defekte Datei bleibt daneben erhalten).</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>Repariert. %1 Zone(n) aus dem Geofence der Drohne übernommen: Namen und Höhen prüfen.</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>Repariert.</translation>
     </message>
 </context>
 <context>

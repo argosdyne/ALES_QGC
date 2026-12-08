@@ -118,8 +118,10 @@ public:
     /// Read the My zones file again (screens that rely on it call this when they open: the file can change or break
     /// while the app runs, and myZonesReadError is only updated by a read)
     Q_INVOKABLE void refreshMyZones() { _reloadMyZones(); }
-    /// S32: keep an unreadable My zones file aside and put back the last good copy (or the list loaded last)
-    Q_INVOKABLE bool repairMyZonesFile();
+    /// S32: keep an unreadable My zones file aside and put back the list of this session (else the last good copy),
+    /// plus every "do not enter" zone this app put into the drone's fence that the list lacks. Returns the number of
+    /// zones taken back from the drone's fence, -1 when nothing could be done.
+    Q_INVOKABLE int repairMyZonesFile();
     /// Saves My zones (same list) and reloads the map / warnings
     Q_INVOKABLE bool saveMyZones(const QVariantList& zones);
     /// Puts the "do not enter" My zones into a GeoFenceController as exclusion polygons (replacing the exclusion
@@ -276,6 +278,7 @@ private:
     QString _zoneError;
     QVariantList _myZoneCache;
     bool    _myZonesReadError = false;
+    bool    _myZoneCacheLoaded = false;     // _myZoneCache came from a read of the file in this app session
     QString _myZonesFolder;             ///< save folder the loaded My zones came from
     QVariantList _readMyZones(bool* ok) const;
     void    _onSavePathChanged();

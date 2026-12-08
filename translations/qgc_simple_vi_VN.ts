@@ -1510,16 +1510,20 @@
         <translation>Không đọc được tệp Vùng của tôi (hoặc thiếu thư mục), nên các vùng “Không được vào” không thể đưa vào hàng rào. Sửa tệp ở trang Vùng của tôi, hoặc kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>Đang đọc hàng rào và điểm tập kết của drone…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Không đọc được hàng rào và điểm tập kết của drone: gửi sẽ thay chúng bằng danh sách trống. Chạm vào dòng này để đọc lại.</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Gửi sẽ thay hàng rào và điểm tập kết của drone bằng của kế hoạch này (%1 vùng, %2 điểm tập kết). Vùng của tôi được thêm lại.</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>Đang bận: drone vẫn đang gửi kế hoạch. Việc đọc hàng rào và điểm tập kết sẽ bắt đầu khi xong.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>Đang đọc hàng rào và điểm tập kết của drone… Chạm vào dòng để đọc lại.</translation>
     </message>
 </context>
 <context>
@@ -1755,6 +1759,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>Kế hoạch hiện tại chưa được lưu trên máy tính bảng này. Nhiệm vụ mới sẽ thay thế nó.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>Đang đọc hàng rào và điểm tập kết của drone. Hãy mở lại nhiệm vụ sau giây lát.</translation>
     </message>
 </context>
 <context>
@@ -4211,6 +4219,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>Vùng khôi phục %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>Không mở được tệp.</translation>
     </message>
@@ -4512,16 +4524,24 @@
         <translation>Chưa lưu: thư mục lưu không tồn tại hoặc không đọc được tệp Vùng của tôi. Kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>Không đọc được tệp Vùng của tôi, nên không thể gửi kế hoạch và hàng rào. Sửa sẽ khôi phục bản tốt gần nhất (tệp hỏng được giữ bên cạnh).</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>Sửa tệp Vùng của tôi</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>Chưa sửa được: thư mục lưu không tồn tại hoặc không ghi được. Kiểm tra trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>Không đọc được tệp Vùng của tôi nên không thể gửi kế hoạch và hàng rào. Sửa chữa sẽ khôi phục danh sách ứng dụng đọc gần nhất và mọi vùng “cấm vào” mà ứng dụng đã đưa vào hàng rào của drone (tệp hỏng được giữ bên cạnh).</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>Đã sửa. Đã lấy lại %1 vùng từ hàng rào của drone: hãy kiểm tra tên và độ cao.</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>Đã sửa.</translation>
     </message>
 </context>
 <context>

@@ -131,7 +131,7 @@ Rectangle {
     // not saved: no save folder, or the file there cannot be read (it is not overwritten with the list shown;
     // code review 10 high, nit)
     property bool saveFailed: false
-    property bool repairFailed: false
+    property int  repairResult: -2      // S32 Repair: -2 not run, -1 failed, else zones taken back from the drone's fence
     onEditIndexChanged: saveFailed = false
     // a corner is a copy: map.center (and any QGeoCoordinate property) read in QML is a live reference that follows
     // the map, so every corner added with "Add corner" moved to the new centre (code review round 6 #5)
@@ -364,17 +364,25 @@ Rectangle {
                 SText {
                     visible: mz._mgr.myZonesReadError
                     width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textDanger
-                    text: qsTr("The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).")
+                    text: qsTr("The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).")
                 }
                 SButton {
                     visible: mz._mgr.myZonesReadError
                     kind: "danger"; text: qsTr("Repair My zones file")
-                    onClicked: { mz.repairFailed = !mz._mgr.repairMyZonesFile(); mz.zones = mz._mgr.myZoneList }
+                    onClicked: { mz.repairResult = mz._mgr.repairMyZonesFile(); mz.zones = mz._mgr.myZoneList }
                 }
                 SText {
-                    visible: mz.repairFailed && mz._mgr.myZonesReadError
+                    visible: mz.repairResult === -1 && mz._mgr.myZonesReadError
                     width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                     text: qsTr("Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data & logs.")
+                }
+                // what Repair put back: zones taken from the drone's fence have only what was sent (code review 10 high-3 #1)
+                SText {
+                    visible: mz.repairResult >= 0 && !mz._mgr.myZonesReadError
+                    width: parent.width; wrapMode: Text.WordWrap; size: 22
+                    color: mz.repairResult > 0 ? SimpleTheme.warn : SimpleTheme.ok
+                    text: mz.repairResult > 0 ? qsTr("Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.").arg(mz.repairResult)
+                                              : qsTr("Repaired.")
                 }
                 SText {
                     visible: mz.uploadState !== ""

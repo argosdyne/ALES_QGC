@@ -1511,16 +1511,20 @@
         <translation>O arquivo Minhas zonas não pode ser lido (ou a pasta não existe), então as zonas “Não entrar” não podem entrar na cerca. Repare-o na página Minhas zonas ou verifique a pasta em Configurações › Dados e logs.</translation>
     </message>
     <message>
-        <source>Reading the drone's fence and rally points…</source>
-        <translation>Lendo a cerca e os pontos de reunião do drone…</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Não foi possível ler a cerca e os pontos de reunião do drone: Enviar os substituiria por uma lista vazia. Toque na linha para lê-los de novo.</translation>
     </message>
     <message>
         <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Enviar substitui a cerca e os pontos de reunião do drone pelos deste plano (%1 áreas, %2 pontos de reunião). Minhas zonas são adicionadas de novo.</translation>
+    </message>
+    <message>
+        <source>Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.</source>
+        <translation>Ocupado: o drone ainda está enviando o plano. A leitura da cerca e dos pontos de reunião começa quando terminar.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
+        <translation>Lendo a cerca e os pontos de reunião do drone… Toque na linha para ler de novo.</translation>
     </message>
 </context>
 <context>
@@ -1756,6 +1760,10 @@
     <message>
         <source>The current plan is not saved on this tablet. The new mission replaces it.</source>
         <translation>O plano atual não está salvo neste tablet. A nova missão o substitui.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
+        <translation>Lendo a cerca e os pontos de reunião do drone. Abra a missão de novo em instantes.</translation>
     </message>
 </context>
 <context>
@@ -4212,6 +4220,10 @@
 <context>
     <name>FlightZoneManager</name>
     <message>
+        <source>Recovered zone %1</source>
+        <translation>Zona recuperada %1</translation>
+    </message>
+    <message>
         <source>The file cannot be opened.</source>
         <translation>Não é possível abrir o arquivo.</translation>
     </message>
@@ -4514,16 +4526,24 @@
         <translation>Não salvo: a pasta de salvamento não existe ou o arquivo Minhas zonas não pode ser lido. Verifique a pasta em Configurações › Dados e logs.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
-        <translation>O arquivo Minhas zonas não pode ser lido, então planos e a cerca não podem ser enviados. Reparar restaura a última cópia boa (o arquivo danificado é mantido ao lado).</translation>
-    </message>
-    <message>
         <source>Repair My zones file</source>
         <translation>Reparar arquivo Minhas zonas</translation>
     </message>
     <message>
         <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
         <translation>Não reparado: a pasta de salvamento não existe ou não pode ser gravada. Verifique em Configurações › Dados e logs.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
+        <translation>O arquivo Minhas zonas não pode ser lido, então planos e a cerca não podem ser enviados. Reparar restaura a última lista lida pelo app e todas as zonas “não entrar” que ele colocou na cerca do drone (o arquivo danificado fica ao lado).</translation>
+    </message>
+    <message>
+        <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
+        <translation>Reparado. %1 zona(s) recuperada(s) da cerca do drone: confira nomes e alturas.</translation>
+    </message>
+    <message>
+        <source>Repaired.</source>
+        <translation>Reparado.</translation>
     </message>
 </context>
 <context>
