@@ -86,6 +86,9 @@ signals:
     void activeVehicleChanged           (Vehicle* activeVehicle);
     void gcsHeartBeatEnabledChanged     (bool gcsHeartBeatEnabled);
     void lastKnownLocationChanged       ();
+    /// A second autopilot heartbeat was ignored because only one vehicle may be connected
+    /// (QGCOptions::multiVehicleEnabled() false). Emitted once per system id until the connected vehicle is removed.
+    void vehicleRefused                 (int vehicleId);
 #ifndef DOXYGEN_SKIP
     void _deleteVehiclePhase2Signal     (void);
 #endif
@@ -112,6 +115,7 @@ private:
     Vehicle*        _vehicleBeingSetActive;         ///< Vehicle being set active in queued phases
 
     QList<int>  _ignoreVehicleIds;          ///< List of vehicle id for which we ignore further communication
+    QList<int>  _refusedVehicleIds;         ///< Second vehicles already reported through vehicleRefused
 
     QmlObjectListModel  _vehicles;
 

@@ -101,9 +101,6 @@ void MultiVehicleManager::_vehicleHeartbeatInfo(LinkInterface* link, int vehicle
     }
 #endif
 
-    if (_vehicles.count() > 0 && !qgcApp()->toolbox()->corePlugin()->options()->multiVehicleEnabled()) {
-        return;
-    }
     if (_ignoreVehicleIds.contains(vehicleId) || getVehicleById(vehicleId) || vehicleId == 0) {
         return;
     }
@@ -118,6 +115,18 @@ void MultiVehicleManager::_vehicleHeartbeatInfo(LinkInterface* link, int vehicle
     default:
         // All other MAV_TYPEs create vehicles
         break;
+    }
+
+    // One vehicle at a time when the plugin says so (AQGC: several drones = argosALES; user 2026-12-08 "warn, then
+    // block"). Checked after the non-vehicle types so a gimbal or companion heartbeat is not reported as a drone.
+    if (_vehicles.count() > 0 && !qgcApp()->toolbox()->corePlugin()->options()->multiVehicleEnabled()) {
+        if (!_refusedVehicleIds.contains(vehicleId)) {
+            _refusedVehicleIds.append(vehicleId);
+            qCWarning(MultiVehicleManagerLog) << "Second vehicle ignored (one vehicle at a time):" << vehicleId
+                                              << link->linkConfiguration()->name();
+            emit vehicleRefused(vehicleId);
+        }
+        return;
     }
 
     qCDebug(MultiVehicleManagerLog()) << "Adding new vehicle link:vehicleId:componentId:vehicleFirmwareType:vehicleType "
@@ -210,6 +219,7 @@ void MultiVehicleManager::_deleteVehiclePhase1(Vehicle* vehicle)
         qWarning() << "Vehicle not found in map!";
     }
     MAVLinkSigning::forgetSystem(static_cast<uint8_t>(vehicle->id()));     // AQGC: code review 8 #15
+    _refusedVehicleIds.clear();     // a refused drone is reported again (and may connect) once this one is gone
 
     vehicle->uas()->shutdownVehicle();
 

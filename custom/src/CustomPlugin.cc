@@ -111,6 +111,13 @@ bool CustomOptions::wifiReliableForCalibration(void) const
     return true;
 }
 
+// One drone at a time (user 2026-12-08: several drones are flown with argosALES). A second autopilot heartbeat is
+// ignored and reported once (MultiVehicleManager::vehicleRefused -> Simple warning toast).
+bool CustomOptions::multiVehicleEnabled(void) const
+{
+    return false;
+}
+
 CustomPlugin::CustomPlugin(QGCApplication *app, QGCToolbox* toolbox)
     : QGCCorePlugin(app, toolbox)
 {
