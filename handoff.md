@@ -245,6 +245,8 @@
     BT02(#37569)로 잘못 걸려 있음 → 다음 이미지 티켓 때 Integrator가 고침. 코멘트의 커밋은 push 전.
   - #9570(EasyGripper 신규 설치 기본 버튼 배정, Show Stopper): 이미 적용 → In QA + 코멘트. `747a14d75`(키 코드 기본 배정, BT03) +
     PR #338 `bfabf5b1c`(Picture/Record·다이얼·R3 모드 전환). 리뷰 수정 뒤 EasyGripper + R3 재확인은 아직.
+  - Windows 빌드 진단(Qt Creator clang 코드 모델이 오류로 표시): `#pragma warning(pop, 0)` → `(pop)`(Vehicle.cc·UAS.cc·QGCMAVLink.h),
+    STATUSTEXT `strncpy` → `memcpy`(`894be063a`, 동작 변화 없음). MSVC 빌드로는 아직 확인 안 함(사용자 Windows 빌드에서 확인).
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
