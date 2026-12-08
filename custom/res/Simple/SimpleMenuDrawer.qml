@@ -151,12 +151,13 @@ Item {
         x: panel.x + panel.width + SimpleTheme.px(28)
         y: panel.y + SimpleTheme.px(26)
         width: SimpleTheme.px(634)
+        // SPanel's body already has the padding (24 top / bottom, 28 left / right): the column sits at 0, 0 of the body.
+        // It had its own 24 / 24 on top, so the last button touched the bottom edge and the rows ran past the right edge.
         height: advCol.height + SimpleTheme.px(48)
 
         Column {
             id: advCol
-            x: SimpleTheme.px(24); y: SimpleTheme.px(24)
-            width: parent.width - SimpleTheme.px(48)
+            width: parent.width
             spacing: SimpleTheme.px(12)
 
             Row {
