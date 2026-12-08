@@ -1068,6 +1068,9 @@ bool CodevCameraControl::takePhoto()
     }
     if(!_resetting) {
         if(capturesPhotos()) {
+            if (_isR3CameraModel(modelName())) {
+                _sendR3TimeSync();
+            }
             sendMavCommand(
                 MAV_CMD_IMAGE_START_CAPTURE,                                                // Command id
                 0,                                                                          // Reserved (Set to 0)
