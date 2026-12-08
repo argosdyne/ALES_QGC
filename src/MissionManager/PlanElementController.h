@@ -42,7 +42,9 @@ public:
     virtual bool load                       (const QJsonObject& json, QString& errorString) = 0;
     /// Q_INVOKABLE for the AQGC Simple UI: a new plan reads the drone's fence / rally points again (code review 10 #14)
     Q_INVOKABLE virtual void loadFromVehicle(void) = 0;
-    virtual void removeAll                  (void) = 0;     ///< Removes all from controller only
+    /// Removes all from controller only. Q_INVOKABLE for the AQGC Simple UI: a new plan with a drone online clears
+    /// only the mission (the fence / rally points stay the drone's); the QML call threw a TypeError before
+    Q_INVOKABLE virtual void removeAll      (void) = 0;
     virtual bool showPlanFromManagerVehicle (void) = 0;     /// true: controller is waiting for the current load to complete
 
     virtual bool    supported       (void) const = 0;
