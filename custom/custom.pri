@@ -1,7 +1,8 @@
 message("Adding Custom Plugin")
 
-#-- Altitude Angel API key (CE RED / EN 18031, 2026-11-17): not in the repository. Tagged CI builds write
-#   aqgc_aa_key.h into the build directory (custom/tools/aakey/gen_aa_key.ps1, GitHub secret ALTITUDE_ANGEL_KEY).
+#-- Altitude Angel API key (CE RED / EN 18031, 2026-11-17): not in the repository. CI builds carry no key since
+#   2026-12-08 (code review 9 #15); a build made outside the public repository may write aqgc_aa_key.h into the build
+#   directory with custom/tools/aakey/gen_aa_key.ps1. Devices set their key in S46.
 exists($$OUT_PWD/aqgc_aa_key.h) {
     message("Altitude Angel key: built in")
     DEFINES     += AQGC_HAS_AA_KEY

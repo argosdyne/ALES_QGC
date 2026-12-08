@@ -1,6 +1,7 @@
 # Writes <OutDir>\aqgc_aa_key.h with the Altitude Angel API key from the environment variable AQGC_AA_KEY
 # (CE RED / EN 18031, 2026-11-17: the key is not in the public repository).
-# CI: only tagged builds (simple_ui_* / v*) set AQGC_AA_KEY from the GitHub secret ALTITUDE_ANGEL_KEY.
+# CI: not used since 2026-12-08 (code review 9 #15): the public repository's artifacts and releases must not carry a
+# key. Devices get the key in S46. Use this script only for builds made and shared outside the public repository.
 # Local: set AQGC_AA_KEY and run this script with the shadow build directory before qmake.
 # The key is stored XOR-masked with random bytes, so it is not a plain string in the binary. It can still be
 # recovered from the app: rotate the key at Altitude Angel if it leaks. Never print the key.
