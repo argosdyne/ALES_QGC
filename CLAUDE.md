@@ -567,6 +567,9 @@ Reply to the user in Korean unless they write in English.
    Progress (2026-12-08 evening): high-review fixes + group 6 (settings / parameters) done, cba374a4e..eb93a7814, local, not
    pushed. Next: re-run `/code-review high` (the background run was cut by the session end), then the high-4 deferred items
    and the other backlog groups. State: `handoff.md` 3 "0-0".
+   Later (2026-12-08 night): My zones integrity (class 15) fixed for every high re-run finding, 9e00fe4e3..654dc39c9 (rule: every
+   outline in `SimpleMyZonesFence/outlines` must be in the list, else "not confirmed" blocks every fence send). Push failed
+   (connection reset): not pushed. Next: push, re-run `/code-review high a01ccbbe7..HEAD` (cut unfinished), then H4, H7, H8–H13.
 19. (2026-12-08) After round 9 (user): product scope set (one drone, TCP / PX4 low, forgery within signing); second drone
    refused with a warning toast (e2d497f6f, cb61a4847); AA key: no CI key, S46 only, AA host over HTTPS only
    (478b8113b, e6a55e668). Next: #13 pairing key (user decision), then round-9 fixes by class. Local, not pushed.

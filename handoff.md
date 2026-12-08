@@ -200,6 +200,19 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-08 기준) — 여기부터 시작**
+- **2026-12-08 (4, 최신): My zones 무결성(클래스 15) 수정 끝, 로컬 커밋 45개 push 안 됨(GitHub 연결 끊김 `Connection was reset`, 2회 실패).**
+  - 사용자 요청 "My zones 무결성 클래스 이슈 모두 수정": high 재실행 H1·H2·H3·H5·H6 + 재실행 2의 My zones 항목 전부,
+    `9e00fe4e3`..`654dc39c9`(+ 이 문서 커밋). 결과 표·수정 상태: `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md`.
+    규칙: `SimpleMyZonesFence/outlines`의 모든 다각형이 목록에 있어야 함(S32에서 지운 것은 `.../removed`), 아니면 "확인 안 됨" →
+    펜스 전송 전부 차단, 지도·검사에는 캐시 + 파일 + 드론 outline에서 복원한 구역을 모두 유지. S32는 확인 안 됨이면 편집·업로드 잠금,
+    Repair = 읽은 것 + 캐시(+ .bak) + 드론 구역, 쓰기 실패 시 원래 파일 복원. 펜스를 못 읽었으면 업로드 -4.
+    로그 시험 `aqgc-build/mztest.ps1` + `mzcase.py`(ok, h1, h3, h5, h5b, h5c; `runs/mz_20261208`, ini 해시 복원 OK). Qt Quick 345/345, 정적 검사 0.
+    Figma 674:8108 노트 2개 추가. 앱 미확인: H2(저장 폴더 변경 중 복사 대기), H6, 펜스 전송 확인/실패 경로.
+  - `/code-review high a01ccbbe7..HEAD`(재실행 3, My zones 2차 수정 검증)는 결과 없이 중단(사용자가 작업 종료).
+  - **다음(순서):** ① `git push origin feature/simple-ui-v1.2`(네트워크 확인 후) ② `/code-review high a01ccbbe7..HEAD` 다시 실행 →
+    결과를 위 high-rerun 파일과 backlog.json에 비교해 "새 / 기존" 보고 ③ 남은 nit·항목: S32 "Read again" 뒤 S39 펜스 행이 펜스를 다시
+    읽기 전까지 빨강, H4(구역 재시도가 지도 영역을 요구), H7(#9225가 재부팅 전 모드로 판단 — 재실행 2에서 important), H8–H13,
+    S80 편집 뒤 S39 집결점 주의 ④ 그 다음 백로그 그룹 4b–4d와 나머지(아래 (3) 참고).
 - **2026-12-08 (3, 최신): code-review 10 백로그 수정 중, 로컬 커밋(push 전, 마지막 `eb93a7814`).**
   - high 2~4차 important 수정 + 그룹 6(설정·파라미터 7건) 수정: `cba374a4e`..`eb93a7814` (Core CompassMot ACK, S81 스틱 trim,
     S60 비행 중 확인·재시작은 pendingWrites 후, S87 다른 기종 파일 미선택, #9225 재부팅 후 재판단, 테더 0 W 이륙 차단, 번역 7개 언어).
