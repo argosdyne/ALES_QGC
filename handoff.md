@@ -255,6 +255,8 @@
     (`SimpleReference.batteries(mission)` / `usableMin(mission)` 한 곳으로 모음, Simple QML은 batteriesRequired를 직접 쓰지 않음).
   - Windows Debug 빌드에서 구조물 스캔 선택 시 `ASSERT: "last >= first"`로 앱 종료: 빈 외곽선 복사(appendVertices 빈 목록) →
     `QmlObjectListModel::insertRows(count, 0)`. 행이 0개면 begin/end를 부르지 않게 함(core, 상위 코드). Release(Android 포함)는 영향 없었음.
+  - S44 고급 패널: SPanel body 여백(24/28) 위에 열이 다시 x/y 24를 더해 "간편 모드로 돌아가기"가 아래 끝에 붙고 오른쪽이 4 px 넘침 →
+    열을 body 0,0·전체 폭으로(`SimpleMenuDrawer.qml`). S80 미션 편집 패널도 같은 중첩이지만 높이 고정·좌우 대칭이라 그대로 둠.
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
