@@ -48,6 +48,7 @@ Remote ID emergency switch).
 | Other calibrations (sensors, CompassMot, ESC, motor test): the FC itself runs them or needs arming on purpose | 5 #6 (sweep) | already fine |
 | S93 manual connections: Connect / Disconnect / Edit / Add / Save / Delete locked while any drone is armed; Disconnect asks once on the ground | 6 #3 | fixed, tests in tst_manuallinks.qml |
 | S22 Pair / Restart radio, band change | 6 #3 (sweep) | already ground only |
+| S60 parameter value while armed: sent at once on Apply / reset to reference; now an "In flight: set %1 from %2 to %3 now?" confirm (user 2026-12-08: in-flight changes allowed after a warning); "Reset all" refused if armed after its confirm opened; S60 / S59 Restart not while armed or while values are still being written (`pendingWrites`) | 10 #21, #32, #56 | fixed (tests.bat; app not checked) |
 
 ## 2. A press, slide or hold that does not end on a cancelled touch
 
@@ -101,6 +102,7 @@ rebuilt when its source changes (vehicle switch, reconnect, re-read mission).
 | 10 high-4, deferred to a later round (user 2026-12-08): a .plan that fails to load still sets geoSource "file"; S39 read again reads fence and rally at the same time; S39 says "stay as they are" after an S80 Fence tab edit | 10 high-4 | open (fix later) |
 | #9225 auto Position Hold: "started in Stabilize" decided at the first known mode of the connection (was latched only by the switch, so a later Stabilize was switched); a pilot choice or arming before the fix is kept (`SimpleAutoPosHold`) | 6 #8 | fixed, tests in tst_autoposhold.qml |
 | S32 My zones "Add corner" stored map.center (a live reference): every corner followed the map and collapsed to the centre at save; corners are copies now. Static rule 11: `map.center` passed on as an argument fails | 6 #5 | fixed (UI check) |
+| #9225 auto Position Hold: the once-per-connection mark survived a drone reboot on the same link; `missionResetMonitor.rebootDetectedTime` now starts the check again | 10 #19 | fixed, tests in tst_autoposhold.qml |
 
 ## 6. Zone / distance checks on a different shape than the one flown
 
@@ -200,6 +202,7 @@ has the answer in a MAV command result handler: give it to QML with a signal and
 | S81 RC calibration start / end (`SimpleRcCal`, session lifetime): answer read, no answer / duplicate retried, end retried after the sheet is gone; Next only after the answer | 6 #1 | fixed, tests in tst_radiocal.qml |
 | S35 / S78 set home: "Home point set" only from the drone's answer (`Vehicle.setHomeResult`), refused / no answer / no ground height in red / orange | 6 #7 | fixed |
 | S91 / S92 "Remove mission from the drone": the card said "removed" at once; now waits for core `MissionController.removeAllFromVehicleFinished(error)` ("Removing…", 20 s timeout), refused / no answer = red toast, card stays; nothing is sent while a sync runs | 10 #35 | fixed, tests in tst_missionresult.qml |
+| CompassMot (core `APMSensorsComponentController`): any 241 answer was read as its failure, and failure / timeout did not send the end ACK the drone needs to leave CompassMot; only FAILED / DENIED / UNSUPPORTED end it, `_stopCalibration` always sends the ACK | 10 #33 | fixed (not run: SITL dies at the end of CompassMot) |
 
 ## 12. Secrets that leave the app
 
@@ -231,6 +234,7 @@ the fields now (`currentText`), not only what was saved on the last focus loss.
 |---|---|---|
 | STextField (every Simple text field: S54 station IP / port, S46 Altitude Angel key, …): disabled while typing → typed text dropped, not saved | 6 #6 | fixed, test in tst_controls.qml |
 | SButton / SActionButton / SHoldButton / clickable SSettingRow take the focus before they act, so a field being typed in saves first (S47 Remote ID fixed point, tether alarms, S87 parameter file name, S90 folder name, S46 Altitude Angel key, NTRIP, every other Save next to a field) | 6 #10 | fixed, test in tst_controls.qml |
+| S81 stick calibration wrote RCn_TRIM for every moved channel from step 1 (knobs, switches, a stick not centred); now sticks only, refused outside 1300-1700, others keep their trim | 10 #39 | fixed, tests in tst_radiocal.qml |
 
 ## 14. Shared state used from another thread
 
@@ -270,6 +274,8 @@ loading) is shown orange with "check yourself", never as a green row or as a def
 | 10 high-4, deferred to a later round (user 2026-12-08): `SimpleMyZonesFence/outlines` / `zones` written before the drone confirms the fence (pre_existing); in-flight "No flight zone data here" also when only some zones were skipped; online zone retry every 10 s with no back-off, 3xx / 429 shown as unreadable data | 10 high-4 | open (fix later) |
 | In flight without zone data at the drone and a zone error: no banner (only S02 / S39 on the ground). New warn banner "No flight zone data here" (`zoneDataAirborne`, checked every 2 s while armed) | 10 #29 (sweep) | fixed |
 | S23 height profile drew unknown ground flat at home height and sampled the ground only at the points: now the core's samples along each leg, gaps where unknown, orange note | 6 #15 | fixed (`SimpleMissionInfo.legGround`, test) |
+| S87 parameter file from another drone, frame or of unknown origin: every difference was ticked; another frame / type = nothing ticked, another / unknown unit = calibration and model values (ATC_, MOT_, BATT, FS_, FENCE_, PSC_, notch, SERVOn_FUNCTION, ARMING_CHECK) not ticked | 10 #20 | fixed, tests in tst_paramfile.qml |
+| Tether take-off check read the station's power switch: on with 0 W delivered (interlock, emergency stop, cable) showed ready; `tetherPowerOk` needs powerWatts > 0, S02 / payload panel / tether card say "0 W delivered" | 10 #24 | fixed, test in tst_vehiclestate.qml |
 
 ## 16. A classic feature dropped with the classic UI
 
