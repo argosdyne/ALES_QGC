@@ -84,6 +84,11 @@ signals:
     void keyChanged     ();
     void channelStateChanged(int chan, int state);
 
+public:
+    /// Messages the vehicle and plan handlers take as the drone's own state: accepted only from the autopilot
+    /// (Vehicle::isFromAutopilot) and, from a paired system, only signed
+    static bool flightStateMessage(uint32_t msgid);
+
 private:
     MAVLinkSigning(QObject* parent = nullptr);
     void _loadKey       ();
@@ -91,7 +96,6 @@ private:
     void _applyToAllChannels();
     static void _setState(uint8_t chan, State state);
     static void _markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sysid);
-    static bool _flightStateMessage(uint32_t msgid);
 
     QByteArray  _key;
     QDateTime   _keyDate;

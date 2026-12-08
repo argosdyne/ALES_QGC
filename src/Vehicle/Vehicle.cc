@@ -23,6 +23,7 @@
 #include <Eigen/Eigen>
 
 #include "Vehicle.h"
+#include "MAVLinkSigning.h"
 #include "MAVLinkProtocol.h"
 #include "FirmwarePluginManager.h"
 #include "LinkManager.h"
@@ -785,6 +786,11 @@ void Vehicle::_mavlinkMessageReceived(LinkInterface* link, mavlink_message_t mes
         qCDebug(VehicleLog) << "_mavlinkMessageReceived Link already running Mavlink v2. Setting _maxProtoVersion" << _maxProtoVersion;
     }
 
+    // System id 0 is nobody's: only the radios' own status passes (code review 10 #7). Before, any sysid-0 packet
+    // was handled as this drone's (state, COMMAND_ACK, mission answers).
+    if (message.sysid == 0 && message.msgid != MAVLINK_MSG_ID_RADIO_STATUS && message.msgid != 166 /* RADIO */) {
+        return;
+    }
     if (message.sysid != _id && message.sysid != 0) {
         if (message.msgid == MAVLINK_MSG_ID_HEARTBEAT) {
             mavlink_heartbeat_t heartbeat;
@@ -834,6 +840,17 @@ void Vehicle::_mavlinkMessageReceived(LinkInterface* link, mavlink_message_t mes
             if(packet_lost_count)
                 emit messagesLostChanged();
         }
+    }
+
+    // The drone's state comes from its autopilot only (code review 10 #8 #9 #23, class 18): a camera, gimbal or LiDAR
+    // on the same system id sending GPS_RAW_INT / ALTITUDE / SYS_STATUS ... changed the GPS chip, height, battery and
+    // take-off checks. Camera-owned BATTERY_STATUS / RC_CHANNELS still go to the camera manager (it checks the
+    // camera component itself); no other handler sees them.
+    if (!isFromAutopilot(message) && MAVLinkSigning::flightStateMessage(message.msgid)) {
+        if (message.msgid == MAVLINK_MSG_ID_BATTERY_STATUS || message.msgid == MAVLINK_MSG_ID_RC_CHANNELS) {
+            emit mavlinkMessageReceived(message, link);
+        }
+        return;
     }
 
     // Give the plugin a change to adjust the message contents
@@ -4436,6 +4453,11 @@ void Vehicle::motorTest(int motor, int percent, int timeoutSecs, bool showError)
 QString Vehicle::brandImageIndoor() const
 {
     return _firmwarePlugin->brandImageIndoor(this);
+}
+
+bool Vehicle::isFromAutopilot(const mavlink_message_t& message) const
+{
+    return message.sysid == _id && (_defaultComponentId == MAV_COMP_ID_ALL || message.compid == _defaultComponentId);
 }
 
 QString Vehicle::brandImageOutdoor() const

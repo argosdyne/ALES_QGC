@@ -29,3 +29,7 @@ App scenarios (2026-11-16, scripts in `C:\Users\jsh06\aqgc-build`: `scen.ps1`, `
 - Random: `monkey.ps1 <name> 400 <seed> [plan]` (taps, drags, Back; "plan" re-enters a random Plan task every 40 actions).
 - SITL flights (company firmware): corridor, structure scan and LiDAR survey sent from the Simple check and flown to
   landing; `mdump.py` prints the mission on the vehicle, `roitest.py` which ROI commands the firmware accepts.
+
+- `compinject.py` (class 18, SITL): with the app on SITL and `autoConnectUDP=true`, `python compinject.py 10 1 100` sends
+  GPS_RAW_INT (no fix) and ALTITUDE 50 m as a camera; `python compinject.py 10 0 1` the same from system id 0. The GPS
+  chip, height and take-off state must not change.

@@ -923,6 +923,8 @@ public:
     void setSoloFirmware(bool soloFirmware);
 
     int defaultComponentId() const{ return _defaultComponentId; }
+    /// True for a message from this drone's autopilot (its system id and, once known, its component id)
+    bool isFromAutopilot(const mavlink_message_t& message) const;
 
     /// Sets the default component id for an offline editing vehicle
     void setOfflineEditingDefaultComponentId(int defaultComponentId);

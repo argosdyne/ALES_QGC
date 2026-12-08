@@ -324,7 +324,7 @@ bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
     // The core handlers read flight state by system id only, so the messages that carry it must come signed from the
     // autopilot (a forged HOME_POSITION, SYS_STATUS, mission or fence message from "component 25"; code review 8 #1).
     if (msg.compid != MAV_COMP_ID_AUTOPILOT1) {
-        if (!_flightStateMessage(msg.msgid)) {
+        if (!flightStateMessage(msg.msgid)) {
             return true;
         }
         if (!s_dropLogged[chan].test(msg.sysid)) {
@@ -351,12 +351,15 @@ bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
 }
 
 /// Messages the vehicle and plan handlers take as the drone's own state whatever component sent them
-bool MAVLinkSigning::_flightStateMessage(uint32_t msgid)
+bool MAVLinkSigning::flightStateMessage(uint32_t msgid)
 {
     switch (msgid) {
     case MAVLINK_MSG_ID_SYS_STATUS:
     case MAVLINK_MSG_ID_GPS_RAW_INT:
     case MAVLINK_MSG_ID_ATTITUDE:
+    case MAVLINK_MSG_ID_ATTITUDE_QUATERNION:
+    case MAVLINK_MSG_ID_ALTITUDE:
+    case MAVLINK_MSG_ID_RANGEFINDER:
     case MAVLINK_MSG_ID_GLOBAL_POSITION_INT:
     case MAVLINK_MSG_ID_MISSION_ITEM:
     case MAVLINK_MSG_ID_MISSION_REQUEST:

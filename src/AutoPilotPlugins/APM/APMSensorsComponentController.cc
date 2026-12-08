@@ -529,10 +529,10 @@ void APMSensorsComponentController::calibrateGyro(void)
 
 void APMSensorsComponentController::_handleUASTextMessage(int uasId, int compId, int severity, QString text)
 {
-    Q_UNUSED(compId);
     Q_UNUSED(severity);
-    
-    if (uasId != _vehicle->id()) {
+
+    // calibration texts come from the autopilot only (code review 10 #9, class 18)
+    if (uasId != _vehicle->id() || (_vehicle->defaultComponentId() != MAV_COMP_ID_ALL && compId != _vehicle->defaultComponentId())) {
         return;
     }
 
@@ -935,7 +935,9 @@ void APMSensorsComponentController::_mavlinkMessageReceived(LinkInterface* link,
 {
     Q_UNUSED(link);
 
-    if (message.sysid != _vehicle->id()) {
+    // calibration answers come from the autopilot only (code review 10 #9, class 18): a camera's COMMAND_ACK or a
+    // forged MAG_CAL_REPORT from another component ended or "passed" a calibration
+    if (!_vehicle->isFromAutopilot(message)) {
         return;
     }
 

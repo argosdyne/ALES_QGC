@@ -285,3 +285,34 @@ or writing through that controller then uses a deleted Vehicle (crash), or write
 |---|---|---|
 | SimpleRoot S76 tuning baseline (arming B ran `take()` on the deleted A) and ESC_CALIBRATION guard; S83 `SimpleEscCal`; Settings Safety; Payload settings mount limits; My zones; S120 parachute card; SimpleVehicleState fence values; S60 parameter editor; Vehicle setup pages | 5 cut V18 | fixed, `SFactLoader.qml`, test tst_factloader.qml; not run with two SITL drones |
 | SimplePlanCheck, SimplePlanWizard, SimpleMapTapMenu already rebuilt on a vehicle change | 5 cut V18 | checked |
+
+## 18. Drone state taken from a component that is not the autopilot
+
+Root cause: the vehicle filters incoming packets by system id only, so a camera, gimbal or LiDAR on the drone's system
+id (or any packet with system id 0) that sends GPS_RAW_INT, ALTITUDE, SYS_STATUS … is shown and checked as the
+drone's own GPS, height, battery and take-off state (code review 10 #7 #8 #9 #23). Flight-safety: yes.
+
+- Rule: one gate in `Vehicle::_mavlinkMessageReceived`. A message in `MAVLinkSigning::flightStateMessage()` that does
+  not pass `Vehicle::isFromAutopilot()` (system id = drone, component = the heartbeat's autopilot component) is not
+  handled by the vehicle, its fact groups, the firmware plugin or any `Vehicle::mavlinkMessageReceived` listener;
+  only camera-owned BATTERY_STATUS / RC_CHANNELS still reach `QGCCameraManager` (it checks the camera component).
+  System id 0 passes only RADIO_STATUS / RADIO. The same list decides which unsigned messages a paired drone may not
+  send (class 12 signing). A handler connected to `MAVLinkProtocol::messageReceived` directly checks
+  `isFromAutopilot()` itself.
+- Search: `rg "MAVLinkProtocol::messageReceived" src custom/src` (direct listeners), `rg "message.sysid != .*id\(\)"`
+  (sysid-only filters), new message types the vehicle reads as state → add to `flightStateMessage()`.
+
+| # | Place | Search | Verdict | Reason | Test |
+|---|---|---|---|---|---|
+| 1 | Vehicle fact groups (GPS, battery, …), switch handlers SYS_STATUS / EXTENDED_SYS_STATE / HOME_POSITION / ALTITUDE / VFR_HUD / ATTITUDE(_QUATERNION) / NAV_CONTROLLER_OUTPUT / FENCE_STATUS / RANGEFINDER / HIGH_LATENCY* / MISSION_ITEM_REACHED | a,b | fixed | single gate | SITL `custom/tests/simple/compinject.py` (component 100: GPS chip and height must not change) |
+| 2 | Vehicle: system id 0 accepted as the drone | a | fixed | only RADIO_STATUS / RADIO | SITL `compinject.py 10 0 1` |
+| 3 | PlanManager / MissionManager mission messages, CodevRTCMManager GGA, CustomVehicle second-GPS flag (Vehicle signal listeners) | b | fixed | not emitted for a foreign flight-state message | via #1 |
+| 4 | APMFirmwarePlugin stream-rate watch (BATTERY_STATUS / HOME_POSITION time) | c | fixed | gate runs before it | via #1 |
+| 5 | APMSensorsComponentController `_mavlinkMessageReceived` / `_handleUASTextMessage` (direct listener) | b,c | fixed | `isFromAutopilot()` / component check | unit tests (317) |
+| 6 | HEARTBEAT (`_handleHeartbeat`) | c | not affected | already checks `_defaultComponentId` | - |
+| 7 | COMMAND_ACK | c | not affected | matched to the pending command by component id | - |
+| 8 | QGCCameraManager BATTERY_STATUS / RC_CHANNELS | d | not affected | camera's own values, filtered by camera component | - |
+| 9 | Gimbal / NextVision / Gremsy / YSManager listeners | c | not affected | read only their payload's own messages | - |
+| 10 | MAVLinkInspectorController (direct listener) | b | not affected | diagnostic, shows every component on purpose | - |
+| 11 | ParameterManager PARAM_VALUE | c | not affected | kept per component id | - |
+| 12 | STATUSTEXT | c | not affected | other components' texts are legitimate; Simple UI uses `defaultComponentId` for the FC's own | - |
