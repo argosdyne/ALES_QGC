@@ -253,6 +253,8 @@
     SITL 확인 안 함). Simple QML이 부르는 MissionController 메서드 19개 모두 invokable 확인.
   - #40947 후속: 영역 매핑 요약·회랑/구조물/LiDAR 설정의 배터리 수와 경고, 웨이포인트 요약도 같은 계산을 쓰게 함
     (`SimpleReference.batteries(mission)` / `usableMin(mission)` 한 곳으로 모음, Simple QML은 batteriesRequired를 직접 쓰지 않음).
+  - Windows Debug 빌드에서 구조물 스캔 선택 시 `ASSERT: "last >= first"`로 앱 종료: 빈 외곽선 복사(appendVertices 빈 목록) →
+    `QmlObjectListModel::insertRows(count, 0)`. 행이 0개면 begin/end를 부르지 않게 함(core, 상위 코드). Release(Android 포함)는 영향 없었음.
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
