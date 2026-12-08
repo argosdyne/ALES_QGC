@@ -11,6 +11,8 @@
 
 #include "SettingsGroup.h"
 
+#include <QUrl>
+
 class FlyViewSettings : public SettingsGroup
 {
     Q_OBJECT
@@ -52,4 +54,7 @@ public:
     /// AQGC: key to send to Altitude Angel: the one the user entered (secure store), else the built-in one.
     /// Never log it or show it in the UI.
     QString altitudeAngelKey();
+    /// AQGC (code review 9 #15): the key may be sent only to Altitude Angel over HTTPS
+    /// (https, host altitudeangel.com or a sub-domain of it). Any other zone URL gets no key.
+    static bool altitudeAngelUrlAllowed(const QUrl& url);
 };

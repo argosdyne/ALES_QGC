@@ -4240,6 +4240,10 @@
             <numerusform>Không đọc được %n vùng trong dữ liệu. Hãy tự kiểm tra các vùng trên bản đồ.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>The API key is sent only to Altitude Angel over HTTPS: check the zone server address.</source>
+        <translation>Khóa API chỉ được gửi tới Altitude Angel qua HTTPS: hãy kiểm tra địa chỉ máy chủ vùng.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMyZones</name>

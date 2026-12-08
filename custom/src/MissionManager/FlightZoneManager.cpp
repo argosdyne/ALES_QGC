@@ -1289,14 +1289,17 @@ void FlightZoneManager::fetchGeoJsonDataForRegion(double n, double e, double s, 
     QString onlineUrl = _settingsManager->flyViewSettings()->onlinePath()->rawValueString();
     QString onlineLicenseKey = _settingsManager->flyViewSettings()->altitudeAngelKey();
     if (onlineLicenseKey.isEmpty()) {
-        // no own key and no company key in this build (untagged CI / local build): do not ask the server
+        // no key entered on S46 and none built in (CI builds carry none since code review 9 #15): do not ask the server
         _setZoneError(QString());
         return;
     }
     QString authorizationHeader = "X-AA-ApiKey " + onlineLicenseKey;
-    //qInfo(FlightZoneManagerLog) << "online Url : " << onlineUrl;
-    QString url = "https://api.altitudeangel.com/v2/mapdata/geojson";
     QUrl fullUrl(onlineUrl);
+    // the key goes only to Altitude Angel over HTTPS (code review 9 #15): another zone URL gets nothing
+    if (!FlyViewSettings::altitudeAngelUrlAllowed(fullUrl)) {
+        _setZoneError(tr("The API key is sent only to Altitude Angel over HTTPS: check the zone server address."));
+        return;
+    }
 
     QUrlQuery query;
     query.addQueryItem("n", QString::number(n)); // 북쪽 위도
@@ -1306,6 +1309,8 @@ void FlightZoneManager::fetchGeoJsonDataForRegion(double n, double e, double s, 
     fullUrl.setQuery(query);
 
     QNetworkRequest request(fullUrl);
+    // a redirect would carry the key header to another address: never follow one
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
 
     // Add headers
     request.setRawHeader("Authorization", authorizationHeader.toUtf8());

@@ -4242,6 +4242,10 @@
             <numerusform>%n zoner i dataene kunne ikke læses. Kontrollér selv zonerne på kortet.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>The API key is sent only to Altitude Angel over HTTPS: check the zone server address.</source>
+        <translation>API-nøglen sendes kun til Altitude Angel via HTTPS: kontrollér zoneserverens adresse.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMyZones</name>

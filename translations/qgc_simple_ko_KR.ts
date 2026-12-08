@@ -4240,6 +4240,10 @@
             <numerusform>데이터의 구역 %n개를 읽지 못했습니다. 지도에서 구역을 직접 확인하세요.</numerusform>
         </translation>
     </message>
+    <message>
+        <source>The API key is sent only to Altitude Angel over HTTPS: check the zone server address.</source>
+        <translation>API 키는 HTTPS로 Altitude Angel에만 보냅니다: 구역 서버 주소를 확인하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMyZones</name>

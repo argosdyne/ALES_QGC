@@ -4240,6 +4240,10 @@
             <numerusform>データの区域 %n 件を読み込めませんでした。地図で区域を自分で確認してください。</numerusform>
         </translation>
     </message>
+    <message>
+        <source>The API key is sent only to Altitude Angel over HTTPS: check the zone server address.</source>
+        <translation>APIキーはHTTPSでAltitude Angelにのみ送信します：ゾーンサーバーのアドレスを確認してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMyZones</name>

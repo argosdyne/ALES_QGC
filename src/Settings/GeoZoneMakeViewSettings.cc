@@ -415,6 +415,10 @@ void GeoZoneMakeViewSettings::sendGeoZoneRequest(double n, double e, double s, d
     QString onlineLicenseKey = _settingsManager->flyViewSettings()->altitudeAngelKey();
     QString authorizationHeader = "X-AA-ApiKey " + onlineLicenseKey;
     QUrl fullUrl(onlineUrl);
+    // AQGC (code review 9 #15): the key goes only to Altitude Angel over HTTPS, never through a redirect
+    if (onlineLicenseKey.isEmpty() || !FlyViewSettings::altitudeAngelUrlAllowed(fullUrl)) {
+        return;
+    }
 
     QUrlQuery query;
     query.addQueryItem("n", QString::number(n)); // 북쪽 위도
@@ -424,6 +428,7 @@ void GeoZoneMakeViewSettings::sendGeoZoneRequest(double n, double e, double s, d
     fullUrl.setQuery(query);
 
     QNetworkRequest request(fullUrl);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
 
     // Add headers
     request.setRawHeader("Authorization", authorizationHeader.toUtf8());

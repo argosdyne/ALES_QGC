@@ -72,6 +72,16 @@ bool FlyViewSettings::builtInAltitudeAngelKey() const
 #endif
 }
 
+bool FlyViewSettings::altitudeAngelUrlAllowed(const QUrl& url)
+{
+    if (!url.isValid() || url.scheme().compare(QStringLiteral("https"), Qt::CaseInsensitive) != 0
+            || !url.userInfo().isEmpty() || (url.port() != -1 && url.port() != 443)) {
+        return false;
+    }
+    const QString host = url.host().toLower();
+    return host == QStringLiteral("altitudeangel.com") || host.endsWith(QStringLiteral(".altitudeangel.com"));
+}
+
 QString FlyViewSettings::altitudeAngelKey()
 {
     const QString own = onlineLicenseKey()->rawValueString();
