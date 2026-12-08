@@ -29,7 +29,7 @@ import QGroundControl.FlightMap         1.0
 
 
 Item {    
-    //implicitHeight: content.implicitHeight
+    implicitHeight: root.implicitHeight
     visible:        QGroundControl.settingsManager.flyViewSettings.enableAudioController.value
     property real   _margins:                                   ScreenTools.defaultFontPixelHeight / 2
     property var    _activeVehicle:                             QGroundControl.multiVehicleManager.activeVehicle
@@ -40,6 +40,7 @@ Item {
 
     Rectangle {
         id: root
+        anchors.right: parent.right
         color: "#2B2B2B"
         radius: _margins
 

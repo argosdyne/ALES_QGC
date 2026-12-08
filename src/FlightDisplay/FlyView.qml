@@ -101,7 +101,7 @@ Item {
         parentToolInsets:   widgetLayer.totalToolInsets
         mapControl:         _mapControl
         tetherCriticalBannerOffset: tetherCriticalBanner.visible ? tetherCriticalBanner.y + tetherCriticalBanner.height + _toolsMargin : 0
-        visible:            _mainWindowIsMap //!QGroundControl.videoManager.fullScreen
+        visible:            !QGroundControl.videoManager.fullScreen
     }
 
     // Development tool for visualizing the insets for a paticular layer, enable if needed
