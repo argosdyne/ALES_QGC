@@ -227,6 +227,7 @@ private:
     bool                    _logCommandPending = false;
     int                     _pendingLogCommand = 0;
     bool                    _stopAfterStart = false;
+    bool                    _startAfterStop = false;
     bool                    _loggingDisabled;
     MAVLinkLogProcessor*    _logProcessor;
     bool                    _deleteAfterUpload;

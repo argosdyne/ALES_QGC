@@ -433,6 +433,9 @@ void
 MAVLinkLogManager::setEnableAutoStart(bool enable)
 {
     _enableAutoStart = enable;
+    if (!enable) {
+        _startAfterStop = false;
+    }
     QSettings settings;
     settings.beginGroup(kMAVLinkLogGroup);
     settings.setValue(kEnableAutoStartKey, enable);
@@ -871,6 +874,7 @@ MAVLinkLogManager::_activeVehicleChanged(Vehicle* vehicle)
         //-- Stop logging (if that's the case)
         _setLogCommandPending(false);
         _stopAfterStart = false;
+        _startAfterStop = false;
         _finishLogging();
         emit canStartLogChanged();
     }
@@ -915,27 +919,30 @@ MAVLinkLogManager::_mavCommandResult(int vehicleId, int component, int command, 
             return;
         }
         _setLogCommandPending(false);
-        if (command == MAV_CMD_LOGGING_STOP && result == MAV_RESULT_ACCEPTED) {
+        if (command == MAV_CMD_LOGGING_STOP) {
+            if (result != MAV_RESULT_ACCEPTED) {
+                qCWarning(MAVLinkLogManagerLog) << "Stop MAVLink log command failed.";
+            }
             _finishLogging();
+            const bool restart = _startAfterStop && _enableAutoStart;
+            _startAfterStop = false;
+            if (restart) {
+                startLogging();
+            }
             return;
         }
         //-- Did it fail?
         if(result != MAV_RESULT_ACCEPTED) {
-            if(command == MAV_CMD_LOGGING_STOP) {
-                //-- Not that it could happen but...
-                qCWarning(MAVLinkLogManagerLog) << "Stop MAVLink log command failed.";
+            //-- Could not start logging for some reason.
+            if(result == MAV_RESULT_DENIED && failureCode == Vehicle::MavCmdResultCommandResultOnly) {
+                _logginDenied = true;
+                emit canStartLogChanged();
+                qCWarning(MAVLinkLogManagerLog) << "Start MAVLink log command denied.";
             } else {
-                //-- Could not start logging for some reason.
-                if(result == MAV_RESULT_DENIED && failureCode == Vehicle::MavCmdResultCommandResultOnly) {
-                    _logginDenied = true;
-                    emit canStartLogChanged();
-                    qCWarning(MAVLinkLogManagerLog) << "Start MAVLink log command denied.";
-                } else {
-                    qCWarning(MAVLinkLogManagerLog) << "Start MAVLink log command failed.";
-                }
-                if (failureCode != Vehicle::MavCmdResultFailureNoResponseToCommand) {
-                    _discardLog();
-                }
+                qCWarning(MAVLinkLogManagerLog) << "Start MAVLink log command failed.";
+            }
+            if (failureCode != Vehicle::MavCmdResultFailureNoResponseToCommand) {
+                _discardLog();
             }
         }
         if (command == MAV_CMD_LOGGING_START && _stopAfterStart) {
@@ -988,9 +995,15 @@ MAVLinkLogManager::_armedChanged(bool armed)
     if(_vehicle && _vehicle->px4Firmware()) {
         if(armed) {
             if(_enableAutoStart) {
+                if (_logCommandPending && _pendingLogCommand == MAV_CMD_LOGGING_START) {
+                    _stopAfterStart = false;
+                } else if (_logCommandPending && _pendingLogCommand == MAV_CMD_LOGGING_STOP) {
+                    _startAfterStop = true;
+                }
                 startLogging();
             }
         } else {
+            _startAfterStop = false;
             if(_logRunning && _enableAutoStart) {
                 stopLogging();
             }
