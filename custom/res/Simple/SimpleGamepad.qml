@@ -236,11 +236,18 @@ Column {
                         width: SimpleTheme.px(220); height: width; radius: SimpleTheme.px(16); color: SimpleTheme.bgBase
                         Rectangle { width: parent.width; height: SimpleTheme.px(2); y: parent.height / 2; color: SimpleTheme.line }
                         Rectangle { width: SimpleTheme.px(2); height: parent.height; x: parent.width / 2; color: SimpleTheme.line }
+                        // stickPositions are fractions of the classic picture that draws both sticks in one
+                        // 2:1 image (centres x 0.25 / 0.75, y 0.5; a full move is about ±0.096 in x and
+                        // ±0.19 in y). Each stick has its own square here: centre it and scale the move
+                        // by 2 so a full deflection reaches ~0.38 of the box (bug #40942).
                         Rectangle {
                             visible: parent.pos.length === 4
+                            readonly property real _cx: index === 0 ? 0.25 : 0.75
+                            readonly property real _fx: visible ? 0.5 + (parent.pos[index * 2] - _cx) * 4 : 0.5
+                            readonly property real _fy: visible ? 0.5 + (parent.pos[index * 2 + 1] - 0.5) * 2 : 0.5
                             width: SimpleTheme.px(40); height: width; radius: width / 2; color: SimpleTheme.ok
-                            x: visible ? parent.width * parent.pos[index * 2] - width / 2 : 0
-                            y: visible ? parent.height * parent.pos[index * 2 + 1] - height / 2 : 0
+                            x: parent.width * _fx - width / 2
+                            y: parent.height * _fy - height / 2
                         }
                     }
                     SText { anchors.horizontalCenter: parent.horizontalCenter; text: index === 0 ? qsTr("Left stick") : qsTr("Right stick"); size: 20; color: SimpleTheme.textSecondary }
