@@ -303,6 +303,7 @@ public:
 
 signals:
     void sendToVehicleFinished              (bool error);   ///< AQGC Simple UI: the mission upload ended (error = refused / failed)
+    void removeAllFromVehicleFinished       (bool error);   ///< AQGC Simple UI: the drone answered removeAllFromVehicle (error = refused / no answer)
     void visualItemsChanged                 (void);
     void waypointPathChanged                (void);
     void splitSegmentChanged                (void);

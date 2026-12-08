@@ -2469,6 +2469,7 @@ void MissionController::_managerSendComplete(bool error)
 
 void MissionController::_managerRemoveAllComplete(bool error)
 {
+    emit removeAllFromVehicleFinished(error);
     if (!error) {
         // Remove all from vehicle so we always update
         showPlanFromManagerVehicle();

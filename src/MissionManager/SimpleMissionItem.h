@@ -54,6 +54,14 @@ public:
     /// from an item which does not include a coordinate to an item which requires a coordinate.
     /// It uses this value to set that new coordinate.
     Q_INVOKABLE void setMapCenterHintForCommandChange(QGeoCoordinate mapCenter) { _mapCenterHint = mapCenter; }
+    /// Raw value of param1 … param7 as sent (read only; AQGC Simple UI checks, e.g. DO_JUMP target / repeats). NaN otherwise.
+    Q_INVOKABLE double missionParam(int index) const {
+        switch (index) {
+        case 1: return _missionItem.param1(); case 2: return _missionItem.param2(); case 3: return _missionItem.param3();
+        case 4: return _missionItem.param4(); case 5: return _missionItem.param5(); case 6: return _missionItem.param6();
+        case 7: return _missionItem.param7(); default: return qQNaN();
+        }
+    }
 
     /// Scans the loaded items for additional section settings
     ///     @param visualItems List of all visual items

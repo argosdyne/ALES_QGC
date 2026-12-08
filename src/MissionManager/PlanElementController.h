@@ -40,7 +40,8 @@ public:
 
     virtual void save                       (QJsonObject& json) = 0;
     virtual bool load                       (const QJsonObject& json, QString& errorString) = 0;
-    virtual void loadFromVehicle            (void) = 0;
+    /// Q_INVOKABLE for the AQGC Simple UI: a new plan reads the drone's fence / rally points again (code review 10 #14)
+    Q_INVOKABLE virtual void loadFromVehicle(void) = 0;
     virtual void removeAll                  (void) = 0;     ///< Removes all from controller only
     virtual bool showPlanFromManagerVehicle (void) = 0;     /// true: controller is waiting for the current load to complete
 
