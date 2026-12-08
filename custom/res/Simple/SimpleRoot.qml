@@ -247,6 +247,16 @@ Item {
         function onVehicleChanged() { simpleRoot._rebootShown = false; simpleRoot._rebootPending = false }
     }
 
+    // One drone at a time (user 2026-12-08; several drones = argosALES): the core ignores a second drone's heartbeat
+    // and reports it once per system id (CustomOptions::multiVehicleEnabled false). Warning toast, nothing connects.
+    Connections {
+        target: QGroundControl.multiVehicleManager
+        ignoreUnknownSignals: true
+        function onVehicleRefused(vehicleId) {
+            flyOverlay.toast(qsTr("Another drone (ID %1) not connected: one drone at a time").arg(vehicleId), "warn")
+        }
+    }
+
     // Layer rule 1: critical alerts bring the user back to the fly screen
     Connections {
         target: vs

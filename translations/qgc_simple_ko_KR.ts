@@ -9765,6 +9765,10 @@
         <source>ESC calibration was still on in the drone: turned off.</source>
         <translation>드론의 ESC 보정이 아직 켜져 있어 껐습니다.</translation>
     </message>
+    <message>
+        <source>Another drone (ID %1) not connected: one drone at a time</source>
+        <translation>다른 드론(ID %1)은 연결하지 않음: 한 번에 한 대만</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

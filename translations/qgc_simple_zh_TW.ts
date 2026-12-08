@@ -9765,6 +9765,10 @@
         <source>ESC calibration was still on in the drone: turned off.</source>
         <translation>無人機的 ESC 校正仍為開啟：已關閉。</translation>
     </message>
+    <message>
+        <source>Another drone (ID %1) not connected: one drone at a time</source>
+        <translation>另一架無人機（ID %1）未連線：一次只能連一架</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

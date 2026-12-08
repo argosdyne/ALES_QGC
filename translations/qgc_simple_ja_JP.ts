@@ -9765,6 +9765,10 @@
         <source>ESC calibration was still on in the drone: turned off.</source>
         <translation>機体の ESC キャリブレーションがまだオンだったため、オフにしました。</translation>
     </message>
+    <message>
+        <source>Another drone (ID %1) not connected: one drone at a time</source>
+        <translation>別のドローン（ID %1）は未接続：一度に1機のみ</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

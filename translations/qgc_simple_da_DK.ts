@@ -9775,6 +9775,10 @@
         <source>ESC calibration was still on in the drone: turned off.</source>
         <translation>ESC-kalibrering var stadig slået til i dronen: slået fra.</translation>
     </message>
+    <message>
+        <source>Another drone (ID %1) not connected: one drone at a time</source>
+        <translation>Anden drone (ID %1) ikke forbundet: kun én drone ad gangen</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

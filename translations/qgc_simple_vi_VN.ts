@@ -9765,6 +9765,10 @@
         <source>ESC calibration was still on in the drone: turned off.</source>
         <translation>Hiệu chỉnh ESC trong drone vẫn đang bật: đã tắt.</translation>
     </message>
+    <message>
+        <source>Another drone (ID %1) not connected: one drone at a time</source>
+        <translation>Drone khác (ID %1) không được kết nối: mỗi lần một drone</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>
