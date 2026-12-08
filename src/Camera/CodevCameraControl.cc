@@ -578,7 +578,9 @@ void CodevCameraControl::_sendR3TimeSync()
 
     mavlink_system_time_t systemTime{};
     systemTime.time_unix_usec = static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * 1000ULL;
-    systemTime.time_boot_ms = static_cast<uint32_t>(QGC::groundTimeMilliseconds() & 0xFFFFFFFF);
+    // This message uses the FC identity for R3 compatibility, but QGC does not
+    // know the FC's boot time. Do not advertise the Unix clock as its uptime.
+    systemTime.time_boot_ms = 0;
 
     mavlink_message_t timeMsg;
     mavlink_msg_system_time_encode_chan(kR3TimeSyncSourceSystem,
