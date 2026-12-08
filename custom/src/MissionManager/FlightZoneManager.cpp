@@ -705,7 +705,9 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
             QTimer::singleShot(10000, this, [this, seq]() {
                 if (seq == _onlineRequestSeq && _settingsManager->flyViewSettings()->dataType()->rawValueString() != QStringLiteral("0")) {
                     qCInfo(FlightZoneManagerLog) << "Zone download failed: trying again";
-                    start();
+                    // not start(): it clears the error, and the in-flight "no zone data" banner went away for the
+                    // whole retry (code review 10 high #4). Coverage is already unknown here.
+                    getOnlineGeoJsonData();
                 }
             });
         }
@@ -2831,6 +2833,14 @@ QVariantList FlightZoneManager::_readMyZones(bool* ok) const
 bool FlightZoneManager::saveMyZones(const QVariantList& zones)
 {
     if (qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty()) return false;   // no save folder
+    // a file that is there but cannot be read is not overwritten with the list in memory (it may hold zones that
+    // list never had): the pilot repairs or removes it first (code review 10 high, nit)
+    bool readable = false;
+    _readMyZones(&readable);
+    if (!readable) {
+        qCWarning(FlightZoneManagerLog) << "My zones not saved: the file there cannot be read" << aqgcMyZonesFile();
+        return false;
+    }
     QJsonArray features;
     int n = 0;
     for (const QVariant& zv : zones) {
@@ -2867,6 +2877,11 @@ void FlightZoneManager::_loadMyZones()
 {
     bool ok = false;
     const QVariantList read = _readMyZones(&ok);
+    // No save folder (removed card, deleted folder) with no My zones known: nothing can be missing, so plans are not
+    // blocked for a pilot who never made one (code review 10 high #6). Known zones that cannot be confirmed still block.
+    if (!ok && qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty() && _myZoneCache.isEmpty()) {
+        ok = true;
+    }
     _myZonesReadError = !ok;
     if (ok) {
         _myZoneCache = read;

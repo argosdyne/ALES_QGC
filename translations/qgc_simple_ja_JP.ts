@@ -922,8 +922,8 @@
         <translation>この場所の飛行ゾーンデータなし</translation>
     </message>
     <message>
-        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
-        <translation>ゾーンのダウンロードに失敗しました。アプリが再試行します。この場所のゾーンは表示・確認されません — ご自身で避けてください。</translation>
+        <source>Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>この場所のゾーンは表示・確認されません — ご自身で避けてください。</translation>
     </message>
 </context>
 <context>
@@ -1490,10 +1490,6 @@
         <translation>フェンス区域 %1 とラリーポイント %2 がミッションと一緒にドローンへ送られます</translation>
     </message>
     <message>
-        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
-        <translation>ラリーポイント %1 の高度 %2 が制限 %3 を超えています。ミッションエディター(ラリー)で下げてください。</translation>
-    </message>
-    <message>
         <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
         <translation>ミッションは停止するまで一部を繰り返します(終わりのないジャンプ):バッテリーで帰還するまで飛行します</translation>
     </message>
@@ -1504,6 +1500,14 @@
     <message>
         <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
         <translation>保存フォルダーのマイゾーンファイルを読み込めないため、「進入禁止」ゾーンをフェンスに入れられません。設定 › データとログでフォルダーを確認してください。</translation>
+    </message>
+    <message>
+        <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
+        <translation>このプランのラリーポイント %1 の高度 %2 が制限 %3 を超えています。プランファイルか詳細モード(ミッションエディター › ラリー)で下げてください。</translation>
+    </message>
+    <message>
+        <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
+        <translation>機体のラリーポイント %1 の高度 %2 が制限 %3 を超えています。そこへ戻るときはその高度まで上昇します。詳細モード(ミッションエディター › ラリー)で確認してください。</translation>
     </message>
 </context>
 <context>
@@ -4490,6 +4494,10 @@
     <message>
         <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
         <translation>高度はゾーン下の地面ではなくホーム(離陸地点)基準です。丘や谷では差を考慮してください。</translation>
+    </message>
+    <message>
+        <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>保存できませんでした: 保存フォルダーがないか、マイゾーンファイルを読み込めません。設定 › データとログでフォルダーを確認してください。</translation>
     </message>
 </context>
 <context>

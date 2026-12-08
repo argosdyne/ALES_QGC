@@ -923,8 +923,8 @@
         <translation>Ingen flyzonedata her</translation>
     </message>
     <message>
-        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
-        <translation>Download af zoner mislykkedes; appen prøver igen. Zoner her vises og kontrolleres ikke – hold selv afstand.</translation>
+        <source>Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>Zoner her vises og kontrolleres ikke – hold selv afstand.</translation>
     </message>
 </context>
 <context>
@@ -1491,10 +1491,6 @@
         <translation>%1 geofence-områder og %2 samlepunkter sendes til dronen med missionen</translation>
     </message>
     <message>
-        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
-        <translation>Samlepunkt %1 er i %2, over grænsen %3. Sænk det i missionseditoren (Samlepunkter).</translation>
-    </message>
-    <message>
         <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
         <translation>Missionen gentager en del, indtil den stoppes (spring uden ende): dronen flyver, indtil batteriet sender den hjem</translation>
     </message>
@@ -1505,6 +1501,14 @@
     <message>
         <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
         <translation>Filen Mine zoner i gemmemappen kan ikke læses, så “Ingen adgang”-zoner kan ikke komme med i hegnet. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
+    </message>
+    <message>
+        <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
+        <translation>Samlepunkt %1 i denne plan er i %2, over grænsen %3. Sænk det i planfilen eller i Avanceret tilstand (missionseditor › Samlepunkter).</translation>
+    </message>
+    <message>
+        <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
+        <translation>Dronens samlepunkt %1 er i %2, over grænsen %3: en returnering dertil stiger op i den højde. Tjek det i Avanceret tilstand (missionseditor › Samlepunkter).</translation>
     </message>
 </context>
 <context>
@@ -4492,6 +4496,10 @@
     <message>
         <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
         <translation>Højder er over hjem (hvor dronen lettede), ikke over jorden under zonen: på en bakke eller i en dal skal du tage højde for forskellen.</translation>
+    </message>
+    <message>
+        <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Ikke gemt: gemmemappen mangler, eller filen Mine zoner kan ikke læses. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
     </message>
 </context>
 <context>

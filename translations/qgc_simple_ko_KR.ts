@@ -922,8 +922,8 @@
         <translation>이곳의 비행 구역 데이터 없음</translation>
     </message>
     <message>
-        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
-        <translation>구역 다운로드에 실패해 앱이 다시 시도합니다. 이곳의 구역은 표시·점검되지 않습니다 — 직접 피해 주세요.</translation>
+        <source>Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>이곳의 구역은 표시·점검되지 않습니다 — 직접 피해 주세요.</translation>
     </message>
 </context>
 <context>
@@ -1490,10 +1490,6 @@
         <translation>지오펜스 구역 %1개와 집결점 %2개가 미션과 함께 드론으로 갑니다</translation>
     </message>
     <message>
-        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
-        <translation>집결점 %1의 높이가 %2로 제한 %3보다 높습니다. 미션 편집기(집결점)에서 낮추세요.</translation>
-    </message>
-    <message>
         <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
         <translation>미션이 멈출 때까지 일부 구간을 반복합니다(끝없는 점프): 배터리 때문에 귀환할 때까지 비행합니다</translation>
     </message>
@@ -1504,6 +1500,14 @@
     <message>
         <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
         <translation>저장 폴더의 내 구역 파일을 읽을 수 없어 ‘진입 금지’ 구역을 펜스에 넣을 수 없습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
+        <translation>이 계획의 집결점 %1 높이가 %2로 제한 %3보다 높습니다. 계획 파일이나 고급 모드(미션 편집기 › 집결점)에서 낮추세요.</translation>
+    </message>
+    <message>
+        <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
+        <translation>드론의 집결점 %1 높이가 %2로 제한 %3보다 높습니다. 그곳으로 돌아갈 때 그 높이까지 올라갑니다. 고급 모드(미션 편집기 › 집결점)에서 확인하세요.</translation>
     </message>
 </context>
 <context>
@@ -4490,6 +4494,10 @@
     <message>
         <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
         <translation>높이는 구역 아래 지면이 아니라 홈(이륙 지점) 기준입니다. 언덕이나 계곡에서는 그 차이를 감안하세요.</translation>
+    </message>
+    <message>
+        <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>저장하지 못했습니다: 저장 폴더가 없거나 내 구역 파일을 읽을 수 없습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
     </message>
 </context>
 <context>

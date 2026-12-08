@@ -896,7 +896,8 @@ Item {
             visible: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne && _z.zoneError !== ""
             level: "warn"; icon: "warn"
             title: qsTr("No flight zone data here")
-            detail: qsTr("The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.")
+            // the zone error says why (download failed, unreadable file, zones skipped): not always a download
+            detail: (_z ? _z.zoneError + " " : "") + qsTr("Zones here are not shown or checked — keep clear of them yourself.")
         }
         // Battery warning (decision 2026-11-15): flying at 30 % or less shows a banner, not only the orange chip.
         // At 20 % or less while the drone is not yet returning, it turns red. Returning has its own banner below.

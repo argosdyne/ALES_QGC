@@ -923,8 +923,8 @@
         <translation>Sem dados de zonas de voo aqui</translation>
     </message>
     <message>
-        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
-        <translation>O download das zonas falhou; o app tentará de novo. As zonas aqui não são exibidas nem verificadas — mantenha distância por conta própria.</translation>
+        <source>Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>As zonas aqui não são exibidas nem verificadas — mantenha distância por conta própria.</translation>
     </message>
 </context>
 <context>
@@ -1491,10 +1491,6 @@
         <translation>%1 áreas de cerca e %2 pontos de reunião vão para o drone com a missão</translation>
     </message>
     <message>
-        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
-        <translation>O ponto de reunião %1 está a %2, acima do limite %3. Abaixe-o no editor de missão (Pontos de reunião).</translation>
-    </message>
-    <message>
         <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
         <translation>A missão repete um trecho até ser parada (salto sem fim): o drone voa até a bateria fazê-lo voltar</translation>
     </message>
@@ -1505,6 +1501,14 @@
     <message>
         <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
         <translation>O arquivo Minhas zonas na pasta de salvamento não pode ser lido, então as zonas “Não entrar” não podem entrar na cerca. Verifique a pasta em Configurações › Dados e logs.</translation>
+    </message>
+    <message>
+        <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
+        <translation>O ponto de reunião %1 deste plano está a %2, acima do limite %3. Abaixe-o no arquivo do plano ou no Modo avançado (editor de missão › Pontos de reunião).</translation>
+    </message>
+    <message>
+        <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
+        <translation>O ponto de reunião %1 do drone está a %2, acima do limite %3: um retorno até ele sobe a essa altura. Verifique-o no Modo avançado (editor de missão › Pontos de reunião).</translation>
     </message>
 </context>
 <context>
@@ -4492,6 +4496,10 @@
     <message>
         <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
         <translation>As alturas são acima da origem (onde o drone decolou), não acima do solo sob a zona: em um morro ou vale, considere a diferença.</translation>
+    </message>
+    <message>
+        <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Não salvo: a pasta de salvamento não existe ou o arquivo Minhas zonas não pode ser lido. Verifique a pasta em Configurações › Dados e logs.</translation>
     </message>
 </context>
 <context>

@@ -922,8 +922,8 @@
         <translation>此處無飛行區域資料</translation>
     </message>
     <message>
-        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
-        <translation>區域下載失敗,App 會再試一次。此處的區域不會顯示或檢查,請自行避開。</translation>
+        <source>Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>此處的區域不會顯示或檢查,請自行避開。</translation>
     </message>
 </context>
 <context>
@@ -1490,10 +1490,6 @@
         <translation>%1 個圍欄區域與 %2 個集結點將隨任務一起送到無人機</translation>
     </message>
     <message>
-        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
-        <translation>集結點 %1 的高度 %2 高於限制 %3。請在任務編輯器(集結點)中降低。</translation>
-    </message>
-    <message>
         <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
         <translation>任務會重複一段直到被停止(無限跳轉):無人機會飛到電量不足返航為止</translation>
     </message>
@@ -1504,6 +1500,14 @@
     <message>
         <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
         <translation>無法讀取儲存資料夾中的我的區域檔案,「禁止進入」區域無法加入圍欄。請到 設定 › 資料與記錄 確認資料夾。</translation>
+    </message>
+    <message>
+        <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
+        <translation>此計畫的集結點 %1 高度 %2 高於限制 %3。請在計畫檔或進階模式(任務編輯器 › 集結點)中降低。</translation>
+    </message>
+    <message>
+        <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
+        <translation>無人機的集結點 %1 高度 %2 高於限制 %3,返回該處時會爬升到此高度。請在進階模式(任務編輯器 › 集結點)中確認。</translation>
     </message>
 </context>
 <context>
@@ -4490,6 +4494,10 @@
     <message>
         <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
         <translation>高度以返航點(起飛處)為準,而非區域下方的地面:在山坡或山谷時請考慮高低差。</translation>
+    </message>
+    <message>
+        <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>未儲存:儲存資料夾不存在,或無法讀取我的區域檔案。請到 設定 › 資料與記錄 確認資料夾。</translation>
     </message>
 </context>
 <context>

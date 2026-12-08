@@ -117,12 +117,18 @@ Rectangle {
         var z = { name: nameField.currentText.trim() !== "" ? nameField.currentText.trim() : zName,
                   noEntry: zNoEntry, floor: zFloor, ceiling: zCeiling, warnDistance: zWarn, path: corners }
         if (editIndex >= 0) list[editIndex] = z; else list.push(z)
-        if (_mgr.saveMyZones(list)) { zones = _mgr.myZoneList; editIndex = -2 }
+        saveFailed = !_mgr.saveMyZones(list)
+        if (!saveFailed) { zones = _mgr.myZoneList; editIndex = -2 }
     }
     function remove(i) {
         var list = zones.slice(); list.splice(i, 1)
-        if (_mgr.saveMyZones(list)) zones = _mgr.myZoneList
+        saveFailed = !_mgr.saveMyZones(list)
+        if (!saveFailed) zones = _mgr.myZoneList
     }
+    // not saved: no save folder, or the file there cannot be read (it is not overwritten with the list shown;
+    // code review 10 high, nit)
+    property bool saveFailed: false
+    onEditIndexChanged: saveFailed = false
     // a corner is a copy: map.center (and any QGeoCoordinate property) read in QML is a live reference that follows
     // the map, so every corner added with "Add corner" moved to the new centre (code review round 6 #5)
     function _copy(c) { return QtPositioning.coordinate(c.latitude, c.longitude) }
@@ -345,6 +351,11 @@ Rectangle {
                         : qsTr("The drone's polygon fence is off.")
                 }
                 SText {
+                    visible: mz.saveFailed && mz.editIndex === -2
+                    width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textDanger
+                    text: qsTr("Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data & logs.")
+                }
+                SText {
                     visible: mz.uploadState !== ""
                     width: parent.width; wrapMode: Text.WordWrap; size: 24
                     color: mz.uploadState === "done" ? SimpleTheme.ok : mz.uploadState === "sending" ? SimpleTheme.textSecondary : SimpleTheme.textDanger
@@ -442,6 +453,8 @@ Rectangle {
                 }
                 SText { visible: mz.corners.length < 3; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
                         text: qsTr("Add at least 3 corners.") }
+                SText { visible: mz.saveFailed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                        text: qsTr("Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data & logs.") }
             }
         }
     }

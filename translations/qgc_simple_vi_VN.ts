@@ -922,8 +922,8 @@
         <translation>Không có dữ liệu vùng bay tại đây</translation>
     </message>
     <message>
-        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
-        <translation>Tải vùng thất bại; ứng dụng sẽ thử lại. Các vùng tại đây không được hiển thị hay kiểm tra — hãy tự tránh xa.</translation>
+        <source>Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>Các vùng tại đây không được hiển thị hay kiểm tra — hãy tự tránh xa.</translation>
     </message>
 </context>
 <context>
@@ -1490,10 +1490,6 @@
         <translation>%1 vùng hàng rào và %2 điểm tập kết được gửi đến drone cùng nhiệm vụ</translation>
     </message>
     <message>
-        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
-        <translation>Điểm tập kết %1 ở %2, cao hơn giới hạn %3. Hạ thấp trong trình chỉnh sửa nhiệm vụ (Điểm tập kết).</translation>
-    </message>
-    <message>
         <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
         <translation>Nhiệm vụ lặp lại một đoạn cho đến khi bị dừng (nhảy không giới hạn): drone bay cho đến khi pin buộc quay về</translation>
     </message>
@@ -1504,6 +1500,14 @@
     <message>
         <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
         <translation>Không đọc được tệp Vùng của tôi trong thư mục lưu, nên các vùng “Không được vào” không thể đưa vào hàng rào. Kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
+    </message>
+    <message>
+        <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
+        <translation>Điểm tập kết %1 của kế hoạch này ở %2, cao hơn giới hạn %3. Hạ thấp trong tệp kế hoạch hoặc ở Chế độ nâng cao (trình chỉnh sửa nhiệm vụ › Điểm tập kết).</translation>
+    </message>
+    <message>
+        <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
+        <translation>Điểm tập kết %1 của drone ở %2, cao hơn giới hạn %3: khi quay về đó drone sẽ lên tới độ cao này. Kiểm tra ở Chế độ nâng cao (trình chỉnh sửa nhiệm vụ › Điểm tập kết).</translation>
     </message>
 </context>
 <context>
@@ -4490,6 +4494,10 @@
     <message>
         <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
         <translation>Độ cao tính so với Home Point (nơi drone cất cánh), không phải so với mặt đất dưới vùng: trên đồi hoặc trong thung lũng, hãy tính đến chênh lệch.</translation>
+    </message>
+    <message>
+        <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Chưa lưu: thư mục lưu không tồn tại hoặc không đọc được tệp Vùng của tôi. Kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
 </context>
 <context>
