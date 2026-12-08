@@ -64,6 +64,7 @@ SPanel {
     ].concat(vs.tethered ? [
         { ok: vs.tetherPowerOk, warn: false, title: qsTr("Tether power"),
           detail: vs.tetherPowerOk ? qsTr("Ground unit on · %1 W").arg(Math.round(vs.tetherStation.powerWatts))
+                : vs._tetherNoWatts ? qsTr("Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable")
                 : qsTr("%1 — turn the tether power on in the Payloads panel").arg(vs.tetherText) } ] : [])
 
     Column {

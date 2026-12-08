@@ -56,7 +56,8 @@ SPanel {
     function tetherStatus() {
         if (_st.noPower) return { t: qsTr("No power"), l: "danger" }
         if (_st.linkLost) return { t: qsTr("Link lost"), l: "danger" }
-        if (_st.connected && _st.hasMonitoring) return { t: _st.powerOn ? qsTr("Power on") : qsTr("Power off"), l: _st.powerOn ? "ok" : "warn" }
+        if (_st.connected && _st.hasMonitoring) return { t: !_st.powerOn ? qsTr("Power off") : _st.powerWatts > 0 ? qsTr("Power on") : qsTr("On · 0 W delivered"),
+                                                             l: !_st.powerOn ? "warn" : _st.powerWatts > 0 ? "ok" : "danger" }   // code review 10 #24
         if (_st.connected || _st.noReply) return { t: qsTr("No reply"), l: "warn" }
         return { t: qsTr("Not connected"), l: "off" }
     }

@@ -103,10 +103,15 @@ QtObject {
     readonly property var    tetherStation: QGroundControl.corePlugin.elistairStationManager
     readonly property bool   tetherProfile: Number(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue) === 2
     readonly property bool   tethered:      tetherProfile && !!tetherStation && tetherStation.enabled
-    readonly property bool   tetherPowerOk: tethered && tetherStation.connected && tetherStation.hasMonitoring && tetherStation.powerOn && !tetherStation.noPower
-    readonly property string tetherLevel:   !tethered ? "off" : tetherPowerOk ? "ok" : tetherStation.noPower || tetherStation.linkLost ? "danger" : "warn"
+    // powerOn is the app's last command once Power on was pressed: the watts the station reports say whether power
+    // really goes up the cable (an open interlock or e-stop delivers 0 W and raises no alarm; code review 10 #24)
+    readonly property bool   tetherPowerDelivered: tethered && tetherStation.powerWatts > 0
+    readonly property bool   tetherPowerOk: tethered && tetherStation.connected && tetherStation.hasMonitoring && tetherStation.powerOn && tetherPowerDelivered && !tetherStation.noPower
+    readonly property bool   _tetherNoWatts: tethered && tetherStation.connected && tetherStation.hasMonitoring && tetherStation.powerOn && !tetherPowerDelivered
+    readonly property string tetherLevel:   !tethered ? "off" : tetherPowerOk ? "ok" : tetherStation.noPower || tetherStation.linkLost || _tetherNoWatts ? "danger" : "warn"
     readonly property string tetherText:    !tethered ? "" : tetherStation.noPower ? qsTr("No power") : tetherStation.linkLost ? qsTr("Station lost")
-                                          : !(tetherStation.connected && tetherStation.hasMonitoring) ? qsTr("No station") : tetherStation.powerOn ? qsTr("Power OK") : qsTr("Power off")
+                                          : !(tetherStation.connected && tetherStation.hasMonitoring) ? qsTr("No station")
+                                          : !tetherStation.powerOn ? qsTr("Power off") : _tetherNoWatts ? qsTr("No power delivered") : qsTr("Power OK")
 
     readonly property bool   readyToTakeOff: connected && !armed && sensorsOk && gpsLock >= 3 && (isNaN(batteryPct) || batteryPct > 30)
                                              && (!ridAvailable || ridGood) && !zoneBlocked && (!tethered || tetherPowerOk)

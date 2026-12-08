@@ -195,7 +195,12 @@ TestCase {
         verify(s.readyToTakeOff, "power on: take-off allowed")
         st.powerOn = false
         compare(s.tetherText, "Power off"); compare(s.tetherLevel, "warn"); verify(!s.readyToTakeOff, "power off blocks take-off (S16)")
-        st.powerOn = true; st.noPower = true
+        // code review 10 #24: power commanded on, but the station delivers nothing (interlock, e-stop): no take-off
+        st.powerOn = true; st.powerWatts = 0
+        compare(s.tetherText, "No power delivered"); compare(s.tetherLevel, "danger"); verify(!s.tetherPowerOk); verify(!s.readyToTakeOff)
+        st.powerWatts = 900
+        verify(s.readyToTakeOff)
+        st.noPower = true
         compare(s.tetherText, "No power"); compare(s.tetherLevel, "danger"); verify(!s.readyToTakeOff)
         st.noPower = false; st.linkLost = true; st.connected = false
         compare(s.tetherText, "Station lost"); verify(!s.readyToTakeOff)
