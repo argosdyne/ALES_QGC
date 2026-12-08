@@ -226,6 +226,10 @@
   - #27680 회랑 매핑 상단 빈 막대 = 클래식 polyline 편집 도구 막대(Basic / Trace / Load KML). 면적 매핑 polygon처럼 Simple UI에서는
     만들지 않음(`ff273d11c`, `QGCMapPolylineVisuals.qml`). 2026-11-20 Resolved 코멘트의 원인(클래식 전송 진행 표시)은 틀렸고 그때 수정도
     없었음 → 바로잡는 코멘트 필요(사용자 확인 대기). 상태 In QA 유지(Reopen은 품질팀). 기기 확인 안 함(이 PC는 Android 빌드만, 장치 미연결).
+  - #40942 고급 모드 › 설정 › 장치 › USB 게임패드 › 스틱 보정(S95)의 점이 대기 상태에서 왼쪽 상자는 왼쪽 끝, 오른쪽 상자는 오른쪽 끝에 있음.
+    원인: `JoystickConfigController.stickPositions`는 클래식의 두 스틱 한 장(2:1) 그림 기준 비율(중앙 x 0.25 / 0.75). 상자별 중앙 기준으로
+    바꾸고 움직임을 x4 / y2로 키움(`5f8684331`, `SimpleGamepad.qml`). 기기 확인 안 함.
+  - **사용자 결정(2026-12-08): Figma는 수정하지 않고 참고만 함**(Figma UI 기반 개발). CLAUDE.md 규칙 1 변경.
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → PR → Tuleap Resolved 코멘트.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.

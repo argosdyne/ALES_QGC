@@ -16,7 +16,9 @@ Reply to the user in Korean unless they write in English.
 
 ## Working rules
 
-1. **Figma first, then code.** If a screen or layout changes, update Figma (`01 Screens`, UX notes, `00 Overview` §8)
+1. **Changed 2026-12-08 (user): Figma is reference only.** Do not edit the Figma file when fixing or developing;
+   develop from the Figma UI (ask when code and Figma disagree). The old rule, kept for history:
+   **Figma first, then code.** If a screen or layout changes, update Figma (`01 Screens`, UX notes, `00 Overview` §8)
    and keep code and Figma consistent. When Figma text and screens disagree, ask the user.
 2. Keep Simple UI code in `custom/res/Simple/`. Changes to core QGC files stay small and are guarded by
    `simpleMode` / `mainWindow.simpleUI`, so Advanced mode (classic alesQGC) behaves as before.
@@ -588,3 +590,5 @@ Reply to the user in Korean unless they write in English.
    bug (`… (bug #n)`), one PR at the end; flight-safety fixes get their own branch. Update handoff.md / CLAUDE.md with the work.
    #27680 corridor screen showed the classic polyline tool strip (Basic / Trace / Load KML): skipped in the Simple UI like the
    polygon (ff273d11c). The 2026-11-20 Resolved comment on #27680 had the wrong cause (no change then). Not device-checked.
+   #40942 S95 stick calibration dots were drawn with the classic 2:1 picture fractions (left / right edge at rest): centred per box,
+   move x4 / x2 (5f8684331). Not device-checked.
