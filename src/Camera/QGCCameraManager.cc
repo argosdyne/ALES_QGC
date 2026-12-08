@@ -744,20 +744,26 @@ QGCCameraManager::_handleCameraInfo(const mavlink_message_t& message, LinkInterf
                 << "firmwareVersion" << info.firmware_version
                 << "link" << link;
         QGCCameraControl* pCamera = nullptr;
-        const QString incomingVendor = QString(reinterpret_cast<const char*>(info.vendor_name));
-        const QString incomingModel  = QString(reinterpret_cast<const char*>(info.model_name));
+        // Fixed 32-byte fields, not necessarily NUL-terminated.
+        auto fixedString = [](const uint8_t* raw, size_t size) {
+            const char* s = reinterpret_cast<const char*>(raw);
+            return QString::fromUtf8(s, static_cast<int>(qstrnlen(s, size)));
+        };
+        const QString incomingVendor = fixedString(info.vendor_name, sizeof(info.vendor_name));
+        const QString incomingModel  = fixedString(info.model_name,  sizeof(info.model_name));
         if (QGCCameraControl* existingCamera = _findCamera(message.compid)) {
-
-            const bool sameCamera = !_cameraInfoRequest[sCompID]->fallbackCreated &&
-                                    existingCamera->vendor().compare(incomingVendor, Qt::CaseInsensitive) == 0 &&
-                                    existingCamera->modelName().compare(incomingModel, Qt::CaseInsensitive) == 0;
-            if (sameCamera) {
-                _cameraInfoRequest[sCompID]->infoReceived = true;
+            CameraStruct* pRequest = _cameraInfoRequest[sCompID];
+            // R3 re-broadcasts CAMERA_INFORMATION every 10 s: match it against the
+            // MAVLink-reported identity, not the XML-overwritten vendor()/modelName().
+            if (pRequest->isSameReported(incomingVendor, incomingModel)) {
+                pRequest->infoReceived = true;
                 return;
             }
             qCInfo(CameraManagerLog) << "[CameraManager]"
                     << "camera replaced on component, rebuilding"
                     << "compId" << message.compid
+                    << "previousReportedVendor" << pRequest->reportedVendor
+                    << "previousReportedModel" << pRequest->reportedModel
                     << "previousVendor" << existingCamera->vendor()
                     << "previousModel" << existingCamera->modelName()
                     << "incomingVendor" << incomingVendor
@@ -785,6 +791,7 @@ QGCCameraManager::_handleCameraInfo(const mavlink_message_t& message, LinkInterf
             _cameraInfoRequest[sCompID]->infoReceived = true;
             _cameraInfoRequest[sCompID]->cameraCreated = true;
             _cameraInfoRequest[sCompID]->fallbackCreated = false;
+            _cameraInfoRequest[sCompID]->setReported(incomingVendor, incomingModel);
             _addCameraControlToLists(pCamera);
         } else {
             qCWarning(CameraManagerLog) << "[CameraManager]"

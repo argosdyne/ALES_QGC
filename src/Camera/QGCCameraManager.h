@@ -129,6 +129,23 @@ protected:
         bool    gaveUp       = false;
         int     tryCount     = 0;
         uint8_t compID       = 0;
+        // Vendor/model as reported over MAVLink. The camera control's
+        // vendor()/modelName() may be overwritten by the definition XML
+        // (Nurlmch R3 -> Codev_R3_023.xml), so they cannot identify the camera.
+        bool    reportedInfoValid = false;  // separate flag: vendor may be empty
+        QString reportedVendor;
+        QString reportedModel;
+
+        void setReported(const QString& vendor, const QString& model) {
+            reportedInfoValid = true;
+            reportedVendor    = vendor;
+            reportedModel     = model;
+        }
+        bool isSameReported(const QString& vendor, const QString& model) const {
+            return !fallbackCreated && reportedInfoValid &&
+                   reportedVendor.compare(vendor, Qt::CaseInsensitive) == 0 &&
+                   reportedModel.compare(model, Qt::CaseInsensitive) == 0;
+        }
     };
 
     Vehicle*            _vehicle            = nullptr;
