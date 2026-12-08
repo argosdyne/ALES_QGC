@@ -236,7 +236,10 @@ Reply to the user in Korean unless they write in English.
   Settings facts named passwd / otaPassword / onlineLicenseKey / mapboxToken / esriToken / vworldToken live in
   SecureStore ("<group>/<name>", SettingsFact; NTRIP group = "RTCM"), moved from the ini at start. Facts are created
   lazily (the NTRIP source only while RTK is on): test with values in the ini, not only through the UI.
-  Altitude Angel key (user 2026-11-17, option B(a)): not in the repo. Only tag builds (`v*`, `simple_ui_*`) carry it:
+  **Changed 2026-12-08 (user, code review 9 #15, "secure way; released images must be able to change the key"):
+  no CI build carries the key any more; each device sets it in S46 (every released image has that field; the typed key
+  wins over a built-in one); the key is sent only to https://*.altitudeangel.com, never through a redirect.
+  The old key must be revoked at Altitude Angel.** History: Altitude Angel key (user 2026-11-17, option B(a)): not in the repo. Only tag builds (`v*`, `simple_ui_*`) carried it:
   CI runs `custom/tools/aakey/gen_aa_key.ps1` (env AQGC_AA_KEY from the secret ALTITUDE_ANGEL_KEY) → `aqgc_aa_key.h` in
   the build dir (XOR-masked) → custom.pri defines AQGC_HAS_AA_KEY. `FlyViewSettings::altitudeAngelKey()` = own key, else
   built-in; no key = no request. PR / branch / local builds have no key (enter one in S46, or set AQGC_AA_KEY and run the
@@ -547,6 +550,9 @@ Reply to the user in Korean unless they write in English.
    for the drone) / V17-b (log download on vehicle change) fixed, ad27fcb60..d9e8ed0bc, Figma note 674:8108. Local, not
    pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Pushed, tag `simple_ui_v1_2026120801` (40a394b8f) CI green
    = current test build. Code-review round 8 (max) = Fail 15.
+19. (2026-12-08) After round 9 (user): product scope set (one drone, TCP / PX4 low, forgery within signing); second drone
+   refused with a warning toast (e2d497f6f, cb61a4847); AA key: no CI key, S46 only, AA host over HTTPS only
+   (478b8113b, e6a55e668). Next: #13 pairing key (user decision), then round-9 fixes by class. Local, not pushed.
 18. (2026-12-08) Round-8 15 fixed (38ef66e9f..8b590b334) + 9 of 10 cut items (d98d194a2..2a8552335), local, not pushed; Figma note
    674:8108. L3 (user 2026-12-08): RC RSSI 0 = no signal (255 = not reported). Signing: a paired sysid now refuses unsigned flight-state
    messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
