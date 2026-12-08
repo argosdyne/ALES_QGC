@@ -28,6 +28,23 @@ Item {
     }
     Component { id: linkComp; SimpleRcCal { } }
     Component { id: calComp;  SimpleRadioCal { } }
+    // radio page double: RCn_MIN / MAX / TRIM and RCMAP_* facts (sticks on 1-4, throttle 3)
+    Component {
+        id: pageComp
+        QtObject {
+            property var facts: ({})
+            function nameOf(ch) { return "Ch " + (ch + 1) }
+            function p(n) {
+                if (!facts[n]) {
+                    var init = n === "RCMAP_ROLL" ? 1 : n === "RCMAP_PITCH" ? 2 : n === "RCMAP_THROTTLE" ? 3 : n === "RCMAP_YAW" ? 4
+                             : /_TRIM$/.test(n) ? 1500 : /_MIN$/.test(n) ? 1100 : 1900
+                    var f = Qt.createQmlObject("import QtQuick 2.12; QtObject { property var rawValue }", root)
+                    f.rawValue = init; facts[n] = f
+                }
+                return facts[n]
+            }
+        }
+    }
 
 TestCase {
     id: tc
@@ -133,6 +150,52 @@ TestCase {
         v.noAnswer()                               // the end is retried after the sheet is gone
         tryCompare(v, "n", 3, 3000)
         compare(v.last().p4, 0)
+    }
+    // code review 10 #39: trims only for the four sticks, from step 1, with a centre check; a knob or switch keeps its
+    // trim (moved inside its new range when needed)
+    function runCal(cal, v, centre, sweepLo, sweepHi) {
+        openSheet(cal); v.answer()
+        cal.values = centre
+        cal.next()
+        cal.values = sweepLo
+        cal.values = sweepHi
+        cal.next()
+    }
+    function test_trims_only_for_sticks() {
+        var v = createTemporaryObject(vehComp, tc), l = createTemporaryObject(linkComp, tc, { vehicle: v })
+        var pg = createTemporaryObject(pageComp, tc)
+        var cal = createTemporaryObject(calComp, root, { vehicle: v, rcLink: l, page: pg, count: 6, throttleCh: 2 })
+        runCal(cal, v, [1510, 1490, 1000, 1505, 1950, 1000],
+                       [1000, 1000, 1000, 1000, 1000, 1000],
+                       [2000, 2000, 2000, 2000, 2000, 2000])
+        cal.save()
+        compare(pg.p("RC1_TRIM").rawValue, 1510)
+        compare(pg.p("RC2_TRIM").rawValue, 1490)
+        compare(pg.p("RC3_TRIM").rawValue, 1000, "throttle trim = its minimum")
+        compare(pg.p("RC4_TRIM").rawValue, 1505)
+        compare(pg.p("RC5_TRIM").rawValue, 1500, "a knob at its end in step 1 keeps its trim")
+        compare(pg.p("RC5_MIN").rawValue, 1000); compare(pg.p("RC5_MAX").rawValue, 2000)
+        compare(pg.p("RC6_TRIM").rawValue, 1500)
+    }
+    function test_old_trim_outside_new_range_is_centred() {
+        var v = createTemporaryObject(vehComp, tc), l = createTemporaryObject(linkComp, tc, { vehicle: v })
+        var pg = createTemporaryObject(pageComp, tc)
+        pg.p("RC5_TRIM").rawValue = 900
+        var cal = createTemporaryObject(calComp, root, { vehicle: v, rcLink: l, page: pg, count: 5, throttleCh: 2 })
+        runCal(cal, v, [1500, 1500, 1000, 1500, 1200], [1000, 1000, 1000, 1000, 1200], [2000, 2000, 2000, 2000, 1800])
+        cal.save()
+        compare(pg.p("RC5_TRIM").rawValue, 1500)
+    }
+    function test_stick_off_centre_is_refused() {
+        var v = createTemporaryObject(vehComp, tc), l = createTemporaryObject(linkComp, tc, { vehicle: v })
+        var pg = createTemporaryObject(pageComp, tc)
+        var cal = createTemporaryObject(calComp, root, { vehicle: v, rcLink: l, page: pg, count: 4, throttleCh: 2 })
+        runCal(cal, v, [1800, 1500, 1000, 1500], [1000, 1000, 1000, 1000], [2000, 2000, 2000, 2000])
+        cal.save()
+        compare(pg.p("RC1_TRIM").rawValue, 1500, "nothing written")
+        compare(pg.p("RC1_MIN").rawValue, 1100)
+        verify(cal.visible, "the sheet stays open")
+        verify(String(cal.saved).indexOf("Ch 1") >= 0)
     }
     function test_sheet_without_link_cannot_start() {
         var cal = createTemporaryObject(calComp, root, { vehicle: null, values: [1500] })

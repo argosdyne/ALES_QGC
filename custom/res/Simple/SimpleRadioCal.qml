@@ -2,7 +2,8 @@
  * AQGC Simple UI — S81 Vehicle setup › Radio › Calibrate sticks (Figma 158:42563, 2026-11-18).
  * Three steps: 1 centre the sticks, throttle down (captures the centre = trim) · 2 move every stick and switch to its
  * ends (min / max per channel grow live) · 3 check the table and Save → RCn_MIN / RCn_MAX / RCn_TRIM.
- * Only channels that moved (range > 200) are written; the throttle trim is its minimum (ArduPilot rule).
+ * Only channels that moved (range > 200) are written; the throttle trim is its minimum (ArduPilot rule). Only the
+ * four sticks get a trim from step 1 (centre 1300-1700, else not saved); knobs and switches keep theirs (code review 10 #39).
  * The radio page owns the channel values (RCChannelMonitorController) and passes them in.
  * While the sheet is open the drone is told that the RC is being calibrated (MAV_CMD_PREFLIGHT_CALIBRATION param4 = 1):
  * ArduPilot then refuses every arming ("RC calibrating"), also the stick gesture that step 2 asks for (code review
@@ -76,14 +77,38 @@ SSheet {
             step = 2
         }
     }
+    // the four stick channels (RCMAP_*, 0-based); only these get a trim from step 1 (code review 10 #39)
+    function _stickChannels() {
+        var r = [], names = ["RCMAP_ROLL", "RCMAP_PITCH", "RCMAP_THROTTLE", "RCMAP_YAW"], dflt = [0, 1, 2, 3]
+        for (var k = 0; k < 4; k++) { var f = param(names[k]); r.push(f ? Number(f.rawValue) - 1 : dflt[k]) }
+        return r
+    }
     function save() {
+        var sticks = _stickChannels(), off = []
+        // a stick that was not in the centre at step 1 would get a far-off trim: refuse and say which one
+        for (var k = 0; k < sticks.length; k++) {
+            var s = sticks[k]
+            if (s === throttleCh || !moved(s)) continue
+            if (!(trims[s] >= 1300 && trims[s] <= 1700)) off.push(nameOf(s) + " (" + (trims[s] > 0 ? trims[s] : "—") + ")")
+        }
+        if (off.length > 0) {
+            saved = qsTr("Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.").arg(off.join(", "))
+            return
+        }
         var n = 0
         for (var i = 0; i < count; i++) {
             if (!moved(i)) continue
             var c = i + 1
             var fMin = param("RC" + c + "_MIN"), fMax = param("RC" + c + "_MAX"), fTrim = param("RC" + c + "_TRIM")
             if (!fMin || !fMax || !fTrim) continue
-            var trim = i === throttleCh ? mins[i] : Math.max(mins[i], Math.min(maxs[i], trims[i] > 0 ? trims[i] : 1500))
+            var trim
+            if (i === throttleCh) trim = mins[i]
+            else if (sticks.indexOf(i) >= 0) trim = Math.max(mins[i], Math.min(maxs[i], trims[i]))
+            else {
+                // a knob or switch keeps its trim; one outside the new range goes to the middle
+                var old = Number(fTrim.rawValue)
+                trim = old >= mins[i] && old <= maxs[i] ? old : Math.round((mins[i] + maxs[i]) / 2)
+            }
             fMin.rawValue = mins[i]; fMax.rawValue = maxs[i]; fTrim.rawValue = trim
             n++
         }
@@ -120,7 +145,7 @@ SSheet {
                             color: cal.step > 0 && !cal.moved(index) ? SimpleTheme.textSecondary : SimpleTheme.textPrimary
                             text: cal.step === 0 ? (parent.v > 0 ? parent.v : "—")
                                 : cal.step === 1 ? (parent.hasRange ? cal.mins[index] + " – " + cal.maxs[index] : "—")
-                                : (cal.moved(index) ? cal.mins[index] + " · " + (index === cal.throttleCh ? cal.mins[index] : cal.trims[index]) + " · " + cal.maxs[index] : qsTr("not moved")) }
+                                : (cal.moved(index) ? cal.mins[index] + " · " + (index === cal.throttleCh ? cal.mins[index] : cal._stickChannels().indexOf(index) >= 0 ? cal.trims[index] : "—") + " · " + cal.maxs[index] : qsTr("not moved")) }
                 }
             }
         }
@@ -129,7 +154,7 @@ SSheet {
     SNotice { visible: cal.step === 1 && !cal.throttleTopMissing && cal.narrow.length > 0; level: "warn"
               text: qsTr("Small range on: %1. Move it to both ends.").arg(cal.narrow.map(function(i) { return cal.nameOf(i) }).join(", ")) }
     SText { visible: cal.step === 2; width: cal.innerWidth; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap
-            text: qsTr("Minimum · centre · maximum. The throttle centre is its minimum.") }
+            text: qsTr("Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).") }
     SNotice { visible: cal.armed; level: "danger"; text: qsTr("The drone is armed. Stop the motors first.") }
     SText { visible: cal.saved !== ""; text: cal.saved; size: 22; color: SimpleTheme.warn }
     // "refuses to arm" only after the drone answered; Next waits for it (code review round 6 #1)
