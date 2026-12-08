@@ -338,3 +338,8 @@ bool RallyPointController::lastLoadSucceeded(void) const
 {
     return _rallyPointManager && _rallyPointManager->lastReadSucceeded();
 }
+
+int RallyPointController::lastLoadSerial(void) const
+{
+    return _rallyPointManager ? _rallyPointManager->readSerial() : 0;
+}

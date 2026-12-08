@@ -36,6 +36,8 @@ public:
     Q_INVOKABLE void addPoint       (QGeoCoordinate point);
     /// AQGC Simple UI: the last rally read from the drone ended without an error (a failed read loads no points)
     Q_INVOKABLE bool lastLoadSucceeded(void) const;
+    /// AQGC Simple UI: number of drone reads that ended (PlanManager::readSerial)
+    Q_INVOKABLE int lastLoadSerial(void) const;
     Q_INVOKABLE void removePoint    (QObject* rallyPoint);
 
     void start                      (bool flyView) final;

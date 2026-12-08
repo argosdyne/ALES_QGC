@@ -51,6 +51,9 @@ public:
     bool lastMissionReadSucceeded(void) const { return _lastMissionReadSucceeded; }
     /// AQGC Simple UI: the last read of this plan type (mission, fence or rally) ended without an error
     bool lastReadSucceeded(void) const { return _lastReadSucceeded; }
+    /// AQGC Simple UI: counts the reads of this plan type that ended (success or not); tells a read that really
+    /// ended from a loadComplete sent without a read (e.g. when a drone becomes active)
+    int readSerial(void) const { return _readSerial; }
 
     /// Writes the specified set of mission items to the vehicle
     /// IMPORTANT NOTE: PlanManager will take control of the MissionItem objects with the missionItems list. It will free them when done.
@@ -168,6 +171,7 @@ private:
 
     bool                _lastMissionReadSucceeded = false;
     bool                _lastReadSucceeded = false;
+    int                 _readSerial = 0;
     bool                _haveMissionSnapshot = false;
     QList<MissionItem*> _missionSnapshot;
 };

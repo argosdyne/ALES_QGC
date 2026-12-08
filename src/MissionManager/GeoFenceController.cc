@@ -1004,3 +1004,8 @@ bool GeoFenceController::lastLoadSucceeded(void) const
 {
     return _geoFenceManager && _geoFenceManager->lastReadSucceeded();
 }
+
+int GeoFenceController::lastLoadSerial(void) const
+{
+    return _geoFenceManager ? _geoFenceManager->readSerial() : 0;
+}
