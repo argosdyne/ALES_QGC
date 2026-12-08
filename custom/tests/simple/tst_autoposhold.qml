@@ -12,6 +12,11 @@ Item {
             property string flightMode: "Stabilize"
             property bool apmFirmware: true
             property var flightModes: ["Stabilize", "Position Hold", "Loiter"]
+            property QtObject missionResetMonitor: QtObject {
+                property string rebootDetectedTime: ""
+                signal rebootStateChanged()
+            }
+            function reboot(t) { missionResetMonitor.rebootDetectedTime = t; missionResetMonitor.rebootStateChanged() }
         }
     }
     Component {
@@ -51,6 +56,26 @@ TestCase {
         tryCompare(v, "flightMode", "Position Hold")
         compare(switches, 1)
         v.flightMode = "Stabilize"                     // the pilot picks Stabilize again: kept
+        wait(50); compare(v.flightMode, "Stabilize")
+    }
+    // code review 10 #19: the Vehicle stays after a battery swap / reboot; the drone starts again in Stabilize
+    function test_reboot_starts_again() {
+        make("Stabilize")
+        vsd.gpsLock = 3
+        tryCompare(v, "flightMode", "Position Hold")
+        vsd.gpsLock = 0
+        v.flightMode = "Stabilize"                     // battery swap: the drone boots in Stabilize
+        v.reboot("2026-12-08T18:00:00")
+        wait(50); compare(v.flightMode, "Stabilize", "not before the fix")
+        vsd.gpsLock = 3
+        tryCompare(v, "flightMode", "Position Hold")
+        compare(switches, 2)
+    }
+    function test_reboot_into_another_mode_stays() {
+        make("Loiter")
+        vsd.gpsLock = 3
+        v.reboot("2026-12-08T18:00:00")
+        v.flightMode = "Stabilize"                     // first mode after the reboot was Loiter, then the pilot chose
         wait(50); compare(v.flightMode, "Stabilize")
     }
     function test_started_in_another_mode_never_switches() {

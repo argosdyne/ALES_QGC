@@ -5,6 +5,8 @@
  * Code review round 6 #8: the decision is taken at the first known mode of the connection. A drone that started in
  * another mode, or whose mode the pilot changed (or that armed) before the fix, is never switched — before, the latch
  * was set only by the switch itself, so a later Stabilize on the ground was switched to Position Hold.
+ * Code review 10 #19: a comm-lost Vehicle is kept, so after a battery swap or a reboot the same Vehicle comes back. A
+ * reboot (APMMissionResetMonitor: time_boot_ms went back) starts the decision again, as a new connection.
  ****************************************************************************/
 import QtQuick 2.12
 
@@ -39,7 +41,21 @@ QtObject {
         switched()
     }
     onWantChanged: if (want) Qt.callLater(_switch)
-    on_VehChanged: track()
+    property string _rebootSeen: ""
+    function _rebooted() {
+        var m = _veh ? _veh.missionResetMonitor : null
+        var t = m && m.rebootDetectedTime ? String(m.rebootDetectedTime) : ""
+        if (t === "" || t === _rebootSeen) return
+        _rebootSeen = t
+        if (_doneFor === _veh || _pendingFor === _veh) { _doneFor = null; _pendingFor = null }
+        track()
+    }
+    on_VehChanged: { var m = _veh ? _veh.missionResetMonitor : null; _rebootSeen = m && m.rebootDetectedTime ? String(m.rebootDetectedTime) : ""; track() }
+    property Connections _r: Connections {
+        target: aph._veh ? aph._veh.missionResetMonitor : null
+        ignoreUnknownSignals: true
+        function onRebootStateChanged() { aph._rebooted() }
+    }
     property Connections _c: Connections {
         target: aph.vs
         ignoreUnknownSignals: true
