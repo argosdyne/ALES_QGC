@@ -222,13 +222,6 @@
     "default":     ""
 },
 {
-    "name":             "linzToken",
-    "shortDesc": "LINZ Basemaps API key",
-    "longDesc":  "API key for LINZ Basemaps aerial imagery",
-    "type":             "string",
-    "default":     "d01ev80nqcjxddfvc6amyvkk1ka"
-},
-{
     "name":             "esriToken",
     "shortDesc": "Access token to Esri maps",
     "longDesc":  "Your personal access token for Esri maps",

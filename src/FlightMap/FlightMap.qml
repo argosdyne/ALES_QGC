@@ -95,26 +95,16 @@ Map {
     function updateActiveMapType() {
         var settings =  QGroundControl.settingsManager.flightMapSettings
         var fullMapName = settings.mapProvider.value + " " + settings.mapType.value
-        // Older installations could select the terrain-data provider as a basemap.
-        if (fullMapName === "Copernicus Elevation")
-            fullMapName = "Copernicus Satellite 2016"
 
         for (var i = 0; i < _map.supportedMapTypes.length; i++) {
             if (fullMapName === _map.supportedMapTypes[i].name) {
                 _map.activeMapType = _map.supportedMapTypes[i]
-                if (fullMapName === "Copernicus Satellite 2016" && _map.zoomLevel > 14)
-                    _map.zoomLevel = 14
                 return
             }
         }
     }
 
     on_ActiveVehicleCoordinateChanged: _possiblyCenterToVehiclePosition()
-
-    onZoomLevelChanged: {
-        if (_map.activeMapType && _map.activeMapType.name === "Copernicus Satellite 2016" && zoomLevel > 14)
-            zoomLevel = 14
-    }
 
     onMapReadyChanged: {
         if (_map.mapReady) {
@@ -131,19 +121,6 @@ Map {
     Connections {
         target:             QGroundControl.settingsManager.flightMapSettings.mapProvider
         function onRawValueChanged() { updateActiveMapType() }
-    }
-
-    QGCLabel {
-        anchors.left: parent.left
-        anchors.bottom: parent.bottom
-        anchors.margins: 4
-        visible: _map.activeMapType && _map.activeMapType.name === "Copernicus Satellite 2016"
-        text: "EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016)"
-        font.pixelSize: 10
-        color: "white"
-        style: Text.Outline
-        styleColor: "black"
-        z: 100
     }
 
     /// Ground Station location

@@ -618,32 +618,6 @@ Rectangle {
                                     visible:                QGroundControl.settingsManager.appSettings.indoorPalette.visible
                                 }
 
-                                QGCLabel { text: qsTr("Map Provider") }
-                                QGCComboBox {
-                                    id: generalMapProvider
-                                    Layout.preferredWidth: _comboFieldWidth
-                                    model: QGroundControl.mapEngineManager.mapProviderList
-                                    currentIndex: model.indexOf(QGroundControl.settingsManager.flightMapSettings.mapProvider.value)
-                                    onActivated: {
-                                        var provider = textAt(index)
-                                        var types = QGroundControl.mapEngineManager.mapTypeList(provider)
-                                        var preferred = provider === "Mapbox" ? "Streets" :
-                                                        provider === "Japan-GSI" ? "Contour" :
-                                                        provider === "Copernicus" ? "Satellite 2016" :
-                                                        provider === "Statkart" ? "Topo" : ""
-                                        var preferredIndex = types.indexOf(preferred)
-                                        QGroundControl.settingsManager.flightMapSettings.mapProvider.value = provider
-                                        QGroundControl.settingsManager.flightMapSettings.mapType.value = types.length ? types[preferredIndex >= 0 ? preferredIndex : 0] : ""
-                                    }
-                                }
-                                QGCLabel { text: qsTr("Map Type") }
-                                QGCComboBox {
-                                    Layout.preferredWidth: _comboFieldWidth
-                                    model: QGroundControl.mapEngineManager.mapTypeList(QGroundControl.settingsManager.flightMapSettings.mapProvider.value)
-                                    currentIndex: model.indexOf(QGroundControl.settingsManager.flightMapSettings.mapType.value)
-                                    onActivated: QGroundControl.settingsManager.flightMapSettings.mapType.value = textAt(index)
-                                }
-
                                 QGCLabel {
                                     text:                   qsTr("Stream GCS Position")
                                     visible:                _followTarget.visible

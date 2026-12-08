@@ -438,12 +438,21 @@ QGeoTiledMapReplyQGC::networkReplyError(QNetworkReply::NetworkError error)
 void
 QGeoTiledMapReplyQGC::cacheError(QGCMapTask::TaskType type, QString /*errorString*/)
 {
-    if(type != QGCMapTask::taskFetchTile) {
-        qWarning() << "QGeoTiledMapReplyQGC::cacheError() for wrong task";
+    if(!getQGCMapEngine()->isInternetActive()) {
+        if( getQGCMapEngine()->urlFactory()->isElevation(tileSpec().mapId())){
+            emit terrainDone(QByteArray(), QNetworkReply::NetworkSessionFailedError);
+        } else {
+            setError(QGeoTiledMapReply::CommunicationError, "Network not available");
+            CustomQmlInterface::instance()->showMessage(mapDownloadRequiredMessage(), SystemMessage::Error);
+            setFinished(true);
+        }
+    } else {
+        if(type != QGCMapTask::taskFetchTile) {
+            qWarning() << "QGeoTiledMapReplyQGC::cacheError() for wrong task";
+        }
+        //-- Tile not in cache. Get it off the Internet.
+        _scheduleTileDownload();
     }
-    // A global Internet probe cannot determine reachability of a provider or a
-    // custom tile server on the local network. Let the tile request decide.
-    _scheduleTileDownload();
 }
 
 //-----------------------------------------------------------------------------

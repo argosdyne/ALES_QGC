@@ -80,7 +80,6 @@ UrlFactory::UrlFactory() : _timeout(5 * 1000) {
     _providersTable["VWorld Hybrid Map"] = new VWorldHybridMapProvider(this);
 
     _providersTable[kCopernicusElevationProviderKey] = new CopernicusElevationProvider(this);
-    _providersTable["Copernicus Satellite 2016"] = new CopernicusSatelliteMapProvider(this);
 
     _providersTable["Japan-GSI Contour"] = new JapanStdMapProvider(this);
     _providersTable["Japan-GSI Seamless"] = new JapanSeamlessMapProvider(this);
