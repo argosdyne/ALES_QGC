@@ -326,8 +326,19 @@ bool CodevCameraControl::_apmMountWithoutPan() const
         return false;
     }
     const int type = pm->getParameter(compId, QStringLiteral("MNT1_TYPE"))->rawValue().toInt();
+    if (type == 0) {
+        return false;                               // no mount
+    }
+    // AP_Mount: a mount has pan control only with a valid yaw range (MNT1_YAW_MIN < MNT1_YAW_MAX), for every backend
+    // (a MAVLink / Gremsy gimbal such as the R3, MNT1_TYPE 6, included: code review 10 #18); a servo mount also needs
+    // a yaw servo
+    if (pm->parameterExists(compId, QStringLiteral("MNT1_YAW_MIN")) && pm->parameterExists(compId, QStringLiteral("MNT1_YAW_MAX"))
+            && pm->getParameter(compId, QStringLiteral("MNT1_YAW_MIN"))->rawValue().toDouble()
+               >= pm->getParameter(compId, QStringLiteral("MNT1_YAW_MAX"))->rawValue().toDouble()) {
+        return true;
+    }
     if (type != 1 && type != 7) {
-        return false;                               // no mount, or a gimbal type with its own yaw control
+        return false;                               // a gimbal with its own yaw control
     }
     for (int i = 1; i <= 32; i++) {
         const QString name = QStringLiteral("SERVO%1_FUNCTION").arg(i);
