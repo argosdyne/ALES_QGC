@@ -26,7 +26,7 @@ Reply to the user in Korean unless they write in English.
    `Vehicle.fenceStatusBreached()`) may be added unguarded, in their own commit, with no behaviour change.
    Exception (user 2026-12-08): existing core plan functions the Simple UI needs may be made callable from QML
    (Q_INVOKABLE), unguarded, in their own "Core:" commit: `PlanElementController.removeAll` / `loadFromVehicle`
-   (mission, fence or rally alone) and `GeoFenceController` / `RallyPointController.lastLoadSucceeded`.
+   (mission, fence or rally alone) and `GeoFenceController` / `RallyPointController.lastLoadSucceeded` / `lastLoadSerial`.
 3. New QML or icon files must be added to `custom/custom.qrc` (prefix `/simple`) **and** `custom/res/Simple/qmldir`.
 4. Do not duplicate flight logic: call `GuidedActionsController.executeAction()`, `PlanMasterController`,
    and FC parameters via `FactPanelController`.
