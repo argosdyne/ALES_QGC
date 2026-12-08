@@ -1507,10 +1507,6 @@
         <translation>Dronens samlepunkt %1 er i %2, over grænsen %3: en returnering dertil stiger op i den højde. Tjek det i Avanceret tilstand (missionseditor › Samlepunkter).</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
-        <translation>Filen Mine zoner kan ikke læses (eller dens mappe mangler), så “Ingen adgang”-zoner kan ikke komme med i hegnet. Reparer den på siden Mine zoner, eller tjek mappen under Indstillinger › Data &amp; logs.</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Dronens hegn og samlepunkter kunne ikke læses: Send ville erstatte dem med en tom liste. Tryk på rækken for at læse dem igen.</translation>
     </message>
@@ -1525,6 +1521,10 @@
     <message>
         <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
         <translation>Læser dronens geofence og samlingspunkter … Tryk på rækken for at læse dem igen.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>Mine zoner kan ikke bekræftes (filen mangler eller kan ikke læses, eller den mangler “ingen adgang”-zoner fra dronens geofence), så geofence kan ikke sendes. Reparer dem på siden Mine zoner, eller tjek mappen under Indstillinger › Data &amp; logs.</translation>
     </message>
 </context>
 <context>
@@ -4514,10 +4514,6 @@
         <translation>%1–%2 m over hjem</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>Filen Mine zoner i gemmemappen kan ikke læses. Intet blev sendt. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
-    </message>
-    <message>
         <source>From height above home</source>
         <translation>Fra højde over hjem</translation>
     </message>
@@ -4542,16 +4538,28 @@
         <translation>Ikke repareret: gemmemappen mangler eller kan ikke skrives. Tjek den under Indstillinger › Data &amp; logs.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
-        <translation>Filen Mine zoner kan ikke læses, så planer og geofence kan ikke sendes. Reparer genskaber den sidste liste, appen læste, og hver “ingen adgang”-zone, appen lagde i dronens geofence (den beskadigede fil gemmes ved siden af).</translation>
-    </message>
-    <message>
         <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
         <translation>Repareret. %1 zone(r) hentet tilbage fra dronens geofence: kontrollér navne og højder.</translation>
     </message>
     <message>
         <source>Repaired.</source>
         <translation>Repareret.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).</source>
+        <translation>Mine zoner kan ikke bekræftes: filen mangler eller kan ikke læses, eller den mangler “ingen adgang”-zoner, appen lagde i dronens geofence. Planer og geofence kan ikke sendes, og zoner kan ikke ændres. Reparer beholder de zoner, der kan læses, og genskaber hver “ingen adgang”-zone fra dronens geofence (en beskadiget fil gemmes ved siden af).</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed. Nothing was sent. Repair them above.</source>
+        <translation>Mine zoner kan ikke bekræftes. Intet blev sendt. Reparer dem ovenfor.</translation>
+    </message>
+    <message>
+        <source>The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.</source>
+        <translation>Dronens geofence kunne ikke læses, så upload kunne erstatte den. Intet blev sendt. Læs den igen, og upload derefter.</translation>
+    </message>
+    <message>
+        <source>Read the drone's fence again</source>
+        <translation>Læs dronens geofence igen</translation>
     </message>
 </context>
 <context>

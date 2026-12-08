@@ -1507,10 +1507,6 @@
         <translation>O ponto de reunião %1 do drone está a %2, acima do limite %3: um retorno até ele sobe a essa altura. Verifique-o no Modo avançado (editor de missão › Pontos de reunião).</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
-        <translation>O arquivo Minhas zonas não pode ser lido (ou a pasta não existe), então as zonas “Não entrar” não podem entrar na cerca. Repare-o na página Minhas zonas ou verifique a pasta em Configurações › Dados e logs.</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Não foi possível ler a cerca e os pontos de reunião do drone: Enviar os substituiria por uma lista vazia. Toque na linha para lê-los de novo.</translation>
     </message>
@@ -1525,6 +1521,10 @@
     <message>
         <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
         <translation>Lendo a cerca e os pontos de reunião do drone… Toque na linha para ler de novo.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>Minhas zonas não podem ser confirmadas (arquivo ausente ou ilegível, ou faltam zonas “não entrar” que estão na cerca do drone), então a cerca não pode ser enviada. Repare-as na página Minhas zonas ou verifique a pasta em Configurações › Dados e logs.</translation>
     </message>
 </context>
 <context>
@@ -4514,10 +4514,6 @@
         <translation>%1–%2 m acima da origem</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>O arquivo Minhas zonas na pasta de salvamento não pode ser lido. Nada foi enviado. Verifique a pasta em Configurações › Dados e logs.</translation>
-    </message>
-    <message>
         <source>From height above home</source>
         <translation>Da altura acima da origem</translation>
     </message>
@@ -4542,16 +4538,28 @@
         <translation>Não reparado: a pasta de salvamento não existe ou não pode ser gravada. Verifique em Configurações › Dados e logs.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
-        <translation>O arquivo Minhas zonas não pode ser lido, então planos e a cerca não podem ser enviados. Reparar restaura a última lista lida pelo app e todas as zonas “não entrar” que ele colocou na cerca do drone (o arquivo danificado fica ao lado).</translation>
-    </message>
-    <message>
         <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
         <translation>Reparado. %1 zona(s) recuperada(s) da cerca do drone: confira nomes e alturas.</translation>
     </message>
     <message>
         <source>Repaired.</source>
         <translation>Reparado.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).</source>
+        <translation>Minhas zonas não podem ser confirmadas: o arquivo não existe ou não pode ser lido, ou faltam zonas “não entrar” que o app colocou na cerca do drone. Planos e a cerca não podem ser enviados, e as zonas não podem ser alteradas. Reparar mantém as zonas que podem ser lidas e restaura todas as zonas “não entrar” da cerca do drone (um arquivo danificado fica ao lado).</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed. Nothing was sent. Repair them above.</source>
+        <translation>Minhas zonas não podem ser confirmadas. Nada foi enviado. Repare-as acima.</translation>
+    </message>
+    <message>
+        <source>The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.</source>
+        <translation>Não foi possível ler a cerca do drone, então o envio poderia substituí-la. Nada foi enviado. Leia de novo e depois envie.</translation>
+    </message>
+    <message>
+        <source>Read the drone's fence again</source>
+        <translation>Ler a cerca do drone de novo</translation>
     </message>
 </context>
 <context>

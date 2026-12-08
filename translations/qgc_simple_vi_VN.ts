@@ -1506,10 +1506,6 @@
         <translation>Điểm tập kết %1 của drone ở %2, cao hơn giới hạn %3: khi quay về đó drone sẽ lên tới độ cao này. Kiểm tra ở Chế độ nâng cao (trình chỉnh sửa nhiệm vụ › Điểm tập kết).</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
-        <translation>Không đọc được tệp Vùng của tôi (hoặc thiếu thư mục), nên các vùng “Không được vào” không thể đưa vào hàng rào. Sửa tệp ở trang Vùng của tôi, hoặc kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>Không đọc được hàng rào và điểm tập kết của drone: gửi sẽ thay chúng bằng danh sách trống. Chạm vào dòng này để đọc lại.</translation>
     </message>
@@ -1524,6 +1520,10 @@
     <message>
         <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
         <translation>Đang đọc hàng rào và điểm tập kết của drone… Chạm vào dòng để đọc lại.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>Không xác nhận được Vùng của tôi (tệp bị thiếu hoặc không đọc được, hoặc thiếu các vùng “cấm vào” có trong hàng rào của drone) nên không thể gửi hàng rào. Hãy sửa trên trang Vùng của tôi hoặc kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
 </context>
 <context>
@@ -4512,10 +4512,6 @@
         <translation>%1–%2 m so với Home Point</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>Không đọc được tệp Vùng của tôi trong thư mục lưu. Chưa gửi gì. Kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
-    </message>
-    <message>
         <source>From height above home</source>
         <translation>Từ độ cao so với Home Point</translation>
     </message>
@@ -4540,16 +4536,28 @@
         <translation>Chưa sửa được: thư mục lưu không tồn tại hoặc không ghi được. Kiểm tra trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
-        <translation>Không đọc được tệp Vùng của tôi nên không thể gửi kế hoạch và hàng rào. Sửa chữa sẽ khôi phục danh sách ứng dụng đọc gần nhất và mọi vùng “cấm vào” mà ứng dụng đã đưa vào hàng rào của drone (tệp hỏng được giữ bên cạnh).</translation>
-    </message>
-    <message>
         <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
         <translation>Đã sửa. Đã lấy lại %1 vùng từ hàng rào của drone: hãy kiểm tra tên và độ cao.</translation>
     </message>
     <message>
         <source>Repaired.</source>
         <translation>Đã sửa.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).</source>
+        <translation>Không xác nhận được Vùng của tôi: tệp bị thiếu hoặc không đọc được, hoặc thiếu các vùng “cấm vào” mà ứng dụng đã đưa vào hàng rào của drone. Không thể gửi kế hoạch và hàng rào, và không thể thay đổi vùng. Sửa chữa giữ các vùng đọc được và khôi phục mọi vùng “cấm vào” trong hàng rào của drone (tệp hỏng được giữ bên cạnh).</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed. Nothing was sent. Repair them above.</source>
+        <translation>Không xác nhận được Vùng của tôi. Chưa gửi gì. Hãy sửa ở phía trên.</translation>
+    </message>
+    <message>
+        <source>The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.</source>
+        <translation>Không đọc được hàng rào của drone nên việc tải lên có thể thay thế nó. Chưa gửi gì. Hãy đọc lại rồi tải lên.</translation>
+    </message>
+    <message>
+        <source>Read the drone's fence again</source>
+        <translation>Đọc lại hàng rào của drone</translation>
     </message>
 </context>
 <context>

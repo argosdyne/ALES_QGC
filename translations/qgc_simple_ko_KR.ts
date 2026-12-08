@@ -1506,10 +1506,6 @@
         <translation>드론의 집결점 %1 높이가 %2로 제한 %3보다 높습니다. 그곳으로 돌아갈 때 그 높이까지 올라갑니다. 고급 모드(미션 편집기 › 집결점)에서 확인하세요.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
-        <translation>내 구역 파일을 읽을 수 없거나 폴더가 없어 ‘진입 금지’ 구역을 펜스에 넣을 수 없습니다. 내 구역 화면에서 복구하거나 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>드론의 펜스와 집결점을 읽지 못했습니다. 지금 보내면 빈 목록으로 바뀝니다. 이 줄을 눌러 다시 읽으세요.</translation>
     </message>
@@ -1524,6 +1520,10 @@
     <message>
         <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
         <translation>드론의 펜스와 집결점을 읽는 중… 이 줄을 눌러 다시 읽을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>내 구역을 확인할 수 없어(파일이 없거나 읽을 수 없거나, 드론 펜스에 있는 ‘진입 금지’ 구역이 파일에 없음) 펜스를 보낼 수 없습니다. 내 구역 화면에서 복구하거나 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
     </message>
 </context>
 <context>
@@ -4512,10 +4512,6 @@
         <translation>홈 기준 %1–%2 m</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>저장 폴더의 내 구역 파일을 읽을 수 없습니다. 아무것도 보내지 않았습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
-    </message>
-    <message>
         <source>From height above home</source>
         <translation>시작 높이(홈 기준)</translation>
     </message>
@@ -4540,16 +4536,28 @@
         <translation>복구하지 못했습니다: 저장 폴더가 없거나 쓸 수 없습니다. 설정 › 데이터 및 로그에서 확인하세요.</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
-        <translation>내 구역 파일을 읽을 수 없어 계획과 펜스를 보낼 수 없습니다. 복구하면 앱이 마지막으로 읽은 목록과, 앱이 드론 펜스에 넣은 모든 ‘진입 금지’ 구역을 되돌립니다(손상된 파일은 옆에 보관됩니다).</translation>
-    </message>
-    <message>
         <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
         <translation>복구했습니다. 드론 펜스에서 구역 %1개를 되찾았습니다: 이름과 높이를 확인하세요.</translation>
     </message>
     <message>
         <source>Repaired.</source>
         <translation>복구했습니다.</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).</source>
+        <translation>내 구역을 확인할 수 없습니다. 파일이 없거나 읽을 수 없거나, 앱이 드론 펜스에 넣은 ‘진입 금지’ 구역이 파일에 없습니다. 계획과 펜스를 보낼 수 없고 구역을 바꿀 수 없습니다. 복구하면 읽을 수 있는 구역은 그대로 두고 드론 펜스의 ‘진입 금지’ 구역을 모두 되돌립니다(손상된 파일은 옆에 보관됩니다).</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed. Nothing was sent. Repair them above.</source>
+        <translation>내 구역을 확인할 수 없어 아무것도 보내지 않았습니다. 위에서 복구하세요.</translation>
+    </message>
+    <message>
+        <source>The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.</source>
+        <translation>드론의 펜스를 읽지 못해 올리면 펜스가 바뀔 수 있습니다. 아무것도 보내지 않았습니다. 다시 읽은 뒤 올리세요.</translation>
+    </message>
+    <message>
+        <source>Read the drone's fence again</source>
+        <translation>드론 펜스 다시 읽기</translation>
     </message>
 </context>
 <context>

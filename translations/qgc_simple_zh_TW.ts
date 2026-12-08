@@ -1506,10 +1506,6 @@
         <translation>無人機的集結點 %1 高度 %2 高於限制 %3,返回該處時會爬升到此高度。請在進階模式(任務編輯器 › 集結點)中確認。</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
-        <translation>無法讀取我的區域檔案(或資料夾不存在),「禁止進入」區域無法加入圍欄。請在我的區域頁面修復,或到 設定 › 資料與記錄 確認資料夾。</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>無法讀取無人機的圍欄與集結點,傳送會以空白清單取代。請點此列重新讀取。</translation>
     </message>
@@ -1524,6 +1520,10 @@
     <message>
         <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
         <translation>正在讀取無人機的圍欄與集結點… 點此列可重新讀取。</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>無法確認我的區域(檔案不存在或無法讀取,或缺少無人機圍欄中的「禁止進入」區域),因此無法傳送圍欄。請在我的區域頁面修復,或到 設定 › 資料與記錄 確認資料夾。</translation>
     </message>
 </context>
 <context>
@@ -4512,10 +4512,6 @@
         <translation>相對返航點 %1–%2 m</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>無法讀取儲存資料夾中的我的區域檔案,未傳送任何內容。請到 設定 › 資料與記錄 確認資料夾。</translation>
-    </message>
-    <message>
         <source>From height above home</source>
         <translation>起始高度(相對返航點)</translation>
     </message>
@@ -4540,16 +4536,28 @@
         <translation>未修復:儲存資料夾不存在或無法寫入。請到 設定 › 資料與記錄 確認。</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
-        <translation>無法讀取我的區域檔案,因此無法傳送計畫與圍欄。修復會還原本 App 最後讀取的清單,以及它放入無人機圍欄的所有「禁止進入」區域(損壞的檔案會保留在旁)。</translation>
-    </message>
-    <message>
         <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
         <translation>已修復。已從無人機圍欄取回 %1 個區域,請確認名稱與高度。</translation>
     </message>
     <message>
         <source>Repaired.</source>
         <translation>已修復。</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).</source>
+        <translation>無法確認我的區域:檔案不存在或無法讀取,或缺少本 App 放入無人機圍欄的「禁止進入」區域。無法傳送計畫與圍欄,也無法變更區域。修復會保留可讀取的區域,並還原無人機圍欄中所有「禁止進入」區域(損壞的檔案會保留在旁)。</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed. Nothing was sent. Repair them above.</source>
+        <translation>無法確認我的區域,未傳送任何內容。請在上方修復。</translation>
+    </message>
+    <message>
+        <source>The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.</source>
+        <translation>無法讀取無人機的圍欄,上傳可能會取代它。未傳送任何內容。請重新讀取後再上傳。</translation>
+    </message>
+    <message>
+        <source>Read the drone's fence again</source>
+        <translation>重新讀取無人機圍欄</translation>
     </message>
 </context>
 <context>

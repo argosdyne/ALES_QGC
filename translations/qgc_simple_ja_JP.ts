@@ -1506,10 +1506,6 @@
         <translation>機体のラリーポイント %1 の高度 %2 が制限 %3 を超えています。そこへ戻るときはその高度まで上昇します。詳細モード(ミッションエディター › ラリー)で確認してください。</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
-        <translation>マイゾーンファイルを読み込めないかフォルダーがないため、「進入禁止」ゾーンをフェンスに入れられません。マイゾーン画面で修復するか、設定 › データとログでフォルダーを確認してください。</translation>
-    </message>
-    <message>
         <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
         <translation>機体のフェンスとラリーポイントを読み込めませんでした。送信すると空のリストに置き換わります。この行をタップして再読み込みしてください。</translation>
     </message>
@@ -1524,6 +1520,10 @@
     <message>
         <source>Reading the drone's fence and rally points… Tap the row to read them again.</source>
         <translation>機体のフェンスとラリーポイントを読み込み中… この行をタップすると再読み込みします。</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>マイゾーンを確認できないため(ファイルがない、読み込めない、または機体のフェンスにある「進入禁止」ゾーンがファイルにない)、フェンスを送信できません。マイゾーン画面で修復するか、設定 › データとログでフォルダーを確認してください。</translation>
     </message>
 </context>
 <context>
@@ -4512,10 +4512,6 @@
         <translation>ホーム基準 %1–%2 m</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>保存フォルダーのマイゾーンファイルを読み込めません。何も送信していません。設定 › データとログでフォルダーを確認してください。</translation>
-    </message>
-    <message>
         <source>From height above home</source>
         <translation>下限高度(ホーム基準)</translation>
     </message>
@@ -4540,16 +4536,28 @@
         <translation>修復できませんでした: 保存フォルダーがないか書き込めません。設定 › データとログで確認してください。</translation>
     </message>
     <message>
-        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).</source>
-        <translation>マイゾーンファイルを読み込めないため、プランとフェンスを送信できません。修復すると、アプリが最後に読み込んだリストと、アプリが機体のフェンスに入れたすべての「進入禁止」ゾーンを戻します(壊れたファイルは隣に保存されます)。</translation>
-    </message>
-    <message>
         <source>Repaired. %1 zone(s) taken back from the drone's fence: check their names and heights.</source>
         <translation>修復しました。機体のフェンスから %1 個のゾーンを戻しました。名前と高さを確認してください。</translation>
     </message>
     <message>
         <source>Repaired.</source>
         <translation>修復しました。</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).</source>
+        <translation>マイゾーンを確認できません。ファイルがないか読み込めないか、アプリが機体のフェンスに入れた「進入禁止」ゾーンがファイルにありません。プランとフェンスを送信できず、ゾーンを変更できません。修復すると、読み込めるゾーンはそのまま残し、機体のフェンスの「進入禁止」ゾーンをすべて戻します(壊れたファイルは隣に保存されます)。</translation>
+    </message>
+    <message>
+        <source>My zones cannot be confirmed. Nothing was sent. Repair them above.</source>
+        <translation>マイゾーンを確認できないため、何も送信していません。上で修復してください。</translation>
+    </message>
+    <message>
+        <source>The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.</source>
+        <translation>機体のフェンスを読み込めなかったため、アップロードでフェンスが置き換わるおそれがあります。何も送信していません。再読み込みしてからアップロードしてください。</translation>
+    </message>
+    <message>
+        <source>Read the drone's fence again</source>
+        <translation>機体のフェンスを再読み込み</translation>
     </message>
 </context>
 <context>
