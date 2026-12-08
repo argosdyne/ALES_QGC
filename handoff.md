@@ -259,6 +259,9 @@
     열을 body 0,0·전체 폭으로(`SimpleMenuDrawer.qml`). S80 미션 편집 패널도 같은 중첩이지만 높이 고정·좌우 대칭이라 그대로 둠.
   - S39 마지막 행 "드론"이 "드론으로 보내기" 버튼 아래로 겹침: 행 목록(8–9행 × 92 px)이 버튼 위 공간보다 길었음 → 행을 Flickable로
     (보내기 영역 16 px 위에서 끝, 필요하면 스크롤), 보내기 영역의 중복 여백 28 px 제거. 기기 확인 안 함(장치가 드론에 연결 중이라 설치 안 함).
+  - S39 가까운 경로에도 "지면 높이 모름"(주황): groundCheck가 단순 항목의 terrainAltitude NaN도 missing으로 봄. 항목은 좌표가 바뀔 때만
+    지면 높이를 물어봐서(VisualMissionItem) 이륙 지점 등은 NaN으로 남음 → missing은 구간(leg) 샘플로만 판단(tst_missioninfo 갱신).
+    추정 원인이며 기기 확인 안 함. 같은 화면 행 높이: 제목 + 설명 2줄이 테두리 밖 → 높이 = max(92, 글자 + 24).
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
