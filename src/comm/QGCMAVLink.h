@@ -39,7 +39,7 @@ extern mavlink_status_t m_mavlink_status[MAVLINK_COMM_NUM_BUFFERS];
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
 #else
-#pragma warning(pop, 0)
+#pragma warning(pop)
 #endif
 
 #ifdef __GNUC__

@@ -1401,7 +1401,7 @@ void Vehicle::_handleStatusText(mavlink_message_t& message)
     uint8_t compId = message.compid;
 
     char b[MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN+1];
-    strncpy(b, statustext.text, MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN);
+    memcpy(b, statustext.text, MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN);   // fixed-size field; b has room for the terminator
     b[sizeof(b)-1] = '\0';
     messageText = QString(b);
     bool includesNullTerminator = messageText.length() < MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN;
@@ -2367,7 +2367,7 @@ void Vehicle::_handleRCChannels(mavlink_message_t& message)
 #pragma GCC diagnostic pop
 #endif
 #else
-#pragma warning(pop, 0)
+#pragma warning(pop)
 #endif
 
 bool Vehicle::sendMessageOnLinkThreadSafe(LinkInterface* link, mavlink_message_t message)
