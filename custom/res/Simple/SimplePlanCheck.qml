@@ -362,7 +362,6 @@ SPanel {
     Column {
         id: sendCol
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-        anchors.margins: SimpleTheme.px(28)
         spacing: SimpleTheme.px(10)
         SText {
             visible: chk.plan && chk.plan.syncInProgress
