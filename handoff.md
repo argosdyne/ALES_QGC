@@ -220,6 +220,13 @@
   - 사용자가 `/code-review high`를 백그라운드로 실행한 상태에서 세션 종료: **다시 시작하면 그 리뷰를 다시 돌리고**(결과는 남지 않음)
     백로그(`aqgc-build/reviews/code-review-max-2026-12-08-round10/backlog.json`)와 비교해 "새 / 기존"으로 나눠 보고.
   - 남은 일: high-4에서 미룬 항목(REVIEW-defect-classes.md "open (fix later)"), 백로그 그룹 4b–4d와 나머지, S39 파일 계획 지면 여유 오탐.
+- **2026-12-08 (3): Tuleap UI 버그 수정 브랜치 `fix/ui-bugs-2026-12`(`feature/simple-ui-v1.2`에서, push 전).** 사용자 결정: UI 버그는
+  브랜치 하나, 버그마다 커밋 하나(메시지에 `bug #번호`), 끝나면 PR 하나. 비행 안전 수정만 별도 브랜치.
+  - PR #338(EasyGripper)은 2026-12-08 사용자가 병합(squash `bfabf5b1c`).
+  - #27680 회랑 매핑 상단 빈 막대 = 클래식 polyline 편집 도구 막대(Basic / Trace / Load KML). 면적 매핑 polygon처럼 Simple UI에서는
+    만들지 않음(`ff273d11c`, `QGCMapPolylineVisuals.qml`). 2026-11-20 Resolved 코멘트의 원인(클래식 전송 진행 표시)은 틀렸고 그때 수정도
+    없었음 → 바로잡는 코멘트 필요(사용자 확인 대기). 상태 In QA 유지(Reopen은 품질팀). 기기 확인 안 함(이 PC는 Android 빌드만, 장치 미연결).
+  - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → PR → Tuleap Resolved 코멘트.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
   - 8차 15건(`38ef66e9f`..`8b590b334`, 한 건 한 커밋; #8·#11, #1·#2·#15는 한 커밋): #12 S39 드론 연결 시 드론 홈만(없으면 주황, 내 V5-b 회귀),
@@ -259,7 +266,7 @@
     시험 중 발견: S78 고급 값 "NaN V / NaN A" → "—"(`6db902e03`, Figma 노트 한 줄). Qt Quick 시험 313 통과.
     PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
   - **다음: push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
-- **2026-12-07 (4): EasyGripper adb 튜닝 시험 끝, 수정 PR #338(`fix/eg-joystick-defaults` → `feature/simple-ui-v1.2`, 병합 안 함).**
+- **2026-12-07 (4): EasyGripper adb 튜닝 시험 끝, 수정 PR #338(`fix/eg-joystick-defaults` → `feature/simple-ui-v1.2`, 2026-12-08 병합 `bfabf5b1c`).**
   - 시험: 요청서 범위 T1–T18 모두 완료(T1 부분 합격, 나머지 합격) + T19 참고. SITL(T1–T5, T12–T18) + Aquila 실기 + R3(T8–T10, T14, T15).
     결과 = `custom/docs/TASK-easygripper-adb-tuning.md` 6장. 요청자 회신(README·캡처·logcat)은 사용자가 메일로 보냄(저장소 밖).
   - PR #338 커밋 4개: 결과 문서, Picture(SYSRQ)/Record(MEDIA_RECORD) 기본 배정 바로잡기(예전 배정은 한 번 자동 교정),
