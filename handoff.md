@@ -247,6 +247,10 @@
     PR #338 `bfabf5b1c`(Picture/Record·다이얼·R3 모드 전환). 리뷰 수정 뒤 EasyGripper + R3 재확인은 아직.
   - Windows 빌드 진단(Qt Creator clang 코드 모델이 오류로 표시): `#pragma warning(pop, 0)` → `(pop)`(Vehicle.cc·UAS.cc·QGCMAVLink.h),
     STATUSTEXT `strncpy` → `memcpy`(`894be063a`, 동작 변화 없음). MSVC 빌드로는 아직 확인 안 함(사용자 Windows 빌드에서 확인).
+  - 드론 연결 상태에서 미션 생성(새 계획·KML 가져오기) 시 `TypeError: removeAll is not a function`(SimplePlanWizard.qml:130·259):
+    7차 #5(`c46714118`)가 QML에서 `_mission.removeAll()`을 불렀는데 core에서 Q_INVOKABLE이 아니었음 → 옛 미션이 안 지워지고 고도 모드 설정도
+    건너뜀(Windows·Android 모두, 태그 simple_ui_v1_2026120801부터). `PlanElementController::removeAll` Q_INVOKABLE(`core` 커밋, 빌드 OK,
+    SITL 확인 안 함). Simple QML이 부르는 MissionController 메서드 19개 모두 invokable 확인.
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
