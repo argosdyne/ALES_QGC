@@ -20,12 +20,22 @@ QGCTextField {
     signal updated()
 
     property Fact   fact: null
+    // Optional validation for relationships between facts, after the normal Fact validation.
+    property var additionalValidation: null
 
     property string _validateString
 
     onEditingFinished: {
         var errorString = fact.validate(text, false /* convertOnly */)
         if (errorString === "") {
+            if (additionalValidation) {
+                var additionalError = additionalValidation(text)
+                if (additionalError !== "") {
+                    text = Qt.binding(function() { return fact ? fact.valueString : "" })
+                    mainWindow.showMessageDialog(qsTr("Invalid Value"), additionalError)
+                    return
+                }
+            }
             fact.value = text
             _textField.updated()
         } else {
@@ -44,6 +54,7 @@ QGCTextField {
             validate:       true
             validateValue:  _validateString
             fact:           _textField.fact
+            additionalValidation: _textField.additionalValidation
         }
     }
 
@@ -53,6 +64,7 @@ QGCTextField {
         ParameterEditorDialog {
             title:          qsTr("Value Details")
             fact:           _textField.fact
+            additionalValidation: _textField.additionalValidation
         }
     }
 }

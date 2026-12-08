@@ -270,6 +270,10 @@ Rectangle {
                                     Layout.preferredWidth:  _valueFieldWidth
                                     visible:                fact.visible
                                     fact:                   _flyViewSettings.guidedMinimumAltitude
+                                    additionalValidation: function(value) {
+                                        return Number(value) < Number(_flyViewSettings.guidedMaximumAltitude.value) ? "" :
+                                            qsTr("Minimum altitude must be less than maximum altitude.")
+                                    }
                                 }
 
                                 QGCLabel {
@@ -281,6 +285,10 @@ Rectangle {
                                     Layout.preferredWidth:  _valueFieldWidth
                                     visible:                fact.visible
                                     fact:                   _flyViewSettings.guidedMaximumAltitude
+                                    additionalValidation: function(value) {
+                                        return Number(value) > Number(_flyViewSettings.guidedMinimumAltitude.value) ? "" :
+                                            qsTr("Maximum altitude must be greater than minimum altitude.")
+                                    }
                                 }
 
                                 QGCLabel {
