@@ -4414,10 +4414,6 @@
         <translation>Salvar zona</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>Adicione pelo menos 3 cantos.</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>só informa a violação</translation>
     </message>
@@ -4560,6 +4556,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>Ler a cerca do drone de novo</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>Lendo a cerca do drone…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>A cerca do drone foi lida. Você pode enviar agora.</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>Adicione pelo menos 3 cantos diferentes.</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>Não salvo: Minhas zonas não podem ser confirmadas. Cancele e repare-as na lista.</translation>
     </message>
 </context>
 <context>

@@ -4414,10 +4414,6 @@
         <translation>Zone speichern</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>Mindestens 3 Ecken hinzufügen.</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>meldet nur die Überschreitung</translation>
     </message>
@@ -4560,6 +4556,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>Geofence der Drohne erneut lesen</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>Geofence der Drohne wird gelesen…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>Geofence der Drohne gelesen. Jetzt hochladen möglich.</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>Mindestens 3 verschiedene Ecken hinzufügen.</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>Nicht gespeichert: „Meine Zonen“ können nicht bestätigt werden. Abbrechen und in der Liste reparieren.</translation>
     </message>
 </context>
 <context>

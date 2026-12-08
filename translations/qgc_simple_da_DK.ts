@@ -4414,10 +4414,6 @@
         <translation>Gem zone</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>Tilføj mindst 3 hjørner.</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>melder kun overtrædelsen</translation>
     </message>
@@ -4560,6 +4556,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>Læs dronens geofence igen</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>Læser dronens geofence…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>Dronens geofence er læst. Du kan uploade nu.</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>Tilføj mindst 3 forskellige hjørner.</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>Ikke gemt: Mine zoner kan ikke bekræftes. Annuller, og reparer dem på listen.</translation>
     </message>
 </context>
 <context>

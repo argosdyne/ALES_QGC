@@ -4412,10 +4412,6 @@
         <translation>儲存區域</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>至少新增 3 個角點。</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>僅回報越界</translation>
     </message>
@@ -4558,6 +4554,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>重新讀取無人機圍欄</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>正在讀取無人機圍欄…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>已讀取無人機圍欄,現在可以上傳。</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>至少新增 3 個不同的角點。</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>未儲存:無法確認我的區域。請取消,然後在清單中修復。</translation>
     </message>
 </context>
 <context>

@@ -4412,10 +4412,6 @@
         <translation>ゾーンを保存</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>角を 3 つ以上追加してください。</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>逸脱を報告するのみ</translation>
     </message>
@@ -4558,6 +4554,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>機体のフェンスを再読み込み</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>機体のフェンスを読み込み中…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>機体のフェンスを読み込みました。アップロードできます。</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>異なる角を 3 つ以上追加してください。</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>保存していません。マイゾーンを確認できません。キャンセルしてから一覧で修復してください。</translation>
     </message>
 </context>
 <context>

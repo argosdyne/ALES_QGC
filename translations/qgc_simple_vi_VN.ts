@@ -4412,10 +4412,6 @@
         <translation>Lưu vùng</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>Thêm ít nhất 3 góc.</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>chỉ báo vượt ranh giới</translation>
     </message>
@@ -4558,6 +4554,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>Đọc lại hàng rào của drone</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>Đang đọc hàng rào của drone…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>Đã đọc hàng rào của drone. Bây giờ có thể tải lên.</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>Thêm ít nhất 3 góc khác nhau.</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>Chưa lưu: không xác nhận được Vùng của tôi. Hãy hủy rồi sửa trong danh sách.</translation>
     </message>
 </context>
 <context>

@@ -4412,10 +4412,6 @@
         <translation>구역 저장</translation>
     </message>
     <message>
-        <source>Add at least 3 corners.</source>
-        <translation>꼭짓점을 3개 이상 추가하세요.</translation>
-    </message>
-    <message>
         <source>only reports the breach</source>
         <translation>경계를 넘었다고 알리기만 합니다</translation>
     </message>
@@ -4558,6 +4554,22 @@
     <message>
         <source>Read the drone's fence again</source>
         <translation>드론 펜스 다시 읽기</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence…</source>
+        <translation>드론 펜스를 읽는 중…</translation>
+    </message>
+    <message>
+        <source>The drone's fence was read. You can upload now.</source>
+        <translation>드론 펜스를 읽었습니다. 이제 올릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Add at least 3 different corners.</source>
+        <translation>서로 다른 꼭짓점을 3개 이상 추가하세요.</translation>
+    </message>
+    <message>
+        <source>Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.</source>
+        <translation>저장하지 않았습니다. 내 구역을 확인할 수 없습니다. 취소한 뒤 목록에서 복구하세요.</translation>
     </message>
 </context>
 <context>
