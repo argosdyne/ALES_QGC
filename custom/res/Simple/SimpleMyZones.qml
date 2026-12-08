@@ -79,6 +79,9 @@ Rectangle {
         // nothing changes on the drone unless the fence can be sent now (e.g. not while it is still being loaded)
         if (!_canUpload || !_fence || _fence.syncInProgress) { uploadState = "busy"; return }
         // the file of My zones cannot be read: nothing is changed on the drone (code review 10 #12)
+        // read again now: the flag is from when the page opened, and the parameters below change the drone at once
+        // (code review 10 high-2, nit)
+        _mgr.refreshMyZones()
         if (_mgr.myZonesReadError) { uploadState = "readError"; return }
         // fence off before: turn on the polygon fence only (FENCE_TYPE 7 would also turn on the circle and the
         // altitude fence); fence already on: add the polygon to what is there
@@ -128,6 +131,7 @@ Rectangle {
     // not saved: no save folder, or the file there cannot be read (it is not overwritten with the list shown;
     // code review 10 high, nit)
     property bool saveFailed: false
+    property bool repairFailed: false
     onEditIndexChanged: saveFailed = false
     // a corner is a copy: map.center (and any QGeoCoordinate property) read in QML is a live reference that follows
     // the map, so every corner added with "Add corner" moved to the new centre (code review round 6 #5)
@@ -354,6 +358,23 @@ Rectangle {
                     visible: mz.saveFailed && mz.editIndex === -2
                     width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textDanger
                     text: qsTr("Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data & logs.")
+                }
+                // a cut or broken file blocks every send: repaired here, not only with a file manager (code review 10
+                // high-2 #4)
+                SText {
+                    visible: mz._mgr.myZonesReadError
+                    width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textDanger
+                    text: qsTr("The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).")
+                }
+                SButton {
+                    visible: mz._mgr.myZonesReadError
+                    kind: "danger"; text: qsTr("Repair My zones file")
+                    onClicked: { mz.repairFailed = !mz._mgr.repairMyZonesFile(); mz.zones = mz._mgr.myZoneList }
+                }
+                SText {
+                    visible: mz.repairFailed && mz._mgr.myZonesReadError
+                    width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                    text: qsTr("Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data & logs.")
                 }
                 SText {
                     visible: mz.uploadState !== ""

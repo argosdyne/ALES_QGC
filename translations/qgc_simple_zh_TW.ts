@@ -1498,16 +1498,28 @@
         <translation>重複的航段多出 %1,未計入估算,請自行確認飛行時間</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>無法讀取儲存資料夾中的我的區域檔案,「禁止進入」區域無法加入圍欄。請到 設定 › 資料與記錄 確認資料夾。</translation>
-    </message>
-    <message>
         <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
         <translation>此計畫的集結點 %1 高度 %2 高於限制 %3。請在計畫檔或進階模式(任務編輯器 › 集結點)中降低。</translation>
     </message>
     <message>
         <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
         <translation>無人機的集結點 %1 高度 %2 高於限制 %3,返回該處時會爬升到此高度。請在進階模式(任務編輯器 › 集結點)中確認。</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>無法讀取我的區域檔案(或資料夾不存在),「禁止進入」區域無法加入圍欄。請在我的區域頁面修復,或到 設定 › 資料與記錄 確認資料夾。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points…</source>
+        <translation>正在讀取無人機的圍欄與集結點…</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
+        <translation>無法讀取無人機的圍欄與集結點,傳送會以空白清單取代。請點此列重新讀取。</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>傳送會以此計畫的圍欄與集結點(%1 個區域、%2 個集結點)取代無人機的。我的區域會重新加入。</translation>
     </message>
 </context>
 <context>
@@ -4498,6 +4510,18 @@
     <message>
         <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
         <translation>未儲存:儲存資料夾不存在,或無法讀取我的區域檔案。請到 設定 › 資料與記錄 確認資料夾。</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
+        <translation>無法讀取我的區域檔案,因此無法傳送計畫與圍欄。修復會還原最後一份正常副本(損壞的檔案會保留在旁)。</translation>
+    </message>
+    <message>
+        <source>Repair My zones file</source>
+        <translation>修復我的區域檔案</translation>
+    </message>
+    <message>
+        <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
+        <translation>未修復:儲存資料夾不存在或無法寫入。請到 設定 › 資料與記錄 確認。</translation>
     </message>
 </context>
 <context>

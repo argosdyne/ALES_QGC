@@ -1498,16 +1498,28 @@
         <translation>반복 구간 %1이 추정에 빠져 있습니다 — 비행 시간을 직접 확인하세요</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>저장 폴더의 내 구역 파일을 읽을 수 없어 ‘진입 금지’ 구역을 펜스에 넣을 수 없습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
-    </message>
-    <message>
         <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
         <translation>이 계획의 집결점 %1 높이가 %2로 제한 %3보다 높습니다. 계획 파일이나 고급 모드(미션 편집기 › 집결점)에서 낮추세요.</translation>
     </message>
     <message>
         <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
         <translation>드론의 집결점 %1 높이가 %2로 제한 %3보다 높습니다. 그곳으로 돌아갈 때 그 높이까지 올라갑니다. 고급 모드(미션 편집기 › 집결점)에서 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>내 구역 파일을 읽을 수 없거나 폴더가 없어 ‘진입 금지’ 구역을 펜스에 넣을 수 없습니다. 내 구역 화면에서 복구하거나 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points…</source>
+        <translation>드론의 펜스와 집결점을 읽는 중…</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
+        <translation>드론의 펜스와 집결점을 읽지 못했습니다. 지금 보내면 빈 목록으로 바뀝니다. 이 줄을 눌러 다시 읽으세요.</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>보내면 드론의 펜스와 집결점이 이 계획의 것(구역 %1개, 집결점 %2개)으로 바뀝니다. 내 구역은 다시 추가됩니다.</translation>
     </message>
 </context>
 <context>
@@ -4498,6 +4510,18 @@
     <message>
         <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
         <translation>저장하지 못했습니다: 저장 폴더가 없거나 내 구역 파일을 읽을 수 없습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
+        <translation>내 구역 파일을 읽을 수 없어 계획과 펜스를 보낼 수 없습니다. 복구하면 마지막 정상 사본으로 되돌립니다(손상된 파일은 옆에 보관됩니다).</translation>
+    </message>
+    <message>
+        <source>Repair My zones file</source>
+        <translation>내 구역 파일 복구</translation>
+    </message>
+    <message>
+        <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
+        <translation>복구하지 못했습니다: 저장 폴더가 없거나 쓸 수 없습니다. 설정 › 데이터 및 로그에서 확인하세요.</translation>
     </message>
 </context>
 <context>

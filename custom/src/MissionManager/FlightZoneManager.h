@@ -118,6 +118,8 @@ public:
     /// Read the My zones file again (screens that rely on it call this when they open: the file can change or break
     /// while the app runs, and myZonesReadError is only updated by a read)
     Q_INVOKABLE void refreshMyZones() { _reloadMyZones(); }
+    /// S32: keep an unreadable My zones file aside and put back the last good copy (or the list loaded last)
+    Q_INVOKABLE bool repairMyZonesFile();
     /// Saves My zones (same list) and reloads the map / warnings
     Q_INVOKABLE bool saveMyZones(const QVariantList& zones);
     /// Puts the "do not enter" My zones into a GeoFenceController as exclusion polygons (replacing the exclusion

@@ -1498,16 +1498,28 @@
         <translation>繰り返し区間 %1 が見積もりに含まれていません — 飛行時間をご自身で確認してください</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>保存フォルダーのマイゾーンファイルを読み込めないため、「進入禁止」ゾーンをフェンスに入れられません。設定 › データとログでフォルダーを確認してください。</translation>
-    </message>
-    <message>
         <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
         <translation>このプランのラリーポイント %1 の高度 %2 が制限 %3 を超えています。プランファイルか詳細モード(ミッションエディター › ラリー)で下げてください。</translation>
     </message>
     <message>
         <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
         <translation>機体のラリーポイント %1 の高度 %2 が制限 %3 を超えています。そこへ戻るときはその高度まで上昇します。詳細モード(ミッションエディター › ラリー)で確認してください。</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>マイゾーンファイルを読み込めないかフォルダーがないため、「進入禁止」ゾーンをフェンスに入れられません。マイゾーン画面で修復するか、設定 › データとログでフォルダーを確認してください。</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points…</source>
+        <translation>機体のフェンスとラリーポイントを読み込み中…</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
+        <translation>機体のフェンスとラリーポイントを読み込めませんでした。送信すると空のリストに置き換わります。この行をタップして再読み込みしてください。</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>送信すると機体のフェンスとラリーポイントがこのプランのもの(エリア %1、ラリーポイント %2)に置き換わります。マイゾーンは再度追加されます。</translation>
     </message>
 </context>
 <context>
@@ -4498,6 +4510,18 @@
     <message>
         <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
         <translation>保存できませんでした: 保存フォルダーがないか、マイゾーンファイルを読み込めません。設定 › データとログでフォルダーを確認してください。</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
+        <translation>マイゾーンファイルを読み込めないため、プランとフェンスを送信できません。修復すると最後の正常なコピーに戻します(壊れたファイルは隣に保存されます)。</translation>
+    </message>
+    <message>
+        <source>Repair My zones file</source>
+        <translation>マイゾーンファイルを修復</translation>
+    </message>
+    <message>
+        <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
+        <translation>修復できませんでした: 保存フォルダーがないか書き込めません。設定 › データとログで確認してください。</translation>
     </message>
 </context>
 <context>

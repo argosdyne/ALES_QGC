@@ -1499,16 +1499,28 @@
         <translation>Wiederholte Teile fügen %1 hinzu, nicht in der Schätzung – Flugzeit selbst prüfen</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>Die Datei „Meine Zonen“ im Speicherordner kann nicht gelesen werden, daher können „Nicht einfliegen“-Zonen nicht in den Geofence. Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
-    </message>
-    <message>
         <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
         <translation>Sammelpunkt %1 dieses Plans liegt auf %2, über der Grenze %3. In der Plandatei oder im Erweiterten Modus (Missionseditor › Sammelpunkte) absenken.</translation>
     </message>
     <message>
         <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
         <translation>Sammelpunkt %1 der Drohne liegt auf %2, über der Grenze %3: Eine Rückkehr dorthin steigt auf diese Höhe. Im Erweiterten Modus (Missionseditor › Sammelpunkte) prüfen.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>Die Datei „Meine Zonen“ kann nicht gelesen werden (oder ihr Ordner fehlt), daher können „Nicht einfliegen“-Zonen nicht in den Geofence. Auf der Seite „Meine Zonen“ reparieren oder den Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points…</source>
+        <translation>Geofence und Sammelpunkte der Drohne werden gelesen…</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
+        <translation>Geofence und Sammelpunkte der Drohne konnten nicht gelesen werden: Senden würde sie durch eine leere Liste ersetzen. Zeile antippen, um sie erneut zu lesen.</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>Senden ersetzt Geofence und Sammelpunkte der Drohne durch die dieses Plans (%1 Bereiche, %2 Sammelpunkte). Meine Zonen werden wieder hinzugefügt.</translation>
     </message>
 </context>
 <context>
@@ -4500,6 +4512,18 @@
     <message>
         <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
         <translation>Nicht gespeichert: Der Speicherordner fehlt oder die Datei „Meine Zonen“ kann nicht gelesen werden. Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
+        <translation>Die Datei „Meine Zonen“ kann nicht gelesen werden, daher können Pläne und Geofence nicht gesendet werden. Reparieren stellt die letzte gute Kopie wieder her (die defekte Datei bleibt daneben erhalten).</translation>
+    </message>
+    <message>
+        <source>Repair My zones file</source>
+        <translation>Datei „Meine Zonen“ reparieren</translation>
+    </message>
+    <message>
+        <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
+        <translation>Nicht repariert: Der Speicherordner fehlt oder ist nicht beschreibbar. Unter Einstellungen › Daten &amp; Logs prüfen.</translation>
     </message>
 </context>
 <context>

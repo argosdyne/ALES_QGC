@@ -1499,16 +1499,28 @@
         <translation>Gentagne dele tilføjer %1, som ikke er med i estimatet – tjek selv flyvetiden</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>Filen Mine zoner i gemmemappen kan ikke læses, så “Ingen adgang”-zoner kan ikke komme med i hegnet. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
-    </message>
-    <message>
         <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
         <translation>Samlepunkt %1 i denne plan er i %2, over grænsen %3. Sænk det i planfilen eller i Avanceret tilstand (missionseditor › Samlepunkter).</translation>
     </message>
     <message>
         <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
         <translation>Dronens samlepunkt %1 er i %2, over grænsen %3: en returnering dertil stiger op i den højde. Tjek det i Avanceret tilstand (missionseditor › Samlepunkter).</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>Filen Mine zoner kan ikke læses (eller dens mappe mangler), så “Ingen adgang”-zoner kan ikke komme med i hegnet. Reparer den på siden Mine zoner, eller tjek mappen under Indstillinger › Data &amp; logs.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points…</source>
+        <translation>Læser dronens hegn og samlepunkter…</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
+        <translation>Dronens hegn og samlepunkter kunne ikke læses: Send ville erstatte dem med en tom liste. Tryk på rækken for at læse dem igen.</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>Send erstatter dronens hegn og samlepunkter med denne plans (%1 områder, %2 samlepunkter). Mine zoner tilføjes igen.</translation>
     </message>
 </context>
 <context>
@@ -4500,6 +4512,18 @@
     <message>
         <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
         <translation>Ikke gemt: gemmemappen mangler, eller filen Mine zoner kan ikke læses. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
+        <translation>Filen Mine zoner kan ikke læses, så planer og hegnet kan ikke sendes. Reparer sætter den sidste gode kopi tilbage (den ødelagte fil gemmes ved siden af).</translation>
+    </message>
+    <message>
+        <source>Repair My zones file</source>
+        <translation>Reparer filen Mine zoner</translation>
+    </message>
+    <message>
+        <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
+        <translation>Ikke repareret: gemmemappen mangler eller kan ikke skrives. Tjek den under Indstillinger › Data &amp; logs.</translation>
     </message>
 </context>
 <context>

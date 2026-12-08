@@ -1499,16 +1499,28 @@
         <translation>Trechos repetidos somam %1 fora da estimativa — confira o tempo de voo você mesmo</translation>
     </message>
     <message>
-        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
-        <translation>O arquivo Minhas zonas na pasta de salvamento não pode ser lido, então as zonas “Não entrar” não podem entrar na cerca. Verifique a pasta em Configurações › Dados e logs.</translation>
-    </message>
-    <message>
         <source>Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).</source>
         <translation>O ponto de reunião %1 deste plano está a %2, acima do limite %3. Abaixe-o no arquivo do plano ou no Modo avançado (editor de missão › Pontos de reunião).</translation>
     </message>
     <message>
         <source>The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).</source>
         <translation>O ponto de reunião %1 do drone está a %2, acima do limite %3: um retorno até ele sobe a essa altura. Verifique-o no Modo avançado (editor de missão › Pontos de reunião).</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
+        <translation>O arquivo Minhas zonas não pode ser lido (ou a pasta não existe), então as zonas “Não entrar” não podem entrar na cerca. Repare-o na página Minhas zonas ou verifique a pasta em Configurações › Dados e logs.</translation>
+    </message>
+    <message>
+        <source>Reading the drone's fence and rally points…</source>
+        <translation>Lendo a cerca e os pontos de reunião do drone…</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.</source>
+        <translation>Não foi possível ler a cerca e os pontos de reunião do drone: Enviar os substituiria por uma lista vazia. Toque na linha para lê-los de novo.</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>Enviar substitui a cerca e os pontos de reunião do drone pelos deste plano (%1 áreas, %2 pontos de reunião). Minhas zonas são adicionadas de novo.</translation>
     </message>
 </context>
 <context>
@@ -4500,6 +4512,18 @@
     <message>
         <source>Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data &amp; logs.</source>
         <translation>Não salvo: a pasta de salvamento não existe ou o arquivo Minhas zonas não pode ser lido. Verifique a pasta em Configurações › Dados e logs.</translation>
+    </message>
+    <message>
+        <source>The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last good copy (the broken file is kept next to it).</source>
+        <translation>O arquivo Minhas zonas não pode ser lido, então planos e a cerca não podem ser enviados. Reparar restaura a última cópia boa (o arquivo danificado é mantido ao lado).</translation>
+    </message>
+    <message>
+        <source>Repair My zones file</source>
+        <translation>Reparar arquivo Minhas zonas</translation>
+    </message>
+    <message>
+        <source>Not repaired: the save folder is missing or cannot be written. Check it in Settings › Data &amp; logs.</source>
+        <translation>Não reparado: a pasta de salvamento não existe ou não pode ser gravada. Verifique em Configurações › Dados e logs.</translation>
     </message>
 </context>
 <context>
