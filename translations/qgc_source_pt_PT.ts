@@ -7023,6 +7023,10 @@ Clique em Ok para inciar o processo de auto-ajuste.</translation>
       <source>Plan</source>
       <translation>Rotas</translation>
     </message>
+    <message>
+      <source>Tether</source>
+      <translation>Tether</translation>
+    </message>
   </context>
   <context>
     <name>FlyViewVideo</name>
@@ -7838,7 +7842,7 @@ Clique em Ok para inciar o processo de auto-ajuste.</translation>
     <message>
       <location filename="../src/FlightDisplay/GuidedActionConfirm.qml" line="104"/>
       <source>Slide to confirm</source>
-      <translation>Deslize para Confirmar</translation>
+      <translation>Deslize para confirmar</translation>
     </message>
   </context>
   <context>
@@ -8070,6 +8074,42 @@ Clique em Ok para inciar o processo de auto-ajuste.</translation>
       <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="536"/>
       <source>Internal error: unknown actionCode</source>
       <translation>Erro interno: actionCode desconhecido</translation>
+    </message>
+    <message>
+      <source>Land at the current position. Tether power is lost; the drone is on its onboard battery.</source>
+      <translation>Pousar na posição atual. Energia do tether perdida; drone usando bateria de bordo.</translation>
+    </message>
+    <message>
+      <source>Return to Home and land. Verify that Home is the station location.</source>
+      <translation>Retornar ao Home e pousar. Verifique se Home é a localização da estação.</translation>
+    </message>
+    <message>
+      <source>Tether power OFF</source>
+      <translation>Desligar energia do tether</translation>
+    </message>
+    <message>
+      <source>Tether power OFF: the drone will fly on its onboard battery only (%1, %2).</source>
+      <translation>Tether desligado: o drone voará apenas com a bateria de bordo (%1, %2).</translation>
+    </message>
+    <message>
+      <source>Tether: Land now</source>
+      <translation>Tether: pousar agora</translation>
+    </message>
+    <message>
+      <source>Tether: RTL to Station</source>
+      <translation>Tether: RTL para a estação</translation>
+    </message>
+    <message>
+      <source>about %1 min</source>
+      <translation>cerca de %1 min</translation>
+    </message>
+    <message>
+      <source>battery level unavailable</source>
+      <translation>nível da bateria indisponível</translation>
+    </message>
+    <message>
+      <source>remaining time unavailable</source>
+      <translation>tempo restante indisponível</translation>
     </message>
   </context>
   <context>
@@ -9506,6 +9546,10 @@ Clique em Ok para inciar o processo de auto-ajuste.</translation>
       <location filename="../src/ui/MainRootWindow.qml" line="520"/>
       <source>Back</source>
       <translation>Voltar</translation>
+    </message>
+    <message>
+      <source>Station Setup</source>
+      <translation>Configuração da estação</translation>
     </message>
   </context>
   <context>
@@ -18075,6 +18119,1350 @@ Confirmar a alteração?</translation>
       <location filename="../src/Settings/VideoSettings.cc" line="31"/>
       <source>Yuneec Mantis G</source>
       <translation>Yuneec Mantis G</translation>
+    </message>
+  </context>
+  <context>
+    <name>CodevCameraControl</name>
+    <message>
+      <source>Camera EV</source>
+      <translation>Valor de exposição da câmera</translation>
+    </message>
+    <message>
+      <source>Camera WhiteBalance</source>
+      <translation>Balanço de branco da câmera</translation>
+    </message>
+    <message>
+      <source>Indoor</source>
+      <translation>Interior</translation>
+    </message>
+    <message>
+      <source>Outdoor</source>
+      <translation>Exterior</translation>
+    </message>
+    <message>
+      <source>OnePushWB</source>
+      <translation>Balanço de branco por toque</translation>
+    </message>
+    <message>
+      <source>ATW</source>
+      <translation>Balanço de branco automático</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Automático</translation>
+    </message>
+    <message>
+      <source>Manual</source>
+      <translation>Manual</translation>
+    </message>
+    <message>
+      <source>OutdoorAuto</source>
+      <translation>Exterior automático</translation>
+    </message>
+    <message>
+      <source>SodiumLampAuto</source>
+      <translation>Lâmpada de sódio automática</translation>
+    </message>
+    <message>
+      <source>SodiumLamp</source>
+      <translation>Lâmpada de sódio</translation>
+    </message>
+    <message>
+      <source>SodiumLampOutdoorAuto</source>
+      <translation>Lâmpada de sódio exterior automática</translation>
+    </message>
+    <message>
+      <source>High Sensitivity</source>
+      <translation>Alta sensibilidade</translation>
+    </message>
+    <message>
+      <source>Video Quality</source>
+      <translation>Qualidade do vídeo</translation>
+    </message>
+    <message>
+      <source>RTSP Resolution</source>
+      <translation>Resolução RTSP</translation>
+    </message>
+    <message>
+      <source>RTSP Bitrate</source>
+      <translation>Taxa de bits RTSP</translation>
+    </message>
+    <message>
+      <source>Default</source>
+      <translation>Padrão</translation>
+    </message>
+    <message>
+      <source>Medium</source>
+      <translation>Médio</translation>
+    </message>
+    <message>
+      <source>High</source>
+      <translation>Alto</translation>
+    </message>
+    <message>
+      <source>Zoom Feature</source>
+      <translation>Função de zoom</translation>
+    </message>
+    <message>
+      <source>Normal</source>
+      <translation>Normal</translation>
+    </message>
+    <message>
+      <source>Super Resolution</source>
+      <translation>Super-resolução</translation>
+    </message>
+    <message>
+      <source>Digital Zoom</source>
+      <translation>Zoom digital</translation>
+    </message>
+    <message>
+      <source>Infrared Palette</source>
+      <translation>Paleta infravermelha</translation>
+    </message>
+    <message>
+      <source>White Hot</source>
+      <translation>Branco quente</translation>
+    </message>
+    <message>
+      <source>Black Hot</source>
+      <translation>Preto quente</translation>
+    </message>
+    <message>
+      <source>Red Hot</source>
+      <translation>Vermelho quente</translation>
+    </message>
+    <message>
+      <source>Glory Hot</source>
+      <translation>Dourado quente</translation>
+    </message>
+    <message>
+      <source>Sepia</source>
+      <translation>Sépia</translation>
+    </message>
+    <message>
+      <source>Ironbow</source>
+      <translation>Arco de ferro</translation>
+    </message>
+    <message>
+      <source>Rainbow</source>
+      <translation>Arco-íris</translation>
+    </message>
+    <message>
+      <source>Night</source>
+      <translation>Noite</translation>
+    </message>
+    <message>
+      <source>Aurora</source>
+      <translation>Aurora</translation>
+    </message>
+    <message>
+      <source>Jungle</source>
+      <translation>Selva</translation>
+    </message>
+    <message>
+      <source>Medical</source>
+      <translation>Médico</translation>
+    </message>
+    <message>
+      <source>IR Zoom</source>
+      <translation>Zoom infravermelho</translation>
+    </message>
+    <message>
+      <source>Hight/Low(TRUE/FALSE) Gain</source>
+      <translation>Ganho alto/baixo</translation>
+    </message>
+    <message>
+      <source>High/Low(TRUE/FALSE) Gain</source>
+      <translation>Ganho alto/baixo</translation>
+    </message>
+    <message>
+      <source>High/Low (TRUE/FALSE) Gain</source>
+      <translation>Ganho alto/baixo</translation>
+    </message>
+    <message>
+      <source>On/Off thermometry</source>
+      <translation>Medição de temperatura ligada/desligada</translation>
+    </message>
+    <message>
+      <source>On/Off Thermometry</source>
+      <translation>Medição de temperatura ligada/desligada</translation>
+    </message>
+    <message>
+      <source>Gimbal Speed</source>
+      <translation>Velocidade do gimbal</translation>
+    </message>
+    <message>
+      <source>Gimbal speed</source>
+      <translation>Velocidade do gimbal</translation>
+    </message>
+    <message>
+      <source>Yaw Smooth</source>
+      <translation>Suavização de guinada</translation>
+    </message>
+    <message>
+      <source>Yaw Mode</source>
+      <translation>Modo de guinada</translation>
+    </message>
+    <message>
+      <source>Head</source>
+      <translation>Direção</translation>
+    </message>
+    <message>
+      <source>Global</source>
+      <translation>Global</translation>
+    </message>
+    <message>
+      <source>Custom 1</source>
+      <translation>Personalizado 1</translation>
+    </message>
+    <message>
+      <source>Custom 2</source>
+      <translation>Personalizado 2</translation>
+    </message>
+    <message>
+      <source>Gimbal Tracker Gain</source>
+      <translation>Ganho de rastreamento do gimbal</translation>
+    </message>
+    <message>
+      <source>NV Power Mode</source>
+      <translation>Modo de energia NV</translation>
+    </message>
+    <message>
+      <source>NV Debug</source>
+      <translation>Depuração NV</translation>
+    </message>
+    <message>
+      <source>Track Algorithm</source>
+      <translation>Algoritmo de rastreamento</translation>
+    </message>
+    <message>
+      <source>Smart Select</source>
+      <translation>Seleção inteligente</translation>
+    </message>
+    <message>
+      <source>AI Expect Resolution</source>
+      <translation>Resolução esperada da IA</translation>
+    </message>
+    <message>
+      <source>AI Expected Resolution</source>
+      <translation>Resolução esperada da IA</translation>
+    </message>
+    <message>
+      <source>Range finder</source>
+      <translation>Medidor de distância</translation>
+    </message>
+    <message>
+      <source>AI OSD</source>
+      <translation>Exibição de IA na tela</translation>
+    </message>
+    <message>
+      <source>AI Video Source</source>
+      <translation>Fonte de vídeo da IA</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Nenhum</translation>
+    </message>
+    <message>
+      <source>Landing Mode</source>
+      <translation>Modo de pouso</translation>
+    </message>
+    <message>
+      <source>Land Mode Switch</source>
+      <translation>Alternância do modo de pouso</translation>
+    </message>
+    <message>
+      <source>Disable</source>
+      <translation>Desativar</translation>
+    </message>
+    <message>
+      <source>Factory Calibrate</source>
+      <translation>Calibração de fábrica</translation>
+    </message>
+    <message>
+      <source>No Calibration</source>
+      <translation>Sem calibração</translation>
+    </message>
+    <message>
+      <source>Calibrate Status Flags</source>
+      <translation>Estado da calibração</translation>
+    </message>
+    <message>
+      <source>Camera Spot AE</source>
+      <translation>Medição pontual da câmera</translation>
+    </message>
+    <message>
+      <source>Custom Command Send</source>
+      <translation>Enviar comando personalizado</translation>
+    </message>
+    <message>
+      <source>Detect Objects</source>
+      <translation>Objetos detectados</translation>
+    </message>
+    <message>
+      <source>Detect plugins</source>
+      <translation>Plugins de detecção</translation>
+    </message>
+    <message>
+      <source>Factory Data</source>
+      <translation>Dados de fábrica</translation>
+    </message>
+    <message>
+      <source>JSON Data TR Request</source>
+      <translation>Solicitação de transferência de dados JSON</translation>
+    </message>
+    <message>
+      <source>Line thermometry</source>
+      <translation>Medição de temperatura em linha</translation>
+    </message>
+    <message>
+      <source>NV Status</source>
+      <translation>Estado NV</translation>
+    </message>
+    <message>
+      <source>Point thermometry</source>
+      <translation>Medição de temperatura pontual</translation>
+    </message>
+    <message>
+      <source>Rect thermometry</source>
+      <translation>Medição de temperatura por área</translation>
+    </message>
+    <message>
+      <source>Thermometry feedback data</source>
+      <translation>Dados de retorno da medição de temperatura</translation>
+    </message>
+    <message>
+      <source>Time Zone</source>
+      <translation>Fuso horário</translation>
+    </message>
+    <message>
+      <source>Track plugins</source>
+      <translation>Plugins de rastreamento</translation>
+    </message>
+  </context>
+  <context>
+    <name>CustomCameraControl</name>
+    <message>
+      <source>NO CAMERA</source>
+      <translation>SEM CÂMERA</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Início</translation>
+    </message>
+    <message>
+      <source>Reset Zoom</source>
+      <translation>Redefinir zoom</translation>
+    </message>
+    <message>
+      <source>NONE</source>
+      <translation>NENHUM</translation>
+    </message>
+    <message>
+      <source>FULL</source>
+      <translation>CHEIO</translation>
+    </message>
+    <message>
+      <source>Video</source>
+      <translation>Vídeo</translation>
+    </message>
+    <message>
+      <source>Photo</source>
+      <translation>Foto</translation>
+    </message>
+    <message>
+      <source>N/A</source>
+      <translation>N/D</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Configurações</translation>
+    </message>
+    <message>
+      <source>Video Settings</source>
+      <translation>Configurações de vídeo</translation>
+    </message>
+    <message>
+      <source>Photo Settings</source>
+      <translation>Configurações de foto</translation>
+    </message>
+    <message>
+      <source>Camera Selector:</source>
+      <translation>Selecionar câmera:</translation>
+    </message>
+    <message>
+      <source>Stream Selector:</source>
+      <translation>Selecionar transmissão:</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Desligado</translation>
+    </message>
+    <message>
+      <source>Blend</source>
+      <translation>Mesclar</translation>
+    </message>
+    <message>
+      <source>Full</source>
+      <translation>Tela inteira</translation>
+    </message>
+    <message>
+      <source>Picture In Picture</source>
+      <translation>Imagem sobre imagem</translation>
+    </message>
+    <message>
+      <source>Thermal View Mode</source>
+      <translation>Modo de visualização térmica</translation>
+    </message>
+    <message>
+      <source>Blend Opacity</source>
+      <translation>Opacidade da mesclagem</translation>
+    </message>
+    <message>
+      <source>Single</source>
+      <translation>Única</translation>
+    </message>
+    <message>
+      <source>Time Lapse</source>
+      <translation>Intervalo de tempo</translation>
+    </message>
+    <message>
+      <source>Photo Mode</source>
+      <translation>Modo de foto</translation>
+    </message>
+    <message>
+      <source>Photo Interval (seconds)</source>
+      <translation>Intervalo entre fotos (segundos)</translation>
+    </message>
+    <message>
+      <source>Show Gimbal Control</source>
+      <translation>Mostrar controle do gimbal</translation>
+    </message>
+    <message>
+      <source>Screen Grid</source>
+      <translation>Grade da tela</translation>
+    </message>
+    <message>
+      <source>Video Screen Fit</source>
+      <translation>Ajuste do vídeo à tela</translation>
+    </message>
+    <message>
+      <source>Reset Camera Defaults</source>
+      <translation>Restaurar padrões da câmera</translation>
+    </message>
+    <message>
+      <source>Reset</source>
+      <translation>Redefinir</translation>
+    </message>
+    <message>
+      <source>Reset Camera to Factory Settings</source>
+      <translation>Restaurar câmera para as configurações de fábrica</translation>
+    </message>
+    <message>
+      <source>Confirm resetting all settings?</source>
+      <translation>Confirmar a redefinição de todas as configurações?</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>Fechar</translation>
+    </message>
+    <message>
+      <source>Thermal Palettes</source>
+      <translation>Paletas térmicas</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>ElistairStationManager</name>
+    <message>
+      <source> Landing recommended. Select an action in the Tether panel.</source>
+      <translation> Pouso recomendado. Selecione uma ação no painel Tether.</translation>
+    </message>
+    <message>
+      <source>%1: ASCII only, maximum %2 characters.</source>
+      <translation>%1: somente ASCII, máximo de %2 caracteres.</translation>
+    </message>
+    <message>
+      <source>CRITICAL: No power in flight</source>
+      <translation>CRÍTICO: Sem energia em voo</translation>
+    </message>
+    <message>
+      <source>CRITICAL: No power in flight (last reported)</source>
+      <translation>CRÍTICO: Sem energia em voo (último estado)</translation>
+    </message>
+    <message>
+      <source>Config Read timed out.</source>
+      <translation>Tempo de leitura das configurações esgotado.</translation>
+    </message>
+    <message>
+      <source>Control timeout: allowed 200-12750 ms in 50 ms increments.</source>
+      <translation>Tempo limite de controle: 200–12750 ms, em incrementos de 50 ms.</translation>
+    </message>
+    <message>
+      <source>Correct the out-of-range settings.</source>
+      <translation>Corrija as configurações fora do intervalo.</translation>
+    </message>
+    <message>
+      <source>High / Low: allowed 0-5000 W.</source>
+      <translation>Alto / Baixo: permitido 0–5000 W.</translation>
+    </message>
+    <message>
+      <source>Invalid SAFE-T station address: %1</source>
+      <translation>Endereço da estação SAFE-T inválido: %1</translation>
+    </message>
+    <message>
+      <source>Monitoring connected (Extended V0)</source>
+      <translation>Monitoramento conectado (Extended V0)</translation>
+    </message>
+    <message>
+      <source>No alarms</source>
+      <translation>Sem alarmes</translation>
+    </message>
+    <message>
+      <source>No alarms (Standard frame)</source>
+      <translation>Sem alarmes (quadro Standard)</translation>
+    </message>
+    <message>
+      <source>Power OFF not sent: confirmation expired or was cancelled. Request it again.</source>
+      <translation>Comando de desligar não enviado: confirmação expirada ou cancelada. Solicite novamente.</translation>
+    </message>
+    <message>
+      <source>Power OFF not sent: station link or control authority unavailable. Request it again after reconnecting.</source>
+      <translation>Comando de desligar não enviado: conexão ou autoridade indisponível. Solicite após reconectar.</translation>
+    </message>
+    <message>
+      <source>Read station settings before saving.</source>
+      <translation>Leia as configurações da estação antes de salvar.</translation>
+    </message>
+    <message>
+      <source>Reading station settings...</source>
+      <translation>Lendo configurações da estação...</translation>
+    </message>
+    <message>
+      <source>SAFE-T alarm active</source>
+      <translation>Alarme SAFE-T ativo</translation>
+    </message>
+    <message>
+      <source>Save result unknown. No automatic retry; read settings again to verify.</source>
+      <translation>Resultado desconhecido. Sem nova tentativa automática; leia as configurações novamente para verificar.</translation>
+    </message>
+    <message>
+      <source>Save result unknown: %1</source>
+      <translation>Resultado do salvamento desconhecido: %1</translation>
+    </message>
+    <message>
+      <source>Saved and re-read successfully.</source>
+      <translation>Salvo e relido com sucesso.</translation>
+    </message>
+    <message>
+      <source>Saving station settings...</source>
+      <translation>Salvando configurações da estação...</translation>
+    </message>
+    <message>
+      <source>Settings are read-only while station power exceeds 200 W.</source>
+      <translation>Configurações somente leitura enquanto a potência da estação exceder 200 W.</translation>
+    </message>
+    <message>
+      <source>Settings are read-only while vehicle is armed.</source>
+      <translation>Configurações somente leitura enquanto a aeronave estiver armada.</translation>
+    </message>
+    <message>
+      <source>Settings are read-only: station reports no power in flight.</source>
+      <translation>Somente leitura: estação informa perda de energia em voo.</translation>
+    </message>
+    <message>
+      <source>Settings require Extended V1.</source>
+      <translation>As configurações exigem Extended V1.</translation>
+    </message>
+    <message>
+      <source>Station link unavailable.</source>
+      <translation>Conexão com a estação indisponível.</translation>
+    </message>
+    <message>
+      <source>Station rejected settings (error mask 0x%1). Changes kept.</source>
+      <translation>A estação rejeitou as configurações (máscara de erro 0x%1). Alterações mantidas.</translation>
+    </message>
+    <message>
+      <source>Station settings read successfully.</source>
+      <translation>Configurações da estação lidas com sucesso.</translation>
+    </message>
+    <message>
+      <source>TCP not connected to %1:%2</source>
+      <translation>TCP não conectado a %1:%2</translation>
+    </message>
+    <message>
+      <source>Tether action NOT sent: incident expired, action already sent, or a live armed vehicle and fresh station telemetry are unavailable. Check links and request the action again.</source>
+      <translation>Ação do tether NÃO enviada: incidente expirou, ação já enviada ou aeronave armada e telemetria recente indisponíveis. Verifique as conexões e solicite novamente.</translation>
+    </message>
+    <message>
+      <source>Tether action unavailable: check vehicle and station links.</source>
+      <translation>Ação do tether indisponível: verifique as conexões da aeronave e da estação.</translation>
+    </message>
+    <message>
+      <source>Tether power lost in flight. Drone on onboard battery.</source>
+      <translation>Energia do tether perdida em voo. Drone usando bateria de bordo.</translation>
+    </message>
+    <message>
+      <source>Tether station link lost (&gt; 5 s) - values are last received - controls locked. Reconnecting... (%1)</source>
+      <translation>Conexão da estação tether perdida (&gt; 5 s) - últimos valores recebidos - controles bloqueados. Reconectando... (%1)</translation>
+    </message>
+    <message>
+      <source>Tether: Land command sent.</source>
+      <translation>Tether: comando de pouso enviado.</translation>
+    </message>
+    <message>
+      <source>Tether: RTL command sent to Home (station assumed).</source>
+      <translation>Tether: comando RTL enviado para Home (estação presumida).</translation>
+    </message>
+    <message>
+      <source>Time trigger: allowed 0.1-25.5 s, in 0.1 s increments.</source>
+      <translation>Gatilho de tempo: 0,1–25,5 s, em incrementos de 0,1 s.</translation>
+    </message>
+    <message>
+      <source>Vehicle association rejected: incident or vehicle changed, or links are unavailable. Check the tethered vehicle and try again.</source>
+      <translation>Associação recusada: incidente ou aeronave mudou, ou conexão indisponível. Verifique a aeronave conectada e tente novamente.</translation>
+    </message>
+    <message>
+      <source>Wi-Fi SSID</source>
+      <translation>SSID Wi-Fi</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password</source>
+      <translation>Senha Wi-Fi</translation>
+    </message>
+    <message>
+      <source>Write acknowledged, but re-read failed. Read settings again to verify.</source>
+      <translation>Gravação confirmada, mas a releitura falhou. Leia novamente para verificar.</translation>
+    </message>
+    <message>
+      <source>Write acknowledged. Re-reading settings...</source>
+      <translation>Gravação confirmada. Relendo configurações...</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>ElistairStationPanel</name>
+    <message>
+      <source> left</source>
+      <translation> restantes</translation>
+    </message>
+    <message>
+      <source>%1 V - %2 A - Input %3 V AC</source>
+      <translation>%1 V - %2 A - Entrada %3 V AC</translation>
+    </message>
+    <message>
+      <source>%1 V - %2 A - Input unavailable</source>
+      <translation>%1 V - %2 A - Entrada indisponível</translation>
+    </message>
+    <message>
+      <source>Altitude: %1 m</source>
+      <translation>Altitude: %1 m</translation>
+    </message>
+    <message>
+      <source>Automatic Torque Control</source>
+      <translation>Controle automático de torque</translation>
+    </message>
+    <message>
+      <source>CONNECTED</source>
+      <translation>CONECTADO</translation>
+    </message>
+    <message>
+      <source>CONNECTING</source>
+      <translation>CONECTANDO</translation>
+    </message>
+    <message>
+      <source>Cable speed %1 m/s - Spool %2 C</source>
+      <translation>Velocidade do cabo %1 m/s - Carretel %2 C</translation>
+    </message>
+    <message>
+      <source>Confirm tethered vehicle</source>
+      <translation>Confirmar aeronave conectada ao tether</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>Continuar</translation>
+    </message>
+    <message>
+      <source>Drone battery: %1</source>
+      <translation>Bateria do drone: %1</translation>
+    </message>
+    <message>
+      <source>Failsafe: Auto land</source>
+      <translation>Failsafe: Pouso automático</translation>
+    </message>
+    <message>
+      <source>Failsafe: Recommend land</source>
+      <translation>Failsafe: Recomendar pouso</translation>
+    </message>
+    <message>
+      <source>Failsafe: Warn only</source>
+      <translation>Failsafe: Apenas avisar</translation>
+    </message>
+    <message>
+      <source>In flight: Power OFF → slide to confirm</source>
+      <translation>Em voo: desligar → deslize para confirmar</translation>
+    </message>
+    <message>
+      <source>LOST &gt; 5 s</source>
+      <translation>PERDIDO &gt; 5 s</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>Pousar</translation>
+    </message>
+    <message>
+      <source>NO POWER</source>
+      <translation>SEM ENERGIA</translation>
+    </message>
+    <message>
+      <source>NO REPLY</source>
+      <translation>SEM RESPOSTA</translation>
+    </message>
+    <message>
+      <source>No active alarms</source>
+      <translation>Nenhum alarme ativo</translation>
+    </message>
+    <message>
+      <source>Not detected</source>
+      <translation>Não detectado</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>DESLIGADO</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>LIGADO</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Potência</translation>
+    </message>
+    <message>
+      <source>Power OFF</source>
+      <translation>Desligar</translation>
+    </message>
+    <message>
+      <source>Power ON</source>
+      <translation>Ligar</translation>
+    </message>
+    <message>
+      <source>RTL to Station</source>
+      <translation>RTL para a estação</translation>
+    </message>
+    <message>
+      <source>SAFE-T #1 - %1:%2 %3 - %4</source>
+      <translation>SAFE-T #1 - %1:%2 %3 - %4</translation>
+    </message>
+    <message>
+      <source>SELECT ACTION</source>
+      <translation>SELECIONE A AÇÃO</translation>
+    </message>
+    <message>
+      <source>Set %1 / 10</source>
+      <translation>Definido %1 / 10</translation>
+    </message>
+    <message>
+      <source>Station Setup  &gt;</source>
+      <translation>Config. da estação  &gt;</translation>
+    </message>
+    <message>
+      <source>Station link lost</source>
+      <translation>Conexão da estação perdida</translation>
+    </message>
+    <message>
+      <source>Station link lost - last data %1 - reconnecting attempt %2</source>
+      <translation>Conexão perdida - últimos dados %1 - tentativa %2</translation>
+    </message>
+    <message>
+      <source>Tether</source>
+      <translation>Tether</translation>
+    </message>
+    <message>
+      <source>Torque feedback unavailable. Select an absolute level before using +/-.</source>
+      <translation>Retorno de torque indisponível. Selecione um nível antes de usar +/-.</translation>
+    </message>
+    <message>
+      <source>Torque locked until the station link is connected.</source>
+      <translation>Torque bloqueado até a conexão da estação.</translation>
+    </message>
+    <message>
+      <source>Turn on Automatic Torque Control to send torque commands.</source>
+      <translation>Ative o controle automático de torque para enviar comandos.</translation>
+    </message>
+    <message>
+      <source>Vehicle changed or unavailable. Confirm the tethered vehicle before requesting Land/RTL.</source>
+      <translation>Aeronave alterada ou indisponível. Confirme a aeronave conectada antes de solicitar Pouso/RTL.</translation>
+    </message>
+    <message>
+      <source>Verify that vehicle %1 (UID %2) is physically connected to this tether station. Association does not send Land/RTL; a separate slide confirmation is required.</source>
+      <translation>Verifique se a aeronave %1 (UID %2) está fisicamente conectada à estação. A associação não envia Pouso/RTL; é necessária confirmação por deslizamento.</translation>
+    </message>
+    <message>
+      <source>Voltage unavailable</source>
+      <translation>Tensão indisponível</translation>
+    </message>
+    <message>
+      <source>applied %1%</source>
+      <translation>aplicado %1%</translation>
+    </message>
+    <message>
+      <source>last %1 - retry %2</source>
+      <translation>último %1 - tentativa %2</translation>
+    </message>
+    <message>
+      <source>time unavailable</source>
+      <translation>tempo indisponível</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>ElistairStationSettings</name>
+    <message>
+      <source>  Last read: </source>
+      <translation>  Última leitura: </translation>
+    </message>
+    <message>
+      <source> (auto-detected)</source>
+      <translation> (detectado automaticamente)</translation>
+    </message>
+    <message>
+      <source> (manual)</source>
+      <translation> (manual)</translation>
+    </message>
+    <message>
+      <source> changes</source>
+      <translation> alterações</translation>
+    </message>
+    <message>
+      <source> error(s)</source>
+      <translation> erro(s)</translation>
+    </message>
+    <message>
+      <source>1 s / 5 s</source>
+      <translation>1 s / 5 s</translation>
+    </message>
+    <message>
+      <source>5 Hz</source>
+      <translation>5 Hz</translation>
+    </message>
+    <message>
+      <source>Alarms</source>
+      <translation>Alarmes</translation>
+    </message>
+    <message>
+      <source>Allowed 0-200 m</source>
+      <translation>Permitido 0–200 m</translation>
+    </message>
+    <message>
+      <source>Allowed 0-5000 W</source>
+      <translation>Permitido 0–5000 W</translation>
+    </message>
+    <message>
+      <source>Allowed 0.1-25.5 s (step 0.1 s)</source>
+      <translation>Permitido 0,1–25,5 s (passo de 0,1 s)</translation>
+    </message>
+    <message>
+      <source>Anti-entrapment</source>
+      <translation>Antiaprisionamento</translation>
+    </message>
+    <message>
+      <source>Anti-ground dragging</source>
+      <translation>Antiarração no solo</translation>
+    </message>
+    <message>
+      <source>Anti-shock</source>
+      <translation>Antichoque</translation>
+    </message>
+    <message>
+      <source>Anti-shock torque</source>
+      <translation>Torque antichoque</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Automático</translation>
+    </message>
+    <message>
+      <source>Auto land</source>
+      <translation>Pouso automático</translation>
+    </message>
+    <message>
+      <source>Auto power-off</source>
+      <translation>Desligamento automático</translation>
+    </message>
+    <message>
+      <source>Auto-connect on start</source>
+      <translation>Conectar ao iniciar</translation>
+    </message>
+    <message>
+      <source>Cable integrity = 2 will send Land WITHOUT confirmation.
+Only enable for the vehicle tethered to this station.</source>
+      <translation>Integridade do cabo = 2 enviará Pousar SEM confirmação.
+Ative somente para a aeronave conectada a esta estação.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Cancelar</translation>
+    </message>
+    <message>
+      <source>Comms &amp; Wi-Fi</source>
+      <translation>Comunicação e Wi-Fi</translation>
+    </message>
+    <message>
+      <source>Connection</source>
+      <translation>Conexão</translation>
+    </message>
+    <message>
+      <source>Control rate</source>
+      <translation>Taxa de controle</translation>
+    </message>
+    <message>
+      <source>Control timeout</source>
+      <translation>Tempo limite de controle</translation>
+    </message>
+    <message>
+      <source>Copy device info</source>
+      <translation>Copiar informações do dispositivo</translation>
+    </message>
+    <message>
+      <source>Device</source>
+      <translation>Dispositivo</translation>
+    </message>
+    <message>
+      <source>Device Info</source>
+      <translation>Info. do dispositivo</translation>
+    </message>
+    <message>
+      <source>Enable</source>
+      <translation>Ativar</translation>
+    </message>
+    <message>
+      <source>Enable Auto land?</source>
+      <translation>Ativar pouso automático?</translation>
+    </message>
+    <message>
+      <source>Enable SAFE-T tether station</source>
+      <translation>Ativar estação tether SAFE-T</translation>
+    </message>
+    <message>
+      <source>Enter a valid IPv4 address and port (1–65535).</source>
+      <translation>Informe um IPv4 e porta válidos (1–65535).</translation>
+    </message>
+    <message>
+      <source>Extended V0</source>
+      <translation>Extended V0</translation>
+    </message>
+    <message>
+      <source>Extended V1</source>
+      <translation>Extended V1</translation>
+    </message>
+    <message>
+      <source>FW - Command board</source>
+      <translation>FW - Placa de comando</translation>
+    </message>
+    <message>
+      <source>FW - Interface board</source>
+      <translation>FW - Placa de interface</translation>
+    </message>
+    <message>
+      <source>FW - Power board</source>
+      <translation>FW - Placa de energia</translation>
+    </message>
+    <message>
+      <source>Flights</source>
+      <translation>Voos</translation>
+    </message>
+    <message>
+      <source>Frame version</source>
+      <translation>Versão do quadro</translation>
+    </message>
+    <message>
+      <source>GCS behavior</source>
+      <translation>Comportamento do GCS</translation>
+    </message>
+    <message>
+      <source>GCS maintenance interval (h)</source>
+      <translation>Intervalo de manutenção GCS (h)</translation>
+    </message>
+    <message>
+      <source>High</source>
+      <translation>Alto</translation>
+    </message>
+    <message>
+      <source>High / Low</source>
+      <translation>Alto / Baixo</translation>
+    </message>
+    <message>
+      <source>Keep Anti-entrapment enabled.</source>
+      <translation>Mantenha o antiaprisionamento ativado.</translation>
+    </message>
+    <message>
+      <source>Length alarm</source>
+      <translation>Alarme de comprimento</translation>
+    </message>
+    <message>
+      <source>Length trigger</source>
+      <translation>Gatilho de comprimento</translation>
+    </message>
+    <message>
+      <source>Length trigger: Allowed 0-200 m</source>
+      <translation>Gatilho de comprimento: permitido 0–200 m</translation>
+    </message>
+    <message>
+      <source>Low</source>
+      <translation>Baixo</translation>
+    </message>
+    <message>
+      <source>Maintenance due soon (90% or more).</source>
+      <translation>Manutenção próxima (90% ou mais).</translation>
+    </message>
+    <message>
+      <source>Maintenance overdue — service before flight.</source>
+      <translation>Manutenção atrasada — faça a revisão antes do voo.</translation>
+    </message>
+    <message>
+      <source>Maintenance reminder: caution at 90 % of the interval, warning above 100 %. Counter reset is not provided until Elistair defines a frame.</source>
+      <translation>Lembrete: atenção em 90% do intervalo, alerta acima de 100%. O contador não pode ser reiniciado até a Elistair definir um quadro.</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Nome</translation>
+    </message>
+    <message>
+      <source>No reply / Lost</source>
+      <translation>Sem resposta / Perdido</translation>
+    </message>
+    <message>
+      <source>No-power failsafe</source>
+      <translation>Failsafe sem energia</translation>
+    </message>
+    <message>
+      <source>Not detected</source>
+      <translation>Não detectado</translation>
+    </message>
+    <message>
+      <source>Not read</source>
+      <translation>Não lido</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>DESLIGADO</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>OK - %1</source>
+      <translation>OK - %1</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>LIGADO</translation>
+    </message>
+    <message>
+      <source>Options: Warn only - Recommend land - Auto land</source>
+      <translation>Opções: Apenas avisar - Recomendar pouso - Pouso automático</translation>
+    </message>
+    <message>
+      <source>Port</source>
+      <translation>Porta</translation>
+    </message>
+    <message>
+      <source>Power alarm</source>
+      <translation>Alarme de potência</translation>
+    </message>
+    <message>
+      <source>Power alert</source>
+      <translation>Alerta de potência</translation>
+    </message>
+    <message>
+      <source>Powered hours</source>
+      <translation>Horas ligadas</translation>
+    </message>
+    <message>
+      <source>Protection length</source>
+      <translation>Comprimento de proteção</translation>
+    </message>
+    <message>
+      <source>Read-only</source>
+      <translation>Somente leitura</translation>
+    </message>
+    <message>
+      <source>Read-only while the vehicle is armed or the station reports flight (&gt; 200 W).</source>
+      <translation>Somente leitura enquanto a aeronave estiver armada ou a estação indicar voo (&gt; 200 W).</translation>
+    </message>
+    <message>
+      <source>Read-only: Settings require Extended V1. Standard/V0 are not supported.</source>
+      <translation>Somente leitura: requer Extended V1. Standard/V0 não são compatíveis.</translation>
+    </message>
+    <message>
+      <source>Read-only: station link unavailable or lost.</source>
+      <translation>Somente leitura: conexão da estação indisponível ou perdida.</translation>
+    </message>
+    <message>
+      <source>Read-only: station reports flight (&gt; 200 W).</source>
+      <translation>Somente leitura: estação indica voo (&gt; 200 W).</translation>
+    </message>
+    <message>
+      <source>Read-only: station reports no power in flight.</source>
+      <translation>Somente leitura: estação indica perda de energia em voo.</translation>
+    </message>
+    <message>
+      <source>Read-only: vehicle is armed. Disarm before editing settings.</source>
+      <translation>Somente leitura: aeronave armada. Desarme antes de editar.</translation>
+    </message>
+    <message>
+      <source>Recommend land</source>
+      <translation>Recomendar pouso</translation>
+    </message>
+    <message>
+      <source>Reload settings</source>
+      <translation>Recarregar configurações</translation>
+    </message>
+    <message>
+      <source>SAFE-T 2.3: Wi-Fi 192.168.4.1 or Ethernet 192.168.1.120 · TCP or UDP · port 7158 or 23232. One station per GCS. On failure, check the network, IP and station power.</source>
+      <translation>SAFE-T 2.3: Wi-Fi 192.168.4.1 ou Ethernet 192.168.1.120 · TCP ou UDP · porta 7158 ou 23232. Uma estação por GCS. Em caso de falha, verifique rede, IP e energia.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Salvar</translation>
+    </message>
+    <message>
+      <source>Save station settings?</source>
+      <translation>Salvar configurações da estação?</translation>
+    </message>
+    <message>
+      <source>Serial No.</source>
+      <translation>Nº de série</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Configurações</translation>
+    </message>
+    <message>
+      <source>Show password</source>
+      <translation>Mostrar senha</translation>
+    </message>
+    <message>
+      <source>Since maintenance</source>
+      <translation>Desde a manutenção</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Station IP</source>
+      <translation>IP da estação</translation>
+    </message>
+    <message>
+      <source>Stored in the station (EEPROM). Changes are written together when you press Save.</source>
+      <translation>Armazenado na estação (EEPROM). As alterações são gravadas ao pressionar Salvar.</translation>
+    </message>
+    <message>
+      <source>Take-off/land protection</source>
+      <translation>Proteção de decolagem/pouso</translation>
+    </message>
+    <message>
+      <source>Test</source>
+      <translation>Testar</translation>
+    </message>
+    <message>
+      <source>Tether length</source>
+      <translation>Comprimento do tether</translation>
+    </message>
+    <message>
+      <source>Tether weight</source>
+      <translation>Peso do tether</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>Gatilho de tempo</translation>
+    </message>
+    <message>
+      <source>Torque presets</source>
+      <translation>Predefinições de torque</translation>
+    </message>
+    <message>
+      <source>Torque presets are disabled. Use the Tether panel to adjust torque.</source>
+      <translation>Predefinições de torque desativadas. Use o painel Tether para ajustar.</translation>
+    </message>
+    <message>
+      <source>Transport</source>
+      <translation>Transporte</translation>
+    </message>
+    <message>
+      <source>Waiting for station response</source>
+      <translation>Aguardando resposta da estação</translation>
+    </message>
+    <message>
+      <source>Warn only</source>
+      <translation>Apenas avisar</translation>
+    </message>
+    <message>
+      <source>Wi-Fi SSID</source>
+      <translation>SSID Wi-Fi</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password</source>
+      <translation>Senha Wi-Fi</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password changed</source>
+      <translation>Senha Wi-Fi alterada</translation>
+    </message>
+    <message>
+      <source>Winch functions</source>
+      <translation>Funções do guincho</translation>
+    </message>
+    <message>
+      <source>allowed 0-100 %</source>
+      <translation>permitido 0–100 %</translation>
+    </message>
+    <message>
+      <source>allowed 0-200 m</source>
+      <translation>permitido 0–200 m</translation>
+    </message>
+    <message>
+      <source>allowed 200-12750 ms, in 50 ms increments</source>
+      <translation>permitido 200–12750 ms, em passos de 50 ms</translation>
+    </message>
+    <message>
+      <source>fixed</source>
+      <translation>fixo</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>TetherStatusIndicator</name>
+    <message>
+      <source> m</source>
+      <translation> m</translation>
+    </message>
+    <message>
+      <source>Alarms:</source>
+      <translation>Alarmes:</translation>
+    </message>
+    <message>
+      <source>Authority:</source>
+      <translation>Autoridade:</translation>
+    </message>
+    <message>
+      <source>CONNECTED</source>
+      <translation>CONECTADO</translation>
+    </message>
+    <message>
+      <source>CONNECTING</source>
+      <translation>CONECTANDO</translation>
+    </message>
+    <message>
+      <source>Connected - %1</source>
+      <translation>Conectado - %1</translation>
+    </message>
+    <message>
+      <source>LOCAL</source>
+      <translation>LOCAL</translation>
+    </message>
+    <message>
+      <source>LOST</source>
+      <translation>PERDIDO</translation>
+    </message>
+    <message>
+      <source>LOST &gt; 5 s</source>
+      <translation>PERDIDO &gt; 5 s</translation>
+    </message>
+    <message>
+      <source>Last data:</source>
+      <translation>Últimos dados:</translation>
+    </message>
+    <message>
+      <source>Link:</source>
+      <translation>Conexão:</translation>
+    </message>
+    <message>
+      <source>Lost - reconnecting (%1)</source>
+      <translation>Perdida - reconectando (%1)</translation>
+    </message>
+    <message>
+      <source>NO POWER</source>
+      <translation>SEM ENERGIA</translation>
+    </message>
+    <message>
+      <source>NO REPLY</source>
+      <translation>SEM RESPOSTA</translation>
+    </message>
+    <message>
+      <source>No reply - waiting</source>
+      <translation>Sem resposta - aguardando</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>Não conectado</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>DESLIGADO</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>LIGADO</translation>
+    </message>
+    <message>
+      <source>Open Tether Panel</source>
+      <translation>Abrir painel do tether</translation>
+    </message>
+    <message>
+      <source>Power:</source>
+      <translation>Energia:</translation>
+    </message>
+    <message>
+      <source>REMOTE</source>
+      <translation>REMOTO</translation>
+    </message>
+    <message>
+      <source>Spool temp:</source>
+      <translation>Temp. do carretel:</translation>
+    </message>
+    <message>
+      <source>Station link lost</source>
+      <translation>Conexão da estação perdida</translation>
+    </message>
+    <message>
+      <source>Station:</source>
+      <translation>Estação:</translation>
+    </message>
+    <message>
+      <source>Tether Status</source>
+      <translation>Status do tether</translation>
+    </message>
+    <message>
+      <source>Tether:</source>
+      <translation>Tether:</translation>
+    </message>
+    <message>
+      <source>Torque:</source>
+      <translation>Torque:</translation>
+    </message>
+    <message>
+      <source>WAIT</source>
+      <translation>AGUARDE</translation>
+    </message>
+    <message>
+      <source>set %1% - applied %2%</source>
+      <translation>definido %1% - aplicado %2%</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>FlyView</name>
+    <message>
+      <source>Tether power lost in flight - drone on onboard battery.</source>
+      <translation>Energia do tether perdida em voo - drone usando bateria de bordo.</translation>
+    </message>
+    <message>
+      <source> Landing recommended. Select an action in the Tether panel.</source>
+      <translation> Pouso recomendado. Selecione uma ação no painel Tether.</translation>
     </message>
   </context>
 </TS>

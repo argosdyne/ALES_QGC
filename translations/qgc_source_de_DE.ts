@@ -4434,7 +4434,17 @@ Click Ok to start the auto-tuning process.
       <source>Function</source>
       <translation>Funktion</translation>
     </message>
-  </context>
+
+    <message>
+      <source>Cycle Count</source>
+      <translation>Ladezyklen</translation>
+    </message>
+
+    <message>
+      <source>cycles</source>
+      <translation>Zyklen</translation>
+    </message>
+</context>
   <context>
     <name>BlankPlanCreator</name>
     <message>
@@ -7181,6 +7191,21 @@ Click Ok to start the auto-tuning process.
         <source>GeoZone</source>
         <translation>GeoZone</translation>
     </message>
+
+    <message>
+      <source>Tether</source>
+      <translation>Anbindung</translation>
+    </message>
+
+    <message>
+      <source>Life Jacket</source>
+      <translation>Rettungsweste</translation>
+    </message>
+
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
 </context>
   <context>
     <name>FlyViewVideo</name>
@@ -7801,6 +7826,26 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/ui/preferences/GeneralSettings.qml" line="929" />
         <source>Serial &lt;none available&gt;</source>
         <translation>Seriell &lt;keine verfügbar&gt;</translation>
+    </message>
+
+    <message>
+      <source>Enable YellowScan LiDAR</source>
+      <translation>Aktivieren Sie YellowScan LiDAR</translation>
+    </message>
+
+    <message>
+      <source>GoTo Altitude Reference</source>
+      <translation>GoTo Höhenreferenz</translation>
+    </message>
+
+    <message>
+      <source>Enable Optical Flow Sensor</source>
+      <translation>Aktivieren Sie den optischen Flusssensor</translation>
+    </message>
+
+    <message>
+      <source>Enable Life Jacket</source>
+      <translation>Aktivieren Sie die Rettungsweste</translation>
     </message>
 </context>
   <context>
@@ -10108,6 +10153,16 @@ Click Ok to start the auto-tuning process.
         <source>Additional errors received</source>
         <translation>Weitere Fehler empfangen</translation>
     </message>
+
+    <message>
+      <source>Station Setup</source>
+      <translation>Stations-Setup</translation>
+    </message>
+
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>LiDAR-Einrichtung</translation>
+    </message>
 </context>
   <context>
     <name>MainStatusIndicator</name>
@@ -10229,6 +10284,16 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/ui/toolbar/MainStatusIndicator.qml" line="343" />
         <source>Edit Parameter</source>
         <translation>Parameter bearbeiten</translation>
+    </message>
+
+    <message>
+      <source>Parachute</source>
+      <translation>Fallschirm</translation>
+    </message>
+
+    <message>
+      <source>Deploy parachute now?</source>
+      <translation>Jetzt Fallschirm auslösen?</translation>
     </message>
 </context>
   <context>
@@ -13726,6 +13791,21 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
         <source>Gimbal Yaw</source>
         <translation>Gimbal-Gier</translation>
     </message>
+
+    <message>
+      <source>SD Card Missing</source>
+      <translation>SD-Karte fehlt</translation>
+    </message>
+
+    <message>
+      <source>Tracking Algorithm</source>
+      <translation>Tracking-Algorithmus</translation>
+    </message>
+
+    <message>
+      <source>If the target is close, camera runaway may occur.</source>
+      <translation>Wenn sich das Ziel in der Nähe befindet, kann es zu einem Durchgehen der Kamera kommen.</translation>
+    </message>
 </context>
   <context>
     <name>PlanManager</name>
@@ -13960,7 +14040,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="143" />
       <source>Alt diff:</source>
-      <translation>Alt diff:</translation>
+      <translation>Höhendifferenz:</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="152" />
@@ -13991,7 +14071,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="206" />
       <source>Max telem dist:</source>
-      <translation>Max telem dist:</translation>
+      <translation>Max. Telemetrieentfernung:</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="213" />
@@ -14048,7 +14128,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
 <message>
         <location filename="../src/PlanView/PlanToolBarIndicators.qml" line="161" />
         <source>Dist prev WP:</source>
-        <translation>Dist prev WP:</translation>
+        <translation>Abstand zum vorherigen Wegpunkt:</translation>
     </message>
 </context>
   <context>
@@ -14408,7 +14488,31 @@ Click 'Ok' to upload the Plan anyway.</source>
         <source>Plan overwrite</source>
         <translation>Plan überschreiben</translation>
     </message>
-</context>
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+      <message>
+      <source>Use Obstacle Detection</source>
+      <translation>Hinderniserkennung verwenden</translation>
+    </message>
+      <message>
+      <source>Stop</source>
+      <translation>Stopp</translation>
+    </message>
+      <message>
+      <source>Avoid</source>
+      <translation>Ausweichen</translation>
+    </message>
+      <message>
+      <source>Detection Distance</source>
+      <translation>Erkennungsabstand</translation>
+    </message>
+      <message>
+      <source>Current Distance</source>
+      <translation>Aktueller Abstand</translation>
+    </message>
+  </context>
   <context>
     <name>PolygonEditor</name>
     <message>
@@ -20236,7 +20340,15 @@ Confirm change?</source>
         <source>Thermal Palettes</source>
         <translation>Thermal-Paletten</translation>
     </message>
-</context>
+    <message>
+      <source>Home</source>
+      <translation>Startposition</translation>
+    </message>
+      <message>
+      <source>Reset Zoom</source>
+      <translation>Zoom zurücksetzen</translation>
+    </message>
+  </context>
 <context>
 
     <name>CustomFlyViewOverlay</name>
@@ -20420,6 +20532,36 @@ Confirm change?</source>
         <source>Mock Link</source>
         <translation>Mock-Link</translation>
     </message>
+
+    <message>
+      <source>Maps</source>
+      <translation>Karten</translation>
+    </message>
+
+    <message>
+      <source>Yellow Scan</source>
+      <translation>Gelber Scan</translation>
+    </message>
+
+    <message>
+      <source>Payload</source>
+      <translation>Nutzlast</translation>
+    </message>
+
+    <message>
+      <source>Microhard</source>
+      <translation>Mikrohard</translation>
+    </message>
+
+    <message>
+      <source>Rajant</source>
+      <translation>Rajant</translation>
+    </message>
+
+    <message>
+      <source>DoodleLab</source>
+      <translation>DoodleLab</translation>
+    </message>
 </context>
 <context>
 
@@ -20582,6 +20724,36 @@ Confirm change?</source>
         <location filename="../custom/res/Custom/FlightDisplay/FlyViewOverlay.qml" line="262" />
         <source>NONE:</source>
         <translation>KEINE:</translation>
+    </message>
+
+    <message>
+      <source>Life Jacket</source>
+      <translation>Rettungsweste</translation>
+    </message>
+
+    <message>
+      <source>Close</source>
+      <translation>Schließen</translation>
+    </message>
+
+    <message>
+      <source>Drop Life Jacket</source>
+      <translation>Rettungsweste abwerfen</translation>
+    </message>
+
+    <message>
+      <source>Searchlight</source>
+      <translation>Suchscheinwerfer</translation>
+    </message>
+
+    <message>
+      <source>OFF</source>
+      <translation>AUS</translation>
+    </message>
+
+    <message>
+      <source>ON</source>
+      <translation>EIN</translation>
     </message>
 </context>
 <context>
@@ -21567,6 +21739,14 @@ Confirm change?</source>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="46" />
       <source>This configuration can only be modified through the Parameter Editor.\n\n</source>
       <translation>Diese Konfiguration kann nur über den Parameter-Editor geändert werden.</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Startposition</translation>
+    </message>
+    <message>
+      <source>Reset Zoom</source>
+      <translation>Zoom zur?cksetzen</translation>
     </message>
   </context>
   <context>
@@ -23073,7 +23253,7 @@ Confirm change?</source>
     <name>CodevCameraControl</name>
     <message>
       <source>Camera EV</source>
-      <translation>Kamera-EV</translation>
+      <translation>Kamera-Belichtungswert</translation>
     </message>
     <message>
       <source>Camera AE</source>
@@ -23141,7 +23321,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Auto</source>
-      <translation>Auto</translation>
+      <translation>Automatisch</translation>
     </message>
     <message>
       <source>AWB</source>
@@ -23149,7 +23329,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>ATW</source>
-      <translation>ATW</translation>
+      <translation>Automatischer Weißabgleich</translation>
     </message>
     <message>
       <source>Indoor</source>
@@ -23157,7 +23337,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Outdoor</source>
-      <translation>Außenbereich</translation>
+      <translation>Außen</translation>
     </message>
     <message>
       <source>Outdoor Auto</source>
@@ -23165,7 +23345,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>OutdoorAuto</source>
-      <translation>OutdoorAuto</translation>
+      <translation>Außen automatisch</translation>
     </message>
     <message>
       <source>OnePushAWB</source>
@@ -23173,7 +23353,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>OnePushWB</source>
-      <translation>OnePushWB</translation>
+      <translation>Weißabgleich auf Knopfdruck</translation>
     </message>
     <message>
       <source>One Push WB</source>
@@ -23189,7 +23369,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>SodiumLamp</source>
-      <translation>SodiumLamp</translation>
+      <translation>Natriumlampe</translation>
     </message>
     <message>
       <source>Sodium Lamp</source>
@@ -23197,7 +23377,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>SodiumLampAuto</source>
-      <translation>SodiumLampAuto</translation>
+      <translation>Natriumlampe automatisch</translation>
     </message>
     <message>
       <source>Sodium Lamp Auto</source>
@@ -23205,7 +23385,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>SodiumLampOutdoorAuto</source>
-      <translation>SodiumLampOutdoorAuto</translation>
+      <translation>Natriumlampe außen automatisch</translation>
     </message>
     <message>
       <source>Sodium Lamp Outdoor Auto</source>
@@ -23285,7 +23465,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Zoom Feature</source>
-      <translation>Zoom-Funktion</translation>
+      <translation>Zoomfunktion</translation>
     </message>
     <message>
       <source>Digital Zoom</source>
@@ -23293,7 +23473,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Infrared Palette</source>
-      <translation>Infrarot-Palette</translation>
+      <translation>Infrarot-Farbpalette</translation>
     </message>
     <message>
       <source>IR Zoom</source>
@@ -23301,23 +23481,23 @@ Confirm change?</source>
     </message>
     <message>
       <source>High/Low (TRUE/FALSE) Gain</source>
-      <translation>High/Low (TRUE/FALSE) Verstärkung</translation>
+      <translation>Hohe/niedrige Verstärkung</translation>
     </message>
     <message>
       <source>Hight/Low(TRUE/FALSE) Gain</source>
-      <translation>High/Low (TRUE/FALSE) Verstärkung</translation>
+      <translation>Hohe/niedrige Verstärkung</translation>
     </message>
     <message>
       <source>High/Low(TRUE/FALSE) Gain</source>
-      <translation>High/Low (TRUE/FALSE) Verstärkung</translation>
+      <translation>Hohe/niedrige Verstärkung</translation>
     </message>
     <message>
       <source>On/Off thermometry</source>
-      <translation>Thermometrie ein/aus</translation>
+      <translation>Temperaturmessung ein/aus</translation>
     </message>
     <message>
       <source>On/Off Thermometry</source>
-      <translation>Thermometrie ein/aus</translation>
+      <translation>Temperaturmessung ein/aus</translation>
     </message>
     <message>
       <source>Default</source>
@@ -23337,27 +23517,27 @@ Confirm change?</source>
     </message>
     <message>
       <source>Super Resolution</source>
-      <translation>Super-Auflösung</translation>
+      <translation>Superauflösung</translation>
     </message>
     <message>
       <source>Ironbow</source>
-      <translation>Ironbow</translation>
+      <translation>Eisenbogen</translation>
     </message>
     <message>
       <source>White Hot</source>
-      <translation>White Hot</translation>
+      <translation>Weiß heiß</translation>
     </message>
     <message>
       <source>Black Hot</source>
-      <translation>Black Hot</translation>
+      <translation>Schwarz heiß</translation>
     </message>
     <message>
       <source>Red Hot</source>
-      <translation>Rotglut</translation>
+      <translation>Rot heiß</translation>
     </message>
     <message>
       <source>Glory Hot</source>
-      <translation>Glory Hot</translation>
+      <translation>Gold heiß</translation>
     </message>
     <message>
       <source>Sepia</source>
@@ -23377,7 +23557,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Jungle</source>
-      <translation>Jungle</translation>
+      <translation>Dschungel</translation>
     </message>
     <message>
       <source>Medical</source>
@@ -23393,15 +23573,15 @@ Confirm change?</source>
     </message>
     <message>
       <source>Yaw Smooth</source>
-      <translation>Gier glätten</translation>
+      <translation>Gierglättung</translation>
     </message>
     <message>
       <source>Yaw Mode</source>
-      <translation>Gier-Modus</translation>
+      <translation>Giermodus</translation>
     </message>
     <message>
       <source>Head</source>
-      <translation>Kurs</translation>
+      <translation>Ausrichtung</translation>
     </message>
     <message>
       <source>Global</source>
@@ -23409,15 +23589,15 @@ Confirm change?</source>
     </message>
     <message>
       <source>Custom 1</source>
-      <translation>Benutzerdef. 1</translation>
+      <translation>Benutzerdefiniert 1</translation>
     </message>
     <message>
       <source>Custom 2</source>
-      <translation>Benutzerdef. 2</translation>
+      <translation>Benutzerdefiniert 2</translation>
     </message>
     <message>
       <source>Gimbal Tracker Gain</source>
-      <translation>Gimbal-Tracker-Verstärkung</translation>
+      <translation>Gimbal-Verfolgungsverstärkung</translation>
     </message>
     <message>
       <source>NV Power Mode</source>
@@ -23425,7 +23605,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>NV Debug</source>
-      <translation>NV Debug</translation>
+      <translation>NV-Debugging</translation>
     </message>
     <message>
       <source>Track Algorithm</source>
@@ -23437,11 +23617,11 @@ Confirm change?</source>
     </message>
     <message>
       <source>AI Expect Resolution</source>
-      <translation>KI-Erwartete Auflösung</translation>
+      <translation>Erwartete KI-Auflösung</translation>
     </message>
     <message>
       <source>AI Expected Resolution</source>
-      <translation>KI-Erwartete Auflösung</translation>
+      <translation>Erwartete KI-Auflösung</translation>
     </message>
     <message>
       <source>UUID</source>
@@ -23453,7 +23633,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>AI OSD</source>
-      <translation>KI-OSD</translation>
+      <translation>KI-Bildschirmanzeige</translation>
     </message>
     <message>
       <source>AI Video Source</source>
@@ -23518,6 +23698,82 @@ Confirm change?</source>
     <message>
       <source>IR</source>
       <translation>IR</translation>
+    </message>
+    <message>
+      <source>Landing Mode</source>
+      <translation>Landemodus</translation>
+    </message>
+    <message>
+      <source>Land Mode Switch</source>
+      <translation>Landemodus-Umschaltung</translation>
+    </message>
+    <message>
+      <source>Disable</source>
+      <translation>Deaktivieren</translation>
+    </message>
+    <message>
+      <source>Factory Calibrate</source>
+      <translation>Werkskalibrierung</translation>
+    </message>
+    <message>
+      <source>No Calibration</source>
+      <translation>Keine Kalibrierung</translation>
+    </message>
+    <message>
+      <source>Calibrate Status Flags</source>
+      <translation>Kalibrierungsstatus</translation>
+    </message>
+    <message>
+      <source>Camera Spot AE</source>
+      <translation>Kamera-Spotbelichtung</translation>
+    </message>
+    <message>
+      <source>Custom Command Send</source>
+      <translation>Benutzerdefinierten Befehl senden</translation>
+    </message>
+    <message>
+      <source>Detect Objects</source>
+      <translation>Erkannte Objekte</translation>
+    </message>
+    <message>
+      <source>Detect plugins</source>
+      <translation>Erkennungs-Plugins</translation>
+    </message>
+    <message>
+      <source>Factory Data</source>
+      <translation>Werksdaten</translation>
+    </message>
+    <message>
+      <source>JSON Data TR Request</source>
+      <translation>JSON-Datenübertragungsanfrage</translation>
+    </message>
+    <message>
+      <source>Line thermometry</source>
+      <translation>Linien-Temperaturmessung</translation>
+    </message>
+    <message>
+      <source>NV Status</source>
+      <translation>NV-Status</translation>
+    </message>
+    <message>
+      <source>Point thermometry</source>
+      <translation>Punkt-Temperaturmessung</translation>
+    </message>
+    <message>
+      <source>Rect thermometry</source>
+      <translation>Bereichs-Temperaturmessung</translation>
+    </message>
+    <message>
+      <source>Thermometry feedback data</source>
+      <translation>Temperaturmessungs-Rückmeldedaten</translation>
+    </message>
+    <message>
+      <source>Time Zone</source>
+      <translation>Zeitzone</translation>
+    </message>
+    <message>
+      <source>Track plugins</source>
+      <translation>Verfolgungs-Plugins</translation>
     </message>
   </context>
   <context>
@@ -28958,6 +29214,2342 @@ Confirm change?</source>
       <location filename="../src/ui/preferences/DeviceSettings.qml" line="485" />
       <source>Received:</source>
       <translation>Empfangen:</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>ElistairStationManager</name>
+    <message>
+      <source> Landing recommended. Select an action in the Tether panel.</source>
+      <translation> Landung empfohlen. Aktion im Tether-Panel wählen.</translation>
+    </message>
+    <message>
+      <source>%1: ASCII only, maximum %2 characters.</source>
+      <translation>%1: nur ASCII, maximal %2 Zeichen.</translation>
+    </message>
+    <message>
+      <source>CRITICAL: No power in flight</source>
+      <translation>KRITISCH: Stromausfall im Flug</translation>
+    </message>
+    <message>
+      <source>CRITICAL: No power in flight (last reported)</source>
+      <translation>KRITISCH: Stromausfall im Flug (zuletzt gemeldet)</translation>
+    </message>
+    <message>
+      <source>Config Read timed out.</source>
+      <translation>Zeitüberschreitung beim Lesen der Einstellungen.</translation>
+    </message>
+    <message>
+      <source>Control timeout: allowed 200-12750 ms in 50 ms increments.</source>
+      <translation>Steuerungszeitlimit: 200–12750 ms in Schritten von 50 ms.</translation>
+    </message>
+    <message>
+      <source>Correct the out-of-range settings.</source>
+      <translation>Einstellungen außerhalb des zulässigen Bereichs korrigieren.</translation>
+    </message>
+    <message>
+      <source>High / Low: allowed 0-5000 W.</source>
+      <translation>Hoch / Niedrig: 0–5000 W zulässig.</translation>
+    </message>
+    <message>
+      <source>Invalid SAFE-T station address: %1</source>
+      <translation>Ungültige SAFE-T-Stationsadresse: %1</translation>
+    </message>
+    <message>
+      <source>Monitoring connected (Extended V0)</source>
+      <translation>Überwachung verbunden (Extended V0)</translation>
+    </message>
+    <message>
+      <source>No alarms</source>
+      <translation>Keine Alarme</translation>
+    </message>
+    <message>
+      <source>No alarms (Standard frame)</source>
+      <translation>Keine Alarme (Standard-Frame)</translation>
+    </message>
+    <message>
+      <source>Power OFF not sent: confirmation expired or was cancelled. Request it again.</source>
+      <translation>Ausschaltbefehl nicht gesendet: Bestätigung abgelaufen oder abgebrochen. Erneut anfordern.</translation>
+    </message>
+    <message>
+      <source>Power OFF not sent: station link or control authority unavailable. Request it again after reconnecting.</source>
+      <translation>Ausschaltbefehl nicht gesendet: Stationsverbindung oder Steuerberechtigung nicht verfügbar. Nach Wiederverbindung erneut anfordern.</translation>
+    </message>
+    <message>
+      <source>Read station settings before saving.</source>
+      <translation>Vor dem Speichern Stationseinstellungen lesen.</translation>
+    </message>
+    <message>
+      <source>Reading station settings...</source>
+      <translation>Stationseinstellungen werden gelesen...</translation>
+    </message>
+    <message>
+      <source>SAFE-T alarm active</source>
+      <translation>SAFE-T-Alarm aktiv</translation>
+    </message>
+    <message>
+      <source>Save result unknown. No automatic retry; read settings again to verify.</source>
+      <translation>Speicherergebnis unbekannt. Kein automatischer Wiederholungsversuch; Einstellungen zur Prüfung erneut lesen.</translation>
+    </message>
+    <message>
+      <source>Save result unknown: %1</source>
+      <translation>Speicherergebnis unbekannt: %1</translation>
+    </message>
+    <message>
+      <source>Saved and re-read successfully.</source>
+      <translation>Erfolgreich gespeichert und erneut gelesen.</translation>
+    </message>
+    <message>
+      <source>Saving station settings...</source>
+      <translation>Stationseinstellungen werden gespeichert...</translation>
+    </message>
+    <message>
+      <source>Settings are read-only while station power exceeds 200 W.</source>
+      <translation>Einstellungen sind bei Stationsleistung über 200 W schreibgeschützt.</translation>
+    </message>
+    <message>
+      <source>Settings are read-only while vehicle is armed.</source>
+      <translation>Einstellungen sind bei scharfgeschaltetem Fluggerät schreibgeschützt.</translation>
+    </message>
+    <message>
+      <source>Settings are read-only: station reports no power in flight.</source>
+      <translation>Schreibgeschützt: Station meldet Stromausfall im Flug.</translation>
+    </message>
+    <message>
+      <source>Settings require Extended V1.</source>
+      <translation>Einstellungen erfordern Extended V1.</translation>
+    </message>
+    <message>
+      <source>Station link unavailable.</source>
+      <translation>Stationsverbindung nicht verfügbar.</translation>
+    </message>
+    <message>
+      <source>Station rejected settings (error mask 0x%1). Changes kept.</source>
+      <translation>Station hat Einstellungen abgelehnt (Fehlermaske 0x%1). Änderungen bleiben erhalten.</translation>
+    </message>
+    <message>
+      <source>Station settings read successfully.</source>
+      <translation>Stationseinstellungen erfolgreich gelesen.</translation>
+    </message>
+    <message>
+      <source>TCP not connected to %1:%2</source>
+      <translation>TCP nicht mit %1:%2 verbunden</translation>
+    </message>
+    <message>
+      <source>Tether action NOT sent: incident expired, action already sent, or a live armed vehicle and fresh station telemetry are unavailable. Check links and request the action again.</source>
+      <translation>Tether-Aktion NICHT gesendet: Ereignis abgelaufen, Aktion bereits gesendet oder verbundenes scharfgeschaltetes Fluggerät und aktuelle Stationstelemetrie nicht verfügbar. Verbindungen prüfen und Aktion erneut anfordern.</translation>
+    </message>
+    <message>
+      <source>Tether action unavailable: check vehicle and station links.</source>
+      <translation>Tether-Aktion nicht verfügbar: Fluggerät- und Stationsverbindung prüfen.</translation>
+    </message>
+    <message>
+      <source>Tether power lost in flight. Drone on onboard battery.</source>
+      <translation>Tether-Stromversorgung im Flug ausgefallen. Drohne nutzt Bordakku.</translation>
+    </message>
+    <message>
+      <source>Tether station link lost (&gt; 5 s) - values are last received - controls locked. Reconnecting... (%1)</source>
+      <translation>Tether-Stationsverbindung verloren (&gt; 5 s) – letzte Empfangswerte – Steuerung gesperrt. Wiederverbindung... (%1)</translation>
+    </message>
+    <message>
+      <source>Tether: Land command sent.</source>
+      <translation>Tether: Landebefehl gesendet.</translation>
+    </message>
+    <message>
+      <source>Tether: RTL command sent to Home (station assumed).</source>
+      <translation>Tether: RTL-Befehl zum Home-Punkt gesendet (Station angenommen).</translation>
+    </message>
+    <message>
+      <source>Time trigger: allowed 0.1-25.5 s, in 0.1 s increments.</source>
+      <translation>Zeitauslöser: 0,1–25,5 s in Schritten von 0,1 s.</translation>
+    </message>
+    <message>
+      <source>Vehicle association rejected: incident or vehicle changed, or links are unavailable. Check the tethered vehicle and try again.</source>
+      <translation>Zuordnung abgelehnt: Ereignis oder Fluggerät geändert oder Verbindung nicht verfügbar. Tether-Fluggerät prüfen und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>Wi-Fi SSID</source>
+      <translation>WLAN-SSID</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password</source>
+      <translation>WLAN-Passwort</translation>
+    </message>
+    <message>
+      <source>Write acknowledged, but re-read failed. Read settings again to verify.</source>
+      <translation>Schreiben bestätigt, erneutes Lesen fehlgeschlagen. Einstellungen zur Prüfung erneut lesen.</translation>
+    </message>
+    <message>
+      <source>Write acknowledged. Re-reading settings...</source>
+      <translation>Schreiben bestätigt. Einstellungen werden erneut gelesen...</translation>
+    </message>
+
+    <message>
+      <source>Power alarm</source>
+      <translation>Stromalarm</translation>
+    </message>
+
+    <message>
+      <source>Length alarm</source>
+      <translation>Längenalarm</translation>
+    </message>
+
+    <message>
+      <source>Spool temperature alarm</source>
+      <translation>Spulentemperaturalarm</translation>
+    </message>
+
+    <message>
+      <source>Cable integrity</source>
+      <translation>Kabelintegrität</translation>
+    </message>
+
+    <message>
+      <source>Winch alarm</source>
+      <translation>Windenalarm</translation>
+    </message>
+
+    <message>
+      <source>Alarm status unavailable</source>
+      <translation>Alarmstatus nicht verfügbar</translation>
+    </message>
+</context>
+
+  <context>
+    <name>ElistairStationPanel</name>
+    <message>
+      <source> left</source>
+      <translation> verbleibend</translation>
+    </message>
+    <message>
+      <source>%1 V - %2 A - Input %3 V AC</source>
+      <translation>%1 V - %2 A - Eingang %3 V AC</translation>
+    </message>
+    <message>
+      <source>%1 V - %2 A - Input unavailable</source>
+      <translation>%1 V - %2 A - Eingang nicht verfügbar</translation>
+    </message>
+    <message>
+      <source>Altitude: %1 m</source>
+      <translation>Höhe: %1 m</translation>
+    </message>
+    <message>
+      <source>Automatic Torque Control</source>
+      <translation>Automatische Drehmomentsteuerung</translation>
+    </message>
+    <message>
+      <source>CONNECTED</source>
+      <translation>VERBUNDEN</translation>
+    </message>
+    <message>
+      <source>CONNECTING</source>
+      <translation>VERBINDUNG WIRD HERGESTELLT</translation>
+    </message>
+    <message>
+      <source>Cable speed %1 m/s - Spool %2 C</source>
+      <translation>Kabelgeschwindigkeit %1 m/s - Spule %2 C</translation>
+    </message>
+    <message>
+      <source>Confirm tethered vehicle</source>
+      <translation>Tether-Fluggerät bestätigen</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>Fortsetzen</translation>
+    </message>
+    <message>
+      <source>Drone battery: %1</source>
+      <translation>Drohnenakku: %1</translation>
+    </message>
+    <message>
+      <source>Failsafe: Auto land</source>
+      <translation>Failsafe: Automatisch landen</translation>
+    </message>
+    <message>
+      <source>Failsafe: Recommend land</source>
+      <translation>Failsafe: Landung empfehlen</translation>
+    </message>
+    <message>
+      <source>Failsafe: Warn only</source>
+      <translation>Failsafe: Nur warnen</translation>
+    </message>
+    <message>
+      <source>In flight: Power OFF → slide to confirm</source>
+      <translation>Im Flug: Ausschalten → zum Bestätigen schieben</translation>
+    </message>
+    <message>
+      <source>LOST &gt; 5 s</source>
+      <translation>VERLOREN &gt; 5 s</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>Landen</translation>
+    </message>
+    <message>
+      <source>NO POWER</source>
+      <translation>KEINE STROMVERSORGUNG</translation>
+    </message>
+    <message>
+      <source>NO REPLY</source>
+      <translation>KEINE ANTWORT</translation>
+    </message>
+    <message>
+      <source>No active alarms</source>
+      <translation>Keine aktiven Alarme</translation>
+    </message>
+    <message>
+      <source>Not detected</source>
+      <translation>Nicht erkannt</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>AUS</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>EIN</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Leistung</translation>
+    </message>
+    <message>
+      <source>Power OFF</source>
+      <translation>Ausschalten</translation>
+    </message>
+    <message>
+      <source>Power ON</source>
+      <translation>Einschalten</translation>
+    </message>
+    <message>
+      <source>RTL to Station</source>
+      <translation>RTL zur Station</translation>
+    </message>
+    <message>
+      <source>SAFE-T #1 - %1:%2 %3 - %4</source>
+      <translation>SAFE-T #1 - %1:%2 %3 - %4</translation>
+    </message>
+    <message>
+      <source>SELECT ACTION</source>
+      <translation>AKTION WÄHLEN</translation>
+    </message>
+    <message>
+      <source>Set %1 / 10</source>
+      <translation>Soll %1 / 10</translation>
+    </message>
+    <message>
+      <source>Station Setup  &gt;</source>
+      <translation>Stations-Setup  &gt;</translation>
+    </message>
+    <message>
+      <source>Station link lost</source>
+      <translation>Stationsverbindung verloren</translation>
+    </message>
+    <message>
+      <source>Station link lost - last data %1 - reconnecting attempt %2</source>
+      <translation>Stationsverbindung verloren – letzte Daten %1 – Wiederverbindungsversuch %2</translation>
+    </message>
+    <message>
+      <source>Tether</source>
+      <translation>Tether</translation>
+    </message>
+    <message>
+      <source>Torque feedback unavailable. Select an absolute level before using +/-.</source>
+      <translation>Drehmomentrückmeldung nicht verfügbar. Vor +/- eine feste Stufe wählen.</translation>
+    </message>
+    <message>
+      <source>Torque locked until the station link is connected.</source>
+      <translation>Drehmomentsteuerung bis zur Stationsverbindung gesperrt.</translation>
+    </message>
+    <message>
+      <source>Turn on Automatic Torque Control to send torque commands.</source>
+      <translation>Automatische Drehmomentsteuerung einschalten, um Befehle zu senden.</translation>
+    </message>
+    <message>
+      <source>Vehicle changed or unavailable. Confirm the tethered vehicle before requesting Land/RTL.</source>
+      <translation>Fluggerät geändert oder nicht verfügbar. Vor Landung/RTL das Tether-Fluggerät bestätigen.</translation>
+    </message>
+    <message>
+      <source>Verify that vehicle %1 (UID %2) is physically connected to this tether station. Association does not send Land/RTL; a separate slide confirmation is required.</source>
+      <translation>Prüfen, ob Fluggerät %1 (UID %2) tatsächlich mit dieser Tether-Station verbunden ist. Die Zuordnung sendet keinen Lande-/RTL-Befehl; eine separate Schiebebestätigung ist erforderlich.</translation>
+    </message>
+    <message>
+      <source>Voltage unavailable</source>
+      <translation>Spannung nicht verfügbar</translation>
+    </message>
+    <message>
+      <source>applied %1%</source>
+      <translation>angewendet %1%</translation>
+    </message>
+    <message>
+      <source>last %1 - retry %2</source>
+      <translation>zuletzt %1 - Versuch %2</translation>
+    </message>
+    <message>
+      <source>time unavailable</source>
+      <translation>Restzeit nicht verfügbar</translation>
+    </message>
+
+    <message>
+      <source>Cable speed %1 m/s - Spool %2 °C</source>
+      <translation>Seilgeschwindigkeit %1 m/s - Spule %2 °C</translation>
+    </message>
+</context>
+
+  <context>
+    <name>ElistairStationSettings</name>
+    <message>
+      <source>  Last read: </source>
+      <translation>  Zuletzt gelesen: </translation>
+    </message>
+    <message>
+      <source> (auto-detected)</source>
+      <translation> (automatisch erkannt)</translation>
+    </message>
+    <message>
+      <source> (manual)</source>
+      <translation> (manuell)</translation>
+    </message>
+    <message>
+      <source> changes</source>
+      <translation> Änderungen</translation>
+    </message>
+    <message>
+      <source> error(s)</source>
+      <translation> Fehler</translation>
+    </message>
+    <message>
+      <source>1 s / 5 s</source>
+      <translation>1 s / 5 s</translation>
+    </message>
+    <message>
+      <source>5 Hz</source>
+      <translation>5 Hz</translation>
+    </message>
+    <message>
+      <source>Alarms</source>
+      <translation>Alarme</translation>
+    </message>
+    <message>
+      <source>Allowed 0-200 m</source>
+      <translation>Zulässig 0–200 m</translation>
+    </message>
+    <message>
+      <source>Allowed 0-5000 W</source>
+      <translation>Zulässig 0–5000 W</translation>
+    </message>
+    <message>
+      <source>Allowed 0.1-25.5 s (step 0.1 s)</source>
+      <translation>Zulässig 0,1–25,5 s (Schritt 0,1 s)</translation>
+    </message>
+    <message>
+      <source>Anti-entrapment</source>
+      <translation>Einklemmungsschutz</translation>
+    </message>
+    <message>
+      <source>Anti-ground dragging</source>
+      <translation>Bodenschleifschutz</translation>
+    </message>
+    <message>
+      <source>Anti-shock</source>
+      <translation>Stoßschutz</translation>
+    </message>
+    <message>
+      <source>Anti-shock torque</source>
+      <translation>Stoßschutz-Drehmoment</translation>
+    </message>
+    <message>
+      <source>Auto</source>
+      <translation>Automatisch</translation>
+    </message>
+    <message>
+      <source>Auto land</source>
+      <translation>Automatisch landen</translation>
+    </message>
+    <message>
+      <source>Auto power-off</source>
+      <translation>Automatische Abschaltung</translation>
+    </message>
+    <message>
+      <source>Auto-connect on start</source>
+      <translation>Beim Start automatisch verbinden</translation>
+    </message>
+    <message>
+      <source>Cable integrity = 2 will send Land WITHOUT confirmation.
+Only enable for the vehicle tethered to this station.</source>
+      <translation>Bei Kabelintegrität = 2 wird der Landebefehl OHNE Bestätigung gesendet.
+Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Comms &amp; Wi-Fi</source>
+      <translation>Kommunikation und WLAN</translation>
+    </message>
+    <message>
+      <source>Connection</source>
+      <translation>Verbindung</translation>
+    </message>
+    <message>
+      <source>Control rate</source>
+      <translation>Steuerrate</translation>
+    </message>
+    <message>
+      <source>Control timeout</source>
+      <translation>Steuerungszeitlimit</translation>
+    </message>
+    <message>
+      <source>Copy device info</source>
+      <translation>Geräteinfo kopieren</translation>
+    </message>
+    <message>
+      <source>Device</source>
+      <translation>Gerät</translation>
+    </message>
+    <message>
+      <source>Device Info</source>
+      <translation>Geräteinfo</translation>
+    </message>
+    <message>
+      <source>Enable</source>
+      <translation>Aktivieren</translation>
+    </message>
+    <message>
+      <source>Enable Auto land?</source>
+      <translation>Automatische Landung aktivieren?</translation>
+    </message>
+    <message>
+      <source>Enable SAFE-T tether station</source>
+      <translation>SAFE-T-Tether-Station aktivieren</translation>
+    </message>
+    <message>
+      <source>Enter a valid IPv4 address and port (1–65535).</source>
+      <translation>Gültige IPv4-Adresse und Port (1–65535) eingeben.</translation>
+    </message>
+    <message>
+      <source>Extended V0</source>
+      <translation>Extended V0</translation>
+    </message>
+    <message>
+      <source>Extended V1</source>
+      <translation>Extended V1</translation>
+    </message>
+    <message>
+      <source>FW - Command board</source>
+      <translation>FW - Steuerplatine</translation>
+    </message>
+    <message>
+      <source>FW - Interface board</source>
+      <translation>FW - Schnittstellenplatine</translation>
+    </message>
+    <message>
+      <source>FW - Power board</source>
+      <translation>FW - Leistungsplatine</translation>
+    </message>
+    <message>
+      <source>Flights</source>
+      <translation>Flüge</translation>
+    </message>
+    <message>
+      <source>Frame version</source>
+      <translation>Frame-Version</translation>
+    </message>
+    <message>
+      <source>GCS behavior</source>
+      <translation>GCS-Verhalten</translation>
+    </message>
+    <message>
+      <source>GCS maintenance interval (h)</source>
+      <translation>GCS-Wartungsintervall (h)</translation>
+    </message>
+    <message>
+      <source>High</source>
+      <translation>Hoch</translation>
+    </message>
+    <message>
+      <source>High / Low</source>
+      <translation>Hoch / Niedrig</translation>
+    </message>
+    <message>
+      <source>Keep Anti-entrapment enabled.</source>
+      <translation>Einklemmungsschutz aktiviert lassen.</translation>
+    </message>
+    <message>
+      <source>Length alarm</source>
+      <translation>Längenalarm</translation>
+    </message>
+    <message>
+      <source>Length trigger</source>
+      <translation>Längenauslöser</translation>
+    </message>
+    <message>
+      <source>Length trigger: Allowed 0-200 m</source>
+      <translation>Längenauslöser: 0–200 m zulässig</translation>
+    </message>
+    <message>
+      <source>Low</source>
+      <translation>Niedrig</translation>
+    </message>
+    <message>
+      <source>Maintenance due soon (90% or more).</source>
+      <translation>Wartung bald fällig (mindestens 90 %).</translation>
+    </message>
+    <message>
+      <source>Maintenance overdue — service before flight.</source>
+      <translation>Wartung überfällig — vor dem Flug warten.</translation>
+    </message>
+    <message>
+      <source>Maintenance reminder: caution at 90 % of the interval, warning above 100 %. Counter reset is not provided until Elistair defines a frame.</source>
+      <translation>Wartungshinweis: Hinweis bei 90 % des Intervalls, Warnung über 100 %. Zurücksetzen des Zählers erst nach Definition eines Frames durch Elistair verfügbar.</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Name</translation>
+    </message>
+    <message>
+      <source>No reply / Lost</source>
+      <translation>Keine Antwort / Verbindung verloren</translation>
+    </message>
+    <message>
+      <source>No-power failsafe</source>
+      <translation>Failsafe bei Stromausfall</translation>
+    </message>
+    <message>
+      <source>Not detected</source>
+      <translation>Nicht erkannt</translation>
+    </message>
+    <message>
+      <source>Not read</source>
+      <translation>Nicht gelesen</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>AUS</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+    <message>
+      <source>OK - %1</source>
+      <translation>OK - %1</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>EIN</translation>
+    </message>
+    <message>
+      <source>Options: Warn only - Recommend land - Auto land</source>
+      <translation>Optionen: Nur warnen - Landung empfehlen - Automatisch landen</translation>
+    </message>
+    <message>
+      <source>Port</source>
+      <translation>Port</translation>
+    </message>
+    <message>
+      <source>Power alarm</source>
+      <translation>Leistungsalarm</translation>
+    </message>
+    <message>
+      <source>Power alert</source>
+      <translation>Leistungswarnung</translation>
+    </message>
+    <message>
+      <source>Powered hours</source>
+      <translation>Betriebsstunden</translation>
+    </message>
+    <message>
+      <source>Protection length</source>
+      <translation>Schutzlänge</translation>
+    </message>
+    <message>
+      <source>Read-only</source>
+      <translation>Schreibgeschützt</translation>
+    </message>
+    <message>
+      <source>Read-only while the vehicle is armed or the station reports flight (&gt; 200 W).</source>
+      <translation>Schreibgeschützt, während das Fluggerät scharfgeschaltet ist oder die Station Flug meldet (&gt; 200 W).</translation>
+    </message>
+    <message>
+      <source>Read-only: Settings require Extended V1. Standard/V0 are not supported.</source>
+      <translation>Schreibgeschützt: Einstellungen erfordern Extended V1. Standard/V0 werden nicht unterstützt.</translation>
+    </message>
+    <message>
+      <source>Read-only: station link unavailable or lost.</source>
+      <translation>Schreibgeschützt: Stationsverbindung nicht verfügbar oder verloren.</translation>
+    </message>
+    <message>
+      <source>Read-only: station reports flight (&gt; 200 W).</source>
+      <translation>Schreibgeschützt: Station meldet Flug (&gt; 200 W).</translation>
+    </message>
+    <message>
+      <source>Read-only: station reports no power in flight.</source>
+      <translation>Schreibgeschützt: Station meldet Stromausfall im Flug.</translation>
+    </message>
+    <message>
+      <source>Read-only: vehicle is armed. Disarm before editing settings.</source>
+      <translation>Schreibgeschützt: Fluggerät scharfgeschaltet. Vor dem Bearbeiten entschärfen.</translation>
+    </message>
+    <message>
+      <source>Recommend land</source>
+      <translation>Landung empfehlen</translation>
+    </message>
+    <message>
+      <source>Reload settings</source>
+      <translation>Einstellungen erneut lesen</translation>
+    </message>
+    <message>
+      <source>SAFE-T 2.3: Wi-Fi 192.168.4.1 or Ethernet 192.168.1.120 · TCP or UDP · port 7158 or 23232. One station per GCS. On failure, check the network, IP and station power.</source>
+      <translation>SAFE-T 2.3: WLAN 192.168.4.1 oder Ethernet 192.168.1.120 · TCP oder UDP · Port 7158 oder 23232. Eine Station pro GCS. Bei Fehler Netzwerk, IP und Stationsversorgung prüfen.</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Speichern</translation>
+    </message>
+    <message>
+      <source>Save station settings?</source>
+      <translation>Stationseinstellungen speichern?</translation>
+    </message>
+    <message>
+      <source>Serial No.</source>
+      <translation>Seriennummer</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Show password</source>
+      <translation>Passwort anzeigen</translation>
+    </message>
+    <message>
+      <source>Since maintenance</source>
+      <translation>Seit Wartung</translation>
+    </message>
+    <message>
+      <source>Standard</source>
+      <translation>Standard</translation>
+    </message>
+    <message>
+      <source>Station IP</source>
+      <translation>Stations-IP</translation>
+    </message>
+    <message>
+      <source>Stored in the station (EEPROM). Changes are written together when you press Save.</source>
+      <translation>In der Station gespeichert (EEPROM). Änderungen werden beim Speichern gemeinsam geschrieben.</translation>
+    </message>
+    <message>
+      <source>Take-off/land protection</source>
+      <translation>Start-/Landeschutz</translation>
+    </message>
+    <message>
+      <source>Test</source>
+      <translation>Testen</translation>
+    </message>
+    <message>
+      <source>Tether length</source>
+      <translation>Tether-Länge</translation>
+    </message>
+    <message>
+      <source>Tether weight</source>
+      <translation>Tether-Gewicht</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>Zeitauslöser</translation>
+    </message>
+    <message>
+      <source>Torque presets</source>
+      <translation>Drehmoment-Voreinstellungen</translation>
+    </message>
+    <message>
+      <source>Torque presets are disabled. Use the Tether panel to adjust torque.</source>
+      <translation>Drehmoment-Voreinstellungen deaktiviert. Drehmoment im Tether-Panel einstellen.</translation>
+    </message>
+    <message>
+      <source>Transport</source>
+      <translation>Übertragung</translation>
+    </message>
+    <message>
+      <source>Waiting for station response</source>
+      <translation>Warte auf Antwort der Station</translation>
+    </message>
+    <message>
+      <source>Warn only</source>
+      <translation>Nur warnen</translation>
+    </message>
+    <message>
+      <source>Wi-Fi SSID</source>
+      <translation>WLAN-SSID</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password</source>
+      <translation>WLAN-Passwort</translation>
+    </message>
+    <message>
+      <source>Wi-Fi password changed</source>
+      <translation>WLAN-Passwort geändert</translation>
+    </message>
+    <message>
+      <source>Winch functions</source>
+      <translation>Windenfunktionen</translation>
+    </message>
+    <message>
+      <source>allowed 0-100 %</source>
+      <translation>zulässig 0–100 %</translation>
+    </message>
+    <message>
+      <source>allowed 0-200 m</source>
+      <translation>zulässig 0–200 m</translation>
+    </message>
+    <message>
+      <source>allowed 200-12750 ms, in 50 ms increments</source>
+      <translation>zulässig 200–12750 ms in Schritten von 50 ms</translation>
+    </message>
+    <message>
+      <source>fixed</source>
+      <translation>fest</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>TetherStatusIndicator</name>
+    <message>
+      <source> m</source>
+      <translation> m</translation>
+    </message>
+    <message>
+      <source>Alarms:</source>
+      <translation>Alarme:</translation>
+    </message>
+    <message>
+      <source>Authority:</source>
+      <translation>Steuerberechtigung:</translation>
+    </message>
+    <message>
+      <source>CONNECTED</source>
+      <translation>VERBUNDEN</translation>
+    </message>
+    <message>
+      <source>CONNECTING</source>
+      <translation>VERBINDUNG WIRD HERGESTELLT</translation>
+    </message>
+    <message>
+      <source>Connected - %1</source>
+      <translation>Verbunden - %1</translation>
+    </message>
+    <message>
+      <source>LOCAL</source>
+      <translation>LOKAL</translation>
+    </message>
+    <message>
+      <source>LOST</source>
+      <translation>VERLOREN</translation>
+    </message>
+    <message>
+      <source>LOST &gt; 5 s</source>
+      <translation>VERLOREN &gt; 5 s</translation>
+    </message>
+    <message>
+      <source>Last data:</source>
+      <translation>Letzte Daten:</translation>
+    </message>
+    <message>
+      <source>Link:</source>
+      <translation>Verbindung:</translation>
+    </message>
+    <message>
+      <source>Lost - reconnecting (%1)</source>
+      <translation>Verloren - Wiederverbindung (%1)</translation>
+    </message>
+    <message>
+      <source>NO POWER</source>
+      <translation>KEINE STROMVERSORGUNG</translation>
+    </message>
+    <message>
+      <source>NO REPLY</source>
+      <translation>KEINE ANTWORT</translation>
+    </message>
+    <message>
+      <source>No reply - waiting</source>
+      <translation>Keine Antwort - warte</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+      <source>OFF</source>
+      <translation>AUS</translation>
+    </message>
+    <message>
+      <source>ON</source>
+      <translation>EIN</translation>
+    </message>
+    <message>
+      <source>Open Tether Panel</source>
+      <translation>Tether-Panel öffnen</translation>
+    </message>
+    <message>
+      <source>Power:</source>
+      <translation>Stromversorgung:</translation>
+    </message>
+    <message>
+      <source>REMOTE</source>
+      <translation>FERN</translation>
+    </message>
+    <message>
+      <source>Spool temp:</source>
+      <translation>Spulentemperatur:</translation>
+    </message>
+    <message>
+      <source>Station link lost</source>
+      <translation>Stationsverbindung verloren</translation>
+    </message>
+    <message>
+      <source>Station:</source>
+      <translation>Station:</translation>
+    </message>
+    <message>
+      <source>Tether Status</source>
+      <translation>Tether-Status</translation>
+    </message>
+    <message>
+      <source>Tether:</source>
+      <translation>Tether:</translation>
+    </message>
+    <message>
+      <source>Torque:</source>
+      <translation>Drehmoment:</translation>
+    </message>
+    <message>
+      <source>WAIT</source>
+      <translation>WARTEN</translation>
+    </message>
+    <message>
+      <source>set %1% - applied %2%</source>
+      <translation>Soll %1% - angewendet %2%</translation>
+    </message>
+  </context>
+
+  <context>
+    <name>FlyView</name>
+    <message>
+      <source> Landing recommended. Select an action in the Tether panel.</source>
+      <translation> Landung empfohlen. Aktion im Tether-Panel wählen.</translation>
+    </message>
+    <message>
+      <source>Tether power lost in flight - drone on onboard battery.</source>
+      <translation>Tether-Stromversorgung im Flug ausgefallen – Drohne nutzt Bordakku.</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAcquisition</name>
+    <message>
+      <source>Scanner initializing</source>
+      <translation>Der Scanner wird initialisiert</translation>
+    </message>
+    <message>
+      <source>System time not set</source>
+      <translation>Systemzeit nicht eingestellt</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>Scanner nicht bereit</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS nicht gesperrt</translation>
+    </message>
+    <message>
+      <source>Scanner error</source>
+      <translation>Scannerfehler</translation>
+    </message>
+    <message>
+      <source>INS error</source>
+      <translation>INS-Fehler</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB voll</translation>
+    </message>
+    <message>
+      <source>Camera error</source>
+      <translation>Kamerafehler</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Kein USB</translation>
+    </message>
+    <message>
+      <source>LiDAR: Start rejected</source>
+      <translation>LiDAR: Start abgelehnt</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? Remaining survey lines unknown.</source>
+      <translation>LiDAR-Erfassung im Flug stoppen? Verbleibende Vermessungslinien unbekannt.</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
+      <translation>LiDAR-Erfassung im Flug stoppen? %1 von %2 Umfragezeilen verbleiben.</translation>
+    </message>
+    <message>
+      <source>LiDAR: Data logging not reported %1 s after Start</source>
+      <translation>LiDAR: Datenprotokollierung wird %1 s nach dem Start nicht gemeldet</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAlerts</name>
+    <message>
+      <source>LiDAR not responding — no status for %1 s.</source>
+      <translation>LiDAR antwortet nicht – kein Status für %1 s.</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown (last known: %1).</source>
+      <translation>Erfassungsstatus unbekannt (letzter bekannt: %1).</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown.</source>
+      <translation>Erwerbsstatus unbekannt.</translation>
+    </message>
+    <message>
+      <source>USB stick full (≤ %1 GB)</source>
+      <translation>USB-Stick voll (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>USB stick space low (≤ %1 GB)</source>
+      <translation>Wenig Speicherplatz auf dem USB-Stick (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>Space low (≤ %1 GB)</source>
+      <translation>Wenig Speicherplatz (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>Datenverlust (USB zu langsam)</translation>
+    </message>
+    <message>
+      <source>Scanner overheating</source>
+      <translation>Überhitzung des Scanners</translation>
+    </message>
+    <message>
+      <source>Scanner temperature warning</source>
+      <translation>Warnung zur Scannertemperatur</translation>
+    </message>
+    <message>
+      <source>Scanner temp. warning</source>
+      <translation>Scannertemp. Warnung</translation>
+    </message>
+    <message>
+      <source>Computer overheating (≥ %1 °C)</source>
+      <translation>Überhitzung des Computers (≥ %1 °C)</translation>
+    </message>
+    <message>
+      <source>Computer ≥ %1 °C</source>
+      <translation>Computer ≥ %1 °C</translation>
+    </message>
+    <message>
+      <source>Computer temperature &gt; %1 °C</source>
+      <translation>Computertemperatur &gt; %1 °C</translation>
+    </message>
+    <message>
+      <source>Computer &gt; %1 °C</source>
+      <translation>Computer &gt; %1 °C</translation>
+    </message>
+    <message>
+      <source>Camera connection error</source>
+      <translation>Fehler bei der Kameraverbindung</translation>
+    </message>
+    <message>
+      <source>Camera settings error</source>
+      <translation>Fehler bei den Kameraeinstellungen</translation>
+    </message>
+    <message>
+      <source>Camera photo error</source>
+      <translation>Kamerafotofehler</translation>
+    </message>
+    <message>
+      <source>LiDAR: %1.</source>
+      <translation>LiDAR: %1.</translation>
+    </message>
+    <message>
+      <source>Recording continues.</source>
+      <translation>Die Aufnahme wird fortgesetzt.</translation>
+    </message>
+    <message>
+      <source>LiDAR critical: %1.</source>
+      <translation>LiDAR-kritisch: %1.</translation>
+    </message>
+    <message>
+      <source>Stop acquisition recommended.</source>
+      <translation>Stoppen der Erfassung empfohlen.</translation>
+    </message>
+    <message>
+      <source>(last %1)</source>
+      <translation>(letzte %1)</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Nicht bereit</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Bereit</translation>
+    </message>
+    <message>
+      <source>REC</source>
+      <translation>REC</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>LEERLAUF</translation>
+    </message>
+    <message>
+      <source>acquisition stopped unexpectedly</source>
+      <translation>Die Übernahme wurde unerwartet gestoppt</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARIndicator</name>
+    <message>
+      <source>NO LINK</source>
+      <translation>KEIN LINK</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>AUSGESCHALTET</translation>
+    </message>
+    <message>
+      <source>CHECK</source>
+      <translation>PRÜFEN</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>BEREIT</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>REC %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>STARTEN</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>STOPPEN</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>KEINE ANTWORT</translation>
+    </message>
+    <message>
+      <source>USB LOW</source>
+      <translation>USB NIEDRIG</translation>
+    </message>
+    <message>
+      <source>USB OK</source>
+      <translation>USB OK</translation>
+    </message>
+    <message>
+      <source>USB FULL</source>
+      <translation>USB VOLL</translation>
+    </message>
+    <message>
+      <source>NO USB</source>
+      <translation>KEIN USB</translation>
+    </message>
+    <message>
+      <source>USB --</source>
+      <translation>USB --</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARMissionAuto</name>
+    <message>
+      <source>no link</source>
+      <translation>kein Link</translation>
+    </message>
+    <message>
+      <source>no response</source>
+      <translation>keine Antwort</translation>
+    </message>
+    <message>
+      <source>powered off</source>
+      <translation>ausgeschaltet</translation>
+    </message>
+    <message>
+      <source>pre-check not met: %1</source>
+      <translation>Vorprüfung nicht erfüllt: %1</translation>
+    </message>
+    <message>
+      <source>not ready</source>
+      <translation>nicht bereit</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Start skipped at first survey waypoint, %1</source>
+      <translation>LiDAR: Autostart wurde beim ersten Vermessungswegpunkt, %1, übersprungen</translation>
+    </message>
+    <message>
+      <source>Start waiting for ACK</source>
+      <translation>Warten Sie auf die Bestätigung</translation>
+    </message>
+    <message>
+      <source>Stop waiting for ACK</source>
+      <translation>Hören Sie auf, auf ACK zu warten</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Stop pending at last survey waypoint, %1</source>
+      <translation>LiDAR: Automatischer Stopp steht am letzten Vermessungswegpunkt %1 aus</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Start / Stop off for this mission, survey waypoints unknown (open the uploaded plan in Plan view)</source>
+      <translation>LiDAR: Automatischer Start/Stopp für diese Mission, Vermessungswegpunkte unbekannt (öffnen Sie den hochgeladenen Plan in der Planansicht)</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Stop not sent after landing, %1. Stop acquisition manually</source>
+      <translation>LiDAR: Automatischer Stopp nach der Landung nicht gesendet, %1. Stoppen Sie die Erfassung manuell</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARPanel</name>
+    <message>
+      <source>UNKNOWN</source>
+      <translation>UNBEKANNT</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>REC %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>STARTEN</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>STOPPEN</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>LEERLAUF</translation>
+    </message>
+    <message>
+      <source>✕ Start rejected by LiDAR</source>
+      <translation>✕ Start von LiDAR abgelehnt</translation>
+    </message>
+    <message>
+      <source>Check LiDAR power / UART cable</source>
+      <translation>Überprüfen Sie das LiDAR-Strom-/UART-Kabel</translation>
+    </message>
+    <message>
+      <source>data stays on USB</source>
+      <translation>Daten bleiben auf USB</translation>
+    </message>
+    <message>
+      <source>Stop recommended</source>
+      <translation>Stopp empfohlen</translation>
+    </message>
+    <message>
+      <source>! Data logging not reported by LiDAR</source>
+      <translation>! Datenprotokollierung wird von LiDAR nicht gemeldet</translation>
+    </message>
+    <message>
+      <source>USB full (≤ %1 GB) → critical message, plan to stop</source>
+      <translation>USB voll (≤ %1 GB) → kritische Meldung, Stopp planen</translation>
+    </message>
+    <message>
+      <source>In flight: Stop → slide to confirm (on ground: immediate)</source>
+      <translation>Im Flug: Stopp → zum Bestätigen schieben (am Boden: sofort)</translation>
+    </message>
+    <message>
+      <source>Started %1</source>
+      <translation>%1 gestartet</translation>
+    </message>
+    <message>
+      <source>elapsed time counted by QGC</source>
+      <translation>Von QGC gezählte verstrichene Zeit</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>KEINE ANTWORT</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>AUSGESCHALTET</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>BEREIT</translation>
+    </message>
+    <message>
+      <source>NOT READY</source>
+      <translation>NICHT BEREIT</translation>
+    </message>
+    <message>
+      <source>● REC</source>
+      <translation>● REC</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>KEIN LINK</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Nicht verwendet</translation>
+    </message>
+    <message>
+      <source>Disabled</source>
+      <translation>Deaktiviert</translation>
+    </message>
+    <message>
+      <source>Every %1 m</source>
+      <translation>Alle %1 Mio</translation>
+    </message>
+    <message>
+      <source>Every %1 s</source>
+      <translation>Alle %1 s</translation>
+    </message>
+    <message>
+      <source>No camera set in LiDAR Setup</source>
+      <translation>Im LiDAR-Setup ist keine Kamera eingestellt</translation>
+    </message>
+    <message>
+      <source>Camera settings not read from LiDAR yet</source>
+      <translation>Kameraeinstellungen wurden noch nicht von LiDAR gelesen</translation>
+    </message>
+    <message>
+      <source>Enable in LiDAR Setup › Settings</source>
+      <translation>Aktivieren Sie im LiDAR-Setup › Einstellungen</translation>
+    </message>
+    <message>
+      <source>Distance trigger</source>
+      <translation>Distanzauslöser</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>Zeitauslöser</translation>
+    </message>
+    <message>
+      <source>start immediately</source>
+      <translation>sofort starten</translation>
+    </message>
+    <message>
+      <source>start at %1 m</source>
+      <translation>Beginnen Sie bei %1 Mio</translation>
+    </message>
+    <message>
+      <source>edit in LiDAR Setup › Settings</source>
+      <translation>Bearbeiten Sie es im LiDAR-Setup › Einstellungen</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>STATUS</source>
+      <translation>STATUS</translation>
+    </message>
+    <message>
+      <source>PRE-CHECK</source>
+      <translation>VORPRÜFUNG</translation>
+    </message>
+    <message>
+      <source>Get Status %1 Hz</source>
+      <translation>Status %1 Hz abrufen</translation>
+    </message>
+    <message>
+      <source>Logging</source>
+      <translation>Protokollierung</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>Erwerb</translation>
+    </message>
+    <message>
+      <source>Start (retry)</source>
+      <translation>Starten (erneut versuchen)</translation>
+    </message>
+    <message>
+      <source>Start</source>
+      <translation>Starten</translation>
+    </message>
+    <message>
+      <source>Stop (retry)</source>
+      <translation>Stoppen (erneut versuchen)</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Stopp</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>! No status from LiDAR (%1 s)</source>
+      <translation>! Kein Status von LiDAR (%1 s)</translation>
+    </message>
+    <message>
+      <source>No status from LiDAR</source>
+      <translation>Kein Status von LiDAR</translation>
+    </message>
+    <message>
+      <source>! 1 warning</source>
+      <translation>! 1 Warnung</translation>
+    </message>
+    <message>
+      <source>! %1 warnings</source>
+      <translation>! %1 Warnungen</translation>
+    </message>
+    <message>
+      <source>%1 critical</source>
+      <translation>%1 kritisch</translation>
+    </message>
+    <message>
+      <source>! 1 pre-check not met</source>
+      <translation>! 1 Vorabprüfung nicht erfüllt</translation>
+    </message>
+    <message>
+      <source>! %1 pre-checks not met</source>
+      <translation>! %1 Vorprüfungen nicht erfüllt</translation>
+    </message>
+    <message>
+      <source>Internal error</source>
+      <translation>Interner Fehler</translation>
+    </message>
+    <message>
+      <source>✓ No active alarms</source>
+      <translation>✓ Keine aktiven Alarme</translation>
+    </message>
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>LiDAR-Einrichtung</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarConnectionPage</name>
+    <message>
+      <source>Connection</source>
+      <translation>Verbindung</translation>
+    </message>
+    <message>
+      <source>Enable YellowScan LiDAR</source>
+      <translation>Aktivieren Sie YellowScan LiDAR</translation>
+    </message>
+    <message>
+      <source>Open LiDAR panel on connect</source>
+      <translation>Öffnen Sie das LiDAR-Panel beim Herstellen einer Verbindung</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Modell</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>Link</translation>
+    </message>
+    <message>
+      <source>MAVLink component</source>
+      <translation>MAVLink-Komponente</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Test</source>
+      <translation>Testen</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Okay</translation>
+    </message>
+    <message>
+      <source>FAIL</source>
+      <translation>FEHLER</translation>
+    </message>
+    <message>
+      <source>...</source>
+      <translation>...</translation>
+    </message>
+    <message>
+      <source>LiDAR is on the drone: QGC → MAVLink → Companion Board → UART 115200 → YellowScan. The serial protocol has no model / firmware query, so the model is chosen here; unsupported settings are disabled.</source>
+      <translation>LiDAR ist auf der Drohne: QGC → MAVLink → Companion Board → UART 115200 → YellowScan. Das serielle Protokoll hat keine Modell-/Firmware-Abfrage, daher wird hier das Modell ausgewählt; Nicht unterstützte Einstellungen sind deaktiviert.</translation>
+    </message>
+    <message>
+      <source>GCS behavior</source>
+      <translation>GCS-Verhalten</translation>
+    </message>
+    <message>
+      <source>Status poll</source>
+      <translation>Statusumfrage</translation>
+    </message>
+    <message>
+      <source>1 Hz</source>
+      <translation>1 Hz</translation>
+    </message>
+    <message>
+      <source>No reply / Lost</source>
+      <translation>Keine Antwort / Verbindung verloren</translation>
+    </message>
+    <message>
+      <source>2 s / 5 s</source>
+      <translation>2 s / 5 s</translation>
+    </message>
+    <message>
+      <source>Mission start / stop</source>
+      <translation>Missionsstart/-stopp</translation>
+    </message>
+    <message>
+      <source>Options: Manual only · Auto (start at first survey WP, stop at last)</source>
+      <translation>Optionen: Nur manuell · Automatisch (beim ersten Vermessungs-WP beginnen, beim letzten stoppen)</translation>
+    </message>
+    <message>
+      <source>Stop in flight</source>
+      <translation>Stoppen Sie im Flug</translation>
+    </message>
+    <message>
+      <source>Slide to confirm</source>
+      <translation>Zum Bestätigen schieben</translation>
+    </message>
+    <message>
+      <source>Values apply immediately and are kept after restart (QGC SettingsGroup, no Save button).</source>
+      <translation>Die Werte gelten sofort und bleiben nach dem Neustart erhalten (QGC SettingsGroup, keine Schaltfläche „Speichern“).</translation>
+    </message>
+    <message>
+      <source>fixed</source>
+      <translation>behoben</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarDevicePage</name>
+    <message>
+      <source>None</source>
+      <translation>Keine</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>AUSGESCHALTET</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>Laufen</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Angehalten</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>Ja</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Nein</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>Nicht vorhanden</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>Anwesend</translation>
+    </message>
+    <message>
+      <source>full (≤ %1 GB)</source>
+      <translation>voll (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>low (≤ %1 GB)</source>
+      <translation>niedrig (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>Platz ok</translation>
+    </message>
+    <message>
+      <source>Overheating (≥ %1 °C)</source>
+      <translation>Überhitzung (≥ %1 °C)</translation>
+    </message>
+    <message>
+      <source>Warning (&gt; %1 °C)</source>
+      <translation>Warnung (&gt; %1 °C)</translation>
+    </message>
+    <message>
+      <source>OK (&lt; %1 °C)</source>
+      <translation>OK (&lt; %1 °C)</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>Gesperrt</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>Nicht gesperrt</translation>
+    </message>
+    <message>
+      <source>DGNSS</source>
+      <translation>DGNSS</translation>
+    </message>
+    <message>
+      <source>no DGNSS</source>
+      <translation>kein DGNSS</translation>
+    </message>
+    <message>
+      <source>logging</source>
+      <translation>Protokollierung</translation>
+    </message>
+    <message>
+      <source>not logging</source>
+      <translation>nicht protokollieren</translation>
+    </message>
+    <message>
+      <source>T04 download</source>
+      <translation>T04-Download</translation>
+    </message>
+    <message>
+      <source>error</source>
+      <translation>Fehler</translation>
+    </message>
+    <message>
+      <source>Initializing</source>
+      <translation>Initialisierung</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Bereit</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Nicht bereit</translation>
+    </message>
+    <message>
+      <source>spinning</source>
+      <translation>Spinnen</translation>
+    </message>
+    <message>
+      <source>not spinning</source>
+      <translation>dreht sich nicht</translation>
+    </message>
+    <message>
+      <source>Not pinged at boot</source>
+      <translation>Beim Booten wird kein Ping ausgeführt</translation>
+    </message>
+    <message>
+      <source>Connection error</source>
+      <translation>Verbindungsfehler</translation>
+    </message>
+    <message>
+      <source>No data</source>
+      <translation>Keine Daten</translation>
+    </message>
+    <message>
+      <source>Command failed</source>
+      <translation>Der Befehl ist fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>File write error</source>
+      <translation>Fehler beim Schreiben der Datei</translation>
+    </message>
+    <message>
+      <source>Time not set</source>
+      <translation>Uhrzeit nicht eingestellt</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>Datenverlust (USB zu langsam)</translation>
+    </message>
+    <message>
+      <source>No time sync</source>
+      <translation>Keine Zeitsynchronisierung</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>Überhitzung</translation>
+    </message>
+    <message>
+      <source>Temperature warning</source>
+      <translation>Temperaturwarnung</translation>
+    </message>
+    <message>
+      <source>Settings error</source>
+      <translation>Einstellungsfehler</translation>
+    </message>
+    <message>
+      <source>Photo error</source>
+      <translation>Fotofehler</translation>
+    </message>
+    <message>
+      <source>Above %1 °C</source>
+      <translation>Über %1 °C</translation>
+    </message>
+    <message>
+      <source>Power off sent — checking for %1 s that Get Status stops…</source>
+      <translation>Ausschalten gesendet – Suche nach %1 s, bei denen Get Status stoppt…</translation>
+    </message>
+    <message>
+      <source>POWERED OFF — restart the LiDAR at the drone (power button).</source>
+      <translation>AUSGESCHALTET – Starten Sie den LiDAR an der Drohne neu (Einschalttaste).</translation>
+    </message>
+    <message>
+      <source>No vehicle link.</source>
+      <translation>Keine Fahrzeuganbindung.</translation>
+    </message>
+    <message>
+      <source>Disabled while acquiring — stop acquisition first.</source>
+      <translation>Während der Erfassung deaktiviert – stoppen Sie zuerst die Erfassung.</translation>
+    </message>
+    <message>
+      <source>Disabled while the vehicle is armed.</source>
+      <translation>Deaktiviert, solange das Fahrzeug scharfgeschaltet ist.</translation>
+    </message>
+    <message>
+      <source>LiDAR power off failed</source>
+      <translation>Das Ausschalten des LiDAR ist fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>Power Off reply: %1. </source>
+      <translation>Antwort beim Ausschalten: %1.</translation>
+    </message>
+    <message>
+      <source>The LiDAR still answers Get Status, so it is still on.</source>
+      <translation>Der LiDAR antwortet immer noch auf „Status abrufen“ und ist daher immer noch eingeschaltet.</translation>
+    </message>
+    <message>
+      <source>ⓘ Device status from Get Status (%1 Hz).</source>
+      <translation>ⓘ Gerätestatus von Get Status (%1 Hz).</translation>
+    </message>
+    <message>
+      <source>Last status %1</source>
+      <translation>Letzter Status %1</translation>
+    </message>
+    <message>
+      <source>No status yet</source>
+      <translation>Noch kein Status</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Macht</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>Erwerb</translation>
+    </message>
+    <message>
+      <source>Data logging</source>
+      <translation>Datenprotokollierung</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB-Stick</translation>
+    </message>
+    <message>
+      <source>Computer temp.</source>
+      <translation>Computertemp.</translation>
+    </message>
+    <message>
+      <source>Power off LiDAR…</source>
+      <translation>LiDAR ausschalten…</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Modell</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Chosen in Connection — the serial protocol has no model query, so unsupported items are disabled.</source>
+      <translation>In Verbindung ausgewählt – das serielle Protokoll verfügt über keine Modellabfrage, daher sind nicht unterstützte Elemente deaktiviert.</translation>
+    </message>
+    <message>
+      <source>Status (Get Status bits)</source>
+      <translation>Status (Statusbits abrufen)</translation>
+    </message>
+    <message>
+      <source>INS</source>
+      <translation>INS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Scanner</translation>
+    </message>
+    <message>
+      <source>INS errors</source>
+      <translation>INS-Fehler</translation>
+    </message>
+    <message>
+      <source>Camera errors</source>
+      <translation>Kamerafehler</translation>
+    </message>
+    <message>
+      <source>Scanner errors</source>
+      <translation>Scannerfehler</translation>
+    </message>
+    <message>
+      <source>Computer errors</source>
+      <translation>Computerfehler</translation>
+    </message>
+    <message>
+      <source>Copy status</source>
+      <translation>Kopierstatus</translation>
+    </message>
+    <message>
+      <source>Power off LiDAR?</source>
+      <translation>LiDAR ausschalten?</translation>
+    </message>
+    <message>
+      <source>The LiDAR shuts down and must be restarted at the drone (power button) to record again.</source>
+      <translation>Der LiDAR schaltet sich ab und muss an der Drohne neu gestartet werden (Power-Taste), um erneut aufzuzeichnen.</translation>
+    </message>
+    <message>
+      <source>Acquisition is stopped — data on the USB stick is closed safely.</source>
+      <translation>Die Erfassung wird gestoppt – die Daten auf dem USB-Stick werden sicher geschlossen.</translation>
+    </message>
+    <message>
+      <source>No reply on success — QGC shows "Powered off" when status stops (%1 s). Disabled while acquiring or armed.</source>
+      <translation>Keine Antwort bei Erfolg – ​​QGC zeigt „Ausgeschaltet“ an, wenn der Status stoppt (%1 s). Beim Erwerb deaktiviert oder scharfgeschaltet.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Power off</source>
+      <translation>Ausschalten</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarSettingsPage</name>
+    <message>
+      <source>High sensitivity</source>
+      <translation>Hohe Empfindlichkeit</translation>
+    </message>
+    <message>
+      <source>Pattern</source>
+      <translation>Muster</translation>
+    </message>
+    <message>
+      <source>Enable camera</source>
+      <translation>Kamera aktivieren</translation>
+    </message>
+    <message>
+      <source>Start height</source>
+      <translation>Starthöhe</translation>
+    </message>
+    <message>
+      <source>Trigger</source>
+      <translation>Auslöser</translation>
+    </message>
+    <message>
+      <source>Every</source>
+      <translation>Jeder</translation>
+    </message>
+    <message>
+      <source>Immediately</source>
+      <translation>Sofort</translation>
+    </message>
+    <message>
+      <source>%1 m</source>
+      <translation>%1 Mio</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Entfernung</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>Zeit</translation>
+    </message>
+    <message>
+      <source>%1 s</source>
+      <translation>%1 s</translation>
+    </message>
+    <message>
+      <source>ⓘ Stored in the LiDAR. Apply sends Set Parameter for each change, then reads it back (Get Parameter).</source>
+      <translation>ⓘ Im LiDAR gespeichert. Apply sendet für jede Änderung einen Set-Parameter und liest ihn dann zurück (Get Parameter).</translation>
+    </message>
+    <message>
+      <source>ⓘ Stored in the LiDAR. Read with Get Parameter.</source>
+      <translation>ⓘ Im LiDAR gespeichert. Lesen mit Get-Parameter.</translation>
+    </message>
+    <message>
+      <source>Last read %1</source>
+      <translation>Zuletzt gelesen %1</translation>
+    </message>
+    <message>
+      <source>Not read yet</source>
+      <translation>Noch nicht gelesen</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Scanner</translation>
+    </message>
+    <message>
+      <source>(Livox AVIA only)</source>
+      <translation>(nur Livox AVIA)</translation>
+    </message>
+    <message>
+      <source>Non-rep.</source>
+      <translation>Nicht rep.</translation>
+    </message>
+    <message>
+      <source>Repetitive</source>
+      <translation>Repetitiv</translation>
+    </message>
+    <message>
+      <source>Not available on %1 (Hesai XT32M2X) — shown disabled. Enabled for Mapper+ OEM.</source>
+      <translation>Nicht verfügbar auf %1 (Hesai XT32M2X) – deaktiviert angezeigt. Aktiviert für Mapper+ OEM.</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Modell</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Chosen in Connection — the serial protocol has no model query, so unsupported items are disabled.</source>
+      <translation>In Verbindung ausgewählt – das serielle Protokoll verfügt über keine Modellabfrage, daher sind nicht unterstützte Elemente deaktiviert.</translation>
+    </message>
+    <message>
+      <source>Embedded camera</source>
+      <translation>Eingebettete Kamera</translation>
+    </message>
+    <message>
+      <source>m</source>
+      <translation>m</translation>
+    </message>
+    <message>
+      <source>Start immediately (−1)</source>
+      <translation>Sofort starten (−1)</translation>
+    </message>
+    <message>
+      <source>s</source>
+      <translation>s</translation>
+    </message>
+    <message>
+      <source>Start height is measured from the acquisition start. "Every" unit follows the trigger (s or m).</source>
+      <translation>Die Starthöhe wird vom Beginn der Erfassung an gemessen. „Jede“ Einheit folgt dem Auslöser (s oder m).</translation>
+    </message>
+    <message>
+      <source>Read-only — Set Parameter is not supported by the companion board yet. Values shown are read from the LiDAR.</source>
+      <translation>Schreibgeschützt – Set Parameter wird vom Companion Board noch nicht unterstützt. Die angezeigten Werte werden vom LiDAR gelesen.</translation>
+    </message>
+    <message>
+      <source>Read-only while acquisition is running — the LiDAR rejects Set Parameter (0x01). Stop acquisition first.</source>
+      <translation>Während der Erfassung schreibgeschützt – der LiDAR lehnt Set Parameter (0x01) ab. Stoppen Sie zuerst die Akquise.</translation>
+    </message>
+    <message>
+      <source>Set failed: %1</source>
+      <translation>Festlegen fehlgeschlagen: %1</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Bewerben…</translation>
+    </message>
+    <message>
+      <source>1 change</source>
+      <translation>1 Änderung</translation>
+    </message>
+    <message>
+      <source>%1 changes</source>
+      <translation>%1 ändert sich</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Bewerben</translation>
+    </message>
+    <message>
+      <source>Current values (read-back)</source>
+      <translation>Aktuelle Werte (Rücklesen)</translation>
+    </message>
+    <message>
+      <source>On</source>
+      <translation>Auf</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Aus</translation>
+    </message>
+    <message>
+      <source>n/a</source>
+      <translation>n/a</translation>
+    </message>
+    <message>
+      <source>Non-repetitive</source>
+      <translation>Nicht repetitiv</translation>
+    </message>
+    <message>
+      <source>Read again</source>
+      <translation>Lesen Sie noch einmal</translation>
+    </message>
+    <message>
+      <source>Last sent: %1</source>
+      <translation>Zuletzt gesendet: %1</translation>
+    </message>
+    <message>
+      <source>Last reply: %1</source>
+      <translation>Letzte Antwort: %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarSetupView</name>
+    <message>
+      <source>Connection</source>
+      <translation>Verbindung</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Einstellungen</translation>
+    </message>
+    <message>
+      <source>Device</source>
+      <translation>Gerät</translation>
+    </message>
+  </context>
+  <context>
+    <name>APMMissionComponent</name>
+    <message>
+      <source>Current value: MIS_OPTIONS = —</source>
+      <translation>Aktueller Wert: MIS_OPTIONS = —</translation>
+    </message>
+    <message>
+      <source>Current value: MIS_OPTIONS = %1 (bit0 = %2, bit2 = %3)</source>
+      <translation>Aktueller Wert: MIS_OPTIONS = %1 (Bit0 = %2, Bit2 = %3)</translation>
+    </message>
+    <message>
+      <source>Current value: MIS_OPTIONS = %1 (bit0 = %2)</source>
+      <translation>Aktueller Wert: MIS_OPTIONS = %1 (Bit0 = %2)</translation>
+    </message>
+    <message>
+      <source>Clear mission on reboot</source>
+      <translation>Mission beim Neustart löschen</translation>
+    </message>
+    <message>
+      <source>MIS_OPTIONS bit0 · Clear Mission on reboot</source>
+      <translation>MIS_OPTIONS bit0 · Mission beim Neustart löschen</translation>
+    </message>
+    <message>
+      <source>Cannot be changed while armed.</source>
+      <translation>Kann bei aktiviertem Antrieb nicht geändert werden.</translation>
+    </message>
+    <message>
+      <source>The change takes effect after the next reboot.</source>
+      <translation>Die Änderung wird nach dem nächsten Neustart wirksam.</translation>
+    </message>
+    <message>
+      <source>Continue mission after landing</source>
+      <translation>Setzen Sie die Mission nach der Landung fort</translation>
+    </message>
+    <message>
+      <source>MIS_OPTIONS bit2 · ContinueAfterLand</source>
+      <translation>MIS_OPTIONS bit2 · ContinueAfterLand</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Anwenden</translation>
+    </message>
+    <message>
+      <source>Applied.</source>
+      <translation>Angewandt.</translation>
+    </message>
+    <message>
+      <source>Clear mission on reboot takes effect after the next reboot.</source>
+      <translation>Die Löschmission beim Neustart wird erst nach dem nächsten Neustart wirksam.</translation>
+    </message>
+    <message>
+      <source>Continue after land takes effect on the next landing.</source>
+      <translation>Die Fortsetzung nach der Landung gilt ab der nächsten Landung.</translation>
+    </message>
+    <message>
+      <source>Failed to apply the setting. The previous value has been restored.</source>
+      <translation>Die Einstellung konnte nicht angewendet werden. Der vorherige Wert wurde wiederhergestellt.</translation>
+    </message>
+    <message>
+      <source>Could not read MIS_OPTIONS.</source>
+      <translation>MIS_OPTIONS konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+      <source>Mission</source>
+      <translation>Mission</translation>
+    </message>
+    <message>
+      <source>Mission options control whether the stored mission is cleared on reboot. The change takes effect after the next reboot.</source>
+      <translation>Die Missionsoptionen steuern, ob die gespeicherte Mission beim Neustart gelöscht wird. Die Änderung wird nach dem nächsten Neustart wirksam.</translation>
+    </message>
+    <message>
+      <source>ON: The stored mission is cleared when the vehicle reboots. Re-upload the mission after a reboot.
+OFF: The previous mission is retained after reboot. Verify the mission before starting it.</source>
+      <translation>EIN: Die gespeicherte Mission wird beim Neustart des Fluggeräts gelöscht. Laden Sie die Mission nach dem Neustart erneut hoch.
+AUS: Die bisherige Mission bleibt nach dem Neustart erhalten. Prüfen Sie die Mission vor dem Start.</translation>
+    </message>
+    <message>
+      <source>ON: If the next item after landing is a takeoff, the mission continues.
+OFF: After landing, the vehicle disarms and the mission stops.</source>
+      <translation>EIN: Ist der nächste Missionspunkt nach der Landung ein Start, wird die Mission fortgesetzt.
+AUS: Nach der Landung wird der Antrieb deaktiviert und die Mission beendet.</translation>
+    </message>
+  </context>
+  <context>
+    <name>MapsSettings</name>
+    <message>
+      <source>Map</source>
+      <translation>Karte</translation>
+    </message>
+    <message>
+      <source>Provider</source>
+      <translation>Anbieter</translation>
+    </message>
+    <message>
+      <source>Type</source>
+      <translation>Typ</translation>
+    </message>
+    <message>
+      <source>Elevation Provider</source>
+      <translation>Höhenanbieter</translation>
+    </message>
+    <message>
+      <source>Offline Maps</source>
+      <translation>Offline-Karten</translation>
+    </message>
+    <message>
+      <source>Download map tiles for use when offline</source>
+      <translation>Laden Sie Kartenkacheln herunter, um sie offline zu verwenden</translation>
+    </message>
+    <message>
+      <source>tiles</source>
+      <translation>Fliesen</translation>
+    </message>
+    <message>
+      <source>Edit</source>
+      <translation>Bearbeiten</translation>
+    </message>
+    <message>
+      <source>Add New Set</source>
+      <translation>Neuen Satz hinzufügen</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>Hinzufügen</translation>
+    </message>
+    <message>
+      <source>Import Map Tiles</source>
+      <translation>Kartenkacheln importieren</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>Importieren</translation>
+    </message>
+    <message>
+      <source>Export Map Tiles</source>
+      <translation>Kartenkacheln exportieren</translation>
+    </message>
+    <message>
+      <source>Export</source>
+      <translation>Exportieren</translation>
+    </message>
+    <message>
+      <source>Tokens</source>
+      <translation>Token</translation>
+    </message>
+    <message>
+      <source>Allows access to additional providers</source>
+      <translation>Ermöglicht den Zugriff auf zusätzliche Anbieter</translation>
+    </message>
+    <message>
+      <source>Mapbox</source>
+      <translation>Kartenbox</translation>
+    </message>
+    <message>
+      <source>Esri</source>
+      <translation>Esri</translation>
+    </message>
+    <message>
+      <source>VWorld</source>
+      <translation>VWelt</translation>
+    </message>
+    <message>
+      <source>To enable VWorld maps, enter your access token.</source>
+      <translation>Um VWorld-Karten zu aktivieren, geben Sie Ihr Zugriffstoken ein.</translation>
+    </message>
+    <message>
+      <source>Mapbox Login</source>
+      <translation>Mapbox-Anmeldung</translation>
+    </message>
+    <message>
+      <source>Account</source>
+      <translation>Konto</translation>
+    </message>
+    <message>
+      <source>Map Style</source>
+      <translation>Kartenstil</translation>
+    </message>
+    <message>
+      <source>Custom Map URL</source>
+      <translation>Benutzerdefinierte Karten-URL</translation>
+    </message>
+    <message>
+      <source>URL with {x} {y} {z} or {zoom} substitutions</source>
+      <translation>URL mit {x} {y} {z} oder {zoom}-Ersetzungen</translation>
+    </message>
+    <message>
+      <source>Server URL</source>
+      <translation>Server-URL</translation>
+    </message>
+    <message>
+      <source>Tile Cache</source>
+      <translation>Kachel-Cache</translation>
+    </message>
+    <message>
+      <source>Max disk cache</source>
+      <translation>Maximaler Festplatten-Cache</translation>
+    </message>
+    <message>
+      <source>MB</source>
+      <translation>MB</translation>
+    </message>
+    <message>
+      <source>Max memory cache</source>
+      <translation>Maximaler Speichercache</translation>
+    </message>
+  </context>
+  <context>
+    <name>PayloadSettings</name>
+    <message>
+      <source>Payload</source>
+      <translation>Nutzlast</translation>
+    </message>
+    <message>
+      <source>Select a payload type and its IP address, then Connect.</source>
+      <translation>Wählen Sie einen Nutzlasttyp und seine IP-Adresse aus und klicken Sie dann auf „Verbinden“.</translation>
+    </message>
+    <message>
+      <source>Payload type</source>
+      <translation>Nutzlasttyp</translation>
+    </message>
+    <message>
+      <source>Gremsy Lynx</source>
+      <translation>Gremsy Lynx</translation>
+    </message>
+    <message>
+      <source>NextVision DragonEye2</source>
+      <translation>NextVision DragonEye2</translation>
+    </message>
+    <message>
+      <source>IP address</source>
+      <translation>IP-Adresse</translation>
+    </message>
+    <message>
+      <source>Disconnect</source>
+      <translation>Trennen</translation>
+    </message>
+    <message>
+      <source>Connect</source>
+      <translation>Verbinden</translation>
+    </message>
+    <message>
+      <source>Connected</source>
+      <translation>Verbunden</translation>
+    </message>
+    <message>
+      <source>Connecting…</source>
+      <translation>Verbinden…</translation>
+    </message>
+    <message>
+      <source>Cannot connect</source>
+      <translation>Es kann keine Verbindung hergestellt werden</translation>
+    </message>
+    <message>
+      <source>Not connected</source>
+      <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+      <source>RTSP: </source>
+      <translation>RTSP:</translation>
+    </message>
+    <message>
+      <source>Attitude   Pitch %1°   Yaw %2°</source>
+      <translation>Fluglage, Neigung %1°, Gier %2°</translation>
+    </message>
+    <message>
+      <source>Gimbal control  (also controllable by USB joystick from any screen)</source>
+      <translation>Gimbal-Steuerung (auch per USB-Joystick von jedem Bildschirm aus steuerbar)</translation>
+    </message>
+    <message>
+      <source>UP</source>
+      <translation>UP</translation>
+    </message>
+    <message>
+      <source>LEFT</source>
+      <translation>LINKS</translation>
+    </message>
+    <message>
+      <source>STOP</source>
+      <translation>STOP</translation>
+    </message>
+    <message>
+      <source>RIGHT</source>
+      <translation>RICHTIG</translation>
+    </message>
+    <message>
+      <source>DOWN</source>
+      <translation>RUNTER</translation>
+    </message>
+    <message>
+      <source>Camera control</source>
+      <translation>Kamerasteuerung</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>Zuhause</translation>
+    </message>
+    <message>
+      <source>Zoom In</source>
+      <translation>Vergrößern</translation>
+    </message>
+    <message>
+      <source>Zoom Out</source>
+      <translation>Herauszoomen</translation>
+    </message>
+    <message>
+      <source>Snapshot</source>
+      <translation>Schnappschuss</translation>
+    </message>
+    <message>
+      <source>Record</source>
+      <translation>Aufnahme</translation>
+    </message>
+    <message>
+      <source>Stop Record</source>
+      <translation>Aufzeichnung stoppen</translation>
+    </message>
+  </context>
+  <context>
+    <name>UASWarning</name>
+    <message>
+      <source>PreArm: Compass not calibrated</source>
+      <translation>Vor dem Start: Kompass nicht kalibriert</translation>
     </message>
   </context>
 </TS>
