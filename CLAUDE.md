@@ -550,6 +550,12 @@ Reply to the user in Korean unless they write in English.
    for the drone) / V17-b (log download on vehicle change) fixed, ad27fcb60..d9e8ed0bc, Figma note 674:8108. Local, not
    pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Pushed, tag `simple_ui_v1_2026120801` (40a394b8f) CI green
    = current test build. Code-review round 8 (max) = Fail 15.
+20. (2026-12-08) Code-review round 10 = full backlog (max, all findings; user method: shrink this list, later findings
+   = "new" vs "existing"): 40 important, 14 pre_existing, 65 nits; `aqgc-build/reviews/code-review-max-2026-12-08-round10/`
+   backlog.json. User decisions: S60 may change parameters in flight (speed etc.) but only after a warning + confirm;
+   signed replay must be dropped (per-stream timestamp); per-drone keys (option (나)) also tell drones apart by board id
+   + key, so a second drone with the same system id is blocked (RF pairing makes it unlikely). Order: group 4 (signing
+   and drone identity) first, then the other groups by class.
 19. (2026-12-08) After round 9 (user): product scope set (one drone, TCP / PX4 low, forgery within signing); second drone
    refused with a warning toast (e2d497f6f, cb61a4847); AA key: no CI key, S46 only, AA host over HTTPS only
    (478b8113b, e6a55e668). Next: #13 pairing key (user decision), then round-9 fixes by class. Local, not pushed.
