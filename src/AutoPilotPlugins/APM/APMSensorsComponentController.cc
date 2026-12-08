@@ -230,6 +230,14 @@ void APMSensorsComponentController::_resetInternalState(void)
 
 void APMSensorsComponentController::_stopCalibration(APMSensorsComponentController::StopCalibrationCode code)
 {
+    // ArduCopter leaves CompassMot (motors armed, throttle passed through, failsafes off) only on a COMMAND_ACK from
+    // the GCS: every way out of it sends that ACK, also a failure or a timeout (code review 10 #33). A drone that
+    // already ended ignores it.
+    if (_calTypeInProgress == CalTypeCompassMot && _vehicleAlive) {
+        for (int i = 0; i < 3; i++) {
+            _sendCalibrationAck();
+        }
+    }
     _answerTimer.stop();
     _motStopTimer.stop();
     _motStopping = false;
@@ -749,11 +757,17 @@ void APMSensorsComponentController::_handleCommandAck(mavlink_message_t& message
                 qCDebug(APMSensorsComponentControllerLog) << "Calibration start refused, type" << _calTypeInProgress << "result" << commandAck.result;
                 _appendStatusLog(tr("The vehicle refused to start the calibration."));
                 _stopCalibration(StopCalibrationFailed);
-            } else if (_calTypeInProgress == CalTypeCompassMot) {
-                // CompassMot answers only at its end: a failure there must not be left to Next, which means success
+            } else if (_calTypeInProgress == CalTypeCompassMot
+                       && (commandAck.result == MAV_RESULT_FAILED || commandAck.result == MAV_RESULT_DENIED
+                           || commandAck.result == MAV_RESULT_UNSUPPORTED)) {
+                // CompassMot answers only at its end: a failure there must not be left to Next, which means success.
+                // Other results (TEMPORARILY_REJECTED, a late answer to another 241 such as the RC calibration's) do
+                // not end it (code review 10 #33); _stopCalibration sends the end ACK in any case.
                 qCDebug(APMSensorsComponentControllerLog) << "CompassMot failed, result" << commandAck.result;
                 _appendStatusLog(tr("Failed"));
                 _stopCalibration(StopCalibrationFailed);
+            } else if (_calTypeInProgress == CalTypeCompassMot) {
+                qCDebug(APMSensorsComponentControllerLog) << "CompassMot: answer ignored, result" << commandAck.result;
             }
         }
     }
