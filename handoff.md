@@ -243,6 +243,8 @@
   - Tuleap(2026-12-08): #27680은 원인 정정 Resolved 코멘트(상태 In QA 그대로), #40942·#40943·#40944·#40945·#40947은
     New → In Progress(Close Date 2026-12-08, 상태 코멘트 필수) → In QA + Resolved 코멘트 7항목(한/영). `fixed_in`은 아직
     BT02(#37569)로 잘못 걸려 있음 → 다음 이미지 티켓 때 Integrator가 고침. 코멘트의 커밋은 push 전.
+  - #9570(EasyGripper 신규 설치 기본 버튼 배정, Show Stopper): 이미 적용 → In QA + 코멘트. `747a14d75`(키 코드 기본 배정, BT03) +
+    PR #338 `bfabf5b1c`(Picture/Record·다이얼·R3 모드 전환). 리뷰 수정 뒤 EasyGripper + R3 재확인은 아직.
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
