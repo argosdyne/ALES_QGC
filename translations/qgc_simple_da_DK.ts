@@ -1948,6 +1948,10 @@
         <source>The drone does not report the battery level — check the battery yourself before take-off</source>
         <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
     </message>
+    <message>
+        <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
+        <translation>Strømmen er tændt, men stationen leverer 0 W — kontrollér interlock, nødstop og kabel</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3207,6 +3211,10 @@
     <message>
         <source>Very weak</source>
         <translation>Meget svagt</translation>
+    </message>
+    <message>
+        <source>No power delivered</source>
+        <translation>Ingen strøm leveret</translation>
     </message>
 </context>
 <context>
@@ -5095,6 +5103,10 @@
         <source>The station does not report the torque. ‹ sets 0, › sets 1 of 10.</source>
         <translation>Stationen melder ikke momentet. ‹ sætter 0, › sætter 1 af 10.</translation>
     </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>Tændt · 0 W leveret</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCameraRail</name>
@@ -5319,6 +5331,10 @@
     <message>
         <source>alarm %1 m</source>
         <translation>alarm %1 m</translation>
+    </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>Tændt · 0 W leveret</translation>
     </message>
 </context>
 <context>
@@ -6572,6 +6588,18 @@
     <message>
         <source>Reset to reference</source>
         <translation>Nulstil til reference</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
+    </message>
+    <message>
+        <source>In flight: set %1 from %2 to %3 now? The drone uses it at once.</source>
+        <translation>Under flyvning: sæt %1 fra %2 til %3 nu? Dronen bruger værdien med det samme.</translation>
+    </message>
+    <message>
+        <source>Send now</source>
+        <translation>Send nu</translation>
     </message>
 </context>
 <context>
@@ -8597,10 +8625,6 @@
         <translation>Lille udslag på: %1. Bevæg den til begge yderpunkter.</translation>
     </message>
     <message>
-        <source>Minimum · centre · maximum. The throttle centre is its minimum.</source>
-        <translation>Minimum · midte · maksimum. Gassens midte er dens minimum.</translation>
-    </message>
-    <message>
         <source>The drone is armed. Stop the motors first.</source>
         <translation>Dronen er armeret. Stop motorerne først.</translation>
     </message>
@@ -8627,6 +8651,14 @@
     <message>
         <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
         <translation>Dronen svarede ikke, så den kan stadig armere. Kontrollér forbindelsen, luk og åbn igen.</translation>
+    </message>
+    <message>
+        <source>Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.</source>
+        <translation>Ikke gemt: %1 var ikke i midten i trin 1. Start forfra med pindene i midten.</translation>
+    </message>
+    <message>
+        <source>Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).</source>
+        <translation>Minimum · midte · maksimum. Gassens midte er dens minimum; kontakter og drejeknapper beholder deres midte (—).</translation>
     </message>
 </context>
 <context>
@@ -8907,10 +8939,6 @@
         <translation>ikke på dronen</translation>
     </message>
     <message>
-        <source>This file is from another drone. Tick only the values you are sure about.</source>
-        <translation>Denne fil er fra en anden drone. Sæt kun flueben ved de værdier, du er sikker på.</translation>
-    </message>
-    <message>
         <source>The drone uses the new values at once. Check the flight with care after loading.</source>
         <translation>Dronen bruger de nye værdier straks. Testflyv forsigtigt efter indlæsning.</translation>
     </message>
@@ -8946,16 +8974,20 @@
         </translation>
     </message>
     <message>
-        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
-        <translation>Filen er fra en anden drone af denne type. Dens kalibreringsværdier er ikke markeret: de hører til den drone.</translation>
-    </message>
-    <message>
-        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
-        <translation>Filen angiver ikke, hvilken drone den er fra. Kalibreringsværdier er ikke markeret: markér dem kun for denne drone.</translation>
-    </message>
-    <message>
         <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
         <translation>Antal for geofence, samlepunkter og mission er ikke markeret: de sættes, når zoner eller en mission sendes.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone or frame. Nothing is ticked: tick only the values you are sure about.</source>
+        <translation>Filen er fra en anden drone eller ramme. Intet er markeret: markér kun de værdier, du er sikker på.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
+        <translation>Filen er fra en anden drone. Dens kalibreringsværdier og dens tuning-, motor-, batteri-, failsafe- og hegnværdier er ikke markeret: en anden model kan have brug for andre værdier.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
+        <translation>Filen siger ikke, hvilken drone den er fra. Kalibrerings-, tuning-, motor-, batteri-, failsafe- og hegnværdier er ikke markeret: markér dem kun for denne drone.</translation>
     </message>
 </context>
 <context>

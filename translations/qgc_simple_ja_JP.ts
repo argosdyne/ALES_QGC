@@ -1947,6 +1947,10 @@
         <source>The drone does not report the battery level — check the battery yourself before take-off</source>
         <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
     </message>
+    <message>
+        <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
+        <translation>電源はオンですが、ステーションの供給は 0 W です — インターロック、非常停止、ケーブルを確認してください</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3206,6 +3210,10 @@
     <message>
         <source>Very weak</source>
         <translation>非常に弱</translation>
+    </message>
+    <message>
+        <source>No power delivered</source>
+        <translation>電力供給なし</translation>
     </message>
 </context>
 <context>
@@ -5093,6 +5101,10 @@
         <source>The station does not report the torque. ‹ sets 0, › sets 1 of 10.</source>
         <translation>ステーションはトルクを報告しません。‹ で 0、› で 10 段階中 1 に設定します。</translation>
     </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>オン · 0 W 供給</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCameraRail</name>
@@ -5317,6 +5329,10 @@
     <message>
         <source>alarm %1 m</source>
         <translation>アラーム %1 m</translation>
+    </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>オン · 0 W 供給</translation>
     </message>
 </context>
 <context>
@@ -6570,6 +6586,18 @@
     <message>
         <source>Reset to reference</source>
         <translation>基準値に戻す</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
+    </message>
+    <message>
+        <source>In flight: set %1 from %2 to %3 now? The drone uses it at once.</source>
+        <translation>飛行中: %1 を %2 から %3 に今変更しますか？ドローンはすぐに適用します。</translation>
+    </message>
+    <message>
+        <source>Send now</source>
+        <translation>今すぐ送信</translation>
     </message>
 </context>
 <context>
@@ -8591,10 +8619,6 @@
         <translation>範囲が狭い：%1。両端まで動かしてください。</translation>
     </message>
     <message>
-        <source>Minimum · centre · maximum. The throttle centre is its minimum.</source>
-        <translation>最小 · 中央 · 最大。スロットルの中央は最小値です。</translation>
-    </message>
-    <message>
         <source>The drone is armed. Stop the motors first.</source>
         <translation>機体はアームされています。先にモーターを停止してください。</translation>
     </message>
@@ -8621,6 +8645,14 @@
     <message>
         <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
         <translation>機体が応答しないため、アームできる状態です。接続を確認してから閉じて開き直してください。</translation>
+    </message>
+    <message>
+        <source>Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.</source>
+        <translation>保存されていません: ステップ 1 で %1 が中央にありませんでした。スティックを中央にしてやり直してください。</translation>
+    </message>
+    <message>
+        <source>Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).</source>
+        <translation>最小 · 中央 · 最大。スロットルの中央は最小値です。スイッチとノブは元の中央を保ちます (—)。</translation>
     </message>
 </context>
 <context>
@@ -8898,10 +8930,6 @@
         <translation>機体にない</translation>
     </message>
     <message>
-        <source>This file is from another drone. Tick only the values you are sure about.</source>
-        <translation>このファイルは別の機体のものです。確実な値だけにチェックを入れてください。</translation>
-    </message>
-    <message>
         <source>The drone uses the new values at once. Check the flight with care after loading.</source>
         <translation>機体はすぐに新しい値を使います。読込後は慎重に飛行を確認してください。</translation>
     </message>
@@ -8936,16 +8964,20 @@
         </translation>
     </message>
     <message>
-        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
-        <translation>このファイルは同じ機種の別の機体のものです。キャリブレーション値はその機体の値のため、チェックしていません。</translation>
-    </message>
-    <message>
-        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
-        <translation>このファイルがどの機体のものか分かりません。キャリブレーション値はチェックしていません。この機体のファイルの場合だけチェックしてください。</translation>
-    </message>
-    <message>
         <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
         <translation>フェンス・ラリーポイント・ミッションの個数はチェックしていません: ゾーンやミッションを送信するときに決まります。</translation>
+    </message>
+    <message>
+        <source>This file is from another drone or frame. Nothing is ticked: tick only the values you are sure about.</source>
+        <translation>別のドローンまたはフレームのファイルです。何も選択されていません: 確かな値だけを選択してください。</translation>
+    </message>
+    <message>
+        <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
+        <translation>別のドローンのファイルです。キャリブレーション値と、チューニング・モーター・バッテリー・フェイルセーフ・フェンスの値は選択されていません: 別の機種には別の値が必要な場合があります。</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
+        <translation>どのドローンのファイルか分かりません。キャリブレーション・チューニング・モーター・バッテリー・フェイルセーフ・フェンスの値は選択されていません: このドローンの値である場合だけ選択してください。</translation>
     </message>
 </context>
 <context>

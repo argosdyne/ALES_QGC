@@ -1947,6 +1947,10 @@
         <source>The drone does not report the battery level — check the battery yourself before take-off</source>
         <translation>Drone không báo mức pin — hãy tự kiểm tra pin trước khi cất cánh</translation>
     </message>
+    <message>
+        <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
+        <translation>Nguồn đang bật nhưng trạm cấp 0 W — kiểm tra khóa liên động, dừng khẩn cấp và cáp</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3206,6 +3210,10 @@
     <message>
         <source>Very weak</source>
         <translation>Rất yếu</translation>
+    </message>
+    <message>
+        <source>No power delivered</source>
+        <translation>Không cấp điện</translation>
     </message>
 </context>
 <context>
@@ -5093,6 +5101,10 @@
         <source>The station does not report the torque. ‹ sets 0, › sets 1 of 10.</source>
         <translation>Trạm không báo mô-men. ‹ đặt 0, › đặt 1 trên 10.</translation>
     </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>Bật · cấp 0 W</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCameraRail</name>
@@ -5317,6 +5329,10 @@
     <message>
         <source>alarm %1 m</source>
         <translation>báo động %1 m</translation>
+    </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>Bật · cấp 0 W</translation>
     </message>
 </context>
 <context>
@@ -6570,6 +6586,18 @@
     <message>
         <source>Reset to reference</source>
         <translation>Đặt về giá trị tham chiếu</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
+    </message>
+    <message>
+        <source>In flight: set %1 from %2 to %3 now? The drone uses it at once.</source>
+        <translation>Đang bay: đổi %1 từ %2 thành %3 ngay? Drone áp dụng ngay lập tức.</translation>
+    </message>
+    <message>
+        <source>Send now</source>
+        <translation>Gửi ngay</translation>
     </message>
 </context>
 <context>
@@ -8591,10 +8619,6 @@
         <translation>Dải quá hẹp ở: %1. Di chuyển tới cả hai đầu.</translation>
     </message>
     <message>
-        <source>Minimum · centre · maximum. The throttle centre is its minimum.</source>
-        <translation>Thấp nhất · giữa · cao nhất. Giá trị giữa của ga là giá trị thấp nhất.</translation>
-    </message>
-    <message>
         <source>The drone is armed. Stop the motors first.</source>
         <translation>Drone đang khởi động động cơ. Hãy tắt động cơ trước.</translation>
     </message>
@@ -8621,6 +8645,14 @@
     <message>
         <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
         <translation>Drone không phản hồi nên vẫn có thể khởi động động cơ. Hãy kiểm tra kết nối, rồi đóng và mở lại.</translation>
+    </message>
+    <message>
+        <source>Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.</source>
+        <translation>Chưa lưu: ở bước 1, %1 không ở giữa. Hãy bắt đầu lại với cần điều khiển ở giữa.</translation>
+    </message>
+    <message>
+        <source>Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).</source>
+        <translation>Tối thiểu · giữa · tối đa. Điểm giữa của ga là giá trị tối thiểu; công tắc và núm xoay giữ điểm giữa cũ (—).</translation>
     </message>
 </context>
 <context>
@@ -8898,10 +8930,6 @@
         <translation>không có trên drone</translation>
     </message>
     <message>
-        <source>This file is from another drone. Tick only the values you are sure about.</source>
-        <translation>Tệp này từ drone khác. Chỉ đánh dấu các giá trị bạn chắc chắn.</translation>
-    </message>
-    <message>
         <source>The drone uses the new values at once. Check the flight with care after loading.</source>
         <translation>Drone dùng giá trị mới ngay. Bay kiểm tra cẩn thận sau khi tải.</translation>
     </message>
@@ -8936,16 +8964,20 @@
         </translation>
     </message>
     <message>
-        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
-        <translation>Tệp này của một drone khác cùng loại. Các giá trị hiệu chỉnh không được chọn: chúng thuộc về drone đó.</translation>
-    </message>
-    <message>
-        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
-        <translation>Tệp không cho biết là của drone nào. Các giá trị hiệu chỉnh không được chọn: chỉ chọn nếu là của drone này.</translation>
-    </message>
-    <message>
         <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
         <translation>Chưa chọn số lượng geofence, điểm tập kết và nhiệm vụ: chúng được đặt khi gửi vùng hoặc nhiệm vụ.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone or frame. Nothing is ticked: tick only the values you are sure about.</source>
+        <translation>Tệp này từ drone hoặc khung khác. Không giá trị nào được chọn: chỉ chọn những giá trị bạn chắc chắn.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
+        <translation>Tệp này từ drone khác. Giá trị hiệu chuẩn và giá trị tinh chỉnh, động cơ, pin, an toàn sự cố và hàng rào không được chọn: mẫu khác có thể cần giá trị khác.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
+        <translation>Tệp này không cho biết từ drone nào. Giá trị hiệu chuẩn, tinh chỉnh, động cơ, pin, an toàn sự cố và hàng rào không được chọn: chỉ chọn nếu chúng thuộc drone này.</translation>
     </message>
 </context>
 <context>

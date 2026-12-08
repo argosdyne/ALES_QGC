@@ -1948,6 +1948,10 @@
         <source>The drone does not report the battery level — check the battery yourself before take-off</source>
         <translation>O drone não informa o nível da bateria — verifique você mesmo a bateria antes de decolar</translation>
     </message>
+    <message>
+        <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
+        <translation>A energia está ligada, mas a estação fornece 0 W — verifique o intertravamento, a parada de emergência e o cabo</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3207,6 +3211,10 @@
     <message>
         <source>Very weak</source>
         <translation>Muito fraco</translation>
+    </message>
+    <message>
+        <source>No power delivered</source>
+        <translation>Sem energia fornecida</translation>
     </message>
 </context>
 <context>
@@ -5095,6 +5103,10 @@
         <source>The station does not report the torque. ‹ sets 0, › sets 1 of 10.</source>
         <translation>A estação não informa o torque. ‹ define 0, › define 1 de 10.</translation>
     </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>Ligado · 0 W fornecidos</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCameraRail</name>
@@ -5319,6 +5331,10 @@
     <message>
         <source>alarm %1 m</source>
         <translation>alarme %1 m</translation>
+    </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>Ligado · 0 W fornecidos</translation>
     </message>
 </context>
 <context>
@@ -6572,6 +6588,18 @@
     <message>
         <source>Reset to reference</source>
         <translation>Redefinir para a referência</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Salvando no drone…</translation>
+    </message>
+    <message>
+        <source>In flight: set %1 from %2 to %3 now? The drone uses it at once.</source>
+        <translation>Em voo: alterar %1 de %2 para %3 agora? O drone aplica na hora.</translation>
+    </message>
+    <message>
+        <source>Send now</source>
+        <translation>Enviar agora</translation>
     </message>
 </context>
 <context>
@@ -8597,10 +8625,6 @@
         <translation>Faixa pequena em: %1. Mova até os dois extremos.</translation>
     </message>
     <message>
-        <source>Minimum · centre · maximum. The throttle centre is its minimum.</source>
-        <translation>Mínimo · centro · máximo. O centro do acelerador é o mínimo dele.</translation>
-    </message>
-    <message>
         <source>The drone is armed. Stop the motors first.</source>
         <translation>O drone está armado. Pare os motores primeiro.</translation>
     </message>
@@ -8627,6 +8651,14 @@
     <message>
         <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
         <translation>O drone não respondeu e ainda pode armar. Verifique a conexão, feche e abra de novo.</translation>
+    </message>
+    <message>
+        <source>Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.</source>
+        <translation>Não salvo: %1 não estava no centro na etapa 1. Comece de novo com os sticks centralizados.</translation>
+    </message>
+    <message>
+        <source>Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).</source>
+        <translation>Mínimo · centro · máximo. O centro do acelerador é o seu mínimo; chaves e botões giratórios mantêm o centro (—).</translation>
     </message>
 </context>
 <context>
@@ -8907,10 +8939,6 @@
         <translation>não está no drone</translation>
     </message>
     <message>
-        <source>This file is from another drone. Tick only the values you are sure about.</source>
-        <translation>Este arquivo é de outro drone. Marque só os valores de que você tem certeza.</translation>
-    </message>
-    <message>
         <source>The drone uses the new values at once. Check the flight with care after loading.</source>
         <translation>O drone usa os novos valores na hora. Voe com cuidado após carregar.</translation>
     </message>
@@ -8946,16 +8974,20 @@
         </translation>
     </message>
     <message>
-        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
-        <translation>Este arquivo é de outro drone deste tipo. Os valores de calibração não estão marcados: pertencem àquele drone.</translation>
-    </message>
-    <message>
-        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
-        <translation>O arquivo não indica de qual drone é. Os valores de calibração não estão marcados: marque-os só se forem deste drone.</translation>
-    </message>
-    <message>
         <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
         <translation>Contagens de geocerca, pontos de reunião e missão não marcadas: elas são definidas ao enviar zonas ou uma missão.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone or frame. Nothing is ticked: tick only the values you are sure about.</source>
+        <translation>Este arquivo é de outro drone ou frame. Nada está marcado: marque só os valores de que tem certeza.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
+        <translation>Este arquivo é de outro drone. Os valores de calibração e os de ajuste, motor, bateria, failsafe e cerca não estão marcados: outro modelo pode precisar de outros valores.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
+        <translation>Este arquivo não diz de qual drone é. Os valores de calibração, ajuste, motor, bateria, failsafe e cerca não estão marcados: marque-os só se forem deste drone.</translation>
     </message>
 </context>
 <context>

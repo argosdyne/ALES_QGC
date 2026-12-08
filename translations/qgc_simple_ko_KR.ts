@@ -1947,6 +1947,10 @@
         <source>The drone does not report the battery level — check the battery yourself before take-off</source>
         <translation>드론이 배터리 잔량을 보내지 않음 — 이륙 전에 배터리를 직접 확인하세요</translation>
     </message>
+    <message>
+        <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
+        <translation>전원은 켜져 있지만 스테이션이 0 W를 공급합니다 — 인터록, 비상 정지, 케이블을 확인하세요</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3206,6 +3210,10 @@
     <message>
         <source>Very weak</source>
         <translation>매우 약함</translation>
+    </message>
+    <message>
+        <source>No power delivered</source>
+        <translation>전력 공급 없음</translation>
     </message>
 </context>
 <context>
@@ -5093,6 +5101,10 @@
         <source>The station does not report the torque. ‹ sets 0, › sets 1 of 10.</source>
         <translation>스테이션이 토크 값을 알려 주지 않습니다. ‹는 0단계, ›는 1단계로 설정합니다.</translation>
     </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>켜짐 · 0 W 공급</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCameraRail</name>
@@ -5317,6 +5329,10 @@
     <message>
         <source>alarm %1 m</source>
         <translation>경보 %1 m</translation>
+    </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>켜짐 · 0 W 공급</translation>
     </message>
 </context>
 <context>
@@ -6570,6 +6586,18 @@
     <message>
         <source>Reset to reference</source>
         <translation>기준값으로 되돌리기</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
+    </message>
+    <message>
+        <source>In flight: set %1 from %2 to %3 now? The drone uses it at once.</source>
+        <translation>비행 중: %1을(를) %2에서 %3(으)로 지금 바꿀까요? 드론이 바로 적용합니다.</translation>
+    </message>
+    <message>
+        <source>Send now</source>
+        <translation>지금 보내기</translation>
     </message>
 </context>
 <context>
@@ -8591,10 +8619,6 @@
         <translation>범위가 좁음: %1. 양 끝까지 움직이세요.</translation>
     </message>
     <message>
-        <source>Minimum · centre · maximum. The throttle centre is its minimum.</source>
-        <translation>최소 · 가운데 · 최대. 스로틀의 가운데 값은 최소값입니다.</translation>
-    </message>
-    <message>
         <source>The drone is armed. Stop the motors first.</source>
         <translation>드론 시동이 켜져 있습니다. 먼저 모터를 멈추세요.</translation>
     </message>
@@ -8621,6 +8645,14 @@
     <message>
         <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
         <translation>드론이 응답하지 않아 시동이 걸릴 수 있습니다. 연결을 확인한 뒤 닫고 다시 여세요.</translation>
+    </message>
+    <message>
+        <source>Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.</source>
+        <translation>저장하지 않았습니다: 1단계에서 %1이(가) 가운데에 있지 않았습니다. 스틱을 가운데에 두고 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).</source>
+        <translation>최소 · 가운데 · 최대. 스로틀의 가운데는 최소값입니다. 스위치와 노브는 기존 가운데를 유지합니다(—).</translation>
     </message>
 </context>
 <context>
@@ -8898,10 +8930,6 @@
         <translation>드론에 없음</translation>
     </message>
     <message>
-        <source>This file is from another drone. Tick only the values you are sure about.</source>
-        <translation>다른 드론의 파일입니다. 확실한 값만 선택하세요.</translation>
-    </message>
-    <message>
         <source>The drone uses the new values at once. Check the flight with care after loading.</source>
         <translation>드론은 새 값을 바로 씁니다. 불러온 뒤에는 비행을 조심해서 확인하세요.</translation>
     </message>
@@ -8936,16 +8964,20 @@
         </translation>
     </message>
     <message>
-        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
-        <translation>같은 기종의 다른 드론 파일입니다. 보정값은 그 드론의 값이라 선택하지 않았습니다.</translation>
-    </message>
-    <message>
-        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
-        <translation>어느 드론의 파일인지 알 수 없습니다. 보정값은 선택하지 않았습니다. 이 드론의 파일일 때만 선택하세요.</translation>
-    </message>
-    <message>
         <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
         <translation>펜스 · 집결점 · 미션 개수는 체크하지 않았습니다: 구역이나 미션을 보낼 때 정해집니다.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone or frame. Nothing is ticked: tick only the values you are sure about.</source>
+        <translation>다른 드론 또는 프레임의 파일입니다. 아무 값도 선택하지 않았습니다: 확실한 값만 선택하세요.</translation>
+    </message>
+    <message>
+        <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
+        <translation>다른 드론의 파일입니다. 보정 값과 튜닝·모터·배터리·페일세이프·펜스 값은 선택하지 않았습니다: 다른 기종은 다른 값이 필요할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
+        <translation>어느 드론의 파일인지 알 수 없습니다. 보정·튜닝·모터·배터리·페일세이프·펜스 값은 선택하지 않았습니다: 이 드론의 값일 때만 선택하세요.</translation>
     </message>
 </context>
 <context>

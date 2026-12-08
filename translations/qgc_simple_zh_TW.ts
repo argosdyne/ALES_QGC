@@ -1947,6 +1947,10 @@
         <source>The drone does not report the battery level — check the battery yourself before take-off</source>
         <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
     </message>
+    <message>
+        <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
+        <translation>電源已開啟，但地面站供電為 0 W — 請檢查互鎖、緊急停止與纜線</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3206,6 +3210,10 @@
     <message>
         <source>Very weak</source>
         <translation>極弱</translation>
+    </message>
+    <message>
+        <source>No power delivered</source>
+        <translation>未供電</translation>
     </message>
 </context>
 <context>
@@ -5093,6 +5101,10 @@
         <source>The station does not report the torque. ‹ sets 0, › sets 1 of 10.</source>
         <translation>繫留站不會回報扭力。‹ 設為 0，› 設為 1（共 10 段）。</translation>
     </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>開啟 · 供電 0 W</translation>
+    </message>
 </context>
 <context>
     <name>SimpleCameraRail</name>
@@ -5317,6 +5329,10 @@
     <message>
         <source>alarm %1 m</source>
         <translation>警報 %1 m</translation>
+    </message>
+    <message>
+        <source>On · 0 W delivered</source>
+        <translation>開啟 · 供電 0 W</translation>
     </message>
 </context>
 <context>
@@ -6570,6 +6586,18 @@
     <message>
         <source>Reset to reference</source>
         <translation>重設為參考值</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
+    </message>
+    <message>
+        <source>In flight: set %1 from %2 to %3 now? The drone uses it at once.</source>
+        <translation>飛行中：現在將 %1 從 %2 改為 %3 嗎？無人機會立即套用。</translation>
+    </message>
+    <message>
+        <source>Send now</source>
+        <translation>立即傳送</translation>
     </message>
 </context>
 <context>
@@ -8591,10 +8619,6 @@
         <translation>範圍過小：%1。請推到兩端。</translation>
     </message>
     <message>
-        <source>Minimum · centre · maximum. The throttle centre is its minimum.</source>
-        <translation>最小 · 中間 · 最大。油門的中間值即其最小值。</translation>
-    </message>
-    <message>
         <source>The drone is armed. Stop the motors first.</source>
         <translation>無人機已解鎖。請先停止馬達。</translation>
     </message>
@@ -8621,6 +8645,14 @@
     <message>
         <source>The drone did not answer, so it can still arm. Check the link, then close and open this again.</source>
         <translation>無人機未回應，仍可能解鎖。請檢查連線，然後關閉並重新開啟。</translation>
+    </message>
+    <message>
+        <source>Not saved: %1 was not in the centre at step 1. Start again with the sticks centred.</source>
+        <translation>未儲存：步驟 1 時 %1 不在中間。請將搖桿置中後重新開始。</translation>
+    </message>
+    <message>
+        <source>Minimum · centre · maximum. The throttle centre is its minimum; switches and knobs keep their centre (—).</source>
+        <translation>最小 · 中間 · 最大。油門的中間值為其最小值；開關與旋鈕保留原本的中間值（—）。</translation>
     </message>
 </context>
 <context>
@@ -8898,10 +8930,6 @@
         <translation>無人機上沒有</translation>
     </message>
     <message>
-        <source>This file is from another drone. Tick only the values you are sure about.</source>
-        <translation>此檔案來自其他無人機。請只勾選您確定的數值。</translation>
-    </message>
-    <message>
         <source>The drone uses the new values at once. Check the flight with care after loading.</source>
         <translation>無人機會立即使用新數值。載入後請謹慎確認飛行狀況。</translation>
     </message>
@@ -8936,16 +8964,20 @@
         </translation>
     </message>
     <message>
-        <source>This file is from another drone of this type. Its calibration values are not ticked: they belong to that drone.</source>
-        <translation>此檔案來自同型號的其他無人機。校正值屬於該無人機,未勾選。</translation>
-    </message>
-    <message>
-        <source>This file does not say which drone it is from. Calibration values are not ticked: tick them only for this drone.</source>
-        <translation>無法得知此檔案來自哪架無人機。校正值未勾選:僅在確定是本機時才勾選。</translation>
-    </message>
-    <message>
         <source>Fence, rally point and mission counts are not ticked: they are set when zones or a mission are sent.</source>
         <translation>圍欄、集結點與任務數量未勾選：會在傳送區域或任務時設定。</translation>
+    </message>
+    <message>
+        <source>This file is from another drone or frame. Nothing is ticked: tick only the values you are sure about.</source>
+        <translation>此檔案來自另一架無人機或機架。未勾選任何值：請只勾選您確定的值。</translation>
+    </message>
+    <message>
+        <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
+        <translation>此檔案來自另一架無人機。校準值以及調校、馬達、電池、失效保護與圍欄值未勾選：其他機型可能需要不同的值。</translation>
+    </message>
+    <message>
+        <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
+        <translation>此檔案未註明來自哪架無人機。校準、調校、馬達、電池、失效保護與圍欄值未勾選：僅在確定屬於這架無人機時才勾選。</translation>
     </message>
 </context>
 <context>
