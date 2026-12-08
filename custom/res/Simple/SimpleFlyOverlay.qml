@@ -25,8 +25,10 @@ Item {
     // stopped Go here, and only where the classic showContinueMission allows it (mission confirmed, not on its last
     // item, no Go here in progress). Code review max finding 2: Resume flew the mission out again from a paused
     // failsafe return.
+    // not while the link is lost: the retried command could still arrive late and pull the drone out of a failsafe
+    // return (code review 8 #5)
     readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused
-                                       && !!_guided && _guided.showContinueMission
+                                       && !!_guided && _guided.showContinueMission && !vs.lost
     readonly property real _W:      width
     readonly property real _H:      height
 
@@ -57,7 +59,17 @@ Item {
     }
     readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost
     property int waypointSeq: -1
+    // a map waypoint (own position, on the flight line): not an ROI or a command without position
+    function _isWaypointSeq(seq) {
+        var vi = globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
+        for (var i = 0; vi && i < vi.count; i++) {
+            var it = vi.get(i)
+            if (it && it.sequenceNumber === seq) return it.specifiesCoordinate && !it.isStandaloneCoordinate
+        }
+        return false
+    }
     function openWaypointSheet(seq) {
+        if (!fly._isWaypointSeq(seq)) return
         if (!fly._canSetWaypoint) {
             fly.toast(vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
                                 : qsTr("A mission starts with its take-off: use Start mission"))
@@ -112,6 +124,8 @@ Item {
         target: fly._st
         function onPowerOffConfirmationRequested() { fly.openSheet("tetheroff") }
         function onNoPowerActionRequested(rtl, incident) { fly.tetherRtl = rtl; fly.tetherIncident = incident; fly.openSheet("tethernp") }
+        // refusals (Land / To station / power off / confirm drone) went only to the classic system messages
+        function onActionRefused(reason) { fly.toast(reason, "danger") }
     }
 
     // S51: LiDAR start refused (shown for 10 s)
@@ -140,7 +154,8 @@ Item {
     // Layer rule 1: a critical alert closes confirm sheets; so does a lost link on the ground (nothing can be sent)
     function _closeConfirmSheet() {
         if ((vs.critical || vs.lost) && (fly.sheet === "takeoff" || fly.sheet === "mission" || fly.sheet === "rtl" || fly.sheet === "land"
-                                         || fly.sheet === "gohere" || fly.sheet === "sethome" || fly.sheet === "altitude")) fly.closeSheet()
+                                         || fly.sheet === "gohere" || fly.sheet === "sethome" || fly.sheet === "altitude"
+                                         || fly.sheet === "more")) fly.closeSheet()     // S78 More: hold-to-stop, speed, home (round 8 #5)
         // Go here / change altitude only while flying (not returning, landing or on the ground)
         if (vs.state !== "flying" && (fly.sheet === "gohere" || fly.sheet === "altitude")) fly.closeSheet()
         // ... and only while the classic rules allow them: a mission started from the RC or another GCS keeps the
@@ -364,12 +379,14 @@ Item {
         border.width: 1; border.color: SimpleTheme.lineSoft
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
+        // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
+        function num(x, d, unit) { var n = Number(x); return isFinite(n) ? n.toFixed(d) + unit : "—" }
         readonly property var items: !v ? [] : [
-            { k: qsTr("V.SPEED"),     t: (Number(v.climbRate.value) >= 0 ? "+" : "") + Number(v.climbRate.value).toFixed(1) + " " + v.climbRate.units },
-            { k: qsTr("HEADING"),     t: Math.round(Number(v.heading.rawValue)) + "°" },
-            { k: qsTr("SATS · HDOP"), t: v.gps.count.valueString + " · " + Number(v.gps.hdop.rawValue).toFixed(1) },
-            { k: qsTr("BATTERY"),     t: b ? Number(b.voltage.rawValue).toFixed(1) + " V" : "—" },
-            { k: qsTr("CURRENT"),     t: b ? Number(b.current.rawValue).toFixed(1) + " A" : "—" },
+            { k: qsTr("V.SPEED"),     t: isFinite(Number(v.climbRate.value)) ? (Number(v.climbRate.value) >= 0 ? "+" : "") + num(v.climbRate.value, 1, " " + v.climbRate.units) : "—" },
+            { k: qsTr("HEADING"),     t: num(v.heading.rawValue, 0, "°") },
+            { k: qsTr("SATS · HDOP"), t: v.gps.count.valueString + " · " + num(v.gps.hdop.rawValue, 1, "") },
+            { k: qsTr("BATTERY"),     t: b ? num(b.voltage.rawValue, 1, " V") : "—" },
+            { k: qsTr("CURRENT"),     t: b ? num(b.current.rawValue, 1, " A") : "—" },
             { k: qsTr("TO NEXT WP"),  t: isFinite(Number(v.distanceToNextWP.rawValue)) && Number(v.distanceToNextWP.rawValue) > 0 ? Math.round(Number(v.distanceToNextWP.rawValue)) + " m" : "—" }
         ]
         Grid {
@@ -396,7 +413,9 @@ Item {
         stale: vs.lost
         tether: vs.tethered ? fly._st : null     // S11: CABLE OUT and TENSION instead of DISTANCE and SPEED
         // S38: tap ALTITUDE in flight (not during a mission, return or landing: classic showChangeAlt)
-        altitudeTappable: vs.state === "flying" && !!fly._guided && fly._guided.showChangeAlt
+        // not during a Go here: the altitude change stops the drone while the card still runs, and Stop / Continue then
+        // send the old target with its old height (code review 8 #4); cancel the Go here first
+        altitudeTappable: vs.state === "flying" && !!fly._guided && fly._guided.showChangeAlt && !goCard.active
         onAltitudeClicked: { fly.closeTapMenu(); fly.openSheet("altitude") }
     }
 
@@ -508,6 +527,7 @@ Item {
         visible: active && vs.present && !fly.videoMain
         map: fly._map
         vehicle: fly._veh
+        lost: vs.lost
         onChangeTargetRequested: fly.toast(qsTr("Tap the map to choose a new point"))
         onRefused: fly.toast(qsTr("The drone did not accept Go here. It keeps doing what it was doing."), "danger")
         // chime + voice as well (Tuleap bug #36983); silent when Settings › General › Voice alerts is off
@@ -749,6 +769,8 @@ Item {
             detail: !fly._st ? "" : fly._st.noPowerVehicleNeedsConfirmation
                     ? (_confirm ? qsTr("Is drone %1 the one on this tether? Check it, then confirm. Confirming sends nothing to the drone.").arg(fly._veh.id)
                                 : qsTr("The drone on the tether is not connected. Land it with its own controls."))
+                  : fly._st.noPowerActionSent ? qsTr("Command sent to the drone. Watch it and keep the area below clear.")
+                  : fly._st.noPowerAutoLandFailed ? qsTr("The automatic landing was not sent. Choose Land or To station now.")
                   : fly._st.noPowerFailsafe === 2 ? qsTr("The drone lands by itself. Keep the area below clear.")
                   : fly._st.noPowerFailsafe === 1 ? qsTr("Check the generator and the ground unit. Land if power does not return.")
                   : qsTr("Landing is recommended. Keep the area below clear.")
@@ -862,7 +884,9 @@ Item {
             title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead").arg(_kind).arg(_dist)
             detail: (_z && _z.zoneStatusName !== "" ? _z.zoneStatusName + " · " : "")
                     + (_lvl === 2 ? qsTr("Leave the zone: return home or fly back out.") : qsTr("Turn back or stop."))
-            actionText: _lvl === 2 ? qsTr("Return home") : ""
+            // nothing can be sent while the link is lost (round 8 #5); not while landing or already returning: a battery
+            // failsafe landing must not be turned into a return by a tap (code review 8, cut F4b)
+            actionText: _lvl === 2 && !vs.lost && !vs.landing && !vs.returning ? qsTr("Return home") : ""
             onAction: fly.openSheet("rtl")
         }
         // Battery warning (decision 2026-11-15): flying at 30 % or less shows a banner, not only the orange chip.
@@ -1049,6 +1073,7 @@ Item {
         anchors.centerIn: parent
         seq: fly.waypointSeq
         current: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.currentMissionIndex : -1
+        items: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
         inMission: vs.missionActive
         onCloseRequested: fly.closeSheet()
         onConfirmed: {

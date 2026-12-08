@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-07 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-08 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,7 +199,46 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-07 기준) — 여기부터 시작**
+**0-0. 현재 상태 (2026-12-08 기준) — 여기부터 시작**
+- **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
+  `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
+  - 8차 15건(`38ef66e9f`..`8b590b334`, 한 건 한 커밋; #8·#11, #1·#2·#15는 한 커밋): #12 S39 드론 연결 시 드론 홈만(없으면 주황, 내 V5-b 회귀),
+    #7 CompassMot 페이지 닫힘에도 ACK(V16-b 누락 경로), #4 Go here 중 S38 금지, #5 링크 끊김 중 Resume·Go here 카드·구역 배너·S78 비활성,
+    #6 경로에서 ROI 제외·LOITER_TURNS 반경 팔각형, #3 S39 "펜스와 집결점" 행(파일 열기로 바뀌면 주황), KML 실패 시 미션만 지움,
+    #10 테더 드론 Go here 케이블 경보 길이 밖 거부, #9 S50 배너(명령 보냄 / 자동 착륙 안 보냄) + 거부 사유 빨강 토스트,
+    #13 S86 쓰기 확인 전 재시작 금지·S83 3 확인 뒤에만 완료·S70 pendingWrites로 판단, #8 같은 구역 요청 중복 금지·마지막 적용보다 새 응답 사용,
+    #11 파일로 바꾸면 온라인 요청 중단, #1 페어링된 드론의 서명 없는 비자동조종 컴포넌트는 비행 상태 메시지 거부,
+    #2 페어링 sysid의 다른 키 패킷은 모든 링크에서 거부, #15 Vehicle 제거 시 sysid 잊음(tst_signing 갱신), #14 카메라 로그인은 입력 때 호스트에만.
+  - 잘린 항목(`d98d194a2`..`2a8552335`): RT-4 S39 지면 확인에 측량·스캔 내부 구간, RT-5 S80 짐벌 각도 = 1000(GIMBAL_MANAGER_PITCHYAW),
+    F4b 착륙·귀환 중 구역 배너 Return home 없음, C1 미션 시작 지연 중 취소되면 메시지, C3 조이스틱 스로틀 중심이 끝이면 중간을 중심으로,
+    F5 superseded 항목이 가져간 ACK를 새 명령이 사용, L2 중복/뒤바뀐 패킷은 손실로 안 셈(core MAVLinkProtocol), L4 손실 창 단조 시계,
+    T3 "Additional errors" 닫으면 메시지 목록. Figma 674:8108에 "코드 리뷰 8" + "잘린 항목" 노트 추가.
+  - **L3 결정(사용자 2026-12-08): RC RSSI 0 = 신호 없음.** 링크 항목 "약함"(주황), C2 링크 품질 위험; 255 = 보고 안 함. 함께
+    RC_CHANNELS_RAW의 255(보고 안 함)가 100 %로 바뀌던 것도 고침. 시험 317 통과.
+  - 빌드 OK, Qt Quick 시험 317 통과, 정적 검사 0 failures. SITL 스모크(`aqgc-build/r8test.ps1`, `runs/r8_20261208`, ini 해시 복원 OK): 연결·준비 완료,
+    링크 경고 없음, 새 QML 오류 없음. 개별 SITL 시험은 아직: #4/#5(비행 중), #9(테더 스테이션 없음), #13(S83/S86/S70), #8(AA 키 없음), #14(RTSP 카메라 없음), F5.
+  - 남은 것: #11 경계 — 이미 받은 온라인 응답의 작업 스레드가 파일로 바꾼 직후 구역을 추가할 수 있음(작은 창). #3 파일의 펜스·집결점을
+    드론 것으로 유지하는 선택은 없음(알림만).
+  - **다음: push·태그(사용자) → L3 결정 → code-review 9차.**
+- **2026-12-08: code-review 7차(max, Fail 15건) 수정 + 잘린 7건·기존 버그 2건 수정, 모두 로컬 커밋(push 전).** 브랜치 `feature/simple-ui-v1.2`.
+  - 7차 15건: 한 건당 한 커밋(#8·#9는 한 커밋), Figma 노트 674:8108. SITL 확인 #1·#10·#15·#8. 미시험 #3·#11(게임패드), #4(래치된 페일세이프),
+    #7(위조 링크), #9(AA 키 없음), #12, #13(비행 중), #14(Go here 두 번), #2·#5·#6.
+  - **개발자 PR #336**(`dec76c9c5`, 센서 보정 시작 거부·무응답·가속도계 취소, bug #40946)이 원격에 먼저 들어와 있어 7차 커밋을 그 위로 rebase
+    (충돌은 `APMSensorsComponentController.h` include 1줄; 백업 `backup/r7-before-rebase-20261208`). 겹친 부분은 `0c86df268`로 맞춤:
+    `abortCalibration()`(7차 #12)이 #336의 40초 응답 타이머와 나침반 probe·시작 대기도 끝냄.
+  - 잘린 7건(확인된 important): V19-b S02 배터리 값 없음 = 주황(`ad27fcb60`), V5-b S39 마지막 점 → 집결점 구간·계획 홈 사용(`33e9c5b03`),
+    V19-a 펜스 = FENCE_ENABLE · 드론 보고(SYS_STATUS) · RC 펜스 스위치(`27b83a468` core, `d50ad86ec`), V11-b 링크 보호를 드론(sysid)별로(`7e2080cf3`),
+    V3-b 파일 필터 패턴은 번역 밖(`72387cc33`), V3-a S54 "케이블이 이만큼 풀리면 경보"(`00bbb82db`). V15-a는 7차 #11에서 이미 고쳐짐.
+  - 기존 버그 2건: V16-b CompassMot "멈추고 저장"은 드론 확인(최종 ACK, 또는 상태 멈춤 + 시동 꺼짐)까지 ACK 재전송, 6초 뒤 실패 안내
+    (`56a12d6b5` core, `ff34ee121` S85 "멈추는 중…"), V17-b 기체 변경 시 진행 중 로그 다운로드 정리(`245cc264b`). 번역 `d9e8ed0bc`.
+  - Figma: 674:8108 노트 끝에 "Code review 7 — cut items and pre-existing bugs (2026-12-08)" 추가. 빌드 OK, Qt Quick 시험 312 통과, 정적 검사 0 failures.
+  - **SITL 확인(2026-12-08, `aqgc-build/r7ctest.ps1`, 폴더 `runs/r7c_20261208`, ini 복원 해시 일치)**: V19-b 통과(BATT_MONITOR 0 → S02 주황),
+    V19-a 통과(FENCE_ENABLE 0 + RC9_OPTION 11 + FENCE_ALT_MAX 60 → S03 "최대 58 m", 상태 줄 펜스 꺼짐), V16-b 통과(S85 멈추고 저장 → 0.3초 안에
+    드론 최종 ACK로 결과 단계; 그 뒤 SITL은 기존대로 CompassMot 종료 시 죽음), V5-b는 `MissionInfo.rallyLegs` 단위 시험(`7e8bf1fa4`)으로 확인.
+    미시험: V16-b ACK 유실 재전송 경로, V17-b(로그 다운로드 중 기체 변경), V11-b(한 포트에 드론 2대), V3-b(Android 파일 대화상자).
+    시험 중 발견: S78 고급 값 "NaN V / NaN A" → "—"(`6db902e03`, Figma 노트 한 줄). Qt Quick 시험 313 통과.
+    PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
+  - **다음: push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
 - **2026-12-07 (4): EasyGripper adb 튜닝 시험 끝, 수정 PR #338(`fix/eg-joystick-defaults` → `feature/simple-ui-v1.2`, 병합 안 함).**
   - 시험: 요청서 범위 T1–T18 모두 완료(T1 부분 합격, 나머지 합격) + T19 참고. SITL(T1–T5, T12–T18) + Aquila 실기 + R3(T8–T10, T14, T15).
     결과 = `custom/docs/TASK-easygripper-adb-tuning.md` 6장. 요청자 회신(README·캡처·logcat)은 사용자가 메일로 보냄(저장소 밖).
@@ -209,9 +248,10 @@
   - 알게 된 것: R3는 다이얼 **축** 경로(GimbalController / PayloadManager)로는 움직이지 않음(로그 `active gimbal is nullptr`는
     GimbalController 쪽이라 무해). 버튼 경로 = QGCCameraManager → CodevCameraControl, RC 1500 ± 300, 속도는 R3 카메라 설정
     Gimbal Speed(`GB_SPEED`). Record 키는 ROM이 양산 패키지 `org.Agosdyne.alesqgc`에만 넘김(CI 패키지는 화면 녹화 창, Tuleap #41000).
-  - 남은 것: `tst_joystick.qml` 데스크톱 실행, Gremsy 기체에서 다이얼 이중 구동 여부(새 설치 보정 전 = 축도 배정),
+  - 남은 것: `tst_joystick.qml` 데스크톱 실행, 리뷰 수정(`609404098`, 확인된 EasyGripper에서만 기본값, 다이얼은 가상 버튼 경로만) 뒤 EasyGripper + R3 재확인, Gremsy 기체 다이얼(버튼 경로만),
     요청자 결정(RTL 해제 시 Position Hold 고정, 스로틀 모드 0 원인, "Locate Copter alarm", BUTTON_14 눌림).
     PR이 `feature/simple-ui-v1.2`로 가면 Windows·Android CI가 돌지 않음(Claude Code Review만) — APK는 태그 빌드 필요.
+
 - **2026-12-07 (3): push·태그 완료, 고전 전용 기능 구현 시작.** 브랜치 `feature/simple-ui-v1.2`, 모두 push됨(작업 트리 깨끗함, 사용자 그림 2개·`.claude/`만 미추적).
   - 태그 `simple_ui_v1_2026120701`: Android 실패(Vehicle.cc set-home 람다 `comp` 캡처, clang -Werror) → `c356a2e51` 수정 →
     **태그 `simple_ui_v1_2026120702`(`c356a2e51`): Windows·Android CI 성공 = 현재 시험용 빌드.** 파일·SHA256SUMS: `aqgc-build/builds/simple_ui_v1_2026120702/`.

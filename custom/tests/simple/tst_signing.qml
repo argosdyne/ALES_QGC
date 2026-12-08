@@ -76,11 +76,35 @@ TestCase {
         verify(signingTest.channelTimestamp(2) >= ahead - 1e5, "drone link follows the drone clock")
         verify(signingTest.channelTimestamp(0) >= ahead - 1e5, "channel 0 follows it too")
     }
+    // code review 8 #15: a new link is not protected until the drone signs there, but a paired drone's id stays
+    // paired (no unsigned packets in its name on a new port) until its Vehicle is gone
     function test_new_link_forgets_systems() {
         signingTest.setKey(7); signingTest.initChannel(1)
         signingTest.feed(1, heartbeat, 7)
         signingTest.clearChannel(1); signingTest.initChannel(1)
-        verify(signingTest.feed(1, heartbeat, 0), "a new link: not protected until the drone signs again")
+        compare(signingTest.state(1), notProtected, "a new link: not protected until the drone signs again")
+        verify(!signingTest.feed(1, heartbeat, 0), "the paired id still refuses unsigned autopilot packets")
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 0), "its Vehicle is gone: another drone with id 1 is shown")
+        verify(signingTest.feed(1, heartbeat, 7), "the paired drone signs again")
+        verify(!signingTest.feed(1, heartbeat, 0), "and is protected again")
+    }
+    // code review 8 #2: a paired id signing with another key on a link where it has not signed yet
+    function test_paired_other_key_on_new_link() {
+        signingTest.setKey(7); signingTest.initChannel(1); signingTest.initChannel(2)
+        signingTest.feed(1, heartbeat, 7)
+        verify(!signingTest.feed(2, heartbeat, 9), "another key in the paired drone's name on a second port: dropped")
+        verify(signingTest.feed(2, heartbeat, 9, 0, 3), "another drone (id 3) with another key: shown")
+        verify(signingTest.feed(2, heartbeat, 7), "the paired drone on the second port")
+    }
+    // code review 8 #1: unsigned payload components of a paired drone may not report flight state
+    function test_payload_component_flight_state() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        signingTest.feed(1, heartbeat, 7)
+        verify(!signingTest.feed(1, 242, 0, 0, 1, 25), "HOME_POSITION from component 25 unsigned: dropped")
+        verify(signingTest.feed(1, 4, 0, 0, 1, 25), "PING (no flight state) from component 25: kept")
+        verify(signingTest.feed(1, 242, 7, 0, 1, 1), "signed HOME_POSITION from the autopilot")
+        verify(signingTest.feed(1, 242, 0, 0, 2, 25), "an unpaired drone's component: kept")
     }
     // ---- abnormal
     function test_key_mismatch() {

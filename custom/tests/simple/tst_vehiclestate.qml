@@ -41,7 +41,7 @@ TestCase {
                 property QtObject lock:  QtObject { property var rawValue: 3 }
                 property QtObject hdop:  QtObject { property var rawValue: 0.8 }
             }
-            property int    rcRSSI: 0
+            property int    rcRSSI: 255
             property var    remoteIDManager: QtObject { property bool armStatusGood: true; property bool commsGood: true }
             property QtObject homePosition: QtObject { property bool isValid: true }
             property bool   readyToFlyAvailable: false
@@ -158,7 +158,7 @@ TestCase {
         compare(s.readyToTakeOff, d.lock >= 3)
     }
     function test_rssi_boundaries_data() {
-        return [ { tag: "0 = not reported", r: 0, t: "Connected", lvl: "ok" }, { tag: "1", r: 1, t: "Weak", lvl: "warn" },
+        return [ { tag: "0 = no signal", r: 0, t: "Weak", lvl: "warn" }, { tag: "1", r: 1, t: "Weak", lvl: "warn" },
                  { tag: "29", r: 29, t: "Weak", lvl: "warn" }, { tag: "30", r: 30, t: "Fair", lvl: "ok" },
                  { tag: "59", r: 59, t: "Fair", lvl: "ok" }, { tag: "60", r: 60, t: "Strong", lvl: "ok" },
                  { tag: "100", r: 100, t: "Strong", lvl: "ok" }, { tag: "255 = invalid", r: 255, t: "Connected", lvl: "ok" },
@@ -651,7 +651,7 @@ TestCase {
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
     // S123: the C2 link state from the core decides the link item (lost stays first)
     function test_link_quality() {
-        v.rcRSSI = 0
+        v.rcRSSI = 255
         compare(s.linkLevel, "ok")
         v.linkQualityWarning = true; v.linkLossRecentPercent = 12
         compare(s.linkText, "Weak"); compare(s.linkLevel, "warn"); verify(s.linkWeak); compare(Math.round(s.linkLossPct), 12)

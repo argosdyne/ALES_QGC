@@ -45,8 +45,10 @@ SPanel {
         { ok: vs.gpsLock >= 3 && !(_paGps && !vs.sensorsOk), warn: vs.gpsLock >= 3 && vs.gpsQuality === qsTr("Weak"), title: qsTr("GPS"),
           detail: _paGps && !vs.sensorsOk ? plainPrearm(_pa)
                 : vs.gpsLock >= 3 ? qsTr("%1 satellites · %2").arg(vs.gpsCount).arg(vs.gpsQuality) : qsTr("Waiting for GPS — move away from buildings and metal") },
-        { ok: isNaN(vs.batteryPct) || vs.batteryPct > 30, warn: !isNaN(vs.batteryPct) && vs.batteryPct <= 50 && vs.batteryPct > 30, title: qsTr("Battery"),
-          detail: isNaN(vs.batteryPct) ? qsTr("Battery level not reported") : qsTr("%1 % — at least 30 % needed to take off").arg(Math.round(vs.batteryPct)) },
+        // no level from the drone is not a passed check (class 15, code review 7 cut V19-b): orange, check it yourself
+        { ok: isNaN(vs.batteryPct) || vs.batteryPct > 30, warn: isNaN(vs.batteryPct) || vs.batteryPct <= 50, title: qsTr("Battery"),
+          detail: isNaN(vs.batteryPct) ? qsTr("The drone does not report the battery level — check the battery yourself before take-off")
+                : qsTr("%1 % — at least 30 % needed to take off").arg(Math.round(vs.batteryPct)) },
         { ok: vs.sensorsOk || _paGps, warn: false, title: qsTr("Sensors (compass, IMU)"),
           detail: vs.sensorsOk || _paGps ? qsTr("All sensors healthy") : (_pa !== "" ? plainPrearm(_pa) : qsTr("A sensor needs attention")), fix: !vs.sensorsOk && !_paGps },
         { ok: vs.homeSet, warn: false, title: qsTr("Home point"), detail: vs.homeSet ? qsTr("Set at the take-off position") : qsTr("Set automatically once GPS is good") },

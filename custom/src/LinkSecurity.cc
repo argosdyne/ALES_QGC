@@ -83,7 +83,8 @@ int LinkSecurity::_activeChannel() const
 int LinkSecurity::activeState() const
 {
     const int chan = _activeChannel();
-    return chan < 0 ? -1 : static_cast<int>(MAVLinkSigning::channelState(static_cast<uint8_t>(chan)));
+    // this drone's own state, not the channel's: another drone on the same port may be paired (cut V11-b)
+    return chan < 0 ? -1 : static_cast<int>(MAVLinkSigning::systemState(static_cast<uint8_t>(chan), static_cast<uint8_t>(_vehicle->id())));
 }
 
 QString LinkSecurity::pairBlock() const

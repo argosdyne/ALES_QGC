@@ -277,11 +277,17 @@ bool CameraSection::_useGimbalManagerItem() const
     // and the whole upload failed, also for planes, rovers and subs that never had the problem (code review round 5,
     // cut V34). Version not known yet (planning without a drone): the company drones run ArduCopter 4.5; the items are
     // written again with the drone's version when the plan is sent.
-    Vehicle* vehicle = _masterController ? _masterController->controllerVehicle() : nullptr;
+    // The drone the plan goes to (managerVehicle), not the controller's offline planning vehicle: that one has a fixed
+    // ArduPilot version (3.6.0), so every plan went out with DO_MOUNT_CONTROL again (code review 7 #6). The offline
+    // vehicle counts as "version not known".
+    Vehicle* vehicle = _masterController ? _masterController->managerVehicle() : nullptr;
     if (!vehicle || !vehicle->apmFirmware() || !vehicle->multiRotor()) {
         return false;
     }
-    return vehicle->firmwareMajorVersion() == Vehicle::versionNotSetValue || vehicle->versionCompare(4, 3, 0) >= 0;
+    if (vehicle->isOfflineEditingVehicle() || vehicle->firmwareMajorVersion() == Vehicle::versionNotSetValue) {
+        return true;
+    }
+    return vehicle->versionCompare(4, 3, 0) >= 0;
 }
 
 bool CameraSection::_scanGimbal(QmlObjectListModel* visualItems, int scanIndex)
@@ -302,7 +308,8 @@ bool CameraSection::_scanGimbal(QmlObjectListModel* visualItems, int scanIndex)
             }
         }
         // the ArduPilot form written by appendSectionItems (rates NaN, or 0 after a round trip through some tools)
-        if ((MAV_CMD)item->command() == MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW && _useGimbalManagerItem()) {
+        // folded back whatever the drone's version: it is written again in the drone's form when sent (code review 7 #6)
+        if ((MAV_CMD)item->command() == MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW) {
             const auto unusedRate = [](double v) { return qIsNaN(v) || v == 0; };
             if (unusedRate(missionItem.param3()) && unusedRate(missionItem.param4())
                     && static_cast<int>(missionItem.param5()) == kGimbalManagerItemFlags

@@ -53,6 +53,8 @@ class ElistairStationManager : public QObject
     Q_PROPERTY(bool alarmActive READ alarmActive NOTIFY telemetryChanged)
     Q_PROPERTY(bool noPower READ noPower NOTIFY noPowerChanged)
     Q_PROPERTY(bool noPowerPrompt READ noPowerPrompt NOTIFY noPowerChanged)
+    Q_PROPERTY(bool noPowerActionSent READ noPowerActionSent NOTIFY noPowerChanged)
+    Q_PROPERTY(bool noPowerAutoLandFailed READ noPowerAutoLandFailed NOTIFY noPowerChanged)
     Q_PROPERTY(bool noPowerVehicleNeedsConfirmation READ noPowerVehicleNeedsConfirmation NOTIFY noPowerChanged)
     Q_PROPERTY(int noPowerFailsafe READ noPowerFailsafe WRITE setNoPowerFailsafe NOTIFY noPowerChanged)
     Q_PROPERTY(qulonglong noPowerIncident READ noPowerIncident NOTIFY noPowerChanged)
@@ -96,6 +98,8 @@ public:
     bool alarmActive() const { return _alarmActive || _noPower; }
     bool noPower() const { return _noPower; }
     bool noPowerPrompt() const { return _noPower && !_noPowerDismissed && (_noPowerFailsafe == 0 || (_noPowerFailsafe == 2 && _autoLandFailed)); }
+    bool noPowerActionSent() const { return _noPower && _noPowerActionSent; }
+    bool noPowerAutoLandFailed() const { return _noPower && _noPowerFailsafe == 2 && _autoLandFailed; }
     int noPowerFailsafe() const { return _noPowerFailsafe; } // Recommend, Warn only, Auto land
     qulonglong noPowerIncident() const { return _noPowerIncident; }
     void setNoPowerFailsafe(int value);
@@ -142,6 +146,8 @@ signals:
     void flightStateChanged();
     void noPowerChanged();
     void noPowerActionRequested(bool rtl, qulonglong incident);
+    // Every refused station / tether action, with its reason (the Simple fly screen shows it; system messages are not shown there)
+    void actionRefused(const QString& reason);
 
 private slots:
     void _sendControl();

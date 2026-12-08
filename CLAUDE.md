@@ -531,8 +531,25 @@ Reply to the user in Korean unless they write in English.
    loss (`linkLossRecentPercent`), SiK dBm only, RC RSSI, with hysteresis; banner in flight only. APMFirmwarePlugin
    already scales ArduPilot RC RSSI 0-254 to %: do not scale again. Next: user runs code-review max, then fence
    contingency inputs / self-test + GeoCage editor. State: `handoff.md` 3 "0-0".
-16. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
+16. (2026-12-07) Code-review round 7 (max) = Fail, 15 important. All 15 fixed, one commit per number (6292ae855..cbdcc058f;
+   #8 and #9 share one commit), Figma UX note 674:8108 updated. SITL-checked: #1, #10 (S27 loss 0 %), #15 (frame
+   + -> X confirmed then restart), #8 (circle zone from a file drawn). Not tested: #3 / #11 (no gamepad), #4 latched
+   failsafe, #7 forged link, #9 online zones (no AA key), #12 Stop waiting, #13 in flight, #14 double Go here, #2 / #5 / #6
+   on SITL. Next: the 7 cut items and 2 pre-existing bugs of round 7 (`aqgc-build/reviews/code-review-max-2026-12-07-round7/`),
+   then code-review round 8. Gotcha: `QJsonArray{arr}` copies arr (no nesting): append into a new array.
+17. (2026-12-08) Developer PR #336 (sensor calibration, bug #40946) was on the remote first: round-7 commits rebased onto it,
+   overlap fixed in 0c86df268 (abortCalibration also ends #336's answer timer and compass probe). Round-7 cut items
+   (V19-b, V5-b, V19-a, V11-b, V3-b, V3-a; V15-a was already fixed by #11) and pre-existing V16-b (CompassMot stop waits
+   for the drone) / V17-b (log download on vehicle change) fixed, ad27fcb60..d9e8ed0bc, Figma note 674:8108. Local, not
+   pushed. SITL-checked V19-b, V19-a, V16-b (V5-b by unit test); S78 "NaN V" fixed. Pushed, tag `simple_ui_v1_2026120801` (40a394b8f) CI green
+   = current test build. Code-review round 8 (max) = Fail 15.
+18. (2026-12-08) Round-8 15 fixed (38ef66e9f..8b590b334) + 9 of 10 cut items (d98d194a2..2a8552335), local, not pushed; Figma note
+   674:8108. L3 (user 2026-12-08): RC RSSI 0 = no signal (255 = not reported). Signing: a paired sysid now refuses unsigned flight-state
+   messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
+   stored (rtspSignInHost / fpvSignInHost). Next: push / tag (user), L3, code-review round 9. State: `handoff.md` 3 "0-0".
+19. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
    (`fix/eg-joystick-defaults` -> `feature/simple-ui-v1.2`, not merged): Picture / Record defaults fixed, dial virtual
    buttons = Gimbal Up / Down / Right / Left, R3 Picture / Record keys switch the camera mode (Picture while recording
    = nothing). The R3 moves only through the gimbal button actions (QGCCameraManager -> CodevCameraControl), not the
-   dial axes; its speed is the camera setting GB_SPEED. User-checked on EasyGripper + R3.
+   dial axes; its speed is the camera setting GB_SPEED. User-checked on EasyGripper + R3. Review fixes (609404098): defaults only on an
+   identified EasyGripper; dials drive the gimbal through the virtual buttons only (dial axes unmapped).

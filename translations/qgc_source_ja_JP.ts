@@ -492,6 +492,18 @@
       <source>Follow failed: Ground station cannot provide required position information.</source>
       <translation>フォローに失敗しました: グランドステーションは必要な位置情報を提供できません。</translation>
     </message>
+    <message>
+      <source>Mission not started: the motors stopped before the start (throttle stick down disarms the drone). Start again with the throttle stick in the middle.</source>
+      <translation>ミッションは開始されませんでした：開始前にモーターが停止しました（スロットルスティックを下げるとディスアームされます）。スロットルスティックを中央にして、もう一度開始してください。</translation>
+    </message>
+    <message>
+      <source>Mission not started: the flight mode was changed during the start.</source>
+      <translation>ミッションは開始されませんでした：開始中にフライトモードが変更されました。</translation>
+    </message>
+    <message>
+      <source>Mission not started: the drone was already flying.</source>
+      <translation>ミッションは開始されませんでした：ドローンはすでに飛行中でした。</translation>
+    </message>
   </context>
   <context>
     <name>APMFlightModesComponent</name>
@@ -3099,6 +3111,14 @@ Click Ok to start calibration.</source>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="588"/>
       <source>Continue rotating...</source>
       <translation>回転継続中...</translation>
+    </message>
+    <message>
+      <source>Stopping: waiting for the drone to end the measurement...</source>
+      <translation>停止中: ドローンが測定を終えるのを待っています...</translation>
+    </message>
+    <message>
+      <source>The drone did not confirm the end of the measurement. Lower the throttle, disarm or restart the drone.</source>
+      <translation>ドローンが測定の終了を確認しませんでした。スロットルを下げ、ディスアームするかドローンを再起動してください。</translation>
     </message>
   </context>
   <context>
@@ -17816,6 +17836,10 @@ Confirm change?</source>
       <location filename="../src/Vehicle/Vehicle.cc" line="3021"/>
       <source>%1 command failed</source>
       <translation>%1 コマンドに失敗しました</translation>
+    </message>
+    <message>
+      <source>%1 command failed (result %2)</source>
+      <translation>%1 コマンドが失敗しました（結果 %2）</translation>
     </message>
   </context>
   <context>

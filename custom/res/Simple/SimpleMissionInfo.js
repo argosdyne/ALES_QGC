@@ -106,7 +106,19 @@ function route(mission) {
             if (poly && shape.path.length > 2) pts.push(shape.path[0])
             continue
         }
-        if (needsPosition(it) && goodCoord(it.coordinate)) pts.push(it.coordinate)
+        // a standalone coordinate (ROI target) is not flown to: WP1 -> ROI -> WP2 would check legs the drone does not
+        // fly (code review 8 #6)
+        if (it.isStandaloneCoordinate) continue
+        if (needsPosition(it) && goodCoord(it.coordinate)) {
+            pts.push(it.coordinate)
+            // a loiter (circle) is flown around its centre at its radius: an octagon on the circle, entered and left at
+            // its north point, so the zone and distance checks see the orbit, not only the centre (code review 8 #6)
+            var r = Math.abs(Number(it.loiterRadius))
+            if (isFinite(r) && r > 0 && typeof it.coordinate.atDistanceAndAzimuth === "function") {
+                for (var a = 0; a <= 360; a += 45) pts.push(it.coordinate.atDistanceAndAzimuth(r, a % 360))
+                pts.push(it.coordinate)
+            }
+        }
     }
     return pts
 }
@@ -170,6 +182,23 @@ function maxDistanceFrom(home, lists) {
     return m
 }
 
+// S39 rally legs as one line for the zone check: a return flies from home or from the route's last point to the nearest
+// rally point (code review round 4 #5, code review 7 cut V5-b). Every joint of the line is such a leg (or one back):
+// home, R1, last, R1, home, R2, last, R2, home. No home / no last point: those legs are left out.
+function rallyLegs(home, last, rallies) {
+    var path = []
+    var h = goodCoord(home) ? home : null, e = goodCoord(last) ? last : null
+    for (var i = 0; rallies && i < rallies.length; i++) {
+        var r = rallies[i]
+        if (!goodCoord(r)) continue
+        if (h) path.push(h)
+        path.push(r)
+        if (e) { path.push(e); path.push(r) }
+    }
+    if (h && path.length > 0) path.push(h)
+    return path
+}
+
 // highest planned height above home over all items (simple altitudes, survey / corridor distance to surface, structure top)
 function maxHeight(mission) {
     var m = 0
@@ -202,13 +231,23 @@ function groundCheck(mission) {
         if (it.terrainCollision) r.collision = true
         if (it.isSimpleItem && !isFinite(it.terrainAltitude)) r.missing = true
     }
-    var segs = mission.simpleFlightPathSegments
-    for (var k = 0; segs && k < segs.count; k++) {
-        var s = segs.get(k)
-        if (!s || !goodCoord(s.coordinate1) || !goodCoord(s.coordinate2)) continue
-        if (s.terrainCollision) r.collision = true
-        var h = s.amslTerrainHeights
-        if (!h || h.length === 0) r.missing = true
+    // the legs between items, then the legs inside each survey / corridor / structure item: a scan above home is
+    // "ready" without its ground heights (TransectStyleComplexItem), so missing heights there were not seen (code
+    // review 8, cut RT-4)
+    var lists = [mission.simpleFlightPathSegments]
+    for (var j = 1; j < items.count; j++) {
+        var ci = items.get(j)
+        if (ci && !ci.isSimpleItem && ci.flightPathSegments) lists.push(ci.flightPathSegments)
+    }
+    for (var l = 0; l < lists.length; l++) {
+        var segs = lists[l]
+        for (var k = 0; segs && k < segs.count; k++) {
+            var s = segs.get(k)
+            if (!s || !goodCoord(s.coordinate1) || !goodCoord(s.coordinate2)) continue
+            if (s.terrainCollision) r.collision = true
+            var h = s.amslTerrainHeights
+            if (!h || h.length === 0) r.missing = true
+        }
     }
     return r
 }

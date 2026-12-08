@@ -859,6 +859,7 @@ bool ElistairStationManager::_refuseAction(const QString& reason)
 {
     _setError(reason);
     qCWarning(SafeTLog) << reason;
+    emit actionRefused(reason);
     if (auto* plugin = qobject_cast<CustomPlugin*>(parent())) plugin->showMessage(reason, SystemMessage::Warning);
     return false;
 }

@@ -107,6 +107,7 @@ class Vehicle : public FactGroup
     friend class SendMavCommandWithHandlerTest;     // Unit test
     friend class RequestMessageTest;                // Unit test
     friend class GimbalController;                  // Allow GimbalController to call _addFactGroup
+    friend class APMFirmwarePlugin;                 // Go here supersedes its own pending DO_REPOSITION (code review 7 #14)
 
 public:
     Vehicle(LinkInterface*          link,
@@ -1342,6 +1343,9 @@ private:
     // C2 link quality over a recent window (the running _mavlinkLossPercent covers the whole connection)
     struct LinkLossSample { qint64 ms; quint64 received; quint64 lost; };
     QQueue<LinkLossSample> _linkLossSamples;
+    QTimer          _linkQualityTimer;
+    int             _linkLossChannel                        = -1;
+    QElapsedTimer   _linkLossClock;                         ///< monotonic time for the loss window (round 8 L4)
     double          _linkLossRecentPercent                  = -1;
     bool            _telemetryRssiIsDbm                     = false;    ///< RADIO_STATUS from a SiK radio (rssi converted to dBm)
     bool            _parachuteAvailable                     = false;
@@ -1554,6 +1558,7 @@ private:
         QElapsedTimer           elapsedTimer;
         int                     ackTimeoutMSecs     = _mavCommandAckTimeoutMSecs;
         bool                    superseded          = false;    ///< replaced by an emergency stop: kept only to take its own late ACK
+        int                     borrowedAckResult   = -1;       ///< an ACK a superseded entry took while this one waited (code review 8 F5)
     } MavCommandListEntry_t;
 
     QList<MavCommandListEntry_t>    _mavCommandList;
@@ -1571,6 +1576,7 @@ private:
     void _sendMavCommandFromList(int index);
     int  _findMavCommandListEntryIndex(int targetCompId, MAV_CMD command, bool includeSuperseded = false);
     bool _isEmergencyStopEntry(const MavCommandListEntry_t& entry) const;
+    void _sampleLinkLoss(void);
     bool _sendMavCommandShouldRetry(MAV_CMD command);
     bool _commandCanBeDuplicated(MAV_CMD command);
 

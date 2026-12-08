@@ -94,6 +94,20 @@ Item {
         if (maxD > 0 && distance > maxD)
             r.push({ text: qsTr("Too far — Go here reaches up to %1").arg(hDist(maxD)),
                      action: qsTr("Choose a closer point. The limit is in Settings › Fly screen (Advanced mode).") })
+        // a tethered drone is held by its cable from the station at the take-off point: the cable to the target (at the
+        // present height) must stay within the station's cable length alarm; unknown length = no Go here (code review 8 #10)
+        if (vs.tethered) {
+            var st = vs.tetherStation.stationSettings
+            var cable = st && st.lengthAlarm !== undefined ? Number(st.lengthAlarm) : NaN
+            var home = _veh.homePosition
+            var h = Math.max(0, Number(_veh.altitudeRelative.rawValue))
+            var need = home && home.isValid && isFinite(h) ? Math.sqrt(Math.pow(home.distanceTo(coordinate), 2) + h * h) : NaN
+            if (!isFinite(cable) || cable <= 0 || !isFinite(need))
+                r.push({ text: qsTr("Cable length not known"), action: qsTr("Go here needs the station's cable length alarm (Settings › Payloads › Tether).") })
+            else if (need > cable)
+                r.push({ text: qsTr("Beyond the tether — needs %1 of cable, the alarm is at %2").arg(hDist(need)).arg(hDist(cable)),
+                         action: qsTr("Choose a point closer to the station.") })
+        }
         return r.length > 0 ? { text: r[0].text, red: true, reasons: r } : { text: "", red: false, reasons: [] }
     }
     readonly property bool canSetHome: !!vs && vs.connected && !!_guided && _guided.showSetHome && _valid
@@ -107,7 +121,7 @@ Item {
         if (!_veh || !_veh.apmFirmware) return 0
         var en = _param("FENCE_ENABLE"), rad = _param("FENCE_RADIUS"), typ = _param("FENCE_TYPE")
         var circle = !typ || (Number(typ.rawValue) & 2) !== 0
-        var on = !en || Number(en.rawValue) !== 0
+        var on = !en || Number(en.rawValue) !== 0 || (!!vs && vs.fenceMayBeOn)     // RC switch / turned on in flight (cut V19-a)
         return on && circle && rad && Number(rad.rawValue) > 0 ? Number(rad.rawValue) : 0
     }
     // Why the home point cannot be set here ([] = it can): every failed check with what to do, as for Go here

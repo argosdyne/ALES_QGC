@@ -491,6 +491,18 @@
       <source>Follow failed: Ground station cannot provide required position information.</source>
       <translation>Folgen fehlgeschlagen: Bodenstation kann die erforderlichen Positionsinformationen nicht liefern.</translation>
     </message>
+    <message>
+      <source>Mission not started: the motors stopped before the start (throttle stick down disarms the drone). Start again with the throttle stick in the middle.</source>
+      <translation>Mission nicht gestartet: Die Motoren stoppten vor dem Start (Gashebel ganz unten entschärft die Drohne). Starten Sie erneut mit dem Gashebel in der Mitte.</translation>
+    </message>
+    <message>
+      <source>Mission not started: the flight mode was changed during the start.</source>
+      <translation>Mission nicht gestartet: Der Flugmodus wurde während des Starts geändert.</translation>
+    </message>
+    <message>
+      <source>Mission not started: the drone was already flying.</source>
+      <translation>Mission nicht gestartet: Die Drohne flog bereits.</translation>
+    </message>
   </context>
   <context>
     <name>APMFlightModesComponent</name>
@@ -3095,6 +3107,14 @@ Click Ok to start calibration.</source>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="588" />
       <source>Continue rotating...</source>
       <translation>Weiter drehen ...</translation>
+    </message>
+    <message>
+      <source>Stopping: waiting for the drone to end the measurement...</source>
+      <translation>Wird gestoppt: Warten, bis die Drohne die Messung beendet...</translation>
+    </message>
+    <message>
+      <source>The drone did not confirm the end of the measurement. Lower the throttle, disarm or restart the drone.</source>
+      <translation>Die Drohne hat das Ende der Messung nicht bestätigt. Gas zurücknehmen, entschärfen oder die Drohne neu starten.</translation>
     </message>
   </context>
   <context>
@@ -19302,6 +19322,10 @@ Confirm change?</source>
       <location filename="../src/Vehicle/Vehicle.cc" line="3021" />
       <source>%1 command failed</source>
       <translation>Befehl %1 fehlgeschlagen</translation>
+    </message>
+    <message>
+      <source>%1 command failed (result %2)</source>
+      <translation>Befehl %1 fehlgeschlagen (Ergebnis %2)</translation>
     </message>
   </context>
   <context>

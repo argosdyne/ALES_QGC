@@ -27,6 +27,7 @@ public:
     Q_INVOKABLE double  timestampNow()          { return static_cast<double>(MAVLinkSigning::timestampNow()); }
     Q_INVOKABLE void    initChannel (int c)     { MAVLinkSigning::initChannel(static_cast<uint8_t>(c)); }
     Q_INVOKABLE void    clearChannel(int c)     { MAVLinkSigning::clearChannel(static_cast<uint8_t>(c)); }
+    Q_INVOKABLE void    forgetSystem(int s)     { MAVLinkSigning::forgetSystem(static_cast<uint8_t>(s)); }
     Q_INVOKABLE int     state       (int c)     { return MAVLinkSigning::channelState(static_cast<uint8_t>(c)); }
     Q_INVOKABLE double  channelTimestamp(int c) { return static_cast<double>(MAVLinkSigning::channelTimestamp(static_cast<uint8_t>(c))); }
     /// a packet from a drone (system sysId, default 1): msgId 0 = HEARTBEAT, 109 = RADIO_STATUS, 4 = PING (from
@@ -48,6 +49,10 @@ public:
         mavlink_message_t msg;
         if (msgId == MAVLINK_MSG_ID_RADIO_STATUS) {
             mavlink_msg_radio_status_pack_chan(static_cast<uint8_t>(sysId), 68, packChan, &msg, 200, 190, 100, 90, 10, 0, 0);
+        } else if (msgId == MAVLINK_MSG_ID_HOME_POSITION) {
+            const float q[4] = { 1, 0, 0, 0 };
+            mavlink_msg_home_position_pack_chan(static_cast<uint8_t>(sysId), static_cast<uint8_t>(compId), packChan, &msg,
+                                                375000000, 1270000000, 50000, 0, 0, 0, q, 0, 0, 0, 0);
         } else if (msgId == MAVLINK_MSG_ID_PING) {
             mavlink_msg_ping_pack_chan(static_cast<uint8_t>(sysId), static_cast<uint8_t>(compId), packChan, &msg, 0, 1, 0, 0);
         } else {
@@ -70,6 +75,10 @@ public:
     Q_INVOKABLE double adjustRange(int value, int min, int max, int center, int deadband, bool reversed, bool withDeadbands)
     {
         return static_cast<double>(JoystickHelpers::adjustRange(value, min, max, center, deadband, reversed, withDeadbands));
+    }
+    Q_INVOKABLE double adjustThrottleRange(int value, int min, int max, int center, int deadband, bool reversed, bool withDeadbands)
+    {
+        return static_cast<double>(JoystickHelpers::adjustThrottleRange(value, min, max, center, deadband, reversed, withDeadbands));
     }
     Q_INVOKABLE bool calibrationUnusable(int min, int max, int center, int deadband)
     {

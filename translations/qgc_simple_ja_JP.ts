@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>送信機の信号：%1 %。</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>ドローンにコマンドを送信しました。ドローンを監視し、下の区域に人を入れないでください。</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>自動着陸は送信されませんでした。今すぐ「着陸」または「ステーションへ」を選んでください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1445,6 +1453,34 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>地表より下を通るポイント・区間はありません（地図の標高・建物と樹木は含まない）</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>離陸または進入・離脱の経路が構造物の上端（%1）より低くなっています。上端高度を変更すると一緒に上がります。</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>ホームポイントがまだ不明: 経路への往復は確認していません — ゾーンを自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>ホームがまだ不明です：距離は確認されていません — ドローンの GPS を待ってください</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>フェンスとラリーポイント</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>送信すると、ドローンのフェンス（%1 区域）とラリーポイント（%2）がこの計画のもの（%3 区域、ラリーポイント %4）に置き換わります。マイゾーンは再び追加されます。</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>ドローンのフェンスとラリーポイントはそのままです</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>フェンス区域 %1 とラリーポイント %2 がミッションと一緒にドローンへ送られます</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1720,10 +1756,6 @@
         <translation>バッテリー</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>バッテリー残量の報告なし</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — 離陸には 30 % 以上が必要</translation>
     </message>
@@ -1862,6 +1894,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>ここのゾーンデータが読み込まれていません — ゾーンを自分で確認してください</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
     </message>
 </context>
 <context>
@@ -2571,10 +2607,6 @@
         <translation>飛行ゾーンファイルを選択</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>ゾーンファイル（*.geojson *.json）</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>飛行ゾーンデータ</translation>
     </message>
@@ -2861,6 +2893,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>ドローンが飛行制限エリアまたはマイエリアにこの距離より近づくと警告します（最小 40 m）</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>ゾーンファイル</translation>
     </message>
 </context>
 <context>
@@ -3461,10 +3497,6 @@
         <translation>手動</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>ケーブルが尽きる前の残り距離（m）</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>モデル</translation>
     </message>
@@ -4008,6 +4040,10 @@
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>最初のスキャン項目（LiDAR プランでは初期化経路の 8 の字飛行）で開始し、最後の項目の後に停止します。飛行画面の開始 / 停止も引き続き使えます。</translation>
     </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>ケーブルがこの長さまで出たら警報</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4197,6 +4233,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>高度は海抜基準</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>データの区域 %n 件を読み込めませんでした。地図で区域を自分で確認してください。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4695,6 +4737,22 @@
     <message>
         <source>Choose a closer point.</source>
         <translation>もっと近い地点を選択してください。</translation>
+    </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>ケーブル長が不明</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>「ここへ移動」にはステーションのケーブル長アラームが必要です（設定 › ペイロード › テザー）。</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>テザーの範囲外 — ケーブル %1 が必要、アラームは %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>ステーションに近い地点を選んでください。</translation>
     </message>
 </context>
 <context>
@@ -6842,6 +6900,14 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>測定に失敗しました。何も保存されていません。</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>停止中…</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -7566,6 +7632,14 @@
     <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>機体にフレームを保存しています…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>機体が新しいフレームを確認しなかったため、再起動していません。リンクを確認して、もう一度お試しください。</translation>
     </message>
 </context>
 <context>
@@ -8539,6 +8613,10 @@
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC キャリブレーションがまだオンの可能性があります：次の起動時もプロペラを外したままにしてください。</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8938,10 +9016,6 @@
         <translation>ファームウェアファイルを選択</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>ファームウェアファイル（*.apj）</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9032,6 +9106,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>インストール中は機体を取り外さないでください。電源が切れた場合は、再接続してもう一度インストールしてください。</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>ファームウェアファイル</translation>
     </message>
 </context>
 <context>

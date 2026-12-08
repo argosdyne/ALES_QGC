@@ -84,7 +84,7 @@ SPanel {
                         objectName: "emergencyStop"
                         width: parent.width; designHeight: 76; holdMs: 3000
                         text: qsTr("Hold 3 s to stop the motors")
-                        enabled_: !!more._veh && more._veh.armed
+                        enabled_: !!more._veh && more._veh.armed && !(more.vs && more.vs.lost)     // round 8 #5
                         onActivated: more.act(more.guided.actionEmergencyStop)
                     }
                 }

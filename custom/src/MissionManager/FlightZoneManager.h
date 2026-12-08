@@ -5,6 +5,7 @@
 #include "GeoFenceManager.h"
 //#include "Vehicle.h"
 #include <QSet>
+#include <QPointer>
 #include <QGeoRectangle>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -239,6 +240,13 @@ private:
     //MultiVehicleManager* multiVehicleManager;
     QGCPositionManager* qgcpositionManager;
     bool _oneTime = false;
+    int  _onlineRequestSeq = 0;     ///< only the newest online reply replaces the zones (code review 7 #9)
+    // A reply is applied when it is newer than the last one applied, not only when it is the newest sent: the zoom
+    // timer asked again every second, so a server slower than ~1 s never got a reply in (code review 8 #8)
+    int  _onlineAppliedSeq = 0;
+    QPointer<QNetworkReply> _onlineReply;   ///< newest request still running, with its area
+    QGeoRectangle           _onlineReplyArea;
+    void _cancelOnlineRequest();            ///< a file is used now: no running online reply may replace its zones (code review 8 #11)
     bool _isGroundHazard = false;
 
     // AQGC Simple UI zone status

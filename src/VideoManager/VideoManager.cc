@@ -995,7 +995,9 @@ VideoManager::_updateSettings(unsigned id)
                             _toolbox->settingsManager()->videoSettings()->videoSource()->setRawValue(VideoSettings::videoSourceRTSP);
                         }
                         if (persistSelectedUri) {
-                            _toolbox->settingsManager()->videoSettings()->setStreamAddress(_toolbox->settingsManager()->videoSettings()->rtspUrl(), rtspUri);
+                            // not setStreamAddress (typed addresses): a camera-reported address never takes the
+                            // stored sign-in to its host (code review 8 #14)
+                            _toolbox->settingsManager()->videoSettings()->rtspUrl()->setRawValue(rtspUri);
                         }
                         break;
                     }
@@ -1361,12 +1363,13 @@ VideoManager::_startReceiver(unsigned id)
             if (id == 0) {
                 _deferPrimaryStartUntilSinkReady = false;
             }
-            // Camera sign-in (code review round 3 #15): only to the host of the address it was entered for
+            // Camera sign-in (code review round 3 #15): only to the host of the address it was entered for. That host
+            // is stored with it: camera discovery rewrites rtspUrl to the address the camera reports (code review 8 #14)
             QString signInUser, signInPassword;
             const QUrl target(_videoUri[id]);
-            const QUrl configured((id == 2 ? _videoSettings->fpvUrl() : _videoSettings->rtspUrl())->rawValue().toString());
+            const QString signInHost = (id == 2 ? _videoSettings->fpvSignInHost() : _videoSettings->rtspSignInHost())->rawValue().toString();
             if (target.scheme() == QStringLiteral("rtsp") && !target.host().isEmpty()
-                    && target.host().compare(configured.host(), Qt::CaseInsensitive) == 0) {
+                    && target.host().compare(signInHost, Qt::CaseInsensitive) == 0) {
                 signInUser     = (id == 2 ? _videoSettings->fpvUser() : _videoSettings->rtspUser())->rawValue().toString();
                 signInPassword = (id == 2 ? _videoSettings->fpvPassword() : _videoSettings->rtspPassword())->rawValue().toString();
             }

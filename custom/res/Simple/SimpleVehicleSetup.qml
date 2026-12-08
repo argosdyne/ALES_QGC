@@ -285,7 +285,8 @@ Rectangle {
             // every category greyed) until the app was closed (code review round 5, cut V37): the lock ends with this
             // page, and after 45 s without a word from the drone "Stop waiting" ends it by hand.
             property bool   stalled: false
-            Component.onDestruction: vsp.calRunning = false
+            // leaving the page ends the calibration on the app side too: the link-loss check is on again (code review 7 #12)
+            Component.onDestruction: { vsp.calRunning = false; if (ctl) ctl.abortCalibration() }
             Timer {
                 id: quietTimer
                 interval: 45000
@@ -295,6 +296,7 @@ Rectangle {
             function heard() { stalled = false; if (quietTimer.running) quietTimer.restart() }
             function giveUp() {
                 if (cancelBtn.enabled) { cancelAsked = true; ctl.cancelCalibration() }
+                ctl.abortCalibration()            // link-loss check on again, compass fitness restored (code review 7 #12)
                 result = "noanswer"
                 vsp.calRunning = false
             }
@@ -393,6 +395,9 @@ Rectangle {
                 designWidth: 1000
                 property int  phase: 0          // 0 prepare · 1 measuring · 2 result
                 property bool failed: false     // phase 2 after a failed run: nothing was saved
+                // "Stop and save" pressed: the app waits for the drone to confirm the end (code review 7, V16-b)
+                property bool stopping: false
+                onPhaseChanged: stopping = false
                 property var  checks: [false, false, false]
                 readonly property bool allChecked: checks[0] && checks[1] && checks[2]
                 readonly property bool noCurrent: { var m = sn.p("BATT_MONITOR"); return !m || [0, 3].indexOf(Number(m.rawValue)) >= 0 }
@@ -466,7 +471,8 @@ Rectangle {
                     SButton { objectName: "motCancel"; visible: motSheet.phase !== 1; width: (motSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
                               text: motSheet.phase === 2 ? qsTr("Close") : qsTr("Cancel"); onClicked: motSheet.close() }
                     SButton { objectName: "motStop"; visible: motSheet.phase === 1; width: (motSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
-                              kind: "danger"; text: qsTr("Stop and save"); onClicked: ctl.nextClicked() }
+                              kind: "danger"; enabled_: !motSheet.stopping
+                              text: motSheet.stopping ? qsTr("Stopping…") : qsTr("Stop and save"); onClicked: { motSheet.stopping = true; ctl.nextClicked() } }
                     SButton {
                         objectName: "motStart"
                         visible: !(motSheet.phase === 2 && motSheet.failed)
@@ -521,9 +527,12 @@ Rectangle {
                 Row {
                     spacing: SimpleTheme.px(12)
                     SButton { width: (orientSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; text: qsTr("Close"); onClicked: orientSheet.close() }
+                    // only once the drone has sent every new value back: a reboot cuts off the writer's retries (code review 8 #13)
                     SButton { objectName: "orientRestart"; width: (orientSheet.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; kind: "primary"
-                              enabled_: orientSheet.changed && !vsp._armed; text: qsTr("Restart the drone")
-                              onClicked: { vsp._veh.rebootVehicle(); orientSheet.close() } }
+                              readonly property bool saving: !!vsp._veh && vsp._veh.parameterManager.pendingWrites
+                              enabled_: orientSheet.changed && !vsp._armed && !saving
+                              text: saving ? qsTr("Saving on the drone…") : qsTr("Restart the drone")
+                              onClicked: { if (saving || !vsp._veh) return; vsp._veh.rebootVehicle(); orientSheet.close() } }
                 }
             }
 

@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>Tín hiệu bộ điều khiển: %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>Đã gửi lệnh cho drone. Theo dõi drone và giữ khu vực bên dưới trống.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>Lệnh hạ cánh tự động chưa được gửi. Hãy chọn Hạ cánh hoặc Về trạm ngay.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1445,6 +1453,34 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>Không có điểm hay đoạn nào dưới mặt đất (độ cao bản đồ · không gồm tòa nhà và cây)</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>Cất cánh hoặc đường vào và ra thấp hơn đỉnh công trình (%1). Đổi Độ cao đỉnh để nâng chúng lên.</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>Chưa biết Home Point: đường đến và về từ tuyến bay chưa được kiểm tra — hãy tự kiểm tra các vùng</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>Chưa biết điểm Home: khoảng cách chưa được kiểm tra — hãy chờ GPS của drone</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>Hàng rào và điểm tập kết</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>Gửi sẽ thay hàng rào (%1 vùng) và điểm tập kết (%2) của drone bằng của kế hoạch này (%3 vùng, %4 điểm tập kết). Vùng của tôi được thêm lại.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>Hàng rào và điểm tập kết của drone giữ nguyên</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 vùng hàng rào và %2 điểm tập kết được gửi đến drone cùng nhiệm vụ</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1720,10 +1756,6 @@
         <translation>Pin</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>Không có thông tin mức pin</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — cần ít nhất 30 % để cất cánh</translation>
     </message>
@@ -1862,6 +1894,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Chưa tải dữ liệu vùng ở đây — hãy tự kiểm tra các vùng</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Drone không báo mức pin — hãy tự kiểm tra pin trước khi cất cánh</translation>
     </message>
 </context>
 <context>
@@ -2571,10 +2607,6 @@
         <translation>Chọn tệp vùng bay</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>Tệp vùng (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>DỮ LIỆU VÙNG BAY</translation>
     </message>
@@ -2861,6 +2893,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>Cảnh báo khi drone đến gần vùng hạn chế bay hoặc vùng của bạn hơn khoảng cách này (tối thiểu 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>Tệp vùng</translation>
     </message>
 </context>
 <context>
@@ -3461,10 +3497,6 @@
         <translation>Thủ công</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>Số mét trước khi hết cáp</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>Kiểu</translation>
     </message>
@@ -4008,6 +4040,10 @@
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>Bắt đầu ở mục quét đầu tiên (hình số 8 của đường init trong kế hoạch LiDAR) và dừng sau mục cuối cùng. Bắt đầu / Dừng trên màn hình bay vẫn dùng được.</translation>
     </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>Báo động khi cáp ra đến độ dài này</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4197,6 +4233,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>độ cao so với mực nước biển</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>Không đọc được %n vùng trong dữ liệu. Hãy tự kiểm tra các vùng trên bản đồ.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4695,6 +4737,22 @@
     <message>
         <source>Choose a closer point.</source>
         <translation>Hãy chọn điểm gần hơn.</translation>
+    </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>Không rõ chiều dài cáp</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>Bay đến đây cần mức cảnh báo chiều dài cáp của trạm (Cài đặt › Tải trọng › Tether).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>Vượt quá tether — cần %1 cáp, cảnh báo ở %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>Chọn một điểm gần trạm hơn.</translation>
     </message>
 </context>
 <context>
@@ -6842,6 +6900,14 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>Đo không thành công. Không có gì được lưu.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Đang dừng…</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -7566,6 +7632,14 @@
     <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>Đang lưu khung trên drone…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>Drone chưa xác nhận khung mới nên chưa khởi động lại. Kiểm tra liên kết và thử lại.</translation>
     </message>
 </context>
 <context>
@@ -8539,6 +8613,10 @@
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>Hiệu chỉnh ESC có thể vẫn đang bật: hãy giữ cánh quạt được tháo ở lần khởi động tới.</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8938,10 +9016,6 @@
         <translation>Chọn tệp firmware</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>Tệp firmware (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9032,6 +9106,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>Không rút drone khi đang cài đặt. Nếu mất nguồn, hãy cắm lại và cài thêm lần nữa.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>Tệp firmware</translation>
     </message>
 </context>
 <context>

@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>조종기 신호 %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>드론에 명령을 보냈습니다. 드론을 지켜보고 아래 구역을 비워 두세요.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>자동 착륙 명령이 보내지지 않았습니다. 지금 착륙 또는 스테이션으로를 선택하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1445,6 +1453,34 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>어느 지점·구간도 지면 아래로 가지 않음 (지도 고도 · 건물·나무 제외)</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>이륙 또는 진입·이탈 경로가 구조물 꼭대기(%1)보다 낮습니다. 위 높이를 바꾸면 함께 올라갑니다.</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>홈 위치를 아직 모름: 경로까지 오가는 길은 확인하지 않았음 — 구역을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>홈을 아직 모릅니다: 거리를 확인하지 않았습니다 — 드론의 GPS를 기다리세요</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>지오펜스와 집결점</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>보내기를 하면 드론의 지오펜스(%1개 구역)와 집결점(%2개)이 이 계획의 것(%3개 구역, 집결점 %4개)으로 바뀝니다. 내 구역은 다시 추가됩니다.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>드론의 지오펜스와 집결점은 그대로 유지됩니다</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>지오펜스 구역 %1개와 집결점 %2개가 미션과 함께 드론으로 갑니다</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1720,10 +1756,6 @@
         <translation>배터리</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>배터리 잔량 정보 없음</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — 이륙하려면 30 % 이상 필요</translation>
     </message>
@@ -1862,6 +1894,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>이곳의 구역 데이터가 없음 — 구역을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>드론이 배터리 잔량을 보내지 않음 — 이륙 전에 배터리를 직접 확인하세요</translation>
     </message>
 </context>
 <context>
@@ -2571,10 +2607,6 @@
         <translation>비행 구역 파일 선택</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>구역 파일 (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>비행 구역 데이터</translation>
     </message>
@@ -2861,6 +2893,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>드론이 비행 제한 구역이나 내 구역에 이 거리보다 가까워지면 경고합니다 (최소 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>구역 파일</translation>
     </message>
 </context>
 <context>
@@ -3461,10 +3497,6 @@
         <translation>수동</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>케이블이 끝나기 전 남은 거리(m)</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>모델</translation>
     </message>
@@ -4008,6 +4040,10 @@
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>첫 스캔 항목(LiDAR 계획에서는 초기화 경로 8자 비행)에서 시작하고 마지막 항목이 끝나면 정지합니다. 비행 화면의 시작·정지도 그대로 쓸 수 있습니다.</translation>
     </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>이만큼 케이블이 풀리면 경보</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4197,6 +4233,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>높이는 해발 기준</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>데이터의 구역 %n개를 읽지 못했습니다. 지도에서 구역을 직접 확인하세요.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4695,6 +4737,22 @@
     <message>
         <source>Choose a closer point.</source>
         <translation>더 가까운 지점을 고르세요.</translation>
+    </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>케이블 길이를 알 수 없음</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>여기로 이동하려면 스테이션의 케이블 길이 경보 값이 필요합니다(설정 › 임무장비 › 테더).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>테더 범위 밖 — 케이블 %1 필요, 경보는 %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>스테이션에 더 가까운 지점을 고르세요.</translation>
     </message>
 </context>
 <context>
@@ -6842,6 +6900,14 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>측정에 실패했습니다. 저장된 것은 없습니다.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>멈추는 중…</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -7566,6 +7632,14 @@
     <message>
         <source>Cancel</source>
         <translation>취소</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>드론에 프레임을 저장하는 중…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>드론이 새 프레임을 확인하지 않아 다시 시작하지 않았습니다. 링크를 확인하고 다시 시도하세요.</translation>
     </message>
 </context>
 <context>
@@ -8539,6 +8613,10 @@
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC 보정이 아직 켜져 있을 수 있습니다: 다음에 켤 때 프로펠러를 뗀 채로 두세요.</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8938,10 +9016,6 @@
         <translation>펌웨어 파일 선택</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>펌웨어 파일 (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>펌웨어</translation>
     </message>
@@ -9032,6 +9106,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>설치 중에는 드론을 분리하지 마세요. 전원이 끊기면 다시 연결해 한 번 더 설치하세요.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>펌웨어 파일</translation>
     </message>
 </context>
 <context>

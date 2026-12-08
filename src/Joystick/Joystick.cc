@@ -868,9 +868,12 @@ void Joystick::run()
     }
     while (!_exitThread) {
         _update();
-        _handleButtons();
-        if (axisCount() != 0) {
-            _handleAxis();
+        {
+            QMutexLocker vehicleLock(&_vehicleMutex);   // _activeVehicle stays valid for the whole pass (code review 7 #11)
+            _handleButtons();
+            if (axisCount() != 0) {
+                _handleAxis();
+            }
         }
         QGC::SLEEP::msleep(qMin(static_cast<int>(1000.0f / _maxAxisFrequencyHz), static_cast<int>(1000.0f / _maxButtonFrequencyHz)) / 2);
     }
@@ -1407,7 +1410,9 @@ void Joystick::_handleAxis()
             float   yaw = _adjustRange(_rgAxisValues[axis],     _rgCalibration[axis],_deadband);
 
             axis = _rgFunctionAxis[throttleFunction];
-            float   throttle = _adjustRange(_rgAxisValues[axis],_rgCalibration[axis], _throttleMode==ThrottleModeDownZero?false:_deadband);
+            const Calibration_t& tc = _rgCalibration[axis];     // centre at an end stop: see adjustThrottleRange (round 8 C3)
+            float   throttle = JoystickHelpers::adjustThrottleRange(_rgAxisValues[axis], tc.min, tc.max, tc.center, tc.deadband,
+                                                                    tc.reversed, _throttleMode==ThrottleModeDownZero?false:_deadband);
 
             if (_accumulator) {
                 static float throttle_accu = 0.f;
@@ -1480,6 +1485,7 @@ void Joystick::_handleAxis()
 void Joystick::startPolling(Vehicle* vehicle)
 {
     if (vehicle) {
+        QMutexLocker vehicleLock(&_vehicleMutex);       // the poll thread is not inside a pass with the old vehicle
         qWarning() << "[GremsyLynx]" << "joystick startPolling"
                    << "name" << name()
                    << "vehicle" << vehicle->id()
@@ -1574,6 +1580,8 @@ void Joystick::stopPolling(void)
         _silenceApmRtlBeep();
         _exitThread = true;
     }
+    // wait for a running button / axis pass: the caller deletes the vehicle next (MultiVehicleManager phase 2)
+    QMutexLocker vehicleLock(&_vehicleMutex);
     _activeVehicle = nullptr;
 }
 
@@ -2164,9 +2172,16 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
         if (buttonDown) emit landingGearRetract();
     } else {
         if (buttonDown && _activeVehicle) {
-            for (auto& item : _customMavCommands) {
+            for (const auto& item : _customMavCommands) {
                 if (action == item.name()) {
-                    item.send(_activeVehicle);
+                    // sent from the main thread like every other command: packing (signing timestamp) and the pending
+                    // command list are not thread safe (code review 7 #11)
+                    JoystickMavCommand command = item;
+                    QMetaObject::invokeMethod(this, [this, command]() mutable {
+                        if (_activeVehicle) {
+                            command.send(_activeVehicle);
+                        }
+                    }, Qt::QueuedConnection);
                     return;
                 }
             }

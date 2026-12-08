@@ -180,6 +180,16 @@ Item {
 
     // Link state messages from the core (link error, failed connect, primary link switched; QGCApplication::showLinkMessage):
     // a toast instead of the classic message box. The top-bar chip and the link-lost banner already show the state.
+    // MainRootWindow critical message popup closed with "Additional errors received": show the message list (the
+    // classic message indicator it opened is gone; code review 8, cut T3). Returns true = handled.
+    function showMessages() {
+        var v = QGroundControl.multiVehicleManager.activeVehicle
+        if (!v) return false
+        showFly()
+        v.resetAllMessages()
+        flyOverlay.openSheet("messages")
+        return true
+    }
     function showLinkMessage(text) {
         flyOverlay.toast(text, "info")
         return true
@@ -244,6 +254,21 @@ Item {
             if (!vs.critical) return
             QGroundControl.videoManager.fullScreen = false     // never hide an alert behind full-screen video
             simpleRoot.closeMenu()                             // nor behind the menu (code review round 5 #2)
+            if (simpleRoot.page === "plan") planWizard.interrupted = true
+            if (simpleRoot.page !== "fly") simpleRoot.showFly()
+        }
+    }
+
+    // S119: the EasyGripper emergency-stop combo force-disarms whatever page is shown, and both keys' own actions are held
+    // back: its countdown ("release to cancel") must be in front of the pilot, so leave full-screen video, close the
+    // menu and go back to the fly screen at the first second (code review 7 #3)
+    Connections {
+        target: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
+        ignoreUnknownSignals: true
+        function onEmergencyStopComboProgress(secondsLeft) {
+            if (secondsLeft <= 0) return
+            QGroundControl.videoManager.fullScreen = false
+            simpleRoot.closeMenu()
             if (simpleRoot.page === "plan") planWizard.interrupted = true
             if (simpleRoot.page !== "fly") simpleRoot.showFly()
         }

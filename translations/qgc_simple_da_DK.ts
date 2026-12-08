@@ -910,6 +910,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>Fjernbetjeningens signal: %1 %.</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>Kommandoen er sendt til dronen. Hold øje med den, og hold området nedenunder frit.</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>Den automatiske landing blev ikke sendt. Vælg Land eller Til station nu.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1446,6 +1454,34 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>Intet punkt eller stræk under jorden (kortets højde · uden bygninger og træer)</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>Start eller ind- og udflyvning ligger under toppen af konstruktionen (%1). Skift Øverste højde for at hæve dem.</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>Hjem er ikke kendt endnu: vejen til og fra ruten er ikke kontrolleret — kontrollér selv zonerne</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>Hjem er endnu ikke kendt: afstanden er ikke kontrolleret — vent på dronens GPS</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>Geofence og samlepunkter</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>Send erstatter dronens geofence (%1 områder) og samlepunkter (%2) med denne plans (%3 områder, %4 samlepunkter). Mine zoner tilføjes igen.</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>Dronens geofence og samlepunkter forbliver som de er</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 geofence-områder og %2 samlepunkter sendes til dronen med missionen</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1721,10 +1757,6 @@
         <translation>Batteri</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>Batteriniveau ikke rapporteret</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 % — mindst 30 % kræves for at starte</translation>
     </message>
@@ -1863,6 +1895,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Ingen zonedata indlæst her — kontrollér selv zonerne</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
     </message>
 </context>
 <context>
@@ -2572,10 +2608,6 @@
         <translation>Vælg en flyzonefil</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>Zonefiler (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>FLYZONEDATA</translation>
     </message>
@@ -2862,6 +2894,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>Advarer, når dronen kommer tættere end dette på en flyverestriktionszone eller en af dine zoner (mindst 40 m)</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>Zonefiler</translation>
     </message>
 </context>
 <context>
@@ -3462,10 +3498,6 @@
         <translation>Manuel</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>Meter, før kablet slipper op</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>Model</translation>
     </message>
@@ -4009,6 +4041,10 @@
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>Starter ved første scanningselement (init-rutens ottetal i en LiDAR-plan) og stopper efter det sidste. Start / Stop på flyveskærmen virker stadig.</translation>
     </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>Alarm når så meget kabel er ude</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4198,6 +4234,13 @@
     <message>
         <source>heights above sea level</source>
         <translation>højder over havets overflade</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>%n zone i dataene kunne ikke læses. Kontrollér selv zonerne på kortet.</numerusform>
+            <numerusform>%n zoner i dataene kunne ikke læses. Kontrollér selv zonerne på kortet.</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4696,6 +4739,22 @@
     <message>
         <source>Choose a closer point.</source>
         <translation>Vælg et punkt tættere på.</translation>
+    </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>Kabellængde ukendt</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>Flyv hertil kræver stationens kabellængdealarm (Indstillinger › Nyttelast › Tether).</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>Uden for tetheren — kræver %1 kabel, alarmen er ved %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>Vælg et punkt tættere på stationen.</translation>
     </message>
 </context>
 <context>
@@ -6844,6 +6903,14 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>Målingen mislykkedes. Intet blev gemt.</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>Stopper…</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -7568,6 +7635,14 @@
     <message>
         <source>Cancel</source>
         <translation>Annullér</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>Gemmer rammen på dronen…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>Dronen bekræftede ikke den nye ramme, så den blev ikke genstartet. Kontrollér forbindelsen, og prøv igen.</translation>
     </message>
 </context>
 <context>
@@ -8544,6 +8619,10 @@
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC-kalibrering kan stadig være slået til: hold propellerne af ved næste start.</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8947,10 +9026,6 @@
         <translation>Vælg en firmwarefil</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>Firmwarefiler (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>Firmware</translation>
     </message>
@@ -9041,6 +9116,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>Tag ikke dronen ud under installationen. Hvis strømmen forsvinder, så sæt den i igen, og installér en gang til.</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>Firmwarefiler</translation>
     </message>
 </context>
 <context>

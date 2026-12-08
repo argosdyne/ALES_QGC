@@ -11,6 +11,8 @@
 
 #include <QObject>
 #include <QTimer>
+#include <QPointer>
+#include <QElapsedTimer>
 
 #include "UASInterface.h"
 #include "FactPanelController.h"
@@ -92,6 +94,9 @@ public:
     Q_INVOKABLE void levelHorizon               (void);
     Q_INVOKABLE void calibratePressure          (void);
     Q_INVOKABLE void cancelCalibration          (void);
+    /// Simple UI S59: the page gives up or closes while a calibration runs. Ends it on the app side (link-loss check
+    /// back on, compass fitness restored) without touching the page items; the drone may still finish on its own.
+    Q_INVOKABLE void abortCalibration           (void);
     Q_INVOKABLE void nextClicked                (void);
     Q_INVOKABLE bool usingUDPLink               (void);
 
@@ -153,6 +158,8 @@ private:
     void _answerTimeout                     (void);
     void _sendMagCalProbe                   (void);
     void _magCalStartAnswered               (void);
+    void _sendCalibrationAck                (void);
+    void _compassMotStopTick                (void);
     void _hideAllCalAreas                   (void);
     void _resetInternalState                (void);
     void _handleCommandAck                  (mavlink_message_t& message);
@@ -172,6 +179,7 @@ private:
     void _updateAndEmitShowOrientationCalArea(bool show);
 
     APMSensorsComponent*    _sensorsComponent;
+    QPointer<Vehicle>       _vehicleAlive;      ///< null once the Vehicle is deleted (the page may go after it)
 
     QQuickItem* _statusLog;
     QQuickItem* _progressBar;
@@ -233,6 +241,16 @@ private:
     // ArduPilot runs gyro, level, barometer and the gyro part of an accel start synchronously and answers only at
     // the end; its gyro calibration may take up to 30 s on a vehicle that is not still.
     static const int _answerTimeoutMsecs = 40000;
+
+    // CompassMot "Stop and save": the drone keeps the motors running in CompassMot until it gets our COMMAND_ACK; a lost
+    // ACK left it there while the page said "saved" (code review 7, pre-existing V16-b). The ACK is sent again until
+    // the drone confirms the end.
+    QTimer          _motStopTimer;
+    int             _motStopTries           = 0;
+    bool            _motStopping            = false;
+    QElapsedTimer   _motLastStatus;                 ///< last COMPASSMOT_STATUS
+    static const int _motStopIntervalMsecs  = 500;
+    static const int _motStopMaxTries       = 12;   ///< 6 s
     static const char* _compassCalFitnessParam;
     
     static const int _supportedFirmwareCalVersion = 2;

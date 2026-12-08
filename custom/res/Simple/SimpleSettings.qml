@@ -402,6 +402,7 @@ Rectangle {
             readonly property bool _receiving: !!_ser && !!_ser.streaming
             property int  srcChoice: _srcType === 2 ? 1 : 0       // 0 NTRIP, 1 serial port (kept while correction is off)
             function serialOn(on) {
+                if (!_onGround) return                             // code review 7 #13
                 if (on) {
                     if (_src && (_src.isLogIn || _src.isLogIning)) _src.logOut()
                     want = false
@@ -414,6 +415,7 @@ Rectangle {
                 }
             }
             function chooseSource(i) {
+                if (!_onGround) return                             // code review 7 #13
                 if (i === srcChoice) return
                 if (_srcType === 2) _srcFact.rawValue = 0          // switching turns correction off
                 else rtkOff()
@@ -432,6 +434,7 @@ Rectangle {
             Component.onCompleted: want = _loggedIn || _loggingIn
 
             function rtkOn() {
+                if (!_onGround) return                             // code review 7 #13
                 if (_srcType !== 1) _srcFact.rawValue = 1          // creates the NTRIP client synchronously
                 var s = CustomQmlInterface.codevRTCMManager.rtcmSource
                 if (!s) return
@@ -440,10 +443,12 @@ Rectangle {
                 s.logIn()
             }
             function rtkOff() {
+                if (!_onGround) return                             // code review 7 #13
                 _tried = false; rtkMsg = ""; rtkErr = false; want = false
                 if (_src && (_src.isLogIn || _src.isLogIning)) _src.logOut()
             }
             function setField(fact, value) {
+                if (!_onGround) return                             // code review 7 #13
                 fact.value = value
                 if (_loggedIn) { _src.logOut(); reLogin.restart() }   // apply the change: log in again
             }
@@ -644,7 +649,7 @@ Rectangle {
                                     for (var i = 0; i < ports.length; i++) n.push(i < d.length && d[i] !== "" ? d[i] : String(ports[i]))
                                     return n
                                 }
-                                enabled: !!conn._ser && ports.length > 0
+                                enabled: !!conn._ser && ports.length > 0 && conn._onGround
                                 opacity: enabled ? 1 : 0.5
                                 model: ports.length ? names : [qsTr("No serial port found")]
                                 currentIndex: conn._ser ? Math.max(0, ports.indexOf(conn._ser.port.valueString)) : 0
@@ -657,7 +662,7 @@ Rectangle {
                             SComboBox {
                                 readonly property var bauds: ["4800", "9600", "19200", "38400", "57600", "115200"]
                                 designWidth: 240
-                                enabled: !!conn._ser
+                                enabled: !!conn._ser && conn._onGround
                                 opacity: enabled ? 1 : 0.5
                                 model: bauds
                                 currentIndex: conn._ser ? Math.max(0, bauds.indexOf(conn._ser.baud.valueString)) : 5
@@ -672,6 +677,7 @@ Rectangle {
                             id: serToggle
                             anchors.verticalCenter: parent.verticalCenter
                             checked: !!conn._ser
+                            enabled: conn._onGround; opacity: enabled ? 1 : 0.4
                             onToggled: { conn.serialOn(checked) }
                         }
                         SText { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Use RTK correction"); size: 26 }
@@ -688,27 +694,27 @@ Rectangle {
                         spacing: SimpleTheme.px(14)
                         STextField {
                             designWidth: 360; label: qsTr("Server"); placeholder: "ntrip.example.net"
-                            enabled_: !!conn._src; text: conn._src ? conn._src.host.valueString : ""
+                            enabled_: !!conn._src && conn._onGround; text: conn._src ? conn._src.host.valueString : ""
                             onEdited: conn.setField(conn._src.host, text)
                         }
                         STextField {
                             designWidth: 120; label: qsTr("Port"); numeric: true; placeholder: "2101"
-                            enabled_: !!conn._src; text: conn._src ? conn._src.port.valueString : ""
+                            enabled_: !!conn._src && conn._onGround; text: conn._src ? conn._src.port.valueString : ""
                             onEdited: conn.setField(conn._src.port, text)
                         }
                         STextField {
                             designWidth: 220; label: qsTr("Mountpoint")
-                            enabled_: !!conn._src; text: conn._mp
-                            onEdited: { conn._src.mountpointManual.value = true; conn.setField(conn._src.mountpointManualValue, text) }
+                            enabled_: !!conn._src && conn._onGround; text: conn._mp
+                            onEdited: { if (!conn._onGround) return; conn._src.mountpointManual.value = true; conn.setField(conn._src.mountpointManualValue, text) }
                         }
                         STextField {
                             designWidth: 180; label: qsTr("User")
-                            enabled_: !!conn._src; text: conn._src ? conn._src.user.valueString : ""
+                            enabled_: !!conn._src && conn._onGround; text: conn._src ? conn._src.user.valueString : ""
                             onEdited: conn.setField(conn._src.user, text)
                         }
                         STextField {
                             designWidth: 180; label: qsTr("Password"); password: true
-                            enabled_: !!conn._src; text: conn._src ? conn._src.passwd.valueString : ""
+                            enabled_: !!conn._src && conn._onGround; text: conn._src ? conn._src.passwd.valueString : ""
                             onEdited: conn.setField(conn._src.passwd, text)
                         }
                     }
@@ -719,6 +725,7 @@ Rectangle {
                             id: rtkToggle
                             anchors.verticalCenter: parent.verticalCenter
                             checked: conn.want
+                            enabled: conn._onGround; opacity: enabled ? 1 : 0.4
                             onToggled: {
                                 if (checked) conn.rtkOn(); else conn.rtkOff()
                             }
@@ -732,6 +739,13 @@ Rectangle {
                         text: conn.rtkMsg !== "" ? conn.rtkMsg
                             : !conn._src ? qsTr("Turn on RTK correction to enter the NTRIP server.")
                             : qsTr("Fill in server, mountpoint, user and password, then turn this on.")
+                    }
+                    // every RTK control stops the correction stream for a moment (log out / in, port reopened): RTK fixed
+                    // would fall to float in flight, so they change only on the ground (code review 7 #13)
+                    SText {
+                        visible: !conn._onGround
+                        width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
+                        text: qsTr("Change on the ground (motors off)")
                     }
                 }
             }
@@ -1332,7 +1346,7 @@ Rectangle {
                     id: zoneFileDialog
                     title: qsTr("Choose a flight zone file")
                     folder: QGroundControl.settingsManager.appSettings.geoZoneSavePath
-                    nameFilters: [qsTr("Zone files (*.geojson *.json)")]
+                    nameFilters: [qsTr("Zone files") + " (*.geojson *.json)"]   // pattern outside qsTr: ja used full-width brackets (cut V3-b)
                     selectExisting: true
                     onAcceptedForLoad: {
                         zones.error = zones._mgr.importZoneFile(file)

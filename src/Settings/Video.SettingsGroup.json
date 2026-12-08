@@ -175,6 +175,20 @@
     "default":          ""
 },
 {
+    "name":             "rtspSignInHost",
+    "shortDesc":        "RTSP camera sign-in host",
+    "longDesc":         "The camera address host the RTSP sign-in was entered for: it is sent to this host only.",
+    "type":             "string",
+    "default":          ""
+},
+{
+    "name":             "fpvSignInHost",
+    "shortDesc":        "FPV camera sign-in host",
+    "longDesc":         "The camera address host the FPV sign-in was entered for: it is sent to this host only.",
+    "type":             "string",
+    "default":          ""
+},
+{
     "name":             "disableFPVVideo",
     "shortDesc":        "Disable FPV Video",
     "longDesc":         "Disable FPV Video.",

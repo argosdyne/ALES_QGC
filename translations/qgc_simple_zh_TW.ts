@@ -909,6 +909,14 @@
         <source>Controller signal: %1 %.</source>
         <translation>遙控器訊號：%1 %。</translation>
     </message>
+    <message>
+        <source>Command sent to the drone. Watch it and keep the area below clear.</source>
+        <translation>已向無人機發送指令。請注意無人機並淨空下方區域。</translation>
+    </message>
+    <message>
+        <source>The automatic landing was not sent. Choose Land or To station now.</source>
+        <translation>自動降落指令未發送。請立即選擇「降落」或「返回繫留站」。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1445,6 +1453,34 @@
         <source>No point or leg below the ground (map elevation · buildings and trees not included)</source>
         <translation>沒有航點或航段低於地面（地圖高程 · 不含建築物與樹木）</translation>
     </message>
+    <message>
+        <source>Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.</source>
+        <translation>起飛或進出航線低於結構物頂部（%1）。變更頂部高度即可一併升高。</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
+        <translation>尚不知道返航點：往返航線的路徑未檢查，請自行檢查區域</translation>
+    </message>
+    <message>
+        <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
+        <translation>尚未得知起飛點：未檢查距離 — 請等待無人機的 GPS</translation>
+    </message>
+    <message>
+        <source>Fence and rally points</source>
+        <translation>地理圍欄與集結點</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.</source>
+        <translation>發送後，無人機的地理圍欄（%1 個區域）與集結點（%2 個）將換成此計畫的內容（%3 個區域、%4 個集結點）。我的區域會重新加入。</translation>
+    </message>
+    <message>
+        <source>The drone's fence and rally points stay as they are</source>
+        <translation>無人機的地理圍欄與集結點保持不變</translation>
+    </message>
+    <message>
+        <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
+        <translation>%1 個圍欄區域與 %2 個集結點將隨任務一起送到無人機</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -1720,10 +1756,6 @@
         <translation>電池</translation>
     </message>
     <message>
-        <source>Battery level not reported</source>
-        <translation>未回報電量</translation>
-    </message>
-    <message>
         <source>%1 % — at least 30 % needed to take off</source>
         <translation>%1 %——起飛至少需要 30 %</translation>
     </message>
@@ -1862,6 +1894,10 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>此處未載入區域資料，請自行檢查區域</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
     </message>
 </context>
 <context>
@@ -2571,10 +2607,6 @@
         <translation>選擇飛行區域檔案</translation>
     </message>
     <message>
-        <source>Zone files (*.geojson *.json)</source>
-        <translation>區域檔案 (*.geojson *.json)</translation>
-    </message>
-    <message>
         <source>FLIGHT ZONE DATA</source>
         <translation>飛行區域資料</translation>
     </message>
@@ -2861,6 +2893,10 @@
     <message>
         <source>Warns when the drone comes closer than this to a flight restriction zone or one of your zones (at least 40 m)</source>
         <translation>無人機比此距離更接近禁限航區或您的區域時發出警告（至少 40 m）</translation>
+    </message>
+    <message>
+        <source>Zone files</source>
+        <translation>區域檔案</translation>
     </message>
 </context>
 <context>
@@ -3461,10 +3497,6 @@
         <translation>手動</translation>
     </message>
     <message>
-        <source>Metres before the cable runs out</source>
-        <translation>纜線用盡前的距離（m）</translation>
-    </message>
-    <message>
         <source>Model</source>
         <translation>型號</translation>
     </message>
@@ -4008,6 +4040,10 @@
         <source>Starts at the first scan item (the Init Path figure 8 in a LiDAR plan) and stops after the last one. Start / Stop on the flight screen still works.</source>
         <translation>從第一個掃描項目（LiDAR 規劃中的初始化路徑 8 字飛行）開始，在最後一個項目後停止。飛行畫面上的開始 / 停止仍可使用。</translation>
     </message>
+    <message>
+        <source>Alarm when this much cable is out</source>
+        <translation>纜線放出到此長度時警報</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4197,6 +4233,12 @@
     <message>
         <source>heights above sea level</source>
         <translation>高度以海平面為基準</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n zone(s) in the data could not be read. Check the zones on the map yourself.</source>
+        <translation>
+            <numerusform>資料中有 %n 個區域無法讀取。請自行在地圖上確認區域。</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -4695,6 +4737,22 @@
     <message>
         <source>Choose a closer point.</source>
         <translation>請選擇較近的點。</translation>
+    </message>
+    <message>
+        <source>Cable length not known</source>
+        <translation>纜線長度未知</translation>
+    </message>
+    <message>
+        <source>Go here needs the station's cable length alarm (Settings › Payloads › Tether).</source>
+        <translation>「飛到這裡」需要站台的纜線長度警報值（設定 › 酬載 › 繫留）。</translation>
+    </message>
+    <message>
+        <source>Beyond the tether — needs %1 of cable, the alarm is at %2</source>
+        <translation>超出繫留範圍 — 需要 %1 纜線，警報值為 %2</translation>
+    </message>
+    <message>
+        <source>Choose a point closer to the station.</source>
+        <translation>請選擇離站台較近的位置。</translation>
     </message>
 </context>
 <context>
@@ -6842,6 +6900,14 @@
         <source>The measurement failed. Nothing was saved.</source>
         <translation>量測失敗，未儲存任何資料。</translation>
     </message>
+    <message>
+        <source>Stopping…</source>
+        <translation>正在停止…</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupModes</name>
@@ -7566,6 +7632,14 @@
     <message>
         <source>Cancel</source>
         <translation>取消</translation>
+    </message>
+    <message>
+        <source>Saving the frame on the drone…</source>
+        <translation>正在將機架儲存到無人機…</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the new frame, so it was not restarted. Check the link and try again.</source>
+        <translation>無人機未確認新的機架，因此未重新啟動。請檢查連結後再試一次。</translation>
     </message>
 </context>
 <context>
@@ -8539,6 +8613,10 @@
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
         <translation>ESC 校正可能仍為開啟：下次啟動時請保持螺旋槳拆下。</translation>
     </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
+    </message>
 </context>
 <context>
     <name>SimplePrearmChecks</name>
@@ -8938,10 +9016,6 @@
         <translation>選擇韌體檔案</translation>
     </message>
     <message>
-        <source>Firmware files (*.apj)</source>
-        <translation>韌體檔案 (*.apj)</translation>
-    </message>
-    <message>
         <source>Firmware</source>
         <translation>韌體</translation>
     </message>
@@ -9032,6 +9106,10 @@
     <message>
         <source>Do not unplug the drone while installing. If the power is lost, plug it in again and install once more.</source>
         <translation>安裝期間請勿拔除無人機。若電源中斷，請重新連接後再安裝一次。</translation>
+    </message>
+    <message>
+        <source>Firmware files</source>
+        <translation>韌體檔案</translation>
     </message>
 </context>
 <context>

@@ -118,6 +118,22 @@ DECLARE_SETTINGGROUP(Video, "Video")
     moveUrlCredentials(fpvUrl(), fpvUser(), fpvPassword());
     connect(rtspUrl(), &Fact::rawValueChanged, this, [this]() { moveUrlCredentials(rtspUrl(), rtspUser(), rtspPassword()); });
     connect(fpvUrl(),  &Fact::rawValueChanged, this, [this]() { moveUrlCredentials(fpvUrl(), fpvUser(), fpvPassword()); });
+    bindSignInHost(rtspUrl(), rtspUser(), rtspPassword(), rtspSignInHost());
+    bindSignInHost(fpvUrl(), fpvUser(), fpvPassword(), fpvSignInHost());
+}
+
+void VideoSettings::bindSignInHost(Fact* url, Fact* user, Fact* password, Fact* host)
+{
+    auto toUrlHost = [url, user, password, host]() {
+        const bool set = !user->rawValue().toString().isEmpty() || !password->rawValue().toString().isEmpty();
+        host->setRawValue(set ? QUrl(url->rawValue().toString()).host() : QString());
+    };
+    // a sign-in from a build without the host: it was entered for the address in the settings now
+    if (host->rawValue().toString().isEmpty()) {
+        toUrlHost();
+    }
+    connect(user,     &Fact::rawValueChanged, this, toUrlHost);
+    connect(password, &Fact::rawValueChanged, this, toUrlHost);
 }
 
 void VideoSettings::_setDefaults()
@@ -146,6 +162,8 @@ DECLARE_SETTINGSFACT(VideoSettings, rtspUser)
 DECLARE_SETTINGSFACT(VideoSettings, rtspPassword)
 DECLARE_SETTINGSFACT(VideoSettings, fpvUser)
 DECLARE_SETTINGSFACT(VideoSettings, fpvPassword)
+DECLARE_SETTINGSFACT(VideoSettings, rtspSignInHost)
+DECLARE_SETTINGSFACT(VideoSettings, fpvSignInHost)
 
 QString VideoSettings::withoutUserInfo(const QString& address)
 {
@@ -173,6 +191,12 @@ void VideoSettings::setStreamAddress(Fact* url, const QString& text)
         (fpv ? fpvUser() : rtspUser())->setRawValue(u.userName());
     }
     url->setRawValue(withoutUserInfo(address));
+    // typed by the user: a stored sign-in goes with the typed address (a camera-reported one never does)
+    Fact* user = (url == fpvUrl()) ? fpvUser() : rtspUser();
+    Fact* password = (url == fpvUrl()) ? fpvPassword() : rtspPassword();
+    if (!user->rawValue().toString().isEmpty() || !password->rawValue().toString().isEmpty()) {
+        ((url == fpvUrl()) ? fpvSignInHost() : rtspSignInHost())->setRawValue(QUrl(url->rawValue().toString()).host());
+    }
 }
 
 void VideoSettings::moveUrlCredentials(Fact* url, Fact* user, Fact* password)

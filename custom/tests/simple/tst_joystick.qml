@@ -38,6 +38,17 @@ TestCase {
         // deadband as large as the side
         compare(joystickTest.adjustRange(20000, -32767, 1000, 0, 1000, false, true), 0)
     }
+    // code review 8, cut C3: a throttle calibrated with its centre at the bottom reads 0 % at the bottom, not 50 %
+    function test_throttleCentreAtEndStop() {
+        fuzzyCompare(joystickTest.adjustThrottleRange(-32767, -32767, 32767, -32767, 0, false, false), -1, 1e-4)
+        fuzzyCompare(joystickTest.adjustThrottleRange(32767, -32767, 32767, -32767, 0, false, false), 1, 1e-4)
+        fuzzyCompare(joystickTest.adjustThrottleRange(0, -32767, 32767, -32767, 0, false, false), 0, 1e-3)
+        fuzzyCompare(joystickTest.adjustThrottleRange(-32767, -32767, 32767, 32767, 0, false, false), -1, 1e-4)
+        // a normal centre is kept
+        fuzzyCompare(joystickTest.adjustThrottleRange(16000, -32767, 32767, 0, 0, false, false), 16000 / 32767, 1e-4)
+        // nothing calibrated: still 0
+        compare(joystickTest.adjustThrottleRange(100, 0, 0, 0, 0, false, false), 0)
+    }
     function test_calibrationUnusable() {
         verify(joystickTest.calibrationUnusable(0, 0, 0, 0))
         verify(joystickTest.calibrationUnusable(-32767, 0, 0, 0))

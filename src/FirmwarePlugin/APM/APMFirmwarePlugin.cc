@@ -315,9 +315,13 @@ void APMFirmwarePlugin::_handleIncomingHeartbeat(Vehicle* vehicle, mavlink_messa
         if (vehicle->armed()) {
 
             flying = heartbeat.system_status == MAV_STATE_ACTIVE;
-            if (!flying && vehicle->flying()) {
-                // If we were previously flying, and we go into critical or emergency assume we are still flying
-                flying = heartbeat.system_status == MAV_STATE_CRITICAL || heartbeat.system_status == MAV_STATE_EMERGENCY;
+            const bool failsafeState = heartbeat.system_status == MAV_STATE_CRITICAL || heartbeat.system_status == MAV_STATE_EMERGENCY;
+            if (!flying && failsafeState) {
+                // If we were previously flying, and we go into critical or emergency assume we are still flying.
+                // A failsafe state hides "landed": a Vehicle made while the drone is already in a latched failsafe (app
+                // restart or reconnect in flight) never saw it flying, so also take it as flying when it is more than
+                // 1 m above home; else Return home / Land / Pause disappear while it hovers (code review 7 #4)
+                flying = vehicle->flying() || vehicle->altitudeRelative()->rawValue().toDouble() > 1.0;
             }
         }
         vehicle->_setFlying(flying);
@@ -808,6 +812,11 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
         handlerInfo.resultHandler       = _MAV_CMD_DO_REPOSITION_ResultHandler;
         handlerInfo.resultHandlerData   = result_handler_data;
 
+        // A new Go here while the last one still waits for its answer: the pending one would make this one a
+        // "duplicate" (dropped, reported as unknown) and its late ACCEPTED would be shown as the answer for the new
+        // target. Supersede it: its entry takes its own late ACK silently and this command goes out (code review 7 #14).
+        // The superseded handler is never called, so its small data block is not freed (one per superseded Go here).
+        vehicle->_clearPendingMavCommand(vehicle->defaultComponentId(), MAV_CMD_DO_REPOSITION);
         vehicle->sendMavCommandIntWithHandler(
             &handlerInfo,
             vehicle->defaultComponentId(),
@@ -1002,11 +1011,23 @@ void APMFirmwarePlugin::startMissionAfterCountCheck(Vehicle* vehicle)
         auto stillStarting = [vehiclePtr, startMode]() {
             return vehiclePtr && vehiclePtr->armed() && !vehiclePtr->flying() && vehiclePtr->flightMode() == startMode;
         };
+        // A dropped start was only a debug line: with the throttle stick down the drone disarms by itself after
+        // DISARM_DELAY (company value 2 s) before the 3 s are over, and the pilot saw nothing (code review 8, cut C1)
+        auto tellCancelled = [vehiclePtr, startMode]() {
+            qCWarning(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+            if (!vehiclePtr) {
+                return;
+            }
+            qgcApp()->showAppMessage(!vehiclePtr->armed()
+                ? tr("Mission not started: the motors stopped before the start (throttle stick down disarms the drone). Start again with the throttle stick in the middle.")
+                : vehiclePtr->flightMode() != startMode ? tr("Mission not started: the flight mode was changed during the start.")
+                                                        : tr("Mission not started: the drone was already flying."));
+        };
         if (monitor) {
             //Add Delay 3000ms = 3s
-            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting]() {
+            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting, tellCancelled]() {
                 if (!stillStarting()) {
-                    qCDebug(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+                    tellCancelled();
                     return;
                 }
                 auto* liveMonitor = qobject_cast<APMMissionResetMonitor*>(vehiclePtr->missionResetMonitor());
@@ -1024,9 +1045,9 @@ void APMFirmwarePlugin::startMissionAfterCountCheck(Vehicle* vehicle)
             });
         } else {
             //Add Delay 3000ms = 3s
-            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting]() {
+            QTimer::singleShot(3000, qgcApp(), [vehiclePtr, stillStarting, tellCancelled]() {
                 if (!stillStarting()) {
-                    qCDebug(APMFirmwarePluginLog) << "Mission start cancelled: the vehicle changed during the start delay";
+                    tellCancelled();
                     return;
                 }
                 vehiclePtr->sendMavCommand(vehiclePtr->defaultComponentId(), MAV_CMD_MISSION_START, true /*show error */);
@@ -1086,8 +1107,8 @@ void APMFirmwarePlugin::_handleRCChannelsRaw(Vehicle* vehicle, mavlink_message_t
         mavlink_rc_channels_raw_t   channels;
 
         mavlink_msg_rc_channels_raw_decode(message, &channels);
-        //-- Ardupilot uses 0-255 to indicate 0-100% where QGC expects 0-100
-        if(channels.rssi) {
+        //-- Ardupilot uses 0-255 to indicate 0-100% where QGC expects 0-100; 255 = not reported stays 255 (was shown as 100 %)
+        if(channels.rssi && channels.rssi != 255) {
             channels.rssi = static_cast<uint8_t>(static_cast<double>(channels.rssi) / 255.0 * 100.0);
         }
         MAVLinkProtocol* mavlink = qgcApp()->toolbox()->mavlinkProtocol();

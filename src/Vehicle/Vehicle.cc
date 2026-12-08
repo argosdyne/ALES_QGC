@@ -284,6 +284,11 @@ Vehicle::Vehicle(LinkInterface*             link,
     connect(_mavlink, &MAVLinkProtocol::messageReceived,        this, &Vehicle::_mavlinkMessageReceived);
     connect(_mavlink, &MAVLinkProtocol::mavlinkMessageStatus,   this, &Vehicle::_mavlinkMessageStatus);
 
+    // S123 link quality: sample the primary link's own counters every second (code review 7 #10)
+    _linkQualityTimer.setInterval(1000);
+    connect(&_linkQualityTimer, &QTimer::timeout, this, &Vehicle::_sampleLinkLoss);
+    _linkQualityTimer.start();
+
     connect(this, &Vehicle::flightModeChanged,          this, &Vehicle::_handleFlightModeChanged);
     connect(this, &Vehicle::armedChanged,               this, &Vehicle::_announceArmedChanged);
 
@@ -3890,6 +3895,22 @@ void Vehicle::_sendMavCommandFromList(int index)
     if (++_mavCommandList[index].tryCount > commandEntry.maxTries) {
         qCDebug(VehicleLog) << "_sendMavCommandFromList giving up after max retries" << rawCommandName;
         _mavCommandList.removeAt(index);
+        if (commandEntry.borrowedAckResult >= 0) {
+            // its answer was taken by the superseded entry before it (see _handleCommandAck): use that one
+            qCDebug(VehicleLog) << "No own ACK: using the one the superseded entry took" << rawCommandName << commandEntry.borrowedAckResult;
+            mavlink_command_ack_t ack = {};
+            ack.command = static_cast<uint16_t>(commandEntry.command);
+            ack.result  = static_cast<uint8_t>(commandEntry.borrowedAckResult);
+            if (commandEntry.ackHandlerInfo.resultHandler) {
+                (*commandEntry.ackHandlerInfo.resultHandler)(commandEntry.ackHandlerInfo.resultHandlerData, commandEntry.targetCompId, ack, MavCmdResultCommandResultOnly);
+            } else {
+                emit mavCommandResult(_id, commandEntry.targetCompId, commandEntry.command, ack.result, MavCmdResultCommandResultOnly);
+            }
+            if (commandEntry.showError && ack.result != MAV_RESULT_ACCEPTED) {
+                qgcApp()->showAppMessage(tr("%1 command failed (result %2)").arg(rawCommandName).arg(ack.result));
+            }
+            return;
+        }
         // An emergency stop whose ACK was taken by a superseded entry (or lost) while the drone shows disarmed in
         // its heartbeat did stop the motors: no false "did not respond" (code review round 5, cut V04)
         if (_isEmergencyStopEntry(commandEntry) && !_armed) {
@@ -4031,6 +4052,13 @@ void Vehicle::_handleCommandAck(mavlink_message_t& message)
     if (entryIndex != -1 && _mavCommandList[entryIndex].superseded) {
         // the late answer to a command an emergency stop replaced: not the stop's result
         if (ack.result != MAV_RESULT_IN_PROGRESS) {
+            // An ACK carries only (component, command): when the superseded command's own answer was lost, this one was
+            // the newer command's (a second Go here then showed "No answer" and hid a refusal). The newer entry keeps it
+            // and uses it if nothing else comes before it gives up. Never for an emergency stop (code review 8, cut F5).
+            const int liveIndex = _findMavCommandListEntryIndex(message.compid, static_cast<MAV_CMD>(ack.command), false);
+            if (liveIndex != -1 && !_isEmergencyStopEntry(_mavCommandList[liveIndex])) {
+                _mavCommandList[liveIndex].borrowedAckResult = ack.result;
+            }
             _mavCommandList.removeAt(entryIndex);
         }
         qCDebug(VehicleLog) << "ACK of a superseded command taken silently" << rawCommandName << ack.result;
@@ -4922,30 +4950,6 @@ void Vehicle::_mavlinkMessageStatus(int uasId, uint64_t totalSent, uint64_t tota
         _mavlinkLossPercent     = lossPercent;
         emit mavlinkStatusChanged();
 
-        // Loss over the last 5 s (sampled at most every 200 ms): the link quality warning follows the link now
-        {
-            const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
-            if (_linkLossSamples.isEmpty() || nowMs - _linkLossSamples.last().ms >= 200) {
-                _linkLossSamples.enqueue({nowMs, totalReceived, totalLoss});
-            }
-            while (!_linkLossSamples.isEmpty() && nowMs - _linkLossSamples.head().ms > 5000) {
-                _linkLossSamples.dequeue();
-            }
-            double pct = -1;
-            if (_linkLossSamples.count() >= 2) {
-                const LinkLossSample& a = _linkLossSamples.head();
-                const quint64 rx   = totalReceived >= a.received ? totalReceived - a.received : 0;
-                const quint64 lost = totalLoss     >= a.lost     ? totalLoss     - a.lost     : 0;
-                if (rx + lost >= 30) {
-                    pct = 100.0 * static_cast<double>(lost) / static_cast<double>(rx + lost);
-                }
-            }
-            if ((pct < 0) != (_linkLossRecentPercent < 0) || qAbs(pct - _linkLossRecentPercent) >= 0.5) {
-                _linkLossRecentPercent = pct;
-                emit linkLossRecentPercentChanged(pct);
-            }
-        }
-
         // C2Link 5 s rate logger disabled. Re-enable by removing the #if 0 / #endif guard.
 #if 0
         // Per-second rate logger: prints msg/s arriving + lost + total + lossPct
@@ -5154,7 +5158,15 @@ void Vehicle::_doSetHomeTerrainReceived(bool success, QList<double> heights)
                 Fact* altMax = param("FENCE_ALT_MAX");
                 Fact* margin = param("FENCE_MARGIN");
                 const double amsl = _altitudeAMSLFact.rawValue().toDouble();
-                if (enable && enable->rawValue().toInt() != 0 && type && (type->rawValue().toInt() & 1) && altMax && qIsFinite(amsl)) {
+                // FENCE_ENABLE is the value read at connect: an RC fence switch (RCn_OPTION 11) or DO_FENCE_ENABLE turns
+                // the fence on in flight without changing it, so the drone's own report and the switch count too
+                // (code review 7, cut V19-a)
+                bool fenceOn = (enable && enable->rawValue().toInt() != 0) || (_onboardControlSensorsEnabled & MAV_SYS_STATUS_GEOFENCE);
+                for (int ch = 1; !fenceOn && ch <= 16; ch++) {
+                    Fact* option = param(QStringLiteral("RC%1_OPTION").arg(ch).toLatin1().constData());
+                    fenceOn = option && option->rawValue().toInt() == 11;      // RC aux function Fence
+                }
+                if (fenceOn && type && (type->rawValue().toInt() & 1) && altMax && qIsFinite(amsl)) {
                     const double ceiling = altMax->rawValue().toDouble() - (margin ? margin->rawValue().toDouble() : 0.0);
                     const double above   = amsl - terrainAltitude;
                     if (above > ceiling) {
@@ -5827,6 +5839,53 @@ void Vehicle::_updateParachuteState(void)
     }
 }
 
+void Vehicle::_sampleLinkLoss(void)
+{
+    // Loss over the last 5 s on the primary link only: one sample a second from that channel's own counters (the old
+    // samples came with MAVLinkProtocol's status signal, every 32nd packet of any channel, so a nearly dead link gave
+    // too few samples and cleared the warning; code review 7 #10). The window starts again when the primary link changes.
+    // a monotonic clock: a system time change (NTP, GPS time, the user) stretched or emptied the window (code review 8, cut L4)
+    if (!_linkLossClock.isValid()) {
+        _linkLossClock.start();
+    }
+    const qint64 nowMs = _linkLossClock.elapsed();
+    SharedLinkInterfacePtr link = _vehicleLinkManager ? _vehicleLinkManager->primaryLink().lock() : nullptr;
+    const int channel = link && link->mavlinkChannelIsSet() ? link->mavlinkChannel() : -1;
+    if (channel != _linkLossChannel) {
+        _linkLossChannel = channel;
+        _linkLossSamples.clear();
+    }
+    double pct = -1;
+    if (channel >= 0) {
+        const quint64 rxNow   = _mavlink->receivedCount(channel);
+        const quint64 lostNow = _mavlink->lostCount(channel);
+        if (!_linkLossSamples.isEmpty() && (rxNow < _linkLossSamples.last().received || lostNow < _linkLossSamples.last().lost)) {
+            _linkLossSamples.clear();                   // counters reset (link restarted)
+        }
+        _linkLossSamples.enqueue({nowMs, rxNow, lostNow});
+        // keep the newest sample that is at least 5 s old as the window start (with a 1 s timer, dropping every sample
+        // over 5 s left a window of ~4 s, never "full")
+        while (_linkLossSamples.count() > 1 && nowMs - _linkLossSamples.at(1).ms >= 5000) {
+            _linkLossSamples.dequeue();
+        }
+        const LinkLossSample& a = _linkLossSamples.head();
+        if (nowMs - a.ms >= 4500) {                     // a full window
+            const quint64 rx   = rxNow   - a.received;
+            const quint64 lost = lostNow - a.lost;
+            if (rx < 5) {
+                pct = 100;                              // under one packet a second (heartbeat alone is more): starving
+            } else if (rx + lost >= 10) {
+                pct = 100.0 * static_cast<double>(lost) / static_cast<double>(rx + lost);
+            }
+        }
+    }
+    if ((pct < 0) != (_linkLossRecentPercent < 0) || qAbs(pct - _linkLossRecentPercent) >= 0.5) {
+        _linkLossRecentPercent = pct;
+        emit linkLossRecentPercentChanged(pct);
+    }
+    _updateLinkQuality();
+}
+
 void Vehicle::_updateLinkQuality(void)
 {
     // C2 link quality (re-enabled 2026-12-07 for the Simple UI S123; PR #180 had turned it off). It now judges the
@@ -5858,7 +5917,8 @@ void Vehicle::_updateLinkQuality(void)
         } else if (worst <= -90 || ((wasWarning || wasCritical) && worst <= -87)) {
             warning = true;
         }
-    } else if (_rcRSSI > 0 && _rcRSSI <= 100) {
+    } else if (_rcRSSI >= 0 && _rcRSSI <= 100) {
+        // 0 is no signal, not "not reported": ArduPilot sends 255 when RSSI is not set up (user 2026-12-08, code review 8 L3)
         if (_rcRSSI < 20 || (wasCritical && _rcRSSI < 25)) {
             critical = true;
         } else if (_rcRSSI < 40 || ((wasWarning || wasCritical) && _rcRSSI < 45)) {

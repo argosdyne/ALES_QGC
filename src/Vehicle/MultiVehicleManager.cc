@@ -18,6 +18,7 @@
 #include "QGCCorePlugin.h"
 #include "QGCOptions.h"
 #include "LinkManager.h"
+#include "MAVLinkSigning.h"
 
 #if defined (__ios__) || defined(__android__)
 #include "MobileScreenMgr.h"
@@ -208,6 +209,7 @@ void MultiVehicleManager::_deleteVehiclePhase1(Vehicle* vehicle)
     if (!found) {
         qWarning() << "Vehicle not found in map!";
     }
+    MAVLinkSigning::forgetSystem(static_cast<uint8_t>(vehicle->id()));     // AQGC: code review 8 #15
 
     vehicle->uas()->shutdownVehicle();
 

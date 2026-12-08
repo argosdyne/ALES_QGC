@@ -42,6 +42,8 @@ public:
     DEFINE_SETTINGFACT(rtspPassword)
     DEFINE_SETTINGFACT(fpvUser)
     DEFINE_SETTINGFACT(fpvPassword)
+    DEFINE_SETTINGFACT(rtspSignInHost)          // the host the sign-in was entered for (code review 8 #14)
+    DEFINE_SETTINGFACT(fpvSignInHost)
 
     /// Moves "user:password@" out of a stream address into the sign-in settings (secure store) and keeps the
     /// address without it. Done at start and whenever the RTSP / FPV address changes.
@@ -52,6 +54,9 @@ public:
     Q_INVOKABLE void setStreamAddress(Fact* url, const QString& text);
     /// The address without "user:password@" (for addresses that come from elsewhere, e.g. a camera, and for logs).
     static QString withoutUserInfo(const QString& address);
+    /// The sign-in belongs to the host of the address shown when it was entered (or typed with it). An address a
+    /// camera reports later never takes it along (code review 8 #14).
+    void bindSignInHost(Fact* url, Fact* user, Fact* password, Fact* host);
 
     enum VideoDecoderOptions {
         ForceVideoDecoderDefault = 0,

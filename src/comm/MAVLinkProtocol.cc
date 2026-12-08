@@ -149,9 +149,7 @@ void MAVLinkProtocol::resetMetadataForLink(LinkInterface *link)
     totalReceiveCounter[channel] = 0;
     totalLossCounter[channel]    = 0;
     runningLossPercent[channel]  = 0.0f;
-    for(int i = 0; i < 256; i++) {
-        firstMessage[channel][i] =  1;
-    }
+    memset(firstMessage[channel], 1, sizeof(firstMessage[channel]));
     link->setDecodedFirstMavlinkPacket(false);
 }
 
@@ -230,14 +228,14 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b)
 
             //-----------------------------------------------------------------
             // MAVLink Status
-            uint8_t lastSeq = lastIndex[_message.sysid][_message.compid];
+            uint8_t lastSeq = lastIndex[mavlinkChannel][_message.sysid][_message.compid];
             uint8_t expectedSeq = lastSeq + 1;
             // Increase receive counter
             totalReceiveCounter[mavlinkChannel]++;
             // Determine what the next expected sequence number is, accounting for
             // never having seen a message for this system/component pair.
-            if(firstMessage[_message.sysid][_message.compid]) {
-                firstMessage[_message.sysid][_message.compid] = 0;
+            if(firstMessage[mavlinkChannel][_message.sysid][_message.compid]) {
+                firstMessage[mavlinkChannel][_message.sysid][_message.compid] = 0;
                 lastSeq     = _message.seq;
                 expectedSeq = _message.seq;
             }
@@ -245,20 +243,17 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b)
             //int foo = 0;
             if (_message.seq != expectedSeq)
             {
-                //foo = 1;
-                int lostMessages = 0;
-                //-- Account for overflow during packet loss
-                if(_message.seq < expectedSeq) {
-                    lostMessages = (_message.seq + 255) - expectedSeq;
-                } else {
-                    lostMessages = _message.seq - expectedSeq;
+                // AQGC (code review 8, cut L2): the gap modulo 256. A packet at or behind the last one (a duplicate from
+                // two radios / a router, or two packets swapped) was counted as ~254 lost, which turned the 5 s loss
+                // window critical. Only a gap ahead (under half the sequence range) counts as lost.
+                const uint8_t gap = static_cast<uint8_t>(_message.seq - expectedSeq);
+                if (gap < 128) {
+                    totalLossCounter[mavlinkChannel] += static_cast<uint64_t>(gap);
                 }
-                // Log how many were lost
-                totalLossCounter[mavlinkChannel] += static_cast<uint64_t>(lostMessages);
             }
 
             // And update the last sequence number for this system/component pair
-            lastIndex[_message.sysid][_message.compid] = _message.seq;;
+            lastIndex[mavlinkChannel][_message.sysid][_message.compid] = _message.seq;
             // Calculate new loss ratio
             uint64_t totalSent = totalReceiveCounter[mavlinkChannel] + totalLossCounter[mavlinkChannel];
             float receiveLossPercent = static_cast<float>(static_cast<double>(totalLossCounter[mavlinkChannel]) / static_cast<double>(totalSent));

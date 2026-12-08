@@ -491,6 +491,18 @@
       <source>Follow failed: Ground station cannot provide required position information.</source>
       <translation>跟隨失敗: 地面站無法提供所需的位置資訊。</translation>
     </message>
+    <message>
+      <source>Mission not started: the motors stopped before the start (throttle stick down disarms the drone). Start again with the throttle stick in the middle.</source>
+      <translation>任務未開始：開始前馬達已停止（油門桿拉到底會上鎖）。請將油門桿放在中間後再開始。</translation>
+    </message>
+    <message>
+      <source>Mission not started: the flight mode was changed during the start.</source>
+      <translation>任務未開始：開始期間飛行模式已變更。</translation>
+    </message>
+    <message>
+      <source>Mission not started: the drone was already flying.</source>
+      <translation>任務未開始：無人機已在飛行中。</translation>
+    </message>
   </context>
   <context>
     <name>APMFlightModesComponent</name>
@@ -3103,6 +3115,14 @@ Click Ok to start calibration.</source>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentController.cc" line="588"/>
       <source>Continue rotating...</source>
       <translation>繼續旋轉...</translation>
+    </message>
+    <message>
+      <source>Stopping: waiting for the drone to end the measurement...</source>
+      <translation>正在停止：等待無人機結束量測...</translation>
+    </message>
+    <message>
+      <source>The drone did not confirm the end of the measurement. Lower the throttle, disarm or restart the drone.</source>
+      <translation>無人機未確認量測已結束。請降低油門、解除武裝或重新啟動無人機。</translation>
     </message>
   </context>
   <context>
@@ -19591,6 +19611,10 @@ Confirm change?</source>
       <location filename="../src/Vehicle/Vehicle.cc" line="3021"/>
       <source>%1 command failed</source>
       <translation>%1 指令失敗</translation>
+    </message>
+    <message>
+      <source>%1 command failed (result %2)</source>
+      <translation>%1 指令失敗（結果 %2）</translation>
     </message>
   </context>
   <context>

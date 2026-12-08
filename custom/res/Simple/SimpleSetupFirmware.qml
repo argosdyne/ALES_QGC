@@ -66,7 +66,7 @@ Flickable {
     QGCFileDialog {
         id: fileDialog
         title: qsTr("Choose a firmware file")
-        nameFilters: [qsTr("Firmware files (*.apj)")]
+        nameFilters: [qsTr("Firmware files") + " (*.apj)"]   // pattern outside qsTr (cut V3-b)
         selectExisting: true
         folder: String(QGroundControl.settingsManager.appSettings.savePath.rawValue)
         onAcceptedForLoad: { fw.file = file; fw.phase = ""; close() }
