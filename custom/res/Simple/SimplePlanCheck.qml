@@ -88,12 +88,9 @@ SPanel {
     // Battery (bug #40947): QGC has consumption data for no firmware (batteriesRequired stays -1), so a company drone
     // (ArduPilot multirotor, as the top bar name) uses the product flight time; the reserve is the same as the core
     // estimate (Low battery announce %, default 30). Time = the plan's mission time estimate.
-    readonly property var  _bVeh:       plan ? plan.managerVehicle : null
     readonly property real _flightMin:  _mission ? _mission.missionTime / 60 : 0
-    readonly property real _reservePct: Number(QGroundControl.settingsManager.appSettings.batteryPercentRemainingAnnounce.rawValue)
-    readonly property real _usableMin:  !!_bVeh && _bVeh.apmFirmware && _bVeh.multiRotor ? SimpleReference.flightTimeMin * (100 - _reservePct) / 100 : 0
-    readonly property int  _batteries:  _mission && _mission.batteriesRequired > 0 ? _mission.batteriesRequired
-                                        : _usableMin > 0 && _flightMin > 0 ? Math.ceil(_flightMin / _usableMin) : -1
+    readonly property real _usableMin:  SimpleReference.usableMin(_mission)
+    readonly property int  _batteries:  SimpleReference.batteries(_mission)
     readonly property bool _byProduct:  !(_mission && _mission.batteriesRequired > 0) && _batteries > 0
     // the connect sequence reads the drone's mission, fence and rally points first: a send before that would drop the
     // pending read and stall the sequence (code review round 5 #9, same class as My zones)

@@ -101,7 +101,7 @@ Item {
     function _fmtTime(sec) { if (!sec || isNaN(sec)) return "—"; var m = Math.round(sec / 60); return m < 1 ? qsTr("<1 min") : qsTr("about %1 min").arg(m) }
     readonly property string summary: !_mission ? "" : qsTr("route %1 km · %2 · %3")
         .arg((_mission.missionDistance / 1000).toFixed(1)).arg(_fmtTime(_mission.missionTime))
-        .arg(_mission.batteriesRequired > 0 ? qsTr("batteries: %1").arg(_mission.batteriesRequired) : qsTr("battery not estimated"))
+        .arg(SimpleReference.batteries(_mission) > 0 ? qsTr("batteries: %1").arg(SimpleReference.batteries(_mission)) : qsTr("battery not estimated"))
     readonly property var lowPoints: {
         var out = []
         for (var i = 0; i < wps.length; i++) {
