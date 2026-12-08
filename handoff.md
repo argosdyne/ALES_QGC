@@ -200,6 +200,13 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-08 기준) — 여기부터 시작**
+- **2026-12-08 (3, 최신): code-review 10 백로그 수정 중, 로컬 커밋(push 전, 마지막 `eb93a7814`).**
+  - high 2~4차 important 수정 + 그룹 6(설정·파라미터 7건) 수정: `cba374a4e`..`eb93a7814` (Core CompassMot ACK, S81 스틱 trim,
+    S60 비행 중 확인·재시작은 pendingWrites 후, S87 다른 기종 파일 미선택, #9225 재부팅 후 재판단, 테더 0 W 이륙 차단, 번역 7개 언어).
+    tests.bat 345/345, static_checks 0 실패. 앱·SITL 미확인: S60 비행 중 확인 창, 재시작 대기, 테더 0 W, CompassMot(SITL이 끝에서 죽음).
+  - 사용자가 `/code-review high`를 백그라운드로 실행한 상태에서 세션 종료: **다시 시작하면 그 리뷰를 다시 돌리고**(결과는 남지 않음)
+    백로그(`aqgc-build/reviews/code-review-max-2026-12-08-round10/backlog.json`)와 비교해 "새 / 기존"으로 나눠 보고.
+  - 남은 일: high-4에서 미룬 항목(REVIEW-defect-classes.md "open (fix later)"), 백로그 그룹 4b–4d와 나머지, S39 파일 계획 지면 여유 오탐.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
   - 8차 15건(`38ef66e9f`..`8b590b334`, 한 건 한 커밋; #8·#11, #1·#2·#15는 한 커밋): #12 S39 드론 연결 시 드론 홈만(없으면 주황, 내 V5-b 회귀),

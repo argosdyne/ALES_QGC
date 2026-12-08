@@ -564,6 +564,9 @@ Reply to the user in Korean unless they write in English.
    signed replay must be dropped (per-stream timestamp); per-drone keys (option (나)) also tell drones apart by board id
    + key, so a second drone with the same system id is blocked (RF pairing makes it unlikely). Order: group 4 (signing
    and drone identity) first, then the other groups by class.
+   Progress (2026-12-08 evening): high-review fixes + group 6 (settings / parameters) done, cba374a4e..eb93a7814, local, not
+   pushed. Next: re-run `/code-review high` (the background run was cut by the session end), then the high-4 deferred items
+   and the other backlog groups. State: `handoff.md` 3 "0-0".
 19. (2026-12-08) After round 9 (user): product scope set (one drone, TCP / PX4 low, forgery within signing); second drone
    refused with a warning toast (e2d497f6f, cb61a4847); AA key: no CI key, S46 only, AA host over HTTPS only
    (478b8113b, e6a55e668). Next: #13 pairing key (user decision), then round-9 fixes by class. Local, not pushed.
