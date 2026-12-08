@@ -321,7 +321,10 @@ function groundCheck(mission) {
         var it = items.get(i)
         if (!it || !it.specifiesCoordinate || it.isStandaloneCoordinate || !goodCoord(it.coordinate)) continue
         if (it.terrainCollision) r.collision = true
-        if (it.isSimpleItem && !isFinite(it.terrainAltitude)) r.missing = true
+        // "missing" comes from the legs only: they sample the ground along the whole route, both ends included. An item
+        // asks for its own ground height only when its coordinate changes (VisualMissionItem), so an item placed
+        // without that signal (e.g. the take-off at the launch point) kept NaN and a short route nearby always showed
+        // "Ground height not known" (user 2026-12-08)
     }
     // the legs between items, then the legs inside each survey / corridor / structure item: a scan above home is
     // "ready" without its ground heights (TransectStyleComplexItem), so missing heights there were not seen (code
