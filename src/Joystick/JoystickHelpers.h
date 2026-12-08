@@ -77,4 +77,20 @@ inline bool heldModeActionFires(qint64 elapsedMs, int holdMs, const QString& mod
     return elapsedMs >= holdMs && modeAtPress == modeNow;
 }
 
+/// EasyGripper Picture / Record keys (adb tuning T1, 2026-12-07): builds before the fix gave the Picture key (SYSRQ)
+/// the record action and the Record key (MEDIA_RECORD) the photo action. True only for exactly that stored pair, so
+/// an assignment the user changed is kept.
+inline bool photoRecordSwapped(const QString& pictureKeyAction, const QString& recordKeyAction,
+                               const QString& recordAction, const QString& photoAction)
+{
+    return pictureKeyAction == recordAction && recordKeyAction == photoAction;
+}
+
+/// Button index of an axis virtual button: after the real buttons and the hat buttons, two per axis from startAxis
+/// (negative direction first). Joystick::_handleButtons uses the same order.
+inline int axisVirtualButton(int buttonCount, int hatButtonCount, int startAxis, int axis, bool positive)
+{
+    return buttonCount + hatButtonCount + (axis - startAxis) * 2 + (positive ? 1 : 0);
+}
+
 } // namespace JoystickHelpers

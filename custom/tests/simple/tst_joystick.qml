@@ -73,4 +73,27 @@ TestCase {
         verify(!joystickTest.heldModeActionFires(2500, 2000, "Position Hold", "Land"))
         verify(!joystickTest.heldModeActionFires(2500, 2000, "RTL", "Land"))
     }
+
+    // ---- EasyGripper Picture / Record (adb tuning T1, 2026-12-07) ----
+    function test_photoRecordSwapped() {
+        // the pair older builds stored: Picture key = record, Record key = photo
+        verify(joystickTest.photoRecordSwapped("Toggle Recording Video", "Trigger Camera"))
+        // already right, or changed by the user: kept
+        verify(!joystickTest.photoRecordSwapped("Trigger Camera", "Toggle Recording Video"))
+        verify(!joystickTest.photoRecordSwapped("Toggle Recording Video", "No Action"))
+        verify(!joystickTest.photoRecordSwapped("No Action", "Trigger Camera"))
+        verify(!joystickTest.photoRecordSwapped("Toggle Recording Video", "Toggle Recording Video"))
+    }
+
+    // ---- EasyGripper dial virtual buttons (adb tuning T8, 2026-12-07) ----
+    function test_dialVirtualButtons() {
+        // the device: 15 buttons, no hat, yaw dial = axis 0, pitch dial = axis 3 -> log 15 / 16 and 21 / 22
+        // (screen 16 / 17 and 22 / 23)
+        compare(joystickTest.axisVirtualButton(15, 0, 0, 0, false), 15)
+        compare(joystickTest.axisVirtualButton(15, 0, 0, 0, true), 16)
+        compare(joystickTest.axisVirtualButton(15, 0, 0, 3, false), 21)
+        compare(joystickTest.axisVirtualButton(15, 0, 0, 3, true), 22)
+        // hat buttons come before the axis buttons
+        compare(joystickTest.axisVirtualButton(15, 4, 0, 0, false), 19)
+    }
 }

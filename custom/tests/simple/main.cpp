@@ -89,6 +89,17 @@ public:
     {
         return JoystickHelpers::heldModeActionFires(elapsedMs, holdMs, modeAtPress, modeNow);
     }
+    /// EasyGripper Picture / Record stored pair from older builds (adb tuning T1)
+    Q_INVOKABLE bool photoRecordSwapped(const QString& pictureKeyAction, const QString& recordKeyAction)
+    {
+        return JoystickHelpers::photoRecordSwapped(pictureKeyAction, recordKeyAction,
+                                                   QStringLiteral("Toggle Recording Video"), QStringLiteral("Trigger Camera"));
+    }
+    /// axis virtual button index (adb tuning T8)
+    Q_INVOKABLE int axisVirtualButton(int buttonCount, int hatButtonCount, int startAxis, int axis, bool positive)
+    {
+        return JoystickHelpers::axisVirtualButton(buttonCount, hatButtonCount, startAxis, axis, positive);
+    }
 };
 
 // LinkConfiguration link type enum for S93 (SimpleManualLinks: LinkConfiguration.TypeSerial / TypeUdp / TypeTcp)

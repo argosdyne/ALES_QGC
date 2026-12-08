@@ -239,6 +239,18 @@
     시험 중 발견: S78 고급 값 "NaN V / NaN A" → "—"(`6db902e03`, Figma 노트 한 줄). Qt Quick 시험 313 통과.
     PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
   - **다음: push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
+- **2026-12-07 (4): EasyGripper adb 튜닝 시험 끝, 수정 PR #338(`fix/eg-joystick-defaults` → `feature/simple-ui-v1.2`, 병합 안 함).**
+  - 시험: 요청서 범위 T1–T18 모두 완료(T1 부분 합격, 나머지 합격) + T19 참고. SITL(T1–T5, T12–T18) + Aquila 실기 + R3(T8–T10, T14, T15).
+    결과 = `custom/docs/TASK-easygripper-adb-tuning.md` 6장. 요청자 회신(README·캡처·logcat)은 사용자가 메일로 보냄(저장소 밖).
+  - PR #338 커밋 4개: 결과 문서, Picture(SYSRQ)/Record(MEDIA_RECORD) 기본 배정 바로잡기(예전 배정은 한 번 자동 교정),
+    다이얼 가상 버튼(피치 Up/Down, 요 Right/Left) 기본 배정, R3에서 Picture/Record 키가 AVIATOR 키처럼 모드 전환
+    (녹화 중 Picture = 반응 없음). 사용자가 EasyGripper + R3에서 정상 동작 확인(로컬 서명 빌드, 양산 패키지 이름).
+  - 알게 된 것: R3는 다이얼 **축** 경로(GimbalController / PayloadManager)로는 움직이지 않음(로그 `active gimbal is nullptr`는
+    GimbalController 쪽이라 무해). 버튼 경로 = QGCCameraManager → CodevCameraControl, RC 1500 ± 300, 속도는 R3 카메라 설정
+    Gimbal Speed(`GB_SPEED`). Record 키는 ROM이 양산 패키지 `org.Agosdyne.alesqgc`에만 넘김(CI 패키지는 화면 녹화 창, Tuleap #41000).
+  - 남은 것: `tst_joystick.qml` 데스크톱 실행, 리뷰 수정(`609404098`, 확인된 EasyGripper에서만 기본값, 다이얼은 가상 버튼 경로만) 뒤 EasyGripper + R3 재확인, Gremsy 기체 다이얼(버튼 경로만),
+    요청자 결정(RTL 해제 시 Position Hold 고정, 스로틀 모드 0 원인, "Locate Copter alarm", BUTTON_14 눌림).
+    PR이 `feature/simple-ui-v1.2`로 가면 Windows·Android CI가 돌지 않음(Claude Code Review만) — APK는 태그 빌드 필요.
 
 - **2026-12-07 (3): push·태그 완료, 고전 전용 기능 구현 시작.** 브랜치 `feature/simple-ui-v1.2`, 모두 push됨(작업 트리 깨끗함, 사용자 그림 2개·`.claude/`만 미추적).
   - 태그 `simple_ui_v1_2026120701`: Android 실패(Vehicle.cc set-home 람다 `comp` 캡처, clang -Werror) → `c356a2e51` 수정 →
@@ -320,7 +332,7 @@
   10의 armed 잠금(e82e4685e). 부수 발견: 앱 연결 중 SITL 재시작 직후 SITL PANIC "Location cannot be (0,0,0)" 1회(재현 안 됨,
   로그 `aqgc-build/runs/r2_20261205/sitl_panic1.log`·`app5_panic1.log`) — 앱이 갓 부팅한 FC에 위치 0을 보내는지 확인 필요.
 - **EasyGripper 실기 튜닝 (월요일 2026-12-07, 개발자에게 요청)**: 저장소 `custom/docs/TASK-easygripper-adb-tuning.md`(APK 태그·T12b·FC 재부팅 반영),
-  요청서는 claude.ai Docs "EasyGripper 조이스틱 adb 튜닝 작업 요청 (2026-12-07)"(사용자 계정, 비공개). 결과가 오면 6장 표에 기록하고 값 반영.
+  요청서는 claude.ai Docs "EasyGripper 조이스틱 adb 튜닝 작업 요청 (2026-12-07)"(사용자 계정, 비공개). → 2026-12-07 시험 끝(위 (4)).
 - 남은 일: ③ code-review 3차(사용자 실행), SITL PANIC 확인, 메모리 화면 이동 60분 시험, PR #311 설명 갱신
   (v1.2 브랜치는 PR 없음 — 만들지는 사용자 결정).
 - 로컬 도구 묶음: `works\aqgc-claude-code-handoff_2026-12-05b.zip`(aqgc-build 스크립트 + `tools\`·`reviews\`·`patches\`(펌웨어 패치 포함);
@@ -488,7 +500,7 @@ WSL Ubuntu-22.04 + 회사 ArduPilot 트리(`~/APM4.5`, `./waf configure --board 
 **Claude Code 시작 지시 (2026-12-05 밤 기준, 그대로 붙여 넣기)**
 ```
 handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
-EasyGripper 튜닝 결과가 왔으면 TASK-easygripper-adb-tuning.md 6장에 기록하고, 아니면 0-0 "남은 일"부터 진행해 줘.
+0-0 맨 위 항목의 "남은 것"부터 진행해 줘(EasyGripper 튜닝 결과는 TASK-easygripper-adb-tuning.md 6장에 기록됨).
 ```
 새 PC라면 그 전에: `git fetch && git checkout feature/simple-ui-v1.2 && git pull`, 도구 묶음
 `aqgc-claude-code-handoff_2026-12-05b.zip`을 `C:\Users\<사용자>\`에 풀기, WSL에 `~/APM-Z01.08` 빌드(`build_z0108.sh`).

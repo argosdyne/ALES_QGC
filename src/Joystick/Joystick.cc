@@ -503,6 +503,73 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
         emit buttonActionsChanged();
     }
 
+    // Picture / Record (adb tuning T1, 2026-12-07): older builds stored the record action on the Picture key and the
+    // photo action on the Record key. Swapped back once per install, and only if both still hold those old defaults.
+    // Only on a positively identified EasyGripper (PR #338 review): a generic pad with the same key codes keeps its setup.
+    static const QString photoRecordFixedKey = QStringLiteral("EasyGripperPhotoRecordFixed");
+    if (layout.identified && !settings.value(photoRecordFixedKey, false).toBool()) {
+        AssignedButtonAction* pictureKey = _validButton(layout.buttonPicture) ? _buttonActionArray[layout.buttonPicture] : nullptr;
+        AssignedButtonAction* recordKey  = _validButton(layout.buttonVideo)   ? _buttonActionArray[layout.buttonVideo]   : nullptr;
+        if (buttonsStored && pictureKey && recordKey
+                && JoystickHelpers::photoRecordSwapped(pictureKey->action, recordKey->action,
+                                                       QString(_buttonActionToggleVideoRecord), QString(_buttonActionTriggerCamera))) {
+            std::swap(_buttonActionArray[layout.buttonPicture], _buttonActionArray[layout.buttonVideo]);
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper Picture / Record actions swapped back" << _name
+                                << layout.buttonPicture << layout.buttonVideo;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(photoRecordFixedKey, true);
+    }
+
+    // Jog dials -> gimbal buttons (adb tuning T8, 2026-12-07): each dial also drives two axis virtual buttons
+    // (negative / positive direction). Gimbal Up / Down / Right / Left on them is the path that moves the R3
+    // (QGCCameraManager -> CodevCameraControl, moves while held, stops on release); the dial axes reach only
+    // GimbalController / PayloadManager, which do not drive the R3. Filled once per install, and only on virtual
+    // buttons with nothing stored, so a stored user choice (also an explicit "No Action") is kept.
+    // PR #338 review: only on a positively identified EasyGripper (on a generic pad Z / RZ is often the right flight
+    // stick), and again whenever no button action is stored (a reinstall restores the flag from the XML backup but
+    // not the button actions).
+    static const QString dialButtonsKey = QStringLiteral("EasyGripperDialButtonsApplied");
+    if (layout.identified && (!buttonsStored || !settings.value(dialButtonsKey, false).toBool())) {
+        auto virtualButton = [this](int axis, bool positive) {
+            return JoystickHelpers::axisVirtualButton(_buttonCount, _hatButtonCount, _axisVirtualButtonStartAxis, axis, positive);
+        };
+        // Directions as tested on the device with the R3 (T8)
+        const QList<QPair<int, QString>> dialDefaults = {
+            { virtualButton(layout.axisPitchDial, false), QString(_buttonActionGimbalUp) },
+            { virtualButton(layout.axisPitchDial, true),  QString(_buttonActionGimbalDown) },
+            { virtualButton(layout.axisYawDial,   false), QString(_buttonActionGimbalRight) },
+            { virtualButton(layout.axisYawDial,   true),  QString(_buttonActionGimbalLeft) },
+        };
+        bool changed = false;
+        for (const auto& d : dialDefaults) {
+            if (!_validButton(d.first)) {
+                continue;
+            }
+            // "No Action" set by the user loads as an empty slot: decide from what is stored, not from the array
+            if (settings.contains(QString(_buttonActionNameKey).arg(d.first))) {
+                continue;
+            }
+            AssignedButtonAction* current = _buttonActionArray[d.first];
+            if (current) {
+                current->deleteLater();
+            }
+            AssignedButtonAction* ap = new AssignedButtonAction(this, d.second);
+            ap->repeat = false;
+            ap->buttonTime.start();
+            _buttonActionArray[d.first] = ap;
+            changed = true;
+        }
+        if (changed) {
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper dial gimbal buttons applied" << _name
+                                << dialDefaults[0].first << dialDefaults[1].first << dialDefaults[2].first << dialDefaults[3].first;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(dialButtonsKey, true);
+    }
+
     // Jog dials = gimbal pitch / yaw. Stick axes are left to the calibration (it maps them by moving the sticks).
     _easyGripperDialAxis[0] = layout.axisPitchDial;
     _easyGripperDialAxis[1] = layout.axisYawDial;
@@ -517,7 +584,20 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
             }
         }
     }
-    if (!_calibrated) {
+    if (layout.identified) {
+        // PR #338 review (user 2026-12-07 "buttons only"): on an EasyGripper the dials reach the gimbal only through the
+        // virtual buttons above. A dial axis still mapped to a gimbal function (the axis default of older builds) would
+        // drive a MAVLink / Gremsy gimbal a second time on every turn: remove that mapping.
+        for (int function : { gimbalPitchFunction, gimbalYawFunction }) {
+            const int axis = _rgFunctionAxis[function];
+            if (axis >= 0 && (axis == layout.axisPitchDial || axis == layout.axisYawDial)) {
+                _rgFunctionAxis[function] = -1;
+                settings.setValue(_rgFunctionSettingsKey[function], -1);
+                qCInfo(JoystickLog) << "EasyGripper dial axis gimbal mapping removed" << _name << function << axis;
+            }
+        }
+    } else if (!_calibrated) {
+        // A pad with the EasyGripper key codes that is not identified as one: the dial axes stay the gimbal axes
         _rgFunctionAxis[gimbalPitchFunction] = layout.axisPitchDial;
         _rgFunctionAxis[gimbalYawFunction]   = layout.axisYawDial;
         settings.setValue(_rgFunctionSettingsKey[gimbalPitchFunction], layout.axisPitchDial);

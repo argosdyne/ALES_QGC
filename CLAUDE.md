@@ -340,8 +340,9 @@ Reply to the user in Korean unless they write in English.
   Video = record, Photo = photo, II = thermal on/off, H = RTH **only after holding >= 2 s; a short press does nothing**
   (user 2026-12-03; leaving RTL also needs the 2 s hold, option A; done in core Joystick `_apmRtlHoldMs`, both modes), M = manual / auto (replaced 2026-12-04, see below), C1 / C2 = zoom out / in, C3 = gimbal centre (press) / straight down -90 deg (hold), both
   sticks down and inward = emergency landing (dropped 2026-12-04, see "No stick gesture" below).
-  Key codes (2026-12-04, "EasyGripper_keymap.pdf", not in git): Video KEYCODE_SYSRQ 120 (older images BUTTON_3),
-  Picture KEYCODE_MEDIA_RECORD 130 (BUTTON_4), || BUTTON_5 192, H BUTTON_6 193, M BUTTON_7 194, C2 BUTTON_8 195,
+  Key codes (2026-12-04, "EasyGripper_keymap.pdf", not in git; Video / Picture names corrected by adb tuning T1
+  2026-12-07): Picture KEYCODE_SYSRQ 120 (older images BUTTON_3), Record KEYCODE_MEDIA_RECORD 130 (BUTTON_4; the ROM
+  passes it only to the package org.Agosdyne.alesqgc, Tuleap #41000), || BUTTON_5 192, H BUTTON_6 193, M BUTTON_7 194, C2 BUTTON_8 195,
   C1 BUTTON_9 196, C3 BUTTON_10 197; sticks AXIS_X / Y / RX / RY, jog dials AXIS_Z (pitch) / AXIS_RZ (yaw); Power = system.
   User 2026-12-04: **M = Position Hold <-> Guided** (Position Hold -> Guided, any other mode -> Position Hold; **only after a
   2 s hold in every mode** since user 2026-12-06 (round 5 #3; before only in RTL / Land), a short press does nothing,
@@ -546,3 +547,9 @@ Reply to the user in Korean unless they write in English.
    674:8108. L3 (user 2026-12-08): RC RSSI 0 = no signal (255 = not reported). Signing: a paired sysid now refuses unsigned flight-state
    messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
    stored (rtspSignInHost / fpvSignInHost). Next: push / tag (user), L3, code-review round 9. State: `handoff.md` 3 "0-0".
+19. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
+   (`fix/eg-joystick-defaults` -> `feature/simple-ui-v1.2`, not merged): Picture / Record defaults fixed, dial virtual
+   buttons = Gimbal Up / Down / Right / Left, R3 Picture / Record keys switch the camera mode (Picture while recording
+   = nothing). The R3 moves only through the gimbal button actions (QGCCameraManager -> CodevCameraControl), not the
+   dial axes; its speed is the camera setting GB_SPEED. User-checked on EasyGripper + R3. Review fixes (609404098): defaults only on an
+   identified EasyGripper; dials drive the gimbal through the virtual buttons only (dial axes unmapped).
