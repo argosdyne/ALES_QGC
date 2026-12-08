@@ -110,7 +110,8 @@ function route(mission) {
         if (!it) continue
         if (it.isSimpleItem && it.command === 177) {
             var j = jumpTargetIndex(items, it)
-            if (j > 0 && j < i && start[j] !== undefined && start[j] < pts.length) {
+            // repeat 0 = ArduPilot does not jump
+            if (j > 0 && j < i && start[j] !== undefined && start[j] < pts.length && Math.round(Number(it.missionParam(2))) !== 0) {
                 var again = pts.slice(start[j])
                 for (var q = 0; q < again.length; q++) pts.push(again[q])
             }
@@ -158,8 +159,9 @@ function jumpInfo(mission) {
         if (!it || !it.isSimpleItem || it.command !== 177) continue
         var j = jumpTargetIndex(items, it)
         if (j < 0 || j >= i) continue
-        r.jumps++
         var reps = Math.round(Number(it.missionParam(2)))
+        if (reps === 0 || !isFinite(reps)) continue          // repeat 0: ArduPilot does not jump
+        r.jumps++
         if (reps < 0) { r.forever = true; continue }
         var loop = []
         for (var k = j; k < i; k++) {
@@ -195,15 +197,19 @@ function convertMountControl(mission) {
     for (var i = 1; items && i < items.count; i++) {
         var it = items.get(i)
         if (!it || !it.isSimpleItem || it.command !== 205 || typeof it.missionParam !== "function") continue
+        // ArduCopter flies a mission 205 as angles whatever its mount mode (param7), so every 205 converts
         var pitch = Number(it.missionParam(1)), yaw = Number(it.missionParam(3))
         it.command = 1000                   // resets the parameters to the command's defaults
+        // Friendly facts are named by the translated JSON labels and list only some params: raw edit lists
+        // Param1 … Param7 in this order, so the values go in by position (code review 10 high #1)
+        var wasRaw = it.rawEdit
+        it.rawEdit = true
         var f = it.textFieldFacts
-        for (var k = 0; f && k < f.count; k++) {
-            var fact = f.get(k)
-            if (!fact) continue
-            if (fact.name === "Param1:" && isFinite(pitch)) fact.rawValue = pitch
-            else if (fact.name === "Param2:" && isFinite(yaw)) fact.rawValue = yaw
+        if (f && f.count >= 2) {
+            f.get(0).rawValue = isFinite(pitch) ? pitch : 0
+            f.get(1).rawValue = isFinite(yaw) ? yaw : 0
         }
+        it.rawEdit = wasRaw
         n++
     }
     return n

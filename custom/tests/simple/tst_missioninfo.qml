@@ -357,22 +357,45 @@ TestCase {
         verify(!ji.forever)
         items[4] = jumpItem(2, -1, 4)
         verify(MissionInfo.jumpInfo(mission(items)).forever, "repeat -1 = until stopped")
+        items[4] = jumpItem(2, 0, 4)
+        compare(MissionInfo.jumpInfo(mission(items)).jumps, 0, "repeat 0 does not jump")
+        compare(MissionInfo.route(mission(items)).length, 4, "no legs for repeat 0")
         // a jump forward or to an unknown item adds nothing
         items[4] = jumpItem(9, 2, 4)
         compare(MissionInfo.route(mission(items)).length, 4)
         compare(MissionInfo.jumpInfo(mission(items)).jumps, 0)
     }
     // code review 10 #18: DO_MOUNT_CONTROL (205) becomes DO_GIMBAL_MANAGER_PITCHYAW (1000) with its pitch and yaw
+    // Like SimpleMissionItem: a command change resets params 1-7 to the command's defaults; friendly facts carry the
+    // translated JSON labels ("Pitch", "Yaw" for 1000), raw edit lists Param1 … Param7 in order (review high #1: the
+    // first mock used "Param1:" names that no real item has)
+    function mountItem(p) {
+        var it = simple(205)
+        it.params = p.slice()
+        it.rawEdit = false
+        it.missionParam = function(n) { return this.params[n - 1] }
+        var self = it
+        function fact(i, name) { return { name: name, get rawValue() { return self.params[i] }, set rawValue(v) { self.params[i] = v } } }
+        Object.defineProperty(it, "command", { get: function() { return this._cmd },
+                                               set: function(c) { this._cmd = c; this.params = [0, 0, 0, 0, 0, 0, 0] } })
+        it._cmd = 205
+        Object.defineProperty(it, "textFieldFacts", { get: function() {
+            var f = self.rawEdit ? [0, 1, 2, 3, 4, 5, 6].map(function(i) { return fact(i, "매개변수" + (i + 1)) })
+                                 : self._cmd === 1000 ? [fact(0, "피치"), fact(1, "요")] : [fact(0, "Pitch"), fact(2, "Yaw")]
+            return { count: f.length, get: function(i) { return f[i] } } } })
+        return it
+    }
     function test_convert_mount_control() {
-        var facts = [{ name: "Param1:", rawValue: 0 }, { name: "Param2:", rawValue: 0 }]
-        var mc = simple(205)
-        mc.missionParam = function(n) { return n === 1 ? -45 : n === 3 ? 30 : 0 }
-        mc.textFieldFacts = { count: 2, get: function(i) { return facts[i] } }
+        var mc = mountItem([-45, 0, 30, 0, 0, 0, 2])
         var other = simple(16, 50, coord(37, 127))
         compare(MissionInfo.convertMountControl(mission([settingsItem, mc, other])), 1)
         compare(mc.command, 1000)
-        compare(facts[0].rawValue, -45, "pitch")
-        compare(facts[1].rawValue, 30, "yaw")
+        compare(mc.params[0], -45, "pitch")
+        compare(mc.params[1], 30, "yaw")
+        verify(!mc.rawEdit, "the editor mode is restored")
+        var raw = mountItem([-90, 0, 0, 0, 0, 0, 2]); raw.rawEdit = true
+        MissionInfo.convertMountControl(mission([settingsItem, raw]))
+        compare(raw.params[0], -90); verify(raw.rawEdit, "raw edit stays on")
         compare(other.command, 16)
         compare(MissionInfo.gimbalCommandFor({ apmFirmware: true, multiRotor: true, isOfflineEditingVehicle: false, firmwareMajorVersion: 4,
                                                versionCompare: function() { return 1 } }), 1000)
