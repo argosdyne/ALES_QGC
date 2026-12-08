@@ -11,6 +11,10 @@ QtObject {
     id: ref
     readonly property string product: "AQUILA-3F"
     readonly property string source:  "qrc:/simple/reference/AQUILA-3F.param"
+    // Flight time of one battery for the S39 battery check (bug #40947, user 2026-12-08: product flight time).
+    // Product catalogue: AQUILA series max. flight time 59 min without payload (company decision 2026-11-16).
+    // The drone reports no current (reference BATT_MONITOR 3) and QGC has no consumption data for ArduPilot.
+    readonly property real flightTimeMin: 59
     property var  values: ({})                // NAME → number
     property int  count: 0
     property bool loaded: false

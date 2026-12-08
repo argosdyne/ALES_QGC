@@ -1526,6 +1526,14 @@
         <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
         <translation>„Meine Zonen“ können nicht bestätigt werden (Datei fehlt oder ist unlesbar, oder ihr fehlen „Nicht einfliegen“-Zonen aus dem Geofence der Drohne), daher kann der Geofence nicht gesendet werden. Auf der Seite „Meine Zonen“ reparieren oder den Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
     </message>
+    <message>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable). Split the mission.</source>
+        <translation>Etwa %1 min Flug: mehr als ein Akku (%2 etwa %3 min nutzbar). Mission aufteilen.</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable)</source>
+        <translation>Etwa %1 min Flug: passt für einen Akku (%2 etwa %3 min nutzbar)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

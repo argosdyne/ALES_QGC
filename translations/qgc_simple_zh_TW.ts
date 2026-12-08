@@ -1525,6 +1525,14 @@
         <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
         <translation>無法確認我的區域(檔案不存在或無法讀取,或缺少無人機圍欄中的「禁止進入」區域),因此無法傳送圍欄。請在我的區域頁面修復,或到 設定 › 資料與記錄 確認資料夾。</translation>
     </message>
+    <message>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable). Split the mission.</source>
+        <translation>飛行約 %1 分鐘：一顆電池不夠（%2 可用約 %3 分鐘）。請分割任務。</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable)</source>
+        <translation>飛行約 %1 分鐘：一顆電池即可完成（%2 可用約 %3 分鐘）</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
