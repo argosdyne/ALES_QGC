@@ -51,6 +51,22 @@ Rectangle {
     }
     // generateResumeMission returns without a signal during a transfer or with a jump in the mission
     Timer { id: resumeTimeout; interval: 20000; onTriggered: if (mr.resuming) { mr.resuming = false; mr.resumeFailed = true } }
+    // Remove: "removed" only when the drone confirms the delete (code review 10 #35: the toast came at once, and a delete
+    // refused while the plan was syncing was dropped without a word; Start mission then flew the old route)
+    property bool   removing: false
+    signal toastLevel(string text, string level)
+    Timer { id: removeTimeout; interval: 20000
+            onTriggered: if (mr.removing) { mr.removing = false; mr.toastLevel(qsTr("The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again."), "danger") } }
+    Connections {
+        target: mr.plan ? mr.plan.missionController : null
+        function onRemoveAllFromVehicleFinished(error) {
+            if (!mr.removing) return
+            mr.removing = false
+            removeTimeout.stop()
+            if (error) mr.toastLevel(qsTr("The drone did not delete the mission. It is still on the drone — remove it again."), "danger")
+            else { mr.shown = false; mr.toast(qsTr("Mission removed from the drone")) }
+        }
+    }
     property bool   canResume: false                  // classic showResumeMission at the decision
     // checked again now: a battery swap / reboot can clear the drone's mission (MIS_OPTIONS 1) or a re-read can move the
     // resume point after the decision, so Continue needs the live showResumeMission at the same waypoint (round 5 #13)
@@ -195,12 +211,18 @@ Rectangle {
                 objectName: "missionRemove"
                 visible: mr.vs && mr.vs.connected
                 width: parent._w; designHeight: 72; textSize: 24; kind: "danger"; icon: "trash"
-                text: mr.finished ? qsTr("Remove mission from drone") : qsTr("Remove from drone")
+                text: mr.removing ? qsTr("Removing…") : mr.finished ? qsTr("Remove mission from drone") : qsTr("Remove from drone")
+                enabled_: !mr.removing
                 onClicked: {
+                    if (mr.removing) return
+                    var mc = mr.plan.missionController
+                    // the core refuses a delete while the mission is being sent or read: say so (code review 10 #35)
+                    if (mc.syncInProgress) { mr.toastLevel(qsTr("The drone is still sending or reading its mission. Remove it again in a moment."), "warn"); return }
                     // the mission only: PlanMasterController.removeAllFromVehicle() would also clear the fence
                     // (no-entry zones) and the rally points the drone returns to
-                    mr.plan.missionController.removeAllFromVehicle()
-                    mr.shown = false; mr.toast(qsTr("Mission removed from the drone"))
+                    mr.removing = true
+                    removeTimeout.restart()
+                    mc.removeAllFromVehicle()
                 }
             }
             SButton {

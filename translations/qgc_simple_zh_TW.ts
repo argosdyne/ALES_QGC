@@ -917,6 +917,14 @@
         <source>The automatic landing was not sent. Choose Land or To station now.</source>
         <translation>自動降落指令未發送。請立即選擇「降落」或「返回繫留站」。</translation>
     </message>
+    <message>
+        <source>No flight zone data here</source>
+        <translation>此處無飛行區域資料</translation>
+    </message>
+    <message>
+        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>區域下載失敗,App 會再試一次。此處的區域不會顯示或檢查,請自行避開。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1480,6 +1488,22 @@
     <message>
         <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
         <translation>%1 個圍欄區域與 %2 個集結點將隨任務一起送到無人機</translation>
+    </message>
+    <message>
+        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
+        <translation>集結點 %1 的高度 %2 高於限制 %3。請在任務編輯器(集結點)中降低。</translation>
+    </message>
+    <message>
+        <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
+        <translation>任務會重複一段直到被停止(無限跳轉):無人機會飛到電量不足返航為止</translation>
+    </message>
+    <message>
+        <source>Repeated parts add %1 not in the estimate — check the flight time yourself</source>
+        <translation>重複的航段多出 %1,未計入估算,請自行確認飛行時間</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>無法讀取儲存資料夾中的我的區域檔案,「禁止進入」區域無法加入圍欄。請到 設定 › 資料與記錄 確認資料夾。</translation>
     </message>
 </context>
 <context>
@@ -4332,14 +4356,6 @@
         <translation>接近此區域時的動作</translation>
     </message>
     <message>
-        <source>From height</source>
-        <translation>起始高度</translation>
-    </message>
-    <message>
-        <source>Up to height</source>
-        <translation>最高高度</translation>
-    </message>
-    <message>
         <source>Warn when closer than</source>
         <translation>警告距離</translation>
     </message>
@@ -4454,6 +4470,26 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
         <translation>要將 %1 個「禁止進入」區域上傳至無人機嗎？此無人機的圍欄由圍欄開關（或自動開啟）開啟：只會在圍欄類型中加入多邊形（圓形與高度圍欄保留），開關仍保有控制權。只有在圍欄開啟時才會阻擋這些區域。</translation>
+    </message>
+    <message>
+        <source>%1–%2 m above home</source>
+        <translation>相對返航點 %1–%2 m</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>無法讀取儲存資料夾中的我的區域檔案,未傳送任何內容。請到 設定 › 資料與記錄 確認資料夾。</translation>
+    </message>
+    <message>
+        <source>From height above home</source>
+        <translation>起始高度(相對返航點)</translation>
+    </message>
+    <message>
+        <source>Up to height above home</source>
+        <translation>最高高度(相對返航點)</translation>
+    </message>
+    <message>
+        <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
+        <translation>高度以返航點(起飛處)為準,而非區域下方的地面:在山坡或山谷時請考慮高低差。</translation>
     </message>
 </context>
 <context>
@@ -8449,6 +8485,14 @@
         <source>Point %1 · in a no-fly zone</source>
         <translation>點 %1 · 位於禁航區內</translation>
     </message>
+    <message>
+        <source>Height · above the limit %1</source>
+        <translation>高度 · 超過限制 %1</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>高度</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -9209,6 +9253,22 @@
     <message>
         <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
         <translation>停止後無人機上的任務已變更（更換電池或重新啟動）。請重新開啟任務再飛行。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again.</source>
+        <translation>無人機未確認刪除,任務可能仍在機上。請確認連線後再刪除一次。</translation>
+    </message>
+    <message>
+        <source>The drone did not delete the mission. It is still on the drone — remove it again.</source>
+        <translation>無人機未刪除任務,任務仍在機上,請再刪除一次。</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>刪除中…</translation>
+    </message>
+    <message>
+        <source>The drone is still sending or reading its mission. Remove it again in a moment.</source>
+        <translation>無人機仍在傳送或讀取任務,請稍後再刪除。</translation>
     </message>
 </context>
 <context>

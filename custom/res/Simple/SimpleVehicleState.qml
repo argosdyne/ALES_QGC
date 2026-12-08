@@ -89,6 +89,15 @@ QtObject {
         }
         onRunningChanged: if (!running) { zoneHere = null; zoneDataHere = false }
     }
+    // In flight: is official zone data loaded where the drone is? False after a failed download for the area it flies
+    // into (the old area's zones stay; code review 10 #29): the fly screen says so.
+    property bool            zoneDataAirborne: true
+    property Timer _zoneAirTimer: Timer {
+        interval: 2000; repeat: true
+        running: present && armed && typeof mainWindow !== "undefined" && !!mainWindow.flightZoneManager
+        onTriggered: zoneDataAirborne = !vehicle.coordinate.isValid || mainWindow.flightZoneManager.officialDataCovers([vehicle.coordinate])
+        onRunningChanged: if (!running) zoneDataAirborne = true
+    }
     // Tether profile (S11/S16): product profile "Tether" (set in Advanced › General) with the SAFE-T station switched on.
     // Ground power must be on before take-off (S16).
     readonly property var    tetherStation: QGroundControl.corePlugin.elistairStationManager

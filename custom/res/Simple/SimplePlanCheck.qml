@@ -140,6 +140,8 @@ SPanel {
 
     // Sending replaces the mission, fence and rally points on the drone: never while it flies a mission (the classic
     // PlanView sendToVehiclePreCheck rule; code review max finding 6)
+    // the My zones file cannot be read: the fence would go out without the "do not enter" polygons (code review 10 #12)
+    readonly property bool _myZonesUnread: !!_zm && _zm.myZonesReadError
     readonly property bool _missionActive: vs.present && vs.vehicle.armed && vs.vehicle.flightMode === vs.vehicle.missionFlightMode
     // The Simple screens show heights above home: a plan with another height reference (an AMSL or terrain plan file) is
     // refused, its heights would go out as something else than the pilot sees (code review 2026-12-04)
@@ -154,7 +156,9 @@ SPanel {
             var it = items.get(i)
             if (!it) continue
             if (it.isSimpleItem) {
-                if (m === QGroundControl.AltitudeModeMixed && it.specifiesCoordinate && it.altitudeMode !== undefined
+                // every item that flies to a height, in any global mode, take-off included: a relative plan file can
+                // still hold an AMSL or terrain item (code review 10 #15)
+                if ((it.specifiesCoordinate || it.isTakeoffItem) && it.specifiesAltitude && it.altitudeMode !== undefined
                         && it.altitudeMode !== QGroundControl.AltitudeModeRelative) return true
             } else if (it.cameraCalc && it.cameraCalc.distanceMode !== undefined
                        && it.cameraCalc.distanceMode !== QGroundControl.AltitudeModeRelative) {
@@ -192,10 +196,24 @@ SPanel {
         }
         return top >= 0 && low < top ? top : -1
     }
+    // Rally points: a return climbs to the point's height (above home). It was never compared with the limit, and no
+    // screen showed it (code review 10 #13). { n: point number (1 …), m: height } of the highest one over the limit.
+    readonly property var _rallyHigh: {
+        var pts = plan && plan.rallyPointController ? plan.rallyPointController.points : null
+        var r = { n: 0, m: 0 }
+        for (var i = 0; pts && i < pts.count; i++) {
+            var p = pts.get(i)
+            if (p && p.coordinate && p.coordinate.isValid && p.coordinate.altitude > maxAlt && p.coordinate.altitude > r.m) r = { n: i + 1, m: p.coordinate.altitude }
+        }
+        return r
+    }
+    // DO_JUMP loops: the core battery estimate flies every item once (code review 10 #16)
+    readonly property var _jumps: { _mission ? _mission.visualItems.count : 0; return MissionInfo.jumpInfo(_mission) }
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
-        { lvl: _alt > maxAlt || _altNotHome || _structTop >= 0 ? 2 : 0, t: qsTr("Height"),
+        { lvl: _alt > maxAlt || _altNotHome || _structTop >= 0 || _rallyHigh.n > 0 ? 2 : 0, t: qsTr("Height"),
           d: _altNotHome ? qsTr("Heights in this plan are not above home (set in the plan file). Make the plan again in the app.")
+           : _rallyHigh.n > 0 ? qsTr("Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).").arg(_rallyHigh.n).arg(SimpleTheme.vText(_rallyHigh.m)).arg(SimpleTheme.vText(maxAlt))
            : _structTop >= 0 ? qsTr("Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.").arg(SimpleTheme.vText(_structTop))
            : qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
         { lvl: !_home ? 1 : _maxDist > _distLimit ? (_fenceOn ? 2 : 1) : 0, t: qsTr("Distance"),
@@ -209,7 +227,10 @@ SPanel {
           d: _ground.collision ? qsTr("Part of the route goes below the ground. Raise the heights or move the points.")
            : _ground.missing ? qsTr("Ground height not known for part of the route — check hills and buildings yourself")
            : qsTr("No point or leg below the ground (map elevation · buildings and trees not included)") },
-        { lvl: _batteries > 1 ? 1 : 0, t: qsTr("Battery"), d: _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
+        { lvl: _batteries > 1 || _jumps.jumps > 0 ? 1 : 0, t: qsTr("Battery"),
+          d: _jumps.forever ? qsTr("The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it")
+           : _jumps.jumps > 0 ? qsTr("Repeated parts add %1 not in the estimate — check the flight time yourself").arg(SimpleTheme.longText(_jumps.extraM))
+           : _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
         { lvl: _zoneLvl, t: qsTr("Flight zones"),
           d: !_zm ? qsTr("Check the zones on the map yourself")
            : _rallyBlocked ? qsTr("A rally point or the way to it is in a no-fly zone (%1). Move the rally point.").arg(_rallyZone.zoneName)
@@ -219,8 +240,9 @@ SPanel {
                                     : _zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
-        { lvl: _geoReplaced ? 1 : 0, t: qsTr("Fence and rally points"),
-          d: _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
+        { lvl: _myZonesUnread ? 2 : _geoReplaced ? 1 : 0, t: qsTr("Fence and rally points"),
+          d: _myZonesUnread ? qsTr("The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data & logs.")
+           : _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
                             .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)
                           : vs.connected && !droneGeo ? qsTr("The drone's fence and rally points stay as they are")
                           : qsTr("%1 fence areas and %2 rally points go to the drone with the mission").arg(_planGeo.areas).arg(_planGeo.rally) },
@@ -251,7 +273,7 @@ SPanel {
     }
     readonly property bool _blocked: { if (_notReady) return true; for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
 
-    onVisibleChanged: if (visible) { _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
+    onVisibleChanged: if (visible) { if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
         target: chk.plan
         function onSendPlanComplete(missionError, fenceError, rallyError) {
@@ -273,13 +295,22 @@ SPanel {
         onTriggered: if (chk._sending && !(chk.plan && chk.plan.syncInProgress)) { chk._sending = false; if (!chk._sendFailed) chk._partFailed = "unconfirmed" }
     }
 
+    // the rows grow with their text and scroll above the send area: two-line texts ran out of the 92 px rows and the
+    // last row lay under the send button (seen with the code review 10 texts)
+    Flickable {
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.bottom: sendCol.top; anchors.bottomMargin: SimpleTheme.px(12)
+        contentHeight: checkCol.height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
     Column {
-        anchors.fill: parent
+        id: checkCol
+        width: parent.width
         spacing: SimpleTheme.px(10)
         Repeater {
             model: chk._checks
             Rectangle {
-                width: parent.width; height: SimpleTheme.px(92); radius: SimpleTheme.px(16)
+                width: parent.width; height: Math.max(SimpleTheme.px(92), rowText.implicitHeight + SimpleTheme.px(24)); radius: SimpleTheme.px(16)
                 color: modelData.lvl === 0 ? SimpleTheme.surfaceRaised : modelData.lvl === 1 ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.tint(SimpleTheme.danger)
                 border.width: modelData.lvl === 0 ? 0 : SimpleTheme.px(2)
                 border.color: modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.danger
@@ -290,16 +321,19 @@ SPanel {
                     color: modelData.lvl === 0 ? SimpleTheme.ok : modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.textDanger
                 }
                 Column {
+                    id: rowText
                     anchors.left: ic.right; anchors.leftMargin: SimpleTheme.px(14); anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12)
                     anchors.verticalCenter: parent.verticalCenter
                     SText { width: parent.width; text: modelData.t; size: 26; medium: true }
-                    SText { width: parent.width; text: modelData.d; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap; maximumLineCount: 2 }
+                    SText { width: parent.width; text: modelData.d; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.WordWrap; maximumLineCount: 4 }
                 }
             }
         }
     }
+    }
 
     Column {
+        id: sendCol
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         anchors.margins: SimpleTheme.px(28)
         spacing: SimpleTheme.px(10)
@@ -338,7 +372,11 @@ SPanel {
                 if (chk.plan.readyForSaveState() !== 0) return   // terrain still loading / incomplete item (#9)
                 if (MissionInfo.badPositionIndex(chk._mission) > 0) return   // an item without a position (round 5 #8)
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
-                if (chk._zm) chk._zm.applyMyZonesToFence(chk.plan.geoFenceController)
+                // -3: the My zones file cannot be read; the fence is unchanged and not sent (code review 10 #12)
+                if (chk._zm && chk._zm.applyMyZonesToFence(chk.plan.geoFenceController) === -3) return
+                // a DO_MOUNT_CONTROL (205) from a file or the drone turns a drone without a mount yaw axis to its yaw
+                // (#17595): send it as DO_GIMBAL_MANAGER_PITCHYAW where the drone takes it (code review 10 #18)
+                if (MissionInfo.gimbalCommandFor(chk.plan.managerVehicle) === 1000) MissionInfo.convertMountControl(chk._mission)
                 chk._sendFailed = false; chk._missionOk = false; chk._partFailed = ""; chk._sending = true
                 chk.plan.sendToVehicle()
             }

@@ -917,6 +917,14 @@
         <source>The automatic landing was not sent. Choose Land or To station now.</source>
         <translation>自動着陸は送信されませんでした。今すぐ「着陸」または「ステーションへ」を選んでください。</translation>
     </message>
+    <message>
+        <source>No flight zone data here</source>
+        <translation>この場所の飛行ゾーンデータなし</translation>
+    </message>
+    <message>
+        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>ゾーンのダウンロードに失敗しました。アプリが再試行します。この場所のゾーンは表示・確認されません — ご自身で避けてください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1480,6 +1488,22 @@
     <message>
         <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
         <translation>フェンス区域 %1 とラリーポイント %2 がミッションと一緒にドローンへ送られます</translation>
+    </message>
+    <message>
+        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
+        <translation>ラリーポイント %1 の高度 %2 が制限 %3 を超えています。ミッションエディター(ラリー)で下げてください。</translation>
+    </message>
+    <message>
+        <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
+        <translation>ミッションは停止するまで一部を繰り返します(終わりのないジャンプ):バッテリーで帰還するまで飛行します</translation>
+    </message>
+    <message>
+        <source>Repeated parts add %1 not in the estimate — check the flight time yourself</source>
+        <translation>繰り返し区間 %1 が見積もりに含まれていません — 飛行時間をご自身で確認してください</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>保存フォルダーのマイゾーンファイルを読み込めないため、「進入禁止」ゾーンをフェンスに入れられません。設定 › データとログでフォルダーを確認してください。</translation>
     </message>
 </context>
 <context>
@@ -4332,14 +4356,6 @@
         <translation>このゾーン付近での動作</translation>
     </message>
     <message>
-        <source>From height</source>
-        <translation>開始高度</translation>
-    </message>
-    <message>
-        <source>Up to height</source>
-        <translation>高度まで</translation>
-    </message>
-    <message>
         <source>Warn when closer than</source>
         <translation>これより近いと警告</translation>
     </message>
@@ -4454,6 +4470,26 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
         <translation>「進入禁止」ゾーン %1 個を機体にアップロードしますか？この機体のフェンスはフェンススイッチ（または自動オン）でオンになります。フェンスの種類にポリゴンを追加し（円形・高度フェンスはそのまま）、スイッチの制御は変えません。ゾーンはフェンスがオンの間だけ守られます。</translation>
+    </message>
+    <message>
+        <source>%1–%2 m above home</source>
+        <translation>ホーム基準 %1–%2 m</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>保存フォルダーのマイゾーンファイルを読み込めません。何も送信していません。設定 › データとログでフォルダーを確認してください。</translation>
+    </message>
+    <message>
+        <source>From height above home</source>
+        <translation>下限高度(ホーム基準)</translation>
+    </message>
+    <message>
+        <source>Up to height above home</source>
+        <translation>上限高度(ホーム基準)</translation>
+    </message>
+    <message>
+        <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
+        <translation>高度はゾーン下の地面ではなくホーム(離陸地点)基準です。丘や谷では差を考慮してください。</translation>
     </message>
 </context>
 <context>
@@ -8449,6 +8485,14 @@
         <source>Point %1 · in a no-fly zone</source>
         <translation>ポイント %1 · 飛行禁止ゾーン内</translation>
     </message>
+    <message>
+        <source>Height · above the limit %1</source>
+        <translation>高度 · 制限 %1 超過</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>高度</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -9209,6 +9253,22 @@
     <message>
         <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
         <translation>停止後に機体のミッションが変わりました（バッテリー交換または再起動）。もう一度ミッションを開いて飛行してください。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again.</source>
+        <translation>機体が削除を確認しませんでした。ミッションが残っている可能性があります — 接続を確認して再度削除してください。</translation>
+    </message>
+    <message>
+        <source>The drone did not delete the mission. It is still on the drone — remove it again.</source>
+        <translation>機体はミッションを削除しませんでした。ミッションは機体に残っています — 再度削除してください。</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>削除中…</translation>
+    </message>
+    <message>
+        <source>The drone is still sending or reading its mission. Remove it again in a moment.</source>
+        <translation>機体はまだミッションを送受信中です。しばらくしてから再度削除してください。</translation>
     </message>
 </context>
 <context>

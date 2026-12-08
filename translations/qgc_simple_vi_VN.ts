@@ -917,6 +917,14 @@
         <source>The automatic landing was not sent. Choose Land or To station now.</source>
         <translation>Lệnh hạ cánh tự động chưa được gửi. Hãy chọn Hạ cánh hoặc Về trạm ngay.</translation>
     </message>
+    <message>
+        <source>No flight zone data here</source>
+        <translation>Không có dữ liệu vùng bay tại đây</translation>
+    </message>
+    <message>
+        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>Tải vùng thất bại; ứng dụng sẽ thử lại. Các vùng tại đây không được hiển thị hay kiểm tra — hãy tự tránh xa.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1480,6 +1488,22 @@
     <message>
         <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
         <translation>%1 vùng hàng rào và %2 điểm tập kết được gửi đến drone cùng nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
+        <translation>Điểm tập kết %1 ở %2, cao hơn giới hạn %3. Hạ thấp trong trình chỉnh sửa nhiệm vụ (Điểm tập kết).</translation>
+    </message>
+    <message>
+        <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
+        <translation>Nhiệm vụ lặp lại một đoạn cho đến khi bị dừng (nhảy không giới hạn): drone bay cho đến khi pin buộc quay về</translation>
+    </message>
+    <message>
+        <source>Repeated parts add %1 not in the estimate — check the flight time yourself</source>
+        <translation>Các đoạn lặp thêm %1 chưa có trong ước tính — hãy tự kiểm tra thời gian bay</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Không đọc được tệp Vùng của tôi trong thư mục lưu, nên các vùng “Không được vào” không thể đưa vào hàng rào. Kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
 </context>
 <context>
@@ -4332,14 +4356,6 @@
         <translation>Điều gì xảy ra gần vùng này</translation>
     </message>
     <message>
-        <source>From height</source>
-        <translation>Từ độ cao</translation>
-    </message>
-    <message>
-        <source>Up to height</source>
-        <translation>Đến độ cao</translation>
-    </message>
-    <message>
         <source>Warn when closer than</source>
         <translation>Cảnh báo khi gần hơn</translation>
     </message>
@@ -4454,6 +4470,26 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
         <translation>Tải %1 vùng 'không được vào' lên drone? Geofence của drone này được bật bằng công tắc geofence (hoặc tự bật): chỉ thêm loại đa giác vào các loại geofence (giữ hình tròn và độ cao), công tắc vẫn điều khiển. Các vùng chỉ được chặn khi geofence đang bật.</translation>
+    </message>
+    <message>
+        <source>%1–%2 m above home</source>
+        <translation>%1–%2 m so với Home Point</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Không đọc được tệp Vùng của tôi trong thư mục lưu. Chưa gửi gì. Kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
+    </message>
+    <message>
+        <source>From height above home</source>
+        <translation>Từ độ cao so với Home Point</translation>
+    </message>
+    <message>
+        <source>Up to height above home</source>
+        <translation>Đến độ cao so với Home Point</translation>
+    </message>
+    <message>
+        <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
+        <translation>Độ cao tính so với Home Point (nơi drone cất cánh), không phải so với mặt đất dưới vùng: trên đồi hoặc trong thung lũng, hãy tính đến chênh lệch.</translation>
     </message>
 </context>
 <context>
@@ -8449,6 +8485,14 @@
         <source>Point %1 · in a no-fly zone</source>
         <translation>Điểm %1 · trong vùng cấm bay</translation>
     </message>
+    <message>
+        <source>Height · above the limit %1</source>
+        <translation>Độ cao · vượt giới hạn %1</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Độ cao</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -9209,6 +9253,22 @@
     <message>
         <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
         <translation>Nhiệm vụ trên drone đã thay đổi sau khi dừng (thay pin hoặc khởi động lại). Hãy mở lại nhiệm vụ để bay.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again.</source>
+        <translation>Drone chưa xác nhận xóa. Nhiệm vụ có thể vẫn còn trên drone — kiểm tra kết nối và xóa lại.</translation>
+    </message>
+    <message>
+        <source>The drone did not delete the mission. It is still on the drone — remove it again.</source>
+        <translation>Drone không xóa nhiệm vụ. Nhiệm vụ vẫn còn trên drone — hãy xóa lại.</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>Đang xóa…</translation>
+    </message>
+    <message>
+        <source>The drone is still sending or reading its mission. Remove it again in a moment.</source>
+        <translation>Drone vẫn đang gửi hoặc đọc nhiệm vụ. Hãy xóa lại sau giây lát.</translation>
     </message>
 </context>
 <context>

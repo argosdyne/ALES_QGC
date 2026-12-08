@@ -36,7 +36,7 @@ Rectangle {
     property real   zWarn:   30
 
     MouseArea { anchors.fill: parent }   // keep taps off the pages below
-    Component.onCompleted: zones = _mgr.myZoneList
+    Component.onCompleted: { _mgr.refreshMyZones(); zones = _mgr.myZoneList }
 
     // ---- drone fence (5b): "do not enter" zones go to the ArduPilot fence as exclusion polygons
     readonly property int  _noEntryCount: { var n = 0; for (var i = 0; i < zones.length; i++) if (zones[i].noEntry) n++; return n }
@@ -47,7 +47,7 @@ Rectangle {
     readonly property var  _plan:  globals.planMasterControllerFlyView
     readonly property var  _fence: _plan ? _plan.geoFenceController : null
     property bool confirmUpload: false
-    property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed"
+    property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed" | "readError"
     // FactPanelController binds to the vehicle when created: only once the parameters are ready
     SFactLoader { id: fpc; vehicle: mz.vs && mz.vs.connected ? mz.vs.vehicle : null }      // rebuilt for another drone (round 5 cut V18)
     function _fact(name) { return fpc.item && fpc.item.parameterExists(-1, name) ? fpc.item.getParameterFact(-1, name, false) : null }
@@ -78,6 +78,8 @@ Rectangle {
         confirmUpload = false
         // nothing changes on the drone unless the fence can be sent now (e.g. not while it is still being loaded)
         if (!_canUpload || !_fence || _fence.syncInProgress) { uploadState = "busy"; return }
+        // the file of My zones cannot be read: nothing is changed on the drone (code review 10 #12)
+        if (_mgr.myZonesReadError) { uploadState = "readError"; return }
         // fence off before: turn on the polygon fence only (FENCE_TYPE 7 would also turn on the circle and the
         // altitude fence); fence already on: add the polygon to what is there
         if (_bySwitch) {
@@ -88,7 +90,8 @@ Rectangle {
         } else if (_fType && (_fType.rawValue & 4) === 0) {
             _fType.rawValue = _fType.rawValue | 4
         }
-        uploadState = _mgr.uploadMyZonesFence(_fence) >= 0 ? "sending" : "busy"
+        var r = _mgr.uploadMyZonesFence(_fence)
+        uploadState = r >= 0 ? "sending" : r === -3 ? "readError" : "busy"
         if (uploadState === "sending") uploadTimeout.restart()
     }
     Timer { id: uploadTimeout; interval: 20000; onTriggered: if (mz.uploadState === "sending") mz.uploadState = "failed" }
@@ -311,7 +314,7 @@ Rectangle {
                             width: parent.width - SimpleTheme.px(48) - btns.width - SimpleTheme.px(24)
                             SText { text: modelData.name; size: 26; medium: true; width: parent.width; elide: Text.ElideRight }
                             SText { size: 22; color: SimpleTheme.textSecondary; width: parent.width; elide: Text.ElideRight
-                                    text: (modelData.noEntry ? qsTr("Do not enter") : qsTr("Warn only")) + " · " + Math.round(modelData.floor) + "–" + Math.round(modelData.ceiling) + " m" }
+                                    text: (modelData.noEntry ? qsTr("Do not enter") : qsTr("Warn only")) + " · " + qsTr("%1–%2 m above home").arg(Math.round(modelData.floor)).arg(Math.round(modelData.ceiling)) }
                         }
                         Row {
                             id: btns
@@ -348,6 +351,7 @@ Rectangle {
                     text: mz.uploadState === "done" ? qsTr("Uploaded to the drone.")
                         : mz.uploadState === "sending" ? qsTr("Uploading…")
                         : mz.uploadState === "busy" ? qsTr("The drone is still sending its mission or fence. Try again in a moment.")
+                        : mz.uploadState === "readError" ? qsTr("The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data & logs.")
                         : qsTr("The drone did not confirm the fence. Check the connection and try again.")
                 }
                 // inline confirm (Figma rule: confirm changes to the drone)
@@ -404,7 +408,9 @@ Rectangle {
                     onActivated: { mz.zNoEntry = index === 0; currentIndex = Qt.binding(function() { return mz.zNoEntry ? 0 : 1 }) }
                 }
                 Repeater {
-                    model: [[qsTr("From height"), 0], [qsTr("Up to height"), 1], [qsTr("Warn when closer than"), 2]]
+                    // heights above home, the reference the drone's fence and the in-flight check use (code review 10 #17:
+                    // the file said "above ground" while both compared them with the height above home)
+                    model: [[qsTr("From height above home"), 0], [qsTr("Up to height above home"), 1], [qsTr("Warn when closer than"), 2]]
                     Item {
                         width: parent.width; height: SimpleTheme.px(80)
                         SText { anchors.verticalCenter: parent.verticalCenter; width: parent.width - st.width - SimpleTheme.px(12); wrapMode: Text.WordWrap
@@ -419,6 +425,10 @@ Rectangle {
                             onEdited: { if (modelData[1] === 0) mz.zFloor = value; else if (modelData[1] === 1) mz.zCeiling = value; else mz.zWarn = value }
                         }
                     }
+                }
+                SText {
+                    width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textTertiary
+                    text: qsTr("Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.")
                 }
                 SText {
                     width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textTertiary

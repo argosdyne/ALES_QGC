@@ -89,6 +89,7 @@ rebuilt when its source changes (vehicle switch, reconnect, re-read mission).
 | S76 "Undo changes in this flight" baseline | 4 #12 | fixed (outside the page) |
 | S92 Continue from waypoint N: live showResumeMission at the same waypoint (button + tap); core: no resume mission from 0–1 items | 5 #13 | fixed, tests in tst_missionresult.qml |
 | FactPanelController Loaders keep the old vehicle after a switch | 5 cut 1 | open |
+| New plan with a drone online kept the old plan's fence / rally points (droneGeo set to null, nothing read): the next send replaced the drone's fence with them. New plan now reads the drone's fence and rally points again (core `loadFromVehicle` Q_INVOKABLE) and keeps `droneGeo` for files opened after it | 10 #14 | fixed (code) |
 | #9225 auto Position Hold: "started in Stabilize" decided at the first known mode of the connection (was latched only by the switch, so a later Stabilize was switched); a pilot choice or arming before the fix is kept (`SimpleAutoPosHold`) | 6 #8 | fixed, tests in tst_autoposhold.qml |
 | S32 My zones "Add corner" stored map.center (a live reference): every corner followed the map and collapsed to the centre at save; corners are copies now. Static rule 11: `map.center` passed on as an argument fails | 6 #5 | fixed (UI check) |
 
@@ -102,6 +103,8 @@ transect point, the drone's home.
 | Rally points in the S39 zone check | 4 #5 | fixed |
 | Structure scan: building outline instead of the orbit (route() = flightPolygon, closed ring; also the saved-missions preview) | 5 #14 | fixed, test in tst_missioninfo.qml |
 | S39 distance row: farthest route / rally point from the drone's home (was core missionMaxTelemetry; no other user) | 5 #11 | fixed, test in tst_missioninfo.qml |
+| S39 / preview route ignored DO_JUMP: the repeated legs are added again (`route()`, `jumpInfo()`); repeats that are not in the battery estimate make the Battery row orange, "forever" too | 10 #16 | fixed, test_route_with_jump |
+| S39 Height row checked mission items only: a rally point above the limit is red ("Rally point N is at …"); S80 rally rows now have a height stepper capped at the limit | 10 #13 | fixed (SITL: 200 m rally point red, send blocked) |
 
 ## 7. "Sync finished" read as "sent"
 
@@ -166,6 +169,7 @@ without any answer, so a higher choice looks sent but nothing happens.
 | S03 take-off, S38 change altitude, S36 Go here sheet (max + hint) | 5 #12 | fixed, tests in tst_gohere / tst_vehiclestate |
 | S23 / S40–S42 wizard altitudes, S39 max altitude, Settings return height, tether height | 5 #12 (class) | fixed |
 | S35 / S78 set home in flight: a lower home lifts the drone's height above home past FENCE_ALT_MAX (fence action at once); core checks it with the new home's ground height and does not send (setHomeResult -3); S78 also runs the S35 zone / fence checks | 6 #7 | fixed, test in tst_gohere.qml |
+| S39 / S80 rally point heights (see class 6, 10 #13) | 10 #13 | fixed |
 | S03 take-off below the drone's minimum: ArduCopter raises a guided take-off to PILOT_TKOFF_ALT (0 = 10 m); the sheet said 5 m. Now shows and sends at least `minTakeoffM`, blocks when it is above the maximum | 5 cut V10 | fixed (521365b4f), test tst_takeoff.qml |
 
 ## 11. A command whose answer is not read
@@ -185,6 +189,7 @@ has the answer in a MAV command result handler: give it to QML with a signal and
 | S36 Go here card: an answer that came before the card turned active is kept (3 s) and used; no answer = orange "No answer from the drone · watch where it flies" (the drone may fly), not a refusal; no false refusal from the old two-command path | 6 #2 | fixed, tests in tst_goherecard.qml |
 | S81 RC calibration start / end (`SimpleRcCal`, session lifetime): answer read, no answer / duplicate retried, end retried after the sheet is gone; Next only after the answer | 6 #1 | fixed, tests in tst_radiocal.qml |
 | S35 / S78 set home: "Home point set" only from the drone's answer (`Vehicle.setHomeResult`), refused / no answer / no ground height in red / orange | 6 #7 | fixed |
+| S91 / S92 "Remove mission from the drone": the card said "removed" at once; now waits for core `MissionController.removeAllFromVehicleFinished(error)` ("Removing…", 20 s timeout), refused / no answer = red toast, card stays; nothing is sent while a sync runs | 10 #35 | fixed, tests in tst_missionresult.qml |
 
 ## 12. Secrets that leave the app
 
@@ -245,6 +250,10 @@ loading) is shown orange with "check yourself", never as a green row or as a def
 |---|---|---|
 | S02 / S39 Flight zones: "No zone data for the whole route — check the zones yourself" (orange) instead of green | 2026-12-04 | fixed (639e4ff07) |
 | S39 had no ground-clearance row: a point or a leg below the map ground (core `terrainCollision`) stayed green, missing ground heights said nothing. New row "Ground clearance" (red / orange), `SimpleMissionInfo.groundCheck` | 6 #15 | fixed, test in tst_missioninfo.qml |
+| My zones file unreadable (bad JSON, no folder) read as "no My zones": the next S39 / S32 fence send dropped every "do not enter" polygon. Now `myZonesReadError`: last list kept on the map, S39 "Fence and rally points" red, S32 upload refused, nothing sent (apply returns -3); re-read when S39 / S32 open; a save-folder change copies the zones to the new folder | 10 #12 | fixed (app: corrupted file → row red, log) |
+| Online zone reply: a 2xx body without a FeatureCollection / "features" array (error object, []) cleared the zones and counted the area as checked. Now only HTTP 200 + FeatureCollection is data; anything else = error, old zones kept, area unknown | 10 #25 | fixed (code; no zone server here) |
+| A failed online download was not asked again until the map moved 2 km: retry after 10 s (same request only, not after 401 / 403 or a switch to a file) | 10 #29 | fixed (code; no zone server here) |
+| In flight without zone data at the drone and a zone error: no banner (only S02 / S39 on the ground). New warn banner "No flight zone data here" (`zoneDataAirborne`, checked every 2 s while armed) | 10 #29 (sweep) | fixed |
 | S23 height profile drew unknown ground flat at home height and sampled the ground only at the points: now the core's samples along each leg, gaps where unknown, orange note | 6 #15 | fixed (`SimpleMissionInfo.legGround`, test) |
 
 ## 16. A classic feature dropped with the classic UI
@@ -316,3 +325,31 @@ drone's own GPS, height, battery and take-off state (code review 10 #7 #8 #9 #23
 | 10 | MAVLinkInspectorController (direct listener) | b | not affected | diagnostic, shows every component on purpose | - |
 | 11 | ParameterManager PARAM_VALUE | c | not affected | kept per component id | - |
 | 12 | STATUSTEXT | c | not affected | other components' texts are legitimate; Simple UI uses `defaultComponentId` for the FC's own | - |
+
+## 19. A height reference that differs between where it is typed and where it is used
+
+Root cause: a height is typed or stored with one reference (above ground, above sea level, above home) and used by
+the drone or a check with another, so the same number means a different height (code review 10 #15 #17).
+Flight-safety: yes.
+
+- Rule: say the reference next to every height the pilot types; a check compares only heights of the same reference.
+- Search: `lowerReference|upperReference|AGL|AMSL|altitudeMode` in custom/res/Simple and FlightZoneManager.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | My zones floor / ceiling: stored "AGL", sent to the fence and checked in flight as height above home | fixed (10 #17) | now stored and shown as "above home" (labels, list, hint) | app |
+| 2 | S39: an item with an AMSL / terrain reference in a relative plan (`_altNotHome` checked only global Mixed mode) | fixed (10 #15) | every item with a position or take-off and a height is checked in every global mode | app: AMSL item → Height row red |
+| 3 | Go here / change altitude sheets | not affected | already say "above home" (2026-11-16) | - |
+
+## 20. An item shown converted but sent as it was
+
+Root cause: an editor shows a mission item as the command the drone accepts, but the item is sent unchanged, so the
+drone gets a command it refuses or treats otherwise (code review 10 #18: DO_MOUNT_CONTROL 205 shown as the gimbal
+command 1000). Flight-safety: low (gimbal only).
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | S39 send: 205 items are converted to 1000 (pitch / yaw kept) when the drone uses 1000 (`MissionInfo.gimbalCommandFor` / `convertMountControl`) | fixed | the drone gets what the editor showed | test_convert_mount_control |
+| 2 | S80 gimbal row: same helper (`gimbalCommandFor`) | fixed | one rule | - |
+| 3 | Core `_apmMountWithoutPan`: a MAVLink gimbal (MNT1_TYPE 6, R3) with no yaw range has no pan either | fixed | yaw range checked for every backend | - |
+

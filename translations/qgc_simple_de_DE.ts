@@ -918,6 +918,14 @@
         <source>The automatic landing was not sent. Choose Land or To station now.</source>
         <translation>Die automatische Landung wurde nicht gesendet. Wählen Sie jetzt Landen oder Zur Station.</translation>
     </message>
+    <message>
+        <source>No flight zone data here</source>
+        <translation>Hier keine Flugzonendaten</translation>
+    </message>
+    <message>
+        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>Der Zonen-Download ist fehlgeschlagen; die App versucht es erneut. Zonen hier werden weder angezeigt noch geprüft – halten Sie selbst Abstand.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1481,6 +1489,22 @@
     <message>
         <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
         <translation>%1 Geofence-Bereiche und %2 Sammelpunkte gehen mit der Mission an die Drohne</translation>
+    </message>
+    <message>
+        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
+        <translation>Sammelpunkt %1 liegt auf %2, über der Grenze %3. Im Missionseditor (Sammelpunkte) absenken.</translation>
+    </message>
+    <message>
+        <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
+        <translation>Die Mission wiederholt einen Teil, bis sie gestoppt wird (Sprung ohne Ende): Die Drohne fliegt, bis der Akku sie zurückholt</translation>
+    </message>
+    <message>
+        <source>Repeated parts add %1 not in the estimate — check the flight time yourself</source>
+        <translation>Wiederholte Teile fügen %1 hinzu, nicht in der Schätzung – Flugzeit selbst prüfen</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Die Datei „Meine Zonen“ im Speicherordner kann nicht gelesen werden, daher können „Nicht einfliegen“-Zonen nicht in den Geofence. Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
     </message>
 </context>
 <context>
@@ -4334,14 +4358,6 @@
         <translation>Was in der Nähe dieser Zone passiert</translation>
     </message>
     <message>
-        <source>From height</source>
-        <translation>Ab Höhe</translation>
-    </message>
-    <message>
-        <source>Up to height</source>
-        <translation>Bis Höhe</translation>
-    </message>
-    <message>
         <source>Warn when closer than</source>
         <translation>Warnen, wenn näher als</translation>
     </message>
@@ -4456,6 +4472,26 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
         <translation>%1 'Nicht einfliegen'-Zonen auf die Drohne hochladen? Ihr Geofence wird über den Geofence-Schalter (oder die automatische Aktivierung) eingeschaltet: der Polygon-Typ wird zu den Geofence-Typen hinzugefügt (Kreis und Höhe bleiben), der Schalter behält die Kontrolle. Die Zonen werden nur bei eingeschaltetem Geofence gemieden.</translation>
+    </message>
+    <message>
+        <source>%1–%2 m above home</source>
+        <translation>%1–%2 m über Startpunkt</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Die Datei „Meine Zonen“ im Speicherordner kann nicht gelesen werden. Nichts wurde gesendet. Ordner unter Einstellungen › Daten &amp; Logs prüfen.</translation>
+    </message>
+    <message>
+        <source>From height above home</source>
+        <translation>Ab Höhe über Startpunkt</translation>
+    </message>
+    <message>
+        <source>Up to height above home</source>
+        <translation>Bis Höhe über Startpunkt</translation>
+    </message>
+    <message>
+        <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
+        <translation>Höhen gelten über dem Startpunkt, nicht über dem Boden unter der Zone: Auf einem Hügel oder im Tal den Unterschied berücksichtigen.</translation>
     </message>
 </context>
 <context>
@@ -8454,6 +8490,14 @@
         <source>Point %1 · in a no-fly zone</source>
         <translation>Punkt %1 · in einer Flugverbotszone</translation>
     </message>
+    <message>
+        <source>Height · above the limit %1</source>
+        <translation>Höhe · über der Grenze %1</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Höhe</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -9219,6 +9263,22 @@
     <message>
         <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
         <translation>Die Mission der Drohne hat sich nach dem Stopp geändert (Akkuwechsel oder Neustart). Öffnen Sie die Mission erneut, um sie zu fliegen.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again.</source>
+        <translation>Die Drohne hat das Löschen nicht bestätigt. Die Mission ist evtl. noch darauf – Verbindung prüfen und erneut entfernen.</translation>
+    </message>
+    <message>
+        <source>The drone did not delete the mission. It is still on the drone — remove it again.</source>
+        <translation>Die Drohne hat die Mission nicht gelöscht. Sie ist noch auf der Drohne – erneut entfernen.</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>Wird entfernt…</translation>
+    </message>
+    <message>
+        <source>The drone is still sending or reading its mission. Remove it again in a moment.</source>
+        <translation>Die Drohne sendet oder liest noch ihre Mission. Gleich erneut entfernen.</translation>
     </message>
 </context>
 <context>

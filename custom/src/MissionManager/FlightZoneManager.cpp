@@ -466,6 +466,9 @@ FlightZoneManager::FlightZoneManager() : manager(new QNetworkAccessManager(this)
     });
 
 
+    // My zones live in the save folder: follow a folder change (S90) at once (code review 10 #12)
+    connect(_settingsManager->appSettings(), &AppSettings::savePathsChanged, this, &FlightZoneManager::_onSavePathChanged);
+
     MultiVehicleManager* manager = qgcApp()->toolbox()->multiVehicleManager();
     connect(manager, &MultiVehicleManager::activeVehicleChanged, this, [this]() {
         Vehicle* vehicle = qgcApp()->toolbox()->multiVehicleManager()->activeVehicle();
@@ -637,18 +640,30 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
         }
         _onlineAppliedSeq = seq;
     }
+    const bool online = reply->property("aqgcSeq").isValid();
+    const int  http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    // Only a FeatureCollection with a "features" array is zone data. A 2xx error object, [] or another shape read as
+    // "no zones here": the loaded zones were removed and the area counted as checked (code review 10 #25).
+    QJsonDocument jsonDoc;
+    bool zoneData = false;
     if (reply->error() == QNetworkReply::NoError) {
-        QByteArray responseData = reply->readAll();
-        QJsonDocument jsonDoc = QJsonDocument::fromJson(responseData);
+        jsonDoc = QJsonDocument::fromJson(reply->readAll());
+        // "type" may be left out by a server; when it is there it must be FeatureCollection
+        const QJsonValue type = jsonDoc.object().value("type");
+        zoneData = (!online || http == 200) && jsonDoc.isObject()
+                   && (type.isUndefined() || type.toString() == QStringLiteral("FeatureCollection"))
+                   && jsonDoc.object().value("features").isArray();
+    }
+    if (zoneData) {
         int skipped = 0;
-        if (!jsonDoc.isNull() && jsonDoc.isObject()) {
+        {
             // the online reader handles single polygons only (code review 7 #8)
             QJsonObject root = jsonDoc.object();
             root["features"] = aqgcNormalizeZoneFeatures(root.value("features").toArray(), true, &skipped);
             jsonDoc = QJsonDocument(root);
         }
 
-        if (!jsonDoc.isNull()) {
+        {
             _setZoneError(skipped > 0 ? tr("%n zone(s) in the data could not be read. Check the zones on the map yourself.", "", skipped) : QString());
             // The new area replaces the zones only now that it is here: start() no longer clears them first, so a
             // moved map or a failed download never leaves a flying drone without its zones (code review 7 #9)
@@ -669,20 +684,31 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
                 // the data of this area is in now: checks may count on it there (not when zones were skipped)
                 QMetaObject::invokeMethod(this, [this, area, skipped]() { _setOfficialCoverage(false, skipped == 0 && area.isValid(), area); }, Qt::QueuedConnection);
             });
-        } else {
-            _setOfficialCoverage(false, false);
-            _setZoneError(tr("The zone server sent data that cannot be read."));
-            QString msg = tr("Cannot access GeoZone data.<br>Please check local files or internet connection.");
-            CustomQmlInterface::instance()->geoAwarenessMessage(msg);
         }
     } else {
-        // AQGC Simple UI shows this in Settings > Map & flight zones (the classic message box is not used there)
+        // AQGC Simple UI shows this in Settings > Map & flight zones (the classic message box is not used there).
+        // The zones loaded before stay (they may be of another area: the coverage says where data is known).
         _setOfficialCoverage(false, false);
-        const int http = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        _setZoneError(http == 401 || http == 403 ? tr("The zone server refused the API key.")
-                                                 : tr("Zones cannot be downloaded: %1").arg(reply->errorString()));
+        if (reply->error() == QNetworkReply::NoError) {
+            _setZoneError(tr("The zone server sent data that cannot be read."));
+        } else {
+            _setZoneError(http == 401 || http == 403 ? tr("The zone server refused the API key.")
+                                                     : tr("Zones cannot be downloaded: %1").arg(reply->errorString()));
+        }
         QString msg = tr("Cannot access GeoZone data.<br>Please check local files or internet connection.");
         CustomQmlInterface::instance()->geoAwarenessMessage(msg);
+        // try the area again: the map-move check (2 km) would not ask for it again, so a drone flying on kept the
+        // old area's zones with no retry (code review 10 #29). Not if a newer request was sent meanwhile, nor after
+        // a switch to a zone file.
+        if (online && http != 401 && http != 403) {
+            const int seq = reply->property("aqgcSeq").toInt();
+            QTimer::singleShot(10000, this, [this, seq]() {
+                if (seq == _onlineRequestSeq && _settingsManager->flyViewSettings()->dataType()->rawValueString() != QStringLiteral("0")) {
+                    qCInfo(FlightZoneManagerLog) << "Zone download failed: trying again";
+                    start();
+                }
+            });
+        }
     }
     reply->deleteLater();
 }
@@ -2746,7 +2772,9 @@ QVariantMap FlightZoneManager::zoneOnPath(const QVariantList& path)
 
 // ---------------------------------------------------------------------------------------------- AQGC Simple UI: My zones (S32)
 // Stored as GeoJSON in <GeoZone>/MyZones/my-zones.geojson (not the Custom folder, which is deleted after 24 h).
-// properties: name, aqgcAction ("noEntry" | "warn"), warnDistance (m); geometry.layer lower / upper (m, AGL).
+// properties: name, aqgcAction ("noEntry" | "warn"), warnDistance (m); geometry.layer lower / upper (m above home: the
+// drone's fence and the in-flight check compare them with the height above home; code review 10 #17, files written
+// before said "AGL" for the same numbers).
 
 static QString aqgcMyZonesFile()
 {
@@ -2755,10 +2783,26 @@ static QString aqgcMyZonesFile()
 
 QVariantList FlightZoneManager::myZones()
 {
+    bool ok = false;
+    return _readMyZones(&ok);
+}
+
+// ok = false when there is no save folder, or the file exists but cannot be opened or is not a feature collection.
+// No file = ok with no zones. An unreadable file used to read as "no My zones": the fence sent with the next plan
+// lost every "do not enter" polygon (code review 10 #12).
+QVariantList FlightZoneManager::_readMyZones(bool* ok) const
+{
     QVariantList out;
+    *ok = false;
+    if (qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty()) return out;
     QFile f(aqgcMyZonesFile());
+    if (!f.exists()) { *ok = true; return out; }
     if (!f.open(QIODevice::ReadOnly)) return out;
-    const QJsonArray features = QJsonDocument::fromJson(f.readAll()).object().value("features").toArray();
+    QJsonParseError perr;
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll(), &perr);
+    if (perr.error != QJsonParseError::NoError || !doc.isObject() || !doc.object().value("features").isArray()) return out;
+    *ok = true;
+    const QJsonArray features = doc.object().value("features").toArray();
     for (const QJsonValue& fv : features) {
         const QJsonObject feat = fv.toObject();
         const QJsonObject props = feat.value("properties").toObject();
@@ -2786,6 +2830,7 @@ QVariantList FlightZoneManager::myZones()
 
 bool FlightZoneManager::saveMyZones(const QVariantList& zones)
 {
+    if (qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty()) return false;   // no save folder
     QJsonArray features;
     int n = 0;
     for (const QVariant& zv : zones) {
@@ -2802,7 +2847,7 @@ bool FlightZoneManager::saveMyZones(const QVariantList& zones)
                           {"aqgcAction", z.value("noEntry").toBool() ? "noEntry" : "warn"},
                           {"warnDistance", z.value("warnDistance").toDouble()}};
         QJsonObject layer{{"lower", z.value("floor").toDouble()}, {"upper", z.value("ceiling").toDouble()},
-                          {"uom", "m"}, {"lowerReference", "AGL"}, {"upperReference", "AGL"}};
+                          {"uom", "m"}, {"lowerReference", "HOME"}, {"upperReference", "HOME"}};
         QJsonArray rings;               // GeoJSON Polygon: array of rings (QJsonArray{ring} would copy the ring itself)
         rings.append(ring);
         QJsonObject geom{{"type", "Polygon"}, {"coordinates", rings}, {"layer", layer}};
@@ -2820,8 +2865,16 @@ bool FlightZoneManager::saveMyZones(const QVariantList& zones)
 
 void FlightZoneManager::_loadMyZones()
 {
-    const QVariantList zones = myZones();
-    _myZoneCache = zones;
+    bool ok = false;
+    const QVariantList read = _readMyZones(&ok);
+    _myZonesReadError = !ok;
+    if (ok) {
+        _myZoneCache = read;
+        _myZonesFolder = qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath();
+    } else {
+        qCWarning(FlightZoneManagerLog) << "My zones file cannot be read, keeping the last list:" << aqgcMyZonesFile();
+    }
+    const QVariantList zones = _myZoneCache;   // an unreadable file keeps the zones on the map and in the warnings
     emit myZonesChanged();
     QList<Polyhedron> polys;
     QList<AqgcZoneMeta> metas;
@@ -2907,7 +2960,13 @@ int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
     QSettings settings;
     QStringList ours = settings.value(kAddedKey).toStringList();
     QList<QVariantMap> noEntry;
-    for (const QVariant& zv : myZones()) {
+    // read the file again (it may have changed or become unreadable since): an unreadable file keeps the loaded list
+    // and blocks the send instead of sending a fence without the My-zone polygons (code review 10 #12)
+    _reloadMyZones();
+    if (_myZonesReadError) {
+        return -3;                          // unknown My zones: leave the fence as it is, the caller does not send
+    }
+    for (const QVariant& zv : _myZoneCache) {
         const QVariantMap z = zv.toMap();
         QList<QGeoCoordinate> path;
         for (const QVariant& pv : z.value("path").toList()) path << pv.value<QGeoCoordinate>();
@@ -2997,6 +3056,26 @@ static void aqgcRemoveZones(QmlObjectListModel& polys, QList<Polyhedron>& list, 
             meta.removeAt(i);
         }
     }
+}
+
+// The save folder changed (S90): a new folder without My zones gets the loaded ones (the zones move with the folder,
+// they are not lost); a folder that has its own file is read.
+void FlightZoneManager::_onSavePathChanged()
+{
+    const QString folder = _settingsManager->appSettings()->geoZoneSavePath();
+    if (folder == _myZonesFolder) {
+        return;
+    }
+    if (!folder.isEmpty() && !QFile::exists(aqgcMyZonesFile()) && !_myZonesReadError && !_myZoneCache.isEmpty()) {
+        qCInfo(FlightZoneManagerLog) << "Save folder changed: copying My zones to" << aqgcMyZonesFile();
+        if (saveMyZones(_myZoneCache)) {    // also reloads
+            return;
+        }
+        _myZonesReadError = true;           // not copied: keep the list, block fence sends until it is fixed
+        emit myZonesChanged();
+        return;
+    }
+    _reloadMyZones();
 }
 
 void FlightZoneManager::_reloadMyZones()

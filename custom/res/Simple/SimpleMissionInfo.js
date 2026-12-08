@@ -84,15 +84,38 @@ function text(r, T) {
     return parts.join(" · ")
 }
 
+// visual index of the item a DO_JUMP (177) goes to (param1 = mission sequence number), or -1
+function jumpTargetIndex(items, jumpItem) {
+    if (!jumpItem || typeof jumpItem.missionParam !== "function") return -1
+    var seq = Math.round(Number(jumpItem.missionParam(1)))
+    if (!isFinite(seq)) return -1
+    for (var j = 1; j < items.count; j++) {
+        var t = items.get(j)
+        if (t && seq >= t.sequenceNumber && seq <= t.lastSequenceNumber) return j
+    }
+    return -1
+}
+
 // every coordinate the drone flies to or around (S39 check route, map preview): survey transects, the corridor line,
-// the structure-scan orbit (closed) and all simple items with a position
+// the structure-scan orbit (closed) and all simple items with a position. A DO_JUMP adds the way back to its target
+// and the stretch flown again (once: the zone and distance checks need each leg once; code review 10 #16).
 function route(mission) {
     var pts = []
     if (!mission) return pts
     var items = mission.visualItems
+    var start = []                      // where each visual item's points begin in pts
     for (var i = 1; i < items.count; i++) {
         var it = items.get(i)
+        start[i] = pts.length
         if (!it) continue
+        if (it.isSimpleItem && it.command === 177) {
+            var j = jumpTargetIndex(items, it)
+            if (j > 0 && j < i && start[j] !== undefined && start[j] < pts.length) {
+                var again = pts.slice(start[j])
+                for (var q = 0; q < again.length; q++) pts.push(again[q])
+            }
+            continue
+        }
         var t = it.visualTransectPoints
         if (t && t.length > 0) { for (var k = 0; k < t.length; k++) pts.push(t[k]); continue }
         // a structure scan flies its outline pushed out by the scan distance (flightPolygon), not the building
@@ -121,6 +144,69 @@ function route(mission) {
         }
     }
     return pts
+}
+
+// DO_JUMP loops of a mission for the S39 battery row (the core estimate flies every item once): count of jumps,
+// extra metres flown by the repeats, forever = a jump with repeat -1 (ArduPilot repeats it until something stops it)
+function jumpInfo(mission) {
+    var r = { jumps: 0, extraM: 0, forever: false }
+    if (!mission) return r
+    var items = mission.visualItems
+    // the length of one loop: from the target's first point to the jump and back to the target
+    for (var i = 1; i < items.count; i++) {
+        var it = items.get(i)
+        if (!it || !it.isSimpleItem || it.command !== 177) continue
+        var j = jumpTargetIndex(items, it)
+        if (j < 0 || j >= i) continue
+        r.jumps++
+        var reps = Math.round(Number(it.missionParam(2)))
+        if (reps < 0) { r.forever = true; continue }
+        var loop = []
+        for (var k = j; k < i; k++) {
+            var t = items.get(k)
+            if (!t) continue
+            if (t.isSimpleItem) { if (needsPosition(t) && goodCoord(t.coordinate) && !t.isStandaloneCoordinate) loop.push(t.coordinate) }
+            else if (t.visualTransectPoints && t.visualTransectPoints.length > 0) loop = loop.concat(t.visualTransectPoints)
+            else if (goodCoord(t.coordinate)) loop.push(t.coordinate)
+        }
+        var d = 0
+        for (var m = 1; m < loop.length; m++) d += loop[m - 1].distanceTo(loop[m])
+        if (loop.length > 1) d += loop[loop.length - 1].distanceTo(loop[0])
+        r.extraM += d * Math.max(0, reps)
+    }
+    return r
+}
+
+// Gimbal angle command for a drone: DO_MOUNT_CONTROL (205) turns an ArduCopter to its yaw when the mount has no yaw
+// axis (#17595, code review 8 RT-5); DO_GIMBAL_MANAGER_PITCHYAW (1000) only moves the mount. Same rule as the core
+// CameraSection: ArduPilot multirotors from 4.3 (version not known yet = company ArduCopter 4.5), others keep 205.
+function gimbalCommandFor(v) {
+    if (!v || !v.apmFirmware || !v.multiRotor) return 205
+    if (v.isOfflineEditingVehicle || v.firmwareMajorVersion < 0) return 1000
+    return v.versionCompare(4, 3, 0) >= 0 ? 1000 : 205
+}
+// Turns every DO_MOUNT_CONTROL (205) of a mission into DO_GIMBAL_MANAGER_PITCHYAW (1000) with the same pitch and yaw:
+// a 205 from a plan file or the drone was shown as "Gimbal angle" but sent as 205 (code review 10 #18). Returns the
+// number of items changed.
+function convertMountControl(mission) {
+    var n = 0
+    if (!mission) return n
+    var items = mission.visualItems
+    for (var i = 1; items && i < items.count; i++) {
+        var it = items.get(i)
+        if (!it || !it.isSimpleItem || it.command !== 205 || typeof it.missionParam !== "function") continue
+        var pitch = Number(it.missionParam(1)), yaw = Number(it.missionParam(3))
+        it.command = 1000                   // resets the parameters to the command's defaults
+        var f = it.textFieldFacts
+        for (var k = 0; f && k < f.count; k++) {
+            var fact = f.get(k)
+            if (!fact) continue
+            if (fact.name === "Param1:" && isFinite(pitch)) fact.rawValue = pitch
+            else if (fact.name === "Param2:" && isFinite(yaw)) fact.rawValue = yaw
+        }
+        n++
+    }
+    return n
 }
 
 // a usable position: valid and not 0 N 0 E (a command without a position keeps lat / lon 0, and the Android build

@@ -330,4 +330,53 @@ TestCase {
             verify(Number(t[0]) > Number(t[1]), val + " over " + lim + " → " + t)
         }
     }
+
+    // code review 10 #16: a DO_JUMP (177) adds the way back to its target and the stretch flown again; jumpInfo counts the
+    // repeats for the battery row (forever = repeat -1)
+    function jumpItem(targetSeq, reps, seq) {
+        var j = simple(177)
+        j.sequenceNumber = seq; j.lastSequenceNumber = seq
+        j.missionParam = function(n) { return n === 1 ? targetSeq : n === 2 ? reps : NaN }
+        return j
+    }
+    function seqd(it, s) { it.sequenceNumber = s; it.lastSequenceNumber = s; return it }
+    function test_route_with_jump() {
+        var pt = function(m) { return { latitude: 37 + m / 1e5, longitude: 127, isValid: true, m: m,
+                                         distanceTo: function(o) { return Math.abs(o.m - this.m) } } }
+        var a = pt(0), b = pt(100), c = pt(300), d = pt(1000)
+        var items = [settingsItem, seqd(simple(22, 10, a), 1), seqd(simple(16, 50, b), 2), seqd(simple(16, 50, c), 3),
+                     jumpItem(2, 3, 4), seqd(simple(16, 50, d), 5)]
+        var r = MissionInfo.route(mission(items))
+        compare(r.length, 6, "a, b, c, back to b, c again, d")
+        compare(r[3].m, 100, "the jump goes back to its target")
+        compare(r[4].m, 300)
+        compare(r[5].m, 1000, "then on after the jump")
+        var ji = MissionInfo.jumpInfo(mission(items))
+        compare(ji.jumps, 1)
+        compare(ji.extraM, 3 * (200 + 200), "loop b -> c -> b, three repeats")
+        verify(!ji.forever)
+        items[4] = jumpItem(2, -1, 4)
+        verify(MissionInfo.jumpInfo(mission(items)).forever, "repeat -1 = until stopped")
+        // a jump forward or to an unknown item adds nothing
+        items[4] = jumpItem(9, 2, 4)
+        compare(MissionInfo.route(mission(items)).length, 4)
+        compare(MissionInfo.jumpInfo(mission(items)).jumps, 0)
+    }
+    // code review 10 #18: DO_MOUNT_CONTROL (205) becomes DO_GIMBAL_MANAGER_PITCHYAW (1000) with its pitch and yaw
+    function test_convert_mount_control() {
+        var facts = [{ name: "Param1:", rawValue: 0 }, { name: "Param2:", rawValue: 0 }]
+        var mc = simple(205)
+        mc.missionParam = function(n) { return n === 1 ? -45 : n === 3 ? 30 : 0 }
+        mc.textFieldFacts = { count: 2, get: function(i) { return facts[i] } }
+        var other = simple(16, 50, coord(37, 127))
+        compare(MissionInfo.convertMountControl(mission([settingsItem, mc, other])), 1)
+        compare(mc.command, 1000)
+        compare(facts[0].rawValue, -45, "pitch")
+        compare(facts[1].rawValue, 30, "yaw")
+        compare(other.command, 16)
+        compare(MissionInfo.gimbalCommandFor({ apmFirmware: true, multiRotor: true, isOfflineEditingVehicle: false, firmwareMajorVersion: 4,
+                                               versionCompare: function() { return 1 } }), 1000)
+        compare(MissionInfo.gimbalCommandFor({ apmFirmware: false, multiRotor: true }), 205)
+        compare(MissionInfo.gimbalCommandFor(null), 205)
+    }
 }

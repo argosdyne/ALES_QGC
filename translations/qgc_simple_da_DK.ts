@@ -918,6 +918,14 @@
         <source>The automatic landing was not sent. Choose Land or To station now.</source>
         <translation>Den automatiske landing blev ikke sendt. Vælg Land eller Til station nu.</translation>
     </message>
+    <message>
+        <source>No flight zone data here</source>
+        <translation>Ingen flyzonedata her</translation>
+    </message>
+    <message>
+        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>Download af zoner mislykkedes; appen prøver igen. Zoner her vises og kontrolleres ikke – hold selv afstand.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1481,6 +1489,22 @@
     <message>
         <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
         <translation>%1 geofence-områder og %2 samlepunkter sendes til dronen med missionen</translation>
+    </message>
+    <message>
+        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
+        <translation>Samlepunkt %1 er i %2, over grænsen %3. Sænk det i missionseditoren (Samlepunkter).</translation>
+    </message>
+    <message>
+        <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
+        <translation>Missionen gentager en del, indtil den stoppes (spring uden ende): dronen flyver, indtil batteriet sender den hjem</translation>
+    </message>
+    <message>
+        <source>Repeated parts add %1 not in the estimate — check the flight time yourself</source>
+        <translation>Gentagne dele tilføjer %1, som ikke er med i estimatet – tjek selv flyvetiden</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Filen Mine zoner i gemmemappen kan ikke læses, så “Ingen adgang”-zoner kan ikke komme med i hegnet. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
     </message>
 </context>
 <context>
@@ -4334,14 +4358,6 @@
         <translation>Hvad der sker nær denne zone</translation>
     </message>
     <message>
-        <source>From height</source>
-        <translation>Fra højde</translation>
-    </message>
-    <message>
-        <source>Up to height</source>
-        <translation>Op til højde</translation>
-    </message>
-    <message>
         <source>Warn when closer than</source>
         <translation>Advar, når tættere end</translation>
     </message>
@@ -4456,6 +4472,26 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
         <translation>Upload %1 'ingen adgang'-zoner til dronen? Dens geofence tændes med geofence-kontakten (eller automatisk tænding): polygon-typen føjes til geofence-typerne (cirkel og højde bliver), og kontakten beholder styringen. Zonerne holdes kun ude, mens geofencen er tændt.</translation>
+    </message>
+    <message>
+        <source>%1–%2 m above home</source>
+        <translation>%1–%2 m over hjem</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>Filen Mine zoner i gemmemappen kan ikke læses. Intet blev sendt. Tjek mappen under Indstillinger › Data &amp; logs.</translation>
+    </message>
+    <message>
+        <source>From height above home</source>
+        <translation>Fra højde over hjem</translation>
+    </message>
+    <message>
+        <source>Up to height above home</source>
+        <translation>Op til højde over hjem</translation>
+    </message>
+    <message>
+        <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
+        <translation>Højder er over hjem (hvor dronen lettede), ikke over jorden under zonen: på en bakke eller i en dal skal du tage højde for forskellen.</translation>
     </message>
 </context>
 <context>
@@ -8454,6 +8490,14 @@
         <source>Point %1 · in a no-fly zone</source>
         <translation>Punkt %1 · i en flyveforbudszone</translation>
     </message>
+    <message>
+        <source>Height · above the limit %1</source>
+        <translation>Højde · over grænsen %1</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>Højde</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -9219,6 +9263,22 @@
     <message>
         <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
         <translation>Dronens mission er ændret efter stoppet (batteriskift eller genstart). Åbn missionen igen for at flyve den.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again.</source>
+        <translation>Dronen bekræftede ikke sletningen. Missionen er måske stadig på den – tjek forbindelsen og fjern den igen.</translation>
+    </message>
+    <message>
+        <source>The drone did not delete the mission. It is still on the drone — remove it again.</source>
+        <translation>Dronen slettede ikke missionen. Den er stadig på dronen – fjern den igen.</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>Fjerner…</translation>
+    </message>
+    <message>
+        <source>The drone is still sending or reading its mission. Remove it again in a moment.</source>
+        <translation>Dronen sender eller læser stadig sin mission. Fjern den igen om lidt.</translation>
     </message>
 </context>
 <context>

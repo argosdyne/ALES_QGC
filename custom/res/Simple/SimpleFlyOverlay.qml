@@ -698,7 +698,7 @@ Item {
         y: topBar.height + SimpleTheme.px(24)
         spacing: SimpleTheme.px(12)
         // S91 / S92 mission result after landing (replaces the classic "Flight Plan complete" popup)
-        SimpleMissionResult { id: missionResult; vs: fly.vs; onToast: fly.toast(text) }
+        SimpleMissionResult { id: missionResult; vs: fly.vs; onToast: fly.toast(text); onToastLevel: fly.toast(text, level) }
         // S19 mission progress (Auto, not paused)
         SimpleMissionCard {
             vs: fly.vs
@@ -888,6 +888,15 @@ Item {
             // failsafe landing must not be turned into a return by a tap (code review 8, cut F4b)
             actionText: _lvl === 2 && !vs.lost && !vs.landing && !vs.returning ? qsTr("Return home") : ""
             onAction: fly.openSheet("rtl")
+        }
+        // Zone data missing where the drone flies after a failed download (code review 10 #29, Figma S15 note): the
+        // app tries again every 10 s; until then zones of this area are neither drawn nor checked
+        SBanner {
+            readonly property var _z: typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
+            visible: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne && _z.zoneError !== ""
+            level: "warn"; icon: "warn"
+            title: qsTr("No flight zone data here")
+            detail: qsTr("The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.")
         }
         // Battery warning (decision 2026-11-15): flying at 30 % or less shows a banner, not only the orange chip.
         // At 20 % or less while the drone is not yet returning, it turns red. Returning has its own banner below.

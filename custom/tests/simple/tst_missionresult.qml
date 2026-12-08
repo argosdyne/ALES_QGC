@@ -31,6 +31,18 @@ Item {
         function executeAction(action, a, b) { if (action === actionResumeMission) sent++ }
     }
 
+    // mission controller double for Remove (code review 10 #35)
+    QtObject {
+        id: mcd
+        property bool syncInProgress: false
+        property int  removeCalls: 0
+        signal removeAllFromVehicleFinished(bool error)
+        signal resumeMissionReady()
+        signal resumeMissionUploadFail()
+        function removeAllFromVehicle() { removeCalls++ }
+    }
+    QtObject { id: pland; property QtObject missionController: mcd }
+
 TestCase {
     id: tc
     name: "SimpleMissionResult"
@@ -86,6 +98,47 @@ TestCase {
         button().clicked()
         verify(!card.shown)
         compare(guided.sent, 0)
+    }
+
+    // code review 10 #35: "removed" only after the drone confirms; refused / busy are said
+    SignalSpy { id: toastSpy; signalName: "toast" }
+    SignalSpy { id: levelSpy; signalName: "toastLevel" }
+    function _removeCard() {
+        mcd.syncInProgress = false; mcd.removeCalls = 0
+        var c = createTemporaryObject(cardComp, root, { vs: vsd, guided: guided, plan: pland })
+        c.canResume = false; c.finished = true; c.shown = true
+        toastSpy.target = c; levelSpy.target = c; toastSpy.clear(); levelSpy.clear()
+        return c
+    }
+    function test_remove_waits_for_the_drone() {
+        var c = _removeCard()
+        findChild(c, "missionRemove").clicked()
+        compare(mcd.removeCalls, 1)
+        verify(c.shown, "still open until the drone answers")
+        compare(toastSpy.count, 0, "no 'removed' before the answer")
+        verify(!findChild(c, "missionRemove").enabled_, "no second delete while waiting")
+        mcd.removeAllFromVehicleFinished(false)
+        verify(!c.shown)
+        compare(toastSpy.count, 1)
+    }
+    function test_remove_refused() {
+        var c = _removeCard()
+        findChild(c, "missionRemove").clicked()
+        mcd.removeAllFromVehicleFinished(true)
+        verify(c.shown, "the card stays: the mission is still on the drone")
+        compare(toastSpy.count, 0)
+        compare(levelSpy.count, 1)
+        compare(levelSpy.signalArguments[0][1], "danger")
+        verify(findChild(c, "missionRemove").enabled_, "can try again")
+    }
+    function test_remove_while_syncing_is_said() {
+        var c = _removeCard()
+        mcd.syncInProgress = true
+        findChild(c, "missionRemove").clicked()
+        compare(mcd.removeCalls, 0, "the core would drop it")
+        compare(levelSpy.count, 1)
+        compare(toastSpy.count, 0)
+        verify(c.shown)
     }
 }
 }

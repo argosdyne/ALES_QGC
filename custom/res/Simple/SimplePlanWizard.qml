@@ -122,12 +122,22 @@ Item {
     property string _newPlanFrom: ""
     function _newPlan() {
         _newPlanFrom = _plan.currentPlanFile
-        droneGeo = null
         // With a drone the Plan controller also holds its fence (inclusion areas, breach return) and rally points, and
         // Send uploads all three: clearing them here deleted them on the drone without a word (code review 7 #5). A
         // new plan replaces only the mission; without a drone there is nothing to keep.
         if (_plan.offline) _plan.removeAll()
         else _mission.removeAll()
+        // A file opened before put its own fence / rally points into the plan, and they stayed for the new plan: S39
+        // said "stay as they are" and Send replaced the drone's with the old file's (code review 10 #14). Read the
+        // drone's again (S39 waits while it reads: plan.syncInProgress).
+        if (!_plan.offline && droneGeo) {
+            var v = _plan.managerVehicle
+            if (v && v.initialConnectComplete) {
+                _plan.geoFenceController.loadFromVehicle()
+                _plan.rallyPointController.loadFromVehicle()
+            }
+        }
+        droneGeo = null
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
 
@@ -225,7 +235,8 @@ Item {
     }
     function openFile(path) {
         _newPlanFrom = ""
-        droneGeo = _plan.offline ? null : _geoCounts()
+        // the drone's own counts: a second file is compared with the drone, not with the first file (code review 10 #14)
+        if (!droneGeo) droneGeo = _plan.offline ? null : _geoCounts()
         _plan.loadFromFile(path)
         _plan.fitViewportToItems()
         _routeToEditor()
@@ -772,6 +783,7 @@ Item {
         plan: wiz._plan
         map: typeof planView !== "undefined" ? planView.simpleMap : null
         topInset: header.height
+        maxAlt: wiz._maxAlt
         onNextRequested: wiz.step = "check"
         onVisibleChanged: if (!visible && typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer("mission")
     }

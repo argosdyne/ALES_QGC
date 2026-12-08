@@ -917,6 +917,14 @@
         <source>The automatic landing was not sent. Choose Land or To station now.</source>
         <translation>자동 착륙 명령이 보내지지 않았습니다. 지금 착륙 또는 스테이션으로를 선택하세요.</translation>
     </message>
+    <message>
+        <source>No flight zone data here</source>
+        <translation>이곳의 비행 구역 데이터 없음</translation>
+    </message>
+    <message>
+        <source>The zone download failed; the app tries again. Zones here are not shown or checked — keep clear of them yourself.</source>
+        <translation>구역 다운로드에 실패해 앱이 다시 시도합니다. 이곳의 구역은 표시·점검되지 않습니다 — 직접 피해 주세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1480,6 +1488,22 @@
     <message>
         <source>%1 fence areas and %2 rally points go to the drone with the mission</source>
         <translation>지오펜스 구역 %1개와 집결점 %2개가 미션과 함께 드론으로 갑니다</translation>
+    </message>
+    <message>
+        <source>Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).</source>
+        <translation>집결점 %1의 높이가 %2로 제한 %3보다 높습니다. 미션 편집기(집결점)에서 낮추세요.</translation>
+    </message>
+    <message>
+        <source>The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it</source>
+        <translation>미션이 멈출 때까지 일부 구간을 반복합니다(끝없는 점프): 배터리 때문에 귀환할 때까지 비행합니다</translation>
+    </message>
+    <message>
+        <source>Repeated parts add %1 not in the estimate — check the flight time yourself</source>
+        <translation>반복 구간 %1이 추정에 빠져 있습니다 — 비행 시간을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read, so the “do not enter” zones cannot go into the fence. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>저장 폴더의 내 구역 파일을 읽을 수 없어 ‘진입 금지’ 구역을 펜스에 넣을 수 없습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
     </message>
 </context>
 <context>
@@ -4332,14 +4356,6 @@
         <translation>이 구역 근처에서의 동작</translation>
     </message>
     <message>
-        <source>From height</source>
-        <translation>시작 높이</translation>
-    </message>
-    <message>
-        <source>Up to height</source>
-        <translation>끝 높이</translation>
-    </message>
-    <message>
         <source>Warn when closer than</source>
         <translation>경고 거리</translation>
     </message>
@@ -4454,6 +4470,26 @@
     <message>
         <source>Upload %1 'do not enter' zones to the drone? Its fence is turned on by the fence switch (or auto-enable): the polygon type is added to its fence types (circle and altitude stay) and the switch keeps control. The zones are kept out only while the fence is on.</source>
         <translation>'진입 금지' 구역 %1개를 드론에 올릴까요? 이 드론의 펜스는 펜스 스위치(또는 자동 켜기)로 켜집니다. 펜스 종류에 폴리곤만 더하고(원형·고도 펜스 유지) 스위치 제어는 그대로 둡니다. 구역은 펜스가 켜진 동안에만 막힙니다.</translation>
+    </message>
+    <message>
+        <source>%1–%2 m above home</source>
+        <translation>홈 기준 %1–%2 m</translation>
+    </message>
+    <message>
+        <source>The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data &amp; logs.</source>
+        <translation>저장 폴더의 내 구역 파일을 읽을 수 없습니다. 아무것도 보내지 않았습니다. 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>From height above home</source>
+        <translation>시작 높이(홈 기준)</translation>
+    </message>
+    <message>
+        <source>Up to height above home</source>
+        <translation>끝 높이(홈 기준)</translation>
+    </message>
+    <message>
+        <source>Heights are above home (where the drone took off), not above the ground under the zone: on a hill or in a valley, allow for the difference.</source>
+        <translation>높이는 구역 아래 지면이 아니라 홈(이륙 지점) 기준입니다. 언덕이나 계곡에서는 그 차이를 감안하세요.</translation>
     </message>
 </context>
 <context>
@@ -8449,6 +8485,14 @@
         <source>Point %1 · in a no-fly zone</source>
         <translation>지점 %1 · 비행 금지 구역 안</translation>
     </message>
+    <message>
+        <source>Height · above the limit %1</source>
+        <translation>높이 · 제한 %1 초과</translation>
+    </message>
+    <message>
+        <source>Height</source>
+        <translation>높이</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -9209,6 +9253,22 @@
     <message>
         <source>The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.</source>
         <translation>멈춘 뒤 드론의 미션이 바뀌었습니다(배터리 교체 또는 재시작). 미션을 다시 열어 비행하세요.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the delete. The mission may still be on it — check the connection and remove it again.</source>
+        <translation>드론이 삭제를 확인하지 않았습니다. 미션이 아직 남아 있을 수 있습니다 — 연결을 확인하고 다시 지우세요.</translation>
+    </message>
+    <message>
+        <source>The drone did not delete the mission. It is still on the drone — remove it again.</source>
+        <translation>드론이 미션을 지우지 않았습니다. 미션이 드론에 남아 있습니다 — 다시 지우세요.</translation>
+    </message>
+    <message>
+        <source>Removing…</source>
+        <translation>지우는 중…</translation>
+    </message>
+    <message>
+        <source>The drone is still sending or reading its mission. Remove it again in a moment.</source>
+        <translation>드론이 아직 미션을 주고받는 중입니다. 잠시 후 다시 지우세요.</translation>
     </message>
 </context>
 <context>

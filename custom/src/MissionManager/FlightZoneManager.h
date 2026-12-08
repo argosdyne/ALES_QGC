@@ -75,11 +75,15 @@ public:
     Q_PROPERTY(QString zoneError        READ zoneError          NOTIFY zoneErrorChanged)
     /// My zones as last loaded (same list as myZones(), without reading the file)
     Q_PROPERTY(QVariantList myZoneList  READ myZoneList         NOTIFY myZonesChanged)
+    /// The My zones file exists but could not be read (or no save folder): myZoneList is the last list that loaded,
+    /// and the fence is not changed or sent (code review 10 #12)
+    Q_PROPERTY(bool    myZonesReadError READ myZonesReadError   NOTIFY myZonesChanged)
     /// Changes whenever the area with loaded official zone data changes (bind it to re-check officialDataCovers())
     Q_PROPERTY(int     officialDataRevision READ officialDataRevision NOTIFY officialDataChanged)
     bool    zoneStatusNoEntry() const { return _zoneStatusNoEntry; }
     QString zoneError       () const { return _zoneError; }
     QVariantList myZoneList () const { return _myZoneCache; }
+    bool    myZonesReadError() const { return _myZonesReadError; }
     int     officialDataRevision() const { return _officialDataRevision; }
     /// True when official zone data is loaded for every point (QGeoCoordinate list): a zone file that loaded, or the
     /// area of the last online download that worked. False = unknown there (no data, failed download, zoomed out).
@@ -111,10 +115,14 @@ public:
     Q_INVOKABLE QVariantMap zoneOnPath(const QVariantList& path);
     /// My zones (S32): list of { name, noEntry, warnDistance, floor, ceiling, path: [QGeoCoordinate] }
     Q_INVOKABLE QVariantList myZones();
+    /// Read the My zones file again (screens that rely on it call this when they open: the file can change or break
+    /// while the app runs, and myZonesReadError is only updated by a read)
+    Q_INVOKABLE void refreshMyZones() { _reloadMyZones(); }
     /// Saves My zones (same list) and reloads the map / warnings
     Q_INVOKABLE bool saveMyZones(const QVariantList& zones);
     /// Puts the "do not enter" My zones into a GeoFenceController as exclusion polygons (replacing the exclusion
-    /// polygons it has; inclusion polygons and circles stay). The caller sends it to the drone. Returns the count.
+    /// polygons it has; inclusion polygons and circles stay). The caller sends it to the drone. Returns the count,
+    /// or -3 when the My zones file could not be read (the fence is unchanged and must not be sent).
     Q_INVOKABLE int applyMyZonesToFence(QObject* geoFenceController);
     /// applyMyZonesToFence() and send the fence to the drone (the fence only, not the mission)
     Q_INVOKABLE int uploadMyZonesFence(QObject* geoFenceController);
@@ -265,6 +273,10 @@ private:
     int     _spokenRank = 99;           ///< strongest warning spoken since the drone was clear
     QString _zoneError;
     QVariantList _myZoneCache;
+    bool    _myZonesReadError = false;
+    QString _myZonesFolder;             ///< save folder the loaded My zones came from
+    QVariantList _readMyZones(bool* ok) const;
+    void    _onSavePathChanged();
     int     _zoneLevel = 0;
     double  _zoneDistance = 0;
     QString _zoneStatusName;

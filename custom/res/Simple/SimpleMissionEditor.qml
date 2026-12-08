@@ -18,6 +18,7 @@ Item {
     property var  plan:     null
     property var  map:      null
     property real topInset: 0
+    property real maxAlt:   120             // rally heights are limited like the mission's (code review 10 #13)
     signal nextRequested()
 
     readonly property var _mission: plan ? plan.missionController : null
@@ -31,15 +32,8 @@ Item {
     onTabChanged: if (typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer(tab)
     onVisibleChanged: if (visible && typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer(tab)
 
-    // Gimbal angle: DO_MOUNT_CONTROL (205) turns an ArduCopter to its yaw when the mount has no yaw axis (#17595, code
-    // review 8 RT-5); DO_GIMBAL_MANAGER_PITCHYAW (1000) only moves the mount. Same rule as the core CameraSection:
-    // ArduPilot multirotors from 4.3 (version not known yet = company ArduCopter 4.5), others keep 205.
-    readonly property int _gimbalCmd: {
-        var v = plan ? plan.managerVehicle : null
-        if (!v || !v.apmFirmware || !v.multiRotor) return 205
-        if (v.isOfflineEditingVehicle || v.firmwareMajorVersion < 0) return 1000
-        return v.versionCompare(4, 3, 0) >= 0 ? 1000 : 205
-    }
+    // Gimbal angle command (205 or 1000): MissionInfo.gimbalCommandFor; S39 turns any 205 left into 1000 before sending
+    readonly property int _gimbalCmd: MissionInfo.gimbalCommandFor(plan ? plan.managerVehicle : null)
     // commands the company firmware accepts (MAV_CMD numbers), plain names
     readonly property var commands: [
         { c: 16,   t: qsTr("Waypoint") },        { c: 22,  t: qsTr("Take off") },        { c: 21,  t: qsTr("Land") },
@@ -333,15 +327,36 @@ Item {
                             var z = zm.zoneAt(object.coordinate)
                             return z.zoneClass === 1 || !!z.noEntry
                         }
-                        width: pcol.width; height: SimpleTheme.px(76); radius: SimpleTheme.px(12)
-                        color: _bad ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.surfaceRaised
-                        border.width: _bad ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
-                        SText { anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22
+                        // height above home the drone climbs to on a return to this point (code review 10 #13: no screen
+                        // showed or limited it; a file could bring a rally point at 200 m)
+                        readonly property real _altM: object && object.coordinate.isValid ? object.coordinate.altitude : NaN
+                        readonly property bool _high: isFinite(_altM) && _altM > me.maxAlt
+                        width: pcol.width; height: SimpleTheme.px(150); radius: SimpleTheme.px(12)
+                        color: _bad || _high ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.surfaceRaised
+                        border.width: _bad || _high ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
+                        SText { anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); y: SimpleTheme.px(16); size: 22
                                 anchors.right: delRally.left; anchors.rightMargin: SimpleTheme.px(12); elide: Text.ElideRight
                                 text: parent._bad ? qsTr("Point %1 · in a no-fly zone").arg(index + 1)
                                                   : !object ? "" : qsTr("Point %1 · %2, %3").arg(index + 1).arg(object.coordinate.latitude.toFixed(5)).arg(object.coordinate.longitude.toFixed(5)) }
-                        SRoundIconButton { id: delRally; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
+                        SRoundIconButton { id: delRally; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); y: SimpleTheme.px(6)
                                            icon: "trash"; onClicked: me._rally.removePoint(object) }
+                        SText { anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: rallyAlt.verticalCenter; size: 22
+                                color: parent._high ? SimpleTheme.textDanger : SimpleTheme.textSecondary
+                                text: parent._high ? qsTr("Height · above the limit %1").arg(SimpleTheme.vText(me.maxAlt)) : qsTr("Height") }
+                        SStepper {
+                            id: rallyAlt
+                            anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(8)
+                            readonly property var _rp: object
+                            value: isFinite(parent._altM) ? Math.round(SimpleTheme.toV(parent._altM)) : 0
+                            step: SimpleTheme.vStep(5)
+                            from: Math.round(SimpleTheme.toV(5)); to: Math.max(from, Math.floor(SimpleTheme.toV(me.maxAlt)))
+                            unit: SimpleTheme.vUnit()
+                            onEdited: {
+                                if (!_rp) return
+                                var c = _rp.coordinate      // copy: the property is a live reference
+                                _rp.coordinate = QtPositioning.coordinate(c.latitude, c.longitude, Math.min(me.maxAlt, SimpleTheme.fromV(value)))
+                            }
+                        }
                     }
                 }
                 SText { visible: me._rally && me._rally.points.count === 0; size: 22; color: SimpleTheme.textTertiary; text: qsTr("No rally points.") }
