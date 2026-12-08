@@ -78,7 +78,8 @@ Rectangle {
             property string editError: ""
             property string note: ""            // result line (saved file, restart needed …)
             property bool   moreOpen: false
-            property string confirm: ""         // "" | "resetall"
+            property string confirm: ""         // "" | "resetall" | "inflight"
+            property var    pending: null       // in flight: { fact, value, raw } waiting for the pilot's confirm
             property int    rev: 0              // recount after changes
 
             readonly property var plainNames: ({
@@ -140,6 +141,7 @@ Rectangle {
                 }
             }
             function select(f) {
+                if (f !== fact && confirm === "inflight") { confirm = ""; pending = null }   // a confirm names one value only
                 fact = f
                 editError = ""
                 editText = f ? (f.enumStrings.length > 0 || f.bitmaskStrings.length > 0 ? "" : f.valueString) : ""
@@ -149,18 +151,43 @@ Rectangle {
             // value = what the pilot typed (display units); raw = true for a value from the reference file, which
             // is in the parameter's own (raw) units: COMPASS_DEC rad shown in deg, FENCE_RADIUS m shown in ft
             // (code review max finding 9: the raw number was written as a display value)
+            // Armed: a change is sent only after a confirm that names the value (user 2026-12-08: in-flight changes are
+            // allowed, e.g. speeds, but never on a single tap; code review 10 #21)
             function apply(value, raw) {
                 if (!fact) return
                 if (!raw) {
                     var err = fact.validate(String(value), false)
                     if (err !== "") { editError = err; return }
                 }
+                if (pp._veh && pp._veh.armed) {
+                    pending = { fact: fact, value: value, raw: !!raw }
+                    confirm = "inflight"
+                    return
+                }
+                _send(fact, value, raw)
+            }
+            function _pendingText() {
+                var p = pending
+                if (!p || !p.fact) return ""
+                var f = p.fact
+                if (f.enumStrings.length > 0 && f.bitmaskStrings.length === 0) {
+                    var i = f.enumValues.indexOf(p.value)
+                    for (var k = 0; i < 0 && k < f.enumValues.length; k++) if (Number(f.enumValues[k]) === Number(p.value)) i = k
+                    if (i >= 0) return f.enumStrings[i]
+                }
+                return String(p.value)
+            }
+            function sendPending() {
+                var p = pending; pending = null; confirm = ""
+                if (p && p.fact && p.fact === fact) _send(p.fact, p.value, p.raw)
+            }
+            function _send(f, value, raw) {
                 SimpleTheme.quietRestart = true        // the note below says it (no restart toast)
-                if (raw) fact.rawValue = value
-                else fact.value = value
+                if (raw) f.rawValue = value
+                else f.value = value
                 SimpleTheme.quietRestart = false
                 editError = ""
-                note = fact.vehicleRebootRequired ? qsTr("%1 saved. Restart the drone to use the new value.").arg(fact.name) : qsTr("%1 saved on the drone.").arg(fact.name)
+                note = f.vehicleRebootRequired ? qsTr("%1 saved. Restart the drone to use the new value.").arg(f.name) : qsTr("%1 saved on the drone.").arg(f.name)
                 rev++
             }
             Component.onCompleted: show(changed > 0 ? "changed" : "all")
@@ -240,8 +267,12 @@ Rectangle {
                         spacing: SimpleTheme.px(8)
                         SButton { width: parent.width; designHeight: 76; textSize: 24; text: qsTr("Read again from the drone")
                                   onClicked: { ed.moreOpen = false; ctl.refresh() } }
-                        SButton { width: parent.width; designHeight: 76; textSize: 24; text: qsTr("Restart the drone")
-                                  enabled_: !!pp._veh && !pp._veh.armed; onClicked: { ed.moreOpen = false; pp._veh.rebootVehicle(); ed.note = qsTr("Restart sent to the drone.") } }
+                        // not while values are still being written: a reboot cuts off the writer's retries (code review 10 #32)
+                        SButton { width: parent.width; designHeight: 76; textSize: 24
+                                  readonly property bool saving: !!pp._veh && pp._veh.parameterManager.pendingWrites
+                                  text: saving ? qsTr("Saving on the drone…") : qsTr("Restart the drone")
+                                  enabled_: !!pp._veh && !pp._veh.armed && !saving
+                                  onClicked: { if (saving || !pp._veh || pp._veh.armed) return; ed.moreOpen = false; pp._veh.rebootVehicle(); ed.note = qsTr("Restart sent to the drone.") } }
                         SButton { width: parent.width; designHeight: 76; textSize: 24; kind: "danger"; text: qsTr("Reset all to defaults…")
                                   enabled_: !!pp._veh && !pp._veh.armed; onClicked: { ed.moreOpen = false; ed.confirm = "resetall" } }
                         SButton { width: parent.width; designHeight: 76; textSize: 24; text: qsTr("Load from file…"); objectName: "paramLoad"
@@ -262,12 +293,17 @@ Rectangle {
                         SIcon { name: "warn"; size: 32; anchors.verticalCenter: parent.verticalCenter }
                         SText { anchors.verticalCenter: parent.verticalCenter; size: 24
                                 width: ed.confirm !== "" ? warn.width - SimpleTheme.px(560) : warn.width - SimpleTheme.px(80); wrapMode: Text.WordWrap
-                                text: ed.confirm !== "" ? qsTr("Reset every parameter to its default? Calibrations and setup are lost; the drone needs a restart.")
+                                text: ed.confirm === "inflight" && ed.pending ? qsTr("In flight: set %1 from %2 to %3 now? The drone uses it at once.")
+                                                                                 .arg(ed.pending.fact.name).arg(ed.pending.fact.valueString).arg(ed._pendingText())
+                                    : ed.confirm !== "" ? qsTr("Reset every parameter to its default? Calibrations and setup are lost; the drone needs a restart.")
                                     : pp._veh && pp._veh.armed ? qsTr("Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.")
                                     : qsTr("A wrong value can make the drone unsafe. Changes are sent to the drone at once.") }
-                        SButton { visible: ed.confirm !== ""; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset all")
-                                  onClicked: { ed.confirm = ""; ctl.resetAllToDefaults(); ed.note = qsTr("All parameters reset. Restart the drone.") } }
-                        SButton { visible: ed.confirm !== ""; designHeight: 64; textSize: 22; text: qsTr("Cancel"); onClicked: ed.confirm = "" }
+                        SButton { visible: ed.confirm === "resetall"; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset all")
+                                  enabled_: !!pp._veh && !pp._veh.armed     // armed after the confirm opened (code review 10 #56)
+                                  onClicked: { if (!pp._veh || pp._veh.armed) return; ed.confirm = ""; ctl.resetAllToDefaults(); ed.note = qsTr("All parameters reset. Restart the drone.") } }
+                        SButton { visible: ed.confirm === "inflight"; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Send now"); objectName: "paramSendInFlight"
+                                  onClicked: ed.sendPending() }
+                        SButton { visible: ed.confirm !== ""; designHeight: 64; textSize: 22; text: qsTr("Cancel"); onClicked: { ed.confirm = ""; ed.pending = null } }
                     }
                 }
                 SText {

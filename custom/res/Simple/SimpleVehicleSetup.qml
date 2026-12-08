@@ -637,8 +637,13 @@ Rectangle {
                         Item { id: cancelBtn; enabled: false; width: cb.width; height: cb.height; visible: sn.result === ""
                                SButton { id: cb; text: qsTr("Cancel"); enabled_: cancelBtn.enabled; objectName: "calCancel"; onClicked: { sn.cancelAsked = true; ctl.cancelCalibration() } } }
                         SButton { visible: sn.result === "" && sn.stalled; text: qsTr("Stop waiting"); objectName: "calGiveUp"; onClicked: sn.giveUp() }
-                        SButton { visible: sn.result === "ok" && (sn.running === "compass" || sn.running === "accel"); kind: "primary"; text: qsTr("Restart the drone")
-                                  onClicked: { vsp._veh.rebootVehicle(); sn.running = ""; sn.result = "" } }
+                        // the calibration writes its values first: restart only once they are on the drone, never while armed
+                        // (code review 10 #32)
+                        SButton { visible: sn.result === "ok" && (sn.running === "compass" || sn.running === "accel"); kind: "primary"
+                                  readonly property bool saving: !!vsp._veh && vsp._veh.parameterManager.pendingWrites
+                                  text: saving ? qsTr("Saving on the drone…") : qsTr("Restart the drone")
+                                  enabled_: !!vsp._veh && !vsp._armed && !saving
+                                  onClicked: { if (saving || !vsp._veh || vsp._armed) return; vsp._veh.rebootVehicle(); sn.running = ""; sn.result = "" } }
                         SButton { visible: sn.result !== ""; text: qsTr("Close"); objectName: "calClose"; onClicked: { sn.running = ""; sn.result = "" } }
                     }
                 }
