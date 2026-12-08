@@ -2795,13 +2795,49 @@ static QString aqgcMyZonesFile()
     return qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath() + QStringLiteral("/MyZones/my-zones.geojson");
 }
 
+// outlines of My-zone polygons the pilot removed or changed in S32 (from a confirmed list) since the last fence send:
+// they are not "missing" from the list; the next send takes them out of the drone's fence (code review 10 high re-run)
+static const char* kAqgcMyZonesRemovedKey = "SimpleMyZonesFence/removed";
+
+static bool _fenceOutlineNear(const QList<QGeoCoordinate>& path, const QString& key);
+
+static bool aqgcListHasNoEntryOutline(const QVariantList& list, const QString& key)
+{
+    for (const QVariant& zv : list) {
+        const QVariantMap z = zv.toMap();
+        if (!z.value("noEntry").toBool()) continue;
+        QList<QGeoCoordinate> path;
+        for (const QVariant& pv : z.value("path").toList()) path << pv.value<QGeoCoordinate>();
+        if (_fenceOutlineNear(path, key)) return true;
+    }
+    return false;
+}
+
+// The rule of the My zones integrity class (code review 10 high re-run H1-H3): every "do not enter" polygon this app put
+// into the drone's fence must be in the list, unless the pilot removed it in S32. A polygon that is missing (file
+// deleted, save folder changed to one with another file, copy to a new folder failed, part of the file unreadable)
+// means the list is not the drone's: it is unknown, and nothing may send the fence, or the next send would take the
+// polygon out of the drone's fence.
+static QStringList aqgcDroneOutlinesMissing(const QVariantList& list)
+{
+    QSettings settings;
+    const QStringList removed = settings.value(kAqgcMyZonesRemovedKey).toStringList();
+    QStringList missing;
+    for (const QString& key : settings.value(kAqgcMyZonesFenceKey).toStringList()) {
+        if (removed.contains(key) || aqgcListHasNoEntryOutline(list, key)) continue;
+        missing << key;
+    }
+    return missing;
+}
+
 QVariantList FlightZoneManager::myZones()
 {
     bool ok = false;
     return _readMyZones(&ok);
 }
 
-// ok = false when there is no save folder, or the file exists but cannot be opened or is not a feature collection.
+// ok = false when there is no save folder, or the file exists but cannot be opened, is not a feature collection or
+// has a zone that cannot be read.
 // No file = ok with no zones. An unreadable file used to read as "no My zones": the fence sent with the next plan
 // lost every "do not enter" polygon (code review 10 #12).
 QVariantList FlightZoneManager::_readMyZones(bool* ok) const
@@ -2823,12 +2859,25 @@ QVariantList FlightZoneManager::_readMyZones(bool* ok) const
         const QJsonObject geom = feat.value("geometry").toObject();
         const QJsonArray ring = geom.value("coordinates").toArray().at(0).toArray();
         QVariantList path;
+        QList<QGeoCoordinate> distinct;
+        bool badPoint = false;
         for (int i = 0; i < ring.size(); ++i) {
             const QJsonArray pt = ring.at(i).toArray();
             if (i == ring.size() - 1 && ring.size() > 3 && pt == ring.at(0).toArray()) break;   // closing point
-            path << QVariant::fromValue(QGeoCoordinate(pt.at(1).toDouble(), pt.at(0).toDouble()));
+            if (pt.size() < 2 || !pt.at(0).isDouble() || !pt.at(1).isDouble()) { badPoint = true; break; }
+            const QGeoCoordinate c(pt.at(1).toDouble(), pt.at(0).toDouble());
+            if (!c.isValid()) { badPoint = true; break; }
+            if (!distinct.contains(c)) distinct << c;
+            path << QVariant::fromValue(c);
         }
-        if (path.size() < 3) continue;
+        // fewer than 3 different corners (a cut ring keeps its closing point) or a point that is not a coordinate
+        if (badPoint || distinct.size() < 3) {
+            // a zone that cannot be read is not "one zone less": the file reads as unreadable, or the next fence send
+            // would take that zone's polygon out of the drone's fence (code review 10 high re-run H5)
+            qCWarning(FlightZoneManagerLog) << "My zones file: a zone cannot be read" << props.value("name").toString();
+            *ok = false;
+            continue;
+        }
         const QJsonObject layer = geom.value("layer").toObject();
         QVariantMap z;
         z["name"]        = props.value("name").toString();
@@ -2843,6 +2892,33 @@ QVariantList FlightZoneManager::_readMyZones(bool* ok) const
 }
 
 bool FlightZoneManager::saveMyZones(const QVariantList& zones)
+{
+    // My zones not confirmed (file missing or unreadable, or the drone's fence has My-zone polygons the list lacks):
+    // S32 edits are not saved, Repair first (code review 10 high re-run H1). Saving the shown list then made it the
+    // confirmed one and the next send deleted the old polygons from the drone's fence.
+    if (_myZonesReadError) {
+        qCWarning(FlightZoneManagerLog) << "My zones not saved: the zones are not confirmed, repair first";
+        return false;
+    }
+    // a save from the confirmed list: polygons on the drone that the pilot deleted or changed are meant to go
+    const QString folder = qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath();
+    QSettings settings;
+    const QStringList removedBefore = settings.value(kAqgcMyZonesRemovedKey).toStringList();
+    if (_myZoneCacheLoaded && _myZonesFolder == folder && _myZonesCopyTo.isEmpty()) {
+        QStringList removed = removedBefore;
+        for (const QString& key : aqgcDroneOutlinesMissing(zones)) {
+            if (!removed.contains(key)) removed << key;
+        }
+        settings.setValue(kAqgcMyZonesRemovedKey, removed);   // before the write: its reload checks against it
+    }
+    if (!_writeMyZones(zones)) {
+        settings.setValue(kAqgcMyZonesRemovedKey, removedBefore);  // not saved: nothing was removed
+        return false;
+    }
+    return true;
+}
+
+bool FlightZoneManager::_writeMyZones(const QVariantList& zones)
 {
     if (qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty()) return false;   // no save folder
     // a file that is there but cannot be read is not overwritten with the list in memory (it may hold zones that
@@ -2887,6 +2963,7 @@ bool FlightZoneManager::saveMyZones(const QVariantList& zones)
     if (!f.open(QIODevice::WriteOnly)) return false;
     f.write(QJsonDocument(QJsonObject{{"type", "FeatureCollection"}, {"features", features}}).toJson());
     if (!f.commit()) return false;
+    _myZonesCopyTo.clear();                 // the zones are in this folder now
     _reloadMyZones();                       // the official data stays as it is
     return true;
 }
@@ -2901,10 +2978,20 @@ void FlightZoneManager::_loadMyZones()
     if (!ok && noFolder && _myZoneCache.isEmpty() && !aqgcMyZonesOnDrone()) {
         ok = true;
     }
-    // My-zone polygons are on the drone but their file is not there (folder missing or changed, file deleted): an
-    // empty list would take them out of the fence at the next send, so the zones are unknown (code review 10 high-2 #3)
-    if (ok && read.isEmpty() && (noFolder || !QFile::exists(aqgcMyZonesFile())) && aqgcMyZonesOnDrone()) {
+    // My-zone polygons are on the drone but not in the list read (file deleted, folder changed to one with another
+    // file or none): the list is not the drone's, so the zones are unknown (code review 10 high-2 #3, high re-run H3)
+    if (ok && !aqgcDroneOutlinesMissing(read).isEmpty()) {
+        qCWarning(FlightZoneManagerLog) << "My zones: the drone's fence has My-zone polygons the list lacks";
         ok = false;
+    }
+    // the zones could not be copied to the new save folder: its empty folder is not "no zones" (high re-run H2)
+    if (!_myZonesCopyTo.isEmpty()) {
+        const QString folder = qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath();
+        if (folder == _myZonesCopyTo && !QFile::exists(aqgcMyZonesFile())) {
+            ok = false;
+        } else {
+            _myZonesCopyTo.clear();
+        }
     }
     _myZonesReadError = !ok;
     if (ok) {
@@ -3054,6 +3141,7 @@ int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
         ++n;
     }
     settings.setValue(kAddedKey, added);
+    settings.remove(kAqgcMyZonesRemovedKey);   // the removed zones are out of this fence now
     settings.setValue(kAqgcMyZonesFenceZonesKey, QString::fromUtf8(QJsonDocument(addedZones).toJson(QJsonDocument::Compact)));
     return n;
 }
@@ -3073,6 +3161,11 @@ int FlightZoneManager::uploadMyZonesFence(QObject* geoFenceController)
     Vehicle* veh = pmc ? pmc->managerVehicle() : nullptr;
     if (!veh || pmc->offline() || !veh->isInitialConnectComplete()) {
         return -2;
+    }
+    // the drone's fence was not read: the controller may be empty, and the send would replace the drone's inclusion
+    // polygons and circles with only the My zones (code review 10 high re-run H6; S39 checks the same)
+    if (!fence->lastLoadSucceeded()) {
+        return -4;
     }
     const int n = applyMyZonesToFence(geoFenceController);
     if (n >= 0) {
@@ -3112,15 +3205,19 @@ static void aqgcRemoveZones(QmlObjectListModel& polys, QList<Polyhedron>& list, 
 void FlightZoneManager::_onSavePathChanged()
 {
     const QString folder = _settingsManager->appSettings()->geoZoneSavePath();
-    if (folder == _myZonesFolder) {
+    if (folder == _myZonesFolder && _myZonesCopyTo.isEmpty()) {
         return;
     }
-    if (!folder.isEmpty() && !QFile::exists(aqgcMyZonesFile()) && !_myZonesReadError && !_myZoneCache.isEmpty()) {
+    _myZonesCopyTo.clear();
+    if (!folder.isEmpty() && folder != _myZonesFolder && !QFile::exists(aqgcMyZonesFile()) && !_myZonesReadError && !_myZoneCache.isEmpty()) {
         qCInfo(FlightZoneManagerLog) << "Save folder changed: copying My zones to" << aqgcMyZonesFile();
-        if (saveMyZones(_myZoneCache)) {    // also reloads
+        if (_writeMyZones(_myZoneCache)) {  // also reloads
             return;
         }
-        _myZonesReadError = true;           // not copied: keep the list, block fence sends until it is fixed
+        // not copied: keep the list and block fence sends until it is copied (S32 Repair writes it again) or the
+        // folder changes; every later read of the empty folder keeps this (code review 10 high re-run H2)
+        _myZonesCopyTo = folder;
+        _myZonesReadError = true;
         emit myZonesChanged();
         return;
     }
@@ -3131,24 +3228,28 @@ void FlightZoneManager::_onSavePathChanged()
 // my-zones.broken-<time>.geojson. The list put back is the one read in this session (newer than the .bak, which is the
 // file before the last save), else the readable .bak. Every "do not enter" zone this app put into the drone's fence
 // that the list lacks is added back, so a send after the repair never takes a My-zone polygon out of the fence.
+// A readable file that only lacks such zones (the file of another save folder) keeps its own zones (high re-run H3).
 int FlightZoneManager::repairMyZonesFile()
 {
     if (qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty()) return -1;
     const QString file = aqgcMyZonesFile();
     bool readable = false;
-    _readMyZones(&readable);
+    const QVariantList read = _readMyZones(&readable);
+    QVariantList list;
     if (readable && QFile::exists(file)) {
         _reloadMyZones();
         if (!_myZonesReadError) return 0;
-        // readable but the zones on the drone are unknown (no file): fall through and write the list
-    }
-    if (QFile::exists(file)) {
+        // a readable file that lacks My-zone polygons of the drone's fence (e.g. the file of another save folder):
+        // keep its zones and add the missing ones below (code review 10 high re-run H3)
+        list = read;
+    } else if (QFile::exists(file)) {
         const QString aside = file.left(file.length() - 8) + QStringLiteral(".broken-%1.geojson").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
         if (!QFile::rename(file, aside)) return -1;
         qCWarning(FlightZoneManagerLog) << "My zones file could not be read, kept as" << aside;
     }
-    QVariantList list;
-    if (_myZoneCacheLoaded) {
+    if (readable && QFile::exists(file)) {
+        // list = the file's zones
+    } else if (_myZoneCacheLoaded) {
         list = _myZoneCache;
     } else {
         const QString bak = file + QStringLiteral(".bak");
@@ -3160,19 +3261,10 @@ int FlightZoneManager::repairMyZonesFile()
     }
     // the drone's My-zone polygons that the list lacks
     QSettings settings;
-    const QStringList outlines = settings.value(kAqgcMyZonesFenceKey).toStringList();
+    // (not those the pilot removed in S32 since the last send: they are meant to go)
     const QJsonArray sent = QJsonDocument::fromJson(settings.value(kAqgcMyZonesFenceZonesKey).toString().toUtf8()).array();
     int recovered = 0;
-    for (const QString& key : outlines) {
-        bool have = false;
-        for (const QVariant& zv : list) {
-            const QVariantMap z = zv.toMap();
-            if (!z.value("noEntry").toBool()) continue;
-            QList<QGeoCoordinate> path;
-            for (const QVariant& pv : z.value("path").toList()) path << pv.value<QGeoCoordinate>();
-            if (_fenceOutlineNear(path, key)) { have = true; break; }
-        }
-        if (have) continue;
+    for (const QString& key : aqgcDroneOutlinesMissing(list)) {
         QVariantList path;
         const QStringList parts = key.split(QLatin1Char(';'), Qt::SkipEmptyParts);
         QList<QGeoCoordinate> coords;
@@ -3206,7 +3298,7 @@ int FlightZoneManager::repairMyZonesFile()
         z["path"]         = path;
         list << z;
     }
-    if (!saveMyZones(list)) return -1;
+    if (!_writeMyZones(list)) return -1;   // a failed write keeps a pending copy (_myZonesCopyTo) blocking
     return _myZonesReadError ? -1 : recovered;
 }
 

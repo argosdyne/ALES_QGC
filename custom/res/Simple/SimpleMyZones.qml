@@ -23,6 +23,9 @@ Rectangle {
 
     readonly property var  _mgr:    mainWindow.flightZoneManager
     readonly property bool _locked: !!vs && !!vs.vehicle && vs.vehicle.armed
+    // My zones not confirmed (file missing or unreadable, or the drone's fence has My-zone polygons the list lacks):
+    // no edits until Repair, a save would make the shown list the confirmed one (code review 10 high re-run H1)
+    readonly property bool _unconfirmed: _mgr.myZonesReadError
     property var    zones:   []          // FlightZoneManager.myZoneList (as last loaded)
     property int    editIndex: -2        // -2 list, -1 new zone, >= 0 editing zones[editIndex]
     readonly property bool editing: editIndex > -2
@@ -47,7 +50,7 @@ Rectangle {
     readonly property var  _plan:  globals.planMasterControllerFlyView
     readonly property var  _fence: _plan ? _plan.geoFenceController : null
     property bool confirmUpload: false
-    property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed" | "readError"
+    property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed" | "readError" | "fenceUnread"
     // FactPanelController binds to the vehicle when created: only once the parameters are ready
     SFactLoader { id: fpc; vehicle: mz.vs && mz.vs.connected ? mz.vs.vehicle : null }      // rebuilt for another drone (round 5 cut V18)
     function _fact(name) { return fpc.item && fpc.item.parameterExists(-1, name) ? fpc.item.getParameterFact(-1, name, false) : null }
@@ -94,7 +97,7 @@ Rectangle {
             _fType.rawValue = _fType.rawValue | 4
         }
         var r = _mgr.uploadMyZonesFence(_fence)
-        uploadState = r >= 0 ? "sending" : r === -3 ? "readError" : "busy"
+        uploadState = r >= 0 ? "sending" : r === -3 ? "readError" : r === -4 ? "fenceUnread" : "busy"
         if (uploadState === "sending") uploadTimeout.restart()
     }
     Timer { id: uploadTimeout; interval: 20000; onTriggered: if (mz.uploadState === "sending") mz.uploadState = "failed" }
@@ -330,14 +333,14 @@ Rectangle {
                             id: btns
                             anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(10)
-                            SButton { visible: !parent.parent.confirmDel; designHeight: 72; textSize: 24; text: qsTr("Edit"); enabled_: !mz._locked; onClicked: mz.startEdit(index) }
-                            SButton { visible: !parent.parent.confirmDel; designHeight: 72; textSize: 24; kind: "danger"; icon: "trash"; text: ""; enabled_: !mz._locked; onClicked: parent.parent.confirmDel = true }
+                            SButton { visible: !parent.parent.confirmDel; designHeight: 72; textSize: 24; text: qsTr("Edit"); enabled_: !mz._locked && !mz._unconfirmed; onClicked: mz.startEdit(index) }
+                            SButton { visible: !parent.parent.confirmDel; designHeight: 72; textSize: 24; kind: "danger"; icon: "trash"; text: ""; enabled_: !mz._locked && !mz._unconfirmed; onClicked: parent.parent.confirmDel = true }
                             SButton { visible: parent.parent.confirmDel; designHeight: 72; textSize: 24; text: qsTr("Keep"); onClicked: parent.parent.confirmDel = false }
-                            SButton { visible: parent.parent.confirmDel; designHeight: 72; textSize: 24; kind: "danger"; text: qsTr("Delete"); onClicked: mz.remove(index) }
+                            SButton { visible: parent.parent.confirmDel; designHeight: 72; textSize: 24; kind: "danger"; text: qsTr("Delete"); enabled_: !mz._locked && !mz._unconfirmed; onClicked: mz.remove(index) }
                         }
                     }
                 }
-                SButton { kind: "primary"; icon: "plus"; text: qsTr("New zone"); enabled_: !mz._locked; onClicked: mz.startEdit(-1) }
+                SButton { kind: "primary"; icon: "plus"; text: qsTr("New zone"); enabled_: !mz._locked && !mz._unconfirmed; onClicked: mz.startEdit(-1) }
 
                 // ---- drone fence
                 Rectangle { width: parent.width; height: SimpleTheme.px(1); color: SimpleTheme.line }
@@ -364,7 +367,7 @@ Rectangle {
                 SText {
                     visible: mz._mgr.myZonesReadError
                     width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textDanger
-                    text: qsTr("The My zones file cannot be read, so plans and the fence cannot be sent. Repair puts back the last list this app read and every “do not enter” zone it put into the drone's fence (the broken file is kept next to it).")
+                    text: qsTr("My zones cannot be confirmed: the file is missing or cannot be read, or it lacks “do not enter” zones this app put into the drone's fence. Plans and the fence cannot be sent, and zones cannot be changed. Repair keeps the zones that can be read and puts back every “do not enter” zone of the drone's fence (a broken file is kept next to it).")
                 }
                 SButton {
                     visible: mz._mgr.myZonesReadError
@@ -391,7 +394,8 @@ Rectangle {
                     text: mz.uploadState === "done" ? qsTr("Uploaded to the drone.")
                         : mz.uploadState === "sending" ? qsTr("Uploading…")
                         : mz.uploadState === "busy" ? qsTr("The drone is still sending its mission or fence. Try again in a moment.")
-                        : mz.uploadState === "readError" ? qsTr("The My zones file in the save folder cannot be read. Nothing was sent. Check the folder in Settings › Data & logs.")
+                        : mz.uploadState === "readError" ? qsTr("My zones cannot be confirmed. Nothing was sent. Repair them above.")
+                        : mz.uploadState === "fenceUnread" ? qsTr("The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.")
                         : qsTr("The drone did not confirm the fence. Check the connection and try again.")
                 }
                 // inline confirm (Figma rule: confirm changes to the drone)
@@ -418,9 +422,15 @@ Rectangle {
                     }
                 }
                 SButton {
+                    visible: mz.uploadState === "fenceUnread"
+                    text: qsTr("Read the drone's fence again")
+                    enabled_: mz._canUpload && !!mz._fence && !mz._fence.syncInProgress
+                    onClicked: { mz.uploadState = ""; mz._fence.loadFromVehicle() }
+                }
+                SButton {
                     visible: !mz.confirmUpload
                     icon: "download"; text: qsTr("Upload to drone (%1 zones)").arg(mz._noEntryCount)
-                    enabled_: mz._canUpload && !!mz._fEnable && mz.uploadState !== "sending"
+                    enabled_: mz._canUpload && !mz._unconfirmed && !!mz._fEnable && mz.uploadState !== "sending"
                     onClicked: mz.confirmUpload = true
                 }
             }

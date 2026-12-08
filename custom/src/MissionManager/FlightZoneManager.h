@@ -122,13 +122,14 @@ public:
     /// plus every "do not enter" zone this app put into the drone's fence that the list lacks. Returns the number of
     /// zones taken back from the drone's fence, -1 when nothing could be done.
     Q_INVOKABLE int repairMyZonesFile();
-    /// Saves My zones (same list) and reloads the map / warnings
+    /// Saves My zones (same list) and reloads the map / warnings. Refused (false) while myZonesReadError: repair first.
     Q_INVOKABLE bool saveMyZones(const QVariantList& zones);
     /// Puts the "do not enter" My zones into a GeoFenceController as exclusion polygons (replacing the exclusion
     /// polygons it has; inclusion polygons and circles stay). The caller sends it to the drone. Returns the count,
     /// or -3 when the My zones file could not be read (the fence is unchanged and must not be sent).
     Q_INVOKABLE int applyMyZonesToFence(QObject* geoFenceController);
-    /// applyMyZonesToFence() and send the fence to the drone (the fence only, not the mission)
+    /// applyMyZonesToFence() and send the fence to the drone (the fence only, not the mission). Returns -2 busy,
+    /// -3 My zones not confirmed, -4 the drone's fence was not read (read it again first)
     Q_INVOKABLE int uploadMyZonesFence(QObject* geoFenceController);
 
     //Check zoom value
@@ -280,6 +281,8 @@ private:
     bool    _myZonesReadError = false;
     bool    _myZoneCacheLoaded = false;     // _myZoneCache came from a read of the file in this app session
     QString _myZonesFolder;             ///< save folder the loaded My zones came from
+    QString _myZonesCopyTo;             ///< save folder the My zones could not be copied to (they stay unknown there)
+    bool    _writeMyZones(const QVariantList& zones);   ///< write the file (no confirmed-list checks) and reload
     QVariantList _readMyZones(bool* ok) const;
     void    _onSavePathChanged();
     int     _zoneLevel = 0;

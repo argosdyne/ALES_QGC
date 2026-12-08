@@ -253,7 +253,7 @@ SPanel {
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
         { lvl: _myZonesUnread || (vs.connected && (geoState === "failed" || geoState === "reading")) ? 2 : _geoReplaced || (vs.connected && geoState === "file" && !droneGeo) ? 1 : 0,
           t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading") ? "reread" : "",
-          d: _myZonesUnread ? qsTr("The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data & logs.")
+          d: _myZonesUnread ? qsTr("My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data & logs.")
            : vs.connected && rereadBusy && (geoState === "failed" || geoState === "reading") ? qsTr("Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.")
            : vs.connected && geoState === "reading" ? qsTr("Reading the drone's fence and rally points… Tap the row to read them again.")
            : vs.connected && geoState === "failed" ? qsTr("The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.")
