@@ -2024,6 +2024,15 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
     //         << "rect" << tracking_image_status.rec_top_x << tracking_image_status.rec_top_y
     //         << tracking_image_status.rec_bottom_x << tracking_image_status.rec_bottom_y;
 
+    // Newer R3 firmware (V3.0.4) reports a rectangle with mode 3 or another
+    // non-2 mode; normalize up front so zoom compensation and the base-class
+    // rectangle drawing apply. NaN fails the comparisons, so no isfinite needed.
+    if (tracking_image_status.tracking_mode == 3 ||
+        (tracking_image_status.rec_bottom_x > tracking_image_status.rec_top_x &&
+         tracking_image_status.rec_bottom_y > tracking_image_status.rec_top_y)) {
+        tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
+    }
+
     const bool wasTrackingActive = (_trackingImageStatus.tracking_status == CAMERA_TRACKING_STATUS_FLAGS_ACTIVE);
     bool changed = false;
     if(tracking_image_status.tracking_status == 255) {
@@ -2123,10 +2132,6 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
     }
     if(changed) emit busyInSetupChanged();
     if(tracking_image_status.tracking_status < 3) {
-        // Mode 3 reports rectangle coordinates; normalize only for display.
-        if (tracking_image_status.tracking_mode == 3) {
-            tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
-        }
         QGCCameraControl::handleTrackingImageStatus(&tracking_image_status);
     }
 }
