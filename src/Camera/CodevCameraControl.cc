@@ -2692,6 +2692,8 @@ void CodevCameraControl::handleCaptureStatus(const mavlink_camera_capture_status
         } else if (_hasModeStoragePool(CAM_MODE_PHOTO)) {
             _applyStorageForCurrentMode();
         }
+    } else if (cameraMode() == CAM_MODE_VIDEO) {
+        _syncPhotoPoolFromCaptureStatus(cap.available_capacity);   // R3: free space while recording
     }
 
     if (cap.available_capacity > 0) {

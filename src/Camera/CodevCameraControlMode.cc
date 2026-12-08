@@ -93,15 +93,20 @@ void CodevCameraControl::_syncPhotoPoolFromCaptureStatus(float availableCapacity
         if (!storage || !(storage->usage() & STORAGE_USAGE_FLAG_PHOTO)) {
             continue;
         }
+        // Video mode: only a pool shared with video and counted in MiB (R3 "/media/sd"); a separate
+        // video pool (Sony body SD) or STORAGE_TYPE_OTHER (seconds) is not what capture status reports.
+        if (cameraMode() == CAM_MODE_VIDEO
+                && (!(storage->usage() & STORAGE_USAGE_FLAG_VIDEO) || storage->type() == STORAGE_TYPE_OTHER)) {
+            return;
+        }
         mavlink_storage_information_t st = storage->storageInfo();
         st.available_capacity = availableCapacity;
         if (st.status != STORAGE_STATUS_READY) {
             st.status = STORAGE_STATUS_READY;
         }
         storage->update(st);
-        if (cameraMode() == CAM_MODE_PHOTO) {
-            _applyStorageInfoToDisplay(st);
-        }
+        _applyStorageInfoToDisplay(st);
+        emit storageFreeChanged();      // storageFreeStr reads this pool, updated after the base emit
         return;
     }
 }

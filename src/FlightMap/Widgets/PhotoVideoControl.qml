@@ -31,7 +31,11 @@ import QGroundControl.FlightMap         1.0
 
 Item {    
     implicitHeight: content.implicitHeight    
-    visible:    (_mavlinkCamera || _videoStreamAvailable || _simpleCameraAvailable) && multiVehiclePanelSelector.showSingleVehiclePanel
+    // "Show simple camera controls" in Application Settings toggles the whole
+    // on-screen camera panel, not only the DIGICAM_CONTROL trigger.
+    visible:    _flyViewSettings.showSimpleCameraControl.rawValue
+                && (_mavlinkCamera || _videoStreamAvailable || _simpleCameraAvailable)
+                && multiVehiclePanelSelector.showSingleVehiclePanel
     property real   _margins:                                   ScreenTools.defaultFontPixelHeight / 2
     property var    _activeVehicle:                             QGroundControl.multiVehicleManager.activeVehicle
     property var    _activePayload:                             PayloadManager.active
