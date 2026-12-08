@@ -230,6 +230,16 @@
     원인: `JoystickConfigController.stickPositions`는 클래식의 두 스틱 한 장(2:1) 그림 기준 비율(중앙 x 0.25 / 0.75). 상자별 중앙 기준으로
     바꾸고 움직임을 x4 / y2로 키움(`5f8684331`, `SimpleGamepad.qml`). 기기 확인 안 함.
   - **사용자 결정(2026-12-08): Figma는 수정하지 않고 참고만 함**(Figma UI 기반 개발). CLAUDE.md 규칙 1 변경.
+  - #40943 지도 Provider 선택: 이미 구현(`6757fd0e8`, 2026-12-03 S46, BT03부터) → 변경 없음.
+  - #40945 이륙 고도 스테퍼·프리셋 비동기: v1.2 S03에서 스테퍼가 없어짐(`16cfbc693`) → 변경 없음.
+  - #40944 More 시트 "속도 변경" 항상 비활성: core APM 플러그인에 멀티콥터 속도 지원이 없었음(`haveMRSpeedLimits` 항상 false, 명령도
+    "지원 안 함"). `WPNAV_SPEED` 있으면 사용 가능·최대 = WPNAV_SPEED/100(기준 5 m/s), `MAV_CMD_DO_CHANGE_SPEED` 지면 속도(`81968d888`,
+    양쪽 모드). 사용자 결정으로 이 브랜치에 포함. Android 빌드 OK, **SITL 비행 중 확인 안 함**(Guided/Go here에서 속도 적용,
+    PosHold에서 거부 메시지 여부).
+  - #40947 S39 배터리 "예상할 수 없음"(초록): QGC가 어떤 펌웨어에도 소모 데이터를 안 줌. 사용자 결정 = 제품 비행 시간:
+    `SimpleReference.flightTimeMin` 59분(카탈로그 AQUILA 최대, 페이로드 없음), 사용 가능 = 59 × (100 − 배터리 알림 %)/100(기본 30 % → 41분),
+    ArduPilot 멀티콥터만. 1개 = 초록 + 분, 초과 = 주황 "미션을 나누세요", 예상 불가 = 주황(전송은 막지 않음). 번역 7개(`afc2cc31f`).
+    페이로드 무게별 비행 시간은 회사 자료에 없음 → 실제보다 길게 볼 수 있음(값 조정은 사용자).
   - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → PR → Tuleap Resolved 코멘트.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.

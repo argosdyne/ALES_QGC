@@ -592,3 +592,8 @@ Reply to the user in Korean unless they write in English.
    polygon (ff273d11c). The 2026-11-20 Resolved comment on #27680 had the wrong cause (no change then). Not device-checked.
    #40942 S95 stick calibration dots were drawn with the classic 2:1 picture fractions (left / right edge at rest): centred per box,
    move x4 / x2 (5f8684331). Not device-checked.
+   Already done, no change: #40943 map provider choice (6757fd0e8, S46), #40945 S03 stepper / presets out of sync (v1.2 S03 has
+   no stepper, 16cfbc693). #40944 (user: in this branch) core APMFirmwarePlugin had no multirotor speed support, so S78 Change
+   speed was always off: WPNAV_SPEED limit / max and DO_CHANGE_SPEED ground speed (81968d888, built, not SITL-flown).
+   #40947 S39 battery = product flight time (user): `SimpleReference.flightTimeMin` 59 (catalogue AQUILA max without payload),
+   usable = x (100 - batteryPercentRemainingAnnounce) %, ArduPilot multirotor only; not estimated = orange (afc2cc31f).
