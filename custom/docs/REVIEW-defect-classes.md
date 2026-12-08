@@ -89,6 +89,8 @@ rebuilt when its source changes (vehicle switch, reconnect, re-read mission).
 | S76 "Undo changes in this flight" baseline | 4 #12 | fixed (outside the page) |
 | S92 Continue from waypoint N: live showResumeMission at the same waypoint (button + tap); core: no resume mission from 0–1 items | 5 #13 | fixed, tests in tst_missionresult.qml |
 | FactPanelController Loaders keep the old vehicle after a switch | 5 cut 1 | open |
+| S39 `droneGeo` (the drone's fence / rally counts) kept after a confirmed send or a drone change: cleared then (`planSent`, managerVehicleChanged) | 10 high #3 | fixed |
+| New plan with a drone online did nothing at all: QML called the non-invokable MissionController.removeAll() (TypeError in the app log since round 7 #5). Core removeAll Q_INVOKABLE. Rule: check the app log for `TypeError` after every SITL run of a changed page | 10 high (SITL) | fixed (854c8f90c), SITL: New plan works |
 | New plan with a drone online kept the old plan's fence / rally points (droneGeo set to null, nothing read): the next send replaced the drone's fence with them. New plan now reads the drone's fence and rally points again (core `loadFromVehicle` Q_INVOKABLE) and keeps `droneGeo` for files opened after it | 10 #14 | fixed (code) |
 | #9225 auto Position Hold: "started in Stabilize" decided at the first known mode of the connection (was latched only by the switch, so a later Stabilize was switched); a pilot choice or arming before the fix is kept (`SimpleAutoPosHold`) | 6 #8 | fixed, tests in tst_autoposhold.qml |
 | S32 My zones "Add corner" stored map.center (a live reference): every corner followed the map and collapsed to the centre at save; corners are copies now. Static rule 11: `map.center` passed on as an argument fails | 6 #5 | fixed (UI check) |
@@ -170,6 +172,7 @@ without any answer, so a higher choice looks sent but nothing happens.
 | S23 / S40–S42 wizard altitudes, S39 max altitude, Settings return height, tether height | 5 #12 (class) | fixed |
 | S35 / S78 set home in flight: a lower home lifts the drone's height above home past FENCE_ALT_MAX (fence action at once); core checks it with the new home's ground height and does not send (setHomeResult -3); S78 also runs the S35 zone / fence checks | 6 #7 | fixed, test in tst_gohere.qml |
 | S39 / S80 rally point heights (see class 6, 10 #13) | 10 #13 | fixed |
+| The drone's own rally points above the limit blocked every Simple send (no Simple screen changes them): orange caution; a file's rally points still block | 10 high #2 | fixed, SITL (200 m rally point on the drone) |
 | S03 take-off below the drone's minimum: ArduCopter raises a guided take-off to PILOT_TKOFF_ALT (0 = 10 m); the sheet said 5 m. Now shows and sends at least `minTakeoffM`, blocks when it is above the maximum | 5 cut V10 | fixed (521365b4f), test tst_takeoff.qml |
 
 ## 11. A command whose answer is not read
@@ -253,6 +256,8 @@ loading) is shown orange with "check yourself", never as a green row or as a def
 | My zones file unreadable (bad JSON, no folder) read as "no My zones": the next S39 / S32 fence send dropped every "do not enter" polygon. Now `myZonesReadError`: last list kept on the map, S39 "Fence and rally points" red, S32 upload refused, nothing sent (apply returns -3); re-read when S39 / S32 open; a save-folder change copies the zones to the new folder | 10 #12 | fixed (app: corrupted file → row red, log) |
 | Online zone reply: a 2xx body without a FeatureCollection / "features" array (error object, []) cleared the zones and counted the area as checked. Now only HTTP 200 + FeatureCollection is data; anything else = error, old zones kept, area unknown | 10 #25 | fixed (code; no zone server here) |
 | A failed online download was not asked again until the map moved 2 km: retry after 10 s (same request only, not after 401 / 403 or a switch to a file) | 10 #29 | fixed (code; no zone server here) |
+| No save folder blocked every send although no My zones were known: only known zones block | 10 high #6 | fixed |
+| The 10 s zone retry cleared the zone error (start()), so the in-flight banner vanished during every retry: retry asks for the area only | 10 high #4 | fixed |
 | In flight without zone data at the drone and a zone error: no banner (only S02 / S39 on the ground). New warn banner "No flight zone data here" (`zoneDataAirborne`, checked every 2 s while armed) | 10 #29 (sweep) | fixed |
 | S23 height profile drew unknown ground flat at home height and sampled the ground only at the points: now the core's samples along each leg, gaps where unknown, orange note | 6 #15 | fixed (`SimpleMissionInfo.legGround`, test) |
 
@@ -352,4 +357,9 @@ command 1000). Flight-safety: low (gimbal only).
 | 1 | S39 send: 205 items are converted to 1000 (pitch / yaw kept) when the drone uses 1000 (`MissionInfo.gimbalCommandFor` / `convertMountControl`) | fixed | the drone gets what the editor showed | test_convert_mount_control |
 | 2 | S80 gimbal row: same helper (`gimbalCommandFor`) | fixed | one rule | - |
 | 3 | Core `_apmMountWithoutPan`: a MAVLink gimbal (MNT1_TYPE 6, R3) with no yaw range has no pan either | fixed | yaw range checked for every backend | - |
+
+Recurrence (review high after group 5): #1 sent pitch 0 / yaw 0. Missed because the test mock named the facts the way the
+code looked for them ("Param1:"), not the way SimpleMissionItem names them (translated JSON labels; raw edit = Param1 … Param7
+in order). Rule: a mock of a core object copies the core's behaviour (command change resets the params, fact names), and
+values are written by position through raw edit, never by a fact name.
 
