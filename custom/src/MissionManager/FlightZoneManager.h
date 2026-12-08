@@ -282,6 +282,7 @@ private:
     bool    _myZoneCacheLoaded = false;     // _myZoneCache came from a read of the file in this app session
     QString _myZonesFolder;             ///< save folder the loaded My zones came from
     QString _myZonesCopyTo;             ///< save folder the My zones could not be copied to (they stay unknown there)
+    QMetaObject::Connection _myZonesSendConn;   ///< waits for the drone to confirm the fence of applyMyZonesToFence
     bool    _writeMyZones(const QVariantList& zones);   ///< write the file (no confirmed-list checks) and reload
     QVariantList _readMyZones(bool* ok) const;
     void    _onSavePathChanged();

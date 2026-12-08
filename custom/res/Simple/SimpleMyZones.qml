@@ -50,7 +50,7 @@ Rectangle {
     readonly property var  _plan:  globals.planMasterControllerFlyView
     readonly property var  _fence: _plan ? _plan.geoFenceController : null
     property bool confirmUpload: false
-    property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed" | "readError" | "fenceUnread"
+    property string uploadState: ""      // "" | "sending" | "done" | "busy" | "failed" | "readError" | "fenceUnread" | "reading" | "readOk"
     // FactPanelController binds to the vehicle when created: only once the parameters are ready
     SFactLoader { id: fpc; vehicle: mz.vs && mz.vs.connected ? mz.vs.vehicle : null }      // rebuilt for another drone (round 5 cut V18)
     function _fact(name) { return fpc.item && fpc.item.parameterExists(-1, name) ? fpc.item.getParameterFact(-1, name, false) : null }
@@ -86,6 +86,9 @@ Rectangle {
         // (code review 10 high-2, nit)
         _mgr.refreshMyZones()
         if (_mgr.myZonesReadError) { uploadState = "readError"; return }
+        // the drone's fence was not read: nothing changes on the drone, not even its fence parameters below
+        // (code review 10 high re-run 2: FENCE_ENABLE / FENCE_TYPE were written before the upload was refused)
+        if (!_fence.lastLoadSucceeded()) { uploadState = "fenceUnread"; return }
         // fence off before: turn on the polygon fence only (FENCE_TYPE 7 would also turn on the circle and the
         // altitude fence); fence already on: add the polygon to what is there
         if (_bySwitch) {
@@ -105,11 +108,48 @@ Rectangle {
     Connections {
         target: mz._fence
         function onFenceSendComplete(error) { if (mz.uploadState === "sending") { uploadTimeout.stop(); mz.uploadState = error ? "failed" : "done" } }
+        // "Read the drone's fence again": say how the read ended
+        function onSyncInProgressChanged() { if (mz.uploadState === "reading" && !mz._fence.syncInProgress) mz.uploadState = mz._fence.lastLoadSucceeded() ? "readOk" : "fenceUnread" }
+    }
+    function readFenceAgain() {
+        uploadState = "reading"
+        _fence.loadFromVehicle()
+        if (!_fence.syncInProgress) uploadState = "fenceUnread"      // not started (busy): still not read
+    }
+    // the list shown follows the manager (a reload can confirm or change it while the page is open); not while a zone
+    // is edited. Save / delete start from the manager's list, never from a list shown earlier (code review 10 high
+    // re-run 2: a stale list marked zones of the drone's fence as removed by the pilot)
+    Connections {
+        target: mz._mgr
+        function onMyZonesChanged() { if (!mz.editing) mz.zones = mz._mgr.myZoneList }
+    }
+    property var _editOrig: null         // the zone being edited, as it was when the edit started
+    function _samePath(a, b) {
+        if (!a || !b || a.length !== b.length) return false
+        for (var i = 0; i < a.length; i++)
+            if (Math.abs(a[i].latitude - b[i].latitude) > 1e-9 || Math.abs(a[i].longitude - b[i].longitude) > 1e-9) return false
+        return true
+    }
+    function _indexOf(list, z) {
+        for (var i = 0; i < list.length; i++)
+            if (list[i].name === z.name && list[i].noEntry === z.noEntry && _samePath(list[i].path, z.path)) return i
+        return -1
+    }
+    // corners that differ (three taps without moving the map give three equal corners: not a zone)
+    function _distinct(c) {
+        var n = 0
+        for (var i = 0; i < c.length; i++) {
+            var dup = false
+            for (var j = 0; j < i && !dup; j++) dup = c[j].latitude === c[i].latitude && c[j].longitude === c[i].longitude
+            if (!dup) n++
+        }
+        return n
     }
 
     function startEdit(i) {
         editIndex = i
         var z = i >= 0 ? zones[i] : null
+        _editOrig = z
         corners  = z ? z.path.slice() : []
         zName    = z ? z.name : qsTr("My zone %1").arg(zones.length + 1)
         zNoEntry = z ? z.noEntry : true
@@ -119,15 +159,19 @@ Rectangle {
         if (z && z.path.length > 0) map.center = z.path[0]
     }
     function save() {
-        var list = zones.slice()
+        var list = _mgr.myZoneList.slice()
         var z = { name: nameField.currentText.trim() !== "" ? nameField.currentText.trim() : zName,
                   noEntry: zNoEntry, floor: zFloor, ceiling: zCeiling, warnDistance: zWarn, path: corners }
-        if (editIndex >= 0) list[editIndex] = z; else list.push(z)
+        var at = _editOrig ? _indexOf(list, _editOrig) : -1
+        if (at >= 0) list[at] = z; else list.push(z)
         saveFailed = !_mgr.saveMyZones(list)
         if (!saveFailed) { zones = _mgr.myZoneList; editIndex = -2 }
     }
     function remove(i) {
-        var list = zones.slice(); list.splice(i, 1)
+        var list = _mgr.myZoneList.slice()
+        var at = _indexOf(list, zones[i])
+        if (at < 0) { zones = _mgr.myZoneList; return }     // the list changed: show it again, nothing removed
+        list.splice(at, 1)
         saveFailed = !_mgr.saveMyZones(list)
         if (!saveFailed) zones = _mgr.myZoneList
     }
@@ -135,7 +179,7 @@ Rectangle {
     // code review 10 high, nit)
     property bool saveFailed: false
     property int  repairResult: -2      // S32 Repair: -2 not run, -1 failed, else zones taken back from the drone's fence
-    onEditIndexChanged: saveFailed = false
+    onEditIndexChanged: { saveFailed = false; if (editIndex === -2) { _editOrig = null; zones = _mgr.myZoneList } }
     // a corner is a copy: map.center (and any QGeoCoordinate property) read in QML is a live reference that follows
     // the map, so every corner added with "Add corner" moved to the new centre (code review round 6 #5)
     function _copy(c) { return QtPositioning.coordinate(c.latitude, c.longitude) }
@@ -390,9 +434,12 @@ Rectangle {
                 SText {
                     visible: mz.uploadState !== ""
                     width: parent.width; wrapMode: Text.WordWrap; size: 24
-                    color: mz.uploadState === "done" ? SimpleTheme.ok : mz.uploadState === "sending" ? SimpleTheme.textSecondary : SimpleTheme.textDanger
+                    color: mz.uploadState === "done" || mz.uploadState === "readOk" ? SimpleTheme.ok
+                         : mz.uploadState === "sending" || mz.uploadState === "reading" ? SimpleTheme.textSecondary : SimpleTheme.textDanger
                     text: mz.uploadState === "done" ? qsTr("Uploaded to the drone.")
                         : mz.uploadState === "sending" ? qsTr("Uploading…")
+                        : mz.uploadState === "reading" ? qsTr("Reading the drone's fence…")
+                        : mz.uploadState === "readOk" ? qsTr("The drone's fence was read. You can upload now.")
                         : mz.uploadState === "busy" ? qsTr("The drone is still sending its mission or fence. Try again in a moment.")
                         : mz.uploadState === "readError" ? qsTr("My zones cannot be confirmed. Nothing was sent. Repair them above.")
                         : mz.uploadState === "fenceUnread" ? qsTr("The drone's fence could not be read, so the upload could replace it. Nothing was sent. Read it again, then upload.")
@@ -425,7 +472,7 @@ Rectangle {
                     visible: mz.uploadState === "fenceUnread"
                     text: qsTr("Read the drone's fence again")
                     enabled_: mz._canUpload && !!mz._fence && !mz._fence.syncInProgress
-                    onClicked: { mz.uploadState = ""; mz._fence.loadFromVehicle() }
+                    onClicked: mz.readFenceAgain()
                 }
                 SButton {
                     visible: !mz.confirmUpload
@@ -488,12 +535,13 @@ Rectangle {
                 Row {
                     spacing: SimpleTheme.px(16)
                     SButton { text: qsTr("Cancel"); onClicked: mz.editIndex = -2 }
-                    SButton { kind: "primary"; text: qsTr("Save zone"); enabled_: !mz._locked && mz.corners.length >= 3; onClicked: mz.save() }
+                    SButton { kind: "primary"; text: qsTr("Save zone"); enabled_: !mz._locked && !mz._unconfirmed && mz._distinct(mz.corners) >= 3; onClicked: mz.save() }
                 }
-                SText { visible: mz.corners.length < 3; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
-                        text: qsTr("Add at least 3 corners.") }
-                SText { visible: mz.saveFailed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
-                        text: qsTr("Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data & logs.") }
+                SText { visible: mz._distinct(mz.corners) < 3; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
+                        text: qsTr("Add at least 3 different corners.") }
+                SText { visible: mz.saveFailed || mz._unconfirmed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
+                        text: mz._unconfirmed ? qsTr("Not saved: My zones cannot be confirmed. Cancel, then repair them on the list.")
+                                              : qsTr("Not saved: the save folder is missing or its My zones file cannot be read. Check the folder in Settings › Data & logs.") }
             }
         }
     }

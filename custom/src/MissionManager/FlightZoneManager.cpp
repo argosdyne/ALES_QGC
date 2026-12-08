@@ -2830,6 +2830,84 @@ static QStringList aqgcDroneOutlinesMissing(const QVariantList& list)
     return missing;
 }
 
+static QString _fenceOutlineKey(const QList<QGeoCoordinate>& path);
+
+static QString aqgcZoneKey(const QVariantMap& z)
+{
+    QList<QGeoCoordinate> path;
+    for (const QVariant& pv : z.value("path").toList()) path << pv.value<QGeoCoordinate>();
+    return _fenceOutlineKey(path) + (z.value("noEntry").toBool() ? QStringLiteral("|n") : QStringLiteral("|w"));
+}
+
+// zones of every list, each outline once (the first list wins): an unconfirmed list keeps every zone known from any
+// source on the map and in the checks (code review 10 high re-run 2)
+static QVariantList aqgcMergeZones(const QList<QVariantList>& lists)
+{
+    QVariantList out;
+    QSet<QString> seen;
+    for (const QVariantList& l : lists) {
+        for (const QVariant& zv : l) {
+            const QString k = aqgcZoneKey(zv.toMap());
+            if (seen.contains(k)) continue;
+            seen.insert(k);
+            out << zv;
+        }
+    }
+    return out;
+}
+
+// the "do not enter" zones of the drone's fence that the list lacks, rebuilt from what this app sent (name and height
+// band from SimpleMyZonesFence/zones; an older app kept only the outline: all heights). Outlines that cannot be read
+// back (fewer than 3 corners) are not zones and are dropped from the outlines key.
+static QVariantList aqgcZonesFromDroneOutlines(const QVariantList& list)
+{
+    QSettings settings;
+    const QJsonArray sent = QJsonDocument::fromJson(settings.value(kAqgcMyZonesFenceZonesKey).toString().toUtf8()).array();
+    QVariantList out;
+    QStringList bad;
+    int recovered = 0;
+    for (const QString& key : aqgcDroneOutlinesMissing(list)) {
+        QVariantList path;
+        QList<QGeoCoordinate> coords;
+        for (const QString& part : key.split(QLatin1Char(';'), Qt::SkipEmptyParts)) {
+            const QStringList ll = part.split(QLatin1Char(','));
+            if (ll.size() != 2) continue;
+            const QGeoCoordinate c(ll.at(0).toDouble(), ll.at(1).toDouble());
+            if (!c.isValid()) continue;
+            coords << c;
+            path << QVariant::fromValue(c);
+        }
+        if (path.size() < 3) { bad << key; continue; }
+        QString name;
+        double floor = 0, ceiling = 10000;
+        for (const QJsonValue& v : sent) {
+            const QJsonObject o = v.toObject();
+            QList<QGeoCoordinate> sp;
+            for (const QJsonValue& pt : o.value("path").toArray()) sp << QGeoCoordinate(pt.toArray().at(0).toDouble(), pt.toArray().at(1).toDouble());
+            if (sp.size() == coords.size() && _fenceOutlineNear(sp, key)) {
+                name = o.value("name").toString(); floor = o.value("floor").toDouble(); ceiling = o.value("ceiling").toDouble();
+                break;
+            }
+        }
+        ++recovered;
+        QVariantMap z;
+        z["name"]         = name.isEmpty() ? FlightZoneManager::tr("Recovered zone %1").arg(recovered) : name;
+        z["noEntry"]      = true;
+        z["warnDistance"] = 30.0;
+        z["floor"]        = floor;
+        z["ceiling"]      = ceiling;
+        z["path"]         = path;
+        z["recovered"]    = true;
+        out << z;
+    }
+    if (!bad.isEmpty()) {
+        QStringList outlines = settings.value(kAqgcMyZonesFenceKey).toStringList();
+        for (const QString& b : bad) outlines.removeAll(b);
+        settings.setValue(kAqgcMyZonesFenceKey, outlines);
+    }
+    return out;
+}
+
 QVariantList FlightZoneManager::myZones()
 {
     bool ok = false;
@@ -2906,8 +2984,9 @@ bool FlightZoneManager::saveMyZones(const QVariantList& zones)
     const QStringList removedBefore = settings.value(kAqgcMyZonesRemovedKey).toStringList();
     if (_myZoneCacheLoaded && _myZonesFolder == folder && _myZonesCopyTo.isEmpty()) {
         QStringList removed = removedBefore;
+        // only zones of the confirmed list the pilot saw: an outline the list never had is not a removal
         for (const QString& key : aqgcDroneOutlinesMissing(zones)) {
-            if (!removed.contains(key)) removed << key;
+            if (!removed.contains(key) && aqgcListHasNoEntryOutline(_myZoneCache, key)) removed << key;
         }
         settings.setValue(kAqgcMyZonesRemovedKey, removed);   // before the write: its reload checks against it
     }
@@ -2921,6 +3000,19 @@ bool FlightZoneManager::saveMyZones(const QVariantList& zones)
 bool FlightZoneManager::_writeMyZones(const QVariantList& zones)
 {
     if (qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath().isEmpty()) return false;   // no save folder
+    // a zone the reader would not accept (fewer than 3 different corners) is not written: the file would read as
+    // broken and block every send (code review 10 high re-run 2)
+    for (const QVariant& zv : zones) {
+        QList<QGeoCoordinate> distinct;
+        for (const QVariant& pv : zv.toMap().value("path").toList()) {
+            const QGeoCoordinate c = pv.value<QGeoCoordinate>();
+            if (c.isValid() && !distinct.contains(c)) distinct << c;
+        }
+        if (distinct.size() < 3) {
+            qCWarning(FlightZoneManagerLog) << "My zones not saved: a zone has fewer than 3 different corners";
+            return false;
+        }
+    }
     // a file that is there but cannot be read is not overwritten with the list in memory (it may hold zones that
     // list never had): the pilot repairs or removes it first (code review 10 high, nit)
     bool readable = false;
@@ -2999,7 +3091,12 @@ void FlightZoneManager::_loadMyZones()
         _myZoneCacheLoaded = true;
         _myZonesFolder = qgcApp()->toolbox()->settingsManager()->appSettings()->geoZoneSavePath();
     } else {
-        qCWarning(FlightZoneManagerLog) << "My zones file cannot be read, keeping the last list:" << aqgcMyZonesFile();
+        // not confirmed: fence sends stay blocked, but every zone known from any source stays on the map and in the
+        // take-off / Go here / in-flight checks: the last list, the zones the file still gives, and the "do not enter"
+        // zones of the drone's fence (code review 10 high re-run 2: after an app start one bad zone left no My zone)
+        _myZoneCache = aqgcMergeZones({_myZoneCache, read});
+        _myZoneCache = aqgcMergeZones({_myZoneCache, aqgcZonesFromDroneOutlines(_myZoneCache)});
+        qCWarning(FlightZoneManagerLog) << "My zones not confirmed, keeping every known zone:" << aqgcMyZonesFile() << _myZoneCache.size();
     }
     const QVariantList zones = _myZoneCache;   // an unreadable file keeps the zones on the map and in the warnings
     emit myZonesChanged();
@@ -3086,6 +3183,8 @@ int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
     const char* kAddedKey = kAqgcMyZonesFenceKey;
     QSettings settings;
     QStringList ours = settings.value(kAddedKey).toStringList();
+    const QStringList oldOutlines = ours;
+    const QJsonArray oldZones = QJsonDocument::fromJson(settings.value(kAqgcMyZonesFenceZonesKey).toString().toUtf8()).array();
     QList<QVariantMap> noEntry;
     // read the file again (it may have changed or become unreadable since): an unreadable file keeps the loaded list
     // and blocks the send instead of sending a fence without the My-zone polygons (code review 10 #12)
@@ -3140,9 +3239,38 @@ int FlightZoneManager::applyMyZonesToFence(QObject* geoFenceController)
         polys->append(p);
         ++n;
     }
-    settings.setValue(kAddedKey, added);
-    settings.remove(kAqgcMyZonesRemovedKey);   // the removed zones are out of this fence now
-    settings.setValue(kAqgcMyZonesFenceZonesKey, QString::fromUtf8(QJsonDocument(addedZones).toJson(QJsonDocument::Compact)));
+    // Until the drone confirms this fence it may still have the old polygons (a failed or partial send): the keys hold
+    // the old and the new ones, and the pilot's removals stay, so the next send still finds every My-zone polygon
+    // (code review 10 high-4 deferred item, high re-run 2). Only a confirmed send makes the new set the drone's.
+    QStringList both = oldOutlines;
+    for (const QString& k : added) if (!both.contains(k)) both << k;
+    QJsonArray bothZones = addedZones;
+    for (const QJsonValue& v : oldZones) bothZones.append(v);
+    settings.setValue(kAddedKey, both);
+    settings.setValue(kAqgcMyZonesFenceZonesKey, QString::fromUtf8(QJsonDocument(bothZones).toJson(QJsonDocument::Compact)));
+    disconnect(_myZonesSendConn);
+    _myZonesSendConn = connect(fence, &GeoFenceController::fenceSendComplete, this, [this, fence, added, addedZones](bool error) {
+        disconnect(_myZonesSendConn);
+        if (error) {
+            qCWarning(FlightZoneManagerLog) << "My zones: fence send failed, the drone may still have the old polygons";
+            return;
+        }
+        // the fence that was sent must hold every polygon added here (not a later send of another fence)
+        QmlObjectListModel* sent = fence->polygons();
+        for (const QString& k : added) {
+            bool found = false;
+            for (int i = 0; !found && i < sent->count(); ++i) {
+                auto* p = qobject_cast<QGCFencePolygon*>(sent->get(i));
+                found = p && !p->inclusion() && _fenceOutlineNear(p->coordinateList(), k);
+            }
+            if (!found) return;
+        }
+        QSettings s;
+        s.setValue(kAqgcMyZonesFenceKey, added);
+        s.setValue(kAqgcMyZonesFenceZonesKey, QString::fromUtf8(QJsonDocument(addedZones).toJson(QJsonDocument::Compact)));
+        s.remove(kAqgcMyZonesRemovedKey);   // the removed zones are out of the drone's fence now
+        qCInfo(FlightZoneManagerLog) << "My zones: the drone confirmed the fence," << added.size() << "My-zone polygons";
+    });
     return n;
 }
 
@@ -3208,8 +3336,11 @@ void FlightZoneManager::_onSavePathChanged()
     if (folder == _myZonesFolder && _myZonesCopyTo.isEmpty()) {
         return;
     }
+    // a copy still pending for another folder is tried again here: its zones are the confirmed list (code review 10
+    // high re-run 2: folder B failed, then folder C was read as empty and the zones were gone)
+    const bool copyPending = !_myZonesCopyTo.isEmpty();
     _myZonesCopyTo.clear();
-    if (!folder.isEmpty() && folder != _myZonesFolder && !QFile::exists(aqgcMyZonesFile()) && !_myZonesReadError && !_myZoneCache.isEmpty()) {
+    if (!folder.isEmpty() && folder != _myZonesFolder && !QFile::exists(aqgcMyZonesFile()) && (!_myZonesReadError || copyPending) && !_myZoneCache.isEmpty()) {
         qCInfo(FlightZoneManagerLog) << "Save folder changed: copying My zones to" << aqgcMyZonesFile();
         if (_writeMyZones(_myZoneCache)) {  // also reloads
             return;
@@ -3235,70 +3366,40 @@ int FlightZoneManager::repairMyZonesFile()
     const QString file = aqgcMyZonesFile();
     bool readable = false;
     const QVariantList read = _readMyZones(&readable);
-    QVariantList list;
     if (readable && QFile::exists(file)) {
         _reloadMyZones();
         if (!_myZonesReadError) return 0;
         // a readable file that lacks My-zone polygons of the drone's fence (e.g. the file of another save folder):
-        // keep its zones and add the missing ones below (code review 10 high re-run H3)
-        list = read;
-    } else if (QFile::exists(file)) {
-        const QString aside = file.left(file.length() - 8) + QStringLiteral(".broken-%1.geojson").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
+        // its zones stay, the missing ones are added below (code review 10 high re-run H3)
+    }
+    QString aside;
+    if (!readable && QFile::exists(file)) {
+        aside = file.left(file.length() - 8) + QStringLiteral(".broken-%1.geojson").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
         if (!QFile::rename(file, aside)) return -1;
         qCWarning(FlightZoneManagerLog) << "My zones file could not be read, kept as" << aside;
     }
-    if (readable && QFile::exists(file)) {
-        // list = the file's zones
-    } else if (_myZoneCacheLoaded) {
-        list = _myZoneCache;
-    } else {
+    // every zone known: the zones the file still gives (also from a partly broken file: code review 10 high re-run 2),
+    // the last list (with the zones kept while not confirmed), else the readable .bak
+    QList<QVariantList> lists{read, _myZoneCache};
+    if (!_myZoneCacheLoaded) {
         const QString bak = file + QStringLiteral(".bak");
-        if (QFile::exists(bak) && QFile::copy(bak, file)) {
-            list = _readMyZones(&readable);
+        if (QFile::exists(bak) && !QFile::exists(file) && QFile::copy(bak, file)) {
+            bool bakOk = false;
+            const QVariantList b = _readMyZones(&bakOk);
             QFile::remove(file);
-            if (!readable) list.clear();
+            if (bakOk) lists << b;
         }
     }
-    // the drone's My-zone polygons that the list lacks
-    QSettings settings;
-    // (not those the pilot removed in S32 since the last send: they are meant to go)
-    const QJsonArray sent = QJsonDocument::fromJson(settings.value(kAqgcMyZonesFenceZonesKey).toString().toUtf8()).array();
+    QVariantList list = aqgcMergeZones(lists);
+    // plus every "do not enter" zone of the drone's fence the list lacks (not those the pilot removed in S32 since the
+    // last send: they are meant to go)
+    list += aqgcZonesFromDroneOutlines(list);
     int recovered = 0;
-    for (const QString& key : aqgcDroneOutlinesMissing(list)) {
-        QVariantList path;
-        const QStringList parts = key.split(QLatin1Char(';'), Qt::SkipEmptyParts);
-        QList<QGeoCoordinate> coords;
-        for (const QString& part : parts) {
-            const QStringList ll = part.split(QLatin1Char(','));
-            if (ll.size() != 2) continue;
-            const QGeoCoordinate c(ll.at(0).toDouble(), ll.at(1).toDouble());
-            coords << c;
-            path << QVariant::fromValue(c);
-        }
-        if (path.size() < 3) continue;
-        // name and height band as sent; an older app kept only the outline: all heights (the fence blocks it whole)
-        QString name;
-        double floor = 0, ceiling = 10000;
-        for (const QJsonValue& v : sent) {
-            const QJsonObject o = v.toObject();
-            QList<QGeoCoordinate> sp;
-            for (const QJsonValue& pt : o.value("path").toArray()) sp << QGeoCoordinate(pt.toArray().at(0).toDouble(), pt.toArray().at(1).toDouble());
-            if (sp.size() == coords.size() && _fenceOutlineNear(sp, key)) {
-                name = o.value("name").toString(); floor = o.value("floor").toDouble(); ceiling = o.value("ceiling").toDouble();
-                break;
-            }
-        }
-        ++recovered;
-        QVariantMap z;
-        z["name"]         = name.isEmpty() ? tr("Recovered zone %1").arg(recovered) : name;
-        z["noEntry"]      = true;
-        z["warnDistance"] = 30.0;
-        z["floor"]        = floor;
-        z["ceiling"]      = ceiling;
-        z["path"]         = path;
-        list << z;
+    for (const QVariant& zv : list) if (zv.toMap().value("recovered").toBool()) ++recovered;
+    if (!_writeMyZones(list)) {
+        if (!aside.isEmpty() && !QFile::exists(file)) QFile::rename(aside, file);   // nothing changed
+        return -1;
     }
-    if (!_writeMyZones(list)) return -1;   // a failed write keeps a pending copy (_myZonesCopyTo) blocking
     return _myZonesReadError ? -1 : recovered;
 }
 
