@@ -130,14 +130,18 @@ Item {
         // A file opened before put its own fence / rally points into the plan, and they stayed for the new plan: S39
         // said "stay as they are" and Send replaced the drone's with the old file's (code review 10 #14). Read the
         // drone's again (S39 waits while it reads: plan.syncInProgress).
-        if (!_plan.offline && droneGeo) {
-            var v = _plan.managerVehicle
-            if (v && v.initialConnectComplete) {
-                _plan.geoFenceController.loadFromVehicle()
-                _plan.rallyPointController.loadFromVehicle()
+        // droneGeo is cleared only when the read really starts: otherwise the file's fence stays in the plan and S39
+        // must keep saying that Send replaces the drone's (code review 10 high, nit)
+        if (_plan.offline) {
+            droneGeo = null
+        } else if (droneGeo) {
+            var v = _plan.managerVehicle, f = _plan.geoFenceController, r = _plan.rallyPointController
+            if (v && v.initialConnectComplete && !_plan.syncInProgress) {
+                if (f && f.supported) f.loadFromVehicle()
+                if (r && r.supported) r.loadFromVehicle()
+                droneGeo = null
             }
         }
-        droneGeo = null
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
 
@@ -229,6 +233,12 @@ Item {
     // With a drone, opening a .plan file also replaces the drone's fence and rally points in the plan with the file's
     // (often none) and Send uploads them: what the drone had is noted so S39 can say what Send replaces (code review 8 #3)
     property var droneGeo: null
+    // what the drone has changes with a send that worked or another drone: the counts noted before are not the
+    // drone's any more (code review 10 high #3)
+    Connections {
+        target: wiz._plan
+        function onManagerVehicleChanged() { wiz.droneGeo = null }
+    }
     function _geoCounts() {
         var f = _plan.geoFenceController, r = _plan.rallyPointController
         return { areas: f ? f.polygons.count + f.circles.count : 0, rally: r ? r.points.count : 0 }
@@ -802,6 +812,7 @@ Item {
         routeHeight: wiz._routeHeight
         maxAlt: wiz._maxAlt
         droneGeo: wiz.droneGeo
+        onPlanSent: wiz.droneGeo = null
     }
 
     //------------------------------------------------------------------ S24 saved missions

@@ -16,6 +16,7 @@ SPanel {
     property real routeHeight: NaN      // S23: highest waypoint (instead of the survey height)
     property real maxAlt: 120
     property var  droneGeo: null        // the drone's fence areas / rally points before a .plan file replaced them (round 8 #3)
+    signal planSent()                   // mission, fence and rally points all confirmed by the drone
     readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
                                         rally: plan && plan.rallyPointController ? plan.rallyPointController.points.count : 0 })
     readonly property bool _geoReplaced: !!droneGeo && vs.connected && (droneGeo.areas !== _planGeo.areas || droneGeo.rally !== _planGeo.rally)
@@ -208,13 +209,20 @@ SPanel {
         return r
     }
     // DO_JUMP loops: the core battery estimate flies every item once (code review 10 #16)
-    readonly property var _jumps: { _mission ? _mission.visualItems.count : 0; return MissionInfo.jumpInfo(_mission) }
+    // Rally points read from the drone (no file opened since, drone online) were not set in this plan: a Simple pilot
+    // cannot change them, and Send gives them back unchanged, so they are a caution, not a block (code review 10 high #2)
+    readonly property bool _rallyFromDrone: !!vs && vs.connected && !droneGeo && !!plan && !plan.offline
+    // missionParam() has no change signal: computed again each time S39 opens (edits happen while it is hidden;
+    // code review 10 high #5)
+    property int _openCount: 0
+    readonly property var _jumps: { _openCount; _mission ? _mission.visualItems.count : 0; return MissionInfo.jumpInfo(_mission) }
     // level: 0 ok, 1 caution, 2 blocked
     readonly property var _checks: [
-        { lvl: _alt > maxAlt || _altNotHome || _structTop >= 0 || _rallyHigh.n > 0 ? 2 : 0, t: qsTr("Height"),
+        { lvl: _alt > maxAlt || _altNotHome || _structTop >= 0 || (_rallyHigh.n > 0 && !_rallyFromDrone) ? 2 : _rallyHigh.n > 0 ? 1 : 0, t: qsTr("Height"),
           d: _altNotHome ? qsTr("Heights in this plan are not above home (set in the plan file). Make the plan again in the app.")
-           : _rallyHigh.n > 0 ? qsTr("Rally point %1 is at %2, above the limit %3. Lower it in the mission editor (Rally).").arg(_rallyHigh.n).arg(SimpleTheme.vText(_rallyHigh.m)).arg(SimpleTheme.vText(maxAlt))
+           : _rallyHigh.n > 0 && !_rallyFromDrone ? qsTr("Rally point %1 of this plan is at %2, above the limit %3. Lower it in the plan file or in Advanced mode (mission editor › Rally).").arg(_rallyHigh.n).arg(SimpleTheme.vText(_rallyHigh.m)).arg(SimpleTheme.vText(maxAlt))
            : _structTop >= 0 ? qsTr("Take-off or the way in and out is below the top of the structure (%1). Change Top height to raise them.").arg(SimpleTheme.vText(_structTop))
+           : _alt <= maxAlt && _rallyHigh.n > 0 ? qsTr("The drone's rally point %1 is at %2, above the limit %3: a return there climbs to it. Check it in Advanced mode (mission editor › Rally).").arg(_rallyHigh.n).arg(SimpleTheme.vText(_rallyHigh.m)).arg(SimpleTheme.vText(maxAlt))
            : qsTr("%1 (limit %2)").arg(SimpleTheme.vText(_alt)).arg(SimpleTheme.vText(maxAlt)) },
         { lvl: !_home ? 1 : _maxDist > _distLimit ? (_fenceOn ? 2 : 1) : 0, t: qsTr("Distance"),
           d: !_home ? qsTr("Home is not known yet: the distance is not checked — wait for the drone's GPS")
@@ -273,7 +281,7 @@ SPanel {
     }
     readonly property bool _blocked: { if (_notReady) return true; for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
 
-    onVisibleChanged: if (visible) { if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
+    onVisibleChanged: if (visible) { _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
         target: chk.plan
         function onSendPlanComplete(missionError, fenceError, rallyError) {
@@ -282,6 +290,7 @@ SPanel {
             if (missionError) { chk._sendFailed = true; return }
             chk._partFailed = fenceError ? "fence" : rallyError ? "rally" : ""
             chk._sent = chk._partFailed === ""
+            if (chk._sent) chk.planSent()
         }
         // the chain stopped without a result (e.g. the link went away): never "Sent"
         function onSyncInProgressChanged() { if (chk._sending && chk.plan && !chk.plan.syncInProgress) noResult.restart() }
