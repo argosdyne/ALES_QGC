@@ -21,6 +21,10 @@ Findings outside this scope are not fixed as important; they are rated lower or 
 - **Forged packets:** the radio-link threat is handled only within MAVLink 2 signing. In scope: gaps in the signing
   rules themselves (a message that must be signed but is accepted unsigned, key handling, pairing). Out of scope: other
   forgery paths when signing is off, or attacks that do not go through the drone link.
+- **Known issue (user 2026-12-08, code review 10 high-4):** after a drone's link is lost, a drone with another system id
+  (drone swap, or SYSID_THISMAV changed) is refused with the "one drone at a time" toast until the app restarts (the
+  lost Vehicle is never removed; MultiVehicleManager refuses while `_vehicles` is not empty). Kept as is: workaround =
+  restart the app after a drone swap. Not reported as a finding again.
 
 ## 1. Flight-affecting control without an armed lock
 

@@ -126,6 +126,8 @@ Reply to the user in Korean unless they write in English.
   S03 take-off has four height presets + slide (the stepper is not in v1.2). Satellite/hybrid map darkened 28 % and the
   home point purple `#a688ff` (core, Simple mode only). Korean term for mission = **미션** (user 2026-12-03; every 임무
   in the Korean translations was replaced, 임무장비 = payload equipment stays). Use 미션 in new Korean strings.
+- Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
+  until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
   that was read from the drone (geoState "drone") is an orange caution and Send stays allowed (Send gives it back
   unchanged; Simple has no rally editor); a rally point from a file or from an unconfirmed read is red and blocks Send.
