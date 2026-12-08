@@ -180,6 +180,7 @@
         <file alias="SimpleMissionEditor.qml">res/Simple/SimpleMissionEditor.qml</file>
         <file alias="SimplePayloadSettings.qml">res/Simple/SimplePayloadSettings.qml</file>
         <file alias="SimplePlanCheck.qml">res/Simple/SimplePlanCheck.qml</file>
+        <file alias="SimpleGeoSource.qml">res/Simple/SimpleGeoSource.qml</file>
         <file alias="SimplePlanWizard.qml">res/Simple/SimplePlanWizard.qml</file>
         <file alias="SimplePreflightSheet.qml">res/Simple/SimplePreflightSheet.qml</file>
         <file alias="SimpleRoot.qml">res/Simple/SimpleRoot.qml</file>

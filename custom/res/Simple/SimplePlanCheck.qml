@@ -19,6 +19,7 @@ SPanel {
     signal planSent()                   // mission, fence and rally points all confirmed by the drone
     signal rereadRequested()            // read the drone's fence and rally points again
     property string geoState: ""        // SimplePlanWizard.geoState: drone | file | reading | failed | offline
+    property bool   rereadBusy: false   // a read again asked while the plan syncs: it starts when the sync ends
     readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
                                         rally: plan && plan.rallyPointController ? plan.rallyPointController.points.count : 0 })
     readonly property bool _geoReplaced: !!droneGeo && vs.connected && (droneGeo.areas !== _planGeo.areas || droneGeo.rally !== _planGeo.rally)
@@ -251,9 +252,10 @@ SPanel {
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
         { lvl: _myZonesUnread || (vs.connected && (geoState === "failed" || geoState === "reading")) ? 2 : _geoReplaced || (vs.connected && geoState === "file" && !droneGeo) ? 1 : 0,
-          t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && geoState === "failed" ? "reread" : "",
+          t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading") ? "reread" : "",
           d: _myZonesUnread ? qsTr("The My zones file cannot be read (or its folder is missing), so the “do not enter” zones cannot go into the fence. Repair it on the My zones page, or check the folder in Settings › Data & logs.")
-           : vs.connected && geoState === "reading" ? qsTr("Reading the drone's fence and rally points…")
+           : vs.connected && rereadBusy && (geoState === "failed" || geoState === "reading") ? qsTr("Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.")
+           : vs.connected && geoState === "reading" ? qsTr("Reading the drone's fence and rally points… Tap the row to read them again.")
            : vs.connected && geoState === "failed" ? qsTr("The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.")
            : _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
                             .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)

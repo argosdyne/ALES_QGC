@@ -49,6 +49,7 @@ SimpleMoreSheet 1.0 SimpleMoreSheet.qml
 SimpleMissionEditor 1.0 SimpleMissionEditor.qml
 SimplePayloadSettings 1.0 SimplePayloadSettings.qml
 SimplePlanCheck 1.0 SimplePlanCheck.qml
+SimpleGeoSource 1.0 SimpleGeoSource.qml
 SimplePlanWizard 1.0 SimplePlanWizard.qml
 SimplePreflightSheet 1.0 SimplePreflightSheet.qml
 SimpleRoot 1.0 SimpleRoot.qml
