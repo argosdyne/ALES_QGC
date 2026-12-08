@@ -130,17 +130,12 @@ Item {
         // A file opened before put its own fence / rally points into the plan, and they stayed for the new plan: S39
         // said "stay as they are" and Send replaced the drone's with the old file's (code review 10 #14). Read the
         // drone's again (S39 waits while it reads: plan.syncInProgress).
-        // droneGeo is cleared only when the read really starts: otherwise the file's fence stays in the plan and S39
-        // must keep saying that Send replaces the drone's (code review 10 high, nit)
+        // The plan's fence / rally points are the drone's only after a read that worked (geoSource below); a file's
+        // stay "file" until the read is done (code review 10 high-2 #1)
         if (_plan.offline) {
-            droneGeo = null
-        } else if (droneGeo) {
-            var v = _plan.managerVehicle, f = _plan.geoFenceController, r = _plan.rallyPointController
-            if (v && v.initialConnectComplete && !_plan.syncInProgress) {
-                if (f && f.supported) f.loadFromVehicle()
-                if (r && r.supported) r.loadFromVehicle()
-                droneGeo = null
-            }
+            droneGeo = null; geoSource = ""
+        } else if (geoSource === "file" || geoSource === "failed") {
+            _rereadGeo()
         }
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
@@ -233,11 +228,42 @@ Item {
     // With a drone, opening a .plan file also replaces the drone's fence and rally points in the plan with the file's
     // (often none) and Send uploads them: what the drone had is noted so S39 can say what Send replaces (code review 8 #3)
     property var droneGeo: null
-    // what the drone has changes with a send that worked or another drone: the counts noted before are not the
-    // drone's any more (code review 10 high #3)
+    // Where the plan's fence and rally points come from (code review 10 high-2 #1 #2): it is said, not guessed from
+    // droneGeo, and a link drop or reconnect does not change it.
+    //   ""        as the app read them from the drone at connect (failed reads: fenceRead / rallyRead)
+    //   "file"    a .plan file put its own into the plan; Send replaces the drone's
+    //   "reading" New plan reads the drone's again; "failed" that read failed (an empty list is not the drone's)
+    property string geoSource: ""
+    property string fenceRead: ""       // "" | "ok" | "failed": the last fence read from the drone
+    property string rallyRead: ""
+    property int    _geoPending: 0
+    readonly property string geoState: _plan.offline ? "offline"
+                                     : geoSource !== "" ? geoSource
+                                     : fenceRead === "failed" || rallyRead === "failed" ? "failed" : "drone"
+    function _rereadGeo() {
+        var v = _plan.managerVehicle, f = _plan.geoFenceController, r = _plan.rallyPointController
+        if (!v || !v.initialConnectComplete || _plan.syncInProgress) return false
+        _geoPending = (f && f.supported ? 1 : 0) + (r && r.supported ? 1 : 0)
+        if (_geoPending === 0) { geoSource = ""; droneGeo = null; return true }
+        geoSource = "reading"
+        if (f && f.supported) f.loadFromVehicle()
+        if (r && r.supported) r.loadFromVehicle()
+        return true
+    }
+    function _geoLoaded(which, ok) {
+        if (which === "fence") fenceRead = ok ? "ok" : "failed"; else rallyRead = ok ? "ok" : "failed"
+        if (geoSource === "reading" && --_geoPending <= 0) {
+            geoSource = fenceRead === "failed" || rallyRead === "failed" ? "failed" : ""
+            if (geoSource === "") droneGeo = null
+        }
+    }
     Connections {
-        target: wiz._plan
-        function onManagerVehicleChanged() { wiz.droneGeo = null }
+        target: wiz._plan ? wiz._plan.geoFenceController : null
+        function onLoadComplete() { if (wiz.geoSource !== "file") wiz._geoLoaded("fence", wiz._plan.geoFenceController.lastLoadSucceeded()) }
+    }
+    Connections {
+        target: wiz._plan ? wiz._plan.rallyPointController : null
+        function onLoadComplete() { if (wiz.geoSource !== "file") wiz._geoLoaded("rally", wiz._plan.rallyPointController.lastLoadSucceeded()) }
     }
     function _geoCounts() {
         var f = _plan.geoFenceController, r = _plan.rallyPointController
@@ -245,8 +271,11 @@ Item {
     }
     function openFile(path) {
         _newPlanFrom = ""
-        // the drone's own counts: a second file is compared with the drone, not with the first file (code review 10 #14)
-        if (!droneGeo) droneGeo = _plan.offline ? null : _geoCounts()
+        // the drone's own counts, only while the plan holds the drone's (a second file is compared with the drone,
+        // not with the first file; code review 10 #14)
+        if (geoState === "drone") droneGeo = _geoCounts()
+        else if (geoState !== "file") droneGeo = null
+        geoSource = "file"
         _plan.loadFromFile(path)
         _plan.fitViewportToItems()
         _routeToEditor()
@@ -812,7 +841,9 @@ Item {
         routeHeight: wiz._routeHeight
         maxAlt: wiz._maxAlt
         droneGeo: wiz.droneGeo
-        onPlanSent: wiz.droneGeo = null
+        geoState: wiz.geoState
+        onPlanSent: { wiz.geoSource = ""; wiz.fenceRead = "ok"; wiz.rallyRead = "ok"; wiz.droneGeo = null }
+        onRereadRequested: wiz._rereadGeo()
     }
 
     //------------------------------------------------------------------ S24 saved missions
