@@ -129,11 +129,12 @@ Reply to the user in Korean unless they write in English.
   home point purple `#a688ff` (core, Simple mode only). Korean term for mission = **미션** (user 2026-12-03; every 임무
   in the Korean translations was replaced, 임무장비 = payload equipment stays). Use 미션 in new Korean strings.
 - Tether climbs and missions (user 2026-12-09, reviews 2026-12-09 (11)-(12)): in the Tether profile (+ SAFE-T station on)
-  every climb (Height +, S38, RTL / Smart RTL / AutoRTL) is off and **Go here is off entirely** (a Go here in progress stops,
-  Continue / Go around refused) while the station does not answer or the cable is at 90 % of its length alarm
+  every climb (Height +, S38, Follow) is off and **Go here is off entirely** (a Go here in progress stops: cable lock at once,
+  silent station after 3 s; Continue / Go around refused) while the station does not answer or the cable is at 90 % of its
+  length alarm; **return home (RTL / Smart RTL / To station) stays allowed** as the escape path (user 2026-12-10)
   (`SimpleTetherCard.heightUpBlocked` / `heightUpBlockKind`; lowering and landing stay). The length alarm is kept per station
-  address (`SimpleVehicleState.tetherLengthAlarm`; the station refuses reads while armed / flying / > 200 W); unknown =
-  caution. A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
+  address (`SimpleVehicleState.tetherLengthAlarm`, used until the station gives it again; the station refuses reads while
+  armed / flying / > 200 W); unknown or 0 = caution. A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
   the tether: always while a tethered drone flies; on the ground when power goes up the cable (W > 0) or the station does
   not answer (`SimpleVehicleState.tetherMissionBlock`: Start, Resume, S122, S92 Continue, S79 Auto / AutoRTL). The card
   shows station values only while it answers; the cable lock keeps the last known cable (hasMonitoring stays true until
