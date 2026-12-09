@@ -17,6 +17,9 @@ Popup {
     // locked: a running step that only the sheet's own buttons may end (e.g. CompassMot): Esc, the Android Back key and
     // taps outside do not close it, and Back / Esc are swallowed so they do not reach the window (code review 2026-12-04)
     property bool   locked: false
+    // ✕ at the right end of the title row (Figma S84 / S85 / S89 pattern, bug #41561): the same as Esc / Back, so a sheet
+    // that must not close by Esc is `locked` (no ✕ then)
+    property bool   closable: true
     default property alias content: body.data
     readonly property real innerWidth: width - leftPadding - rightPadding
 
@@ -48,7 +51,23 @@ Popup {
             id: sheetCol
             width: sh.innerWidth
             spacing: SimpleTheme.px(16)
-            SText { width: parent.width; text: sh.title; size: 36; bold: true; wrapMode: Text.WordWrap }
+            Item {
+                width: parent.width
+                height: Math.max(titleText.height, closeBtn.visible ? closeBtn.height : 0)
+                SText { id: titleText; width: parent.width - (closeBtn.visible ? closeBtn.width + SimpleTheme.px(16) : 0)
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: sh.title; size: 36; bold: true; wrapMode: Text.WordWrap }
+                SRoundIconButton {
+                    id: closeBtn
+                    objectName: "sheetClose"
+                    visible: sh.closable && !sh.locked
+                    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                    designWidth: 56; designHeight: 56; iconSize: 32
+                    radius: SimpleTheme.px(12)      // v1.2 close button (as SPanel)
+                    icon: "close"
+                    onClicked: sh.close()
+                }
+            }
             Row {
                 visible: sh.steps > 0
                 spacing: SimpleTheme.px(10)

@@ -148,7 +148,8 @@ Item {
         id: advPanel
         objectName: "advancedPanel"
         visible: drawer.advancedOpen && drawer._adv
-        closable: false
+        // ✕ hides the panel, the menu stays (Figma S44, bug #41561)
+        onCloseRequested: drawer.advancedOpen = false
         x: panel.x + panel.width + SimpleTheme.px(28)
         y: panel.y + SimpleTheme.px(26)
         width: SimpleTheme.px(634)
