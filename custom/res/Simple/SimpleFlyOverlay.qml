@@ -209,7 +209,7 @@ Item {
 
     // v1.2 Back in the status strip: closes what is open over the fly screen, newest first; the video as main view
     // goes back to the map
-    readonly property bool canGoBack: payloadsOpen || cameraOpen || rail.expanded || tapCoord.isValid
+    readonly property bool canGoBack: payloadsOpen || cameraOpen || (rail.visible && rail.expanded) || tapCoord.isValid
                                       || mapControls.layersOpen || mapControls.tappedZones.length > 0 || videoMain
     function goBack() {
         if (tapCoord.isValid)                       closeTapMenu()
@@ -217,7 +217,7 @@ Item {
         else if (mapControls.layersOpen)            mapControls.layersOpen = false
         else if (payloadsOpen)                      payloadsOpen = false
         else if (cameraOpen)                        cameraOpen = false
-        else if (rail.expanded)                     rail.expanded = false
+        else if (rail.visible && rail.expanded)    rail.expanded = false     // hidden while S25 / S29 are open
         else if (videoMain && typeof flightView !== "undefined") flightView.simpleShowMap()
     }
 
