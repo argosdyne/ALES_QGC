@@ -937,6 +937,14 @@
         <source>Cable near its limit (last %1 of %2 m)</source>
         <translation>ケーブルが上限に近づいています（最終値 %1 / %2 m）</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>「ここへ飛行」はオフです：テザーステーションが応答しません。</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>「ここへ飛行」はオフです：テザーケーブルが上限に近づいています。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -3271,6 +3279,10 @@
         <source>Missions are off while the drone is on the tether (ground power delivered).</source>
         <translation>機体がテザーに接続中のためミッションはオフです（地上電源供給中）。</translation>
     </message>
+    <message>
+        <source>Missions are off while a tethered drone flies.</source>
+        <translation>テザー機の飛行中はミッションはオフです。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -4934,6 +4946,18 @@
         <source>Choose a point closer to the station.</source>
         <translation>ステーションに近い地点を選んでください。</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>「ここへ飛行」はオフです：テザーステーションが応答しません。</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>「ここへ飛行」はオフです：テザーケーブルが上限に近づいています。</translation>
+    </message>
+    <message>
+        <source>Lower the drone or land until it clears.</source>
+        <translation>解消するまで機体を下げるか着陸してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -5429,6 +5453,10 @@
     <message>
         <source>Climbing is off: the tether cable is near its limit.</source>
         <translation>上昇はオフです：テザーケーブルが上限に近づいています。</translation>
+    </message>
+    <message>
+        <source>limit unknown</source>
+        <translation>上限不明</translation>
     </message>
 </context>
 <context>

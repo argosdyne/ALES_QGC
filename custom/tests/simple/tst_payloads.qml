@@ -70,7 +70,9 @@ TestCase {
 
     Component { id: panelComp; SimplePayloadPanel { visible: false } }
     Component { id: cardComp;  SimpleTetherCard { visible: false } }
-    QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80; property string batteryTime: "" }
+    QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80; property string batteryTime: ""
+                property bool tethered: true; property bool armed: false; property bool flying: false
+                property real tetherLengthAlarm: NaN }
     Component { id: barComp;   STelemetryBar { visible: false; tether: station } }
     Component { id: holdComp;  SHoldButton { width: 300; holdMs: 300; text: "Hold" } }
     SignalSpy { id: spy }
@@ -136,6 +138,7 @@ TestCase {
         station.hasMonitoring = true; station.connected = true; station.frameVersionDetected = true
         station.powerOn = true; station.powerWatts = 1200
         station.noReply = false; station.alarmActive = false; station.stationSettings = null; station.cableLength = 40.5
+        cardVs.armed = false; cardVs.flying = false; cardVs.tetherLengthAlarm = NaN
     }
     // #317: torque in 0–10 steps; the shown step is a reference (set value, else applied value on Extended V1)
     function test_tether_torque_steps_follow_set_value() {
@@ -239,6 +242,7 @@ TestCase {
     // alarm without monitoring is not a current danger
     function test_tether_card_climb_reason_reask_old_alarm() {
         resetStation(); station.stationSettings = null
+        station.powerWatts = 100        // the station allows reads up to 200 W (on the ground, motors off)
         var r0 = station.reads
         var c = createTemporaryObject(cardComp, root, { vs: cardVs })
         compare(station.reads, r0 + 1, "asked once when connected without a length alarm")
@@ -254,9 +258,28 @@ TestCase {
         station.stationSettings = { lengthAlarm: 100 }
         station.connected = false; station.connected = true
         compare(station.reads, r0 + 2)
+        // armed / flying: the station refuses reads, so the card does not ask (no endless refusals, review (13))
+        station.stationSettings = null; cardVs.armed = true
+        station.connected = false; station.connected = true
+        compare(station.reads, r0 + 2, "no read while armed")
+        cardVs.armed = false
         // alarm left from the last session, no monitoring yet: not shown as a current danger
         station.hasMonitoring = false; station.connected = false; station.alarmActive = true
         verify(c.statusLevel !== "danger"); compare(c.chipText, "No data")
+        resetStation()
+    }
+    // review 2026-12-09 (13): the remembered length alarm keeps the cable lock; unknown = caution on the card;
+    // lock kind for the tap menu (Go here off)
+    function test_tether_card_remembered_and_unknown_limit() {
+        resetStation(); station.stationSettings = null; station.cableLength = 95
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        verify(isNaN(c.lengthAlarm))
+        compare(c.rows[0].v, "95 m / limit unknown"); compare(c.rows[0].c, "warn")
+        compare(c.heightUpBlockKind, "")
+        cardVs.tetherLengthAlarm = 100                  // read on the ground earlier, kept by SimpleVehicleState
+        compare(c.lengthAlarm, 100); compare(c.heightUpBlockKind, "cable"); compare(c.heightUpBlocked, true)
+        station.connected = false; station.noReply = true
+        compare(c.heightUpBlockKind, "silent")
         resetStation()
     }
     // the telemetry bar shows no stale station values as current (review 2026-12-09 (11), pre_existing)

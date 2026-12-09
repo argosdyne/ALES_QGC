@@ -106,9 +106,14 @@ Rectangle {
     function vDist(m) { return isFinite(m) ? Math.round(_units.metersToAppSettingsVerticalDistanceUnits(m)) + " " + _units.appSettingsVerticalDistanceUnitsString : "—" }
 
     function stop()     { if (_guided) _guided.executeAction(_guided.actionPause, null, 0, false) }
-    function resume()   { _forgetAnswer(); _expectAnswer(); if (_guided) _guided.executeAction(_guided.actionContinueGoTo, { map: map, vehicle: vehicle, coordinate: target }, 0, false) }
+    // tether lock: Continue / Go around are refused with this text (user 2026-12-09, review (13))
+    property string blockedText: ""
+    signal blocked(string reason)
+    function resume()   { if (blockedText !== "") { blocked(blockedText); return }
+                          _forgetAnswer(); _expectAnswer(); if (_guided) _guided.executeAction(_guided.actionContinueGoTo, { map: map, vehicle: vehicle, coordinate: target }, 0, false) }
     // obstacle "Go around": send the same target again; the drone's own avoidance (BendyRuler / Dijkstra) finds the way
     function goAround() {
+        if (blockedText !== "") { blocked(blockedText); return }
         if (!_guided || !target.isValid) return
         _forgetAnswer(); _expectAnswer()
         _guided.executeAction(_guided.actionGoto, { coordinate: target, vehicle: vehicle, map: map,

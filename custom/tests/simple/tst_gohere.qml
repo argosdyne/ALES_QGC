@@ -246,15 +246,32 @@ TestCase {
         s.climbBlockedText = ""
         compare(s._maxD, 120)
     }
-    function test_gohere_climb_blocked() {
-        var sh = createTemporaryObject(goComp, root, { vehicle: veh, coordinate: veh.coordinate.atDistanceAndAzimuth(300, 0),
-                                                       climbBlockedText: "Climbing is off" })
-        compare(Math.round(sh._maxM), 47)
-        verify(sh.heightM <= 47)
+    // user 2026-12-09 (review (13)): no Go here at all while the tether lock is on (station silent / cable at its limit)
+    function test_gohere_off_while_tether_locked() {
+        var m = createTemporaryObject(menuComp, root, { vs: vsd, coordinate: veh.coordinate.atDistanceAndAzimuth(50, 90) })
+        m.tetherLockKind = "silent"
+        verify(m.goHereBlock.red)
+        compare(m.goHereBlock.text, "Go here is off: the tether station does not answer.")
+        m.tetherLockKind = "cable"
+        compare(m.goHereBlock.text, "Go here is off: the tether cable is near its limit.")
+        var sh = createTemporaryObject(goComp, root, { vehicle: veh, coordinate: m.coordinate, recheck: m.goHereBlockNow })
         var sp = createTemporaryObject(spyComp, root, { target: sh, signalName: "refused" })
-        sh.heightM = 60                 // e.g. chosen just before the lock came on
         sh.send()
-        compare(sp.count, 1, "a climb is refused at the send"); compare(sp.signalArguments[0][0], "Climbing is off")
+        compare(sp.count, 1, "refused again at the slide")
+        m.tetherLockKind = ""
+    }
+    // the climb cap is taken when the lock comes on, not from every altitude update (review (13) nit), and is the
+    // current height even below the minimum
+    function test_alt_climb_cap_snapshot() {
+        var s = createTemporaryObject(altComp, root, { vehicle: veh })
+        s.visible = false; s.visible = true
+        s.climbBlockedText = "Climbing is off"
+        compare(s._maxD, 47)
+        veh.altitudeRelative.rawValue = 46.6
+        compare(s._maxD, 47, "altitude noise does not lower the cap")
+        veh.altitudeRelative.rawValue = 1; s.climbBlockedText = ""; s.climbBlockedText = "Climbing is off"
+        verify(s.targetD <= 1, "below the minimum: no climb to the minimum (" + s.targetD + ")")
+        veh.altitudeRelative.rawValue = 47
     }
 
     // ---- round 5 #12: the drone's altitude fence lowers the maximum (FENCE_ALT_MAX - FENCE_MARGIN)

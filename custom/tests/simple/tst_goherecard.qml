@@ -50,6 +50,15 @@ TestCase {
         refused = createTemporaryObject(spyComp, tc, { target: card, signalName: "refused" })
     }
 
+    // user 2026-12-09 (review (13)): Continue and Go around are refused while the tether lock is on
+    function test_continue_and_go_around_refused_when_locked() {
+        var bl = createTemporaryObject(spyComp, tc, { target: card, signalName: "blocked" })
+        card.blockedText = "Go here is off: the tether station does not answer."
+        card.resume();   compare(bl.count, 1); compare(bl.signalArguments[0][0], card.blockedText)
+        card.goAround(); compare(bl.count, 2)
+        card.blockedText = ""
+        card.resume();   compare(bl.count, 2)
+    }
     function test_answer_before_active_is_used() {
         veh.gotoLocationResult(1)                  // ACK handled inside executeAction (nested event loop)
         mapd.gotoProgressActive = true             // completeGotoSelection afterwards

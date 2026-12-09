@@ -26,7 +26,12 @@ SPanel {
     // review 2026-12-09 (12)): the maximum is the current height
     property string climbBlockedText: ""
     readonly property real _baseMaxM: isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
-    readonly property real _maxM:  climbBlockedText !== "" && isFinite(_nowM) ? Math.min(_baseMaxM, Math.max(_minM, _nowM)) : _baseMaxM
+    // the cap is the height when the lock came on / the sheet opened, not every telemetry update (altitude noise must
+    // not lower the chosen height; review 2026-12-09 (13))
+    property real _lockCapM: NaN
+    function _takeCap() { _lockCapM = climbBlockedText !== "" && isFinite(_nowM) ? _nowM : NaN }
+    onClimbBlockedTextChanged: _takeCap()        // a lower cap lowers the chosen height (on_MaxDChanged)
+    readonly property real _maxM:  isFinite(_lockCapM) ? Math.min(_baseMaxM, _lockCapM) : _baseMaxM
     readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
     readonly property string _vu:  _units.appSettingsVerticalDistanceUnitsString
     readonly property bool  _metric: _vu === "m"
@@ -42,6 +47,7 @@ SPanel {
     function _set(d) {
         if (!isFinite(d)) d = isFinite(targetD) ? targetD : _minD
         d = Math.max(_minD, Math.min(_maxD, d))
+        if (isFinite(_lockCapM)) d = Math.min(_maxD, d)       // locked below the minimum: no climb to the minimum
         targetM = _toM(d)
     }
     function _step(dir) {
@@ -58,7 +64,8 @@ SPanel {
     // start at the current height (rounded); called when the sheet opens
     function _init() {
         slider.reset()
-        targetM = isFinite(_nowM) ? _toM(Math.max(_minD, Math.min(_maxD, Math.round(_toDisp(_nowM))))) : _minM
+        _takeCap()
+        if (isFinite(_nowM)) _set(Math.round(_toDisp(_nowM))); else targetM = _minM
     }
     onVisibleChanged: if (visible) _init()
     Component.onCompleted: _init()

@@ -64,6 +64,8 @@ Item {
     // red = refused for safety: every failed check is listed with what to do (Tuleap bugs #36984, #36986), as
     // reasons [{ text, action }]; text = the first reason. The Go here sheet runs the same checks again when the slide
     // completes (Tuleap bug #36993).
+    // tether lock (SimpleTetherCard.heightUpBlockKind): "silent" / "cable" = no Go here at all (user 2026-12-09, review (13))
+    property string tetherLockKind: ""
     readonly property var goHereBlock: goHereBlockNow()
     function goHereBlockNow() {
         if (!vs || !vs.present)             return { text: qsTr("No drone connected"), red: false, reasons: [] }
@@ -75,6 +77,10 @@ Item {
         if (!_guided || !_guided.showGotoLocation) return { text: qsTr("Not available now"), red: false, reasons: [] }
         if (!_valid || !_vehPos)            return { text: qsTr("Drone position unknown"), red: false, reasons: [] }
         var r = []
+        if (tetherLockKind !== "")
+            r.push({ text: tetherLockKind === "silent" ? qsTr("Go here is off: the tether station does not answer.")
+                                                       : qsTr("Go here is off: the tether cable is near its limit."),
+                     action: qsTr("Lower the drone or land until it clears.") })
         if (_zm) {
             var here = _zm.zoneAt(coordinate)
             var hereBlocks = !!here && (here.zoneClass === 1 || here.noEntry)
@@ -97,8 +103,7 @@ Item {
         // a tethered drone is held by its cable from the station at the take-off point: the cable to the target (at the
         // present height) must stay within the station's cable length alarm; unknown length = no Go here (code review 8 #10)
         if (vs.tethered) {
-            var st = vs.tetherStation.stationSettings
-            var cable = st && st.lengthAlarm !== undefined ? Number(st.lengthAlarm) : NaN
+            var cable = vs.tetherLengthAlarm > 0 ? Number(vs.tetherLengthAlarm) : NaN      // live or kept (review (13))
             var home = _veh.homePosition
             var h = Math.max(0, Number(_veh.altitudeRelative.rawValue))
             var need = home && home.isValid && isFinite(h) ? Math.sqrt(Math.pow(home.distanceTo(coordinate), 2) + h * h) : NaN

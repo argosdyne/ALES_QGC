@@ -937,6 +937,14 @@
         <source>Cable near its limit (last %1 of %2 m)</source>
         <translation>纜線接近上限（最後數值 %1 / %2 m）</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>無法使用「飛往此處」：繫留站無回應。</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>無法使用「飛往此處」：繫留纜線接近上限。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -3271,6 +3279,10 @@
         <source>Missions are off while the drone is on the tether (ground power delivered).</source>
         <translation>無人機連接繫留時無法執行任務（地面電源供電中）。</translation>
     </message>
+    <message>
+        <source>Missions are off while a tethered drone flies.</source>
+        <translation>繫留無人機飛行時無法執行任務。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -4934,6 +4946,18 @@
         <source>Choose a point closer to the station.</source>
         <translation>請選擇離站台較近的位置。</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>無法使用「飛往此處」：繫留站無回應。</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>無法使用「飛往此處」：繫留纜線接近上限。</translation>
+    </message>
+    <message>
+        <source>Lower the drone or land until it clears.</source>
+        <translation>請降低無人機或降落，直到恢復。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -5429,6 +5453,10 @@
     <message>
         <source>Climbing is off: the tether cable is near its limit.</source>
         <translation>無法上升：繫留纜線接近上限。</translation>
+    </message>
+    <message>
+        <source>limit unknown</source>
+        <translation>上限未知</translation>
     </message>
 </context>
 <context>

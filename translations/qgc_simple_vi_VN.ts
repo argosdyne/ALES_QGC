@@ -937,6 +937,14 @@
         <source>Cable near its limit (last %1 of %2 m)</source>
         <translation>Cáp gần giới hạn (lần cuối %1 / %2 m)</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>Không thể dùng “Bay tới đây”: trạm tether không phản hồi.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>Không thể dùng “Bay tới đây”: cáp tether gần giới hạn.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -3271,6 +3279,10 @@
         <source>Missions are off while the drone is on the tether (ground power delivered).</source>
         <translation>Không thể chạy nhiệm vụ khi drone đang nối tether (đang cấp nguồn mặt đất).</translation>
     </message>
+    <message>
+        <source>Missions are off while a tethered drone flies.</source>
+        <translation>Không thể chạy nhiệm vụ khi drone tether đang bay.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -4934,6 +4946,18 @@
         <source>Choose a point closer to the station.</source>
         <translation>Chọn một điểm gần trạm hơn.</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>Không thể dùng “Bay tới đây”: trạm tether không phản hồi.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>Không thể dùng “Bay tới đây”: cáp tether gần giới hạn.</translation>
+    </message>
+    <message>
+        <source>Lower the drone or land until it clears.</source>
+        <translation>Hạ thấp drone hoặc hạ cánh cho đến khi khắc phục.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -5429,6 +5453,10 @@
     <message>
         <source>Climbing is off: the tether cable is near its limit.</source>
         <translation>Không thể bay lên: cáp tether gần giới hạn.</translation>
+    </message>
+    <message>
+        <source>limit unknown</source>
+        <translation>không rõ giới hạn</translation>
     </message>
 </context>
 <context>

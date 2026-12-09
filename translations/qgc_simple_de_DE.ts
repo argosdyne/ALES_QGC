@@ -938,6 +938,14 @@
         <source>Cable near its limit (last %1 of %2 m)</source>
         <translation>Kabel nahe am Limit (zuletzt %1 von %2 m)</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>„Hierhin fliegen“ ist aus: Die Tether-Station antwortet nicht.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>„Hierhin fliegen“ ist aus: Das Tether-Kabel ist nahe am Limit.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -3272,6 +3280,10 @@
         <source>Missions are off while the drone is on the tether (ground power delivered).</source>
         <translation>Missionen sind aus, solange die Drohne am Tether ist (Bodenstrom wird geliefert).</translation>
     </message>
+    <message>
+        <source>Missions are off while a tethered drone flies.</source>
+        <translation>Missionen sind aus, solange eine Drohne am Tether fliegt.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -4936,6 +4948,18 @@
         <source>Choose a point closer to the station.</source>
         <translation>Wählen Sie einen Punkt näher an der Station.</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>„Hierhin fliegen“ ist aus: Die Tether-Station antwortet nicht.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>„Hierhin fliegen“ ist aus: Das Tether-Kabel ist nahe am Limit.</translation>
+    </message>
+    <message>
+        <source>Lower the drone or land until it clears.</source>
+        <translation>Drohne absenken oder landen, bis es behoben ist.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -5431,6 +5455,10 @@
     <message>
         <source>Climbing is off: the tether cable is near its limit.</source>
         <translation>Steigen ist aus: Das Tether-Kabel ist nahe am Limit.</translation>
+    </message>
+    <message>
+        <source>limit unknown</source>
+        <translation>Limit unbekannt</translation>
     </message>
 </context>
 <context>

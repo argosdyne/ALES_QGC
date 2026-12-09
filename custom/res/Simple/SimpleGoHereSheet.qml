@@ -27,12 +27,7 @@ SPanel {
     // the drone's altitude fence lowers the maximum (SimpleVehicleState.fenceCeilingM; NaN = none; code review round 5 #12)
     property real fenceCeilingM: NaN
     readonly property real _appMaxM: Number(_fly.guidedMaximumAltitude.rawValue)
-    // tether: no climb while the station does not answer or the cable is at its limit (text = why; "" = free;
-    // review 2026-12-09 (12)): the maximum is the current height
-    property string climbBlockedText: ""
-    readonly property real _climbCapM: isFinite(_nowM) ? Math.max(_minM, _nowM) : _minM
-    readonly property real _baseMaxM: isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
-    readonly property real _maxM:   climbBlockedText !== "" ? Math.min(_baseMaxM, _climbCapM) : _baseMaxM
+    readonly property real _maxM:   isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
     readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
     readonly property real _nowM:   vehicle ? Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property real _homeAMSL: vehicle ? Number(vehicle.altitudeAMSL.rawValue) - Number(vehicle.altitudeRelative.rawValue) : NaN
@@ -80,8 +75,6 @@ SPanel {
                 return
             }
         }
-        // checked again at the slide: the lock may have come on after the height was chosen
-        if (climbBlockedText !== "" && heightM > _climbCapM + 0.5) { refused(climbBlockedText); return }
         var g = globals.guidedControllerFlyView
         if (!g || !_ok || !map) { sent(false); return }
         var h = Math.max(_minM, Math.min(_maxM, heightM))
@@ -118,10 +111,9 @@ SPanel {
                           .arg(Math.ceil(sheet._toDisp(sheet._minM))).arg(Math.floor(sheet._toDisp(sheet._maxM)) + " " + sheet._vu)
                 }
                 SText {
-                    visible: sheet._byFence && sheet.climbBlockedText === ""; size: 22; color: SimpleTheme.textSecondary
+                    visible: sheet._byFence; size: 22; color: SimpleTheme.textSecondary
                     text: qsTr("The drone's altitude fence limits the height to %1.").arg(Math.floor(sheet._toDisp(sheet._maxM)) + " " + sheet._vu)
                 }
-                SText { visible: sheet.climbBlockedText !== ""; size: 22; color: SimpleTheme.warn; text: sheet.climbBlockedText }
             }
         }
         SText {

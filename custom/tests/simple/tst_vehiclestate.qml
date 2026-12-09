@@ -184,6 +184,7 @@ TestCase {
         QtObject {
             property bool enabled: true; property bool connected: true; property bool hasMonitoring: true
             property bool powerOn: true; property bool noPower: false; property bool linkLost: false; property real powerWatts: 900
+            property string stationAddress: "192.0.2.1"; property int stationPort: 1; property var stationSettings: null
         }
     }
     function test_tether_profile() {
@@ -225,9 +226,29 @@ TestCase {
         compare(s.tetherMissionBlock, "Missions are off: the tether station does not answer.", "unknown = off")
         st.connected = true; st.hasMonitoring = false
         compare(s.tetherMissionBlock, "Missions are off: the tether station does not answer.")
+        // review 2026-12-09 (13), user: always off while a tethered drone flies (0 W = ground power lost, still on the cable)
+        st.connected = true; st.hasMonitoring = true; st.powerWatts = 0
+        v.armed = true; v.flying = true
+        compare(s.tetherMissionBlock, "Missions are off while a tethered drone flies.")
+        v.flying = false; v.armed = false
+        compare(s.tetherMissionBlock, "")
         st.hasMonitoring = true; st.enabled = false
         compare(s.tetherMissionBlock, "", "station switched off: classic rules")
         QGroundControl.corePlugin.settings.simpleProductProfile.rawValue = 0
+        QGroundControl.corePlugin.elistairStationManager = null
+    }
+    // review 2026-12-09 (13), user: the station's length alarm is kept per station (it cannot be read in flight)
+    function test_tether_length_alarm_remembered() {
+        var st = createTemporaryObject(stationComp, tc)
+        st.stationAddress = "192.0.2." + (Date.now() % 250); st.stationPort = 5000 + (Date.now() % 1000)
+        QGroundControl.corePlugin.elistairStationManager = st
+        verify(isNaN(s.tetherLengthAlarm), "never read: unknown")
+        st.stationSettings = { lengthAlarm: 120 }
+        compare(s.tetherLengthAlarm, 120)
+        st.stationSettings = null                       // reconnect / app restart: the manager cleared its settings
+        compare(s.tetherLengthAlarm, 120, "the last value read for this station")
+        st.stationPort = st.stationPort + 1             // another station: not its value
+        verify(isNaN(s.tetherLengthAlarm))
         QGroundControl.corePlugin.elistairStationManager = null
     }
     function test_no_battery() {

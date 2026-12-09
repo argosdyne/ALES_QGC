@@ -938,6 +938,14 @@
         <source>Cable near its limit (last %1 of %2 m)</source>
         <translation>Kablet nær sin grænse (sidst %1 af %2 m)</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>»Flyv hertil« er slået fra: tether-stationen svarer ikke.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>»Flyv hertil« er slået fra: tether-kablet er nær sin grænse.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -3272,6 +3280,10 @@
         <source>Missions are off while the drone is on the tether (ground power delivered).</source>
         <translation>Missioner er slået fra, mens dronen er på tether (jordstrøm leveres).</translation>
     </message>
+    <message>
+        <source>Missions are off while a tethered drone flies.</source>
+        <translation>Missioner er slået fra, mens en tethered drone flyver.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -4936,6 +4948,18 @@
         <source>Choose a point closer to the station.</source>
         <translation>Vælg et punkt tættere på stationen.</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>»Flyv hertil« er slået fra: tether-stationen svarer ikke.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>»Flyv hertil« er slået fra: tether-kablet er nær sin grænse.</translation>
+    </message>
+    <message>
+        <source>Lower the drone or land until it clears.</source>
+        <translation>Sænk dronen, eller land, indtil det er løst.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -5431,6 +5455,10 @@
     <message>
         <source>Climbing is off: the tether cable is near its limit.</source>
         <translation>Stigning er slået fra: tether-kablet er nær sin grænse.</translation>
+    </message>
+    <message>
+        <source>limit unknown</source>
+        <translation>grænse ukendt</translation>
     </message>
 </context>
 <context>

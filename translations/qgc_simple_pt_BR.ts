@@ -938,6 +938,14 @@
         <source>Cable near its limit (last %1 of %2 m)</source>
         <translation>Cabo perto do limite (último %1 de %2 m)</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>“Ir para cá” desligado: a estação do tether não responde.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>“Ir para cá” desligado: o cabo do tether está perto do limite.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -3272,6 +3280,10 @@
         <source>Missions are off while the drone is on the tether (ground power delivered).</source>
         <translation>Missões desligadas enquanto o drone está no tether (energia de solo fornecida).</translation>
     </message>
+    <message>
+        <source>Missions are off while a tethered drone flies.</source>
+        <translation>Missões desligadas enquanto um drone com tether voa.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -4936,6 +4948,18 @@
         <source>Choose a point closer to the station.</source>
         <translation>Escolha um ponto mais perto da estação.</translation>
     </message>
+    <message>
+        <source>Go here is off: the tether station does not answer.</source>
+        <translation>“Ir para cá” desligado: a estação do tether não responde.</translation>
+    </message>
+    <message>
+        <source>Go here is off: the tether cable is near its limit.</source>
+        <translation>“Ir para cá” desligado: o cabo do tether está perto do limite.</translation>
+    </message>
+    <message>
+        <source>Lower the drone or land until it clears.</source>
+        <translation>Baixe o drone ou pouse até resolver.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -5431,6 +5455,10 @@
     <message>
         <source>Climbing is off: the tether cable is near its limit.</source>
         <translation>Subida desligada: o cabo do tether está perto do limite.</translation>
+    </message>
+    <message>
+        <source>limit unknown</source>
+        <translation>limite desconhecido</translation>
     </message>
 </context>
 <context>

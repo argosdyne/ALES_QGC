@@ -4,6 +4,7 @@
 import QtQuick 2.12
 import QGroundControl 1.0
 import QGroundControl.FactSystem 1.0
+import Qt.labs.settings 1.0
 
 QtObject {
     id: s
@@ -116,8 +117,30 @@ QtObject {
     // user 2026-12-09: no mission start / resume / continue / fly-from-waypoint while the drone is on the tether. The app
     // cannot see the cable itself: "on the tether" = the station answers and power goes up the cable (W > 0); a station
     // that does not answer = attachment unknown = also off. "" = missions allowed.
+    // the station's length alarm (cable lock, Go here reach), kept per station address: the station refuses settings
+    // reads while armed / flying / above 200 W, and a reconnect or an app restart clears them (review 2026-12-09 (13))
+    property Settings _tetherMem: Settings { category: "SimpleTether"; property string lengthAlarms: "{}" }
+    readonly property string _tetherKey: tetherStation && tetherStation.stationAddress !== undefined
+                                         ? tetherStation.stationAddress + ":" + tetherStation.stationPort : ""
+    readonly property real   _liveLengthAlarm: tetherStation && tetherStation.stationSettings && tetherStation.stationSettings.lengthAlarm !== undefined
+                                               ? Number(tetherStation.stationSettings.lengthAlarm) : NaN
+    function _storedLengthAlarm(key, json) {
+        try { var m = JSON.parse(json); return key !== "" && m[key] > 0 ? Number(m[key]) : NaN } catch (e) { return NaN }
+    }
+    on_LiveLengthAlarmChanged: {
+        if (!(_liveLengthAlarm > 0) || _tetherKey === "") return
+        var m = {}
+        try { m = JSON.parse(_tetherMem.lengthAlarms) } catch (e) { m = {} }
+        if (m[_tetherKey] === _liveLengthAlarm) return
+        m[_tetherKey] = _liveLengthAlarm
+        _tetherMem.lengthAlarms = JSON.stringify(m)
+    }
+    readonly property real   tetherLengthAlarm: _liveLengthAlarm > 0 ? _liveLengthAlarm : _storedLengthAlarm(_tetherKey, _tetherMem.lengthAlarms)
     readonly property bool   _tetherAnswers: tethered && tetherStation.connected && tetherStation.hasMonitoring
+    // review 2026-12-09 (13), user: always off while a tethered drone flies (0 W = ground power lost or e-stop, the drone is
+    // still on the cable)
     readonly property string tetherMissionBlock: !tethered ? ""
+                                               : flying ? qsTr("Missions are off while a tethered drone flies.")
                                                : !_tetherAnswers ? qsTr("Missions are off: the tether station does not answer.")
                                                : tetherStation.powerWatts > 0 ? qsTr("Missions are off while the drone is on the tether (ground power delivered).") : ""
 

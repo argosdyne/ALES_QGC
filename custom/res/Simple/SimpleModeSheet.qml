@@ -43,11 +43,16 @@ SPanel {
     property string _asked: ""
     property string _askedTitle: ""
     property real   _askedAt: 0
-    // Mission (Auto) starts / resumes the mission: refused with this text when not "" (tether, user 2026-12-09)
+    // Mission (Auto) and AutoRTL fly mission items: refused with this text when not "" (tether, user 2026-12-09)
     property string autoBlockedText: ""
+    // every climb is off (tether climb lock): the return modes climb to the return altitude first (review 2026-12-09 (13))
+    property string climbBlockedText: ""
     signal blocked(string reason)
+    function _isMissionMode(n) { return n === "Auto" || n === "AutoRTL" || n === "Mission" || (!!vehicle && n === vehicle.missionFlightMode) }
+    function _isClimbingReturn(n) { return n === "RTL" || n === "Smart RTL" || n === "AutoRTL" }
     function _setMode(n, t) {
-        if (n === "Auto" && autoBlockedText !== "") { blocked(autoBlockedText); return }
+        if (_isMissionMode(n) && autoBlockedText !== "") { blocked(autoBlockedText); return }
+        if (_isClimbingReturn(n) && climbBlockedText !== "") { blocked(climbBlockedText); return }
         _asked = n; _askedTitle = t; _askedAt = Date.now()
         vehicle.flightMode = n
     }

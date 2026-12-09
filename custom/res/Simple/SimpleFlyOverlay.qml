@@ -96,6 +96,12 @@ Item {
     // tether profile: every climb (Height +, S38, Go here) is off while the station does not answer or the cable is at
     // its limit (user 2026-12-09, review 2026-12-09 (12)); "" = climbing allowed
     readonly property string _climbBlockText: vs && vs.tethered ? tetherCard.heightUpReason : ""
+    readonly property string _tetherLockKind: vs && vs.tethered ? tetherCard.heightUpBlockKind : ""
+    // no Go here at all while the lock is on (user 2026-12-09, review (13)): a Go here in progress stops (holds
+    // position) when the lock comes on; Continue / Go around are refused on the card
+    readonly property string _goHereBlockText: _tetherLockKind === "silent" ? qsTr("Go here is off: the tether station does not answer.")
+                                             : _tetherLockKind === "cable" ? qsTr("Go here is off: the tether cable is near its limit.") : ""
+    on_GoHereBlockTextChanged: if (_goHereBlockText !== "" && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
     // the "station not answering" banner only after 3 s of silence (a 1-2 s gap on a lossy link must not flash it);
     // the climb lock itself is at once
     readonly property bool _stationSilent: !!vs && vs.tethered && vs.flying && !tetherCard.stationAnswering
@@ -555,6 +561,8 @@ Item {
         map: fly._map
         vehicle: fly._veh
         lost: vs.lost
+        blockedText: fly._goHereBlockText
+        onBlocked: fly.toast(reason, "danger")
         onChangeTargetRequested: fly.toast(qsTr("Tap the map to choose a new point"))
         onRefused: fly.toast(qsTr("The drone did not accept Go here. It keeps doing what it was doing."), "danger")
         // chime + voice as well (Tuleap bug #36983); silent when Settings › General › Voice alerts is off
@@ -640,6 +648,7 @@ Item {
         vs: fly.vs
         coordinate: fly.tapCoord
         zones: fly.tapZones
+        tetherLockKind: fly._tetherLockKind
         bottomLimit: height - SimpleTheme.px(16 + 114 + 16)
         onCloseRequested: fly.closeTapMenu()
         onGoHereRequested: fly.openSheet("gohere")
@@ -1045,7 +1054,11 @@ Item {
         slideText: fly.sheet === "rtl" ? qsTr("Slide to return home") : fly.sheet === "land" ? qsTr("Slide to land") : qsTr("Slide to start")
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
-            if (fly.sheet === "rtl") fly._act(fly._guided.actionRTL, null, 0, false)
+            if (fly.sheet === "rtl") {
+                // RTL climbs to the return altitude first: off while the tether climb lock is on (review 2026-12-09 (13))
+                if (fly._climbBlockText !== "") fly.toast(fly._climbBlockText, "danger")
+                else fly._act(fly._guided.actionRTL, null, 0, false)
+            }
             else if (fly.sheet === "mission") {
                 if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }  // checked again at the slide
                 if (fly._tetherMissionRefused()) { fly.closeSheet(); return }
@@ -1067,9 +1080,11 @@ Item {
         y: topBar.height + SimpleTheme.px(16)
         vehicle: fly._veh
         autoBlockedText: fly.vs ? fly.vs.tetherMissionBlock : ""
+        climbBlockedText: fly._climbBlockText
         onBlocked: fly.toast(reason, "danger")
         onCloseRequested: fly.closeSheet()
-        onRtlRequested:   fly.openSheet("rtl")       // S79: same slide-to-confirm as Simple
+        // S79: same slide-to-confirm as Simple; RTL climbs first: off while the tether climb lock is on (review (13))
+        onRtlRequested:   if (fly._climbBlockText !== "") fly.toast(fly._climbBlockText, "danger"); else fly.openSheet("rtl")
         onLandRequested:  fly.openSheet("land")
         onModeRefused:    fly.toast(qsTr("This drone does not have the %1 flight mode.").arg(title), "danger")
     }
@@ -1186,7 +1201,6 @@ Item {
     SimpleGoHereSheet {
         visible: fly.sheet === "gohere"
         fenceCeilingM: fly.vs.fenceCeilingM
-        climbBlockedText: fly._climbBlockText
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         vehicle: fly._veh

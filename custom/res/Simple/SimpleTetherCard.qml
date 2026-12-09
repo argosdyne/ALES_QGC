@@ -23,30 +23,37 @@ Rectangle {
     readonly property bool stationAnswering: _confirmed
     // why not confirmed, in the Payloads panel's words (tetherStatus)
     readonly property string _unconfirmedText: _st && (_st.connected || _st.noReply) ? qsTr("No reply") : qsTr("Not connected")
-    readonly property real lengthAlarm: _st && _st.stationSettings && _st.stationSettings.lengthAlarm !== undefined ? Number(_st.stationSettings.lengthAlarm) : NaN
+    // live value, else the one SimpleVehicleState kept for this station (not readable in flight; review 2026-12-09 (13))
+    readonly property real lengthAlarm: _st && _st.stationSettings && _st.stationSettings.lengthAlarm !== undefined ? Number(_st.stationSettings.lengthAlarm)
+                                      : vs && vs.tetherLengthAlarm > 0 ? Number(vs.tetherLengthAlarm) : NaN
     // the cable lock (Height +) and the "Cable near its limit" banner keep the LAST KNOWN cable length: a station that
     // stops answering must not unlock a climb at the limit (review 2026-12-09 (11), important)
     readonly property real cableRatio: _mon && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
 
     // ask the station for its settings (length alarm) whenever it is connected without one: a reconnect or a changed
     // address clears them, and the cable lock needs the length alarm (review 2026-12-09 (12)); retried every 10 s
-    function _ask() { if (_st && _st.connected && !_st.settingsBusy && !isFinite(lengthAlarm)) _st.readSettings() }
+    // only when the station allows a read (ElistairStationManager _settingsInterlockReason): on the ground, motors off,
+    // up to 200 W, Extended V1 frames; never for a card of another profile (review 2026-12-09 (13))
+    readonly property bool _canRead: !!_st && !!vs && vs.tethered && !vs.armed && !vs.flying && _st.connected && !_st.settingsBusy
+                                     && !(_st.powerWatts > 200) && _st.activeFrameVersion === "Extended V1"
+    function _ask() { if (_canRead && !isFinite(lengthAlarm)) _st.readSettings() }
     Component.onCompleted: _ask()
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
-    Timer { interval: 10000; repeat: true; running: !!tc._st && tc._st.connected && !isFinite(tc.lengthAlarm); onTriggered: tc._ask() }
+    Timer { interval: 10000; repeat: true; running: tc._canRead && !isFinite(tc.lengthAlarm); onTriggered: tc._ask() }
 
     // power on but nothing delivered (an open interlock or e-stop delivers 0 W)
     // Height + in the tether panel: off at the cable limit and while the station does not answer (user 2026-12-09:
     // the cable state is unknown then; Height - and landing stay)
     readonly property bool heightUpBlocked: !_confirmed || (isFinite(cableRatio) && cableRatio >= 0.9)
     // why: the S38 altitude sheet and Go here refuse a climb with this text too (review 2026-12-09 (12))
-    readonly property string heightUpReason: !_confirmed ? qsTr("Climbing is off: the tether station does not answer.")
-                                           : heightUpBlocked ? qsTr("Climbing is off: the tether cable is near its limit.") : ""
+    readonly property string heightUpBlockKind: !_confirmed ? "silent" : heightUpBlocked ? "cable" : ""
+    readonly property string heightUpReason: heightUpBlockKind === "silent" ? qsTr("Climbing is off: the tether station does not answer.")
+                                           : heightUpBlockKind === "cable" ? qsTr("Climbing is off: the tether cable is near its limit.") : ""
     readonly property bool _noWatts: _confirmed && !_st.noPower && _st.powerOn && !(_st.powerWatts > 0)
     function row(label, value, level) { return { l: label, v: value, c: level } }
     readonly property var rows: !_st ? [] : [
-        row(qsTr("Cable out"), !_confirmed ? "—" : Number(_st.cableLength).toFixed(0) + " m" + (isFinite(lengthAlarm) ? " / " + qsTr("alarm %1 m").arg(Math.round(lengthAlarm)) : ""),
-            isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : ""),
+        row(qsTr("Cable out"), !_confirmed ? "—" : Number(_st.cableLength).toFixed(0) + " m / " + (isFinite(lengthAlarm) ? qsTr("alarm %1 m").arg(Math.round(lengthAlarm)) : qsTr("limit unknown")),
+            !_confirmed ? "" : !isFinite(lengthAlarm) || (isFinite(cableRatio) && cableRatio >= 0.9) ? "warn" : ""),   // unknown limit = no cable lock: caution
         row(qsTr("Tension"), _mon && _st.alarmActive ? qsTr("Alarm") : !_confirmed ? "—" : qsTr("Normal"),        // a known alarm is never hidden
             _mon && _st.alarmActive ? "danger" : !_confirmed ? "" : "ok"),
         row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : !_confirmed ? _unconfirmedText : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
