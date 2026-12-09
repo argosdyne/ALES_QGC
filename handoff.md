@@ -205,7 +205,11 @@
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
 >   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
-> - **2026-12-09 (밤 7, 최신): `/code-review high d92627366..HEAD`(리뷰 9, #349·#350 포함) = Pass, important 0, nit 7.**
+> - **2026-12-09 (밤 8, 최신): 변경분 리뷰 `/code-review high 65eb78169..HEAD`(리뷰 10) = important 1(S11 칩, 표시만), nit 1, pre_existing 1 →
+>   원인 하나(지상 전원 행만 "확인됨" 규칙으로 바꿈)라 한 커밋으로 수정(로컬, push 전).** S11 카드의 모든 스테이션 값은 연결 + 감시일 때만:
+>   행은 "—", 지상 전원 "No reply"(주황, 패널 문구, 번역 7개는 패널 것 복사), 칩 "No reply"(주황). tests.bat 390/390, 정적 검사 0, Release 빌드 OK.
+>   다음: push(사용자 확인) → 변경분 리뷰 다시 → nit 2–6(아래) / 백로그 / backlog.json 중 사용자 결정.
+> - **2026-12-09 (밤 7): `/code-review high d92627366..HEAD`(리뷰 9, #349·#350 포함) = Pass, important 0, nit 7.**
 >   - nit 1(제 H10이 감시 없을 때 초록 "켜짐") 수정: 연결 + 감시가 있을 때만 초록, 아니면 주황(이륙 판정 "No station"과 같음). 커밋 1개(로컬, push 전).
 >     tests.bat 390/390, 정적 검사 0, Release 빌드 OK.
 >   - nit 7(커밋 제목 `fix(...)`가 CLAUDE.md 규칙 6 위반): push된 이력이라 그대로, 앞으로 `Simple UI: …` / `Core: …`.
