@@ -1526,6 +1526,14 @@
         <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
         <translation>Minhas zonas não podem ser confirmadas (arquivo ausente ou ilegível, ou faltam zonas “não entrar” que estão na cerca do drone), então a cerca não pode ser enviada. Repare-as na página Minhas zonas ou verifique a pasta em Configurações › Dados e logs.</translation>
     </message>
+    <message>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.</source>
+        <translation>Cerca de %1 min de voo: mais de uma bateria (%2 cerca de %3 min utilizáveis sem carga útil). Divida a missão.</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
+        <translation>Cerca de %1 min de voo: cabe em uma bateria (%2 cerca de %3 min utilizáveis sem carga útil; com carga útil é menos)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

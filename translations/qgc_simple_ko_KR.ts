@@ -1525,6 +1525,14 @@
         <source>My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data &amp; logs.</source>
         <translation>내 구역을 확인할 수 없어(파일이 없거나 읽을 수 없거나, 드론 펜스에 있는 ‘진입 금지’ 구역이 파일에 없음) 펜스를 보낼 수 없습니다. 내 구역 화면에서 복구하거나 설정 › 데이터 및 로그에서 폴더를 확인하세요.</translation>
     </message>
+    <message>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.</source>
+        <translation>비행 약 %1분: 배터리 1개로 부족합니다(%2 페이로드 없이 사용 가능 약 %3분). 미션을 나누세요.</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
+        <translation>비행 약 %1분: 배터리 1개로 충분(%2 페이로드 없이 사용 가능 약 %3분, 페이로드를 달면 짧아짐)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

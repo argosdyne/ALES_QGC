@@ -85,7 +85,13 @@ SPanel {
     readonly property bool _zoneDataOk: !!_zm && visible && (_zm.officialDataRevision, _zm.officialDataCovers(_zonePath.concat(_rallyPath)))
     readonly property int  _zoneLvl:    !_zm ? 1 : Math.max(_lvlOf(_zone), _lvlOf(_rallyZone)) > 0 ? Math.max(_lvlOf(_zone), _lvlOf(_rallyZone))
                                         : _zone.zoneClass === 3 ? 0 : (_zoneDataOk && !!_home ? 0 : 1)
-    readonly property int  _batteries:  _mission ? _mission.batteriesRequired : -1
+    // Battery (bug #40947): QGC has consumption data for no firmware (batteriesRequired stays -1), so a company drone
+    // (ArduPilot multirotor, as the top bar name) uses the product flight time; the reserve is the same as the core
+    // estimate (Low battery announce %, default 30). Time = the plan's mission time estimate.
+    readonly property real _flightMin:  _mission ? _mission.missionTime / 60 : 0
+    readonly property real _usableMin:  SimpleReference.usableMin(_mission)
+    readonly property int  _batteries:  SimpleReference.batteries(_mission)
+    readonly property bool _byProduct:  !(_mission && _mission.batteriesRequired > 0) && _batteries > 0
     // the connect sequence reads the drone's mission, fence and rally points first: a send before that would drop the
     // pending read and stall the sequence (code review round 5 #9, same class as My zones)
     readonly property bool _planRead: vs.present && !!vs.vehicle && vs.vehicle.initialConnectComplete
@@ -238,9 +244,12 @@ SPanel {
           d: _ground.collision ? qsTr("Part of the route goes below the ground. Raise the heights or move the points.")
            : _ground.missing ? qsTr("Ground height not known for part of the route — check hills and buildings yourself")
            : qsTr("No point or leg below the ground (map elevation · buildings and trees not included)") },
-        { lvl: _batteries > 1 || _jumps.jumps > 0 ? 1 : 0, t: qsTr("Battery"),
+        { lvl: _batteries !== 1 || _jumps.jumps > 0 ? 1 : 0, t: qsTr("Battery"),
           d: _jumps.forever ? qsTr("The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it")
            : _jumps.jumps > 0 ? qsTr("Repeated parts add %1 not in the estimate — check the flight time yourself").arg(SimpleTheme.longText(_jumps.extraM))
+           : _byProduct ? (_batteries > 1
+                ? qsTr("About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.").arg(Math.ceil(_flightMin)).arg(SimpleReference.product).arg(Math.floor(_usableMin))
+                : qsTr("About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)").arg(Math.ceil(_flightMin)).arg(SimpleReference.product).arg(Math.floor(_usableMin)))
            : _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
         { lvl: _zoneLvl, t: qsTr("Flight zones"),
           d: !_zm ? qsTr("Check the zones on the map yourself")
@@ -353,7 +362,6 @@ SPanel {
     Column {
         id: sendCol
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
-        anchors.margins: SimpleTheme.px(28)
         spacing: SimpleTheme.px(10)
         SText {
             visible: chk.plan && chk.plan.syncInProgress

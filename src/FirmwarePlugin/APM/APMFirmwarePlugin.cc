@@ -1222,6 +1222,41 @@ bool APMFirmwarePlugin::fixedWingAirSpeedLimitsAvailable(Vehicle* vehicle)
            vehicle->parameterManager()->parameterExists(FactSystem::defaultComponentId, "ARSPD_FBW_MAX");
 }
 
+// Multirotor horizontal speed (ArduCopter): WPNAV_SPEED (cm/s) is the speed of missions, Go here and the
+// other position-controlled modes. DO_CHANGE_SPEED sets it for this flight (ArduCopter
+// wp_nav->set_speed_xy; not saved, a reboot restores WPNAV_SPEED). Without these the "Change speed"
+// action was never offered on ArduPilot (bug #40944).
+bool APMFirmwarePlugin::mulirotorSpeedLimitsAvailable(Vehicle* vehicle)
+{
+    return vehicle->multiRotor() &&
+           vehicle->parameterManager()->parameterExists(FactSystem::defaultComponentId, "WPNAV_SPEED");
+}
+
+double APMFirmwarePlugin::maximumHorizontalSpeedMultirotor(Vehicle* vehicle)
+{
+    if (mulirotorSpeedLimitsAvailable(vehicle)) {
+        return vehicle->parameterManager()->getParameter(FactSystem::defaultComponentId, "WPNAV_SPEED")->rawValue().toDouble() / 100.0;
+    }
+    return FirmwarePlugin::maximumHorizontalSpeedMultirotor(vehicle);
+}
+
+void APMFirmwarePlugin::guidedModeChangeGroundSpeedMetersSecond(Vehicle* vehicle, double groundspeed)
+{
+    // never faster than the vehicle's own limit (WPNAV_SPEED), whatever the UI sent (PR #345 review)
+    if (mulirotorSpeedLimitsAvailable(vehicle)) {
+        groundspeed = qMin(groundspeed, maximumHorizontalSpeedMultirotor(vehicle));
+    }
+    vehicle->sendMavCommand(
+        vehicle->defaultComponentId(),
+        MAV_CMD_DO_CHANGE_SPEED,
+        true,                                 // show error if it fails
+        1,                                    // 1: ground speed
+        static_cast<float>(groundspeed),      // speed setpoint, m/s
+        -1,                                   // throttle, no change
+        0                                     // 0: absolute speed
+        );                                    // param 5-7 unused
+}
+
 void APMFirmwarePlugin::guidedModeChangeEquivalentAirspeedMetersSecond(Vehicle* vehicle, double airspeed_equiv)
 {
 

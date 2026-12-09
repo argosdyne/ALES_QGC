@@ -96,8 +96,12 @@ bool QmlObjectListModel::insertRows(int position, int rows, const QModelIndex& p
         qWarning() << "Invalid position position:count" << position << _objectList.count();
     }
     
-    beginInsertRows(QModelIndex(), position, position + rows - 1);
-    endInsertRows();
+    // Nothing inserted (e.g. appendVertices() of an empty list when a new structure scan copies its empty outline):
+    // beginInsertRows(first, first - 1) trips Qt's "last >= first" assert in debug builds.
+    if (rows > 0) {
+        beginInsertRows(QModelIndex(), position, position + rows - 1);
+        endInsertRows();
+    }
     
     emit countChanged(count());
     
@@ -114,11 +118,13 @@ bool QmlObjectListModel::removeRows(int position, int rows, const QModelIndex& p
         qWarning() << "Invalid rows position:rows:count" << position << rows << _objectList.count();
     }
     
-    beginRemoveRows(QModelIndex(), position, position + rows - 1);
-    for (int row=0; row<rows; row++) {
-        _objectList.removeAt(position);
+    if (rows > 0) {     // same "last >= first" assert for an empty range
+        beginRemoveRows(QModelIndex(), position, position + rows - 1);
+        for (int row=0; row<rows; row++) {
+            _objectList.removeAt(position);
+        }
+        endRemoveRows();
     }
-    endRemoveRows();
     
     emit countChanged(count());
     

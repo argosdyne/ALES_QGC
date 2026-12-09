@@ -1220,9 +1220,16 @@ FlightPathSegment* MissionController::_createFlightPathSegmentWorker(VisualItemP
     // that coord 1 altitude is the same as coord altitude.
     bool                takeoffStraightUp   = pair.second->isTakeoffItem() && !_controllerVehicle->fixedWing();
 
+    // The return leg after an RTL (pair.second is the home / settings item, only added for linkEndToHome) is flown level:
+    // RTL keeps at least the current height (or climbs to RTL_ALT) and descends at home. Drawn down to the home point on
+    // the ground it ended "below the ground" wherever the map's terrain at home was a few metres above the drone's GPS
+    // home altitude, so a short route turned red (Simple S39 "Ground clearance", AQGC 2026-12-08). Multirotors only: a
+    // fixed-wing RTL (ArduPlane ALT_HOLD_RTL) may descend on the way home, so it keeps the safer sloped line (PR #345 review).
+    bool                returnToLaunch      = pair.second == _settingsItem && !_controllerVehicle->fixedWing() && !_controllerVehicle->vtol();
+
     QGeoCoordinate      coord1              = pair.first->exitCoordinate();
     QGeoCoordinate      coord2              = pair.second->coordinate();
-    double              coord2AMSLAlt       = pair.second->amslEntryAlt();
+    double              coord2AMSLAlt       = returnToLaunch ? pair.first->amslExitAlt() : pair.second->amslEntryAlt();
     double              coord1AMSLAlt       = takeoffStraightUp ? coord2AMSLAlt : pair.first->amslExitAlt();
 
     FlightPathSegment::SegmentType segmentType = mavlinkTerrainFrame ? FlightPathSegment::SegmentTypeTerrainFrame : FlightPathSegment::SegmentTypeGeneric;
@@ -1241,7 +1248,11 @@ FlightPathSegment* MissionController::_createFlightPathSegmentWorker(VisualItemP
     }
     connect(pair.first,  &VisualMissionItem::exitCoordinateChanged, segment,    &FlightPathSegment::setCoordinate1);
     connect(pair.second, &VisualMissionItem::coordinateChanged,     segment,    &FlightPathSegment::setCoordinate2);
-    connect(pair.second, &VisualMissionItem::amslEntryAltChanged,   segment,    &FlightPathSegment::setCoord2AMSLAlt);
+    if (returnToLaunch) {
+        connect(pair.first, &VisualMissionItem::amslExitAltChanged, segment, &FlightPathSegment::setCoord2AMSLAlt);
+    } else {
+        connect(pair.second, &VisualMissionItem::amslEntryAltChanged, segment, &FlightPathSegment::setCoord2AMSLAlt);
+    }
 
     connect(pair.second, &VisualMissionItem::coordinateChanged,         this,       &MissionController::_recalcMissionFlightStatusSignal, Qt::QueuedConnection);
 

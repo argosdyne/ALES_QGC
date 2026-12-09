@@ -48,7 +48,13 @@ Item {
 
     function _addInteractiveVisuals() {
         if (_objMgrInteractiveVisuals.empty) {
-            _objMgrInteractiveVisuals.createObjects([ dragHandlesComponent, splitHandlesComponent, toolbarComponent ], mapControl)
+            // Simple UI: the corridor screen (S40) has its own controls; the classic Basic / Trace /
+            // Load KML strip is not shown (same as the area-mapping polygon, bug #27680)
+            var components = [ dragHandlesComponent, splitHandlesComponent ]
+            if (typeof mainWindow === "undefined" || !mainWindow.simpleUI) {
+                components.push(toolbarComponent)
+            }
+            _objMgrInteractiveVisuals.createObjects(components, mapControl)
         }
     }
 

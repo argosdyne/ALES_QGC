@@ -145,9 +145,9 @@ SPanel {
                 text: qsTr("Without the init path the LiDAR data may be poor.")
             }
             SText {
-                visible: !!sp.mission && sp.mission.batteriesRequired > 1
+                visible: SimpleReference.batteries(sp.mission) > 1
                 width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
-                text: qsTr("Needs %1 batteries — plan a battery change.").arg(sp.mission ? sp.mission.batteriesRequired : 0)
+                text: qsTr("Needs %1 batteries — plan a battery change.").arg(SimpleReference.batteries(sp.mission))
             }
         }
     }
@@ -226,7 +226,7 @@ SPanel {
                     { l: qsTr("FLIGHT TIME"), v: sp._fmtTime(sp.mission ? sp.mission.missionTime : 0) },
                     sp.kind === "lidar" ? { l: qsTr("AREA"), v: sp.item && sp.item.coveredArea !== undefined ? SimpleTheme.areaText(sp.item.coveredArea) : "—" }
                                         : { l: qsTr("PHOTOS"), v: sp.item && sp.item.cameraShots !== undefined ? String(sp.item.cameraShots) : "—" },
-                    { l: qsTr("BATTERIES"),   v: sp.mission && sp.mission.batteriesRequired > 0 ? String(sp.mission.batteriesRequired) : "—" },
+                    { l: qsTr("BATTERIES"),   v: SimpleReference.batteries(sp.mission) > 0 ? String(SimpleReference.batteries(sp.mission)) : "—" },
                     sp.kind === "lidar" ? { l: qsTr("SPACING"), v: sp._cam ? SimpleTheme.hText(sp._cam.adjustedFootprintSide.rawValue) : "—" }
                   : sp.kind === "structure" ? { l: qsTr("LAYERS"), v: sp.item ? (sp.item && sp.item.layers ? sp.item.layers.valueString : "—") : "—" }
                                             : { l: qsTr("LENGTH"), v: SimpleTheme.longText(sp.lineLength) }

@@ -6,11 +6,33 @@ pragma Singleton
  * (calibration offsets / scales, RC ranges, AHRS trim, device IDs, statistics, learned hover throttle) are never compared.
  ****************************************************************************/
 import QtQuick 2.12
+import QGroundControl 1.0
 
 QtObject {
     id: ref
     readonly property string product: "AQUILA-3F"
     readonly property string source:  "qrc:/simple/reference/AQUILA-3F.param"
+    // Flight time of one battery for the S39 battery check (bug #40947, user 2026-12-08: product flight time).
+    // Product catalogue: AQUILA series max. flight time 59 min without payload (company decision 2026-11-16).
+    // The drone reports no current (reference BATT_MONITOR 3) and QGC has no consumption data for ArduPilot.
+    readonly property real flightTimeMin: 59
+
+    // Usable minutes of one battery for the plan's vehicle: company drones (ArduPilot multirotor, same rule as the top
+    // bar product name) only, minus the Low battery announce reserve (default 30 %, as the core estimate). 0 = unknown.
+    function usableMin(mission) {
+        var v = mission && mission.masterController ? mission.masterController.managerVehicle : null
+        if (!v || !v.apmFirmware || !v.multiRotor) return 0
+        var reserve = Number(QGroundControl.settingsManager.appSettings.batteryPercentRemainingAnnounce.rawValue)
+        return flightTimeMin * (100 - reserve) / 100
+    }
+    // Batteries the mission needs: the core estimate when a firmware gives one, else the product flight time; -1 = unknown.
+    // Every Simple screen uses this (S39, plan summaries, scan settings, waypoint editor), not batteriesRequired directly.
+    function batteries(mission) {
+        if (!mission) return -1
+        if (mission.batteriesRequired > 0) return mission.batteriesRequired
+        var u = usableMin(mission), t = mission.missionTime / 60
+        return u > 0 && t > 0 ? Math.ceil(t / u) : -1
+    }
     property var  values: ({})                // NAME → number
     property int  count: 0
     property bool loaded: false

@@ -174,7 +174,7 @@ void UAS::receiveMessage(mavlink_message_t message)
         #pragma GCC diagnostic pop
     #endif
 #else
-#pragma warning(pop, 0)
+#pragma warning(pop)
 #endif
 
 /**

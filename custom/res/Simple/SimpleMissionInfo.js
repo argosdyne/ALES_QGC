@@ -321,11 +321,11 @@ function groundCheck(mission) {
         var it = items.get(i)
         if (!it || !it.specifiesCoordinate || it.isStandaloneCoordinate || !goodCoord(it.coordinate)) continue
         if (it.terrainCollision) r.collision = true
-        if (it.isSimpleItem && !isFinite(it.terrainAltitude)) r.missing = true
     }
     // the legs between items, then the legs inside each survey / corridor / structure item: a scan above home is
     // "ready" without its ground heights (TransectStyleComplexItem), so missing heights there were not seen (code
     // review 8, cut RT-4)
+    var sampled = []                                     // ends of the legs whose ground heights are known
     var lists = [mission.simpleFlightPathSegments]
     for (var j = 1; j < items.count; j++) {
         var ci = items.get(j)
@@ -339,7 +339,20 @@ function groundCheck(mission) {
             if (s.terrainCollision) r.collision = true
             var h = s.amslTerrainHeights
             if (!h || h.length === 0) r.missing = true
+            else sampled.push(s.coordinate1, s.coordinate2)
         }
+    }
+    // An item asks for its own ground height only when its coordinate changes (VisualMissionItem), so an item placed
+    // without that signal (e.g. the take-off at the launch point) keeps NaN: a leg with ground samples that starts or
+    // ends at it covers it (user 2026-12-08). An item no sampled leg touches (no take-off / RTL legs) with an unknown
+    // ground height is still "missing" (PR #345 review).
+    for (var m = 1; m < items.count; m++) {
+        var p = items.get(m)
+        if (!p || !p.isSimpleItem || !p.specifiesCoordinate || p.isStandaloneCoordinate || !goodCoord(p.coordinate)) continue
+        if (isFinite(p.terrainAltitude)) continue
+        var covered = false
+        for (var q = 0; q < sampled.length && !covered; q++) covered = sampled[q].distanceTo(p.coordinate) < 1
+        if (!covered) r.missing = true
     }
     return r
 }

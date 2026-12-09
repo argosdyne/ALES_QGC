@@ -720,7 +720,7 @@ Item {
                     model: [
                         { l: qsTr("FLIGHT TIME"), v: wiz._fmtTime(wiz._mission ? wiz._mission.missionTime : 0) },
                         { l: qsTr("PHOTOS"),      v: wiz.survey ? String(wiz.survey.cameraShots) : "—" },
-                        { l: qsTr("BATTERIES"),   v: wiz._mission && wiz._mission.batteriesRequired > 0 ? String(wiz._mission.batteriesRequired) : "—" },
+                        { l: qsTr("BATTERIES"),   v: SimpleReference.batteries(wiz._mission) > 0 ? String(SimpleReference.batteries(wiz._mission)) : "—" },
                         { l: qsTr("AREA"),        v: wiz.survey ? SimpleTheme.areaText(wiz.survey.coveredArea) : "—" }
                     ]
                     Column {

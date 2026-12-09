@@ -16,7 +16,9 @@ Reply to the user in Korean unless they write in English.
 
 ## Working rules
 
-1. **Figma first, then code.** If a screen or layout changes, update Figma (`01 Screens`, UX notes, `00 Overview` §8)
+1. **Changed 2026-12-08 (user): Figma is reference only.** Do not edit the Figma file when fixing or developing;
+   develop from the Figma UI (ask when code and Figma disagree). The old rule, kept for history:
+   **Figma first, then code.** If a screen or layout changes, update Figma (`01 Screens`, UX notes, `00 Overview` §8)
    and keep code and Figma consistent. When Figma text and screens disagree, ask the user.
 2. Keep Simple UI code in `custom/res/Simple/`. Changes to core QGC files stay small and are guarded by
    `simpleMode` / `mainWindow.simpleUI`, so Advanced mode (classic alesQGC) behaves as before.
@@ -577,9 +579,27 @@ Reply to the user in Korean unless they write in English.
    674:8108. L3 (user 2026-12-08): RC RSSI 0 = no signal (255 = not reported). Signing: a paired sysid now refuses unsigned flight-state
    messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
    stored (rtspSignInHost / fpvSignInHost). Next: push / tag (user), L3, code-review round 9. State: `handoff.md` 3 "0-0".
-19. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
+21. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
    (`fix/eg-joystick-defaults` -> `feature/simple-ui-v1.2`, not merged): Picture / Record defaults fixed, dial virtual
    buttons = Gimbal Up / Down / Right / Left, R3 Picture / Record keys switch the camera mode (Picture while recording
    = nothing). The R3 moves only through the gimbal button actions (QGCCameraManager -> CodevCameraControl), not the
    dial axes; its speed is the camera setting GB_SPEED. User-checked on EasyGripper + R3. Review fixes (609404098): defaults only on an
-   identified EasyGripper; dials drive the gimbal through the virtual buttons only (dial axes unmapped).
+   identified EasyGripper; dials drive the gimbal through the virtual buttons only (dial axes unmapped). Merged 2026-12-08
+   (squash bfabf5b1c).
+22. (2026-12-08, user) UI bugs from Tuleap: **one branch `fix/ui-bugs-2026-12`** (from feature/simple-ui-v1.2), one commit per
+   bug (`… (bug #n)`), one PR at the end; flight-safety fixes get their own branch. Update handoff.md / CLAUDE.md with the work.
+   #27680 corridor screen showed the classic polyline tool strip (Basic / Trace / Load KML): skipped in the Simple UI like the
+   polygon (ff273d11c). The 2026-11-20 Resolved comment on #27680 had the wrong cause (no change then). Not device-checked.
+   #40942 S95 stick calibration dots were drawn with the classic 2:1 picture fractions (left / right edge at rest): centred per box,
+   move x4 / x2 (5f8684331). Not device-checked.
+   Already done, no change: #40943 map provider choice (6757fd0e8, S46), #40945 S03 stepper / presets out of sync (v1.2 S03 has
+   no stepper, 16cfbc693). #40944 (user: in this branch) core APMFirmwarePlugin had no multirotor speed support, so S78 Change
+   speed was always off: WPNAV_SPEED limit / max and DO_CHANGE_SPEED ground speed (81968d888, built, not SITL-flown).
+   2026-12-09: S39 ground fix and change speed in Guided checked on SITL (signed APK eb083a8db). The Guided/Auto-only change-speed
+   rule was reverted (user: needs an exact per-mode definition; the applied speed also stays for RTL). User: open the PR for these
+   commits first, then fix the Figma v1.2 vs app findings after the merge. PR #345 opened (not merged; no build CI on this
+   base, Claude Code Review only); its 4 review comments fixed, replied and resolved (4186f81b0..8c5dcca57): level RTL return
+   leg for multirotors only, change speed clamped to WPNAV_SPEED in the plugin, S39 battery text "without payload" (no approved
+   loaded flight times: change only SimpleReference.usableMin()), S39 ground "missing" for a point no sampled leg touches.
+   #40947 S39 battery = product flight time (user): `SimpleReference.flightTimeMin` 59 (catalogue AQUILA max without payload),
+   usable = x (100 - batteryPercentRemainingAnnounce) %, ArduPilot multirotor only; not estimated = orange (afc2cc31f).

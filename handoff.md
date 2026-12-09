@@ -200,7 +200,65 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-08 기준) — 여기부터 시작**
-- **2026-12-08 (4, 최신): My zones 무결성(클래스 15) 수정 끝, 로컬 커밋 45개 push 안 됨(GitHub 연결 끊김 `Connection was reset`, 2회 실패).**
+- **2026-12-08~09 (최신, PR #345): Tuleap UI 버그 수정 브랜치 `fix/ui-bugs-2026-12`(`feature/simple-ui-v1.2`에서).** 2026-12-09 base에 들어온 커밋 45개 위로 rebase(충돌: S39 배터리 행은 반복 구간 안내 + 제품 비행 시간 둘 다 유지, removeAll·S39 행 높이 커밋은 base에 같은 수정이 있어 빠짐). 사용자 결정: UI 버그는
+  브랜치 하나, 버그마다 커밋 하나(메시지에 `bug #번호`), 끝나면 PR 하나. 비행 안전 수정만 별도 브랜치.
+  - PR #338(EasyGripper)은 2026-12-08 사용자가 병합(squash `bfabf5b1c`).
+  - #27680 회랑 매핑 상단 빈 막대 = 클래식 polyline 편집 도구 막대(Basic / Trace / Load KML). 면적 매핑 polygon처럼 Simple UI에서는
+    만들지 않음(`ff273d11c`, `QGCMapPolylineVisuals.qml`). 2026-11-20 Resolved 코멘트의 원인(클래식 전송 진행 표시)은 틀렸고 그때 수정도
+    없었음 → 바로잡는 코멘트 필요(사용자 확인 대기). 상태 In QA 유지(Reopen은 품질팀). 기기 확인 안 함(이 PC는 Android 빌드만, 장치 미연결).
+  - #40942 고급 모드 › 설정 › 장치 › USB 게임패드 › 스틱 보정(S95)의 점이 대기 상태에서 왼쪽 상자는 왼쪽 끝, 오른쪽 상자는 오른쪽 끝에 있음.
+    원인: `JoystickConfigController.stickPositions`는 클래식의 두 스틱 한 장(2:1) 그림 기준 비율(중앙 x 0.25 / 0.75). 상자별 중앙 기준으로
+    바꾸고 움직임을 x4 / y2로 키움(`5f8684331`, `SimpleGamepad.qml`). 기기 확인 안 함.
+  - **사용자 결정(2026-12-08): Figma는 수정하지 않고 참고만 함**(Figma UI 기반 개발). CLAUDE.md 규칙 1 변경.
+  - #40943 지도 Provider 선택: 이미 구현(`6757fd0e8`, 2026-12-03 S46, BT03부터) → 변경 없음.
+  - #40945 이륙 고도 스테퍼·프리셋 비동기: v1.2 S03에서 스테퍼가 없어짐(`16cfbc693`) → 변경 없음.
+  - #40944 More 시트 "속도 변경" 항상 비활성: core APM 플러그인에 멀티콥터 속도 지원이 없었음(`haveMRSpeedLimits` 항상 false, 명령도
+    "지원 안 함"). `WPNAV_SPEED` 있으면 사용 가능·최대 = WPNAV_SPEED/100(기준 5 m/s), `MAV_CMD_DO_CHANGE_SPEED` 지면 속도(`81968d888`,
+    양쪽 모드). 사용자 결정으로 이 브랜치에 포함. Android 빌드 OK, **SITL 비행 중 확인 안 함**(Guided/Go here에서 속도 적용,
+    PosHold에서 거부 메시지 여부).
+  - #40947 S39 배터리 "예상할 수 없음"(초록): QGC가 어떤 펌웨어에도 소모 데이터를 안 줌. 사용자 결정 = 제품 비행 시간:
+    `SimpleReference.flightTimeMin` 59분(카탈로그 AQUILA 최대, 페이로드 없음), 사용 가능 = 59 × (100 − 배터리 알림 %)/100(기본 30 % → 41분),
+    ArduPilot 멀티콥터만. 1개 = 초록 + 분, 초과 = 주황 "미션을 나누세요", 예상 불가 = 주황(전송은 막지 않음). 번역 7개(`afc2cc31f`).
+    페이로드 무게별 비행 시간은 회사 자료에 없음 → 실제보다 길게 볼 수 있음(값 조정은 사용자).
+  - Tuleap(2026-12-08): #27680은 원인 정정 Resolved 코멘트(상태 In QA 그대로), #40942·#40943·#40944·#40945·#40947은
+    New → In Progress(Close Date 2026-12-08, 상태 코멘트 필수) → In QA + Resolved 코멘트 7항목(한/영). `fixed_in`은 아직
+    BT02(#37569)로 잘못 걸려 있음 → 다음 이미지 티켓 때 Integrator가 고침. 코멘트의 커밋은 push 전.
+  - #9570(EasyGripper 신규 설치 기본 버튼 배정, Show Stopper): 이미 적용 → In QA + 코멘트. `747a14d75`(키 코드 기본 배정, BT03) +
+    PR #338 `bfabf5b1c`(Picture/Record·다이얼·R3 모드 전환). 리뷰 수정 뒤 EasyGripper + R3 재확인은 아직.
+  - Windows 빌드 진단(Qt Creator clang 코드 모델이 오류로 표시): `#pragma warning(pop, 0)` → `(pop)`(Vehicle.cc·UAS.cc·QGCMAVLink.h),
+    STATUSTEXT `strncpy` → `memcpy`(`894be063a`, 동작 변화 없음). MSVC 빌드로는 아직 확인 안 함(사용자 Windows 빌드에서 확인).
+  - 드론 연결 상태에서 미션 생성(새 계획·KML 가져오기) 시 `TypeError: removeAll is not a function`(SimplePlanWizard.qml:130·259):
+    7차 #5(`c46714118`)가 QML에서 `_mission.removeAll()`을 불렀는데 core에서 Q_INVOKABLE이 아니었음 → 옛 미션이 안 지워지고 고도 모드 설정도
+    건너뜀(Windows·Android 모두, 태그 simple_ui_v1_2026120801부터). `PlanElementController::removeAll` Q_INVOKABLE(`core` 커밋, 빌드 OK,
+    SITL 확인 안 함). Simple QML이 부르는 MissionController 메서드 19개 모두 invokable 확인.
+  - #40947 후속: 영역 매핑 요약·회랑/구조물/LiDAR 설정의 배터리 수와 경고, 웨이포인트 요약도 같은 계산을 쓰게 함
+    (`SimpleReference.batteries(mission)` / `usableMin(mission)` 한 곳으로 모음, Simple QML은 batteriesRequired를 직접 쓰지 않음).
+  - Windows Debug 빌드에서 구조물 스캔 선택 시 `ASSERT: "last >= first"`로 앱 종료: 빈 외곽선 복사(appendVertices 빈 목록) →
+    `QmlObjectListModel::insertRows(count, 0)`. 행이 0개면 begin/end를 부르지 않게 함(core, 상위 코드). Release(Android 포함)는 영향 없었음.
+  - S44 고급 패널: SPanel body 여백(24/28) 위에 열이 다시 x/y 24를 더해 "간편 모드로 돌아가기"가 아래 끝에 붙고 오른쪽이 4 px 넘침 →
+    열을 body 0,0·전체 폭으로(`SimpleMenuDrawer.qml`). S80 미션 편집 패널도 같은 중첩이지만 높이 고정·좌우 대칭이라 그대로 둠.
+  - S39 마지막 행 "드론"이 "드론으로 보내기" 버튼 아래로 겹침: 행 목록(8–9행 × 92 px)이 버튼 위 공간보다 길었음 → 행을 Flickable로
+    (보내기 영역 16 px 위에서 끝, 필요하면 스크롤), 보내기 영역의 중복 여백 28 px 제거. 기기 확인 안 함(장치가 드론에 연결 중이라 설치 안 함).
+  - S39 가까운 경로에도 "지면 높이 모름"(주황): groundCheck가 단순 항목의 terrainAltitude NaN도 missing으로 봄. 항목은 좌표가 바뀔 때만
+    지면 높이를 물어봐서(VisualMissionItem) 이륙 지점 등은 NaN으로 남음 → missing은 구간(leg) 샘플로만 판단(tst_missioninfo 갱신).
+    추정 원인이며 기기 확인 안 함. 같은 화면 행 높이: 제목 + 설명 2줄이 테두리 밖 → 높이 = max(92, 글자 + 24).
+  - 실기(시흥, 지면 ~10 m, 경로 60 m)에서 S39 "지면 여유" 빨강 + 지도의 마지막 구간(5→1) 빨강: RTL 뒤 귀환 구간을 core가 마지막 지점에서
+    **홈 지면까지 내려가는 직선**(Generic, 착륙 10 m 예외 없음)으로 만듦 → 지도 지형이 드론 GPS 홈 고도보다 몇 m 높으면 "지면 아래".
+    ArduCopter RTL은 현재 높이 이상 유지 후 홈에서 수직 하강 → 귀환 구간을 마지막 지점 높이로 수평(core MissionController, 양쪽 모드).
+  - 2026-12-09 기기(SITL, 서명 APK eb083a8db) 확인: S39 가까운 경로 "지면 여유" 초록, 행 테두리·보내기 버튼 겹침 없음, 전송 OK.
+    #40944 속도 변경: Auto에서는 꺼짐(classic showChangeSpeed), Guided에서 3.0 m/s 적용 → Go here 2.9 m/s 유지. 단, Guided 진입 직후
+    Go here 전에 적용한 값은 첫 Go here에서 WPNAV_SPEED로 돌아감(추정), 적용한 속도가 RTL에도 남음(3.0 m/s 귀환). Guided/Auto만
+    켜는 수정(eede3b391)은 사용자가 되돌림(2026-12-09: 모드별 정확한 정의 필요, 조종기 모드 Loiter/PosHold/AltHold는 DO_CHANGE_SPEED 거부).
+  - Figma v1.2(PNG 내보내기, Figma MCP는 View 시트 호출 한도) ↔ 앱 화면 비교: Fly·Plan 끝, Settings·Vehicle setup 진행 중. 결과는
+    로컬 scratchpad(이 PR 뒤 수정 목록으로 정리 예정). 주요: S31 HUD 탭이 지도로 통과(Go here 메뉴), S29 알림 카드·탭 없음, S08 중복도
+    숨김(Manual 카메라), S39 목록이 스크롤된 채 열림, S80 목록 4.5행·"secs", S23 새 점 50 m 고정(S107 기본 높이 무시).
+  - 사용자 결정 2026-12-09: 지금까지 커밋으로 PR(→ feature/simple-ui-v1.2) 먼저, merge 뒤 비교 결과 수정 이어서.
+  - PR #345 (`fix/ui-bugs-2026-12` → `feature/simple-ui-v1.2`, merge 안 함). 이 브랜치 PR은 빌드 CI 없음(Claude Code Review만).
+    리뷰 4건 수정·답글·resolve(4186f81b0..8c5dcca57, Android 컴파일 OK): RTL 귀환 수평선은 멀티로터만(고정익·VTOL은 기존 경사선),
+    속도 변경을 플러그인에서 WPNAV_SPEED 이하로 제한 + S78 min(speed, 한도) 표시·전송, S39 배터리 문구 "페이로드 없이"(탑재 시
+    비행 시간은 승인된 수치 없음 → SimpleReference.usableMin()만 바꾸면 됨), S39 지면 높이 모르는 점은 샘플 있는 구간이 닿지
+    않으면 다시 missing(테스트 2건).
+- **2026-12-08 (4): My zones 무결성(클래스 15) 수정 끝, 로컬 커밋 45개 push 안 됨(GitHub 연결 끊김 `Connection was reset`, 2회 실패).**
   - 사용자 요청 "My zones 무결성 클래스 이슈 모두 수정": high 재실행 H1·H2·H3·H5·H6 + 재실행 2의 My zones 항목 전부,
     `9e00fe4e3`..`654dc39c9`(+ 이 문서 커밋). 결과 표·수정 상태: `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md`.
     규칙: `SimpleMyZonesFence/outlines`의 모든 다각형이 목록에 있어야 함(S32에서 지운 것은 `.../removed`), 아니면 "확인 안 됨" →
@@ -213,7 +271,7 @@
     결과를 위 high-rerun 파일과 backlog.json에 비교해 "새 / 기존" 보고 ③ 남은 nit·항목: S32 "Read again" 뒤 S39 펜스 행이 펜스를 다시
     읽기 전까지 빨강, H4(구역 재시도가 지도 영역을 요구), H7(#9225가 재부팅 전 모드로 판단 — 재실행 2에서 important), H8–H13,
     S80 편집 뒤 S39 집결점 주의 ④ 그 다음 백로그 그룹 4b–4d와 나머지(아래 (3) 참고).
-- **2026-12-08 (3, 최신): code-review 10 백로그 수정 중, 로컬 커밋(push 전, 마지막 `eb93a7814`).**
+- **2026-12-08 (3): code-review 10 백로그 수정 중, 로컬 커밋(push 전, 마지막 `eb93a7814`).**
   - high 2~4차 important 수정 + 그룹 6(설정·파라미터 7건) 수정: `cba374a4e`..`eb93a7814` (Core CompassMot ACK, S81 스틱 trim,
     S60 비행 중 확인·재시작은 pendingWrites 후, S87 다른 기종 파일 미선택, #9225 재부팅 후 재판단, 테더 0 W 이륙 차단, 번역 7개 언어).
     tests.bat 345/345, static_checks 0 실패. 앱·SITL 미확인: S60 비행 중 확인 창, 재시작 대기, 테더 0 W, CompassMot(SITL이 끝에서 죽음).
@@ -259,7 +317,7 @@
     시험 중 발견: S78 고급 값 "NaN V / NaN A" → "—"(`6db902e03`, Figma 노트 한 줄). Qt Quick 시험 313 통과.
     PLAUSIBLE로 남긴 3건(V2-b Enpulse 대역 ACK, V13-b, V15-b 조이스틱 샘플 묶기)은 하지 않음.
   - **다음: push·태그(사용자) → code-review 8차.** 그다음 CLAUDE.md 14번 순서(펜스 contingency·GeoCage → 페이로드 → 설정).
-- **2026-12-07 (4): EasyGripper adb 튜닝 시험 끝, 수정 PR #338(`fix/eg-joystick-defaults` → `feature/simple-ui-v1.2`, 병합 안 함).**
+- **2026-12-07 (4): EasyGripper adb 튜닝 시험 끝, 수정 PR #338(`fix/eg-joystick-defaults` → `feature/simple-ui-v1.2`, 2026-12-08 병합 `bfabf5b1c`).**
   - 시험: 요청서 범위 T1–T18 모두 완료(T1 부분 합격, 나머지 합격) + T19 참고. SITL(T1–T5, T12–T18) + Aquila 실기 + R3(T8–T10, T14, T15).
     결과 = `custom/docs/TASK-easygripper-adb-tuning.md` 6장. 요청자 회신(README·캡처·logcat)은 사용자가 메일로 보냄(저장소 밖).
   - PR #338 커밋 4개: 결과 문서, Picture(SYSRQ)/Record(MEDIA_RECORD) 기본 배정 바로잡기(예전 배정은 한 번 자동 교정),
