@@ -33,7 +33,13 @@ Rectangle {
     }
     readonly property real _rowW:  (btn.visible ? btn.implicitWidth : 0) + (multi.visible ? _multiNat : 0)
     readonly property real _btnsW: _holdW + (_holdW > 0 && _rowW > 0 ? SimpleTheme.px(16) : 0) + _rowW
-    readonly property real _textW: _baseW - SimpleTheme.px(26 + 56 + 22 + 22 + 20) - _btnsW
+    readonly property real _textW: width - SimpleTheme.px(26 + 56 + 22 + 22 + 20) - _btnsW
+    // v1.2 S05 / S34: a short banner at the top centre, as wide as its text and buttons (at least 560, the detail wraps
+    // from 760 px), not the whole column: the wide banners covered the map buttons and the scale bar (bug #41538)
+    SText { id: mTitle; visible: false; text: bn.title; size: 32; bold: true }
+    SText { id: mDetail; visible: false; text: bn.detail; size: 24 }
+    readonly property real _natW: SimpleTheme.px(26 + 56 + 22 + 22) + (_btnsW > 0 ? _btnsW + SimpleTheme.px(20) : 0)
+                                  + Math.max(mTitle.implicitWidth, bn.detail !== "" ? Math.min(mDetail.implicitWidth, SimpleTheme.px(760)) : 0)
     readonly property bool _stack: _btnsW > 0 && _textW < SimpleTheme.px(360)
     readonly property bool _stack2: _stack && _holdW > 0 && _rowW > 0 && _btnsW + SimpleTheme.px(40) > _baseW
     readonly property int  _rows: _stack2 ? 2 : _stack ? 1 : 0
@@ -41,7 +47,8 @@ Rectangle {
     readonly property bool _squeeze: _stack && multi.visible && _rowW + SimpleTheme.px(40) > _baseW
     readonly property real _squeezeW: Math.floor((_baseW - SimpleTheme.px(40) - Math.max(0, multiRep.count - 1) * SimpleTheme.px(16))
                                                  / Math.max(1, multiRep.count))
-    width:  _baseW                       // the hold button is limited to it (below), so it never widens the banner
+    // the hold button is limited to _baseW (below), so it never widens the banner past the column
+    width:  _stack ? _baseW : Math.min(_baseW, Math.max(SimpleTheme.px(560), Math.ceil(_natW)))
     height: _stack ? txt.height + SimpleTheme.px(32 + 92 * _rows)
                    : Math.max(SimpleTheme.px(120), txt.height + SimpleTheme.px(32))     // a long detail wraps to 2 lines
     radius: SimpleTheme.px(16)

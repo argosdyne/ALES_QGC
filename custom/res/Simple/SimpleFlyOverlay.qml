@@ -683,18 +683,22 @@ Item {
     //------------------------------------------------------------------ Banners (S34 paused, S05/S33 returning, S37 lost)
     Column {
         id: bannerCol
-        // a panel on the right (Payloads, camera settings) narrows the banners to the space left of it, so they do
-        // not cover the panel header (Tuleap bug #28587)
-        readonly property real _panelLeft: payloadPanel.visible ? payloadPanel.x : camSheet.visible ? camSheet.x : parent.width
-        readonly property bool _narrow: _panelLeft < parent.width
+        // the banners stay between the navigation rail and whatever is on the right: the map buttons, the camera panel
+        // or an open panel (Payloads, camera settings). They covered the map buttons and touched the camera panel
+        // (Tuleap bug #28587, bug #41538)
+        function _minLeft(a, b) { return Math.min(a, b) }
+        readonly property real _panelLeft: _minLeft(_minLeft(payloadPanel.visible ? payloadPanel.x : parent.width,
+                                                              camSheet.visible ? camSheet.x : parent.width),
+                                                    _minLeft(rail.visible ? rail.x : parent.width,
+                                                              mapControls.visible ? mapControls.controlsLeft : parent.width))
         readonly property real _left: SimpleTheme.px(112 + 24)    // right of the navigation rail
-        // the space really free left of the panel (at least 320 px); a banner whose buttons do not fit beside the text
-        // puts them on rows under it (SBanner._stack / _stack2), so it stays inside this width
-        readonly property real bannerWidth: _narrow ? Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(1395), _panelLeft - SimpleTheme.px(16) - _left))
-                                                    : SimpleTheme.px(1395)
-        // centred on its real width (a mission result card alone is 1000 px, not 1395); next to a panel it stays in
-        // the space between the flight buttons (_left) and the panel
-        x: _narrow ? _left + Math.max(0, (_panelLeft - SimpleTheme.px(16) - _left - width) / 2) : (parent.width - width) / 2
+        readonly property real _right: _panelLeft - SimpleTheme.px(16)
+        // the space really free (at least 320 px); a banner whose buttons do not fit beside the text puts them on rows
+        // under it (SBanner._stack / _stack2), so it stays inside this width
+        readonly property real bannerWidth: Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(1395), _right - _left))
+        // centred on the screen on its real width (banners are as wide as their text); pushed left when that would reach
+        // the map buttons, never over the rail
+        x: Math.max(_left, Math.min((parent.width - width) / 2, _right - width))
         y: topBar.height + SimpleTheme.px(24)
         spacing: SimpleTheme.px(12)
         // S91 / S92 mission result after landing (replaces the classic "Flight Plan complete" popup)

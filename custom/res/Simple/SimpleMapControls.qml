@@ -17,6 +17,7 @@ Item {
     property var vehicle: null
     property bool layersOpen: false
     property real rightLimit: SimpleTheme.px(1640 - 16)    // left edge of the camera panel, minus the gap
+    readonly property real controlsLeft: col.x              // left edge of the button column (banners stay left of it)
 
     readonly property var  _fm:   QGroundControl.settingsManager.flightMapSettings
     readonly property var  _fly:  QGroundControl.settingsManager.flyViewSettings
