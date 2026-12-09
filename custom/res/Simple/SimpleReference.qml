@@ -74,6 +74,24 @@ QtObject {
         return rawNow === shown ? r : r * shown / rawNow
     }
 
+    // S60 confirm: the index of a list value v in fact.enumValues, -1 when it is not one of the choices. Not through
+    // enumIndex / enumStringValue: for a value off the list the core adds an "Unknown: n" choice to the parameter
+    // (review 2026-12-09 (2)). The S60 row asks the core for its enumIndex first, so such a choice may already be in the
+    // list: it is no name of the value (review 2026-12-09 (3)). The lists are copies per read: read once.
+    function enumIndexOf(fact, v) {
+        var vals = fact.enumValues, strs = fact.enumStrings
+        var tpl = qsTranslate("Fact", "Unknown: %1").split("%1")
+        function unknown(k) {
+            var s = String(strs[k] === undefined ? "" : strs[k])
+            return tpl.length === 2 && s.length >= tpl[0].length + tpl[1].length
+                && s.indexOf(tpl[0]) === 0 && s.slice(s.length - tpl[1].length) === tpl[1]
+        }
+        var i = vals.indexOf(v)
+        if (i >= 0 && unknown(i)) i = -1
+        for (var k = 0; i < 0 && k < vals.length; k++) if (Number(vals[k]) === Number(v) && !unknown(k)) i = k
+        return i
+    }
+
     // ARMING_CHECK (S84 / S75): the reference value is "normal". bitValues = fact.bitmaskValues (without 1 = All).
     function armingFull(bitValues) { var f = 0; for (var i = 0; i < bitValues.length; i++) if (Number(bitValues[i]) !== 1) f |= Number(bitValues[i]); return f }
     function armingEffective(value, bitValues) { return (Number(value) & 1) ? armingFull(bitValues) : Number(value) }

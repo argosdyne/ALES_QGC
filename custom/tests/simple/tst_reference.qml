@@ -21,5 +21,27 @@ Item {
         function test_zeroGivesNoFactor() {
             verify(isNaN(SimpleReference.cooked(fact("deg", 0, 0), 0.15)))
         }
+        // S60 confirm: a list value by its name (review 2026-12-09 (2), (3))
+        function enumFact(strings, values) {
+            var f = { reads: 0, enumStrings: strings }
+            Object.defineProperty(f, "enumValues", { get: function() { f.reads++; return values } })
+            return f
+        }
+        function test_enumIndexOf() {
+            var f = enumFact(["Off", "On"], [0, 1])
+            compare(SimpleReference.enumIndexOf(f, 1), 1)
+            compare(SimpleReference.enumIndexOf(f, "1"), 1)         // a typed value
+            compare(SimpleReference.enumIndexOf(f, 7), -1)
+            f.reads = 0
+            SimpleReference.enumIndexOf(f, 7)
+            compare(f.reads, 1)                                     // the list is a copy per read: read once
+        }
+        // the S60 row asked the core for enumIndex first: for a value off the list the core added an "Unknown: n" choice;
+        // that is no name of the value
+        function test_enumIndexOfSkipsUnknown() {
+            var f = enumFact(["Off", "On", qsTranslate("Fact", "Unknown: %1").arg("7")], [0, 1, 7])
+            compare(SimpleReference.enumIndexOf(f, 7), -1)
+            compare(SimpleReference.enumIndexOf(f, 1), 1)
+        }
     }
 }
