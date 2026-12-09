@@ -125,6 +125,13 @@ void PlanMasterController::_activeVehicleChanged(Vehicle* activeVehicle)
         disconnect(_managerVehicle->rallyPointManager(),    nullptr, this, nullptr);
     }
 
+    // A send cut by the vehicle going away never finishes: without this the next sendComplete of the new vehicle's
+    // managers (e.g. a Fly view Resume mission upload) continued the old chain and uploaded this plan's fence and
+    // rally points unasked.
+    _sendGeoFence = false;
+    _sendRallyPoints = false;
+    _sendPlanRally = false;
+
     bool newOffline = false;
     if (activeVehicle == nullptr) {
         // Since there is no longer an active vehicle we use the offline controller vehicle as the manager vehicle
