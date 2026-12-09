@@ -3263,6 +3263,14 @@
         <source>No power delivered</source>
         <translation>Không cấp điện</translation>
     </message>
+    <message>
+        <source>Missions are off: the tether station does not answer.</source>
+        <translation>Không thể chạy nhiệm vụ: trạm tether không phản hồi.</translation>
+    </message>
+    <message>
+        <source>Missions are off while the drone is on the tether (ground power delivered).</source>
+        <translation>Không thể chạy nhiệm vụ khi drone đang nối tether (đang cấp nguồn mặt đất).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

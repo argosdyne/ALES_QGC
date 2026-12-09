@@ -14,6 +14,7 @@ Item {
         property bool connected: true
         property bool armed: false
         property bool flying: false
+        property string tetherMissionBlock: ""
         property QtObject vehicle: QtObject {
             property string flightMode: "Loiter"
             readonly property string missionFlightMode: "Auto"
@@ -53,7 +54,7 @@ TestCase {
     property var card: null
     function init() {
         guided.showResumeMission = true; guided._resumeMissionIndex = 5; guided._missionSyncInProgress = false
-        guided.sent = 0; vsd.connected = true
+        guided.sent = 0; vsd.connected = true; vsd.tetherMissionBlock = ""
         card = createTemporaryObject(cardComp, root, { vs: vsd, guided: guided, plan: null })
         // the state the card takes 1.5 s after the disarm (decide timer): S92, resumable at waypoint 5
         card.canResume = true; card.finished = false; card.resumeIndex = 5; card.shown = true
@@ -67,6 +68,16 @@ TestCase {
         button().clicked()
         compare(guided.sent, 1)
         verify(card.resuming)
+    }
+    // user 2026-12-09: no Continue while the drone is on the tether or the station does not answer
+    function test_continue_off_on_tether() {
+        vsd.tetherMissionBlock = "Missions are off while the drone is on the tether (ground power delivered)."
+        verify(!button().enabled_, "Continue is off")
+        button().clicked()
+        compare(guided.sent, 0, "even a click that gets through sends nothing")
+        verify(note().indexOf("on the tether") >= 0, note())
+        vsd.tetherMissionBlock = ""
+        verify(button().enabled_)
     }
     function test_mission_cleared_after_battery_swap() {
         guided.showResumeMission = false           // the drone's mission was cleared and re-read (0-1 items)

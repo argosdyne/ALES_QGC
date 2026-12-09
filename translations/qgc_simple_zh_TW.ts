@@ -3263,6 +3263,14 @@
         <source>No power delivered</source>
         <translation>未供電</translation>
     </message>
+    <message>
+        <source>Missions are off: the tether station does not answer.</source>
+        <translation>無法執行任務：繫留站無回應。</translation>
+    </message>
+    <message>
+        <source>Missions are off while the drone is on the tether (ground power delivered).</source>
+        <translation>無人機連接繫留時無法執行任務（地面電源供電中）。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

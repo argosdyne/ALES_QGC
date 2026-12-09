@@ -113,6 +113,14 @@ QtObject {
                                           : !(tetherStation.connected && tetherStation.hasMonitoring) ? qsTr("No station")
                                           : !tetherStation.powerOn ? qsTr("Power off") : _tetherNoWatts ? qsTr("No power delivered") : qsTr("Power OK")
 
+    // user 2026-12-09: no mission start / resume / continue / fly-from-waypoint while the drone is on the tether. The app
+    // cannot see the cable itself: "on the tether" = the station answers and power goes up the cable (W > 0); a station
+    // that does not answer = attachment unknown = also off. "" = missions allowed.
+    readonly property bool   _tetherAnswers: tethered && tetherStation.connected && tetherStation.hasMonitoring
+    readonly property string tetherMissionBlock: !tethered ? ""
+                                               : !_tetherAnswers ? qsTr("Missions are off: the tether station does not answer.")
+                                               : tetherStation.powerWatts > 0 ? qsTr("Missions are off while the drone is on the tether (ground power delivered).") : ""
+
     readonly property bool   readyToTakeOff: connected && !armed && sensorsOk && gpsLock >= 3 && (isNaN(batteryPct) || batteryPct > 30)
                                              && (!ridAvailable || ridGood) && !zoneBlocked && (!tethered || tetherPowerOk)
     // red rows of the S02 pre-flight check (same conditions as readyToTakeOff; top bar "%n items to fix")

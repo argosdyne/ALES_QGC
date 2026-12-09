@@ -75,6 +75,7 @@ Item {
                                 : qsTr("A mission starts with its take-off: use Start mission"))
             return
         }
+        if (fly._tetherMissionRefused()) return
         closeTapMenu()
         waypointSeq = seq
         openSheet("waypoint")
@@ -101,6 +102,14 @@ Item {
     property bool _stationSilentLong: false
     on_StationSilentChanged: if (!_stationSilent) _stationSilentLong = false
     Timer { interval: 3000; running: fly._stationSilent && !fly._stationSilentLong; onTriggered: fly._stationSilentLong = true }
+    // user 2026-12-09: no mission start / resume / fly-from-waypoint on the tether (SimpleVehicleState.tetherMissionBlock);
+    // true = refused, the reason is shown
+    function _tetherMissionRefused() {
+        var why = vs ? vs.tetherMissionBlock : ""
+        if (!why) return false
+        toast(why, "danger")
+        return true
+    }
     function toast(text, level) {
         toastBox.text = text
         toastBox.level = level === undefined ? "info" : level
@@ -259,13 +268,13 @@ Item {
             visible: vs.present && (vs.state === "ground" || vs.lostOnGround) && vs.hasMission && fly._missionConfirmed
             kind: "action"
             text: qsTr("Start mission"); icon: "play"
-            onClicked: fly.openSheet(vs.readyToTakeOff ? "mission" : "preflight")
+            onClicked: if (!fly._tetherMissionRefused()) fly.openSheet(vs.readyToTakeOff ? "mission" : "preflight")
         }
         SRailButton {
             visible: fly._canResume
             kind: "run"
             text: qsTr("Resume"); icon: "play"
-            onClicked: fly._act(fly._guided.actionContinueMission)
+            onClicked: if (!fly._tetherMissionRefused()) fly._act(fly._guided.actionContinueMission)
         }
         SRailButton {
             visible: (vs.state === "flying" && !vs.tethered) || vs.lostInFlight
@@ -979,7 +988,7 @@ Item {
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
                   : qsTr("Use Return home or Land, or change the flight mode.")
             actionText: fly._canResume ? qsTr("Resume mission") : ""
-            onAction: fly._act(fly._guided.actionContinueMission)
+            onAction: if (!fly._tetherMissionRefused()) fly._act(fly._guided.actionContinueMission)
         }
     }
 
@@ -1039,6 +1048,7 @@ Item {
             if (fly.sheet === "rtl") fly._act(fly._guided.actionRTL, null, 0, false)
             else if (fly.sheet === "mission") {
                 if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }  // checked again at the slide
+                if (fly._tetherMissionRefused()) { fly.closeSheet(); return }
                 if (!fly._missionConfirmed) {
                     fly.closeSheet()
                     fly.toast(qsTr("Mission not started: the mission on the drone could not be confirmed. Check the plan and send it again."), "danger")
@@ -1056,6 +1066,8 @@ Item {
         x: SimpleTheme.px(176)
         y: topBar.height + SimpleTheme.px(16)
         vehicle: fly._veh
+        autoBlockedText: fly.vs ? fly.vs.tetherMissionBlock : ""
+        onBlocked: fly.toast(reason, "danger")
         onCloseRequested: fly.closeSheet()
         onRtlRequested:   fly.openSheet("rtl")       // S79: same slide-to-confirm as Simple
         onLandRequested:  fly.openSheet("land")
@@ -1129,6 +1141,7 @@ Item {
             fly.closeSheet()
             // checked again: the mission may have ended or paused into a return while the sheet was open
             if (!fly._canSetWaypoint) { fly.toast(qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
+            if (fly._tetherMissionRefused()) return
             fly._act(fly._guided.actionSetWaypoint, seq)
         }
     }

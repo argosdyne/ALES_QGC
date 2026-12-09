@@ -3264,6 +3264,14 @@
         <source>No power delivered</source>
         <translation>Ingen strøm leveret</translation>
     </message>
+    <message>
+        <source>Missions are off: the tether station does not answer.</source>
+        <translation>Missioner er slået fra: tether-stationen svarer ikke.</translation>
+    </message>
+    <message>
+        <source>Missions are off while the drone is on the tether (ground power delivered).</source>
+        <translation>Missioner er slået fra, mens dronen er på tether (jordstrøm leveres).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

@@ -108,5 +108,18 @@ TestCase {
         s.vehicle = createTemporaryObject(vehComp, root)                  // another drone starts clean
         compare(s._available(["Altitude Hold", "AltHold"]), "Altitude Hold")
     }
+    // user 2026-12-09: Mission (Auto) starts / resumes the mission: off on the tether like the other mission entries
+    function test_auto_blocked_on_tether() {
+        var sp = createTemporaryObject(spyComp, root, { target: s, signalName: "blocked" })
+        s.autoBlockedText = "Missions are off while the drone is on the tether (ground power delivered)."
+        s._setMode("Auto", "Mission")
+        compare(v.flightMode, "Loiter", "not sent")
+        compare(sp.count, 1); compare(sp.signalArguments[0][0], s.autoBlockedText)
+        s._setMode("Guided", "Guided")
+        compare(v.flightMode, "Guided", "other modes stay")
+        s.autoBlockedText = ""
+        s._setMode("Auto", "Mission")
+        compare(v.flightMode, "Auto")
+    }
 }
 }

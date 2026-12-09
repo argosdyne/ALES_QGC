@@ -43,6 +43,8 @@ Rectangle {
     // Continue stays for a retry (code review 2026-12-04: Ready was shown before the upload, failures went to a hidden dialog)
     property bool   resuming: false
     property bool   resumeFailed: false
+    // user 2026-12-09: no Continue while the drone is on the tether / the station does not answer (vs.tetherMissionBlock)
+    readonly property string _tetherBlock: vs && vs.tetherMissionBlock ? vs.tetherMissionBlock : ""
     Connections {
         target: mr.plan ? mr.plan.missionController : null
         enabled: mr.resuming
@@ -197,6 +199,7 @@ Rectangle {
                    : mr.resuming ? qsTr("Sending the rest of the mission to the drone…")
                    : mr.resumeFailed ? qsTr("The drone did not take the rest of the mission. Check the connection and tap Continue again.")
                    : mr.finished || !mr.canResume ? qsTr("The mission stays on the drone: Start mission flies it again.")
+                   : mr._tetherBlock !== "" ? mr._tetherBlock
                    : mr._reading ? qsTr("Reading the drone's mission…")
                    : !mr.resumeNow && !!mr.vs && mr.vs.connected
                      ? qsTr("The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.")
@@ -240,10 +243,10 @@ Rectangle {
                 icon: _close ? "" : "plan"
                 text: _close ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)
                 // not while sending, not without a link, not when the drone's mission changed since the decision
-                enabled_: _close || (!mr.resuming && !!mr.vs && mr.vs.connected && mr.resumeNow)
+                enabled_: _close || (!mr.resuming && !!mr.vs && mr.vs.connected && mr.resumeNow && !mr._tetherBlock)
                 onClicked: {
                     if (_close) { mr.shown = false; return }
-                    if (!mr.resumeNow) return
+                    if (!mr.resumeNow || mr._tetherBlock) return
                     mr.resumeFailed = false
                     mr.resuming = true
                     resumeTimeout.restart()

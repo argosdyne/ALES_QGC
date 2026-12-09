@@ -209,6 +209,27 @@ TestCase {
         QGroundControl.corePlugin.settings.simpleProductProfile.rawValue = 0
         QGroundControl.corePlugin.elistairStationManager = null
     }
+    // user 2026-12-09: no mission start / resume / continue / fly-from-waypoint while the drone is on the tether
+    // (ground power delivered) or the station does not answer (attachment unknown)
+    function test_tether_mission_block() {
+        var st = createTemporaryObject(stationComp, tc)
+        QGroundControl.corePlugin.elistairStationManager = st
+        compare(s.tetherMissionBlock, "", "not the Tether profile: no block")
+        QGroundControl.corePlugin.settings.simpleProductProfile.rawValue = 2
+        compare(s.tetherMissionBlock, "Missions are off while the drone is on the tether (ground power delivered).")
+        st.powerWatts = 0
+        compare(s.tetherMissionBlock, "", "station answers, no power goes up the cable: not attached")
+        st.powerOn = false
+        compare(s.tetherMissionBlock, "")
+        st.connected = false
+        compare(s.tetherMissionBlock, "Missions are off: the tether station does not answer.", "unknown = off")
+        st.connected = true; st.hasMonitoring = false
+        compare(s.tetherMissionBlock, "Missions are off: the tether station does not answer.")
+        st.hasMonitoring = true; st.enabled = false
+        compare(s.tetherMissionBlock, "", "station switched off: classic rules")
+        QGroundControl.corePlugin.settings.simpleProductProfile.rawValue = 0
+        QGroundControl.corePlugin.elistairStationManager = null
+    }
     function test_no_battery() {
         v.batteries.count = 0
         compare(s.batteryLevel, "off"); compare(s.batteryTime, ""); verify(s.readyToTakeOff)

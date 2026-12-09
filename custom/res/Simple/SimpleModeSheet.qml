@@ -43,7 +43,11 @@ SPanel {
     property string _asked: ""
     property string _askedTitle: ""
     property real   _askedAt: 0
+    // Mission (Auto) starts / resumes the mission: refused with this text when not "" (tether, user 2026-12-09)
+    property string autoBlockedText: ""
+    signal blocked(string reason)
     function _setMode(n, t) {
+        if (n === "Auto" && autoBlockedText !== "") { blocked(autoBlockedText); return }
         _asked = n; _askedTitle = t; _askedAt = Date.now()
         vehicle.flightMode = n
     }
