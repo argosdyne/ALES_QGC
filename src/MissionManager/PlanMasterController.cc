@@ -284,14 +284,26 @@ void PlanMasterController::_sendMissionComplete(bool error)
         _sendMissionError = error;
         _sendGeoFence = false;
         _sendRallyPoints = true;
+        // before the next step: a step that cannot start now ends the whole chain in this call, and a failed chain
+        // sets the plan dirty again (Simple mode) that must not be cleared after it
+        setDirty(false);
         if (_geoFenceController.supported()) {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start GeoFence sendToVehicle";
-            _geoFenceController.sendToVehicle();
+            // The manager is shared with other controllers of this vehicle (e.g. the Fly view's fence): while it is busy
+            // sendToVehicle() does nothing. The step then never completed and its flag stayed set, so the next
+            // sendComplete of an unrelated upload continued this plan's chain. End the step at once as failed.
+            const bool busy = _geoFenceController.syncInProgress();
+            if (!busy) {
+                _geoFenceController.sendToVehicle();
+            }
+            if (_sendRallyPoints && (busy || !_geoFenceController.syncInProgress())) {
+                qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle GeoFence send did not start";
+                _sendGeoFenceComplete(true);
+            }
         } else {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle GeoFence not supported skipping";
             _sendGeoFenceComplete();
         }
-        setDirty(false);
     }
 }
 
@@ -303,7 +315,15 @@ void PlanMasterController::_sendGeoFenceComplete(bool error)
         _sendPlanRally = true;
         if (_rallyPointController.supported()) {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start rally sendToVehicle";
-            _rallyPointController.sendToVehicle();
+            // as for the fence step: a step that cannot start ends at once as failed
+            const bool busy = _rallyPointController.syncInProgress();
+            if (!busy) {
+                _rallyPointController.sendToVehicle();
+            }
+            if (_sendPlanRally && (busy || !_rallyPointController.syncInProgress())) {
+                qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle rally send did not start";
+                _sendRallyPointsComplete(true);
+            }
         } else {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle Rally Points not support skipping";
             _sendRallyPointsComplete();
@@ -356,6 +376,13 @@ void PlanMasterController::sendToVehicle(void)
         _sendMissionError = false;
         _sendFenceError = false;
         _missionController.sendToVehicle();
+        if (_sendGeoFence && !_missionController.syncInProgress()) {
+            // the mission upload did not start (e.g. no vehicle link): nothing was sent, no chain is left armed
+            // The plan stays dirty: nothing of it is on the vehicle.
+            qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle mission send did not start";
+            _sendGeoFence = false;
+            return;
+        }
         setDirty(false);
     }
 }
