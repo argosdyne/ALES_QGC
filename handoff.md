@@ -205,7 +205,14 @@
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
 >   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
-> - **다음 작업: "바로 할 일" 3 = H10·H11 (사용자에게 시작 확인 후).** 상세 `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md` 17–18행.
+> - **2026-12-09 (밤 6): H10·H11 끝, 커밋 2개 `c8d352c71`, `51e68c11f`(로컬, push 전).** tests.bat 390/390(새 시험 3개, 수정 전 실패 확인),
+>   정적 검사 0 실패, Release 빌드 OK. 앱·기기 확인은 안 함.
+>   - H10: S11 카드 지상 전원은 스테이션 감시가 있을 때만 "켜짐 · 0 W 공급"(빨강). 카드 상태 칩도 0 W면 "점검"(패널·이륙 판정과 같은 규칙).
+>   - H11: 바인딩은 5cc0a6937 이후 끊기지 않음(지적 일부는 이미 해결). 실제 문제는 반올림: 4.6 m가 "5", 120.4 m가 빨간 한도 초과 옆에 "120".
+>     `SStepper.shownText`(범위 밖 값은 한도 숫자로 반올림하지 않음) + `snapToStep`(± = 다음 눈금, 4.6 → 5, 120.4 → 120).
+>     같은 클래스: S23 웨이포인트 높이 스테퍼도 같이 고침. 집결점 최소값은 ceil(17 ft).
+>   - 다음: push(사용자 확인) → `/code-review high d92627366..HEAD`(P8 core 한 줄 + H10·H11) → 백로그(P9·N12·N13·N14) 또는 round 10 backlog.json(그룹 4부터) — 사용자 결정.
+> - (이전) 다음 작업이었던 것: "바로 할 일" 3 = H10·H11. 상세 `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md` 17–18행.
 >   - H10 `custom/res/Simple/SimpleTetherCard.qml:334`: 스테이션을 감시하지 않을 때 "켜짐 · 0 W 공급"이 빨강(원 지적 #23).
 >   - H11 `custom/res/Simple/SimpleMissionEditor.qml:349`: 집결점 높이 SStepper가 편집 뒤 바인딩이 끊김, 5 m 미만이 5로 보임
 >     (CLAUDE.md Gotcha: S* 스테퍼는 편집하면 바인딩이 끊김 → 대상이 바뀌면 Loader로 다시 만들기).
