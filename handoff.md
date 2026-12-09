@@ -200,7 +200,35 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
-- **2026-12-09 (최신): high 재실행 H7·H4·H13·H8·H9·H12 + S80·S32 수정, 커밋 8개, #345 위로 rebase(번역 .ts는 양쪽 메시지 모두 유지) 후 push.**
+- **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
+  - 리뷰 이력(모두 `/code-review high`, 변경분만, `--max-findings all`):
+    1) `dd6d3800b..3a8b3325a` = important 2 → 수정 `704e7ecb9`..`f806da149`(S39 "edited" 감지, core 집결점 dirty, "unsent" 상태, 다시 읽기 두 번 탭)
+    2) `3a8b3325a..f806da149` = important 2 → 수정 `5c5c5c731`..`30f5ebbe1`(펜스·집결점 따로 판단 `rallyFromDrone`, "확인 안 됨" →
+       `markUnsent()`, 새 계획은 edited / unsent 목록 유지, core removePoint `break`)
+    3) `f806da149..30f5ebbe1` = **Pass**: pre_existing 1, nit 5(아래 "바로 할 일" 1·2). 고칠지 사용자 결정 전에 세션 종료.
+  - 확인: Qt Quick 시험 370/370, 정적 검사 0 실패, Release 빌드 OK. SITL(Advanced): 드론 집결점 2개 중 1개 S80 삭제 → S39 주황
+    "편집한 것으로 바뀝니다", 행 1회 탭 = 유지, 2회 탭 = 드론 것 2개 다시 읽음(초록). 미실행: 전송 일부 실패·"확인 안 됨"(SITL로 못 만듦,
+    단위 시험만), 구역 재시도(서버·키 없음), core removePoint `break`(빌드만).
+  - 관찰(미확인): S39 목록이 ui.ps1 합성 드래그·휠로 스크롤되지 않음(#345에서 바뀐 Flickable). 실제 터치에서 확인 필요.
+  - 사용자 결정(2026-12-09): degC → °F(core FactMetaData 단위표에 "degC" 행)는 이번에 안 함, 백로그(REVIEW-defect-classes.md 열린 항목).
+    Figma 노트 674:8108에 오늘 덧붙인 문단은 그대로 둠("Figma는 참고만" 결정 뒤에도 유지, 사용자 2026-12-09).
+  - **바로 할 일(약 1시간, 이 순서 권장. 1·2는 사용자 결정 대기였음: 시작 전에 사용자에게 확인):**
+    1. (20분) 리뷰 3 pre_existing: 펜스 읽기만 실패 + S80 집결점 편집 후 "새 계획" → `_rereadGeo()`가 집결점 편집까지 덮어씀.
+       고침: 실패한 부분만 다시 읽기(예: `SimpleGeoSource.reread()`에 부분 지정) 또는 편집이 있으면 묻기. 실패 시험 먼저(tst_geosource).
+    2. (20분) 리뷰 3 nit 4개 + 문서 1개:
+       - S60 `_currentText`: 행·목록이 먼저 `enumIndex`를 불러 core가 "Unknown: n" 항목을 추가함 → 그 항목을 빼고 찾기, 또는 행·목록 호출 정리.
+       - S39 noResult 타이머: `_sendFailed`여도 sendPlanComplete를 못 받았으면 `sendUnconfirmed()`.
+       - `markUnsent()`: 전송 때의 managerVehicle과 다르거나 offline이면 무시(또는 managerVehicleChanged에서 noResult 정지).
+       - `_enumIndexOf`: `f.enumValues`를 한 번만 읽기.
+       - CLAUDE.md "S39 rally point height (option A)" 문구를 `rallyFromDrone`(집결점 부분만: 읽기 ok·미편집·파일 아님) 기준으로 고침.
+       끝나면 build_rel → tests.bat → static_checks → 커밋 → (사용자 확인 후) push → `/code-review high 30f5ebbe1..HEAD`.
+    3. (20분) high 재실행 nit H10·H11(사용자가 처음에 고르지 않은 것: 진행 전 확인):
+       H10 `SimpleTetherCard.qml:334` 스테이션 감시 안 할 때 "켜짐 · 0 W 공급" 빨강; H11 `SimpleMissionEditor.qml:349` 집결점 높이
+       SStepper 바인딩이 편집 뒤 끊김 + 5 m 미만이 5로 표시. 상세: `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md`.
+    그다음: round 10 백로그의 다른 그룹(backlog.json, 그룹 4 서명·드론 식별부터).
+  - 도구: `aqgc-build/rallytest.ps1`(setup / app / restore, 환경변수 R3_ADV=1 = Advanced), `rallyset.py`(SITL에 집결점 2개),
+    `h7test.ps1` + `h7mon.py`(모드·GPS fix 시각 기록). test1.bat은 PowerShell `cmd /c` 로 실행(bash에서 상대 경로로 부르면 실패).
+- **2026-12-09 (오전): high 재실행 H7·H4·H13·H8·H9·H12 + S80·S32 수정, 커밋 8개, #345 위로 rebase(번역 .ts는 양쪽 메시지 모두 유지) 후 push.**
   - 12-08 커밋 45개는 PR #338(`bfabf5b1c`) 위로 rebase 후 push 완료(백업 브랜치 `backup/r10-before-rebase-20261209`).
   - 작업 트리 변경분 `/code-review high` = important 4, nit 3(모두 이번 수정이 만든 것): 전부 반영해 같은 커밋들에 포함.
   - 확인: Qt Quick 시험 359/359, 정적 검사 0 실패, Release 빌드 OK, SITL H7(재부팅 후 첫 3D fix 0.1 s 뒤 Position Hold).
