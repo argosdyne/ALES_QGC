@@ -298,7 +298,7 @@ void PlanMasterController::_sendMissionComplete(bool error)
             }
             if (_sendRallyPoints && (busy || !_geoFenceController.syncInProgress())) {
                 qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle GeoFence send did not start";
-                _sendStepSkipped = true;    // not sent at all: not a refusal by the vehicle
+                _sendFenceSkipped = true;   // not sent at all: not a refusal by the vehicle
                 _sendGeoFenceComplete(true);
             }
         } else {
@@ -323,7 +323,7 @@ void PlanMasterController::_sendGeoFenceComplete(bool error)
             }
             if (_sendPlanRally && (busy || !_rallyPointController.syncInProgress())) {
                 qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle rally send did not start";
-                _sendStepSkipped = true;
+                _sendRallySkipped = true;
                 _sendRallyPointsComplete(true);
             }
         } else {
@@ -389,7 +389,8 @@ void PlanMasterController::sendToVehicle(void)
         _sendPlanRally = false;
         _sendMissionError = false;
         _sendFenceError = false;
-        _sendStepSkipped = false;
+        _sendFenceSkipped = false;
+        _sendRallySkipped = false;
         _missionController.sendToVehicle();
         setDirty(false);
     }

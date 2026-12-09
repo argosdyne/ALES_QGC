@@ -79,9 +79,10 @@ public:
 
     Q_INVOKABLE void loadFromVehicle(void);
     Q_INVOKABLE void sendToVehicle(void);
-    /// The last send's fence or rally step did not start (its manager was busy with another controller): that part was
-    /// not sent, it was not refused by the vehicle. Valid in sendPlanComplete.
-    Q_INVOKABLE bool lastSendStepSkipped(void) const { return _sendStepSkipped; }
+    /// The last send's fence / rally step did not start (its manager was busy with another controller): that part was
+    /// not sent, it was not refused by the vehicle (its error in sendPlanComplete is then this). Valid in sendPlanComplete.
+    Q_INVOKABLE bool lastSendFenceSkipped(void) const { return _sendFenceSkipped; }
+    Q_INVOKABLE bool lastSendRallySkipped(void) const { return _sendRallySkipped; }
     Q_INVOKABLE void loadFromFile(const QString& filename);
     Q_INVOKABLE void saveToCurrent();
     Q_INVOKABLE void saveToFile(const QString& filename);
@@ -164,7 +165,8 @@ private:
     bool                    _sendPlanRally =            false;  ///< this controller's sendToVehicle reached the rally step
     bool                    _sendMissionError =         false;
     bool                    _sendFenceError =           false;
-    bool                    _sendStepSkipped =          false;  ///< a fence / rally step of the last send did not start
+    bool                    _sendFenceSkipped =         false;  ///< the fence step of the last send did not start
+    bool                    _sendRallySkipped =         false;  ///< the rally step of the last send did not start
     QString                 _currentPlanFile;
     bool                    _deleteWhenSendCompleted =  false;
     QmlObjectListModel*     _planCreators =             nullptr;
