@@ -354,10 +354,6 @@
         <translation>已暫停——定點懸停中</translation>
     </message>
     <message>
-        <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>任務已暫停。按「繼續」會從目前航點繼續。</translation>
-    </message>
-    <message>
         <source>Use Return home or Land, or change the flight mode.</source>
         <translation>請使用「返航」或「降落」，或變更飛行模式。</translation>
     </message>
@@ -8357,20 +8353,8 @@
         <translation>僅限地面 · 馬達以怠速轉動</translation>
     </message>
     <message>
-        <source>Hold to arm</source>
-        <translation>長按以解鎖</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>緊急停槳</translation>
-    </message>
-    <message>
-        <source>Motors off at once — the drone falls. Hold 3 s.</source>
-        <translation>馬達立即停止——無人機會墜落。長按 3 s。</translation>
-    </message>
-    <message>
-        <source>Hold 3 s to stop the motors</source>
-        <translation>長按 3 s 停止馬達</translation>
     </message>
     <message>
         <source>Change speed</source>
@@ -8397,10 +8381,6 @@
         <translation>返航時會飛回無人機目前的位置</translation>
     </message>
     <message>
-        <source>Set home here…</source>
-        <translation>將返航點設於此…</translation>
-    </message>
-    <message>
         <source>Set home</source>
         <translation>設定返航點</translation>
     </message>
@@ -8415,14 +8395,6 @@
     <message>
         <source>Flight controller messages as sent</source>
         <translation>飛控送出的原始訊息</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>關閉</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>顯示</translation>
     </message>
     <message>
         <source>Custom actions</source>
@@ -8441,6 +8413,14 @@
     <message>
         <source>Send</source>
         <translation>傳送</translation>
+    </message>
+    <message>
+        <source>Motors go off at once — the drone falls</source>
+        <translation>馬達立即停止 — 無人機會墜落</translation>
+    </message>
+    <message>
+        <source>Hold 3 s</source>
+        <translation>按住 3 秒</translation>
     </message>
 </context>
 <context>
@@ -10148,6 +10128,13 @@
     <message>
         <source>Slide to continue from waypoint %1</source>
         <translation>滑動以從航點 %1 繼續</translation>
+    </message>
+</context>
+<context>
+    <name>SActionRow</name>
+    <message>
+        <source>Hold</source>
+        <translation>按住</translation>
     </message>
 </context>
 </TS>

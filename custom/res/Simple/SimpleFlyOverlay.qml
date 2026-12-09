@@ -1112,9 +1112,9 @@ Item {
         visible: fly.sheet === "more"
         // Figma S78: next to the flight buttons, above the HUD; under the mission card / banners, so the card stays
         // readable (it was centred over the card, bug #41540)
-        x: SimpleTheme.px(SimpleTheme.telemetryX)
-        anchors.bottom: telemetryBar.top; anchors.bottomMargin: SimpleTheme.px(16)
-        maxHeight: telemetryBar.y - SimpleTheme.px(16)
+        x: SimpleTheme.px(184)                      // Figma v1.2 S78: panel at x 184, 36 above the HUD
+        anchors.bottom: telemetryBar.top; anchors.bottomMargin: SimpleTheme.px(36)
+        maxHeight: telemetryBar.y - SimpleTheme.px(36)
                    - (bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(16) : topBar.height + SimpleTheme.px(16))
         vs: fly.vs
         guided: fly._guided

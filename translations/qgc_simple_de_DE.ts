@@ -355,10 +355,6 @@
         <translation>Pausiert — hält Position</translation>
     </message>
     <message>
-        <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>Mission pausiert. Fortsetzen beginnt am aktuellen Wegpunkt.</translation>
-    </message>
-    <message>
         <source>Use Return home or Land, or change the flight mode.</source>
         <translation>Rückkehr oder Landen verwenden oder den Flugmodus ändern.</translation>
     </message>
@@ -8361,20 +8357,8 @@
         <translation>Nur am Boden · Motoren im Leerlauf</translation>
     </message>
     <message>
-        <source>Hold to arm</source>
-        <translation>Halten zum Scharfschalten</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Not-Aus</translation>
-    </message>
-    <message>
-        <source>Motors off at once — the drone falls. Hold 3 s.</source>
-        <translation>Motoren sofort aus — die Drohne fällt. 3 s halten.</translation>
-    </message>
-    <message>
-        <source>Hold 3 s to stop the motors</source>
-        <translation>3 s halten, um die Motoren zu stoppen</translation>
     </message>
     <message>
         <source>Change speed</source>
@@ -8401,10 +8385,6 @@
         <translation>Rückkehr fliegt zur jetzigen Position der Drohne</translation>
     </message>
     <message>
-        <source>Set home here…</source>
-        <translation>Startpunkt hier setzen…</translation>
-    </message>
-    <message>
         <source>Set home</source>
         <translation>Startpunkt setzen</translation>
     </message>
@@ -8419,14 +8399,6 @@
     <message>
         <source>Flight controller messages as sent</source>
         <translation>Meldungen des Flugcontrollers wie gesendet</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Schließen</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>Zeigen</translation>
     </message>
     <message>
         <source>Custom actions</source>
@@ -8446,6 +8418,14 @@
     <message>
         <source>Send</source>
         <translation>Senden</translation>
+    </message>
+    <message>
+        <source>Motors go off at once — the drone falls</source>
+        <translation>Motoren sofort aus — die Drohne stürzt ab</translation>
+    </message>
+    <message>
+        <source>Hold 3 s</source>
+        <translation>3 s halten</translation>
     </message>
 </context>
 <context>
@@ -10159,6 +10139,13 @@
     <message>
         <source>Slide to continue from waypoint %1</source>
         <translation>Schieben, um ab Wegpunkt %1 fortzusetzen</translation>
+    </message>
+</context>
+<context>
+    <name>SActionRow</name>
+    <message>
+        <source>Hold</source>
+        <translation>Halten</translation>
     </message>
 </context>
 </TS>
