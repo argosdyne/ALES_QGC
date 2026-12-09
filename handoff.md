@@ -200,6 +200,15 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (밤 5, 최신): `/code-review high 0fc8c0614..HEAD`(리뷰 8) = important 0 → 전송 결과 처리 영역 마무리(합의).**
+  - P8만 수정(사용자 결정): `GeoFenceManager::sendToVehicle`이 활성 기체 대신 자기 기체의 펌웨어를 읽음(활성 기체 없으면 null 종료),
+    core 커밋 1개(로컬, push 전). tests.bat 387/387, Release 빌드, SITL S39 전송 "전송 완료", ini 복원 OK.
+  - **백로그(고치지 않음, 사용자 결정 2026-12-09):** P9 앱이 스스로 거부한 펜스(3D 고도 범위 오류 등)를 S39가 "드론이 받지 않음"으로 표시
+    (`GeoFenceManager.cc:146` rejectSend) / N12 집결점 전송 실패 뒤 S39가 지운 dirty를 RallyPointController가 다시 켬
+    (`SimpleGeoSource.qml:212`, 지금은 "unsent"라 안 보임) / N13 집결점만 건너뛰어도 "펜스 또는 집결점을 보내지 못함"
+    (`SimplePlanCheck.qml:422`, 펜스·집결점 문구 분리) / N14 되살린 안전장치 주석 "계획은 dirty로 남음"이 미션에는 틀림
+    (`PlanMasterController.cc:401`, 실행 안 되는 경로).
+  - 다음: push(사용자 확인) → "바로 할 일" 3(H10·H11, 시작 전 확인).
 - **2026-12-09 (밤 4, 최신): `/code-review high 43859e150..HEAD`(리뷰 7) = important 1(S39 표시만, 비행 안전 아님 → Pass 기준 충족),
   pre_existing 2, nit 2. I1·N10·P6·P7 수정, 커밋 4개 `14aa089ca`..`178076ae8`(로컬, push 전).**
   - I1: core `lastSendFenceSkipped()` / `lastSendRallySkipped()`(읽기 전용, 자기 커밋) + `SimpleMissionInfo.sendPartFailed()`:
