@@ -6572,14 +6572,6 @@
         <translation>すべてのパラメーターを初期値にリセットしますか？キャリブレーションと設定は失われ、機体の再起動が必要です。</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>モーター回転中です：誤った値はすぐに機体を危険にするおそれがあります。変更はすぐに送信されます。</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>誤った値は機体を危険にする場合があります。変更はすぐに機体へ送信されます。</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>すべてリセット</translation>
     </message>
@@ -6666,6 +6658,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>飛行中: %2 の「%1」を今オフにしますか？ドローンはすぐに適用します。</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>モーター回転中です：誤った値はすぐに機体を危険にするおそれがあります。変更のたびに確認します。</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>誤った値は機体を危険にする場合があります。保存すると変更はすぐに機体へ送信されます。</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>まだ保存されていません。保存をタップすると機体へ送信されます。別のパラメーターを選ぶと選択は取り消されます。</translation>
     </message>
 </context>
 <context>

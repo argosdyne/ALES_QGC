@@ -6574,14 +6574,6 @@
         <translation>Redefinir todos os parâmetros para o padrão? Calibrações e configurações serão perdidas; o drone precisa reiniciar.</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>Os motores estão girando: um valor errado pode deixar o drone inseguro agora. As alterações são enviadas na hora.</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>Um valor errado pode deixar o drone inseguro. As alterações são enviadas ao drone na hora.</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>Redefinir tudo</translation>
     </message>
@@ -6668,6 +6660,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>Em voo: desativar “%1” em %2 agora? O drone aplica na hora.</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>Os motores estão girando: um valor errado pode deixar o drone inseguro agora. Cada alteração pede sua confirmação.</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>Um valor errado pode deixar o drone inseguro. Salvar envia a alteração ao drone na hora.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>Ainda não salvo. Toque em Salvar para enviar ao drone; escolher outro parâmetro descarta a escolha.</translation>
     </message>
 </context>
 <context>

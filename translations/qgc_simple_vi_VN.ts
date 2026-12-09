@@ -6572,14 +6572,6 @@
         <translation>Đặt lại mọi tham số về mặc định? Các hiệu chỉnh và thiết lập sẽ mất; drone cần khởi động lại.</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>Động cơ đang quay: giá trị sai có thể khiến drone mất an toàn ngay. Thay đổi được gửi ngay lập tức.</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>Giá trị sai có thể khiến drone không an toàn. Thay đổi được gửi tới drone ngay lập tức.</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>Đặt lại tất cả</translation>
     </message>
@@ -6666,6 +6658,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>Đang bay: tắt “%1” trong %2 ngay? Drone áp dụng ngay lập tức.</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>Động cơ đang quay: giá trị sai có thể khiến drone mất an toàn ngay. Mỗi thay đổi đều cần bạn xác nhận.</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>Giá trị sai có thể khiến drone không an toàn. Lưu sẽ gửi thay đổi tới drone ngay lập tức.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>Chưa lưu. Nhấn Lưu để gửi tới drone; chọn tham số khác sẽ bỏ lựa chọn này.</translation>
     </message>
 </context>
 <context>

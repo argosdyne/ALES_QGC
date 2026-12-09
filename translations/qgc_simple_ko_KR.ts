@@ -6572,14 +6572,6 @@
         <translation>모든 파라미터를 기본값으로 되돌릴까요? 보정과 설정이 사라지고 드론을 다시 시작해야 합니다.</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>모터가 돌고 있습니다: 잘못된 값은 지금 바로 위험할 수 있습니다. 변경은 즉시 전송됩니다.</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>잘못된 값은 드론을 위험하게 만들 수 있습니다. 변경은 드론에 즉시 전송됩니다.</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>모두 되돌리기</translation>
     </message>
@@ -6666,6 +6658,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>비행 중: %2의 “%1”을(를) 지금 끌까요? 드론이 바로 적용합니다.</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>모터가 돌고 있습니다: 잘못된 값은 지금 바로 위험할 수 있습니다. 변경할 때마다 확인을 받습니다.</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>잘못된 값은 드론을 위험하게 만들 수 있습니다. 저장을 누르면 드론에 즉시 전송됩니다.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>아직 저장되지 않았습니다. 저장을 눌러 드론에 보내세요. 다른 파라미터를 고르면 선택이 취소됩니다.</translation>
     </message>
 </context>
 <context>
