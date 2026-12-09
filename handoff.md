@@ -200,6 +200,14 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (저녁, 최신): 아래 "바로 할 일" 1·2 끝, 커밋 3개 `5ee2fb093`..`1d35a77d8`(로컬, push 전).**
+  - 1: `SimpleGeoSource.reread(missingOnly)` = 읽지 않았거나 실패한 부분만 다시 읽음. 새 계획, S39 "failed"/"reading" 탭이 사용.
+    편집·unsent 부분은 S39 두 번째 탭에서만 버림.
+  - 2: S39 결과 대기 시간이 끝나면 미션이 거부됐어도 `sendUnconfirmed()`(core는 미션 거부 뒤에도 펜스·집결점 전송),
+    드론이 바뀌면 대기 중지, `markUnsent()`는 offline이면 무시, S60 `SimpleReference.enumIndexOf`(core "Unknown: n" 제외, 목록 한 번 읽기),
+    CLAUDE.md option A 문구.
+  - 확인: tests.bat 377/377(새 시험 7개), 정적 검사 0 실패, Release 빌드 OK. 앱·SITL 확인은 안 함.
+  - 다음: (사용자 확인 후) push → `/code-review high 30f5ebbe1..HEAD` → 남은 "바로 할 일" 3(H10·H11, 진행 전 확인).
 - **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
   - 리뷰 이력(모두 `/code-review high`, 변경분만, `--max-findings all`):
     1) `dd6d3800b..3a8b3325a` = important 2 → 수정 `704e7ecb9`..`f806da149`(S39 "edited" 감지, core 집결점 dirty, "unsent" 상태, 다시 읽기 두 번 탭)
