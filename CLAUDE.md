@@ -607,6 +607,9 @@ Reply to the user in Korean unless they write in English.
    WPNAV_SPEED; fix method to be decided), all in Notion; list in `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`.
    Fixes on branch `fix/ui-bugs-2026-12-b` (from e68cb6a1e), one commit per bug, easiest first: A3 #41519, A6 #41522, B1 #41525, B3 #41527,
    B11 #41535, C17 #41561 done (device + SITL checked, not pushed; SSheet now has a ✕ unless locked, SButton / SToggle got
-   fitMin / offColor). B19, D8, #41574 need a user decision and are deferred (user 2026-12-09). A fixed New bug (user 2026-12-09): Close Date = fix date, then New → In Progress → In QA (no direct
+   fitMin / offColor). Fly-screen overlap (user "비행 화면 겹침부터"): B14 #41538 banners fit their text and stay left of the
+   map buttons / camera panel (962135e74), B15 #41539 S25 / S29 open in the camera panel's place and S02 / S29 end above
+   the PiP (6e69a9fd8), B16 #41540 S78 More sheet beside the rail above the HUD, opens at the top, rail button marked and
+   toggles (9605008ba); device + SITL checked except S02 (ready drone shows S03). B19, D8, #41574 need a user decision and are deferred (user 2026-12-09). A fixed New bug (user 2026-12-09): Close Date = fix date, then New → In Progress → In QA (no direct
    transition), a comment on each step, plus the Resolved comment. Never Fixed (QA only).
 
