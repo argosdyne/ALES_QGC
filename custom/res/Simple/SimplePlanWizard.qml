@@ -818,6 +818,7 @@ Item {
         maxAlt: wiz._maxAlt
         droneGeo: wiz.droneGeo
         geoState: wiz.geoState
+        rallyEdited: geo.rallyEdited
         rereadBusy: wiz.rereadBusy
         onPlanSent: { geo.markSent(); wiz.droneGeo = null }
         onRereadRequested: wiz._rereadGeo()

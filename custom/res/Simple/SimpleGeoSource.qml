@@ -8,6 +8,14 @@
  *                          "ok"
  *                          "failed"  the read failed, or it ended without replacing the plan's (Plan view keeps a
  *                                    plan that is not empty unless the read was asked for)
+ * Code review 10 high re-run H12: fence / rally points edited after the read (S80 Fence / Rally tabs, the S39 My
+ * zones before a send) are not the drone's any more: geoState "edited" (fenceEdited / rallyEdited) until a read again,
+ * this plan's own send of that part (sendPlanComplete; fenceSendComplete is not used: it comes from any controller of
+ * the drone's fence manager, e.g. the S32 upload of the Fly view's fence) or another source. The core sets every
+ * controller dirty again after a refused send (Simple mode): that is not an edit (review of the H12 fix).
+ * A read this plan did not ask for (S32 "Read again" uses the Fly view controller on the same fence manager) and did
+ * not take (no loadComplete) leaves the plan's lists as they were: it changes nothing once the state is known (it made
+ * S39 red until a read again; code review 10 high re-run 2). The connect read is still "failed" when not taken.
  * A loadComplete without a read (PlanMasterController sends one when a drone becomes active, with the stale result
  * of no read) does not count: the core read serial (lastLoadSerial) must have moved.
  ****************************************************************************/
@@ -23,6 +31,8 @@ Item {
     property string fenceRead: ""
     property string rallyRead: ""
     property bool   rereadBusy: false       // a read again was asked while the plan synced: it starts when that ends
+    property bool   fenceEdited: false      // the plan's fence was changed after the drone's was read (H12)
+    property bool   rallyEdited: false      // the plan's rally points were changed after the read (H12)
     signal sourceReset()                    // the plan's fence / rally points are no longer a file's: counts noted are old
 
     property bool _rereadWanted: false
@@ -30,6 +40,9 @@ Item {
     property int  _rSeen: 0
     property bool _fGot: false
     property bool _rGot: false
+    property bool _fAsked: false            // reread() asked the fence / rally read now ending
+    property bool _rAsked: false
+    property bool _skipEdit: false          // the dirty change now pending came from a refused send (core), not an edit
 
     readonly property var  _f: plan ? plan.geoFenceController : null
     readonly property var  _r: plan ? plan.rallyPointController : null
@@ -39,7 +52,8 @@ Item {
     readonly property string geoState: !plan || plan.offline ? "offline"
                                      : geoSource === "file" ? "file"
                                      : (_fSup && fenceRead === "failed") || (_rSup && rallyRead === "failed") ? "failed"
-                                     : (_fSup && fenceRead !== "ok") || (_rSup && rallyRead !== "ok") ? "reading" : "drone"
+                                     : (_fSup && fenceRead !== "ok") || (_rSup && rallyRead !== "ok") ? "reading"
+                                     : (_fSup && fenceEdited) || (_rSup && rallyEdited) ? "edited" : "drone"
     // a fence / rally transaction (read or write) is running: a file opened now would be replaced by a read that ends
     // after it (code review 10 high-3 #3)
     readonly property bool syncing: !!plan && !plan.offline && ((!!_f && _f.syncInProgress) || (!!_r && _r.syncInProgress))
@@ -53,27 +67,40 @@ Item {
         }
         _rereadWanted = false; rereadBusy = false
         geoSource = ""
+        fenceEdited = false; rallyEdited = false
         sourceReset()
-        if (_fSup) { fenceRead = ""; _f.loadFromVehicle(); if (!_f.syncInProgress) fenceRead = "failed" }
-        if (_rSup) { rallyRead = ""; _r.loadFromVehicle(); if (!_r.syncInProgress) rallyRead = "failed" }
+        if (_fSup) { fenceRead = ""; _fAsked = true; _f.loadFromVehicle(); if (!_f.syncInProgress) { fenceRead = "failed"; _fAsked = false } }
+        if (_rSup) { rallyRead = ""; _rAsked = true; _r.loadFromVehicle(); if (!_r.syncInProgress) { rallyRead = "failed"; _rAsked = false } }
         return true
     }
     // the drone confirmed the whole plan (mission, fence, rally points): it now has the plan's
-    function markSent() { geoSource = ""; fenceRead = "ok"; rallyRead = "ok" }
+    function markSent() { geoSource = ""; fenceRead = "ok"; rallyRead = "ok"; fenceEdited = false; rallyEdited = false }
+    // an edit = the controller turned dirty outside a read or send (a read fills the lists while it syncs and ends
+    // with dirty false); checked after the change settles
+    function _endSkip() { _skipEdit = false }
+    function _checkEdit() {
+        if (_skipEdit) { _skipEdit = false; return }
+        if (geoSource === "file" || (plan && plan.syncInProgress)) return
+        if (_f && _f.dirty && !_f.syncInProgress && fenceRead === "ok") fenceEdited = true
+        if (_r && _r.dirty && !_r.syncInProgress && rallyRead === "ok") rallyEdited = true
+    }
 
-    function _result(ctrl, seen, got) {
+    function _result(ctrl, seen, got, asked, state) {
         var s = ctrl.lastLoadSerial()
         if (s === seen) return { seen: seen, res: "" }      // no read ended (a write, or a loadComplete without a read)
+        if (!got && !asked && state !== "") return { seen: s, res: "" }    // another controller's read: plan unchanged
         return { seen: s, res: got && ctrl.lastLoadSucceeded() ? "ok" : "failed" }
     }
     function _checkFence() {
         if (!_f || _f.syncInProgress) return
-        var c = _result(_f, _fSeen, _fGot); _fSeen = c.seen
+        var c = _result(_f, _fSeen, _fGot, _fAsked, fenceRead); _fSeen = c.seen
+        if (c.res !== "") _fAsked = false
         if (c.res !== "" && geoSource !== "file") fenceRead = c.res
     }
     function _checkRally() {
         if (!_r || _r.syncInProgress) return
-        var c = _result(_r, _rSeen, _rGot); _rSeen = c.seen
+        var c = _result(_r, _rSeen, _rGot, _rAsked, rallyRead); _rSeen = c.seen
+        if (c.res !== "") _rAsked = false
         if (c.res !== "" && geoSource !== "file") rallyRead = c.res
     }
     Connections {
@@ -81,12 +108,14 @@ Item {
         ignoreUnknownSignals: true
         function onSyncInProgressChanged() { if (gs._f.syncInProgress) gs._fGot = false; else Qt.callLater(gs._checkFence) }
         function onLoadComplete() { gs._fGot = true; Qt.callLater(gs._checkFence) }
+        function onDirtyChanged() { Qt.callLater(gs._checkEdit) }
     }
     Connections {
         target: gs._r
         ignoreUnknownSignals: true
         function onSyncInProgressChanged() { if (gs._r.syncInProgress) gs._rGot = false; else Qt.callLater(gs._checkRally) }
         function onLoadComplete() { gs._rGot = true; Qt.callLater(gs._checkRally) }
+        function onDirtyChanged() { Qt.callLater(gs._checkEdit) }
     }
     // another drone or a reconnect: nothing read from it yet (its read counter starts again); a file stays a file
     Connections {
@@ -96,10 +125,21 @@ Item {
             gs._fSeen = gs._f ? gs._f.lastLoadSerial() : 0
             gs._rSeen = gs._r ? gs._r.lastLoadSerial() : 0
             gs._fGot = false; gs._rGot = false
+            gs._fAsked = false; gs._rAsked = false
             gs.rereadBusy = false; gs._rereadWanted = false
+            gs.fenceEdited = false; gs.rallyEdited = false
             if (gs.geoSource !== "file") { gs.fenceRead = ""; gs.rallyRead = ""; gs.sourceReset() }
         }
         function onSyncInProgressChanged() { if (gs.plan && !gs.plan.syncInProgress && gs._rereadWanted) Qt.callLater(gs.reread) }
+        // this plan's send ended: a part that went through is on the drone now. The core set the controllers dirty just
+        // before this signal when anything failed (the _checkEdit queued for it is skipped)
+        function onSendPlanComplete(missionError, fenceError, rallyError) {
+            // the check queued by the core's dirty change runs first; the flag never outlives it (no dirty change =
+            // nothing queued, and the next real edit must count)
+            if (missionError || fenceError || rallyError) { gs._skipEdit = true; Qt.callLater(gs._endSkip) }
+            if (!fenceError) gs.fenceEdited = false
+            if (!rallyError) gs.rallyEdited = false
+        }
     }
     Connections {
         target: gs.plan ? gs.plan.managerVehicle : null

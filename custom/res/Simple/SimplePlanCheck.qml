@@ -18,7 +18,8 @@ SPanel {
     property var  droneGeo: null        // the drone's fence areas / rally points before a .plan file replaced them (round 8 #3)
     signal planSent()                   // mission, fence and rally points all confirmed by the drone
     signal rereadRequested()            // read the drone's fence and rally points again
-    property string geoState: ""        // SimplePlanWizard.geoState: drone | file | reading | failed | offline
+    property string geoState: ""        // SimplePlanWizard.geoState: drone | edited | file | reading | failed | offline
+    property bool   rallyEdited: false  // the rally points were changed after the read (S80; code review 10 high re-run H12)
     property bool   rereadBusy: false   // a read again asked while the plan syncs: it starts when the sync ends
     readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
                                         rally: plan && plan.rallyPointController ? plan.rallyPointController.points.count : 0 })
@@ -220,7 +221,8 @@ SPanel {
     // DO_JUMP loops: the core battery estimate flies every item once (code review 10 #16)
     // Rally points read from the drone (no file opened since, drone online) were not set in this plan: a Simple pilot
     // cannot change them, and Send gives them back unchanged, so they are a caution, not a block (code review 10 high #2)
-    readonly property bool _rallyFromDrone: !!vs && vs.connected && geoState === "drone"
+    // An edited rally point (S80 Rally tab) is the pilot's: above the limit it blocks like a file's (H12)
+    readonly property bool _rallyFromDrone: !!vs && vs.connected && (geoState === "drone" || (geoState === "edited" && !rallyEdited))
     // missionParam() has no change signal: computed again each time S39 opens (edits happen while it is hidden;
     // code review 10 high #5)
     property int _openCount: 0
@@ -260,8 +262,10 @@ SPanel {
                                     : _zoneDataOk ? qsTr("No restricted zone on the route") : qsTr("No zone data for the whole route — check the zones yourself"))
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
-        { lvl: _myZonesUnread || (vs.connected && (geoState === "failed" || geoState === "reading")) ? 2 : _geoReplaced || (vs.connected && geoState === "file" && !droneGeo) ? 1 : 0,
-          t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading") ? "reread" : "",
+        { lvl: _myZonesUnread || (vs.connected && (geoState === "failed" || geoState === "reading")) ? 2
+             : _geoReplaced || (vs.connected && ((geoState === "file" && !droneGeo) || geoState === "edited")) ? 1 : 0,
+          // "edited": a read again gives back the drone's own (review of the H12 fix)
+          t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading" || geoState === "edited") ? "reread" : "",
           d: _myZonesUnread ? qsTr("My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data & logs.")
            : vs.connected && rereadBusy && (geoState === "failed" || geoState === "reading") ? qsTr("Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.")
            : vs.connected && geoState === "reading" ? qsTr("Reading the drone's fence and rally points… Tap the row to read them again.")
@@ -269,6 +273,8 @@ SPanel {
            : _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
                             .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)
            : vs.connected && geoState === "file" && !droneGeo ? qsTr("Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.").arg(_planGeo.areas).arg(_planGeo.rally)
+                          // S80 Fence / Rally tab edits after the read (H12)
+                          : vs.connected && geoState === "edited" ? qsTr("Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.").arg(_planGeo.areas).arg(_planGeo.rally)
                           : vs.connected && geoState === "drone" ? qsTr("The drone's fence and rally points stay as they are")
                           : qsTr("%1 fence areas and %2 rally points go to the drone with the mission").arg(_planGeo.areas).arg(_planGeo.rally) },
         { lvl: vs.connected && _planRead && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),

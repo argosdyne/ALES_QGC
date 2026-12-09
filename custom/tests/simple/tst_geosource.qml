@@ -20,6 +20,9 @@ Item {
         property var  managerVehicle: vehicle
         property var  geoFenceController: fence
         property var  rallyPointController: rally
+        signal sendPlanComplete(bool missionError, bool fenceError, bool rallyError)
+        // core (Simple mode): a refused send sets every controller dirty again, then says the plan was not sent
+        function failSend() { fence.dirty = true; rally.dirty = true; sendPlanComplete(true, false, false) }
     }
 
     SimpleGeoSource { id: gs; plan: plan }
@@ -33,6 +36,7 @@ Item {
             fence.syncInProgress = false; rally.syncInProgress = false
             fence.requested = false; rally.requested = false
             fence.isEmpty = true; rally.isEmpty = true
+            fence.dirty = false; rally.dirty = false
             gs.geoSource = ""
             plan.managerVehicleChanged()
             wait(0)
@@ -122,6 +126,92 @@ Item {
             connectRead(true, false)
             compare(gs.geoState, "drone")
             rally.supported = true
+        }
+        // code review 10 high re-run H12: fence / rally points edited after the read (S80 Fence / Rally tabs) are not
+        // the drone's any more: S39 must say Send replaces them, and an edited rally point is the pilot's
+        function test_editedAfterRead() {
+            connectRead(true, true)
+            compare(gs.geoState, "drone")
+            fence.dirty = true
+            wait(0); wait(0)
+            compare(gs.geoState, "edited")
+            verify(gs.fenceEdited); verify(!gs.rallyEdited)
+            verify(gs.reread())
+            fence.finishRead(true); rally.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.geoState, "drone")
+        }
+        function test_rallyEdited() {
+            connectRead(true, true)
+            rally.dirty = true
+            wait(0); wait(0)
+            compare(gs.geoState, "edited")
+            verify(gs.rallyEdited)
+            gs.markSent()
+            compare(gs.geoState, "drone")
+        }
+        function test_readFillingIsNotAnEdit() {
+            connectRead(true, true)
+            verify(gs.reread())                             // loadFromVehicle: dirty while the lists fill
+            wait(0); wait(0)
+            fence.finishRead(true); rally.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.geoState, "drone")
+        }
+        // review of the H12 fix: fenceSendComplete comes from any controller on the drone's fence manager (S32 sends the
+        // Fly view's fence): it must not clear this plan's edit; only this plan's own send does
+        function test_otherFenceSendKeepsEdit() {
+            connectRead(true, true)
+            fence.dirty = true
+            wait(0); wait(0)
+            fence.fenceSendComplete(false)
+            compare(gs.geoState, "edited")
+            plan.sendPlanComplete(true, false, true)        // this plan's fence went through, the rest did not
+            compare(gs.geoState, "drone")
+        }
+        // review of the H12 fix: a refused send sets the controllers dirty again (core): that is no pilot edit
+        function test_failedSendIsNotAnEdit() {
+            connectRead(true, true)
+            plan.failSend()
+            wait(0); wait(0)
+            compare(gs.geoState, "drone")
+            verify(!gs.rallyEdited)
+            fence.dirty = false; rally.dirty = false
+        }
+        function test_failedSendWithoutDirtyChangeKeepsNextEdit() {
+            connectRead(true, true)
+            fence.dirty = true; rally.dirty = true      // already dirty: the refused send changes nothing
+            wait(0); wait(0)
+            gs.markSent()                               // (state reset for the test)
+            plan.sendPlanComplete(true, false, false)
+            wait(0); wait(0)
+            fence.dirty = false; wait(0); fence.dirty = true    // a real edit after it
+            wait(0); wait(0)
+            compare(gs.geoState, "edited")
+        }
+        // S32 "Read again" reads the drone's fence through the Fly view controller: the shared manager ends a read this
+        // plan did not ask for and does not take (no loadComplete). The plan still holds what was read before: S39 must
+        // not turn red (code review 10 high re-run 2, open nit)
+        function otherRead(ctrl, success) {
+            ctrl.syncInProgress = true
+            ctrl.ok = success; ctrl.serial++
+            ctrl.syncInProgress = false                     // no loadComplete: not asked by this plan, plan not empty
+            wait(0); wait(0)
+        }
+        function test_otherControllerReadKeepsState() {
+            connectRead(true, true)
+            fence.isEmpty = false
+            otherRead(fence, true)
+            compare(gs.geoState, "drone")
+            otherRead(fence, false)                         // a failed read elsewhere does not change the plan's
+            compare(gs.geoState, "drone")
+        }
+        function test_connectReadNotTakenIsFailed() {       // the connect read is still "failed" when the plan kept its own
+            fence.isEmpty = false; rally.isEmpty = false
+            fence.syncInProgress = true; rally.syncInProgress = true
+            fence.finishRead(true); rally.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.geoState, "failed")
         }
         function test_markSent() {
             connectRead(false, false)
