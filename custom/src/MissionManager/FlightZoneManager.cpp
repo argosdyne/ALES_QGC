@@ -727,7 +727,8 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
             bool retryAfterOk = false;
             const qint64 retryAfterS = reply->rawHeader("Retry-After").trimmed().toLongLong(&retryAfterOk);
             if (retryAfterOk && retryAfterS > 0) {
-                delay = qBound<qint64>(10000, retryAfterS * 1000, 600000);
+                delay = qBound<qint64>(10, retryAfterS, 600) * 1000;     // bound first: a huge header overflowed
+
             }
             _retryDelayMs = qMin<qint64>(_retryDelayMs * 2, 300000);
             _retryNotBeforeMs = QDateTime::currentMSecsSinceEpoch() + delay;
