@@ -369,8 +369,8 @@ Rectangle {
                                     : ed.confirm === "inflight" && ed.pending ? qsTr("In flight: set %1 from %2 to %3 now? The drone uses it at once.")
                                                                                  .arg(ed.pending.fact.name).arg(ed._currentText(ed.pending.fact)).arg(ed._pendingText())
                                     : ed.confirm !== "" ? qsTr("Reset every parameter to its default? Calibrations and setup are lost; the drone needs a restart.")
-                                    : pp._veh && pp._veh.armed ? qsTr("Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.")
-                                    : qsTr("A wrong value can make the drone unsafe. Changes are sent to the drone at once.") }
+                                    : pp._veh && pp._veh.armed ? qsTr("Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.")
+                                    : qsTr("A wrong value can make the drone unsafe. Save sends a change to the drone at once.") }
                         SButton { visible: ed.confirm === "resetall"; designHeight: 64; textSize: 22; kind: "danger"; text: qsTr("Reset all")
                                   enabled_: !!pp._veh && !pp._veh.armed     // armed after the confirm opened (code review 10 #56)
                                   onClicked: { if (!pp._veh || pp._veh.armed) return; ed.confirm = ""; ctl.resetAllToDefaults(); ed.note = qsTr("All parameters reset. Restart the drone.") } }
@@ -509,6 +509,10 @@ Rectangle {
                                 }
                             }
                             SText { visible: ed.editError !== ""; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger; text: ed.editError }
+                            // a picked choice is not on the drone yet (PR #350 review)
+                            SText { visible: ed.choiceChanged; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
+                                    objectName: "paramNotSaved"
+                                    text: qsTr("Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.") }
                             SText {
                                 visible: !!ed.fact
                                 width: parent.width; wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary

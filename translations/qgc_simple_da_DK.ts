@@ -6574,14 +6574,6 @@
         <translation>Nulstil alle parametre til standard? Kalibreringer og opsætning går tabt; dronen skal genstartes.</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>Motorerne kører: en forkert værdi kan gøre dronen usikker nu. Ændringer sendes straks.</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>En forkert værdi kan gøre dronen usikker. Ændringer sendes straks til dronen.</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>Nulstil alle</translation>
     </message>
@@ -6668,6 +6660,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>Under flyvning: slå “%1” fra i %2 nu? Dronen bruger værdien med det samme.</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>Motorerne kører: en forkert værdi kan gøre dronen usikker nu. Hver ændring skal bekræftes.</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>En forkert værdi kan gøre dronen usikker. Gem sender en ændring straks til dronen.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>Ikke gemt endnu. Tryk på Gem for at sende den til dronen; vælger du en anden parameter, kasseres den.</translation>
     </message>
 </context>
 <context>

@@ -6574,14 +6574,6 @@
         <translation>Jeden Parameter auf Standard zurücksetzen? Kalibrierungen und Einrichtung gehen verloren; die Drohne muss neu starten.</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>Motoren laufen: ein falscher Wert kann die Drohne jetzt unsicher machen. Änderungen werden sofort gesendet.</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>Ein falscher Wert kann die Drohne unsicher machen. Änderungen werden sofort an die Drohne gesendet.</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>Alle zurücksetzen</translation>
     </message>
@@ -6668,6 +6660,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>Im Flug: „%1“ in %2 jetzt ausschalten? Die Drohne übernimmt den Wert sofort.</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>Motoren laufen: ein falscher Wert kann die Drohne jetzt unsicher machen. Jede Änderung muss bestätigt werden.</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>Ein falscher Wert kann die Drohne unsicher machen. Speichern sendet eine Änderung sofort an die Drohne.</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>Noch nicht gespeichert. Tippen Sie auf Speichern, um es an die Drohne zu senden; bei Wahl eines anderen Parameters wird es verworfen.</translation>
     </message>
 </context>
 <context>

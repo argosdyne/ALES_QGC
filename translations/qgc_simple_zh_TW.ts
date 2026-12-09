@@ -6572,14 +6572,6 @@
         <translation>要將所有參數重設為預設值嗎？校正和設定都會遺失，且無人機需要重新啟動。</translation>
     </message>
     <message>
-        <source>Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.</source>
-        <translation>馬達運轉中：錯誤的數值可能立即使無人機不安全。變更會立即傳送。</translation>
-    </message>
-    <message>
-        <source>A wrong value can make the drone unsafe. Changes are sent to the drone at once.</source>
-        <translation>錯誤的數值可能使無人機不安全。變更會立即傳送到無人機。</translation>
-    </message>
-    <message>
         <source>Reset all</source>
         <translation>全部重設</translation>
     </message>
@@ -6666,6 +6658,18 @@
     <message>
         <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
         <translation>飛行中：現在關閉 %2 的「%1」嗎？無人機會立即套用。</translation>
+    </message>
+    <message>
+        <source>Motors are running: a wrong value can make the drone unsafe now. Every change asks you to confirm.</source>
+        <translation>馬達運轉中：錯誤的數值可能立即使無人機不安全。每次變更都需要確認。</translation>
+    </message>
+    <message>
+        <source>A wrong value can make the drone unsafe. Save sends a change to the drone at once.</source>
+        <translation>錯誤的數值可能使無人機不安全。按下儲存後，變更會立即傳送到無人機。</translation>
+    </message>
+    <message>
+        <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
+        <translation>尚未儲存。點選儲存即可傳送到無人機；選擇其他參數會取消此選擇。</translation>
     </message>
 </context>
 <context>
