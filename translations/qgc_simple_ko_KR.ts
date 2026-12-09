@@ -1541,6 +1541,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>보내면 드론의 펜스와 집결점이 편집한 것(구역 %1개, 집결점 %2개)으로 바뀝니다. 내 구역은 다시 추가됩니다.</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>다시 누르면 이 계획의 펜스와 집결점을 버리고 드론의 것을 읽습니다. 바꾼 내용은 사라집니다.</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>마지막 펜스·집결점 전송이 끝나지 않았습니다: 지금 드론에 무엇이 있는지 알 수 없습니다. 보내면 이 계획의 것(구역 %1개, 집결점 %2개)이 들어갑니다. 드론의 것을 읽으려면 행을 누르세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

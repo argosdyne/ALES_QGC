@@ -1541,6 +1541,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>送信すると機体のフェンスとラリーポイントが編集したもの(エリア %1、ラリーポイント %2)に置き換わります。マイゾーンは再度追加されます。</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>もう一度タップすると、このプランのフェンスとラリーポイントを破棄して機体のものを読み込みます。変更は失われます。</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>前回のフェンスまたはラリーポイントの送信が完了していません。機体に今何があるかは不明です。送信するとこのプランのもの(エリア %1、ラリーポイント %2)が入ります。機体のものを読み込むには行をタップしてください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

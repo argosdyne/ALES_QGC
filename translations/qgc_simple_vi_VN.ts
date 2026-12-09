@@ -1541,6 +1541,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Gửi sẽ thay hàng rào và điểm tập kết của drone bằng bản đã sửa (%1 vùng, %2 điểm tập kết). Vùng của tôi được thêm lại.</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>Chạm lần nữa để bỏ hàng rào và điểm tập kết của kế hoạch này và đọc của drone. Các thay đổi sẽ mất.</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>Lần gửi hàng rào hoặc điểm tập kết gần nhất chưa xong: không biết drone hiện có gì. Gửi sẽ đưa bản của kế hoạch này (%1 vùng, %2 điểm tập kết); chạm vào hàng để đọc của drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

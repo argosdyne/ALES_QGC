@@ -1542,6 +1542,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Senden ersetzt Geofence und Sammelpunkte der Drohne durch die bearbeiteten (%1 Bereiche, %2 Sammelpunkte). Meine Zonen werden wieder hinzugefügt.</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>Erneut tippen, um Geofence und Sammelpunkte dieses Plans zu verwerfen und die der Drohne zu lesen. Deine Änderungen gehen verloren.</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>Das letzte Senden von Geofence oder Sammelpunkten wurde nicht abgeschlossen: Was die Drohne jetzt hat, ist unbekannt. Senden überträgt die dieses Plans (%1 Bereiche, %2 Sammelpunkte); tippe auf die Zeile, um stattdessen die der Drohne zu lesen.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

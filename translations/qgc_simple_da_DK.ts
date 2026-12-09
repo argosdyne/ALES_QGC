@@ -1542,6 +1542,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Send erstatter dronens hegn og samlepunkter med de redigerede (%1 områder, %2 samlepunkter). Mine zoner tilføjes igen.</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>Tryk igen for at kassere planens hegn og samlepunkter og læse dronens. Dine ændringer går tabt.</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>Den sidste afsendelse af hegn eller samlepunkter blev ikke færdig: det vides ikke, hvad dronen har nu. Send lægger planens ind (%1 områder, %2 samlepunkter); tryk på rækken for i stedet at læse dronens.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

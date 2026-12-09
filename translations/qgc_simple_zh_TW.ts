@@ -1541,6 +1541,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>傳送會以編輯後的圍欄與集結點(%1 個區域、%2 個集結點)取代無人機的。我的區域會重新加入。</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>再按一次會捨棄此計畫的圍欄與集結點,並讀取無人機的。你的變更會遺失。</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>上次圍欄或集結點的傳送未完成:目前無法得知無人機上的內容。傳送會放入此計畫的(%1 個區域、%2 個集結點);按此列可改為讀取無人機的。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

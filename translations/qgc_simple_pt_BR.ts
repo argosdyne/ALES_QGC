@@ -1542,6 +1542,14 @@
         <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
         <translation>Enviar substitui a cerca e os pontos de reunião do drone pelos editados (%1 áreas, %2 pontos de reunião). Minhas zonas são adicionadas de novo.</translation>
     </message>
+    <message>
+        <source>Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.</source>
+        <translation>Toque de novo para descartar a cerca e os pontos de reunião deste plano e ler os do drone. Suas alterações serão perdidas.</translation>
+    </message>
+    <message>
+        <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
+        <translation>O último envio da cerca ou dos pontos de reunião não terminou: não se sabe o que o drone tem agora. Enviar coloca os deste plano (%1 áreas, %2 pontos de reunião); toque na linha para ler os do drone.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
