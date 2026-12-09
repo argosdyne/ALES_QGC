@@ -128,6 +128,13 @@ Reply to the user in Korean unless they write in English.
   S03 take-off has four height presets + slide (the stepper is not in v1.2). Satellite/hybrid map darkened 28 % and the
   home point purple `#a688ff` (core, Simple mode only). Korean term for mission = **미션** (user 2026-12-03; every 임무
   in the Korean translations was replaced, 임무장비 = payload equipment stays). Use 미션 in new Korean strings.
+- Tether climbs and missions (user 2026-12-09, reviews 2026-12-09 (11)-(12)): in the Tether profile (+ SAFE-T station on)
+  every climb (Height +, S38, Go here) is off while the station does not answer or the cable is at 90 % of its length alarm
+  (`SimpleTetherCard.heightUpBlocked` / `heightUpReason`; lowering and landing stay). A resumed mission may climb to its
+  mission height, but no mission may start or resume while the drone is on the tether: station answers + power goes up the
+  cable (W > 0), or the station does not answer (unknown) (`SimpleVehicleState.tetherMissionBlock`: Start, Resume, S122,
+  S92 Continue, S79 "Mission" / Auto). The card shows station values only while it answers; the cable lock keeps the last
+  known cable (hasMonitoring stays true until a disconnect / stop, not 5 s).
 - Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
   until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
