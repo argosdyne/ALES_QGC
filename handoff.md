@@ -200,6 +200,14 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (저녁, 최신): Figma v1.2 비교 버그 수정 시작 — 브랜치 `fix/ui-bugs-2026-12-b`(e68cb6a1e에서), push 안 함.**
+  - PR #345 머지 후 dd6d3800b를 기기(서명 APK) + SITL로 확인: 이륙·속도 변경·Go here·RTL·웨이포인트 미션·S91 정상. 새 버그 #41574
+    (S23 속도 표시 5 m/s, 실제 WPNAV_SPEED로 비행; 고치는 방식 (a) 드론 값 표시 / (b) 미션에 속도 넣기 — 사용자 결정 필요).
+  - 수정(커밋 1개씩, 기기 + SITL 확인): A3 #41519 S39 열 때 맨 위(864e744ed), A6 #41522 첫 점 = 기본 미션 높이(26bc8c2c5),
+    B1 #41525 고급 모드면 메뉴와 S44 패널 함께 열림(236585795). S39 목록은 실제 터치로는 스크롤됨(위 "관찰" 해소).
+  - Tuleap: 세 버그에 Resolved 코멘트만(상태 New 유지: New → In Progress는 QA의 Close Date 필요, New → In QA 전이 없음).
+    Notion 상태 "진행 중". 목록·번호: `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`(🔧 = 수정됨).
+  - 다음: 쉬운 순서 B3 #41527, B11 #41535, C17 #41561; B19 / D8 / #41574는 사용자 결정 후.
 - **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
   - 리뷰 이력(모두 `/code-review high`, 변경분만, `--max-findings all`):
     1) `dd6d3800b..3a8b3325a` = important 2 → 수정 `704e7ecb9`..`f806da149`(S39 "edited" 감지, core 집결점 dirty, "unsent" 상태, 다시 읽기 두 번 탭)

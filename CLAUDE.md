@@ -603,3 +603,9 @@ Reply to the user in Korean unless they write in English.
    loaded flight times: change only SimpleReference.usableMin()), S39 ground "missing" for a point no sampled leg touches.
    #40947 S39 battery = product flight time (user): `SimpleReference.flightTimeMin` 59 (catalogue AQUILA max without payload),
    usable = x (100 - batteryPercentRemainingAnnounce) %, ArduPilot multirotor only; not estimated = orange (afc2cc31f).
+23. (2026-12-09) Figma v1.2 vs app comparison: 55 Tuleap bugs #41517–#41571 (+ #41574 waypoint speed shown 5 m/s, flown at
+   WPNAV_SPEED; fix method to be decided), all in Notion; list in `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`.
+   Fixes on branch `fix/ui-bugs-2026-12-b` (from e68cb6a1e), one commit per bug, easiest first: A3 #41519, A6 #41522, B1 #41525 done
+   (device + SITL checked, not pushed). A developer cannot move a New bug (New → In QA has no transition, New → In Progress needs the
+   QA Close Date): post the Resolved comment and leave the status to QA.
+
