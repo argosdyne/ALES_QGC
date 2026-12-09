@@ -289,7 +289,7 @@
     이어서 사용자 "색과 모양도 Figma대로": S34 일시정지 배너(어두운 바탕·주황 테두리·녹색 미션 재개, c3b7841d8), S78 추가 동작
     패널(SActionRow 줄 목록, 비상 정지 3초 누르는 줄, 3e621e0d7). `/code-review high --fix`: 배너 폭 binding loop·긴 문구(7aed58086),
     패널 최소 420 px로 비상 정지 보장(bc5a39040), 숨은 카메라 패널 뒤로(acaf405b2), S84 확인 초기화(0108533cf). SITL에서 비상 정지 줄
-    1.2초 무동작 / 3.6초 모터 정지 확인. Tuleap In QA + 후속 코멘트, Notion 완료. PR → feature/simple-ui-v1.2.
+    1.2초 무동작 / 3.6초 모터 정지 확인. Tuleap In QA + 후속 코멘트, Notion 완료. PR #349 → feature/simple-ui-v1.2 (머지 안 함).
   - 결정이 필요한 B19 #41543 / D8 #41570 / #41574는 사용자가 뒤로 미룸(2026-12-09). 다음: FIX-LIST의 나머지를 쉬운 순서로.
 - **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
   - 리뷰 이력(모두 `/code-review high`, 변경분만, `--max-findings all`):
