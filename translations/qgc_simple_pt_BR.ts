@@ -5396,6 +5396,10 @@
         <source>On · 0 W delivered</source>
         <translation>Ligado · 0 W fornecidos</translation>
     </message>
+    <message>
+        <source>No reply</source>
+        <translation>Sem resposta</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWaypointEditor</name>

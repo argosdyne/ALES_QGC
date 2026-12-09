@@ -5394,6 +5394,10 @@
         <source>On · 0 W delivered</source>
         <translation>Bật · cấp 0 W</translation>
     </message>
+    <message>
+        <source>No reply</source>
+        <translation>Không phản hồi</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWaypointEditor</name>

@@ -5394,6 +5394,10 @@
         <source>On · 0 W delivered</source>
         <translation>オン · 0 W 供給</translation>
     </message>
+    <message>
+        <source>No reply</source>
+        <translation>応答なし</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWaypointEditor</name>

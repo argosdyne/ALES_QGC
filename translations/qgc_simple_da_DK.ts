@@ -5396,6 +5396,10 @@
         <source>On · 0 W delivered</source>
         <translation>Tændt · 0 W leveret</translation>
     </message>
+    <message>
+        <source>No reply</source>
+        <translation>Intet svar</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWaypointEditor</name>

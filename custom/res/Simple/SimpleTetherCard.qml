@@ -15,8 +15,13 @@ Rectangle {
     property var vs: null
     readonly property var  _st:   vs ? vs.tetherStation : null
     readonly property bool _mon:  !!_st && _st.hasMonitoring
+    // powerOn alone is the app's own last command and hasMonitoring stays true until link lost (5 s) after the station
+    // stops answering: only a connected, monitoring station confirms the values. Same rule as the take-off check
+    // (SimpleVehicleState tetherPowerOk / _tetherNoWatts) and the Payloads panel ("No reply"); high re-run H10,
+    // reviews 2026-12-09 (9) and (10)
+    readonly property bool _confirmed: _mon && _st.connected
     readonly property real lengthAlarm: _st && _st.stationSettings && _st.stationSettings.lengthAlarm !== undefined ? Number(_st.stationSettings.lengthAlarm) : NaN
-    readonly property real cableRatio: _mon && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
+    readonly property real cableRatio: _confirmed && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
 
     // ask the station once for its settings (length alarm) when it is connected
     property bool _asked: false
@@ -24,25 +29,22 @@ Rectangle {
     Component.onCompleted: _ask()
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
 
-    // powerOn alone is the app's own last command: only a connected, monitoring station confirms the power. Same rule
-    // as the take-off check (SimpleVehicleState tetherPowerOk / _tetherNoWatts, high re-run H10 + review 2026-12-09 (9))
-    readonly property bool _confirmed: _mon && _st.connected
     // power on but nothing delivered (an open interlock or e-stop delivers 0 W)
     readonly property bool _noWatts: _confirmed && !_st.noPower && _st.powerOn && !(_st.powerWatts > 0)
     function row(label, value, level) { return { l: label, v: value, c: level } }
     readonly property var rows: !_st ? [] : [
-        row(qsTr("Cable out"), !_mon ? "—" : Number(_st.cableLength).toFixed(0) + " m" + (isFinite(lengthAlarm) ? " / " + qsTr("alarm %1 m").arg(Math.round(lengthAlarm)) : ""),
+        row(qsTr("Cable out"), !_confirmed ? "—" : Number(_st.cableLength).toFixed(0) + " m" + (isFinite(lengthAlarm) ? " / " + qsTr("alarm %1 m").arg(Math.round(lengthAlarm)) : ""),
             isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : ""),
-        row(qsTr("Tension"), !_mon ? "—" : _st.alarmActive ? qsTr("Alarm") : qsTr("Normal"), !_mon ? "" : _st.alarmActive ? "danger" : "ok"),
-        row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
+        row(qsTr("Tension"), !_confirmed ? "—" : _st.alarmActive ? qsTr("Alarm") : qsTr("Normal"), !_confirmed ? "" : _st.alarmActive ? "danger" : "ok"),
+        row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : !_confirmed ? qsTr("No reply") : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
             _st.noPower || _noWatts ? "danger" : _st.powerOn && _confirmed ? "ok" : "warn"),
         row(qsTr("Backup battery"), isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + " %" + (/[1-9]/.test(vs.batteryTime) ? " · ≈ " + vs.batteryTime : ""),
             !isNaN(vs.batteryPct) && vs.batteryPct <= 15 ? "danger" : !isNaN(vs.batteryPct) && vs.batteryPct <= 30 ? "warn" : "ok"),
-        row(qsTr("Power"), !_mon ? "—" : Math.round(_st.powerWatts).toString() + " W", ""),
-        row(qsTr("Spool temperature"), !_mon ? "—" : Math.round(_st.spoolTemperature) + " °C", "")
+        row(qsTr("Power"), !_confirmed ? "—" : Math.round(_st.powerWatts).toString() + " W", ""),
+        row(qsTr("Spool temperature"), !_confirmed ? "—" : Math.round(_st.spoolTemperature) + " °C", "")
     ]
     readonly property string statusLevel: !_st ? "off" : _st.noPower || _st.alarmActive || _st.linkLost || _noWatts ? "danger"
-                                        : isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : _mon ? "ok" : "off"
+                                        : isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : _confirmed ? "ok" : _mon ? "warn" : "off"
 
     width:  SimpleTheme.px(560)
     height: col.height + SimpleTheme.px(40)
@@ -73,7 +75,7 @@ Rectangle {
                      : tc.statusLevel === "danger" ? SimpleTheme.danger : SimpleTheme.surfaceControl
                 SText { id: st; anchors.centerIn: parent; size: 22; medium: true
                         color: tc.statusLevel === "ok" || tc.statusLevel === "warn" ? SimpleTheme.bgBase : SimpleTheme.textPrimary
-                        text: !tc._st ? "" : tc._st.linkLost ? qsTr("Station lost") : !tc._mon ? qsTr("No data")
+                        text: !tc._st ? "" : tc._st.linkLost ? qsTr("Station lost") : !tc._mon ? qsTr("No data") : !tc._confirmed ? qsTr("No reply")
                             : tc.statusLevel === "danger" ? qsTr("Check") : tc.statusLevel === "warn" ? qsTr("Caution") : qsTr("Normal") }
             }
         }

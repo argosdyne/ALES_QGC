@@ -5396,6 +5396,10 @@
         <source>On · 0 W delivered</source>
         <translation>An · 0 W geliefert</translation>
     </message>
+    <message>
+        <source>No reply</source>
+        <translation>Keine Antwort</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWaypointEditor</name>

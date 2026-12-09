@@ -5394,6 +5394,10 @@
         <source>On · 0 W delivered</source>
         <translation>켜짐 · 0 W 공급</translation>
     </message>
+    <message>
+        <source>No reply</source>
+        <translation>응답 없음</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWaypointEditor</name>

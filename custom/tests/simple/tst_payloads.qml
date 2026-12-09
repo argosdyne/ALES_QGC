@@ -181,12 +181,17 @@ TestCase {
         resetStation(); station.powerOn = true; station.noPower = false; station.linkLost = false
         var c = createTemporaryObject(cardComp, root, { vs: cardVs })
         station.hasMonitoring = false; station.powerWatts = 0
-        compare(c.rows[2].v, "On", "no watts without monitoring: not \"0 W delivered\"")
+        compare(c.rows[2].v, "No reply", "no watts without monitoring: not \"0 W delivered\", not a plain \"On\"")
         compare(c.rows[2].c, "warn", "not confirmed by the station: caution like the take-off check (\"No station\")")
+        // station stopped answering: connected false after 1 s, hasMonitoring stays true until link lost (5 s)
         station.hasMonitoring = true; station.connected = false
-        compare(c.rows[2].c, "warn", "not connected: not confirmed either")
-        compare(c.statusLevel === "danger", false, "no 0 W rule without a connection")
+        compare(c.rows[2].v, "No reply"); compare(c.rows[2].c, "warn")
+        compare(c.statusLevel, "warn", "chip: caution, not a green Normal (review 2026-12-09 (10))")
+        compare(c.rows[0].v, "—", "cable: no stale value shown as current")
+        compare(c.rows[1].v, "—"); compare(c.rows[1].c, "", "tension: no stale green Normal")
+        compare(c.rows[4].v, "—"); compare(c.rows[5].v, "—")
         station.connected = true
+        compare(c.rows[1].v, "Normal"); compare(c.rows[1].c, "ok")
         compare(c.rows[2].v, "On · 0 W delivered")
         compare(c.rows[2].c, "danger")
         compare(c.statusLevel, "danger", "the card chip follows the 0 W row (panel / take-off rule)")
