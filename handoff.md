@@ -273,6 +273,11 @@
     로컬 scratchpad(이 PR 뒤 수정 목록으로 정리 예정). 주요: S31 HUD 탭이 지도로 통과(Go here 메뉴), S29 알림 카드·탭 없음, S08 중복도
     숨김(Manual 카메라), S39 목록이 스크롤된 채 열림, S80 목록 4.5행·"secs", S23 새 점 50 m 고정(S107 기본 높이 무시).
   - 사용자 결정 2026-12-09: 지금까지 커밋으로 PR(→ feature/simple-ui-v1.2) 먼저, merge 뒤 비교 결과 수정 이어서.
+  - PR #345 (`fix/ui-bugs-2026-12` → `feature/simple-ui-v1.2`, merge 안 함). 이 브랜치 PR은 빌드 CI 없음(Claude Code Review만).
+    리뷰 4건 수정·답글·resolve(4186f81b0..8c5dcca57, Android 컴파일 OK): RTL 귀환 수평선은 멀티로터만(고정익·VTOL은 기존 경사선),
+    속도 변경을 플러그인에서 WPNAV_SPEED 이하로 제한 + S78 min(speed, 한도) 표시·전송, S39 배터리 문구 "페이로드 없이"(탑재 시
+    비행 시간은 승인된 수치 없음 → SimpleReference.usableMin()만 바꾸면 됨), S39 지면 높이 모르는 점은 샘플 있는 구간이 닿지
+    않으면 다시 missing(테스트 2건).
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
   - 8차 15건(`38ef66e9f`..`8b590b334`, 한 건 한 커밋; #8·#11, #1·#2·#15는 한 커밋): #12 S39 드론 연결 시 드론 홈만(없으면 주황, 내 V5-b 회귀),
