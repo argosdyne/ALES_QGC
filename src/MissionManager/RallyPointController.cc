@@ -289,6 +289,7 @@ void RallyPointController::removePoint(QObject* rallyPoint)
             _points.removeOne(rallyPoint);
             rallyPoint->deleteLater();
             setDirty(true);         // a deleted point is a change of the plan (code review 2026-12-09)
+            break;                  // keep its index: the next point becomes current, not always the last one
         }
     }
 
