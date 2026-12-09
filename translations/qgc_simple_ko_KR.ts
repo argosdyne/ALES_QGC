@@ -9372,7 +9372,7 @@
     </message>
     <message>
         <source>Continue from waypoint %1</source>
-        <translation>웨이포인트 %1부터 이어서</translation>
+        <translation>웨이포인트 %1부터 계속</translation>
     </message>
     <message>
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>

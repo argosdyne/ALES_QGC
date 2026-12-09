@@ -202,6 +202,8 @@ Rectangle {
                      ? qsTr("The drone's mission changed after the stop (battery change or restart). Open the mission again to fly it.")
                    : qsTr("Next flight can continue from waypoint %1 (photos already taken are kept).").arg(mr.resumeIndex))
         }
+        // three buttons share the card: long labels (Continue from waypoint N, translations) shrink to 80 % before
+        // they are cut (bug #41527)
         Flow {
             width: parent.width
             spacing: SimpleTheme.px(12)
@@ -210,7 +212,7 @@ Rectangle {
             SButton {
                 objectName: "missionRemove"
                 visible: mr.vs && mr.vs.connected
-                width: parent._w; designHeight: 72; textSize: 24; kind: "danger"; icon: "trash"
+                width: parent._w; designHeight: 72; textSize: 24; fitMin: 0.8; kind: "danger"; icon: "trash"
                 text: mr.removing ? qsTr("Removing…") : mr.finished ? qsTr("Remove mission from drone") : qsTr("Remove from drone")
                 enabled_: !mr.removing
                 onClicked: {
@@ -228,12 +230,12 @@ Rectangle {
             SButton {
                 objectName: "missionKeep"
                 visible: !mr.finished && !mr.resumed && mr.canResume
-                width: parent._w; designHeight: 72; textSize: 24
+                width: parent._w; designHeight: 72; textSize: 24; fitMin: 0.8
                 text: qsTr("Keep as is"); onClicked: mr.shown = false
             }
             SButton {
                 objectName: "missionDone"
-                width: parent._w; designHeight: 72; textSize: 24; kind: "primary"
+                width: parent._w; designHeight: 72; textSize: 24; fitMin: 0.8; kind: "primary"
                 readonly property bool _close: mr.finished || mr.resumed || !mr.canResume
                 icon: _close ? "" : "plan"
                 text: _close ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)
