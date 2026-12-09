@@ -77,19 +77,23 @@ QtObject {
     // S60 confirm: the index of a list value v in fact.enumValues, -1 when it is not one of the choices. Not through
     // enumIndex / enumStringValue: for a value off the list the core adds an "Unknown: n" choice to the parameter
     // (review 2026-12-09 (2)). The S60 row asks the core for its enumIndex first, so such a choice may already be in the
-    // list: it is no name of the value (review 2026-12-09 (3)). The lists are copies per read: read once.
+    // list: it is no name of the value (review 2026-12-09 (3)). It is told by its form "<word>: <its own value>", not by
+    // the current translation: the core wrote it in the language of that moment (review 2026-12-09 (4)).
+    // Values match within 1e-6 like the core's enumIndex (a float parameter is not exactly its listed value; review
+    // 2026-12-09 (4), pre-existing). The lists are copies per read: read once.
     function enumIndexOf(fact, v) {
         var vals = fact.enumValues, strs = fact.enumStrings
-        var tpl = qsTranslate("Fact", "Unknown: %1").split("%1")
+        var want = Number(v)
+        function same(a) { return a === v || Math.abs(Number(a) - want) < 1e-6 }
         function unknown(k) {
-            var s = String(strs[k] === undefined ? "" : strs[k])
-            return tpl.length === 2 && s.length >= tpl[0].length + tpl[1].length
-                && s.indexOf(tpl[0]) === 0 && s.slice(s.length - tpl[1].length) === tpl[1]
+            var t = String(strs[k] === undefined ? "" : strs[k])
+            var c = Math.max(t.lastIndexOf(":"), t.lastIndexOf("："))
+            if (c <= 0) return false
+            var n = t.slice(c + 1).trim()
+            return n !== "" && !isNaN(Number(n)) && Math.abs(Number(n) - Number(vals[k])) < 1e-6
         }
-        var i = vals.indexOf(v)
-        if (i >= 0 && unknown(i)) i = -1
-        for (var k = 0; i < 0 && k < vals.length; k++) if (Number(vals[k]) === Number(v) && !unknown(k)) i = k
-        return i
+        for (var k = 0; k < vals.length; k++) if (same(vals[k]) && !unknown(k)) return k
+        return -1
     }
 
     // ARMING_CHECK (S84 / S75): the reference value is "normal". bitValues = fact.bitmaskValues (without 1 = All).

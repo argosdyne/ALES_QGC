@@ -43,5 +43,17 @@ Item {
             compare(SimpleReference.enumIndexOf(f, 7), -1)
             compare(SimpleReference.enumIndexOf(f, 1), 1)
         }
+        // review 2026-12-09 (4): the core wrote the choice in the language of that moment (the app language changed later)
+        function test_enumIndexOfSkipsUnknownOtherLanguage() {
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "On", "알 수 없음: 7"], [0, 1, 7]), 7), -1)
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "On", "未知：7"], [0, 1, 7]), 7), -1)
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "Mode: 2"], [0, 1]), 1), 1)   // a label with a colon
+        }
+        // review 2026-12-09 (4), pre-existing: a float parameter is not exactly its listed value (core: within 1e-6)
+        function test_enumIndexOfFloat() {
+            var f = enumFact(["Low", "High"], [0.1, 0.5])
+            compare(SimpleReference.enumIndexOf(f, 0.10000000149011612), 0)
+            compare(SimpleReference.enumIndexOf(f, 0.2), -1)
+        }
     }
 }
