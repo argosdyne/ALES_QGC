@@ -112,8 +112,7 @@ static bool _isR3CameraModel(const QString& modelName)
 static bool _isSonyRlr1CameraModel(const QString& modelName)
 {
     const QString model = modelName.trimmed();
-    return model.compare(QStringLiteral("RLR1"), Qt::CaseInsensitive) == 0
-            || model.compare(QStringLiteral("ILX-LR1"), Qt::CaseInsensitive) == 0;
+    return model.contains(QStringLiteral("LR1"), Qt::CaseInsensitive);
 }
 
 // Sony R1 / LR1 / IR1 (and similar) ride CodevCameraControl but have no optical zoom.

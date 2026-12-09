@@ -19,6 +19,10 @@
 DECLARE_SETTINGGROUP(FlightMap, "FlightMap")
 {
     qmlRegisterUncreatableType<FlightMapSettings>("QGroundControl.SettingsManager", 1, 0, "FlightMapSettings", "Reference only");
+    if (mapProvider()->rawValue().toString() == QStringLiteral("Copernicus") &&
+        mapType()->rawValue().toString() == QStringLiteral("Elevation")) {
+        mapType()->setRawValue(QStringLiteral("Satellite 2016"));
+    }
 }
 
 DECLARE_SETTINGSFACT(FlightMapSettings, mapProvider)

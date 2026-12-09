@@ -48,7 +48,12 @@ static bool _populateCodevFallbackCameraInfo(int compID, const QByteArray& defin
     }
 
     const QByteArray vendor = QByteArrayLiteral("Codev");
-    const QByteArray modelName = QByteArrayLiteral("R3");
+    // The local proxy URL is always caminfo.xml; select the model using the
+    // same RTSP path that selects the upstream camera definition.
+    const QUrl videoUrl(qgcApp()->toolbox()->settingsManager()->videoSettings()->rtspUrl()->rawValue().toString());
+    const QString stream = videoUrl.path().section('/', -1);
+    const bool useRlr1 = !videoUrl.host().isEmpty() && stream.compare(QStringLiteral("eo"), Qt::CaseInsensitive) != 0;
+    const QByteArray modelName = useRlr1 ? QByteArrayLiteral("RLR1") : QByteArrayLiteral("R3");
 
     memset(&info, 0, sizeof(info));
     memcpy(info.vendor_name, vendor.constData(), qMin(static_cast<int>(sizeof(info.vendor_name)) - 1, vendor.size()));

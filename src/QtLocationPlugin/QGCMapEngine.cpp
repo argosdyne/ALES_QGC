@@ -399,6 +399,7 @@ QGCMapEngine::testInternet()
 void
 QGCMapEngine::_internetStatus(bool active)
 {
+    _internetStatusKnown = true;
     if(_isInternetActive != active) {
         _isInternetActive = active;
         emit internetUpdated();
