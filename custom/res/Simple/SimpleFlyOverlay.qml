@@ -334,7 +334,9 @@ Item {
         maxHeight: parent.height - y - SimpleTheme.px(16)
         settingsHelper: camSheet
         vehicle: fly._veh
-        visible: vs.present
+        // the battery / link details (S25) and messages (S29) open in the camera panel's place: its edges showed
+        // around them (bug #41539)
+        visible: vs.present && fly.sheet !== "chip" && fly.sheet !== "messages"
         blocked: fly.waitingVideo
         settingsOpen: fly.cameraOpen
         onSettingsClicked: { fly.closeTapMenu(); fly.payloadsOpen = false; fly.cameraOpen = !fly.cameraOpen }
@@ -426,6 +428,8 @@ Item {
     readonly property real sideToolsWidth: zoomBox.visible || gimbalAngles.visible
         ? Math.max(zoomBox.visible ? zoomBox.width : 0, gimbalAngles.visible ? gimbalAngles.width : 0) + SimpleTheme.px(16) : 0
     readonly property bool videoMain:   typeof flightView !== "undefined" && !flightView._mainWindowIsMap
+    // top of the video PiP (FlyView: 448 x 252 at right / bottom 16): right-side panels stay above it (bug #41539)
+    readonly property real _pipTop: height - SimpleTheme.px(16 + 252)
     readonly property var  _camMgr:     _veh ? _veh.cameraManager : null
     readonly property var  _cam:        _camMgr && _camMgr.cameras.count > 0 ? _camMgr.cameras.get(_camMgr.currentCamera) : null
     readonly property bool _decoding:   QGroundControl.videoManager.decoding
@@ -975,6 +979,7 @@ Item {
         // v1.2 S02: next to the camera panel, under the status strip
         x: (rail.visible ? rail.x : parent.width) - width - SimpleTheme.px(16)
         y: topBar.height + SimpleTheme.px(16)
+        maxHeight: fly._pipTop - SimpleTheme.px(16) - y       // above the video PiP (bug #41539)
         vs: fly.vs
         onCloseRequested: fly.closeSheet()
         onTakeoffRequested: fly.openSheet("takeoff")
@@ -1113,7 +1118,7 @@ Item {
     }
     SimpleChipDetail {
         visible: fly.sheet === "chip"
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24)
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)     // in the camera panel's place (hidden)
         y: topBar.height + SimpleTheme.px(16)
         kind: fly.chipKind
         vs: fly.vs
@@ -1121,8 +1126,9 @@ Item {
     }
     SimpleMessages {
         visible: fly.sheet === "messages"
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24)
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)     // in the camera panel's place (hidden)
         y: topBar.height + SimpleTheme.px(16)
+        height: Math.min(SimpleTheme.px(780), fly._pipTop - SimpleTheme.px(16) - y)   // above the video PiP (bug #41539)
         vehicle: fly._veh
         onCloseRequested: fly.closeSheet()
     }

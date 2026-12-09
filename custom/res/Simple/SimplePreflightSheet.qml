@@ -14,8 +14,10 @@ SPanel {
     signal takeoffRequested()
 
     width:  SimpleTheme.px(640)
-    // grows with wrapped item details; SPanel body margins: top 130, bottom 24
-    height: listCol.implicitHeight + SimpleTheme.px(154)
+    // grows with wrapped item details; SPanel body margins: top 130, bottom 24. Kept above the video PiP: longer lists
+    // scroll (bug #41539)
+    property real maxHeight: SimpleTheme.px(1080)
+    height: Math.min(maxHeight, listCol.implicitHeight + SimpleTheme.px(154))
     title: qsTr("Pre-flight check")
     subtitle: vs.readyToTakeOff ? "" : qsTr("Fix the red items to take off")
     subtitleColor: SimpleTheme.warn
@@ -67,9 +69,14 @@ SPanel {
                 : vs._tetherNoWatts ? qsTr("Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable")
                 : qsTr("%1 — turn the tether power on in the Payloads panel").arg(vs.tetherText) } ] : [])
 
+    Flickable {
+        anchors.fill: parent
+        contentHeight: listCol.implicitHeight
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
     Column {
         id: listCol
-        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        width: parent.width
         spacing: SimpleTheme.px(8)
         Repeater {
             model: sheet._items
@@ -115,5 +122,6 @@ SPanel {
             text: vs.readyToTakeOff ? qsTr("Take off") : qsTr("Fix the red items to take off")
             onClicked: sheet.takeoffRequested()
         }
+    }
     }
 }
