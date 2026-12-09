@@ -925,6 +925,14 @@
         <source>Zones for this area are being downloaded.</source>
         <translation>Đang tải các vùng của khu vực này.</translation>
     </message>
+    <message>
+        <source>Tether station not answering</source>
+        <translation>Trạm tether không phản hồi</translation>
+    </message>
+    <message>
+        <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
+        <translation>Độ cao + bị tắt cho đến khi trạm phản hồi. Hạ thấp drone hoặc hạ cánh nếu trạm không kết nối lại.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5397,6 +5405,10 @@
     <message>
         <source>No reply</source>
         <translation>Không phản hồi</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Chưa kết nối</translation>
     </message>
 </context>
 <context>

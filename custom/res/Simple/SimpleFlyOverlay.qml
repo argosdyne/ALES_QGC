@@ -303,7 +303,8 @@ Item {
             readonly property real _alt: fly._veh ? Number(fly._veh.altitudeRelative.rawValue) : NaN
             readonly property real _min: Number(QGroundControl.settingsManager.flyViewSettings.guidedMinimumAltitude.rawValue)
             readonly property real _max: vs.maxAltM          // app maximum or the drone's altitude fence (round 5 #12)
-            readonly property bool _cableNear: isFinite(tetherCard.cableRatio) && tetherCard.cableRatio >= 0.9
+            // off at the cable limit (last known cable) and while the station does not answer (user 2026-12-09)
+            readonly property bool _upBlocked: tetherCard.heightUpBlocked
             spacing: SimpleTheme.px(8)
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -314,7 +315,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter; y: SimpleTheme.px(12)
                     spacing: SimpleTheme.px(6)
                     SRoundIconButton { designWidth: 104; designHeight: 104; radius: width / 2; icon: "plus"
-                        enabled_: tetherHeight._can && !tetherHeight._cableNear && tetherHeight._alt + 5 <= tetherHeight._max
+                        enabled_: tetherHeight._can && !tetherHeight._upBlocked && tetherHeight._alt + 5 <= tetherHeight._max
                         onClicked: fly._act(fly._guided.actionChangeAlt, null, 5) }
                     SText { anchors.horizontalCenter: parent.horizontalCenter; size: 28; bold: true
                             text: isFinite(tetherHeight._alt) ? Math.round(tetherHeight._alt) + " m" : "—" }
@@ -585,7 +586,7 @@ Item {
         id: cableCircle
         anchors.fill: parent
         readonly property var  _home: fly._veh ? fly._veh.homePosition : QtPositioning.coordinate()
-        readonly property real _r: fly._st && fly._st.hasMonitoring ? Number(fly._st.cableLength) : 0
+        readonly property real _r: fly._st && fly._st.hasMonitoring && fly._st.connected ? Number(fly._st.cableLength) : 0   // no stale reach
         visible: vs.tethered && vs.state !== "ground" && !fly.videoMain && !!fly._map && _home.isValid && _r > 1
         readonly property var _geo: {
             if (!visible) return { x: 0, y: 0, r: 0 }
@@ -858,6 +859,13 @@ Item {
             level: "warn"; icon: "tether"
             title: qsTr("Cable near its limit (%1 of %2 m)").arg(fly._st ? Math.round(fly._st.cableLength) : 0).arg(Math.round(tetherCard.lengthAlarm))
             detail: qsTr("Height + is off. Lower the drone or come closer to the station.")
+        }
+        // Height + is also off while the station does not answer (user 2026-12-09): say why
+        SBanner {
+            visible: vs.tethered && vs.flying && !tetherCard.stationAnswering
+            level: "warn"; icon: "tether"
+            title: qsTr("Tether station not answering")
+            detail: qsTr("Height + is off until the station answers. Lower the drone or land if it does not come back.")
         }
         // S36 obstacle during Go here (classic G-05 stopped / G-06 going around)
         SBanner {

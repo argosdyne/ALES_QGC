@@ -39,6 +39,7 @@ Item {
         function setTorqueRemote(on) { torqueRemote = on; controlChanged() }
         function setPowerOn(on) {}
         function readSettings() {}
+        property var stationSettings: null
     }
     QtObject {
         id: lidar
@@ -68,6 +69,7 @@ TestCase {
     Component { id: panelComp; SimplePayloadPanel { visible: false } }
     Component { id: cardComp;  SimpleTetherCard { visible: false } }
     QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80; property string batteryTime: "" }
+    Component { id: barComp;   STelemetryBar { visible: false; tether: station } }
     Component { id: holdComp;  SHoldButton { width: 300; holdMs: 300; text: "Hold" } }
     SignalSpy { id: spy }
 
@@ -131,6 +133,7 @@ TestCase {
         station.appliedTorquePercent = 0; station.activeFrameVersion = "Extended V1"; station.lastTorque = -1
         station.hasMonitoring = true; station.connected = true; station.frameVersionDetected = true
         station.powerOn = true; station.powerWatts = 1200
+        station.noReply = false; station.alarmActive = false; station.stationSettings = null; station.cableLength = 40.5
     }
     // #317: torque in 0–10 steps; the shown step is a reference (set value, else applied value on Extended V1)
     function test_tether_torque_steps_follow_set_value() {
@@ -183,20 +186,62 @@ TestCase {
         station.hasMonitoring = false; station.powerWatts = 0
         compare(c.rows[2].v, "No reply", "no watts without monitoring: not \"0 W delivered\", not a plain \"On\"")
         compare(c.rows[2].c, "warn", "not confirmed by the station: caution like the take-off check (\"No station\")")
-        // station stopped answering: connected false after 1 s, hasMonitoring stays true until link lost (5 s)
-        station.hasMonitoring = true; station.connected = false
+        // station stopped answering: noReply and connected false after 1 s; hasMonitoring stays true until a
+        // disconnect / stop (also after link lost)
+        station.hasMonitoring = true; station.connected = false; station.noReply = true
         compare(c.rows[2].v, "No reply"); compare(c.rows[2].c, "warn")
         compare(c.statusLevel, "warn", "chip: caution, not a green Normal (review 2026-12-09 (10))")
         compare(c.rows[0].v, "—", "cable: no stale value shown as current")
         compare(c.rows[1].v, "—"); compare(c.rows[1].c, "", "tension: no stale green Normal")
         compare(c.rows[4].v, "—"); compare(c.rows[5].v, "—")
-        station.connected = true
+        station.connected = true; station.noReply = false
         compare(c.rows[1].v, "Normal"); compare(c.rows[1].c, "ok")
         compare(c.rows[2].v, "On · 0 W delivered")
         compare(c.rows[2].c, "danger")
         compare(c.statusLevel, "danger", "the card chip follows the 0 W row (panel / take-off rule)")
         station.powerWatts = 1200
         compare(c.rows[2].v, "On"); compare(c.statusLevel, "ok")
+        resetStation()
+    }
+    // review 2026-12-09 (11): the cable lock keeps the last known cable, Height + is locked while the station does not
+    // answer, a known alarm is never hidden, "Not connected" vs "No reply" as the Payloads panel
+    function test_tether_card_station_not_answering() {
+        resetStation(); station.stationSettings = { lengthAlarm: 100 }
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        station.cableLength = 92
+        compare(c.stationAnswering, true); verify(Math.abs(c.cableRatio - 0.92) < 1e-9); compare(c.heightUpBlocked, true)
+        station.cableLength = 50
+        compare(c.heightUpBlocked, false)
+        // stops answering in flight
+        station.connected = false; station.noReply = true
+        compare(c.stationAnswering, false)
+        compare(c.heightUpBlocked, true, "Height + locked while the station does not answer (user 2026-12-09)")
+        verify(Math.abs(c.cableRatio - 0.5) < 1e-9, "the cable lock and banner keep the last known cable")
+        station.cableLength = 92
+        verify(c.cableRatio >= 0.9, "the cable banner still shows at the limit")
+        compare(c.rows[0].v, "—", "the card shows no stale cable as current")
+        compare(c.rows[2].v, "No reply"); compare(c.chipText, "No reply")
+        // a known alarm is never hidden behind "No reply"
+        station.alarmActive = true
+        compare(c.rows[1].v, "Alarm"); compare(c.rows[1].c, "danger")
+        compare(c.statusLevel, "danger"); compare(c.chipText, "Check")
+        station.alarmActive = false
+        // not answering yet (frame check) / never connected: "Not connected", as the Payloads panel
+        station.noReply = false
+        compare(c.rows[2].v, "Not connected")
+        station.hasMonitoring = false
+        compare(c.rows[2].v, "Not connected"); compare(c.chipText, "No data")
+        resetStation()
+    }
+    // the telemetry bar shows no stale station values as current (review 2026-12-09 (11), pre_existing)
+    function test_telemetry_bar_tether_values_need_answer() {
+        resetStation()
+        var b = createTemporaryObject(barComp, root)
+        compare(b._items[1].val.v, "41"); compare(b._items[2].val.v, "Normal")
+        station.connected = false; station.noReply = true
+        compare(b._items[1].val.v, "—"); compare(b._items[2].val.v, "—")
+        station.alarmActive = true
+        compare(b._items[2].val.v, "Alarm", "a known alarm is never hidden")
         resetStation()
     }
     function test_lidar_refusal_reason_names_failing_check() {

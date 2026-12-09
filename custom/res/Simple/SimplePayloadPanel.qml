@@ -241,7 +241,7 @@ SPanel {
                 }
                 SText { anchors.left: tqRow.right; anchors.leftMargin: SimpleTheme.px(16); anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary; elide: Text.ElideRight
-                        text: qsTr("applied %1 %").arg(pp._st.hasMonitoring && pp._st.activeFrameVersion === "Extended V1" ? Math.round(pp._st.appliedTorquePercent) : "—") }
+                        text: qsTr("applied %1 %").arg(pp._st.hasMonitoring && pp._st.connected && pp._st.activeFrameVersion === "Extended V1" ? Math.round(pp._st.appliedTorquePercent) : "—") }
             }
             SText {
                 width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
@@ -252,7 +252,7 @@ SPanel {
             }
             SText {
                 width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
-                text: pp._st.hasMonitoring
+                text: pp._st.hasMonitoring && pp._st.connected        // no stale values as current (review 2026-12-09 (11))
                       ? qsTr("%1 W · cable %2 m · spool %3 °C").arg(Math.round(pp._st.powerWatts)).arg(Number(pp._st.cableLength).toFixed(1)).arg(Math.round(pp._st.spoolTemperature))
                       : qsTr("Waiting for the station…")
             }

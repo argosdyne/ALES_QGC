@@ -925,6 +925,14 @@
         <source>Zones for this area are being downloaded.</source>
         <translation>이 지역의 구역을 내려받는 중입니다.</translation>
     </message>
+    <message>
+        <source>Tether station not answering</source>
+        <translation>테더 스테이션 응답 없음</translation>
+    </message>
+    <message>
+        <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
+        <translation>스테이션이 응답할 때까지 높이 +는 꺼집니다. 드론을 낮추거나, 돌아오지 않으면 착륙하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5397,6 +5405,10 @@
     <message>
         <source>No reply</source>
         <translation>응답 없음</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>연결 안 됨</translation>
     </message>
 </context>
 <context>

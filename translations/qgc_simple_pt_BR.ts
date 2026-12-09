@@ -926,6 +926,14 @@
         <source>Zones for this area are being downloaded.</source>
         <translation>As zonas desta área estão sendo baixadas.</translation>
     </message>
+    <message>
+        <source>Tether station not answering</source>
+        <translation>Estação do tether não responde</translation>
+    </message>
+    <message>
+        <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
+        <translation>Altura + fica desligado até a estação responder. Baixe o drone ou pouse se ela não voltar.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5399,6 +5407,10 @@
     <message>
         <source>No reply</source>
         <translation>Sem resposta</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Não conectado</translation>
     </message>
 </context>
 <context>

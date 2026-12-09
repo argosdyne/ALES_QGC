@@ -15,13 +15,18 @@ Rectangle {
     property var vs: null
     readonly property var  _st:   vs ? vs.tetherStation : null
     readonly property bool _mon:  !!_st && _st.hasMonitoring
-    // powerOn alone is the app's own last command and hasMonitoring stays true until link lost (5 s) after the station
-    // stops answering: only a connected, monitoring station confirms the values. Same rule as the take-off check
-    // (SimpleVehicleState tetherPowerOk / _tetherNoWatts) and the Payloads panel ("No reply"); high re-run H10,
-    // reviews 2026-12-09 (9) and (10)
+    // hasMonitoring stays true once a frame came, until a disconnect / stop (also through noReply and link lost);
+    // connected = monitoring + frame version confirmed + answering. powerOn alone is the app's own last command.
+    // So the card shows station values only while the station answers (_confirmed), the same rule as the take-off
+    // check (SimpleVehicleState tetherPowerOk) and the Payloads panel; high re-run H10, reviews 2026-12-09 (9)–(11)
     readonly property bool _confirmed: _mon && _st.connected
+    readonly property bool stationAnswering: _confirmed
+    // why not confirmed, in the Payloads panel's words (tetherStatus)
+    readonly property string _unconfirmedText: _st && (_st.connected || _st.noReply) ? qsTr("No reply") : qsTr("Not connected")
     readonly property real lengthAlarm: _st && _st.stationSettings && _st.stationSettings.lengthAlarm !== undefined ? Number(_st.stationSettings.lengthAlarm) : NaN
-    readonly property real cableRatio: _confirmed && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
+    // the cable lock (Height +) and the "Cable near its limit" banner keep the LAST KNOWN cable length: a station that
+    // stops answering must not unlock a climb at the limit (review 2026-12-09 (11), important)
+    readonly property real cableRatio: _mon && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
 
     // ask the station once for its settings (length alarm) when it is connected
     property bool _asked: false
@@ -30,19 +35,27 @@ Rectangle {
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
 
     // power on but nothing delivered (an open interlock or e-stop delivers 0 W)
+    // Height + in the tether panel: off at the cable limit and while the station does not answer (user 2026-12-09:
+    // the cable state is unknown then; Height - and landing stay)
+    readonly property bool heightUpBlocked: !_confirmed || (isFinite(cableRatio) && cableRatio >= 0.9)
     readonly property bool _noWatts: _confirmed && !_st.noPower && _st.powerOn && !(_st.powerWatts > 0)
     function row(label, value, level) { return { l: label, v: value, c: level } }
     readonly property var rows: !_st ? [] : [
         row(qsTr("Cable out"), !_confirmed ? "—" : Number(_st.cableLength).toFixed(0) + " m" + (isFinite(lengthAlarm) ? " / " + qsTr("alarm %1 m").arg(Math.round(lengthAlarm)) : ""),
             isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : ""),
-        row(qsTr("Tension"), !_confirmed ? "—" : _st.alarmActive ? qsTr("Alarm") : qsTr("Normal"), !_confirmed ? "" : _st.alarmActive ? "danger" : "ok"),
-        row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : !_confirmed ? qsTr("No reply") : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
+        row(qsTr("Tension"), _mon && _st.alarmActive ? qsTr("Alarm") : !_confirmed ? "—" : qsTr("Normal"),        // a known alarm is never hidden
+            _mon && _st.alarmActive ? "danger" : !_confirmed ? "" : "ok"),
+        row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : !_confirmed ? _unconfirmedText : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
             _st.noPower || _noWatts ? "danger" : _st.powerOn && _confirmed ? "ok" : "warn"),
         row(qsTr("Backup battery"), isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + " %" + (/[1-9]/.test(vs.batteryTime) ? " · ≈ " + vs.batteryTime : ""),
             !isNaN(vs.batteryPct) && vs.batteryPct <= 15 ? "danger" : !isNaN(vs.batteryPct) && vs.batteryPct <= 30 ? "warn" : "ok"),
         row(qsTr("Power"), !_confirmed ? "—" : Math.round(_st.powerWatts).toString() + " W", ""),
         row(qsTr("Spool temperature"), !_confirmed ? "—" : Math.round(_st.spoolTemperature) + " °C", "")
     ]
+    // a known danger (alarm, no ground power) says "Check" before "No reply" / "No data"
+    readonly property string chipText: !_st ? "" : _st.linkLost ? qsTr("Station lost") : statusLevel === "danger" ? qsTr("Check")
+                                     : !_mon ? qsTr("No data") : !_confirmed ? qsTr("No reply")
+                                     : statusLevel === "warn" ? qsTr("Caution") : qsTr("Normal")
     readonly property string statusLevel: !_st ? "off" : _st.noPower || _st.alarmActive || _st.linkLost || _noWatts ? "danger"
                                         : isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : _confirmed ? "ok" : _mon ? "warn" : "off"
 
@@ -75,8 +88,7 @@ Rectangle {
                      : tc.statusLevel === "danger" ? SimpleTheme.danger : SimpleTheme.surfaceControl
                 SText { id: st; anchors.centerIn: parent; size: 22; medium: true
                         color: tc.statusLevel === "ok" || tc.statusLevel === "warn" ? SimpleTheme.bgBase : SimpleTheme.textPrimary
-                        text: !tc._st ? "" : tc._st.linkLost ? qsTr("Station lost") : !tc._mon ? qsTr("No data") : !tc._confirmed ? qsTr("No reply")
-                            : tc.statusLevel === "danger" ? qsTr("Check") : tc.statusLevel === "warn" ? qsTr("Caution") : qsTr("Normal") }
+                        text: tc.chipText }
             }
         }
         Repeater {

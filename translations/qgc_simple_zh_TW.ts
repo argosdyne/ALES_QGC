@@ -925,6 +925,14 @@
         <source>Zones for this area are being downloaded.</source>
         <translation>正在下載此地區的區域。</translation>
     </message>
+    <message>
+        <source>Tether station not answering</source>
+        <translation>繫留站無回應</translation>
+    </message>
+    <message>
+        <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
+        <translation>繫留站回應前「高度 +」已關閉。請降低無人機，若未恢復請降落。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5397,6 +5405,10 @@
     <message>
         <source>No reply</source>
         <translation>無回應</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>未連線</translation>
     </message>
 </context>
 <context>

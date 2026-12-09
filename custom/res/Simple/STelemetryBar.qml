@@ -19,10 +19,13 @@ Rectangle {
     // S11 tether profile: CABLE OUT and TENSION (SAFE-T alarm state; the station reports no tension value) instead of
     // DISTANCE and SPEED
     property var tether: null
+    // station values only while it answers (hasMonitoring stays true through noReply / link lost); a known alarm is
+    // always shown (review 2026-12-09 (11), as the S11 card)
+    readonly property bool _tetherLive: !!tether && tether.hasMonitoring && tether.connected
     readonly property var _items: tether ? [
         { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(vehicle ? vehicle.altitudeRelative : null, 1) },
-        { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: tether.hasMonitoring ? Number(tether.cableLength).toFixed(0) : "—", u: "m" } },
-        { icon: "tether",  label: qsTr("TENSION"),     val: { v: !tether.hasMonitoring ? "—" : tether.alarmActive ? qsTr("Alarm") : qsTr("Normal"), u: "" } },
+        { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: _tetherLive ? Number(tether.cableLength).toFixed(0) : "—", u: "m" } },
+        { icon: "tether",  label: qsTr("TENSION"),     val: { v: tether.hasMonitoring && tether.alarmActive ? qsTr("Alarm") : !_tetherLive ? "—" : qsTr("Normal"), u: "" } },
         { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: vehicle ? vehicle.getFact("flightTime").valueString : "00:00:00", u: "" } }
     ] : [
         { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(vehicle ? vehicle.altitudeRelative : null, 1) },
