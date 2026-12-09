@@ -17,7 +17,7 @@ SPanel {
     property real maxAlt: 120
     property var  droneGeo: null        // the drone's fence areas / rally points before a .plan file replaced them (round 8 #3)
     signal planSent()                   // mission, fence and rally points all confirmed by the drone
-    signal rereadRequested()            // read the drone's fence and rally points again
+    signal rereadRequested(bool missingOnly)    // read the drone's fence and rally points again (missingOnly: the parts not read)
     property string geoState: ""        // SimplePlanWizard.geoState: drone | edited | unsent | file | reading | failed | offline
     property bool   rallyFromDrone: false   // SimpleGeoSource.rallyFromDrone: the plan's rally points are the drone's own
     signal sendUnconfirmed()            // the send gave up waiting for a result: fence / rally state not known
@@ -311,10 +311,12 @@ SPanel {
     // a read again drops edited / unsent fence and rally points: the first tap asks (review of the H12 fix)
     property bool _rereadAsk: false
     onGeoStateChanged: _rereadAsk = false
+    // "failed" / "reading": only the parts not read are read, an edited one stays (no question; review 2026-12-09 (3))
     function _rereadTap() {
+        if (geoState === "failed" || geoState === "reading") { _rereadAsk = false; rereadRequested(true); return }
         if (!_rereadAsk && (geoState === "edited" || geoState === "unsent")) { _rereadAsk = true; return }
         _rereadAsk = false
-        rereadRequested()
+        rereadRequested(false)
     }
     onVisibleChanged: if (visible) { _rereadAsk = false; _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
@@ -329,6 +331,13 @@ SPanel {
         }
         // the chain stopped without a result (e.g. the link went away): never "Sent"
         function onSyncInProgressChanged() { if (chk._sending && chk.plan && !chk.plan.syncInProgress) noResult.restart() }
+        // another drone (or a reconnect): the send's result is about the drone before; the plan's fence / rally state
+        // starts again for this one (review 2026-12-09 (3) nit)
+        function onManagerVehicleChanged() {
+            if (!chk._sending) return
+            chk._sending = false; noResult.stop()
+            if (!chk._sendFailed) chk._partFailed = "unconfirmed"
+        }
     }
     Connections {
         target: chk.plan ? chk.plan.missionController : null
@@ -336,7 +345,13 @@ SPanel {
     }
     Timer {
         id: noResult; interval: 3000
-        onTriggered: if (chk._sending && !(chk.plan && chk.plan.syncInProgress)) { chk._sending = false; if (!chk._sendFailed) { chk._partFailed = "unconfirmed"; chk.sendUnconfirmed() } }
+        // the fence and rally points are sent after a refused mission too (core PlanMasterController): without the
+        // plan's result their state is not known either way (review 2026-12-09 (3) nit)
+        onTriggered: if (chk._sending && !(chk.plan && chk.plan.syncInProgress)) {
+            chk._sending = false
+            if (!chk._sendFailed) chk._partFailed = "unconfirmed"
+            chk.sendUnconfirmed()
+        }
     }
 
     // the rows grow with their text and scroll above the send area: two-line texts ran out of the 92 px rows and the

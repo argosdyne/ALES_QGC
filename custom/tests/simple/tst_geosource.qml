@@ -270,6 +270,71 @@ Item {
             wait(0); wait(0)
             compare(gs.geoState, "failed")
         }
+        // review 2026-12-09 (3) pre-existing: only the fence read failed and the pilot edited a rally point (S80); New plan
+        // read both again and dropped the rally edit without asking. Only the parts not read are read again.
+        function test_rereadMissingKeepsEdit() {
+            connectRead(false, true)
+            rally.dirty = true
+            wait(0); wait(0)
+            verify(gs.rallyEdited)
+            compare(gs.geoState, "failed")
+            verify(gs.reread(true))
+            verify(fence.requested)
+            verify(!rally.requested)
+            verify(gs.rallyEdited)
+            fence.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.geoState, "edited")
+            verify(gs.rallyEdited)
+            rally.dirty = false
+        }
+        // the same while the plan syncs: the read waits, and still reads only the part that is missing
+        function test_rereadMissingWaitsForSync() {
+            connectRead(false, true)
+            rally.dirty = true
+            wait(0); wait(0)
+            fence.syncInProgress = true
+            verify(!gs.reread(true))
+            verify(gs.rereadBusy)
+            fence.syncInProgress = false
+            wait(0); wait(0)
+            verify(fence.requested)
+            verify(!rally.requested)
+            verify(gs.rallyEdited)
+            fence.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.geoState, "edited")
+            rally.dirty = false
+        }
+        // nothing is missing: nothing is read
+        function test_rereadMissingNothingToRead() {
+            connectRead(true, true)
+            verify(!gs.reread(true))
+            verify(!gs.rereadBusy)
+            verify(!fence.requested && !rally.requested)
+            compare(gs.geoState, "drone")
+        }
+        // a full read again (S39 second tap) still drops the edits
+        function test_rereadAllDropsEdit() {
+            connectRead(false, true)
+            rally.dirty = true
+            wait(0); wait(0)
+            verify(gs.reread())
+            verify(fence.requested && rally.requested)
+            verify(!gs.rallyEdited)
+            fence.finishRead(true); rally.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.geoState, "drone")
+        }
+        // review 2026-12-09 (3) nit: a send result given up on after the drone went offline says nothing about the
+        // fence / rally points the plan holds now
+        function test_markUnsentOfflineIgnored() {
+            connectRead(true, true)
+            plan.offline = true
+            gs.markUnsent()
+            plan.offline = false
+            compare(gs.geoState, "drone")
+        }
         function test_markSent() {
             connectRead(false, false)
             gs.markSent()

@@ -134,9 +134,12 @@ Item {
         // stay "file" until the read is done (code review 10 high-2 #1)
         if (_plan.offline) {
             droneGeo = null; geo.geoSource = ""
-        // "edited" / "unsent" keep the plan's lists (a read would drop S80 edits without asking; review 2026-12-09 (2))
-        } else if (geoSource === "file" || geoState === "failed") {
-            _rereadGeo()
+        // "edited" / "unsent" keep the plan's lists (a read would drop S80 edits without asking; review 2026-12-09 (2)).
+        // A failed read reads again only the part that failed: an edited part stays (review 2026-12-09 (3))
+        } else if (geoSource === "file") {
+            _rereadGeo(false)
+        } else if (geoState === "failed") {
+            _rereadGeo(true)
         }
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
     }
@@ -235,7 +238,7 @@ Item {
     property alias rereadBusy: geo.rereadBusy
     readonly property string geoState: geo.geoState
     readonly property bool _geoSyncing: geo.syncing
-    function _rereadGeo() { return geo.reread() }
+    function _rereadGeo(missingOnly) { return geo.reread(missingOnly === true) }
     function _geoCounts() {
         var f = _plan.geoFenceController, r = _plan.rallyPointController
         return { areas: f ? f.polygons.count + f.circles.count : 0, rally: r ? r.points.count : 0 }
@@ -822,7 +825,7 @@ Item {
         rallyFromDrone: geo.rallyFromDrone
         rereadBusy: wiz.rereadBusy
         onPlanSent: { geo.markSent(); wiz.droneGeo = null }
-        onRereadRequested: wiz._rereadGeo()
+        onRereadRequested: wiz._rereadGeo(missingOnly)
         onSendUnconfirmed: geo.markUnsent()
     }
 

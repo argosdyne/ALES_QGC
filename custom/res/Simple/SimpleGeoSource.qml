@@ -66,26 +66,40 @@ Item {
     // after it (code review 10 high-3 #3)
     readonly property bool syncing: !!plan && !plan.offline && ((!!_f && _f.syncInProgress) || (!!_r && _r.syncInProgress))
 
-    // read the drone's fence and rally points into the plan (New plan, S39 "read again"); busy: done when the sync ends
-    function reread() {
+    // read the drone's fence and rally points into the plan (New plan, S39 "read again"); busy: done when the sync ends.
+    // missingOnly: read only the parts not read yet or whose read failed, and keep an edited / unsent part. A fence read
+    // that failed made New plan read both again and drop an S80 rally point edit without asking (review 2026-12-09 (3),
+    // pre-existing). Decided when the read starts (a read that waits for a sync sees the states it leaves).
+    property bool _rereadMissingOnly: false
+    function reread(missingOnly) {
+        var only = missingOnly === true
+        if (_rereadWanted) only = only && _rereadMissingOnly     // a waiting full read stays full
         var v = plan ? plan.managerVehicle : null
         if (!plan || plan.offline) { _rereadWanted = false; rereadBusy = false; return false }
         if (!v || !v.initialConnectComplete || plan.syncInProgress || syncing) {
-            _rereadWanted = true; rereadBusy = true; return false
+            _rereadWanted = true; _rereadMissingOnly = only; rereadBusy = true; return false
         }
         _rereadWanted = false; rereadBusy = false
+        var doF = _fSup, doR = _rSup
+        if (only && geoSource !== "file") {
+            doF = doF && (fenceRead === "" || fenceRead === "failed")
+            doR = doR && (rallyRead === "" || rallyRead === "failed")
+            if (!doF && !doR) return false
+        }
         geoSource = ""
-        fenceEdited = false; rallyEdited = false
         sourceReset()
-        if (_fSup) { fenceRead = ""; _fAsked = true; _f.loadFromVehicle(); if (!_f.syncInProgress) { fenceRead = "failed"; _fAsked = false } }
-        if (_rSup) { rallyRead = ""; _rAsked = true; _r.loadFromVehicle(); if (!_r.syncInProgress) { rallyRead = "failed"; _rAsked = false } }
+        if (doF) { fenceEdited = false; fenceRead = ""; _fAsked = true; _f.loadFromVehicle(); if (!_f.syncInProgress) { fenceRead = "failed"; _fAsked = false } }
+        if (doR) { rallyEdited = false; rallyRead = ""; _rAsked = true; _r.loadFromVehicle(); if (!_r.syncInProgress) { rallyRead = "failed"; _rAsked = false } }
         return true
     }
+    function _rereadLater() { if (_rereadWanted) reread(_rereadMissingOnly) }
     // the drone confirmed the whole plan (mission, fence, rally points): it now has the plan's
     // S39 gave up waiting for the send's result ("not confirmed"): the drone may hold none, a part or the old ones
     // (review 2026-12-09 (2), pre-existing)
+    // A drone that went offline (or another drone) says nothing about this plan: ignored (review 2026-12-09 (3) nit;
+    // S39 also stops waiting when the plan's drone changes)
     function markUnsent() {
-        if (geoSource === "file") return
+        if (geoSource === "file" || !plan || plan.offline) return
         if (_fSup) fenceRead = "unsent"
         if (_rSup) rallyRead = "unsent"
     }
@@ -143,7 +157,7 @@ Item {
             gs.fenceEdited = false; gs.rallyEdited = false
             if (gs.geoSource !== "file") { gs.fenceRead = ""; gs.rallyRead = ""; gs.sourceReset() }
         }
-        function onSyncInProgressChanged() { if (gs.plan && !gs.plan.syncInProgress && gs._rereadWanted) Qt.callLater(gs.reread) }
+        function onSyncInProgressChanged() { if (gs.plan && !gs.plan.syncInProgress && gs._rereadWanted) Qt.callLater(gs._rereadLater) }
         // this plan's send ended: a part that went through is on the drone now. The core set the controllers dirty just
         // before this signal when anything failed (the _checkEdit queued for it is skipped)
         function onSendPlanComplete(missionError, fenceError, rallyError) {
@@ -172,7 +186,7 @@ Item {
     Connections {
         target: gs.plan ? gs.plan.managerVehicle : null
         ignoreUnknownSignals: true
-        function onInitialConnectComplete() { if (gs._rereadWanted) Qt.callLater(gs.reread) }
+        function onInitialConnectComplete() { if (gs._rereadWanted) Qt.callLater(gs._rereadLater) }
     }
     // made while a drone is already connected (its connect read already ended): read its fence / rally points now
     Component.onCompleted: if (plan && !plan.offline) Qt.callLater(reread)
