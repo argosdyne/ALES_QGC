@@ -21,6 +21,7 @@ SSheet {
     property var  fact: null          // ARMING_CHECK
     property bool armed: false
     property int  pending: -1         // value waiting for the "no checks" confirm
+    onClosed: pending = -1            // ✕ / Esc / outside: the "turn all off" confirm does not come back on the next open
 
     readonly property int  value: fact ? Number(fact.rawValue) : 0
     readonly property bool all: (value & 1) === 1
