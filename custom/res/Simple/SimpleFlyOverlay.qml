@@ -980,7 +980,9 @@ Item {
         // v1.2 S02: next to the camera panel, under the status strip
         x: (rail.visible ? rail.x : parent.width) - width - SimpleTheme.px(16)
         y: topBar.height + SimpleTheme.px(16)
-        maxHeight: fly._pipTop - SimpleTheme.px(16) - y       // above the video PiP (bug #41539)
+        // Figma v1.2 S02: the whole list is shown and covers the video PiP's place, so every check row stays visible
+        // (PR #349 review: capped above the PiP the "Flight zones" row was cut). Only the screen bottom limits it.
+        maxHeight: fly.height - SimpleTheme.px(16) - y
         vs: fly.vs
         onCloseRequested: fly.closeSheet()
         onTakeoffRequested: fly.openSheet("takeoff")
