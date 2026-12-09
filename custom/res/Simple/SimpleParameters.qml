@@ -215,6 +215,9 @@ Rectangle {
                 var p = pending
                 if (!p || !p.fact) return ""
                 var f = p.fact
+                // bitmask: the number Send writes, from the drone's value now (PR #350 review: a value fixed at Save
+                // could differ from the one written when the drone's value changed while the confirm was open)
+                if (p.set || p.clr) return String((Number(f.value) | p.set) & ~p.clr)
                 if (f.enumStrings.length > 0 && f.bitmaskStrings.length === 0) {
                     var i = _enumIndexOf(f, p.value)
                     if (i >= 0) return f.enumStrings[i]
