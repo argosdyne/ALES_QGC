@@ -205,7 +205,14 @@
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
 >   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
-> - **2026-12-09 (밤 9, 최신): 변경분 리뷰 `/code-review high a24fc7b9e..HEAD`(리뷰 11) = important 1(비행 안전: 밤 8 수정의 회귀), pre_existing 1, nit 3 → 한 커밋으로 수정(로컬, push 전).**
+> - **2026-12-09 (밤 10, 최신): 변경분 리뷰 `/code-review high e1c7ffa02..HEAD`(리뷰 12) = important 1(비행 안전), pre_existing 1, nit 3 → 모두 수정(사용자 1–5), 커밋 1개(로컬, push 전).**
+>   - important: 테더 상승 잠금이 높이 + 버튼만 막고 S38(ALTITUDE 탭)·Go here 높이로는 상승 가능 → 두 시트에 `climbBlockedText`(카드 `heightUpReason`):
+>     최대 = 현재 고도, 이유 표시, 보낼 때 다시 확인. 하강은 가능.
+>   - pre_existing: 스테이션 설정(길이 경보)을 한 번만 읽어 재연결 뒤 케이블 한도 잠금이 영구히 사라짐 → 없으면 연결마다 읽고 10 s마다 재시도.
+>   - nit: 지난 세션 경보(감시 없음)는 현재 위험 아님(칩·비행 배너), 무응답 배너는 3 s 뒤(잠금은 즉시), 무응답 중 케이블 배너 "마지막 %1 / %2 m".
+>   - 확인: tests.bat 395/395, 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0. SITL·SAFE-T 실물 확인 안 함.
+>   - 남은 상승 경로(확인 필요): 미션 재개 / 웨이포인트부터 비행(S122)은 미션 고도로 오름 — 테더 잠금 대상인지 사용자 결정.
+> - **2026-12-09 (밤 9): 변경분 리뷰 `/code-review high a24fc7b9e..HEAD`(리뷰 11) = important 1(비행 안전: 밤 8 수정의 회귀), pre_existing 1, nit 3 → 한 커밋으로 수정(로컬, push 전).**
 >   - important: 밤 8에서 `cableRatio`가 "connected"를 요구 → 스테이션 무응답 1 s 뒤 케이블 한도에서도 높이 + 잠금·"케이블 한도 근접" 배너가 꺼짐.
 >     `cableRatio`는 다시 마지막으로 알던 케이블 길이 기준. 원인이 된 틀린 주석("hasMonitoring은 5 s 뒤 false")도 정정: 실제로는 disconnect / stop까지 true.
 >   - 사용자 결정(2026-12-09): **스테이션이 응답하지 않는 동안 높이 +를 잠금**(`SimpleTetherCard.heightUpBlocked`), 주황 배너 "Tether station not answering"(새 문장 2개, 7개 언어).
