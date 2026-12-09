@@ -248,8 +248,8 @@ SPanel {
           d: _jumps.forever ? qsTr("The mission repeats a part until it is stopped (jump without end): the drone flies until the battery returns it")
            : _jumps.jumps > 0 ? qsTr("Repeated parts add %1 not in the estimate — check the flight time yourself").arg(SimpleTheme.longText(_jumps.extraM))
            : _byProduct ? (_batteries > 1
-                ? qsTr("About %1 min of flight: more than one battery (%2 about %3 min usable). Split the mission.").arg(Math.ceil(_flightMin)).arg(SimpleReference.product).arg(Math.floor(_usableMin))
-                : qsTr("About %1 min of flight: fits one battery (%2 about %3 min usable)").arg(Math.ceil(_flightMin)).arg(SimpleReference.product).arg(Math.floor(_usableMin)))
+                ? qsTr("About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.").arg(Math.ceil(_flightMin)).arg(SimpleReference.product).arg(Math.floor(_usableMin))
+                : qsTr("About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)").arg(Math.ceil(_flightMin)).arg(SimpleReference.product).arg(Math.floor(_usableMin)))
            : _batteries > 1 ? qsTr("Needs %1 batteries — the drone returns to swap").arg(_batteries) : _batteries === 1 ? qsTr("Fits one battery") : qsTr("Not estimated for this drone") },
         { lvl: _zoneLvl, t: qsTr("Flight zones"),
           d: !_zm ? qsTr("Check the zones on the map yourself")

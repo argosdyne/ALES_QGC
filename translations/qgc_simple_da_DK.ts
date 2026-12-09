@@ -1527,12 +1527,12 @@
         <translation>Mine zoner kan ikke bekræftes (filen mangler eller kan ikke læses, eller den mangler “ingen adgang”-zoner fra dronens geofence), så geofence kan ikke sendes. Reparer dem på siden Mine zoner, eller tjek mappen under Indstillinger › Data &amp; logs.</translation>
     </message>
     <message>
-        <source>About %1 min of flight: more than one battery (%2 about %3 min usable). Split the mission.</source>
-        <translation>Ca. %1 min flyvning: mere end ét batteri (%2 ca. %3 min brugbar). Del missionen op.</translation>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.</source>
+        <translation>Ca. %1 min flyvning: mere end ét batteri (%2 ca. %3 min brugbar uden nyttelast). Del missionen op.</translation>
     </message>
     <message>
-        <source>About %1 min of flight: fits one battery (%2 about %3 min usable)</source>
-        <translation>Ca. %1 min flyvning: passer til ét batteri (%2 ca. %3 min brugbar)</translation>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
+        <translation>Ca. %1 min flyvning: passer til ét batteri (%2 ca. %3 min brugbar uden nyttelast; med nyttelast kortere)</translation>
     </message>
 </context>
 <context>

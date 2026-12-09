@@ -1526,12 +1526,12 @@
         <translation>Không xác nhận được Vùng của tôi (tệp bị thiếu hoặc không đọc được, hoặc thiếu các vùng “cấm vào” có trong hàng rào của drone) nên không thể gửi hàng rào. Hãy sửa trên trang Vùng của tôi hoặc kiểm tra thư mục trong Cài đặt › Dữ liệu &amp; nhật ký.</translation>
     </message>
     <message>
-        <source>About %1 min of flight: more than one battery (%2 about %3 min usable). Split the mission.</source>
-        <translation>Khoảng %1 phút bay: cần hơn một pin (%2 dùng được khoảng %3 phút). Hãy chia nhỏ nhiệm vụ.</translation>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.</source>
+        <translation>Khoảng %1 phút bay: cần hơn một pin (%2 dùng được khoảng %3 phút khi không mang tải). Hãy chia nhỏ nhiệm vụ.</translation>
     </message>
     <message>
-        <source>About %1 min of flight: fits one battery (%2 about %3 min usable)</source>
-        <translation>Khoảng %1 phút bay: đủ một pin (%2 dùng được khoảng %3 phút)</translation>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
+        <translation>Khoảng %1 phút bay: đủ một pin (%2 dùng được khoảng %3 phút khi không mang tải; mang tải sẽ ngắn hơn)</translation>
     </message>
 </context>
 <context>

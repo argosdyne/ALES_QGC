@@ -1526,12 +1526,12 @@
         <translation>マイゾーンを確認できないため(ファイルがない、読み込めない、または機体のフェンスにある「進入禁止」ゾーンがファイルにない)、フェンスを送信できません。マイゾーン画面で修復するか、設定 › データとログでフォルダーを確認してください。</translation>
     </message>
     <message>
-        <source>About %1 min of flight: more than one battery (%2 about %3 min usable). Split the mission.</source>
-        <translation>飛行 約 %1 分: バッテリー1本では足りません（%2 使用可能 約 %3 分）。ミッションを分けてください。</translation>
+        <source>About %1 min of flight: more than one battery (%2 about %3 min usable without payload). Split the mission.</source>
+        <translation>飛行 約 %1 分: バッテリー1本では足りません（%2 ペイロードなしで使用可能 約 %3 分）。ミッションを分けてください。</translation>
     </message>
     <message>
-        <source>About %1 min of flight: fits one battery (%2 about %3 min usable)</source>
-        <translation>飛行 約 %1 分: バッテリー1本で完了（%2 使用可能 約 %3 分）</translation>
+        <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
+        <translation>飛行 約 %1 分: バッテリー1本で完了（%2 ペイロードなしで使用可能 約 %3 分、ペイロード搭載時は短くなります）</translation>
     </message>
 </context>
 <context>
