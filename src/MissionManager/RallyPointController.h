@@ -79,6 +79,7 @@ private:
     Vehicle*            _managerVehicle =       nullptr;
     RallyPointManager*  _rallyPointManager =    nullptr;
     bool                _dirty =                false;
+    bool                _ownSend =              false;  ///< this controller's sendToVehicle is running
     QmlObjectListModel  _points;
     QObject*            _currentRallyPoint =    nullptr;
     bool                _itemsRequested =       false;

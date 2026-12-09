@@ -71,6 +71,7 @@ void RallyPointController::start(bool flyView)
 
 void RallyPointController::_managerVehicleChanged(Vehicle* managerVehicle)
 {
+    _ownSend = false;   // a send to the vehicle before never reports here
     if (_managerVehicle) {
         _rallyPointManager->disconnect(this);
         _managerVehicle->disconnect(this);
@@ -198,6 +199,7 @@ void RallyPointController::sendToVehicle(void)
         for (int i=0; i<_points.count(); i++) {
             rgPoints.append(qobject_cast<RallyPoint*>(_points[i])->coordinate());
         }
+        _ownSend = true;
         _rallyPointManager->sendToVehicle(rgPoints);
     }
 }
@@ -242,6 +244,13 @@ void RallyPointController::_managerLoadComplete(void)
 
 void RallyPointController::_managerSendComplete(bool error)
 {
+    // as GeoFenceController: this controller's own failed send leaves its points dirty (not on the vehicle)
+    if (_ownSend) {
+        _ownSend = false;
+        if (error) {
+            setDirty(true);
+        }
+    }
     // Fly view always reloads after send
     if (!error && _flyView) {
         showPlanFromManagerVehicle();
