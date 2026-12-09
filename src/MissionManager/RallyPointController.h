@@ -72,6 +72,8 @@ private slots:
     void _setFirstPointCurrent      (void);
     void _updateContainsItems       (void);
     void _managerVehicleChanged     (Vehicle* managerVehicle);
+    void _connectPoints             (void);
+    void _pointChanged              (void);
 
 private:
     Vehicle*            _managerVehicle =       nullptr;

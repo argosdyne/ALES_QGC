@@ -34,6 +34,24 @@ RallyPointController::RallyPointController(PlanMasterController* masterControlle
     , _rallyPointManager    (masterController->managerVehicle()->rallyPointManager())
 {
     connect(&_points, &QmlObjectListModel::countChanged, this, &RallyPointController::_updateContainsItems);
+    // A moved point (map drag, editor fields) made no change to dirty: the plan was not marked as changed and the Simple
+    // UI check (S39) said the drone's rally points stay as they are (code review 2026-12-09, both modes)
+    connect(&_points, &QmlObjectListModel::countChanged, this, &RallyPointController::_connectPoints);
+}
+
+void RallyPointController::_connectPoints(void)
+{
+    for (int i = 0; i < _points.count(); i++) {
+        RallyPoint* point = qobject_cast<RallyPoint*>(_points[i]);
+        if (point) {
+            connect(point, &RallyPoint::coordinateChanged, this, &RallyPointController::_pointChanged, Qt::UniqueConnection);
+        }
+    }
+}
+
+void RallyPointController::_pointChanged(void)
+{
+    setDirty(true);
 }
 
 RallyPointController::~RallyPointController()
@@ -270,6 +288,7 @@ void RallyPointController::removePoint(QObject* rallyPoint)
         if (_points[foundIndex] == rallyPoint) {
             _points.removeOne(rallyPoint);
             rallyPoint->deleteLater();
+            setDirty(true);         // a deleted point is a change of the plan (code review 2026-12-09)
         }
     }
 
