@@ -200,6 +200,15 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (밤 4, 최신): `/code-review high 43859e150..HEAD`(리뷰 7) = important 1(S39 표시만, 비행 안전 아님 → Pass 기준 충족),
+  pre_existing 2, nit 2. I1·N10·P6·P7 수정, 커밋 4개 `14aa089ca`..`178076ae8`(로컬, push 전).**
+  - I1: core `lastSendFenceSkipped()` / `lastSendRallySkipped()`(읽기 전용, 자기 커밋) + `SimpleMissionInfo.sendPartFailed()`:
+    드론이 거부한 부분은 "받지 않음", 건너뛴 부분만 "앱이 바빠 보내지 못함".
+  - N10: "mission send did not start" 확인을 안전장치로 되살림(주석 정정). P6: `Vehicle::sendPlan` 임시 컨트롤러는 자기 체인 끝 또는
+    기체 삭제 때만 해제. P7: 펜스·집결점 컨트롤러는 자기 전송이 실패하면 dirty를 다시 켬(단독 전송, 예: S32).
+  - N11(기록만): `c47fbbf7e`가 읽기 전용 함수 추가와 동작 변경을 한 커밋에 섞음(CLAUDE.md 규칙 2). push된 이력이라 그대로 둠.
+  - 확인: tests.bat 387/387, 정적 검사 0, Release 빌드, SITL S39 전송 "전송 완료", ini 복원 OK. busy 경로·단독 펜스 거부는 재현 안 함.
+  - 다음(합의): push → `/code-review high 0fc8c0614..HEAD` → important 0이면 이 영역 마무리, "바로 할 일" 3(H10·H11).
 - **2026-12-09 (밤 3, 최신): `/code-review high 3bef211fe..HEAD`(리뷰 6) = Pass(important 0), pre_existing 2·nit 2 모두 수정,
   커밋 2개 `c47fbbf7e`..`395562cf9`(로컬, push 전).**
   - core: `GeoFenceController::sendToVehicle`는 전송 전에 `setDirty(false)`, `PlanMasterController.lastSendStepSkipped()`(읽기 전용)
