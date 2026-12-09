@@ -85,6 +85,7 @@ TestCase {
         globals.planMasterControllerFlyView = undefined
         QGroundControl.corePlugin.elistairStationManager = null
         QGroundControl.corePlugin.ysManager = null
+        resetStation()      // a failed test must not leave the station changed for the next one
         spy.clear()
     }
 
@@ -181,8 +182,11 @@ TestCase {
         var c = createTemporaryObject(cardComp, root, { vs: cardVs })
         station.hasMonitoring = false; station.powerWatts = 0
         compare(c.rows[2].v, "On", "no watts without monitoring: not \"0 W delivered\"")
-        compare(c.rows[2].c, "ok")
-        station.hasMonitoring = true
+        compare(c.rows[2].c, "warn", "not confirmed by the station: caution like the take-off check (\"No station\")")
+        station.hasMonitoring = true; station.connected = false
+        compare(c.rows[2].c, "warn", "not connected: not confirmed either")
+        compare(c.statusLevel === "danger", false, "no 0 W rule without a connection")
+        station.connected = true
         compare(c.rows[2].v, "On · 0 W delivered")
         compare(c.rows[2].c, "danger")
         compare(c.statusLevel, "danger", "the card chip follows the 0 W row (panel / take-off rule)")
