@@ -205,7 +205,7 @@
     (S23 속도 표시 5 m/s, 실제 WPNAV_SPEED로 비행; 고치는 방식 (a) 드론 값 표시 / (b) 미션에 속도 넣기 — 사용자 결정 필요).
   - 수정(커밋 1개씩, 기기 + SITL 확인): A3 #41519 S39 열 때 맨 위(864e744ed), A6 #41522 첫 점 = 기본 미션 높이(26bc8c2c5),
     B1 #41525 고급 모드면 메뉴와 S44 패널 함께 열림(236585795). S39 목록은 실제 터치로는 스크롤됨(위 "관찰" 해소).
-  - Tuleap: 세 버그에 Resolved 코멘트만(상태 New 유지: New → In Progress는 QA의 Close Date 필요, New → In QA 전이 없음).
+  - Tuleap: 세 버그 In QA(사용자 2026-12-09: Close Date = 수정일, New → In Progress → In QA, 단계마다 코멘트) + Resolved 코멘트.
     Notion 상태 "진행 중". 목록·번호: `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`(🔧 = 수정됨).
   - 다음: 쉬운 순서 B3 #41527, B11 #41535, C17 #41561; B19 / D8 / #41574는 사용자 결정 후.
 - **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
