@@ -890,14 +890,18 @@ Item {
             onAction: fly.openSheet("rtl")
         }
         // Zone data missing where the drone flies after a failed download (code review 10 #29, Figma S15 note): the
-        // app tries again every 10 s; until then zones of this area are neither drawn nor checked
+        // app tries again (10 s, then longer); until then zones of this area are neither drawn nor checked.
+        // Code review 10 high re-run H4: also with no error, when online zones are used and the drone is outside the
+        // downloaded area (the app asks for the drone's area; the banner stays until it is in)
         SBanner {
             readonly property var _z: typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
-            visible: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne && _z.zoneError !== ""
+            visible: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne
+                     && (_z.zoneError !== "" || _z.onlineZonesExpected)
             level: "warn"; icon: "warn"
             title: qsTr("No flight zone data here")
             // the zone error says why (download failed, unreadable file, zones skipped): not always a download
-            detail: (_z ? _z.zoneError + " " : "") + qsTr("Zones here are not shown or checked — keep clear of them yourself.")
+            detail: (_z && _z.zoneError !== "" ? _z.zoneError + " " : qsTr("Zones for this area are being downloaded.") + " ")
+                    + qsTr("Zones here are not shown or checked — keep clear of them yourself.")
         }
         // Battery warning (decision 2026-11-15): flying at 30 % or less shows a banner, not only the orange chip.
         // At 20 % or less while the drone is not yet returning, it turns red. Returning has its own banner below.

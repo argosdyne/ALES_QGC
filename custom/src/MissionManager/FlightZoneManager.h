@@ -73,6 +73,9 @@ public:
     Q_PROPERTY(bool    zoneStatusNoEntry READ zoneStatusNoEntry NOTIFY zoneStatusChanged)
     /// Last problem reading the zone data (file or online), empty when the last load worked
     Q_PROPERTY(QString zoneError        READ zoneError          NOTIFY zoneErrorChanged)
+    /// Online zones are the source and can be asked for (a key, an allowed server): a flying drone outside the
+    /// downloaded area has no zone data (Simple UI banner, code review 10 high re-run H4)
+    Q_PROPERTY(bool    onlineZonesExpected READ onlineZonesExpected NOTIFY onlineZonesExpectedChanged)
     /// My zones as last loaded (same list as myZones(), without reading the file)
     Q_PROPERTY(QVariantList myZoneList  READ myZoneList         NOTIFY myZonesChanged)
     /// The My zones file exists but could not be read (or no save folder): myZoneList is the last list that loaded,
@@ -195,6 +198,7 @@ public:
 signals:
     void zoneStatusChanged();
     void zoneErrorChanged();
+    void onlineZonesExpectedChanged();
     void officialDataChanged();
     void myZonesChanged();
     void reduceVerticesEnabledChanged();
@@ -277,6 +281,23 @@ private:
     bool    _zoneStatusNoEntry = false;
     int     _spokenRank = 99;           ///< strongest warning spoken since the drone was clear
     QString _zoneError;
+    bool    onlineZonesExpected() const { return _onlineZonesExpected; }
+    bool    _onlineZonesExpected = false;
+    void    _updateOnlineZonesExpected();
+    // Online download retries (code review 10 high re-run H13): 10 s, doubled after each failure up to 5 min, or the
+    // server's Retry-After; nothing is asked before _retryNotBeforeMs. A success or reload() starts again at 10 s.
+    qint64  _retryDelayMs = 10000;
+    qint64  _retryNotBeforeMs = 0;
+    // The area of the last zone reply that was zone data (also with skipped zones), set when the reply is in: the
+    // "ask again" checks use it, not the coverage (a reply with a skipped zone has no coverage and was asked for again
+    // every second; review of the H4 fix)
+    bool          _downloadedAreaValid = false;
+    QGeoRectangle _downloadedArea;
+    // A refusal that asking again does not change (401 / 403 key refused, 3xx redirect): nothing is asked with the same
+    // key and server address until reload() or a change of them (review of the H13 fix)
+    QString _refusedFor;
+    QString _onlineSignature();
+    bool    _requestOnlineArea();       ///< ask for the area (map + drone) unless a request runs or a retry waits
     QVariantList _myZoneCache;
     bool    _myZonesReadError = false;
     bool    _myZoneCacheLoaded = false;     // _myZoneCache came from a read of the file in this app session

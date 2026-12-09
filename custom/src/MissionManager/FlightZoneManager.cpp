@@ -657,6 +657,14 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
                    && (type.isUndefined() || type.toString() == QStringLiteral("FeatureCollection"))
                    && jsonDoc.object().value("features").isArray();
     }
+    if (zoneData && online) {
+        _retryDelayMs = 10000;              // the server answers again: next failure waits 10 s (H13)
+        _retryNotBeforeMs = 0;
+        _refusedFor.clear();
+        _downloadedAreaValid = true;        // asked again only when the drone / map leaves this area
+        _downloadedArea = QGeoRectangle(QGeoCoordinate(reply->property("aqgcN").toDouble(), reply->property("aqgcW").toDouble()),
+                                        QGeoCoordinate(reply->property("aqgcS").toDouble(), reply->property("aqgcE").toDouble()));
+    }
     if (zoneData) {
         int skipped = 0;
         {
@@ -692,7 +700,11 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
         // AQGC Simple UI shows this in Settings > Map & flight zones (the classic message box is not used there).
         // The zones loaded before stay (they may be of another area: the coverage says where data is known).
         _setOfficialCoverage(false, false);
-        if (reply->error() == QNetworkReply::NoError) {
+        const bool redirect = online && http >= 300 && http < 400;
+        if (redirect) {
+            // the request is never sent on to another address (it carries the key): not "unreadable data" (H13)
+            _setZoneError(tr("The zone server sent the request to another address (HTTP %1). The app does not follow it: check the zone server address.").arg(http));
+        } else if (reply->error() == QNetworkReply::NoError) {
             _setZoneError(tr("The zone server sent data that cannot be read."));
         } else {
             _setZoneError(http == 401 || http == 403 ? tr("The zone server refused the API key.")
@@ -703,11 +715,27 @@ void FlightZoneManager::onReplyFinished(QNetworkReply *reply) {
         // try the area again: the map-move check (2 km) would not ask for it again, so a drone flying on kept the
         // old area's zones with no retry (code review 10 #29). Not if a newer request was sent meanwhile, nor after
         // a switch to a zone file.
-        if (online && http != 401 && http != 403) {
+        // A busy server (429 / 5xx) or a lost connection is asked again later and later (10 s doubled up to 5 min,
+        // or its Retry-After), not every 10 s (code review 10 high re-run H13). A refused key or a redirect is not
+        // asked again until the key or the address changes, or Reload (the 1 s map / drone checks too).
+        if (online && (http == 401 || http == 403 || redirect)) {
+            _refusedFor = _onlineSignature();
+        }
+        if (online && http != 401 && http != 403 && !redirect) {
             const int seq = reply->property("aqgcSeq").toInt();
-            QTimer::singleShot(10000, this, [this, seq]() {
+            qint64 delay = _retryDelayMs;
+            bool retryAfterOk = false;
+            const qint64 retryAfterS = reply->rawHeader("Retry-After").trimmed().toLongLong(&retryAfterOk);
+            if (retryAfterOk && retryAfterS > 0) {
+                delay = qBound<qint64>(10000, retryAfterS * 1000, 600000);
+            }
+            _retryDelayMs = qMin<qint64>(_retryDelayMs * 2, 300000);
+            _retryNotBeforeMs = QDateTime::currentMSecsSinceEpoch() + delay;
+            qCInfo(FlightZoneManagerLog) << "Zone download failed (HTTP" << http << "): next try in" << delay / 1000 << "s";
+            QTimer::singleShot(static_cast<int>(delay), this, [this, seq]() {
                 if (seq == _onlineRequestSeq && _settingsManager->flyViewSettings()->dataType()->rawValueString() != QStringLiteral("0")) {
                     qCInfo(FlightZoneManagerLog) << "Zone download failed: trying again";
+                    _retryNotBeforeMs = 0;
                     // not start(): it clears the error, and the in-flight "no zone data" banner went away for the
                     // whole retry (code review 10 high #4). Coverage is already unknown here.
                     getOnlineGeoJsonData();
@@ -1425,7 +1453,61 @@ void FlightZoneManager::updateGeoAwareness(){
         }
     }
 }
+void FlightZoneManager::_updateOnlineZonesExpected()
+{
+    FlyViewSettings* fvs = _settingsManager->flyViewSettings();
+    const bool expected = fvs->dataType()->rawValueString() != QStringLiteral("0")
+                          && !fvs->altitudeAngelKey().isEmpty()
+                          && FlyViewSettings::altitudeAngelUrlAllowed(QUrl(fvs->onlinePath()->rawValueString()));
+    if (expected != _onlineZonesExpected) {
+        _onlineZonesExpected = expected;
+        emit onlineZonesExpectedChanged();
+    }
+}
+
+QString FlightZoneManager::_onlineSignature()
+{
+    FlyViewSettings* fvs = _settingsManager->flyViewSettings();
+    return fvs->altitudeAngelKey() + QStringLiteral("|") + fvs->onlinePath()->rawValueString();
+}
+
+bool FlightZoneManager::_requestOnlineArea()
+{
+    if (!_refusedFor.isEmpty()) {
+        if (_refusedFor == _onlineSignature()) {
+            return false;               // the same key / address was refused: asking again changes nothing
+        }
+        _refusedFor.clear();
+    }
+    if (QDateTime::currentMSecsSinceEpoch() < _retryNotBeforeMs) {
+        return false;                   // a failed download waits for its retry (H13)
+    }
+    if (_onlineReply && _onlineReply->isRunning()) {
+        return false;
+    }
+    getOnlineGeoJsonData();
+    return true;
+}
+
 void FlightZoneManager::checkCurrentZoomValue() {
+    _updateOnlineZonesExpected();
+    // A flying drone needs the zones where it is, not where the map looks (code review 10 high re-run H4): when it
+    // comes within 300 m of the edge of the downloaded area, or is outside it, the area around it is asked for
+    // (the request box always holds the drone ±1 km), whatever the map zoom.
+    if (_onlineZonesExpected) {
+        MultiVehicleManager* dmvm = qgcApp()->toolbox()->multiVehicleManager();
+        Vehicle* dv = dmvm ? dmvm->activeVehicle() : nullptr;
+        const QGeoCoordinate d = dv && dv->armed() ? dv->coordinate() : QGeoCoordinate();
+        if (d.isValid() && !(qFuzzyIsNull(d.latitude()) && qFuzzyIsNull(d.longitude()))) {
+            bool inside = _downloadedAreaValid;
+            for (int az = 0; inside && az < 360; az += 90) {
+                inside = _downloadedArea.contains(d.atDistanceAndAzimuth(300, az));
+            }
+            if (!inside) {
+                _requestOnlineArea();
+            }
+        }
+    }
 
     double zoom = qGroundControlQmlGlobal->flightMapZoom();
 
@@ -1472,7 +1554,12 @@ void FlightZoneManager::checkCurrentZoomValue() {
                 _oneTime = true;
                 //qInfo()<< "init polygons";
                 geoCoordinate = mapCoord;
-                start();
+                // not start() every second while an area has no zones: it cleared the zone error (the in-flight
+                // "No flight zone data here" banner went away) and asked again with no back-off (H4, H13). The
+                // area of the map is asked for once; a failure is tried again by the retry timer.
+                if (!_downloadedAreaValid || !_downloadedArea.contains(mapCoord)) {
+                    _requestOnlineArea();
+                }
             }
             // 여기서 화면 이동시 조건도 추가 필요함
 
@@ -1480,11 +1567,12 @@ void FlightZoneManager::checkCurrentZoomValue() {
             if(distanceMeters > 2000) // 2Km 이상 이동 시
             {
                 if(_officialPolygonCount() > 0){                // 위치 새로고침 후 생성
-                    //removeAll();
-                    QGeoCoordinate flightmapPos = qGroundControlQmlGlobal->flightMapPosition();
-                    QGeoCoordinate geoCoord = geoCoordinate;
-                    geoCoordinate = qGroundControlQmlGlobal->flightMapPosition();
-                    start();
+                    // not start(): it made the coverage unknown and cleared the zone error until the reply, so a
+                    // panned map in flight hid the zones' state (H4). The old zones and their area stay until the
+                    // reply replaces them; while a request runs or a retry waits, this is tried again next second.
+                    if (_requestOnlineArea()) {
+                        geoCoordinate = qGroundControlQmlGlobal->flightMapPosition();
+                    }
                 }
             }
 
@@ -1505,8 +1593,12 @@ void FlightZoneManager::checkCurrentZoomValue() {
         else if(zoom < 11){
             //qInfo(FlightZoneManagerLog) << "FlightMap zoom less 10: " << qGroundControlQmlGlobal->flightMapZoom();
             // 생성된거 전부 삭제
-            if (_officialPolygonCount() > 0) {
-                _removeOfficialZones();     // AQGC: keep the My zones (they still block and warn)
+            // AQGC: keep the My zones (they still block and warn). A flying drone keeps the official zones too: they are
+            // its in-flight check, not only map drawing (H4)
+            MultiVehicleManager* zmvm = qgcApp()->toolbox()->multiVehicleManager();
+            Vehicle* zv = zmvm ? zmvm->activeVehicle() : nullptr;
+            if (_officialPolygonCount() > 0 && !(zv && zv->armed())) {
+                _removeOfficialZones();
             }
 
             _oneTime = false;
@@ -2434,6 +2526,7 @@ void FlightZoneManager::start(void){
 
     _setZoneError(QString());
     _setOfficialCoverage(false, false);     // unknown until the new data is in (code review 2026-12-04)
+    _downloadedAreaValid = false;
     if (dataType != "0") {
         // Online: the zones shown now stay until a reply replaces them (onReplyFinished), also when the request fails
         // (code review 7 #9). The user's own zones are there from the first start on.
@@ -2520,8 +2613,11 @@ void FlightZoneManager::calculateCornerCoordinates(double centerLat, double cent
         double s = std::min(bottomLeftLat, drone.latitude() - dLat);
         double w = std::min(bottomLeftLon, drone.longitude() - dLon);
         if (QGeoCoordinate((n + s) / 2, (e + w) / 2).distanceTo(QGeoCoordinate(n, e)) > maxRadiusMeters) {
-            n = drone.latitude() + latitudeDelta / 2;  s = drone.latitude() - latitudeDelta / 2;
-            e = drone.longitude() + longitudeDelta / 2; w = drone.longitude() - longitudeDelta / 2;
+            // at least ±1 km around the drone: a zoomed-in map gave a box smaller than the 300 m re-request margin,
+            // asked for again after every reply (review of the H4 fix)
+            const double hLat = std::max(latitudeDelta / 2, dLat), hLon = std::max(longitudeDelta / 2, dLon);
+            n = drone.latitude() + hLat;  s = drone.latitude() - hLat;
+            e = drone.longitude() + hLon; w = drone.longitude() - hLon;
         }
         topRightLat = n; topRightLon = e; bottomLeftLat = s; bottomLeftLon = w;
     }
@@ -2566,6 +2662,9 @@ void FlightZoneManager::_cancelOnlineRequest()
 
 void FlightZoneManager::reload()
 {
+    _retryDelayMs = 10000;              // the user asks again: no back-off wait (H13)
+    _retryNotBeforeMs = 0;
+    _refusedFor.clear();
     start();        // a file is read again from an empty set; online zones are replaced when the reply is in
 }
 
@@ -3416,6 +3515,7 @@ void FlightZoneManager::_reloadMyZones()
 void FlightZoneManager::_removeOfficialZones()
 {
     _setOfficialCoverage(false, false);
+    _downloadedAreaValid = false;           // the zones are gone: the area must be asked for again
     QWriteLocker locker(&_zoneLock);
     aqgcRemoveZones(_polygons, _noFlyZoneList, _noFlyZoneMeta, false);
     _circles.clearAndDeleteContents();
