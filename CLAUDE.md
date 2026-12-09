@@ -579,14 +579,14 @@ Reply to the user in Korean unless they write in English.
    674:8108. L3 (user 2026-12-08): RC RSSI 0 = no signal (255 = not reported). Signing: a paired sysid now refuses unsigned flight-state
    messages from any component and other-key packets on every link; forgotten when its Vehicle is removed. Camera sign-in host is
    stored (rtspSignInHost / fpvSignInHost). Next: push / tag (user), L3, code-review round 9. State: `handoff.md` 3 "0-0".
-19. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
+21. (2026-12-07) EasyGripper adb tuning T1–T18 done (results: TASK-easygripper-adb-tuning.md section 6). PR #338
    (`fix/eg-joystick-defaults` -> `feature/simple-ui-v1.2`, not merged): Picture / Record defaults fixed, dial virtual
    buttons = Gimbal Up / Down / Right / Left, R3 Picture / Record keys switch the camera mode (Picture while recording
    = nothing). The R3 moves only through the gimbal button actions (QGCCameraManager -> CodevCameraControl), not the
    dial axes; its speed is the camera setting GB_SPEED. User-checked on EasyGripper + R3. Review fixes (609404098): defaults only on an
    identified EasyGripper; dials drive the gimbal through the virtual buttons only (dial axes unmapped). Merged 2026-12-08
    (squash bfabf5b1c).
-20. (2026-12-08, user) UI bugs from Tuleap: **one branch `fix/ui-bugs-2026-12`** (from feature/simple-ui-v1.2), one commit per
+22. (2026-12-08, user) UI bugs from Tuleap: **one branch `fix/ui-bugs-2026-12`** (from feature/simple-ui-v1.2), one commit per
    bug (`… (bug #n)`), one PR at the end; flight-safety fixes get their own branch. Update handoff.md / CLAUDE.md with the work.
    #27680 corridor screen showed the classic polyline tool strip (Basic / Trace / Load KML): skipped in the Simple UI like the
    polygon (ff273d11c). The 2026-11-20 Resolved comment on #27680 had the wrong cause (no change then). Not device-checked.
