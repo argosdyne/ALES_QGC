@@ -1913,6 +1913,14 @@ void FlightZoneManager::processJsonFile(const QString& filePath) {
         _snapDrone();
     }
 
+    // AQGC Simple UI (bug #41533, user 2026-12-09 option a): the setting's default name ("map.geojson") is not a file the
+    // user chose. While no such file exists there is simply no zone file: not an error, so no "No flight zone data here"
+    // banner in flight and no red error in S46. A file the user imported (own path) that is gone still is an error.
+    const QString defaultPath = _settingsManager->flyViewSettings()->filePath()->rawDefaultValue().toString();
+    if (filePath == defaultPath && !QFileInfo::exists(filePath)) {
+        _setZoneError(QString());
+        return;
+    }
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly)) {
         _setZoneError(tr("The zone file cannot be opened: %1").arg(QFileInfo(filePath).fileName()));

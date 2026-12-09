@@ -354,10 +354,6 @@
         <translation>일시정지 — 위치 유지 중</translation>
     </message>
     <message>
-        <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>미션 일시정지. 재개하면 현재 웨이포인트부터 이어서 비행합니다.</translation>
-    </message>
-    <message>
         <source>Use Return home or Land, or change the flight mode.</source>
         <translation>귀환 또는 착륙을 누르거나 비행 모드를 바꾸세요.</translation>
     </message>
@@ -8362,7 +8358,7 @@
     <name>SimpleMoreSheet</name>
     <message>
         <source>More actions</source>
-        <translation>더 보기</translation>
+        <translation>추가 동작</translation>
     </message>
     <message>
         <source>Arm motors</source>
@@ -8373,20 +8369,8 @@
         <translation>지상에서만 · 모터가 공회전합니다</translation>
     </message>
     <message>
-        <source>Hold to arm</source>
-        <translation>눌러서 시동</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
-        <translation>긴급 정지</translation>
-    </message>
-    <message>
-        <source>Motors off at once — the drone falls. Hold 3 s.</source>
-        <translation>모터가 즉시 꺼집니다 — 드론이 떨어집니다. 3초 누르세요.</translation>
-    </message>
-    <message>
-        <source>Hold 3 s to stop the motors</source>
-        <translation>3초 눌러 모터 정지</translation>
+        <translation>비상 정지</translation>
     </message>
     <message>
         <source>Change speed</source>
@@ -8413,10 +8397,6 @@
         <translation>귀환하면 지금 드론 위치로 옵니다</translation>
     </message>
     <message>
-        <source>Set home here…</source>
-        <translation>여기를 홈으로…</translation>
-    </message>
-    <message>
         <source>Set home</source>
         <translation>홈 설정</translation>
     </message>
@@ -8431,14 +8411,6 @@
     <message>
         <source>Flight controller messages as sent</source>
         <translation>비행 제어기가 보낸 그대로의 메시지</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>닫기</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>보기</translation>
     </message>
     <message>
         <source>Custom actions</source>
@@ -8457,6 +8429,14 @@
     <message>
         <source>Send</source>
         <translation>보내기</translation>
+    </message>
+    <message>
+        <source>Motors go off at once — the drone falls</source>
+        <translation>모터가 즉시 꺼집니다 — 드론이 떨어집니다</translation>
+    </message>
+    <message>
+        <source>Hold 3 s</source>
+        <translation>3초 유지</translation>
     </message>
 </context>
 <context>
@@ -9388,7 +9368,7 @@
     </message>
     <message>
         <source>Continue from waypoint %1</source>
-        <translation>웨이포인트 %1부터 이어서</translation>
+        <translation>웨이포인트 %1부터 계속</translation>
     </message>
     <message>
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
@@ -10164,6 +10144,13 @@
     <message>
         <source>Slide to continue from waypoint %1</source>
         <translation>밀어서 웨이포인트 %1부터 계속</translation>
+    </message>
+</context>
+<context>
+    <name>SActionRow</name>
+    <message>
+        <source>Hold</source>
+        <translation>유지</translation>
     </message>
 </context>
 </TS>

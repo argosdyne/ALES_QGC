@@ -19,6 +19,7 @@ Rectangle {
                               : kind === "selected" ? SimpleTheme.accentTint
                               : kind === "ghost"   ? "transparent"
                               : SimpleTheme.surfaceControl
+    property real   fitMin:     1          // < 1: a label wider than the button shrinks to this share before eliding
     signal clicked()
 
     // from the label's natural width (not the Row), so a narrower button can elide its label without a loop
@@ -46,6 +47,7 @@ Rectangle {
             id: label
             width: Math.min(implicitWidth, Math.max(0, control.width - SimpleTheme.px(56) - control._iconW))
             elide: Text.ElideRight
+            fitMin: control.fitMin
             text: control.text
             size: control.textSize
             bold: true

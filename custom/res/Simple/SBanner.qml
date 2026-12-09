@@ -14,6 +14,8 @@ Rectangle {
     property var    actions:    []      // several choices (S36 obstacle: Go around · Return home · Hold here); mainIndex = the main one
     property int    mainIndex:  0       // which of `actions` is the main button (filled); the others are outlined
     property string holdText:   ""      // hold-to-run action left of the button (S102: hold to stop the LiDAR)
+    property bool   tinted:     true    // false: dark panel without the status tint (Figma v1.2 S34 pause banner)
+    property bool   runAction:  false   // the action is the screen's run button: filled green (Figma S34 "Resume mission")
     signal action()
     signal held()
     signal actionAt(int index)
@@ -33,7 +35,18 @@ Rectangle {
     }
     readonly property real _rowW:  (btn.visible ? btn.implicitWidth : 0) + (multi.visible ? _multiNat : 0)
     readonly property real _btnsW: _holdW + (_holdW > 0 && _rowW > 0 ? SimpleTheme.px(16) : 0) + _rowW
+    // the room the column leaves for the text: stacking is decided from the column width, not from the banner's own
+    // width (that one depends on _stack: a binding loop for short banners with a button)
     readonly property real _textW: _baseW - SimpleTheme.px(26 + 56 + 22 + 22 + 20) - _btnsW
+    // v1.2 S05 / S34: a short banner at the top centre, as wide as its text and buttons (at least 560, the detail wraps
+    // from 760 px), not the whole column: the wide banners covered the map buttons and the scale bar (bug #41538).
+    // A detail longer than two 760 px lines widens the banner so its two lines still hold it (no cut warning text).
+    SText { id: mTitle; visible: false; text: bn.title; size: 32; bold: true }
+    SText { id: mDetail; visible: false; text: bn.detail; size: 24 }
+    readonly property real _detailW: bn.detail === "" ? 0
+                                     : Math.min(mDetail.implicitWidth, Math.max(SimpleTheme.px(760), Math.ceil(mDetail.implicitWidth / 2) + SimpleTheme.px(48)))
+    readonly property real _natW: SimpleTheme.px(26 + 56 + 22 + 22) + (_btnsW > 0 ? _btnsW + SimpleTheme.px(20) : 0)
+                                  + Math.max(mTitle.implicitWidth, _detailW)
     readonly property bool _stack: _btnsW > 0 && _textW < SimpleTheme.px(360)
     readonly property bool _stack2: _stack && _holdW > 0 && _rowW > 0 && _btnsW + SimpleTheme.px(40) > _baseW
     readonly property int  _rows: _stack2 ? 2 : _stack ? 1 : 0
@@ -41,7 +54,8 @@ Rectangle {
     readonly property bool _squeeze: _stack && multi.visible && _rowW + SimpleTheme.px(40) > _baseW
     readonly property real _squeezeW: Math.floor((_baseW - SimpleTheme.px(40) - Math.max(0, multiRep.count - 1) * SimpleTheme.px(16))
                                                  / Math.max(1, multiRep.count))
-    width:  _baseW                       // the hold button is limited to it (below), so it never widens the banner
+    // the hold button is limited to _baseW (below), so it never widens the banner past the column
+    width:  _stack ? _baseW : Math.min(_baseW, Math.max(SimpleTheme.px(560), Math.ceil(_natW)))
     height: _stack ? txt.height + SimpleTheme.px(32 + 92 * _rows)
                    : Math.max(SimpleTheme.px(120), txt.height + SimpleTheme.px(32))     // a long detail wraps to 2 lines
     radius: SimpleTheme.px(16)
@@ -53,7 +67,7 @@ Rectangle {
     border.width: SimpleTheme.px(2); border.color: _c
     readonly property color _fg: SimpleTheme.textPrimary
 
-    Rectangle { anchors.fill: parent; radius: parent.radius; color: SimpleTheme.tint(bn._c) }
+    Rectangle { visible: bn.tinted; anchors.fill: parent; radius: parent.radius; color: SimpleTheme.tint(bn._c) }
     MouseArea { anchors.fill: parent }
     SIcon {
         id: ic
@@ -94,8 +108,10 @@ Rectangle {
         anchors.verticalCenterOffset: bn._stack ? (parent.height - SimpleTheme.px(80)) / 2 - SimpleTheme.px(16) : 0
         designHeight: 80
         // danger: light red + red border + red text; warn: the main button filled orange with dark text; info / ok: secondary
-        fillColor: bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
-        textColor: bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
+        fillColor: bn.runAction ? SimpleTheme.brandGreen
+                 : bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
+        textColor: bn.runAction ? SimpleTheme.textOnAccent
+                 : bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
         border.width: bn.level === "danger" ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
         text: bn.actionText
         textSize: 26

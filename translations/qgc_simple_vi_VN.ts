@@ -354,10 +354,6 @@
         <translation>Tạm dừng — giữ vị trí</translation>
     </message>
     <message>
-        <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>Nhiệm vụ tạm dừng. Tiếp tục sẽ bắt đầu từ waypoint hiện tại.</translation>
-    </message>
-    <message>
         <source>Use Return home or Land, or change the flight mode.</source>
         <translation>Dùng Quay về hoặc Hạ cánh, hoặc đổi chế độ bay.</translation>
     </message>
@@ -8373,20 +8369,8 @@
         <translation>Chỉ ở mặt đất · động cơ quay không tải</translation>
     </message>
     <message>
-        <source>Hold to arm</source>
-        <translation>Giữ để khởi động động cơ</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Dừng khẩn cấp</translation>
-    </message>
-    <message>
-        <source>Motors off at once — the drone falls. Hold 3 s.</source>
-        <translation>Tắt động cơ ngay — drone sẽ rơi. Giữ 3 s.</translation>
-    </message>
-    <message>
-        <source>Hold 3 s to stop the motors</source>
-        <translation>Giữ 3 s để tắt động cơ</translation>
     </message>
     <message>
         <source>Change speed</source>
@@ -8413,10 +8397,6 @@
         <translation>Quay về sẽ tới vị trí hiện tại của drone</translation>
     </message>
     <message>
-        <source>Set home here…</source>
-        <translation>Đặt Home Point tại đây…</translation>
-    </message>
-    <message>
         <source>Set home</source>
         <translation>Đặt Home Point</translation>
     </message>
@@ -8431,14 +8411,6 @@
     <message>
         <source>Flight controller messages as sent</source>
         <translation>Thông báo của bộ điều khiển bay như đã gửi</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Đóng</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>Hiện</translation>
     </message>
     <message>
         <source>Custom actions</source>
@@ -8457,6 +8429,14 @@
     <message>
         <source>Send</source>
         <translation>Gửi</translation>
+    </message>
+    <message>
+        <source>Motors go off at once — the drone falls</source>
+        <translation>Động cơ tắt ngay — drone sẽ rơi</translation>
+    </message>
+    <message>
+        <source>Hold 3 s</source>
+        <translation>Giữ 3 giây</translation>
     </message>
 </context>
 <context>
@@ -10164,6 +10144,13 @@
     <message>
         <source>Slide to continue from waypoint %1</source>
         <translation>Trượt để tiếp tục từ điểm bay %1</translation>
+    </message>
+</context>
+<context>
+    <name>SActionRow</name>
+    <message>
+        <source>Hold</source>
+        <translation>Giữ</translation>
     </message>
 </context>
 </TS>

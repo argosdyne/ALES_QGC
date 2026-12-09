@@ -59,7 +59,9 @@ Item {
     }
     function addPoint(coord) {
         if (!_mission || !addMode) return
-        var alt = selected ? Number(selected.altitude.rawValue) : 50
+        // the first point takes the default mission height (Settings › Plan), later ones the selected point's (bug #41522)
+        var alt = selected ? Number(selected.altitude.rawValue)
+                           : Number(QGroundControl.settingsManager.appSettings.defaultMissionItemAltitude.rawValue)
         var item = _mission.insertSimpleMissionItem(coord, _returnIndex(), true)
         if (item && item.altitude) item.altitude.rawValue = Math.max(5, Math.min(maxAlt, alt))
         var u = _undo.slice(); u.push(item); _undo = u

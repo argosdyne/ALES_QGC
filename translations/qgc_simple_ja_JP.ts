@@ -354,10 +354,6 @@
         <translation>一時停止中 — 位置保持</translation>
     </message>
     <message>
-        <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>ミッションを一時停止しました。再開すると現在のウェイポイントから続行します。</translation>
-    </message>
-    <message>
         <source>Use Return home or Land, or change the flight mode.</source>
         <translation>帰還か着陸を使うか、フライトモードを変更してください。</translation>
     </message>
@@ -8373,20 +8369,8 @@
         <translation>地上のみ · モーターはアイドル回転</translation>
     </message>
     <message>
-        <source>Hold to arm</source>
-        <translation>長押しでアーム</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>緊急停止</translation>
-    </message>
-    <message>
-        <source>Motors off at once — the drone falls. Hold 3 s.</source>
-        <translation>モーター即停止 — 機体は落下。3 秒長押し</translation>
-    </message>
-    <message>
-        <source>Hold 3 s to stop the motors</source>
-        <translation>3 秒長押しでモーター停止</translation>
     </message>
     <message>
         <source>Change speed</source>
@@ -8413,10 +8397,6 @@
         <translation>帰還先は現在の機体位置になります</translation>
     </message>
     <message>
-        <source>Set home here…</source>
-        <translation>ここをホームに設定…</translation>
-    </message>
-    <message>
         <source>Set home</source>
         <translation>ホームを設定</translation>
     </message>
@@ -8431,14 +8411,6 @@
     <message>
         <source>Flight controller messages as sent</source>
         <translation>フライトコントローラーの送信メッセージ</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>閉じる</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>表示</translation>
     </message>
     <message>
         <source>Custom actions</source>
@@ -8457,6 +8429,14 @@
     <message>
         <source>Send</source>
         <translation>送信</translation>
+    </message>
+    <message>
+        <source>Motors go off at once — the drone falls</source>
+        <translation>モーターがすぐに停止します — ドローンは落下します</translation>
+    </message>
+    <message>
+        <source>Hold 3 s</source>
+        <translation>3秒長押し</translation>
     </message>
 </context>
 <context>
@@ -10164,6 +10144,13 @@
     <message>
         <source>Slide to continue from waypoint %1</source>
         <translation>スライドしてウェイポイント %1 から続行</translation>
+    </message>
+</context>
+<context>
+    <name>SActionRow</name>
+    <message>
+        <source>Hold</source>
+        <translation>長押し</translation>
     </message>
 </context>
 </TS>

@@ -209,7 +209,7 @@ Item {
 
     // v1.2 Back in the status strip: closes what is open over the fly screen, newest first; the video as main view
     // goes back to the map
-    readonly property bool canGoBack: payloadsOpen || cameraOpen || rail.expanded || tapCoord.isValid
+    readonly property bool canGoBack: payloadsOpen || cameraOpen || (rail.visible && rail.expanded) || tapCoord.isValid
                                       || mapControls.layersOpen || mapControls.tappedZones.length > 0 || videoMain
     function goBack() {
         if (tapCoord.isValid)                       closeTapMenu()
@@ -217,7 +217,7 @@ Item {
         else if (mapControls.layersOpen)            mapControls.layersOpen = false
         else if (payloadsOpen)                      payloadsOpen = false
         else if (cameraOpen)                        cameraOpen = false
-        else if (rail.expanded)                     rail.expanded = false
+        else if (rail.visible && rail.expanded)    rail.expanded = false     // hidden while S25 / S29 are open
         else if (videoMain && typeof flightView !== "undefined") flightView.simpleShowMap()
     }
 
@@ -284,8 +284,9 @@ Item {
             visible: vs.present && QGroundControl.corePlugin.advancedMode
             objectName: "moreActions"
             kind: "action"
+            current: fly.sheet === "more"           // the open sheet's button is marked (bug #41540)
             text: qsTr("More"); icon: "menu"
-            onClicked: fly.openSheet("more")
+            onClicked: fly.sheet === "more" ? fly.closeSheet() : fly.openSheet("more")
         }
     }
 
@@ -334,7 +335,9 @@ Item {
         maxHeight: parent.height - y - SimpleTheme.px(16)
         settingsHelper: camSheet
         vehicle: fly._veh
-        visible: vs.present
+        // the battery / link details (S25) and messages (S29) open in the camera panel's place: its edges showed
+        // around them (bug #41539)
+        visible: vs.present && fly.sheet !== "chip" && fly.sheet !== "messages"
         blocked: fly.waitingVideo
         settingsOpen: fly.cameraOpen
         onSettingsClicked: { fly.closeTapMenu(); fly.payloadsOpen = false; fly.cameraOpen = !fly.cameraOpen }
@@ -426,6 +429,8 @@ Item {
     readonly property real sideToolsWidth: zoomBox.visible || gimbalAngles.visible
         ? Math.max(zoomBox.visible ? zoomBox.width : 0, gimbalAngles.visible ? gimbalAngles.width : 0) + SimpleTheme.px(16) : 0
     readonly property bool videoMain:   typeof flightView !== "undefined" && !flightView._mainWindowIsMap
+    // top of the video PiP (FlyView: 448 x 252 at right / bottom 16): right-side panels stay above it (bug #41539)
+    readonly property real _pipTop: height - SimpleTheme.px(16 + 252)
     readonly property var  _camMgr:     _veh ? _veh.cameraManager : null
     readonly property var  _cam:        _camMgr && _camMgr.cameras.count > 0 ? _camMgr.cameras.get(_camMgr.currentCamera) : null
     readonly property bool _decoding:   QGroundControl.videoManager.decoding
@@ -514,7 +519,10 @@ Item {
         anchors.fill: parent
         tapMenuEnabled: vs.present
         rightLimit: rail.visible ? rail.x - SimpleTheme.px(16) : parent.width - SimpleTheme.px(16)
-        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && typeof flightView !== "undefined"
+        // Figma v1.2 S25 / S26 / S27 / S29: with a status detail or the messages open, the map buttons are hidden like the
+        // camera panel (they showed below the panel; user 2026-12-09)
+        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && fly.sheet !== "chip" && fly.sheet !== "messages"
+                 && typeof flightView !== "undefined"
         map: typeof flightView !== "undefined" ? flightView.simpleMap : null
         vehicle: fly._veh
     }
@@ -683,18 +691,21 @@ Item {
     //------------------------------------------------------------------ Banners (S34 paused, S05/S33 returning, S37 lost)
     Column {
         id: bannerCol
-        // a panel on the right (Payloads, camera settings) narrows the banners to the space left of it, so they do
-        // not cover the panel header (Tuleap bug #28587)
-        readonly property real _panelLeft: payloadPanel.visible ? payloadPanel.x : camSheet.visible ? camSheet.x : parent.width
-        readonly property bool _narrow: _panelLeft < parent.width
+        // the banners stay between the navigation rail and whatever is on the right: the map buttons, the camera panel
+        // or an open panel (Payloads, camera settings). They covered the map buttons and touched the camera panel
+        // (Tuleap bug #28587, bug #41538)
+        readonly property real _panelLeft: Math.min(payloadPanel.visible ? payloadPanel.x : parent.width,
+                                                    camSheet.visible ? camSheet.x : parent.width,
+                                                    rail.visible ? rail.x : parent.width,
+                                                    mapControls.visible ? mapControls.controlsLeft : parent.width)
         readonly property real _left: SimpleTheme.px(112 + 24)    // right of the navigation rail
-        // the space really free left of the panel (at least 320 px); a banner whose buttons do not fit beside the text
-        // puts them on rows under it (SBanner._stack / _stack2), so it stays inside this width
-        readonly property real bannerWidth: _narrow ? Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(1395), _panelLeft - SimpleTheme.px(16) - _left))
-                                                    : SimpleTheme.px(1395)
-        // centred on its real width (a mission result card alone is 1000 px, not 1395); next to a panel it stays in
-        // the space between the flight buttons (_left) and the panel
-        x: _narrow ? _left + Math.max(0, (_panelLeft - SimpleTheme.px(16) - _left - width) / 2) : (parent.width - width) / 2
+        readonly property real _right: _panelLeft - SimpleTheme.px(16)
+        // the space really free (at least 320 px); a banner whose buttons do not fit beside the text puts them on rows
+        // under it (SBanner._stack / _stack2), so it stays inside this width
+        readonly property real bannerWidth: Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(1395), _right - _left))
+        // centred on the screen on its real width (banners are as wide as their text); pushed left when that would reach
+        // the map buttons, never over the rail
+        x: Math.max(_left, Math.min((parent.width - width) / 2, _right - width))
         y: topBar.height + SimpleTheme.px(24)
         spacing: SimpleTheme.px(12)
         // S91 / S92 mission result after landing (replaces the classic "Flight Plan complete" popup)
@@ -939,11 +950,12 @@ Item {
                      : vs.landing ? qsTr("Pause stops the drone in place.") : qsTr("Pause stops the drone in place. Land lands here.")]
                     .filter(function(t) { return t !== "" }).join(" · ")
         }
+        // Figma v1.2 S34: dark banner, orange border and pause icon, one line, green "Resume mission" (the run button)
         SBanner {
             visible: vs.paused
-            level: "info"; icon: "pause"
+            level: "warn"; icon: "pause"; tinted: false; runAction: true
             title: qsTr("Paused — holding position")
-            detail: fly._canResume ? qsTr("Mission paused. Resume continues from the current waypoint.")
+            detail: fly._canResume ? ""
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
                   : qsTr("Use Return home or Land, or change the flight mode.")
             actionText: fly._canResume ? qsTr("Resume mission") : ""
@@ -971,6 +983,9 @@ Item {
         // v1.2 S02: next to the camera panel, under the status strip
         x: (rail.visible ? rail.x : parent.width) - width - SimpleTheme.px(16)
         y: topBar.height + SimpleTheme.px(16)
+        // Figma v1.2 S02: the whole list is shown and covers the video PiP's place, so every check row stays visible
+        // (PR #349 review: capped above the PiP the "Flight zones" row was cut). Only the screen bottom limits it.
+        maxHeight: fly.height - SimpleTheme.px(16) - y
         vs: fly.vs
         onCloseRequested: fly.closeSheet()
         onTakeoffRequested: fly.openSheet("takeoff")
@@ -1099,8 +1114,18 @@ Item {
     }
     // S78 Advanced: More actions
     SimpleMoreSheet {
+        id: moreSheet
         visible: fly.sheet === "more"
-        anchors.centerIn: parent
+        // Figma S78: next to the flight buttons, above the HUD; under the mission card / banners, so the card stays
+        // readable (it was centred over the card, bug #41540)
+        x: SimpleTheme.px(184)                      // Figma v1.2 S78: panel at x 184, 36 above the HUD
+        anchors.bottom: telemetryBar.top; anchors.bottomMargin: SimpleTheme.px(36)
+        // never smaller than what keeps the Emergency stop row and the parachute card under it in view (moreSheet.minHeight,
+        // from their real place; PR #349 review): with many banners in flight it covers the lower banners instead
+        // (Advanced mode has the emergency stop only here)
+        maxHeight: Math.max(Math.min(moreSheet.minHeight, telemetryBar.y - SimpleTheme.px(36) - topBar.height - SimpleTheme.px(16)),
+                            telemetryBar.y - SimpleTheme.px(36)
+                            - (bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(16) : topBar.height + SimpleTheme.px(16)))
         vs: fly.vs
         guided: fly._guided
         homeCheck: tapMenu.homeBlockAt
@@ -1109,7 +1134,7 @@ Item {
     }
     SimpleChipDetail {
         visible: fly.sheet === "chip"
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24)
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)     // in the camera panel's place (hidden)
         y: topBar.height + SimpleTheme.px(16)
         kind: fly.chipKind
         vs: fly.vs
@@ -1117,8 +1142,9 @@ Item {
     }
     SimpleMessages {
         visible: fly.sheet === "messages"
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(24)
+        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)     // in the camera panel's place (hidden)
         y: topBar.height + SimpleTheme.px(16)
+        height: Math.min(SimpleTheme.px(780), fly._pipTop - SimpleTheme.px(16) - y)   // above the video PiP (bug #41539)
         vehicle: fly._veh
         onCloseRequested: fly.closeSheet()
     }

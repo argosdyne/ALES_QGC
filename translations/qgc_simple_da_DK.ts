@@ -355,10 +355,6 @@
         <translation>Pause — holder position</translation>
     </message>
     <message>
-        <source>Mission paused. Resume continues from the current waypoint.</source>
-        <translation>Mission sat på pause. Genoptag fortsætter fra det aktuelle waypoint.</translation>
-    </message>
-    <message>
         <source>Use Return home or Land, or change the flight mode.</source>
         <translation>Brug Returner hjem eller Land, eller skift flyvetilstand.</translation>
     </message>
@@ -8377,20 +8373,8 @@
         <translation>Kun på jorden · motorerne kører i tomgang</translation>
     </message>
     <message>
-        <source>Hold to arm</source>
-        <translation>Hold for at armere</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Nødstop</translation>
-    </message>
-    <message>
-        <source>Motors off at once — the drone falls. Hold 3 s.</source>
-        <translation>Motorerne stopper straks — dronen falder. Hold 3 s.</translation>
-    </message>
-    <message>
-        <source>Hold 3 s to stop the motors</source>
-        <translation>Hold 3 s for at stoppe motorerne</translation>
     </message>
     <message>
         <source>Change speed</source>
@@ -8417,10 +8401,6 @@
         <translation>Returner hjem går til dronens nuværende position</translation>
     </message>
     <message>
-        <source>Set home here…</source>
-        <translation>Sæt hjem her…</translation>
-    </message>
-    <message>
         <source>Set home</source>
         <translation>Sæt hjem</translation>
     </message>
@@ -8435,14 +8415,6 @@
     <message>
         <source>Flight controller messages as sent</source>
         <translation>Meddelelser fra flight controlleren som sendt</translation>
-    </message>
-    <message>
-        <source>Close</source>
-        <translation>Luk</translation>
-    </message>
-    <message>
-        <source>Show</source>
-        <translation>Vis</translation>
     </message>
     <message>
         <source>Custom actions</source>
@@ -8462,6 +8434,14 @@
     <message>
         <source>Send</source>
         <translation>Send</translation>
+    </message>
+    <message>
+        <source>Motors go off at once — the drone falls</source>
+        <translation>Motorerne slukkes straks — dronen falder</translation>
+    </message>
+    <message>
+        <source>Hold 3 s</source>
+        <translation>Hold 3 s</translation>
     </message>
 </context>
 <context>
@@ -10175,6 +10155,13 @@
     <message>
         <source>Slide to continue from waypoint %1</source>
         <translation>Skub for at fortsætte fra waypoint %1</translation>
+    </message>
+</context>
+<context>
+    <name>SActionRow</name>
+    <message>
+        <source>Hold</source>
+        <translation>Hold</translation>
     </message>
 </context>
 </TS>

@@ -607,3 +607,21 @@ Reply to the user in Korean unless they write in English.
    loaded flight times: change only SimpleReference.usableMin()), S39 ground "missing" for a point no sampled leg touches.
    #40947 S39 battery = product flight time (user): `SimpleReference.flightTimeMin` 59 (catalogue AQUILA max without payload),
    usable = x (100 - batteryPercentRemainingAnnounce) %, ArduPilot multirotor only; not estimated = orange (afc2cc31f).
+23. (2026-12-09) Figma v1.2 vs app comparison: 55 Tuleap bugs #41517–#41571 (+ #41574 waypoint speed shown 5 m/s, flown at
+   WPNAV_SPEED; fix method to be decided), all in Notion; list in `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`.
+   Fixes on branch `fix/ui-bugs-2026-12-b` (from e68cb6a1e), one commit per bug, easiest first: A3 #41519, A6 #41522, B1 #41525, B3 #41527,
+   B11 #41535, C17 #41561 done (device + SITL checked, not pushed; SSheet now has a ✕ unless locked, SButton / SToggle got
+   fitMin / offColor). Fly-screen overlap (user "비행 화면 겹침부터"): B14 #41538 banners fit their text and stay left of the
+   map buttons / camera panel (962135e74), B15 #41539 S25 / S29 open in the camera panel's place and S02 / S29 end above
+   the PiP (6e69a9fd8), B16 #41540 S78 More sheet beside the rail above the HUD, opens at the top, rail button marked and
+   toggles (9605008ba); device + SITL checked except S02 (ready drone shows S03). Then (user: "colours and shape as
+   Figma") S34 pause banner dark + orange border + green Resume mission (SBanner tinted / runAction), S78 More panel =
+   Figma rows (new SActionRow: icon, title, line, chevron; arm 1.5 s / emergency stop 3 s hold rows; "추가 동작", 600 wide
+   at x 184, min 420 px so Emergency stop stays reachable). Zone banner (user option a): the default zone file name
+   "map.geojson" without a file is no zone file, not an error (also B9 #41533, 57212890f). code-review high --fix:
+   banner width binding loop, long details, Back with the hidden camera panel, S84 confirm reset. PR #349 (not merged); its review: Emergency stop row above the parachute card, panel floor from
+   their real bottom (d65f8784b); S02 shows the whole list over the PiP place as Figma (02b2751ce); map buttons hide while
+   a status detail / messages panel is open (a5f5dc082). User 2026-12-09: the PiP stays visible then; the S02 "Flight
+   zones" caution row (no zone data) stays; the Android Back key exit prompt is not a bug. B19, D8, #41574 need a user decision and are deferred (user 2026-12-09). A fixed New bug (user 2026-12-09): Close Date = fix date, then New → In Progress → In QA (no direct
+   transition), a comment on each step, plus the Resolved comment. Never Fixed (QA only).
+

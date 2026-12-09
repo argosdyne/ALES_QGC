@@ -272,6 +272,25 @@
     CLAUDE.md option A 문구.
   - 확인: tests.bat 377/377(새 시험 7개), 정적 검사 0 실패, Release 빌드 OK. 앱·SITL 확인은 안 함.
   - 다음: (사용자 확인 후) push → `/code-review high 30f5ebbe1..HEAD` → 남은 "바로 할 일" 3(H10·H11, 진행 전 확인).
+- **2026-12-09 (저녁, 최신): Figma v1.2 비교 버그 수정 시작 — 브랜치 `fix/ui-bugs-2026-12-b`(e68cb6a1e에서), push 안 함.**
+  - PR #345 머지 후 dd6d3800b를 기기(서명 APK) + SITL로 확인: 이륙·속도 변경·Go here·RTL·웨이포인트 미션·S91 정상. 새 버그 #41574
+    (S23 속도 표시 5 m/s, 실제 WPNAV_SPEED로 비행; 고치는 방식 (a) 드론 값 표시 / (b) 미션에 속도 넣기 — 사용자 결정 필요).
+  - 수정(커밋 1개씩, 기기 + SITL 확인): A3 #41519 S39 열 때 맨 위(864e744ed), A6 #41522 첫 점 = 기본 미션 높이(26bc8c2c5),
+    B1 #41525 고급 모드면 메뉴와 S44 패널 함께 열림(236585795). S39 목록은 실제 터치로는 스크롤됨(위 "관찰" 해소).
+  - Tuleap: 세 버그 In QA(사용자 2026-12-09: Close Date = 수정일, New → In Progress → In QA, 단계마다 코멘트) + Resolved 코멘트.
+    Notion 상태 "진행 중". 목록·번호: `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`(🔧 = 수정됨).
+  - 이어서 B3 #41527 S92 버튼 글자 줄임(SButton fitMin, 한국어 "웨이포인트 %1부터 계속", 0d2dbf4e9), B11 #41535 S84 꺼진 스위치
+    트랙(SToggle offColor, f8fa5361b), C17 #41561 모든 SSheet 제목 줄 X(잠긴 시트 제외) + S44 패널 X(7092fead0). 기기 + SITL 확인,
+    Tuleap In QA, Notion 완료.
+  - 비행 화면 겹침(사용자 "비행 화면 겹침부터"): B14 #41538 배너 폭 = 문구 길이, 지도 버튼·카메라 패널 왼쪽까지만(962135e74),
+    B15 #41539 S25 / S29는 카메라 패널 자리에 열리고 S02 / S29는 PiP 위에서 끝남(6e69a9fd8), B16 #41540 S78 더 보기 시트는 레일 오른쪽
+    HUD 위, 열 때 맨 위, 레일 버튼 표시·토글(9605008ba). 기기 + SITL 확인(S02는 준비 완료 상태라 S03만 확인), Tuleap In QA, Notion 완료.
+    구역 배너: 사용자 결정 (a) — 기본 이름 "map.geojson" 파일이 없으면 오류가 아님(57212890f, B9 #41533도 해결).
+    이어서 사용자 "색과 모양도 Figma대로": S34 일시정지 배너(어두운 바탕·주황 테두리·녹색 미션 재개, c3b7841d8), S78 추가 동작
+    패널(SActionRow 줄 목록, 비상 정지 3초 누르는 줄, 3e621e0d7). `/code-review high --fix`: 배너 폭 binding loop·긴 문구(7aed58086),
+    패널 최소 420 px로 비상 정지 보장(bc5a39040), 숨은 카메라 패널 뒤로(acaf405b2), S84 확인 초기화(0108533cf). SITL에서 비상 정지 줄
+    1.2초 무동작 / 3.6초 모터 정지 확인. Tuleap In QA + 후속 코멘트, Notion 완료. PR #349 → feature/simple-ui-v1.2 (머지 안 함). PR 리뷰 2건 수정: 비상 정지 줄을 낙하산 카드 위로·최소 높이는 실제 위치로(d65f8784b), S02는 Figma처럼 PiP 자리를 덮고 목록 전체 표시(02b2751ce); 사용자 요청으로 상세·메시지 패널이 열리면 지도 버튼도 숨김(a5f5dc082), PiP는 그대로(사용자).
+  - 결정이 필요한 B19 #41543 / D8 #41570 / #41574는 사용자가 뒤로 미룸(2026-12-09). 다음: FIX-LIST의 나머지를 쉬운 순서로.
 - **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
   - 리뷰 이력(모두 `/code-review high`, 변경분만, `--max-findings all`):
     1) `dd6d3800b..3a8b3325a` = important 2 → 수정 `704e7ecb9`..`f806da149`(S39 "edited" 감지, core 집결점 dirty, "unsent" 상태, 다시 읽기 두 번 탭)

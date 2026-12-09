@@ -323,7 +323,8 @@ SPanel {
         _rereadAsk = false
         rereadRequested(false)
     }
-    onVisibleChanged: if (visible) { _rereadAsk = false; _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
+    // opens at the first row ("Height"): the list kept the scroll of the last visit, so the top rows were hidden (bug #41519)
+    onVisibleChanged: if (visible) { checkFlick.contentY = 0; _rereadAsk = false; _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
         target: chk.plan
         function onSendPlanComplete(missionError, fenceError, rallyError) {
@@ -365,6 +366,7 @@ SPanel {
     // the rows grow with their text and scroll above the send area: two-line texts ran out of the 92 px rows and the
     // last row lay under the send button (seen with the code review 10 texts)
     Flickable {
+        id: checkFlick
         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
         anchors.bottom: sendCol.top; anchors.bottomMargin: SimpleTheme.px(12)
         contentHeight: checkCol.height

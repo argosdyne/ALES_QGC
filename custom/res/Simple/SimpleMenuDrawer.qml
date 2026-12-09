@@ -15,7 +15,8 @@ Item {
     property bool profileOpen: false
     readonly property bool _adv: QGroundControl.corePlugin.advancedMode
     readonly property var  _profileNames: [qsTr("Inspection / Surveillance"), qsTr("Mapping"), qsTr("Tether"), qsTr("Cleaning")]
-    function open()  { opened = true }
+    // with Advanced mode on the S44 panel opens with the menu (Figma S06 / S44; it was closed on every close, bug #41525)
+    function open()  { opened = true; advancedOpen = _adv }
     function close() { opened = false; advancedOpen = false; profileOpen = false }
     visible: opened
     // v1.2 (S06): on the fly screen the menu opens next to the navigation rail, under the status strip; only the map is
@@ -147,7 +148,8 @@ Item {
         id: advPanel
         objectName: "advancedPanel"
         visible: drawer.advancedOpen && drawer._adv
-        closable: false
+        // ✕ hides the panel, the menu stays (Figma S44, bug #41561)
+        onCloseRequested: drawer.advancedOpen = false
         x: panel.x + panel.width + SimpleTheme.px(28)
         y: panel.y + SimpleTheme.px(26)
         width: SimpleTheme.px(634)
