@@ -933,6 +933,10 @@
         <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
         <translation>Độ cao + bị tắt cho đến khi trạm phản hồi. Hạ thấp drone hoặc hạ cánh nếu trạm không kết nối lại.</translation>
     </message>
+    <message>
+        <source>Cable near its limit (last %1 of %2 m)</source>
+        <translation>Cáp gần giới hạn (lần cuối %1 / %2 m)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5409,6 +5413,14 @@
     <message>
         <source>Not connected</source>
         <translation>Chưa kết nối</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether station does not answer.</source>
+        <translation>Không thể bay lên: trạm tether không phản hồi.</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether cable is near its limit.</source>
+        <translation>Không thể bay lên: cáp tether gần giới hạn.</translation>
     </message>
 </context>
 <context>

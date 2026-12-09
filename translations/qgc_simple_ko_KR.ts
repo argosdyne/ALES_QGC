@@ -933,6 +933,10 @@
         <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
         <translation>스테이션이 응답할 때까지 높이 +는 꺼집니다. 드론을 낮추거나, 돌아오지 않으면 착륙하세요.</translation>
     </message>
+    <message>
+        <source>Cable near its limit (last %1 of %2 m)</source>
+        <translation>케이블 한계 근접 (마지막 값 %2 m 중 %1 m)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5409,6 +5413,14 @@
     <message>
         <source>Not connected</source>
         <translation>연결 안 됨</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether station does not answer.</source>
+        <translation>상승할 수 없음: 테더 스테이션이 응답하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether cable is near its limit.</source>
+        <translation>상승할 수 없음: 테더 케이블이 한계에 가깝습니다.</translation>
     </message>
 </context>
 <context>

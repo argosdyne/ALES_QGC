@@ -933,6 +933,10 @@
         <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
         <translation>繫留站回應前「高度 +」已關閉。請降低無人機，若未恢復請降落。</translation>
     </message>
+    <message>
+        <source>Cable near its limit (last %1 of %2 m)</source>
+        <translation>纜線接近上限（最後數值 %1 / %2 m）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5409,6 +5413,14 @@
     <message>
         <source>Not connected</source>
         <translation>未連線</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether station does not answer.</source>
+        <translation>無法上升：繫留站無回應。</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether cable is near its limit.</source>
+        <translation>無法上升：繫留纜線接近上限。</translation>
     </message>
 </context>
 <context>

@@ -934,6 +934,10 @@
         <source>Height + is off until the station answers. Lower the drone or land if it does not come back.</source>
         <translation>Höhe + ist aus, bis die Station antwortet. Drohne absenken oder landen, wenn sie nicht zurückkommt.</translation>
     </message>
+    <message>
+        <source>Cable near its limit (last %1 of %2 m)</source>
+        <translation>Kabel nahe am Limit (zuletzt %1 von %2 m)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -5411,6 +5415,14 @@
     <message>
         <source>Not connected</source>
         <translation>Nicht verbunden</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether station does not answer.</source>
+        <translation>Steigen ist aus: Die Tether-Station antwortet nicht.</translation>
+    </message>
+    <message>
+        <source>Climbing is off: the tether cable is near its limit.</source>
+        <translation>Steigen ist aus: Das Tether-Kabel ist nahe am Limit.</translation>
     </message>
 </context>
 <context>

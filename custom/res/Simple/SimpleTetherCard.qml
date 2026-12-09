@@ -2,7 +2,7 @@
  * AQGC Simple UI — S11 tether card (tether profile, top right left of the camera rail).
  * Values from the SAFE-T station (ElistairStationManager) and the drone battery (backup battery):
  *   Cable out    cableLength; the station protocol has no maximum length, so the reference is the station's
- *                length alarm (stationSettings.lengthAlarm, read once) when known
+ *                length alarm (stationSettings.lengthAlarm, read on every connect while missing) when known
  *   Tension      SAFE-T alarm state (no tension value is reported)
  *   Ground power powerOn / noPower;  Power powerWatts;  Spool temperature spoolTemperature
  ****************************************************************************/
@@ -28,16 +28,20 @@ Rectangle {
     // stops answering must not unlock a climb at the limit (review 2026-12-09 (11), important)
     readonly property real cableRatio: _mon && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
 
-    // ask the station once for its settings (length alarm) when it is connected
-    property bool _asked: false
-    function _ask() { if (!_asked && _st && _st.connected && !_st.settingsBusy) { _asked = true; _st.readSettings() } }
+    // ask the station for its settings (length alarm) whenever it is connected without one: a reconnect or a changed
+    // address clears them, and the cable lock needs the length alarm (review 2026-12-09 (12)); retried every 10 s
+    function _ask() { if (_st && _st.connected && !_st.settingsBusy && !isFinite(lengthAlarm)) _st.readSettings() }
     Component.onCompleted: _ask()
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
+    Timer { interval: 10000; repeat: true; running: !!tc._st && tc._st.connected && !isFinite(tc.lengthAlarm); onTriggered: tc._ask() }
 
     // power on but nothing delivered (an open interlock or e-stop delivers 0 W)
     // Height + in the tether panel: off at the cable limit and while the station does not answer (user 2026-12-09:
     // the cable state is unknown then; Height - and landing stay)
     readonly property bool heightUpBlocked: !_confirmed || (isFinite(cableRatio) && cableRatio >= 0.9)
+    // why: the S38 altitude sheet and Go here refuse a climb with this text too (review 2026-12-09 (12))
+    readonly property string heightUpReason: !_confirmed ? qsTr("Climbing is off: the tether station does not answer.")
+                                           : heightUpBlocked ? qsTr("Climbing is off: the tether cable is near its limit.") : ""
     readonly property bool _noWatts: _confirmed && !_st.noPower && _st.powerOn && !(_st.powerWatts > 0)
     function row(label, value, level) { return { l: label, v: value, c: level } }
     readonly property var rows: !_st ? [] : [
@@ -56,7 +60,7 @@ Rectangle {
     readonly property string chipText: !_st ? "" : _st.linkLost ? qsTr("Station lost") : statusLevel === "danger" ? qsTr("Check")
                                      : !_mon ? qsTr("No data") : !_confirmed ? qsTr("No reply")
                                      : statusLevel === "warn" ? qsTr("Caution") : qsTr("Normal")
-    readonly property string statusLevel: !_st ? "off" : _st.noPower || _st.alarmActive || _st.linkLost || _noWatts ? "danger"
+    readonly property string statusLevel: !_st ? "off" : _st.noPower || (_mon && _st.alarmActive) || _st.linkLost || _noWatts ? "danger"
                                         : isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : _confirmed ? "ok" : _mon ? "warn" : "off"
 
     width:  SimpleTheme.px(560)

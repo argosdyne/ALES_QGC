@@ -235,6 +235,28 @@ TestCase {
         }
     }
 
+    // ---- review 2026-12-09 (12): tether climb lock (station silent / cable at its limit) caps S38 and Go here at now
+    function test_alt_climb_blocked() {
+        var s = createTemporaryObject(altComp, root, { vehicle: veh, climbBlockedText: "Climbing is off" })
+        s.visible = false; s.visible = true
+        compare(s._maxD, 47, "no higher than now (47 m)")
+        s._step(1); compare(s.targetD, 47)
+        s._set(65); compare(s.targetD, 47)
+        s._step(-1); compare(s.targetD, 45, "lowering stays possible")
+        s.climbBlockedText = ""
+        compare(s._maxD, 120)
+    }
+    function test_gohere_climb_blocked() {
+        var sh = createTemporaryObject(goComp, root, { vehicle: veh, coordinate: veh.coordinate.atDistanceAndAzimuth(300, 0),
+                                                       climbBlockedText: "Climbing is off" })
+        compare(Math.round(sh._maxM), 47)
+        verify(sh.heightM <= 47)
+        var sp = createTemporaryObject(spyComp, root, { target: sh, signalName: "refused" })
+        sh.heightM = 60                 // e.g. chosen just before the lock came on
+        sh.send()
+        compare(sp.count, 1, "a climb is refused at the send"); compare(sp.signalArguments[0][0], "Climbing is off")
+    }
+
     // ---- round 5 #12: the drone's altitude fence lowers the maximum (FENCE_ALT_MAX - FENCE_MARGIN)
     function test_alt_fence_ceiling() {
         var s = createTemporaryObject(altComp, root, { vehicle: veh, fenceCeilingM: 98 })

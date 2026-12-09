@@ -38,7 +38,9 @@ Item {
         function setTorquePercent(v) { lastTorque = v }
         function setTorqueRemote(on) { torqueRemote = on; controlChanged() }
         function setPowerOn(on) {}
-        function readSettings() {}
+        property int reads: 0
+        property bool settingsBusy: false
+        function readSettings() { reads++ }
         property var stationSettings: null
     }
     QtObject {
@@ -231,6 +233,30 @@ TestCase {
         compare(c.rows[2].v, "Not connected")
         station.hasMonitoring = false
         compare(c.rows[2].v, "Not connected"); compare(c.chipText, "No data")
+        resetStation()
+    }
+    // review 2026-12-09 (12): why climbs are off (for S38 / Go here), settings read again after a reconnect, an old
+    // alarm without monitoring is not a current danger
+    function test_tether_card_climb_reason_reask_old_alarm() {
+        resetStation(); station.stationSettings = null
+        var r0 = station.reads
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        compare(station.reads, r0 + 1, "asked once when connected without a length alarm")
+        compare(c.heightUpReason, "")
+        station.stationSettings = { lengthAlarm: 100 }; station.cableLength = 95
+        compare(c.heightUpReason, "Climbing is off: the tether cable is near its limit.")
+        station.connected = false; station.noReply = true
+        compare(c.heightUpReason, "Climbing is off: the tether station does not answer.")
+        // reconnect: the manager cleared its settings -> asked again (the cable lock needs the length alarm)
+        station.stationSettings = null; station.noReply = false; station.connected = true
+        compare(station.reads, r0 + 2, "asked again after a reconnect")
+        // a reconnect that still has the settings does not ask
+        station.stationSettings = { lengthAlarm: 100 }
+        station.connected = false; station.connected = true
+        compare(station.reads, r0 + 2)
+        // alarm left from the last session, no monitoring yet: not shown as a current danger
+        station.hasMonitoring = false; station.connected = false; station.alarmActive = true
+        verify(c.statusLevel !== "danger"); compare(c.chipText, "No data")
         resetStation()
     }
     // the telemetry bar shows no stale station values as current (review 2026-12-09 (11), pre_existing)

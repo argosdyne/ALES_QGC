@@ -92,6 +92,15 @@ Item {
         var unit = " " + u.appSettingsVerticalDistanceUnitsString
         return qsTr("Home point not set: the drone would be %1 above it, over its altitude fence (%2)").arg(t[0] + unit).arg(t[1] + unit)
     }
+    // tether profile: every climb (Height +, S38, Go here) is off while the station does not answer or the cable is at
+    // its limit (user 2026-12-09, review 2026-12-09 (12)); "" = climbing allowed
+    readonly property string _climbBlockText: vs && vs.tethered ? tetherCard.heightUpReason : ""
+    // the "station not answering" banner only after 3 s of silence (a 1-2 s gap on a lossy link must not flash it);
+    // the climb lock itself is at once
+    readonly property bool _stationSilent: !!vs && vs.tethered && vs.flying && !tetherCard.stationAnswering
+    property bool _stationSilentLong: false
+    on_StationSilentChanged: if (!_stationSilent) _stationSilentLong = false
+    Timer { interval: 3000; running: fly._stationSilent && !fly._stationSilentLong; onTriggered: fly._stationSilentLong = true }
     function toast(text, level) {
         toastBox.text = text
         toastBox.level = level === undefined ? "info" : level
@@ -847,7 +856,7 @@ Item {
         }
         // S11 tether alarms in flight: SAFE-T alarm (tension / station) and cable near the station's length alarm
         SBanner {
-            visible: vs.tethered && vs.flying && !!fly._st && fly._st.alarmActive && !fly._st.noPower
+            visible: vs.tethered && vs.flying && !!fly._st && fly._st.hasMonitoring && fly._st.alarmActive && !fly._st.noPower   // not an alarm left from the last session
             level: "danger"; icon: "tether"
             title: qsTr("Tether alarm — %1").arg(fly._st ? fly._st.alarmSummary : "")
             detail: qsTr("Check the cable and the station. Land if the alarm stays.")
@@ -857,12 +866,15 @@ Item {
         SBanner {
             visible: vs.tethered && vs.flying && isFinite(tetherCard.cableRatio) && tetherCard.cableRatio >= 0.9
             level: "warn"; icon: "tether"
-            title: qsTr("Cable near its limit (%1 of %2 m)").arg(fly._st ? Math.round(fly._st.cableLength) : 0).arg(Math.round(tetherCard.lengthAlarm))
+            // while the station is silent the length is the last one received: say so (review 2026-12-09 (12))
+            title: tetherCard.stationAnswering
+                   ? qsTr("Cable near its limit (%1 of %2 m)").arg(fly._st ? Math.round(fly._st.cableLength) : 0).arg(Math.round(tetherCard.lengthAlarm))
+                   : qsTr("Cable near its limit (last %1 of %2 m)").arg(fly._st ? Math.round(fly._st.cableLength) : 0).arg(Math.round(tetherCard.lengthAlarm))
             detail: qsTr("Height + is off. Lower the drone or come closer to the station.")
         }
         // Height + is also off while the station does not answer (user 2026-12-09): say why
         SBanner {
-            visible: vs.tethered && vs.flying && !tetherCard.stationAnswering
+            visible: vs.tethered && vs.flying && !tetherCard.stationAnswering && fly._stationSilentLong
             level: "warn"; icon: "tether"
             title: qsTr("Tether station not answering")
             detail: qsTr("Height + is off until the station answers. Lower the drone or land if it does not come back.")
@@ -1161,6 +1173,7 @@ Item {
     SimpleGoHereSheet {
         visible: fly.sheet === "gohere"
         fenceCeilingM: fly.vs.fenceCeilingM
+        climbBlockedText: fly._climbBlockText
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         vehicle: fly._veh
@@ -1243,13 +1256,16 @@ Item {
     SimpleAltitudeSheet {
         visible: fly.sheet === "altitude"
         fenceCeilingM: fly.vs.fenceCeilingM
+        climbBlockedText: fly._climbBlockText
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(40)
         vehicle: fly._veh
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
             // check again at the slide: the sheet may have been open when a mission / return started (round 3 #11)
-            if (vs.state === "flying" && fly._guided && fly._guided.showChangeAlt) fly._act(fly._guided.actionChangeAlt, null, changeM)
+            // tether climb lock checked again at the slide (review 2026-12-09 (12)): lowering stays possible
+            if (changeM > 0.5 && fly._climbBlockText !== "") fly.toast(fly._climbBlockText, "danger")
+            else if (vs.state === "flying" && fly._guided && fly._guided.showChangeAlt) fly._act(fly._guided.actionChangeAlt, null, changeM)
             else fly.toast(qsTr("Altitude not changed: not available now."), "danger")
             fly.closeSheet()
         }

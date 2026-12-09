@@ -18,12 +18,16 @@ SPanel {
     readonly property var  _units: QGroundControl.unitsConversion
     readonly property var  _fly:   QGroundControl.settingsManager.flyViewSettings
     readonly property real _minM:  Number(_fly.guidedMinimumAltitude.rawValue)
+    readonly property real _nowM:  vehicle ? Number(vehicle.altitudeRelative.rawValue) : NaN
     // the drone's altitude fence lowers the maximum (SimpleVehicleState.fenceCeilingM; NaN = none; code review round 5 #12)
     property real fenceCeilingM: NaN
     readonly property real _appMaxM: Number(_fly.guidedMaximumAltitude.rawValue)
-    readonly property real _maxM:  isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
+    // tether: no climb while the station does not answer or the cable is at its limit (text = why; "" = free;
+    // review 2026-12-09 (12)): the maximum is the current height
+    property string climbBlockedText: ""
+    readonly property real _baseMaxM: isFinite(fenceCeilingM) ? Math.min(_appMaxM, fenceCeilingM) : _appMaxM
+    readonly property real _maxM:  climbBlockedText !== "" && isFinite(_nowM) ? Math.min(_baseMaxM, Math.max(_minM, _nowM)) : _baseMaxM
     readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
-    readonly property real _nowM:  vehicle ? Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property string _vu:  _units.appSettingsVerticalDistanceUnitsString
     readonly property bool  _metric: _vu === "m"
     readonly property real _stepD: _metric ? 5 : 15           // 5 m or 15 ft
@@ -137,9 +141,11 @@ SPanel {
             }
         }
         SText {
-            visible: sheet._byFence; size: 22; color: SimpleTheme.textSecondary
+            visible: sheet._byFence && sheet.climbBlockedText === ""; size: 22; color: SimpleTheme.textSecondary
             text: qsTr("The drone's altitude fence limits the height to %1.").arg(sheet._maxD + " " + sheet._vu)
         }
+        SText { visible: sheet.climbBlockedText !== ""; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
+                text: sheet.climbBlockedText }
 
         SSlideConfirm {
             id: slider
