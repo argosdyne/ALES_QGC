@@ -330,10 +330,10 @@ SPanel {
             if (!chk._sending) return
             chk._sending = false; noResult.stop()
             if (missionError) { chk._sendFailed = true; return }
-            chk._partFailed = fenceError ? "fence" : rallyError ? "rally" : ""
             // a step the app could not start (its manager busy, e.g. an S32 My zones upload) was not refused by the
-            // drone (review 2026-12-09 (6))
-            if (chk._partFailed !== "" && chk.plan.lastSendStepSkipped()) chk._partFailed = "skipped"
+            // drone (review 2026-12-09 (6)); told per step (review 2026-12-09 (7))
+            chk._partFailed = MissionInfo.sendPartFailed(fenceError, rallyError,
+                                                         chk.plan.lastSendFenceSkipped(), chk.plan.lastSendRallySkipped())
             chk._sent = chk._partFailed === ""
             if (chk._sent) chk.planSent()
         }
