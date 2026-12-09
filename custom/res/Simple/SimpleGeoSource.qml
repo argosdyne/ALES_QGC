@@ -57,6 +57,11 @@ Item {
                                      : (_fSup && fenceRead === "unsent") || (_rSup && rallyRead === "unsent") ? "unsent"
                                      : (_fSup && fenceRead === "") || (_rSup && rallyRead === "") ? "reading"
                                      : (_fSup && fenceEdited) || (_rSup && rallyEdited) ? "edited" : "drone"
+    // The plan's rally points are the drone's own (read, not edited, not a file, not an upload that failed): S39 shows
+    // one above the height limit as a caution, not a block (user 2026-12-08 option A). Decided for the rally part
+    // alone: a fence-only failure keeps them the drone's (review 2026-12-09 (2) #1).
+    readonly property bool rallyFromDrone: !!plan && !plan.offline && geoSource !== "file" && _rSup
+                                           && rallyRead === "ok" && !rallyEdited
     // a fence / rally transaction (read or write) is running: a file opened now would be replaced by a read that ends
     // after it (code review 10 high-3 #3)
     readonly property bool syncing: !!plan && !plan.offline && ((!!_f && _f.syncInProgress) || (!!_r && _r.syncInProgress))
@@ -77,6 +82,13 @@ Item {
         return true
     }
     // the drone confirmed the whole plan (mission, fence, rally points): it now has the plan's
+    // S39 gave up waiting for the send's result ("not confirmed"): the drone may hold none, a part or the old ones
+    // (review 2026-12-09 (2), pre-existing)
+    function markUnsent() {
+        if (geoSource === "file") return
+        if (_fSup) fenceRead = "unsent"
+        if (_rSup) rallyRead = "unsent"
+    }
     function markSent() { geoSource = ""; fenceRead = "ok"; rallyRead = "ok"; fenceEdited = false; rallyEdited = false }
     // an edit = the controller turned dirty outside a read or send (a read fills the lists while it syncs and ends
     // with dirty false); checked after the change settles
@@ -143,6 +155,9 @@ Item {
             if (gs.geoSource !== "file") {
                 if (fenceError && gs._fSup) gs.fenceRead = "unsent"
                 if (rallyError && gs._rSup) gs.rallyRead = "unsent"
+                // a part that went through now is the drone's again (review 2026-12-09 (2))
+                if (!fenceError && gs.fenceRead === "unsent") gs.fenceRead = "ok"
+                if (!rallyError && gs.rallyRead === "unsent") gs.rallyRead = "ok"
             }
             // The core set every controller dirty again for a refused send (Simple mode, keeps the mission on a
             // re-read). That is no edit, and a controller left dirty never reports the next edit (dirtyChanged only

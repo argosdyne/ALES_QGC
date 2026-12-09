@@ -19,7 +19,8 @@ SPanel {
     signal planSent()                   // mission, fence and rally points all confirmed by the drone
     signal rereadRequested()            // read the drone's fence and rally points again
     property string geoState: ""        // SimplePlanWizard.geoState: drone | edited | unsent | file | reading | failed | offline
-    property bool   rallyEdited: false  // the rally points were changed after the read (S80; code review 10 high re-run H12)
+    property bool   rallyFromDrone: false   // SimpleGeoSource.rallyFromDrone: the plan's rally points are the drone's own
+    signal sendUnconfirmed()            // the send gave up waiting for a result: fence / rally state not known
     property bool   rereadBusy: false   // a read again asked while the plan syncs: it starts when the sync ends
     readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
                                         rally: plan && plan.rallyPointController ? plan.rallyPointController.points.count : 0 })
@@ -222,7 +223,7 @@ SPanel {
     // Rally points read from the drone (no file opened since, drone online) were not set in this plan: a Simple pilot
     // cannot change them, and Send gives them back unchanged, so they are a caution, not a block (code review 10 high #2)
     // An edited rally point (S80 Rally tab) is the pilot's: above the limit it blocks like a file's (H12)
-    readonly property bool _rallyFromDrone: !!vs && vs.connected && (geoState === "drone" || (geoState === "edited" && !rallyEdited))
+    readonly property bool _rallyFromDrone: !!vs && vs.connected && rallyFromDrone
     // missionParam() has no change signal: computed again each time S39 opens (edits happen while it is hidden;
     // code review 10 high #5)
     property int _openCount: 0
@@ -335,7 +336,7 @@ SPanel {
     }
     Timer {
         id: noResult; interval: 3000
-        onTriggered: if (chk._sending && !(chk.plan && chk.plan.syncInProgress)) { chk._sending = false; if (!chk._sendFailed) chk._partFailed = "unconfirmed" }
+        onTriggered: if (chk._sending && !(chk.plan && chk.plan.syncInProgress)) { chk._sending = false; if (!chk._sendFailed) { chk._partFailed = "unconfirmed"; chk.sendUnconfirmed() } }
     }
 
     // the rows grow with their text and scroll above the send area: two-line texts ran out of the 92 px rows and the

@@ -200,6 +200,43 @@ Item {
             connectRead(true, true)
             compare(gs.geoState, "drone")
         }
+        // review 2026-12-09 (2) #1: a fence-only failure does not make the drone's rally points the plan's (option A:
+        // a rally point read from the drone above the limit is a caution, not a block)
+        function test_fenceErrorKeepsDronesRally() {
+            connectRead(true, true)
+            verify(gs.rallyFromDrone)
+            plan.sendPlanComplete(false, true, false)
+            wait(0)
+            compare(gs.geoState, "unsent")
+            verify(gs.rallyFromDrone)
+            plan.sendPlanComplete(false, false, true)
+            wait(0)
+            verify(!gs.rallyFromDrone)
+        }
+        function test_rallyFromDroneOnlyAfterRead() {
+            verify(!gs.rallyFromDrone)                  // not read yet
+            connectRead(true, false)
+            verify(!gs.rallyFromDrone)                  // rally read failed
+            gs.geoSource = "file"
+            verify(!gs.rallyFromDrone)
+        }
+        // review 2026-12-09 (2) pre-existing #3: a send that ended without a result leaves both unknown
+        function test_unconfirmedSendIsUnsent() {
+            connectRead(true, true)
+            gs.markUnsent()
+            compare(gs.geoState, "unsent")
+            verify(!gs.rallyFromDrone)
+        }
+        // review 2026-12-09 (2) nit: a part that goes through on a later send is the drone's again
+        function test_laterSendClearsUnsentPart() {
+            connectRead(true, true)
+            plan.sendPlanComplete(false, true, true)
+            wait(0)
+            compare(gs.geoState, "unsent")
+            plan.sendPlanComplete(true, false, false)   // fence and rally through, the mission refused
+            wait(0)
+            compare(gs.geoState, "drone")
+        }
         function test_rallySendErrorIsUnsent() {
             connectRead(true, true)
             plan.sendPlanComplete(false, false, true)

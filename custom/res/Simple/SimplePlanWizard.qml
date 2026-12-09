@@ -134,7 +134,8 @@ Item {
         // stay "file" until the read is done (code review 10 high-2 #1)
         if (_plan.offline) {
             droneGeo = null; geo.geoSource = ""
-        } else if (geoSource === "file" || geoState === "failed" || geoState === "unsent") {
+        // "edited" / "unsent" keep the plan's lists (a read would drop S80 edits without asking; review 2026-12-09 (2))
+        } else if (geoSource === "file" || geoState === "failed") {
             _rereadGeo()
         }
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative
@@ -818,10 +819,11 @@ Item {
         maxAlt: wiz._maxAlt
         droneGeo: wiz.droneGeo
         geoState: wiz.geoState
-        rallyEdited: geo.rallyEdited
+        rallyFromDrone: geo.rallyFromDrone
         rereadBusy: wiz.rereadBusy
         onPlanSent: { geo.markSent(); wiz.droneGeo = null }
         onRereadRequested: wiz._rereadGeo()
+        onSendUnconfirmed: geo.markUnsent()
     }
 
     //------------------------------------------------------------------ S24 saved missions
