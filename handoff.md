@@ -205,6 +205,14 @@
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
 >   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
+> - **2026-12-09 (밤 7, 최신): `/code-review high d92627366..HEAD`(리뷰 9, #349·#350 포함) = Pass, important 0, nit 7.**
+>   - nit 1(제 H10이 감시 없을 때 초록 "켜짐") 수정: 연결 + 감시가 있을 때만 초록, 아니면 주황(이륙 판정 "No station"과 같음). 커밋 1개(로컬, push 전).
+>     tests.bat 390/390, 정적 검사 0, Release 빌드 OK.
+>   - nit 7(커밋 제목 `fix(...)`가 CLAUDE.md 규칙 6 위반): push된 이력이라 그대로, 앞으로 `Simple UI: …` / `Core: …`.
+>   - **개발자 PR 쪽 nit 2–6(고칠지 사용자 결정 대기):** 2 S60 비트마스크 선택 뒤 드론 값이 바뀌면 탭이 안 먹음(`SimpleParameters.qml:196`, #350) /
+>     3 S02 다시 열 때 맨 위로 안 감(`SimplePreflightSheet.qml:72`) / 4 배너 여러 개가 가운데 정렬 안 됨(`SimpleFlyOverlay.qml:708`) /
+>     5 긴 배너 문구 2줄 넘으면 잘림(`SBanner.qml:46`) / 6 More 패널 독일어 Apply 버튼 잘림 가능(`SimpleMoreSheet.qml:96`, 기기 확인). 3–6은 #349.
+>   - rebase 전 백업 브랜치 `backup/h10h11-before-rebase-20261209`.
 > - **2026-12-09 (밤 6): H10·H11 끝, 커밋 2개 `c8d352c71`, `51e68c11f`(로컬, push 전).** tests.bat 390/390(새 시험 3개, 수정 전 실패 확인),
 >   정적 검사 0 실패, Release 빌드 OK. 앱·기기 확인은 안 함.
 >   - H10: S11 카드 지상 전원은 스테이션 감시가 있을 때만 "켜짐 · 0 W 공급"(빨강). 카드 상태 칩도 0 W면 "점검"(패널·이륙 판정과 같은 규칙).
