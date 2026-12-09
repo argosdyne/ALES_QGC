@@ -284,8 +284,9 @@ Item {
             visible: vs.present && QGroundControl.corePlugin.advancedMode
             objectName: "moreActions"
             kind: "action"
+            current: fly.sheet === "more"           // the open sheet's button is marked (bug #41540)
             text: qsTr("More"); icon: "menu"
-            onClicked: fly.openSheet("more")
+            onClicked: fly.sheet === "more" ? fly.closeSheet() : fly.openSheet("more")
         }
     }
 
@@ -1109,7 +1110,12 @@ Item {
     // S78 Advanced: More actions
     SimpleMoreSheet {
         visible: fly.sheet === "more"
-        anchors.centerIn: parent
+        // Figma S78: next to the flight buttons, above the HUD; under the mission card / banners, so the card stays
+        // readable (it was centred over the card, bug #41540)
+        x: SimpleTheme.px(SimpleTheme.telemetryX)
+        anchors.bottom: telemetryBar.top; anchors.bottomMargin: SimpleTheme.px(16)
+        maxHeight: telemetryBar.y - SimpleTheme.px(16)
+                   - (bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(16) : topBar.height + SimpleTheme.px(16))
         vs: fly.vs
         guided: fly._guided
         homeCheck: tapMenu.homeBlockAt

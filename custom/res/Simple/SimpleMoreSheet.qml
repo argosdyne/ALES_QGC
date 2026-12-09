@@ -23,11 +23,13 @@ SPanel {
     readonly property var _veh: vs ? vs.vehicle : null
     title: qsTr("More actions")
     width: SimpleTheme.px(720)
-    height: Math.min(SimpleTheme.px(880), col.height + SimpleTheme.px(130))
+    property real maxHeight: SimpleTheme.px(880)       // the fly screen keeps it between the mission card and the HUD
+    height: Math.min(maxHeight, SimpleTheme.px(880), col.height + SimpleTheme.px(130))
     property string open: ""            // "" | arm | speed | home | custom | messages
     property int    customAsk: -1       // custom action waiting for "Send"
     property real   speed: 5
-    onVisibleChanged: { open = ""; customAsk = -1 }
+    // opens at the top: it kept the scroll of the last visit (bug #41540)
+    onVisibleChanged: { open = ""; customAsk = -1; if (visible) moreFlick.contentY = 0 }
 
     CustomActionManager { id: customManager }
     readonly property bool hasCustom: !!QGroundControl.settingsManager.flyViewSettings.enableCustomActions.rawValue && customManager.hasActions
@@ -35,6 +37,7 @@ SPanel {
     function act(code, data, value) { if (guided) guided.executeAction(code, data === undefined ? null : data, value === undefined ? 0 : value, false) }
 
     Flickable {
+        id: moreFlick
         anchors.fill: parent
         clip: true
         contentHeight: col.height
