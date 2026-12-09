@@ -205,7 +205,13 @@
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
 >   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
-> - **2026-12-09 (밤 8, 최신): 변경분 리뷰 `/code-review high 65eb78169..HEAD`(리뷰 10) = important 1(S11 칩, 표시만), nit 1, pre_existing 1 →
+> - **2026-12-09 (밤 9, 최신): 변경분 리뷰 `/code-review high a24fc7b9e..HEAD`(리뷰 11) = important 1(비행 안전: 밤 8 수정의 회귀), pre_existing 1, nit 3 → 한 커밋으로 수정(로컬, push 전).**
+>   - important: 밤 8에서 `cableRatio`가 "connected"를 요구 → 스테이션 무응답 1 s 뒤 케이블 한도에서도 높이 + 잠금·"케이블 한도 근접" 배너가 꺼짐.
+>     `cableRatio`는 다시 마지막으로 알던 케이블 길이 기준. 원인이 된 틀린 주석("hasMonitoring은 5 s 뒤 false")도 정정: 실제로는 disconnect / stop까지 true.
+>   - 사용자 결정(2026-12-09): **스테이션이 응답하지 않는 동안 높이 +를 잠금**(`SimpleTetherCard.heightUpBlocked`), 주황 배너 "Tether station not answering"(새 문장 2개, 7개 언어).
+>   - 같은 클래스: 텔레메트리 바 CABLE OUT / TENSION, 패널 W · 케이블 · 스풀과 적용 토크, 케이블 도달 원도 응답할 때만. 알려진 경보는 가리지 않음, "No reply" / "Not connected"는 패널 규칙.
+>   - 확인: tests.bat 392/392, 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0. SITL·SAFE-T 실물 확인 안 함.
+> - **2026-12-09 (밤 8): 변경분 리뷰 `/code-review high 65eb78169..HEAD`(리뷰 10) = important 1(S11 칩, 표시만), nit 1, pre_existing 1 →
 >   원인 하나(지상 전원 행만 "확인됨" 규칙으로 바꿈)라 한 커밋으로 수정(로컬, push 전).** S11 카드의 모든 스테이션 값은 연결 + 감시일 때만:
 >   행은 "—", 지상 전원 "No reply"(주황, 패널 문구, 번역 7개는 패널 것 복사), 칩 "No reply"(주황). tests.bat 390/390, 정적 검사 0, Release 빌드 OK.
 >   다음: push(사용자 확인) → 변경분 리뷰 다시 → nit 2–6(아래) / 백로그 / backlog.json 중 사용자 결정.
