@@ -97,7 +97,7 @@ void CodevCameraControl::_syncPhotoPoolFromCaptureStatus(float availableCapacity
         // video pool (Sony body SD) or STORAGE_TYPE_OTHER (seconds) is not what capture status reports.
         if (cameraMode() == CAM_MODE_VIDEO
                 && (!(storage->usage() & STORAGE_USAGE_FLAG_VIDEO) || storage->type() == STORAGE_TYPE_OTHER)) {
-            return;
+            continue;   // not this pool; a later one may be the shared MiB pool
         }
         mavlink_storage_information_t st = storage->storageInfo();
         st.available_capacity = availableCapacity;
@@ -200,7 +200,7 @@ void CodevCameraControl::_restartVideoPipeline()
     // nearly every toggle again and reopen the black-screen bug. A truly stalled stream is
     // recovered by the GstVideoReceiver watchdog in rtspTimeout..2*rtspTimeout (8-16 s default).
     // Sony and other cameras keep the #195 restart: the Sony stream can go dead on a photo/video
-    // switch (bug 8414 flicker); Sony switches are spaced by the 2.5 s mode-switch lock instead.
+    // switch (bug 8414 flicker); Sony switches are spaced by the 1.5 s mode-switch lock (kSonyModeSwitchLockMs) instead.
     if (videoManager->decoding() && _isR3Camera()) {
         qCDebug(CodevCameraLog) << "Skip video pipeline restart: R3 stream still decoding";
         return;
