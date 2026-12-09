@@ -79,7 +79,10 @@ Rectangle {
             property string note: ""            // result line (saved file, restart needed …)
             property bool   moreOpen: false
             property string confirm: ""         // "" | "resetall" | "inflight"
-            property var    pending: null       // in flight: { fact, value, raw } waiting for the pilot's confirm
+            property var    pending: null       // in flight: { fact, value, raw, bit } waiting for the pilot's confirm
+            // a confirm is open: the other inputs wait for Send / Cancel, so a second tap cannot replace the value the
+            // pilot is reading (code review 10 high re-run H9)
+            readonly property bool awaiting: confirm === "inflight" && !!pending
             property int    rev: 0              // recount after changes
 
             readonly property var plainNames: ({
@@ -153,19 +156,26 @@ Rectangle {
             // (code review max finding 9: the raw number was written as a display value)
             // Armed: a change is sent only after a confirm that names the value (user 2026-12-08: in-flight changes are
             // allowed, e.g. speeds, but never on a single tap; code review 10 #21)
-            function apply(value, raw) {
-                if (!fact) return
+            function apply(value, raw, bit) {
+                if (!fact || awaiting) return
                 if (!raw) {
                     var err = fact.validate(String(value), false)
                     if (err !== "") { editError = err; return }
                 }
                 if (pp._veh && pp._veh.armed) {
-                    pending = { fact: fact, value: value, raw: !!raw }
+                    // a bitmask keeps the option and its wanted state, applied to the value the drone has at Send (another
+                    // option changed meanwhile is not undone; review of the H9 fix)
+                    var b = bit === undefined ? 0 : bit
+                    pending = { fact: fact, value: value, raw: !!raw, bit: b, on: b ? (Number(value) & b) !== 0 : false }
                     confirm = "inflight"
                     return
                 }
                 _send(fact, value, raw)
             }
+            // The confirm names both values the way the page shows them (code review 10 high re-run H8): display units,
+            // a raw value (reset to reference) converted like SimpleReference.text, a choice by its name.
+            function _withUnits(f, shown) { return f.units !== "" ? shown + " " + f.units : shown }
+            function _currentText(f) { return f.enumStrings.length > 0 && f.bitmaskStrings.length === 0 ? f.enumStringValue : _withUnits(f, f.valueString) }
             function _pendingText() {
                 var p = pending
                 if (!p || !p.fact) return ""
@@ -174,12 +184,33 @@ Rectangle {
                     var i = f.enumValues.indexOf(p.value)
                     for (var k = 0; i < 0 && k < f.enumValues.length; k++) if (Number(f.enumValues[k]) === Number(p.value)) i = k
                     if (i >= 0) return f.enumStrings[i]
+                    return String(p.value)
                 }
-                return String(p.value)
+                if (p.raw) {
+                    var rawNow = Number(f.rawValue), shown = Number(f.value), r = Number(p.value)
+                    if (f.units === "") return String(r)
+                    // factor unknown (a value of 0 shows no factor: 0 rad = 0 deg): the raw number without a display unit
+                    if (rawNow === 0 || !isFinite(rawNow) || !isFinite(shown)) return String(r) + " (" + f.name + ")"
+                    if (rawNow === shown) return _withUnits(f, String(r))
+                    return _withUnits(f, String(Number((r * shown / rawNow).toFixed(Math.max(0, f.decimalPlaces)))))
+                }
+                return _withUnits(f, String(p.value))
+            }
+            // bitmask: the option that changes, by its name (H9; the whole number said nothing)
+            function _pendingBitName() {
+                var p = pending
+                if (!p || !p.fact || !p.bit) return ""
+                var i = -1
+                for (var k = 0; k < p.fact.bitmaskValues.length; k++) if (Number(p.fact.bitmaskValues[k]) === p.bit) i = k
+                return i >= 0 ? p.fact.bitmaskStrings[i] : String(p.bit)
             }
             function sendPending() {
                 var p = pending; pending = null; confirm = ""
-                if (p && p.fact && p.fact === fact) _send(p.fact, p.value, p.raw)
+                if (!p || !p.fact || p.fact !== fact) return
+                if (p.bit) {
+                    var now = Number(p.fact.value)
+                    _send(p.fact, p.on ? (now | p.bit) : (now & ~p.bit), false)
+                } else _send(p.fact, p.value, p.raw)
             }
             function _send(f, value, raw) {
                 SimpleTheme.quietRestart = true        // the note below says it (no restart toast)
@@ -293,8 +324,13 @@ Rectangle {
                         SIcon { name: "warn"; size: 32; anchors.verticalCenter: parent.verticalCenter }
                         SText { anchors.verticalCenter: parent.verticalCenter; size: 24
                                 width: ed.confirm !== "" ? warn.width - SimpleTheme.px(560) : warn.width - SimpleTheme.px(80); wrapMode: Text.WordWrap
-                                text: ed.confirm === "inflight" && ed.pending ? qsTr("In flight: set %1 from %2 to %3 now? The drone uses it at once.")
-                                                                                 .arg(ed.pending.fact.name).arg(ed.pending.fact.valueString).arg(ed._pendingText())
+                                text: ed.confirm === "inflight" && ed.pending && ed.pending.bit
+                                          ? (ed.pending.on
+                                             ? qsTr("In flight: turn on “%1” in %2 now? The drone uses it at once.")
+                                             : qsTr("In flight: turn off “%1” in %2 now? The drone uses it at once."))
+                                            .arg(ed._pendingBitName()).arg(ed.pending.fact.name)
+                                    : ed.confirm === "inflight" && ed.pending ? qsTr("In flight: set %1 from %2 to %3 now? The drone uses it at once.")
+                                                                                 .arg(ed.pending.fact.name).arg(ed._currentText(ed.pending.fact)).arg(ed._pendingText())
                                     : ed.confirm !== "" ? qsTr("Reset every parameter to its default? Calibrations and setup are lost; the drone needs a restart.")
                                     : pp._veh && pp._veh.armed ? qsTr("Motors are running: a wrong value can make the drone unsafe now. Changes are sent at once.")
                                     : qsTr("A wrong value can make the drone unsafe. Changes are sent to the drone at once.") }
@@ -407,6 +443,7 @@ Rectangle {
                                     model: ed.fact && ed.fact.bitmaskStrings.length === 0 ? ed.fact.enumStrings : []
                                     SButton { width: pCol.width; designHeight: 64; textSize: 22
                                               kind: ed.fact && ed.fact.enumIndex === index ? "selected" : "secondary"
+                                              enabled_: !ed.awaiting
                                               text: modelData; onClicked: ed.apply(ed.fact.enumValues[index]) }
                                 }
                             }
@@ -419,6 +456,7 @@ Rectangle {
                                     model: ed.fact ? ed.fact.bitmaskStrings : []
                                     Item {
                                         width: pCol.width; height: SimpleTheme.px(56)
+                                        opacity: ed.awaiting ? 0.4 : 1
                                         readonly property int bit: ed.fact ? Number(ed.fact.bitmaskValues[index]) : 0
                                         readonly property bool on: ed.fact ? (Number(ed.fact.value) & bit) !== 0 : false
                                         Rectangle { id: bbox; width: SimpleTheme.px(36); height: width; radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
@@ -427,7 +465,7 @@ Rectangle {
                                                     SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 26; visible: parent.parent.on } }
                                         SText { anchors.left: bbox.right; anchors.leftMargin: SimpleTheme.px(14); anchors.right: parent.right
                                                 anchors.verticalCenter: parent.verticalCenter; text: modelData; size: 22; elide: Text.ElideRight }
-                                        MouseArea { anchors.fill: parent; onClicked: ed.apply(Number(ed.fact.value) ^ parent.bit) }
+                                        MouseArea { anchors.fill: parent; enabled: !ed.awaiting; onClicked: ed.apply(Number(ed.fact.value) ^ parent.bit, false, parent.bit) }
                                     }
                                 }
                             }
@@ -445,13 +483,13 @@ Rectangle {
                             SButton {
                                 visible: !!ed.fact && ed.fact.enumStrings.length === 0 && ed.fact.bitmaskStrings.length === 0
                                 width: parent.width; kind: "primary"; text: qsTr("Save"); objectName: "paramSave"
-                                enabled_: !!ed.fact && valField.currentText !== "" && valField.currentText !== ed.fact.valueString
+                                enabled_: !ed.awaiting && !!ed.fact && valField.currentText !== "" && valField.currentText !== ed.fact.valueString
                                 onClicked: ed.apply(valField.currentText)
                             }
                             SButton {
                                 visible: !!ed.fact && SimpleReference.refValue(ed.fact.name) !== undefined
                                 width: parent.width; text: qsTr("Reset to reference"); objectName: "paramResetRef"
-                                enabled_: { ed.rev; return !!ed.fact && SimpleReference.differs(ed.fact) }
+                                enabled_: { ed.rev; return !ed.awaiting && !!ed.fact && SimpleReference.differs(ed.fact) }
                                 onClicked: { ed.apply(SimpleReference.refValue(ed.fact.name), true); ed.select(ed.fact) }
                             }
                         }
