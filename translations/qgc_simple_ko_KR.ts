@@ -1561,6 +1561,10 @@
         <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
         <translation>전송이 시작되지 않았습니다: 계획을 받을 수 있는 드론 링크가 없습니다. 링크를 확인하고 다시 보내세요.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>미션은 보냈지만 앱이 드론의 펜스·집결점 작업 중이어서 펜스·집결점은 보내지 못했습니다. 다시 보내세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

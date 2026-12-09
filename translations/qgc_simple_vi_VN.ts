@@ -1561,6 +1561,10 @@
         <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
         <translation>Chưa bắt đầu gửi: không có liên kết tới drone nhận kế hoạch. Kiểm tra liên kết và gửi lại.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>Đã gửi nhiệm vụ, nhưng ứng dụng đang bận với hàng rào hoặc điểm tập kết của drone nên chúng chưa được gửi. Hãy gửi lại.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

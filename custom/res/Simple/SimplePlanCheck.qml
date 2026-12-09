@@ -105,7 +105,7 @@ SPanel {
     // the fence ("do not enter" My zones) and the rally points follow the mission: "Sent" only when the core reports
     // every step ended without an error (code review round 5 #10; the end of syncInProgress is not success)
     property bool _sending: false
-    property string _partFailed: ""         // "fence", "rally" or "unconfirmed"
+    property string _partFailed: ""         // "fence", "rally", "skipped" (not started: busy), "notstarted" or "unconfirmed"
 
     // FactPanelController binds to the active vehicle when it is created, so create it only once
     // the vehicle's parameters are ready (and again for a new vehicle).
@@ -331,6 +331,9 @@ SPanel {
             chk._sending = false; noResult.stop()
             if (missionError) { chk._sendFailed = true; return }
             chk._partFailed = fenceError ? "fence" : rallyError ? "rally" : ""
+            // a step the app could not start (its manager busy, e.g. an S32 My zones upload) was not refused by the
+            // drone (review 2026-12-09 (6))
+            if (chk._partFailed !== "" && chk.plan.lastSendStepSkipped()) chk._partFailed = "skipped"
             chk._sent = chk._partFailed === ""
             if (chk._sent) chk.planSent()
         }
@@ -416,6 +419,7 @@ SPanel {
         SText { visible: chk._partFailed !== "" && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._partFailed === "fence" ? qsTr("The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.")
                     : chk._partFailed === "rally" ? qsTr("The mission and geofence were sent, but the drone did not accept the rally points. Send again.")
+                    : chk._partFailed === "skipped" ? qsTr("The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.")
                     : chk._partFailed === "notstarted" ? qsTr("The send did not start: no link to the drone that takes a plan. Check the link and send again.")
                     : qsTr("The drone did not confirm the plan. Check the link and send again.") }
         SText { visible: chk._blocked && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger

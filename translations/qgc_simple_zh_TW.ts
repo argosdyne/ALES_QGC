@@ -1561,6 +1561,10 @@
         <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
         <translation>傳送未開始：沒有可接收計畫的無人機連線。請檢查連線後再傳送。</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>任務已傳送，但 App 正在處理無人機的圍欄與集結點，因此未傳送這些項目。請再傳送一次。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

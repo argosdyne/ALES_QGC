@@ -1562,6 +1562,10 @@
         <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
         <translation>Das Senden hat nicht begonnen: keine Verbindung zu einer Drohne, die einen Plan annimmt. Verbindung prüfen und erneut senden.</translation>
     </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>Die Mission wurde gesendet, aber die App war mit Geofence oder Sammelpunkten der Drohne beschäftigt, daher wurden diese nicht gesendet. Erneut senden.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
