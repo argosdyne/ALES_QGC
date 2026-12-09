@@ -200,6 +200,13 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (밤 3, 최신): `/code-review high 3bef211fe..HEAD`(리뷰 6) = Pass(important 0), pre_existing 2·nit 2 모두 수정,
+  커밋 2개 `c47fbbf7e`..`395562cf9`(로컬, push 전).**
+  - core: `GeoFenceController::sendToVehicle`는 전송 전에 `setDirty(false)`, `PlanMasterController.lastSendStepSkipped()`(읽기 전용)
+    추가, `Vehicle::sendPlan`의 임시 컨트롤러는 시작 못 하면 해제, 실행될 수 없던 "mission send did not start" 분기 삭제.
+  - S39: 건너뛴 펜스·집결점 단계는 "앱이 바빠 보내지 못함"(새 문장 1개, 7개 언어).
+  - 확인: tests.bat 386/386, 정적 검사 0, Release 빌드, SITL S39 영역 매핑 전송 "전송 완료", ini 복원 OK. busy 경로는 재현 못 함.
+  - 다음(사용자와 합의): push → 리뷰 한 번 더(`/code-review high 43859e150..HEAD`) → "바로 할 일" 3(H10·H11).
 - **2026-12-09 (밤 2, 최신): `/code-review high 6a092c9e7..HEAD`(리뷰 5) = Pass(important 0), pre_existing 1·nit 4 처리,
   커밋 3개 `08de95938`..`03b63a321`(로컬, push 전).**
   - core: 전송 체인의 펜스·집결점 단계가 시작되지 못하면(관리자가 다른 컨트롤러 작업 중) 바로 실패로 끝냄, 미션 단계가 시작 안 되면
