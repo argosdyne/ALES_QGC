@@ -191,9 +191,14 @@ void CodevCameraControl::_restartVideoPipeline()
     if (videoManager->recording()) {
         return;
     }
-    // Do not tear down a pipeline that is still delivering frames. Repeated stop/start of the
-    // shared GL video sink on every photo/video toggle can leave the surface black until app
-    // restart. A stream that really dies is restarted by the receiver watchdog / onStopComplete.
+    // Intentional: skip the forced restart while the decoder branch is up. Repeated stop/start of
+    // the shared GL video sink on photo/video toggles could leave the surface black until app
+    // restart (Sony/R3, since V01.22.00).
+    // decoding() stays true until the decoder branch is torn down, so it does not mean frames are
+    // arriving right now. Do NOT replace it with a "recent frame" (1-2 s) check: the camera
+    // encoder reset briefly stalls frames on every mode switch, so that check would restart on
+    // nearly every toggle again and reopen the black-screen bug. A truly stalled stream is
+    // recovered by the GstVideoReceiver watchdog in rtspTimeout..2*rtspTimeout (8-16 s default).
     if (videoManager->decoding()) {
         qCDebug(CodevCameraLog) << "Skip video pipeline restart: stream still decoding";
         return;
