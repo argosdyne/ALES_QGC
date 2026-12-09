@@ -200,6 +200,78 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+
+> **다시 시작할 때 (2026-12-09 밤 정리)**
+> - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
+> - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
+>   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
+> - **다음 작업: "바로 할 일" 3 = H10·H11 (사용자에게 시작 확인 후).** 상세 `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md` 17–18행.
+>   - H10 `custom/res/Simple/SimpleTetherCard.qml:334`: 스테이션을 감시하지 않을 때 "켜짐 · 0 W 공급"이 빨강(원 지적 #23).
+>   - H11 `custom/res/Simple/SimpleMissionEditor.qml:349`: 집결점 높이 SStepper가 편집 뒤 바인딩이 끊김, 5 m 미만이 5로 보임
+>     (CLAUDE.md Gotcha: S* 스테퍼는 편집하면 바인딩이 끊김 → 대상이 바뀌면 Loader로 다시 만들기).
+>   - 그다음: 아래 백로그(P9·N12·N13·N14) 또는 round 10 백로그(`backlog.json`, 그룹 4 서명·드론 식별부터) — 사용자 결정.
+> - 작업 순서(이번 세션에서 쓴 것): 실패 시험 먼저(`test1.bat <파일>`, PowerShell `cmd /c`) → 수정 → `build_rel.bat > rbuild.log` →
+>   `tests.bat`(387) → `python custom/tests/simple/static_checks.py` → (core 변경이면) SITL → 주제별 커밋(core는 "Core:" 별도, 읽기 전용
+>   accessor는 자기 커밋) → handoff 갱신 → 사용자 확인 후 push → `/code-review high <base>..HEAD`.
+> - SITL S39 전송 확인 절차: `rallytest.ps1 setup` → 20 s → `rallytest.ps1 app`을 **Start-Process로 따로** 실행(`start` 하위 명령은
+>   앱의 표준 출력을 물고 멈춤) → 30 s → `ui.ps1 pin 1280 764` → 25 s → 탭 (36,222) 미션 → (700,195) 영역 매핑 →
+>   (1182,619) 다음 → (1182,636) 드론으로 보내기 → `ui.ps1 shot` → 로그 `runs/rally_20261209/app<n>.log` → `rallytest.ps1 restore`
+>   ("restored, hash ok" 확인). 화면 좌표는 클라이언트 1400 × 700 기준.
+- **2026-12-09 (밤 5, 최신): `/code-review high 0fc8c0614..HEAD`(리뷰 8) = important 0 → 전송 결과 처리 영역 마무리(합의).**
+  - P8만 수정(사용자 결정): `GeoFenceManager::sendToVehicle`이 활성 기체 대신 자기 기체의 펌웨어를 읽음(활성 기체 없으면 null 종료),
+    core 커밋 1개(로컬, push 전). tests.bat 387/387, Release 빌드, SITL S39 전송 "전송 완료", ini 복원 OK.
+  - **백로그(고치지 않음, 사용자 결정 2026-12-09):** P9 앱이 스스로 거부한 펜스(3D 고도 범위 오류 등)를 S39가 "드론이 받지 않음"으로 표시
+    (`GeoFenceManager.cc:146` rejectSend) / N12 집결점 전송 실패 뒤 S39가 지운 dirty를 RallyPointController가 다시 켬
+    (`SimpleGeoSource.qml:212`, 지금은 "unsent"라 안 보임) / N13 집결점만 건너뛰어도 "펜스 또는 집결점을 보내지 못함"
+    (`SimplePlanCheck.qml:422`, 펜스·집결점 문구 분리) / N14 되살린 안전장치 주석 "계획은 dirty로 남음"이 미션에는 틀림
+    (`PlanMasterController.cc:401`, 실행 안 되는 경로).
+  - 다음: push(사용자 확인) → "바로 할 일" 3(H10·H11, 시작 전 확인).
+- **2026-12-09 (밤 4, 최신): `/code-review high 43859e150..HEAD`(리뷰 7) = important 1(S39 표시만, 비행 안전 아님 → Pass 기준 충족),
+  pre_existing 2, nit 2. I1·N10·P6·P7 수정, 커밋 4개 `14aa089ca`..`178076ae8`(로컬, push 전).**
+  - I1: core `lastSendFenceSkipped()` / `lastSendRallySkipped()`(읽기 전용, 자기 커밋) + `SimpleMissionInfo.sendPartFailed()`:
+    드론이 거부한 부분은 "받지 않음", 건너뛴 부분만 "앱이 바빠 보내지 못함".
+  - N10: "mission send did not start" 확인을 안전장치로 되살림(주석 정정). P6: `Vehicle::sendPlan` 임시 컨트롤러는 자기 체인 끝 또는
+    기체 삭제 때만 해제. P7: 펜스·집결점 컨트롤러는 자기 전송이 실패하면 dirty를 다시 켬(단독 전송, 예: S32).
+  - N11(기록만): `c47fbbf7e`가 읽기 전용 함수 추가와 동작 변경을 한 커밋에 섞음(CLAUDE.md 규칙 2). push된 이력이라 그대로 둠.
+  - 확인: tests.bat 387/387, 정적 검사 0, Release 빌드, SITL S39 전송 "전송 완료", ini 복원 OK. busy 경로·단독 펜스 거부는 재현 안 함.
+  - 다음(합의): push → `/code-review high 0fc8c0614..HEAD` → important 0이면 이 영역 마무리, "바로 할 일" 3(H10·H11).
+- **2026-12-09 (밤 3, 최신): `/code-review high 3bef211fe..HEAD`(리뷰 6) = Pass(important 0), pre_existing 2·nit 2 모두 수정,
+  커밋 2개 `c47fbbf7e`..`395562cf9`(로컬, push 전).**
+  - core: `GeoFenceController::sendToVehicle`는 전송 전에 `setDirty(false)`, `PlanMasterController.lastSendStepSkipped()`(읽기 전용)
+    추가, `Vehicle::sendPlan`의 임시 컨트롤러는 시작 못 하면 해제, 실행될 수 없던 "mission send did not start" 분기 삭제.
+  - S39: 건너뛴 펜스·집결점 단계는 "앱이 바빠 보내지 못함"(새 문장 1개, 7개 언어).
+  - 확인: tests.bat 386/386, 정적 검사 0, Release 빌드, SITL S39 영역 매핑 전송 "전송 완료", ini 복원 OK. busy 경로는 재현 못 함.
+  - 다음(사용자와 합의): push → 리뷰 한 번 더(`/code-review high 43859e150..HEAD`) → "바로 할 일" 3(H10·H11).
+- **2026-12-09 (밤 2, 최신): `/code-review high 6a092c9e7..HEAD`(리뷰 5) = Pass(important 0), pre_existing 1·nit 4 처리,
+  커밋 3개 `08de95938`..`03b63a321`(로컬, push 전).**
+  - core: 전송 체인의 펜스·집결점 단계가 시작되지 못하면(관리자가 다른 컨트롤러 작업 중) 바로 실패로 끝냄, 미션 단계가 시작 안 되면
+    체인을 남기지 않고 계획 dirty 유지, `setDirty(false)`를 펜스 단계 앞으로.
+  - Simple: `_ownSend`는 계획 동기화가 결과 없이 끝나면 `markUnsent()`(S39를 다시 열어도), 전송이 시작되지 않으면 깨끗하던 펜스를 다시
+    깨끗하게(My zones 재적용 때문의 "편집됨" 방지), S60 "Unknown: n"은 목록 끝·콜론 앞 숫자 없음일 때만.
+  - 바꾸지 않음: "전체 읽기 대기 중 부분 문구" — 대기 중에는 rereadBusy라 busy 문구가 먼저 나옴.
+  - 확인: tests.bat 386/386, 정적 검사 0, Release 빌드, SITL S39 영역 매핑 전송 "전송 완료"(체인 정상, 경고 없음, ini 복원 OK).
+    관리자 busy 경로 자체는 재현 못 함.
+  - 다음: (사용자 확인 후) push → `/code-review high 3bef211fe..HEAD` → "바로 할 일" 3(H10·H11).
+- **2026-12-09 (밤, 최신): `/code-review high 30f5ebbe1..HEAD`(리뷰 4) = Pass(important 0), pre_existing 3·nit 3 모두 수정,
+  커밋 3개 `e3e6efeb9`..`dbd8f49c7`(로컬, push 전).**
+  - P1(core, 두 모드): 전송 중 기체가 바뀌면 `PlanMasterController`의 전송 단계 플래그를 지움(옛 전송 체인이 다음 미션 업로드
+    — 예: 비행 화면 Resume — 때 계획의 펜스·집결점을 묻지 않고 올리던 문제). Simple: `SimpleGeoSource`는 S39가 시작한
+    전송(`sendStarted` → `noteSend()`)의 결과만 받음.
+  - P2: S39 Send가 전송을 시작하지 못하면(고지연·링크 없음 등) 바로 "전송이 시작되지 않았습니다" 표시(전에는 버튼이 계속 꺼짐).
+  - P3·N3: S60 `SimpleReference.enumIndexOf`는 1e-6 오차로 비교, "Unknown: n"은 언어가 아니라 "<말>: <자기 값>" 형태로 판별.
+  - N1: 기다리던 다시 읽기는 끝난 읽기 결과를 먼저 반영(같은 부분 중복 읽기 없음). N2: S39 "failed" 문구에 실패한 부분(펜스/집결점)
+    표시, 번역 7개 언어(3문장).
+  - 확인: tests.bat 383/383, 정적 검사 0 실패, Release 빌드 OK, 앱 시작 시 `qrc:/simple` 경고 0. SITL 미실행(P1 링크 끊김 중 전송 →
+    재연결 → Resume, P2 고지연 링크).
+  - 다음: (사용자 확인 후) push → `/code-review high 6a092c9e7..HEAD` → "바로 할 일" 3(H10·H11, 진행 전 확인).
+- **2026-12-09 (저녁, 최신): 아래 "바로 할 일" 1·2 끝, 커밋 3개 `5ee2fb093`..`1d35a77d8`(로컬, push 전).**
+  - 1: `SimpleGeoSource.reread(missingOnly)` = 읽지 않았거나 실패한 부분만 다시 읽음. 새 계획, S39 "failed"/"reading" 탭이 사용.
+    편집·unsent 부분은 S39 두 번째 탭에서만 버림.
+  - 2: S39 결과 대기 시간이 끝나면 미션이 거부됐어도 `sendUnconfirmed()`(core는 미션 거부 뒤에도 펜스·집결점 전송),
+    드론이 바뀌면 대기 중지, `markUnsent()`는 offline이면 무시, S60 `SimpleReference.enumIndexOf`(core "Unknown: n" 제외, 목록 한 번 읽기),
+    CLAUDE.md option A 문구.
+  - 확인: tests.bat 377/377(새 시험 7개), 정적 검사 0 실패, Release 빌드 OK. 앱·SITL 확인은 안 함.
+  - 다음: (사용자 확인 후) push → `/code-review high 30f5ebbe1..HEAD` → 남은 "바로 할 일" 3(H10·H11, 진행 전 확인).
 - **2026-12-09 (저녁, 최신): Figma v1.2 비교 버그 수정 시작 — 브랜치 `fix/ui-bugs-2026-12-b`(e68cb6a1e에서), push 안 함.**
   - PR #345 머지 후 dd6d3800b를 기기(서명 APK) + SITL로 확인: 이륙·속도 변경·Go here·RTL·웨이포인트 미션·S91 정상. 새 버그 #41574
     (S23 속도 표시 5 m/s, 실제 WPNAV_SPEED로 비행; 고치는 방식 (a) 드론 값 표시 / (b) 미션에 속도 넣기 — 사용자 결정 필요).

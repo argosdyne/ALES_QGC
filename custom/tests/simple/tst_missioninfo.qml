@@ -406,4 +406,17 @@ TestCase {
         compare(MissionInfo.gimbalCommandFor({ apmFirmware: false, multiRotor: true }), 205)
         compare(MissionInfo.gimbalCommandFor(null), 205)
     }
+
+    // S39 result of a send with a failed part (review 2026-12-09 (7)): a step the app skipped (manager busy) is "not
+    // sent", but a part the drone refused keeps its own text; one flag for the whole send hid a refused fence
+    function test_send_part_failed() {
+        compare(MissionInfo.sendPartFailed(false, false, false, false), "")
+        compare(MissionInfo.sendPartFailed(true, false, false, false), "fence")
+        compare(MissionInfo.sendPartFailed(false, true, false, false), "rally")
+        compare(MissionInfo.sendPartFailed(true, false, true, false), "skipped")
+        compare(MissionInfo.sendPartFailed(false, true, false, true), "skipped")
+        compare(MissionInfo.sendPartFailed(true, true, true, true), "skipped")
+        compare(MissionInfo.sendPartFailed(true, true, false, true), "fence")     // fence refused, rally skipped
+        compare(MissionInfo.sendPartFailed(true, true, true, false), "skipped")   // fence skipped: not sent first
+    }
 }

@@ -1546,6 +1546,22 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>Das letzte Senden von Geofence oder Sammelpunkten wurde nicht abgeschlossen: Was die Drohne jetzt hat, ist unbekannt. Senden überträgt die dieses Plans (%1 Bereiche, %2 Sammelpunkte); tippe auf die Zeile, um stattdessen die der Drohne zu lesen.</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>Der Geofence der Drohne konnte nicht gelesen werden: Senden würde ihn durch einen leeren Geofence ersetzen. Zeile antippen, um den Geofence erneut zu lesen; die Sammelpunkte dieses Plans bleiben unverändert.</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>Die Sammelpunkte der Drohne konnten nicht gelesen werden: Senden würde sie durch eine leere Liste ersetzen. Zeile antippen, um sie erneut zu lesen; der Geofence dieses Plans bleibt unverändert.</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>Das Senden hat nicht begonnen: keine Verbindung zu einer Drohne, die einen Plan annimmt. Verbindung prüfen und erneut senden.</translation>
+    </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>Die Mission wurde gesendet, aber die App war mit Geofence oder Sammelpunkten der Drohne beschäftigt, daher wurden diese nicht gesendet. Erneut senden.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

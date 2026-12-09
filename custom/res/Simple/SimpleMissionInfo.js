@@ -388,3 +388,14 @@ function overLimitTexts(value, limit) {
 function iconFor(kind) {
     return kind === "lidar" ? "lidar" : kind === "area" ? "grid" : kind === "waypoint" ? "pin" : kind === "corridor" ? "corridor" : kind === "structure" ? "structure" : "folder"
 }
+
+// S39: which part of a plan send failed, from sendPlanComplete and PlanMasterController.lastSendFenceSkipped() /
+// lastSendRallySkipped(): "" all sent, "fence" / "rally" refused by the drone, "skipped" a step the app could not start
+// (its manager was busy) so that part was not sent. The fence goes first: a skipped fence says "not sent" (send
+// again shows a rally refusal, if any); a refused fence keeps its own text even if the rally step was skipped (one
+// flag for the whole send hid it; review 2026-12-09 (7)).
+function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
+    if (fenceError) return fenceSkipped ? "skipped" : "fence"
+    if (rallyError) return rallySkipped ? "skipped" : "rally"
+    return ""
+}

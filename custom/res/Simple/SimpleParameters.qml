@@ -175,14 +175,8 @@ Rectangle {
             // The confirm names both values the way the page shows them (code review 10 high re-run H8): display units,
             // a raw value (reset to reference) converted like SimpleReference.text, a choice by its name.
             function _withUnits(f, shown) { return f.units !== "" ? shown + " " + f.units : shown }
-            // a list value by its name; a value that is not one of the choices by its number. Not through enumIndex /
-            // enumStringValue: for a value off the list the core adds an "Unknown: n" choice to the parameter
-            // (review 2026-12-09 (2))
-            function _enumIndexOf(f, v) {
-                var i = f.enumValues.indexOf(v)
-                for (var k = 0; i < 0 && k < f.enumValues.length; k++) if (Number(f.enumValues[k]) === Number(v)) i = k
-                return i
-            }
+            // a list value by its name; a value that is not one of the choices by its number (SimpleReference.enumIndexOf)
+            function _enumIndexOf(f, v) { return SimpleReference.enumIndexOf(f, v) }
             function _currentText(f) {
                 if (f.enumStrings.length > 0 && f.bitmaskStrings.length === 0) {
                     var i = _enumIndexOf(f, f.rawValue)

@@ -250,9 +250,10 @@ void GeoFenceManager::sendToVehicle(const QGeoCoordinate&   breachReturn,
     writeMissionItems(fenceItems);
 
 
-    MultiVehicleManager* manager = qgcApp()->toolbox()->multiVehicleManager();
-    if(manager){
-        if(manager->activeVehicle()->firmwareType() != MAV_AUTOPILOT_ARDUPILOTMEGA) {
+    // The fence's own vehicle, not the active one: a send-only controller (Vehicle::sendPlan) sends to its vehicle
+    // whether it is active or not, and activeVehicle() is null when no vehicle is active (crash)
+    {
+        if(_vehicle->firmwareType() != MAV_AUTOPILOT_ARDUPILOTMEGA) {
             qInfo() << "This is PX4";
 
             ParameterManager* pm = _vehicle->parameterManager();

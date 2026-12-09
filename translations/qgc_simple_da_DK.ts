@@ -1546,6 +1546,22 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>Den sidste afsendelse af hegn eller samlepunkter blev ikke færdig: det vides ikke, hvad dronen har nu. Send lægger planens ind (%1 områder, %2 samlepunkter); tryk på rækken for i stedet at læse dronens.</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>Dronens hegn kunne ikke læses: Send ville erstatte det med et tomt hegn. Tryk på rækken for at læse hegnet igen; planens samlepunkter forbliver som de er.</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>Dronens samlepunkter kunne ikke læses: Send ville erstatte dem med en tom liste. Tryk på rækken for at læse dem igen; planens hegn forbliver som det er.</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>Afsendelsen startede ikke: ingen forbindelse til en drone, der tager imod en plan. Kontrollér forbindelsen, og send igen.</translation>
+    </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>Missionen blev sendt, men appen var optaget af dronens hegn eller samlepunkter, så de blev ikke sendt. Send igen.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

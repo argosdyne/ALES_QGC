@@ -167,6 +167,7 @@ private:
     Vehicle*            _managerVehicle =               nullptr;
     GeoFenceManager*    _geoFenceManager =              nullptr;
     bool                _dirty =                        false;
+    bool                _ownSend =                      false;  ///< this controller's sendToVehicle is running
     QmlObjectListModel  _polygons;
     QmlObjectListModel  _circles;
     QGeoCoordinate      _breachReturnPoint;

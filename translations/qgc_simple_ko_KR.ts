@@ -1545,6 +1545,22 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>마지막 펜스·집결점 전송이 끝나지 않았습니다: 지금 드론에 무엇이 있는지 알 수 없습니다. 보내면 이 계획의 것(구역 %1개, 집결점 %2개)이 들어갑니다. 드론의 것을 읽으려면 행을 누르세요.</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>드론의 펜스를 읽지 못했습니다. 지금 보내면 빈 펜스로 바뀝니다. 이 줄을 눌러 펜스를 다시 읽으세요. 이 계획의 집결점은 그대로 둡니다.</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>드론의 집결점을 읽지 못했습니다. 지금 보내면 빈 목록으로 바뀝니다. 이 줄을 눌러 다시 읽으세요. 이 계획의 펜스는 그대로 둡니다.</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>전송이 시작되지 않았습니다: 계획을 받을 수 있는 드론 링크가 없습니다. 링크를 확인하고 다시 보내세요.</translation>
+    </message>
+    <message>
+        <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
+        <translation>미션은 보냈지만 앱이 드론의 펜스·집결점 작업 중이어서 펜스·집결점은 보내지 못했습니다. 다시 보내세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

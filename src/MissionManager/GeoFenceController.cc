@@ -179,6 +179,7 @@ void GeoFenceController::setBreachReturnPoint(const QGeoCoordinate& breachReturn
 
 void GeoFenceController::_managerVehicleChanged(Vehicle* managerVehicle)
 {
+    _ownSend = false;   // a send to the vehicle before never reports here
     if (_managerVehicle) {
         _geoFenceManager->disconnect(this);
         _managerVehicle->disconnect(this);
@@ -352,8 +353,11 @@ void GeoFenceController::sendToVehicle(void)
         qCWarning(GeoFenceControllerLog) << "GeoFenceController::sendToVehicle called while syncInProgress";
     } else {
         qCDebug(GeoFenceControllerLog) << "GeoFenceController::sendToVehicle";
-        _geoFenceManager->sendToVehicle(_breachReturnPoint, _polygons, _circles);
+        // Before the send, as RallyPointController does: a fence the manager refuses at once can end the whole plan
+        // send in this call, and the dirty flag a failed send sets again must not be cleared after it.
         setDirty(false);
+        _ownSend = true;
+        _geoFenceManager->sendToVehicle(_breachReturnPoint, _polygons, _circles);
     }
 }
 
@@ -448,6 +452,14 @@ void GeoFenceController::_managerLoadComplete(void)
 
 void GeoFenceController::_managerSendComplete(bool error)
 {
+    // This controller's own send that failed (refused, also at once by the manager): its fence is not on the vehicle,
+    // so it is dirty again. The manager is shared: another controller's result changes nothing here.
+    if (_ownSend) {
+        _ownSend = false;
+        if (error) {
+            setDirty(true);
+        }
+    }
     emit fenceSendComplete(error);
     // Fly view always reloads on manager sendComplete
     if (!error && _flyView) {
