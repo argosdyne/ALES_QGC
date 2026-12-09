@@ -200,6 +200,23 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+
+> **다시 시작할 때 (2026-12-09 밤 정리)**
+> - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
+> - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
+>   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
+> - **다음 작업: "바로 할 일" 3 = H10·H11 (사용자에게 시작 확인 후).** 상세 `aqgc-build/reviews/code-review-max-2026-12-08-round10/high-rerun-2026-12-08.md` 17–18행.
+>   - H10 `custom/res/Simple/SimpleTetherCard.qml:334`: 스테이션을 감시하지 않을 때 "켜짐 · 0 W 공급"이 빨강(원 지적 #23).
+>   - H11 `custom/res/Simple/SimpleMissionEditor.qml:349`: 집결점 높이 SStepper가 편집 뒤 바인딩이 끊김, 5 m 미만이 5로 보임
+>     (CLAUDE.md Gotcha: S* 스테퍼는 편집하면 바인딩이 끊김 → 대상이 바뀌면 Loader로 다시 만들기).
+>   - 그다음: 아래 백로그(P9·N12·N13·N14) 또는 round 10 백로그(`backlog.json`, 그룹 4 서명·드론 식별부터) — 사용자 결정.
+> - 작업 순서(이번 세션에서 쓴 것): 실패 시험 먼저(`test1.bat <파일>`, PowerShell `cmd /c`) → 수정 → `build_rel.bat > rbuild.log` →
+>   `tests.bat`(387) → `python custom/tests/simple/static_checks.py` → (core 변경이면) SITL → 주제별 커밋(core는 "Core:" 별도, 읽기 전용
+>   accessor는 자기 커밋) → handoff 갱신 → 사용자 확인 후 push → `/code-review high <base>..HEAD`.
+> - SITL S39 전송 확인 절차: `rallytest.ps1 setup` → 20 s → `rallytest.ps1 app`을 **Start-Process로 따로** 실행(`start` 하위 명령은
+>   앱의 표준 출력을 물고 멈춤) → 30 s → `ui.ps1 pin 1280 764` → 25 s → 탭 (36,222) 미션 → (700,195) 영역 매핑 →
+>   (1182,619) 다음 → (1182,636) 드론으로 보내기 → `ui.ps1 shot` → 로그 `runs/rally_20261209/app<n>.log` → `rallytest.ps1 restore`
+>   ("restored, hash ok" 확인). 화면 좌표는 클라이언트 1400 × 700 기준.
 - **2026-12-09 (밤 5, 최신): `/code-review high 0fc8c0614..HEAD`(리뷰 8) = important 0 → 전송 결과 처리 영역 마무리(합의).**
   - P8만 수정(사용자 결정): `GeoFenceManager::sendToVehicle`이 활성 기체 대신 자기 기체의 펌웨어를 읽음(활성 기체 없으면 null 종료),
     core 커밋 1개(로컬, push 전). tests.bat 387/387, Release 빌드, SITL S39 전송 "전송 완료", ini 복원 OK.
