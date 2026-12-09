@@ -77,22 +77,26 @@ QtObject {
     // S60 confirm: the index of a list value v in fact.enumValues, -1 when it is not one of the choices. Not through
     // enumIndex / enumStringValue: for a value off the list the core adds an "Unknown: n" choice to the parameter
     // (review 2026-12-09 (2)). The S60 row asks the core for its enumIndex first, so such a choice may already be in the
-    // list: it is no name of the value (review 2026-12-09 (3)). It is told by its form "<word>: <its own value>", not by
-    // the current translation: the core wrote it in the language of that moment (review 2026-12-09 (4)).
+    // list: it is no name of the value (review 2026-12-09 (3)). It is told by its form, not by the current translation
+    // (the core wrote it in the language of that moment; review 2026-12-09 (4)): "<word>: <its own value>" with no
+    // digit before the colon, and only in the run of such choices at the end of the list (the core appends them), so a
+    // real label such as "Ratio 1:1" stays a name (review 2026-12-09 (5)).
     // Values match within 1e-6 like the core's enumIndex (a float parameter is not exactly its listed value; review
     // 2026-12-09 (4), pre-existing). The lists are copies per read: read once.
     function enumIndexOf(fact, v) {
         var vals = fact.enumValues, strs = fact.enumStrings
         var want = Number(v)
         function same(a) { return a === v || Math.abs(Number(a) - want) < 1e-6 }
-        function unknown(k) {
+        function unknownForm(k) {
             var t = String(strs[k] === undefined ? "" : strs[k])
             var c = Math.max(t.lastIndexOf(":"), t.lastIndexOf("："))
-            if (c <= 0) return false
+            if (c <= 0 || /[0-9]/.test(t.slice(0, c))) return false
             var n = t.slice(c + 1).trim()
             return n !== "" && !isNaN(Number(n)) && Math.abs(Number(n) - Number(vals[k])) < 1e-6
         }
-        for (var k = 0; k < vals.length; k++) if (same(vals[k]) && !unknown(k)) return k
+        var tail = vals.length
+        while (tail > 0 && unknownForm(tail - 1)) tail--
+        for (var k = 0; k < vals.length; k++) if (same(vals[k]) && k < tail) return k
         return -1
     }
 

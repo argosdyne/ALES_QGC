@@ -49,6 +49,15 @@ Item {
             compare(SimpleReference.enumIndexOf(enumFact(["Off", "On", "未知：7"], [0, 1, 7]), 7), -1)
             compare(SimpleReference.enumIndexOf(enumFact(["Off", "Mode: 2"], [0, 1]), 1), 1)   // a label with a colon
         }
+        // review 2026-12-09 (5) nit: a real label that ends in ":<its value>" is a name; the core's choices are only at
+        // the end of the list and have no digit before the colon
+        function test_enumIndexOfRealColonLabel() {
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "Ratio 1:1", "High"], [0, 1, 2]), 1), 1)
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "Ratio 1:1"], [0, 1]), 1), 1)
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "Mode:1", "On"], [0, 1, 2]), 1), 1)    // not at the end
+            // two values off the list, added one after the other
+            compare(SimpleReference.enumIndexOf(enumFact(["Off", "On", "Unknown: 7", "Unknown: 9"], [0, 1, 7, 9]), 7), -1)
+        }
         // review 2026-12-09 (4), pre-existing: a float parameter is not exactly its listed value (core: within 1e-6)
         function test_enumIndexOfFloat() {
             var f = enumFact(["Low", "High"], [0.1, 0.5])
