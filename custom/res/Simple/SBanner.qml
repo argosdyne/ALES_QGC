@@ -14,6 +14,8 @@ Rectangle {
     property var    actions:    []      // several choices (S36 obstacle: Go around · Return home · Hold here); mainIndex = the main one
     property int    mainIndex:  0       // which of `actions` is the main button (filled); the others are outlined
     property string holdText:   ""      // hold-to-run action left of the button (S102: hold to stop the LiDAR)
+    property bool   tinted:     true    // false: dark panel without the status tint (Figma v1.2 S34 pause banner)
+    property bool   runAction:  false   // the action is the screen's run button: filled green (Figma S34 "Resume mission")
     signal action()
     signal held()
     signal actionAt(int index)
@@ -60,7 +62,7 @@ Rectangle {
     border.width: SimpleTheme.px(2); border.color: _c
     readonly property color _fg: SimpleTheme.textPrimary
 
-    Rectangle { anchors.fill: parent; radius: parent.radius; color: SimpleTheme.tint(bn._c) }
+    Rectangle { visible: bn.tinted; anchors.fill: parent; radius: parent.radius; color: SimpleTheme.tint(bn._c) }
     MouseArea { anchors.fill: parent }
     SIcon {
         id: ic
@@ -101,8 +103,10 @@ Rectangle {
         anchors.verticalCenterOffset: bn._stack ? (parent.height - SimpleTheme.px(80)) / 2 - SimpleTheme.px(16) : 0
         designHeight: 80
         // danger: light red + red border + red text; warn: the main button filled orange with dark text; info / ok: secondary
-        fillColor: bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
-        textColor: bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
+        fillColor: bn.runAction ? SimpleTheme.brandGreen
+                 : bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
+        textColor: bn.runAction ? SimpleTheme.textOnAccent
+                 : bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
         border.width: bn.level === "danger" ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
         text: bn.actionText
         textSize: 26

@@ -948,11 +948,12 @@ Item {
                      : vs.landing ? qsTr("Pause stops the drone in place.") : qsTr("Pause stops the drone in place. Land lands here.")]
                     .filter(function(t) { return t !== "" }).join(" · ")
         }
+        // Figma v1.2 S34: dark banner, orange border and pause icon, one line, green "Resume mission" (the run button)
         SBanner {
             visible: vs.paused
-            level: "info"; icon: "pause"
+            level: "warn"; icon: "pause"; tinted: false; runAction: true
             title: qsTr("Paused — holding position")
-            detail: fly._canResume ? qsTr("Mission paused. Resume continues from the current waypoint.")
+            detail: fly._canResume ? ""
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
                   : qsTr("Use Return home or Land, or change the flight mode.")
             actionText: fly._canResume ? qsTr("Resume mission") : ""
