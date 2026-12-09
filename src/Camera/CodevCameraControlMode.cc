@@ -191,6 +191,13 @@ void CodevCameraControl::_restartVideoPipeline()
     if (videoManager->recording()) {
         return;
     }
+    // Do not tear down a pipeline that is still delivering frames. Repeated stop/start of the
+    // shared GL video sink on every photo/video toggle can leave the surface black until app
+    // restart. A stream that really dies is restarted by the receiver watchdog / onStopComplete.
+    if (videoManager->decoding()) {
+        qCDebug(CodevCameraLog) << "Skip video pipeline restart: stream still decoding";
+        return;
+    }
 
     qCDebug(CodevCameraLog) << "Restarting video pipeline (RTSP/GStreamer reset)";
     videoManager->restartVideo(0);

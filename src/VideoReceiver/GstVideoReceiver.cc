@@ -1181,7 +1181,10 @@ GstVideoReceiver::_watchdog(void)
             stop();
         }
 
-        if (_decoding && !_removingDecoder) {
+        // Guard on the attached sink, not _decoding: _decoding only turns true on the first
+        // decoded frame, so a decoder that never outputs after a camera mode switch (source
+        // RTP still flowing) would otherwise never time out and the view stays black.
+        if (_videoSink != nullptr && _streaming && !_removingDecoder) {
             if (_lastVideoFrameTime == 0) {
                 _lastVideoFrameTime = now;
             }
