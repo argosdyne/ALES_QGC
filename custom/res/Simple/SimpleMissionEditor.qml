@@ -347,9 +347,10 @@ Item {
                             id: rallyAlt
                             anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(8)
                             readonly property var _rp: object
-                            value: isFinite(parent._altM) ? Math.round(SimpleTheme.toV(parent._altM)) : 0
-                            step: SimpleTheme.vStep(5)
-                            from: Math.round(SimpleTheme.toV(5)); to: Math.max(from, Math.floor(SimpleTheme.toV(me.maxAlt)))
+                            // the real height, not rounded: 4.6 m must not look like the 5 m minimum (high re-run H11)
+                            value: isFinite(parent._altM) ? SimpleTheme.toV(parent._altM) : 0
+                            step: SimpleTheme.vStep(5); snapToStep: true
+                            from: Math.ceil(SimpleTheme.toV(5)); to: Math.max(from, Math.floor(SimpleTheme.toV(me.maxAlt)))
                             unit: SimpleTheme.vUnit()
                             onEdited: {
                                 if (!_rp) return

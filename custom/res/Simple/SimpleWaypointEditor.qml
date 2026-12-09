@@ -333,8 +333,10 @@ Item {
                 SText { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Height"); size: 24; color: SimpleTheme.textSecondary }
                 SStepper {
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    value: we.selected ? Math.round(SimpleTheme.toV(Number(we.selected.altitude.rawValue))) : 0
-                    from: Math.ceil(SimpleTheme.toV(5)); to: Math.floor(SimpleTheme.toV(we.maxAlt)); step: SimpleTheme.vStep(5); unit: SimpleTheme.vUnit()
+                    // the real height, not rounded (same as the rally height, high re-run H11)
+                    value: we.selected ? SimpleTheme.toV(Number(we.selected.altitude.rawValue)) : 0
+                    from: Math.ceil(SimpleTheme.toV(5)); to: Math.floor(SimpleTheme.toV(we.maxAlt)); step: SimpleTheme.vStep(5); snapToStep: true
+                    unit: SimpleTheme.vUnit()
                     onEdited: we.selected.altitude.rawValue = SimpleTheme.fromV(value)
                 }
             }

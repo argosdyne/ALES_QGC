@@ -75,6 +75,28 @@ TestCase {
         }
     }
 
+    // a value outside the range is never shown as the bound (high re-run H11: 4.6 m shown as "5", 120.4 m as "120")
+    function test_stepper_out_of_range_value_not_shown_as_bound() {
+        var st = createTemporaryObject(stepperComp, root, { value: 4.6, from: 5, to: 120, step: 5 })
+        compare(st.shownText, "4.6")
+        st.value = 120.4;  compare(st.shownText, "120.4")
+        st.value = 4.96;   compare(st.shownText, "4.96")
+        st.value = 3;      compare(st.shownText, "3")
+        st.value = 30;     compare(st.shownText, "30")
+        st.value = 29.9999999; compare(st.shownText, "30", "inside the range: whole number as before")
+    }
+    // snapToStep: + / - go to the next step mark (4.6 -> 5 not 9.6, 120.4 -> 120 not 115.4)
+    function test_stepper_snap_to_step() {
+        var st = createTemporaryObject(stepperComp, root, { value: 4.6, from: 5, to: 120, step: 5, snapToStep: true })
+        var minus = st.children[0], plus = st.children[2]
+        mouseClick(plus);  compare(st.value, 5)
+        mouseClick(plus);  compare(st.value, 10)
+        st.value = 120.4;  mouseClick(minus); compare(st.value, 120)
+        st.value = 29.9999999; mouseClick(plus); compare(st.value, 35, "float noise does not eat a press")
+        st.value = 30.0000001; mouseClick(minus); compare(st.value, 25)
+        st.value = 17; mouseClick(minus); compare(st.value, 15)
+    }
+
     // ---- SSlideConfirm
     function test_slide_full_confirms() {
         var sl = createTemporaryObject(slideComp, root, { y: 100 })

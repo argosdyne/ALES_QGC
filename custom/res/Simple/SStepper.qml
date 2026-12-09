@@ -11,6 +11,16 @@ Row {
     property int    decimals: 0
     property string unit:   ""
     property bool   enabled_: true
+    // + / - go to the next multiple of `step` (4.6 -> 5, 120.4 -> 120) instead of adding `step` to an off-step value
+    property bool   snapToStep: false
+    // the number on screen: a value outside from..to is never rounded onto the bound (4.6 shown as "5" next to a
+    // 5 m minimum, 120.4 as "120" next to a red "above the limit 120"; high re-run H11)
+    readonly property string shownText: {
+        var d = decimals, t = value.toFixed(d)
+        var bound = value < from - 1e-6 ? from : value > to + 1e-6 ? to : NaN
+        while (isFinite(bound) && d < decimals + 2 && Number(t) === bound) t = value.toFixed(++d)
+        return t
+    }
     signal edited(real value)
 
     spacing: SimpleTheme.px(8)
@@ -25,7 +35,14 @@ Row {
         if (v !== value) edited(v)
     }
 
-    SRoundIconButton { icon: "minus"; enabled_: st.enabled_ && st.value > st.from; onClicked: st._set(st.value - st.step) }
+    // one press of - (dir -1) or + (dir 1)
+    function _press(dir) {
+        if (!snapToStep || !(step > 0)) { _set(value + dir * step); return }
+        var g = value / step          // 1e-6: float noise (29.9999999) must not swallow a press
+        _set((dir > 0 ? Math.floor(g + 1e-6) + 1 : Math.ceil(g - 1e-6) - 1) * step)
+    }
+
+    SRoundIconButton { icon: "minus"; enabled_: st.enabled_ && st.value > st.from; onClicked: st._press(-1) }
     Item {
         width:  SimpleTheme.px(140)
         height: SimpleTheme.px(80)
@@ -33,9 +50,9 @@ Row {
         Row {
             anchors.centerIn: parent
             spacing: SimpleTheme.px(6)
-            SText { id: valueText; text: st.value.toFixed(st.decimals); size: 34; bold: true }
+            SText { id: valueText; text: st.shownText; size: 34; bold: true }
             SText { text: st.unit; size: 22; color: SimpleTheme.textSecondary; anchors.baseline: valueText.baseline }
         }
     }
-    SRoundIconButton { icon: "plus"; enabled_: st.enabled_ && st.value < st.to; onClicked: st._set(st.value + st.step) }
+    SRoundIconButton { icon: "plus"; enabled_: st.enabled_ && st.value < st.to; onClicked: st._press(1) }
 }
