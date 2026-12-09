@@ -265,7 +265,14 @@
   - 실기(시흥, 지면 ~10 m, 경로 60 m)에서 S39 "지면 여유" 빨강 + 지도의 마지막 구간(5→1) 빨강: RTL 뒤 귀환 구간을 core가 마지막 지점에서
     **홈 지면까지 내려가는 직선**(Generic, 착륙 10 m 예외 없음)으로 만듦 → 지도 지형이 드론 GPS 홈 고도보다 몇 m 높으면 "지면 아래".
     ArduCopter RTL은 현재 높이 이상 유지 후 홈에서 수직 하강 → 귀환 구간을 마지막 지점 높이로 수평(core MissionController, 양쪽 모드).
-  - 다음: 사용자가 주는 다음 버그 번호, 다 고친 뒤 기기 확인 → push·PR.
+  - 2026-12-09 기기(SITL, 서명 APK eb083a8db) 확인: S39 가까운 경로 "지면 여유" 초록, 행 테두리·보내기 버튼 겹침 없음, 전송 OK.
+    #40944 속도 변경: Auto에서는 꺼짐(classic showChangeSpeed), Guided에서 3.0 m/s 적용 → Go here 2.9 m/s 유지. 단, Guided 진입 직후
+    Go here 전에 적용한 값은 첫 Go here에서 WPNAV_SPEED로 돌아감(추정), 적용한 속도가 RTL에도 남음(3.0 m/s 귀환). Guided/Auto만
+    켜는 수정(eede3b391)은 사용자가 되돌림(2026-12-09: 모드별 정확한 정의 필요, 조종기 모드 Loiter/PosHold/AltHold는 DO_CHANGE_SPEED 거부).
+  - Figma v1.2(PNG 내보내기, Figma MCP는 View 시트 호출 한도) ↔ 앱 화면 비교: Fly·Plan 끝, Settings·Vehicle setup 진행 중. 결과는
+    로컬 scratchpad(이 PR 뒤 수정 목록으로 정리 예정). 주요: S31 HUD 탭이 지도로 통과(Go here 메뉴), S29 알림 카드·탭 없음, S08 중복도
+    숨김(Manual 카메라), S39 목록이 스크롤된 채 열림, S80 목록 4.5행·"secs", S23 새 점 50 m 고정(S107 기본 높이 무시).
+  - 사용자 결정 2026-12-09: 지금까지 커밋으로 PR(→ feature/simple-ui-v1.2) 먼저, merge 뒤 비교 결과 수정 이어서.
 - **2026-12-08 (2): code-review 8차(max, Fail 15건) 전부 + 잘린 10건 중 9건 수정, 로컬 커밋(push 전).** 현재 시험 빌드는 여전히 태그
   `simple_ui_v1_2026120801`(`40a394b8f`, CI 성공). 결과 파일: `aqgc-build/reviews/code-review-max-2026-12-08-round8/round8.md`.
   - 8차 15건(`38ef66e9f`..`8b590b334`, 한 건 한 커밋; #8·#11, #1·#2·#15는 한 커밋): #12 S39 드론 연결 시 드론 홈만(없으면 주황, 내 V5-b 회귀),

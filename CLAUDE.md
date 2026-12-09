@@ -595,5 +595,8 @@ Reply to the user in Korean unless they write in English.
    Already done, no change: #40943 map provider choice (6757fd0e8, S46), #40945 S03 stepper / presets out of sync (v1.2 S03 has
    no stepper, 16cfbc693). #40944 (user: in this branch) core APMFirmwarePlugin had no multirotor speed support, so S78 Change
    speed was always off: WPNAV_SPEED limit / max and DO_CHANGE_SPEED ground speed (81968d888, built, not SITL-flown).
+   2026-12-09: S39 ground fix and change speed in Guided checked on SITL (signed APK eb083a8db). The Guided/Auto-only change-speed
+   rule was reverted (user: needs an exact per-mode definition; the applied speed also stays for RTL). User: open the PR for these
+   commits first, then fix the Figma v1.2 vs app findings after the merge.
    #40947 S39 battery = product flight time (user): `SimpleReference.flightTimeMin` 59 (catalogue AQUILA max without payload),
    usable = x (100 - batteryPercentRemainingAnnounce) %, ArduPilot multirotor only; not estimated = orange (afc2cc31f).
