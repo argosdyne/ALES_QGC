@@ -336,6 +336,7 @@ private:
     void _holdZoomStepTick();
     bool _qgcJoystickControlsCamera() const;
     void _markUserModeIntent(CameraMode mode);
+    bool _isR3Camera();
     bool _shouldIgnoreStaleModeReport(CameraMode reported) const;
 
     enum class PendingRcAction {
@@ -408,6 +409,7 @@ private:
     bool _holdZoomAllowDigital{false};
     CameraMode _userModeIntent{CAM_MODE_UNDEFINED};
     QElapsedTimer _userModeIntentTimer;
+    QElapsedTimer _sonyModeSwitchTimer;
 
     bool _modeSwitchPending{false};
     CameraMode _pendingCameraMode{CAM_MODE_PHOTO};

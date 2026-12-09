@@ -883,10 +883,43 @@ void CodevCameraControl::gimbalControlInImage(QPointF point)
         -1);                            // Custom offset Roll,Pitch,Yaw
 }
 
+// Sony only: each photo/video switch makes the camera re-send its stream headers and the Android
+// HW decoder is rebuilt mid-stream (~1 s). Rapid toggling overlaps those rebuilds, which can leave
+// the Mali GL state with an invalid framebuffer (flicker / black). Ignore a new switch while the
+// previous one is still settling. R3 is not affected and keeps switching immediately.
+// Intentional and Sony only: a switch (UI or RC button) inside this window is dropped on purpose,
+// together with any RC photo/record request tied to it. This only spaces out Sony switches so the
+// #195 pipeline restarts cannot stack; the black/flicker itself is a Sony firmware issue (stream
+// dropped / headers re-sent on mode switch) tracked on the camera side, not fixed in QGC.
+static constexpr qint64 kSonyModeSwitchLockMs = 1500;
+
+bool CodevCameraControl::_isR3Camera()
+{
+    return _isR3CameraModel(modelName());
+}
+
+static bool _sonyModeSwitchLocked(const QString& modelName, const QString& vendorName, const QElapsedTimer& lastSwitch)
+{
+    if (!_isNonZoomCodevCamera(modelName, vendorName)) {
+        return false;
+    }
+    return lastSwitch.isValid() && lastSwitch.elapsed() < kSonyModeSwitchLockMs;
+}
+
 void CodevCameraControl::setVideoMode()
 {
     if(!_resetting && hasModes()) {
         qCDebug(CodevCameraLog) << "setVideoMode()";
+        if (cameraMode() != CAM_MODE_VIDEO) {
+            if (_sonyModeSwitchLocked(modelName(), vendor(), _sonyModeSwitchTimer)) {
+                qCDebug(CodevCameraLog) << "setVideoMode() ignored: Sony mode switch still settling";
+                // Drop an RC photo/record request tied to this ignored switch so it cannot
+                // fire later on an unrelated mode change.
+                _cancelPendingRcAction();
+                return;
+            }
+            _sonyModeSwitchTimer.restart();
+        }
         Fact* pMode = mode();
         if(pMode) {
             if(cameraMode() != CAM_MODE_VIDEO) {
@@ -927,6 +960,16 @@ void CodevCameraControl::setPhotoMode()
 {
     if(!_resetting && hasModes()) {
         qCDebug(CodevCameraLog) << "setPhotoMode()";
+        if (cameraMode() != CAM_MODE_PHOTO) {
+            if (_sonyModeSwitchLocked(modelName(), vendor(), _sonyModeSwitchTimer)) {
+                qCDebug(CodevCameraLog) << "setPhotoMode() ignored: Sony mode switch still settling";
+                // Drop an RC photo/record request tied to this ignored switch so it cannot
+                // fire later on an unrelated mode change.
+                _cancelPendingRcAction();
+                return;
+            }
+            _sonyModeSwitchTimer.restart();
+        }
         Fact* pMode = mode();
         if(pMode) {
             if(cameraMode() != CAM_MODE_PHOTO) {

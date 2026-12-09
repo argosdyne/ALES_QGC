@@ -1181,14 +1181,7 @@ GstVideoReceiver::_watchdog(void)
             stop();
         }
 
-        // Guard on the attached sink, not _decoding: _decoding only turns true on the first
-        // decoded frame, so a decoder that never outputs after a camera mode switch (source
-        // RTP still flowing) would otherwise never time out and the view stays black.
-        // Known trade-off: a stream that never decodes (e.g. _addDecoder() fails, unsupported
-        // codec) is now restarted every 2*_timeout s with back-off, which also ends an active
-        // local recording. Accepted: the view is black in that state anyway, and the old
-        // _decoding guard left it black until app restart.
-        if (_videoSink != nullptr && _streaming && !_removingDecoder) {
+        if (_decoding && !_removingDecoder) {
             if (_lastVideoFrameTime == 0) {
                 _lastVideoFrameTime = now;
             }
