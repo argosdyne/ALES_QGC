@@ -7,11 +7,13 @@ import "."
 Rectangle {
     id: tg
     property bool checked: false
+    // track when off: set a darker one on a surfaceControl background, where the default track disappears (bug #41535)
+    property color offColor: SimpleTheme.surfaceControl
     signal toggled(bool checked)
     width:  SimpleTheme.px(104)
     height: SimpleTheme.px(56)
     radius: height / 2
-    color:  checked ? SimpleTheme.brandGreen : SimpleTheme.surfaceControl
+    color:  checked ? SimpleTheme.brandGreen : offColor
     Rectangle {
         width: SimpleTheme.px(44); height: width; radius: width / 2
         y: SimpleTheme.px(6)

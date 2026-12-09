@@ -99,6 +99,7 @@ SSheet {
                     }
                     SToggle { id: t; objectName: "prearm_" + modelData.bit; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                               scale: 0.8; transformOrigin: Item.Right
+                              offColor: SimpleTheme.bgBase    // the list is surfaceControl: the default off track vanished (bug #41535)
                               checked: pa.isOn(modelData.bit); enabled: !pa.armed
                               onToggled: { pa.setItem(modelData.bit, checked) } }
                 }
