@@ -24,19 +24,22 @@ Rectangle {
     Component.onCompleted: _ask()
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
 
+    // power on but nothing delivered; watts are known only with station monitoring (powerOn alone is the app's own
+    // command state), same rule as the Payloads panel and the take-off check (high re-run H10)
+    readonly property bool _noWatts: _mon && !_st.noPower && _st.powerOn && !(_st.powerWatts > 0)
     function row(label, value, level) { return { l: label, v: value, c: level } }
     readonly property var rows: !_st ? [] : [
         row(qsTr("Cable out"), !_mon ? "—" : Number(_st.cableLength).toFixed(0) + " m" + (isFinite(lengthAlarm) ? " / " + qsTr("alarm %1 m").arg(Math.round(lengthAlarm)) : ""),
             isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : ""),
         row(qsTr("Tension"), !_mon ? "—" : _st.alarmActive ? qsTr("Alarm") : qsTr("Normal"), !_mon ? "" : _st.alarmActive ? "danger" : "ok"),
-        row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : _st.powerWatts > 0 ? qsTr("On") : qsTr("On · 0 W delivered"),
-            _st.noPower || (_st.powerOn && !(_st.powerWatts > 0)) ? "danger" : _st.powerOn ? "ok" : "warn"),
+        row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
+            _st.noPower || _noWatts ? "danger" : _st.powerOn ? "ok" : "warn"),
         row(qsTr("Backup battery"), isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + " %" + (/[1-9]/.test(vs.batteryTime) ? " · ≈ " + vs.batteryTime : ""),
             !isNaN(vs.batteryPct) && vs.batteryPct <= 15 ? "danger" : !isNaN(vs.batteryPct) && vs.batteryPct <= 30 ? "warn" : "ok"),
         row(qsTr("Power"), !_mon ? "—" : Math.round(_st.powerWatts).toString() + " W", ""),
         row(qsTr("Spool temperature"), !_mon ? "—" : Math.round(_st.spoolTemperature) + " °C", "")
     ]
-    readonly property string statusLevel: !_st ? "off" : _st.noPower || _st.alarmActive || _st.linkLost ? "danger"
+    readonly property string statusLevel: !_st ? "off" : _st.noPower || _st.alarmActive || _st.linkLost || _noWatts ? "danger"
                                         : isFinite(cableRatio) && cableRatio >= 0.9 ? "warn" : _mon ? "ok" : "off"
 
     width:  SimpleTheme.px(560)

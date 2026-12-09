@@ -38,6 +38,7 @@ Item {
         function setTorquePercent(v) { lastTorque = v }
         function setTorqueRemote(on) { torqueRemote = on; controlChanged() }
         function setPowerOn(on) {}
+        function readSettings() {}
     }
     QtObject {
         id: lidar
@@ -65,6 +66,8 @@ TestCase {
     when: windowShown
 
     Component { id: panelComp; SimplePayloadPanel { visible: false } }
+    Component { id: cardComp;  SimpleTetherCard { visible: false } }
+    QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80; property string batteryTime: "" }
     Component { id: holdComp;  SHoldButton { width: 300; holdMs: 300; text: "Hold" } }
     SignalSpy { id: spy }
 
@@ -126,6 +129,7 @@ TestCase {
         station.torqueRemote = false; station.torqueSetpointAvailable = false; station.torquePercent = 0
         station.appliedTorquePercent = 0; station.activeFrameVersion = "Extended V1"; station.lastTorque = -1
         station.hasMonitoring = true; station.connected = true; station.frameVersionDetected = true
+        station.powerOn = true; station.powerWatts = 1200
     }
     // #317: torque in 0–10 steps; the shown step is a reference (set value, else applied value on Extended V1)
     function test_tether_torque_steps_follow_set_value() {
@@ -170,6 +174,21 @@ TestCase {
         station.linkLost = true;  compare(p.tetherStatus().l, "danger")
         station.noPower = true;   compare(p.tetherStatus().t, "No power")
         station.noPower = false; station.linkLost = false; station.powerOn = true
+    }
+    // S11 card, ground power row (high re-run H10): watts are known only with station monitoring
+    function test_tether_card_ground_power_without_monitoring() {
+        resetStation(); station.powerOn = true; station.noPower = false; station.linkLost = false
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        station.hasMonitoring = false; station.powerWatts = 0
+        compare(c.rows[2].v, "On", "no watts without monitoring: not \"0 W delivered\"")
+        compare(c.rows[2].c, "ok")
+        station.hasMonitoring = true
+        compare(c.rows[2].v, "On · 0 W delivered")
+        compare(c.rows[2].c, "danger")
+        compare(c.statusLevel, "danger", "the card chip follows the 0 W row (panel / take-off rule)")
+        station.powerWatts = 1200
+        compare(c.rows[2].v, "On"); compare(c.statusLevel, "ok")
+        resetStation()
     }
     function test_lidar_refusal_reason_names_failing_check() {
         QGroundControl.corePlugin.settings.ysEnable.rawValue = true
