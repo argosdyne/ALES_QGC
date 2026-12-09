@@ -62,10 +62,17 @@ QtObject {
         var rawNow = Number(fact.rawValue), shown = Number(fact.value)
         var plain = fact.enumStrings.length > 0 || fact.bitmaskStrings.length > 0 || fact.units === ""
         if (plain) return String(r)
-        if (rawNow === 0 || !isFinite(rawNow) || !isFinite(shown)) return String(r)    // factor unknown: raw, no unit
-        if (rawNow === shown) return String(r) + " " + fact.units
-        var c = r * shown / rawNow
-        return String(Number(c.toFixed(Math.max(0, fact.decimalPlaces)))) + " " + fact.units
+        var c = cooked(fact, r)
+        return isNaN(c) ? String(r) : String(Number(c.toFixed(Math.max(0, fact.decimalPlaces)))) + " " + fact.units
+    }
+    // A raw (parameter unit) value in the fact's display unit, NaN when the conversion is not known. The app's unit
+    // conversions are factors, except °C -> °F (+32): a ratio of the current values gave a wrong °F value (review
+    // 2026-12-09). A current value of 0 shows no factor.
+    function cooked(fact, r) {
+        if (fact.units === "F") return r * 9 / 5 + 32
+        var rawNow = Number(fact.rawValue), shown = Number(fact.value)
+        if (rawNow === 0 || !isFinite(rawNow) || !isFinite(shown)) return NaN
+        return rawNow === shown ? r : r * shown / rawNow
     }
 
     // ARMING_CHECK (S84 / S75): the reference value is "normal". bitValues = fact.bitmaskValues (without 1 = All).

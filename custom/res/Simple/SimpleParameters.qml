@@ -175,7 +175,8 @@ Rectangle {
             // The confirm names both values the way the page shows them (code review 10 high re-run H8): display units,
             // a raw value (reset to reference) converted like SimpleReference.text, a choice by its name.
             function _withUnits(f, shown) { return f.units !== "" ? shown + " " + f.units : shown }
-            function _currentText(f) { return f.enumStrings.length > 0 && f.bitmaskStrings.length === 0 ? f.enumStringValue : _withUnits(f, f.valueString) }
+            // a list value by its name; a value that is not one of the choices by its number (review 2026-12-09)
+            function _currentText(f) { return f.enumStrings.length > 0 && f.bitmaskStrings.length === 0 && f.enumIndex >= 0 ? f.enumStringValue : _withUnits(f, f.valueString) }
             function _pendingText() {
                 var p = pending
                 if (!p || !p.fact) return ""
@@ -187,12 +188,13 @@ Rectangle {
                     return String(p.value)
                 }
                 if (p.raw) {
-                    var rawNow = Number(f.rawValue), shown = Number(f.value), r = Number(p.value)
+                    var r = Number(p.value)
                     if (f.units === "") return String(r)
-                    // factor unknown (a value of 0 shows no factor: 0 rad = 0 deg): the raw number without a display unit
-                    if (rawNow === 0 || !isFinite(rawNow) || !isFinite(shown)) return String(r) + " (" + f.name + ")"
-                    if (rawNow === shown) return _withUnits(f, String(r))
-                    return _withUnits(f, String(Number((r * shown / rawNow).toFixed(Math.max(0, f.decimalPlaces)))))
+                    // same conversion as the S60 row (SimpleReference.cooked); not known (current value 0: 0 rad = 0 deg):
+                    // the raw number with the parameter name, without a display unit
+                    var c = SimpleReference.cooked(f, r)
+                    if (isNaN(c)) return String(r) + " (" + f.name + ")"
+                    return _withUnits(f, String(Number(c.toFixed(Math.max(0, f.decimalPlaces)))))
                 }
                 return _withUnits(f, String(p.value))
             }
