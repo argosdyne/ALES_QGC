@@ -249,7 +249,10 @@ TestCase {
         compare(s.tetherLengthAlarm, 120, "the last value read for this station")
         st.stationPort = st.stationPort + 1             // another station: not its value
         verify(isNaN(s.tetherLengthAlarm))
+        st.stationSettings = { lengthAlarm: 0 }         // 0 is no value: not kept
+        verify(isNaN(s.tetherLengthAlarm))
         QGroundControl.corePlugin.elistairStationManager = null
+        s._tetherMem.lengthAlarms = "{}"                // keep the test settings file clean (review (14) nit)
     }
     function test_no_battery() {
         v.batteries.count = 0

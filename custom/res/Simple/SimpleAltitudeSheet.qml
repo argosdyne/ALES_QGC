@@ -31,6 +31,8 @@ SPanel {
     property real _lockCapM: NaN
     function _takeCap() { _lockCapM = climbBlockedText !== "" && isFinite(_nowM) ? _nowM : NaN }
     onClimbBlockedTextChanged: _takeCap()        // a lower cap lowers the chosen height (on_MaxDChanged)
+    // the drone was lowered clearly below the cap: the cap follows down (noise under 1 m does not; review (14))
+    on_NowMChanged: if (isFinite(_lockCapM) && isFinite(_nowM) && _nowM + 1 < _lockCapM) _lockCapM = _nowM
     readonly property real _maxM:  isFinite(_lockCapM) ? Math.min(_baseMaxM, _lockCapM) : _baseMaxM
     readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
     readonly property string _vu:  _units.appSettingsVerticalDistanceUnitsString

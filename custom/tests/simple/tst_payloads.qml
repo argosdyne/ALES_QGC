@@ -136,7 +136,7 @@ TestCase {
         station.torqueRemote = false; station.torqueSetpointAvailable = false; station.torquePercent = 0
         station.appliedTorquePercent = 0; station.activeFrameVersion = "Extended V1"; station.lastTorque = -1
         station.hasMonitoring = true; station.connected = true; station.frameVersionDetected = true
-        station.powerOn = true; station.powerWatts = 1200
+        station.powerOn = true; station.powerWatts = 1200; station.noPower = false; station.linkLost = false
         station.noReply = false; station.alarmActive = false; station.stationSettings = null; station.cableLength = 40.5
         cardVs.armed = false; cardVs.flying = false; cardVs.tetherLengthAlarm = NaN
     }
@@ -280,6 +280,27 @@ TestCase {
         compare(c.lengthAlarm, 100); compare(c.heightUpBlockKind, "cable"); compare(c.heightUpBlocked, true)
         station.connected = false; station.noReply = true
         compare(c.heightUpBlockKind, "silent")
+        resetStation()
+    }
+    // review 2026-12-10 (14) #1: a kept value never stops the card asking the station (another station at the same
+    // address, or a changed alarm); the live value wins. 0 = unknown. No reads the station refuses (no power, link lost).
+    function test_tether_card_live_alarm_wins_over_kept() {
+        resetStation(); station.stationSettings = null; station.powerWatts = 100; station.cableLength = 75
+        cardVs.tetherLengthAlarm = 150
+        var r0 = station.reads
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        compare(station.reads, r0 + 1, "asks although a value is kept")
+        compare(c.lengthAlarm, 150)
+        station.stationSettings = { lengthAlarm: 80 }
+        compare(c.lengthAlarm, 80, "live value wins"); compare(c.heightUpBlockKind, "cable")
+        station.stationSettings = { lengthAlarm: 0 }; cardVs.tetherLengthAlarm = NaN
+        verify(isNaN(c.lengthAlarm), "0 = unknown"); compare(c.rows[0].c, "warn")
+        station.stationSettings = null
+        var r1 = station.reads
+        station.noPower = true; station.connected = false; station.connected = true
+        compare(station.reads, r1, "no read while the station has no power")
+        station.noPower = false; station.linkLost = true; station.connected = false; station.connected = true
+        compare(station.reads, r1, "no read while the link is lost")
         resetStation()
     }
     // the telemetry bar shows no stale station values as current (review 2026-12-09 (11), pre_existing)

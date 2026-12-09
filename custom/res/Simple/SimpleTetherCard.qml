@@ -2,7 +2,8 @@
  * AQGC Simple UI — S11 tether card (tether profile, top right left of the camera rail).
  * Values from the SAFE-T station (ElistairStationManager) and the drone battery (backup battery):
  *   Cable out    cableLength; the station protocol has no maximum length, so the reference is the station's
- *                length alarm (stationSettings.lengthAlarm, read on every connect while missing) when known
+ *                length alarm (stationSettings.lengthAlarm, read on every connect until the station gives it;
+ *                until then the value SimpleVehicleState kept for this station address)
  *   Tension      SAFE-T alarm state (no tension value is reported)
  *   Ground power powerOn / noPower;  Power powerWatts;  Spool temperature spoolTemperature
  ****************************************************************************/
@@ -24,8 +25,9 @@ Rectangle {
     // why not confirmed, in the Payloads panel's words (tetherStatus)
     readonly property string _unconfirmedText: _st && (_st.connected || _st.noReply) ? qsTr("No reply") : qsTr("Not connected")
     // live value, else the one SimpleVehicleState kept for this station (not readable in flight; review 2026-12-09 (13))
-    readonly property real lengthAlarm: _st && _st.stationSettings && _st.stationSettings.lengthAlarm !== undefined ? Number(_st.stationSettings.lengthAlarm)
-                                      : vs && vs.tetherLengthAlarm > 0 ? Number(vs.tetherLengthAlarm) : NaN
+    // 0 or no value = unknown (review 2026-12-10 (14))
+    readonly property real _liveAlarm: _st && _st.stationSettings && Number(_st.stationSettings.lengthAlarm) > 0 ? Number(_st.stationSettings.lengthAlarm) : NaN
+    readonly property real lengthAlarm: isFinite(_liveAlarm) ? _liveAlarm : vs && vs.tetherLengthAlarm > 0 ? Number(vs.tetherLengthAlarm) : NaN
     // the cable lock (Height +) and the "Cable near its limit" banner keep the LAST KNOWN cable length: a station that
     // stops answering must not unlock a climb at the limit (review 2026-12-09 (11), important)
     readonly property real cableRatio: _mon && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
@@ -35,11 +37,14 @@ Rectangle {
     // only when the station allows a read (ElistairStationManager _settingsInterlockReason): on the ground, motors off,
     // up to 200 W, Extended V1 frames; never for a card of another profile (review 2026-12-09 (13))
     readonly property bool _canRead: !!_st && !!vs && vs.tethered && !vs.armed && !vs.flying && _st.connected && !_st.settingsBusy
+                                     && !_st.noPower && !_st.linkLost
                                      && !(_st.powerWatts > 200) && _st.activeFrameVersion === "Extended V1"
-    function _ask() { if (_canRead && !isFinite(lengthAlarm)) _st.readSettings() }
+    // asks until the station itself gives the value: a kept one may be another station's at the same address or an
+    // old one (review 2026-12-10 (14) #1)
+    function _ask() { if (_canRead && !isFinite(_liveAlarm)) _st.readSettings() }
     Component.onCompleted: _ask()
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
-    Timer { interval: 10000; repeat: true; running: tc._canRead && !isFinite(tc.lengthAlarm); onTriggered: tc._ask() }
+    Timer { interval: 10000; repeat: true; running: tc._canRead && !isFinite(tc._liveAlarm); onTriggered: tc._ask() }
 
     // power on but nothing delivered (an open interlock or e-stop delivers 0 W)
     // Height + in the tether panel: off at the cable limit and while the station does not answer (user 2026-12-09:

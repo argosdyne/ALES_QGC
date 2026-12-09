@@ -11,7 +11,7 @@ Item {
     Component {
         id: vehComp
         QtObject {
-            property var    flightModes: ["Stabilize", "Altitude Hold", "Loiter", "RTL", "Land", "Auto", "Guided", "Slow", "AutoRTL", "Smart RTL"]
+            property var    flightModes: ["Stabilize", "Altitude Hold", "Loiter", "RTL", "Land", "Auto", "Guided", "Slow", "AutoRTL", "Smart RTL", "Follow"]
             readonly property string missionFlightMode: "Auto"
             property string flightMode: "Loiter"
             // like a drone that refuses the mode: the reported mode stays the old one
@@ -125,14 +125,16 @@ TestCase {
         compare(v.flightMode, "Auto")
     }
     // review 2026-12-09 (13): every climb is off while the tether climb lock is on: Smart RTL / AutoRTL climb too
-    function test_return_modes_blocked_by_climb_lock() {
+    // user 2026-12-10 (review (14)): return home stays allowed during the tether lock (escape path); Follow is refused
+    function test_climb_lock_follow_off_returns_allowed() {
         var sp = createTemporaryObject(spyComp, root, { target: s, signalName: "blocked" })
         s.climbBlockedText = "Climbing is off"
-        s._setMode("Smart RTL", "Smart return")
+        s._setMode("Follow", "Follow")
         compare(v.flightMode, "Loiter"); compare(sp.count, 1)
-        s._setMode("Land", "Land"); compare(v.flightMode, "Land", "landing stays")
+        s._setMode("Smart RTL", "Smart return"); compare(v.flightMode, "Smart RTL", "return stays allowed")
+        compare(sp.count, 1)
         s.climbBlockedText = ""
-        s._setMode("Smart RTL", "Smart return"); compare(v.flightMode, "Smart RTL")
+        s._setMode("Follow", "Follow"); compare(v.flightMode, "Follow")
     }
 }
 }

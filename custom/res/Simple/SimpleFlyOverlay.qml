@@ -101,7 +101,10 @@ Item {
     // position) when the lock comes on; Continue / Go around are refused on the card
     readonly property string _goHereBlockText: _tetherLockKind === "silent" ? qsTr("Go here is off: the tether station does not answer.")
                                              : _tetherLockKind === "cable" ? qsTr("Go here is off: the tether cable is near its limit.") : ""
-    on_GoHereBlockTextChanged: if (_goHereBlockText !== "" && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
+    // the cable lock stops it at once; a silent station only after 3 s, as the banner (1-2 s gaps are normal; user
+    // 2026-12-10, review (14)); a new Go here / Continue stays refused at once
+    readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
+    on_GoHereStopNowChanged: if (_goHereStopNow && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
     // the "station not answering" banner only after 3 s of silence (a 1-2 s gap on a lossy link must not flash it);
     // the climb lock itself is at once
     readonly property bool _stationSilent: !!vs && vs.tethered && vs.flying && !tetherCard.stationAnswering
@@ -1055,9 +1058,7 @@ Item {
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
             if (fly.sheet === "rtl") {
-                // RTL climbs to the return altitude first: off while the tether climb lock is on (review 2026-12-09 (13))
-                if (fly._climbBlockText !== "") fly.toast(fly._climbBlockText, "danger")
-                else fly._act(fly._guided.actionRTL, null, 0, false)
+                fly._act(fly._guided.actionRTL, null, 0, false)    // allowed during the tether lock (user 2026-12-10)
             }
             else if (fly.sheet === "mission") {
                 if (!fly.vs.readyToTakeOff) { fly.openSheet("preflight"); return }  // checked again at the slide
@@ -1083,8 +1084,7 @@ Item {
         climbBlockedText: fly._climbBlockText
         onBlocked: fly.toast(reason, "danger")
         onCloseRequested: fly.closeSheet()
-        // S79: same slide-to-confirm as Simple; RTL climbs first: off while the tether climb lock is on (review (13))
-        onRtlRequested:   if (fly._climbBlockText !== "") fly.toast(fly._climbBlockText, "danger"); else fly.openSheet("rtl")
+        onRtlRequested:   fly.openSheet("rtl")       // S79: same slide-to-confirm as Simple
         onLandRequested:  fly.openSheet("land")
         onModeRefused:    fly.toast(qsTr("This drone does not have the %1 flight mode.").arg(title), "danger")
     }

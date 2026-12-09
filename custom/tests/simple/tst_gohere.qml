@@ -13,6 +13,7 @@ Item {
         id: veh
         property var  coordinate: QtPositioning.coordinate(37.5665, 126.9780)
         property QtObject altitudeRelative: QtObject { property var rawValue: 47 }
+        property var homePosition: QtPositioning.coordinate()
         property QtObject altitudeAMSL:     QtObject { property var rawValue: 85 }
         property QtObject groundSpeed:      QtObject { property var rawValue: 0 }
         property QtObject objectAvoidance:  QtObject { property bool available: false; property bool enabled: false
@@ -31,6 +32,8 @@ Item {
         property bool lost: false
         property bool connected: present && !lost
         property bool flying: true
+        property bool tethered: false
+        property real tetherLengthAlarm: NaN
         // Go here only in the plain flying state, not while returning / landing (code review max finding 7)
         property string state: flying ? "flying" : "ground"
     }
@@ -56,6 +59,7 @@ TestCase {
         vsd.present = true; vsd.lost = false; vsd.flying = true
         guided.showGotoLocation = true; guided.showSetHome = true
         veh.altitudeRelative.rawValue = 47
+        vsd.tethered = false; vsd.tetherLengthAlarm = NaN; veh.homePosition = QtPositioning.coordinate()
     }
     function cleanup() { globals.guidedControllerFlyView = undefined; globals.planMasterControllerFlyView = undefined; spy.clear() }
 
@@ -269,9 +273,22 @@ TestCase {
         compare(s._maxD, 47)
         veh.altitudeRelative.rawValue = 46.6
         compare(s._maxD, 47, "altitude noise does not lower the cap")
+        veh.altitudeRelative.rawValue = 30                    // the drone was lowered: the cap follows down (review (14))
+        compare(s._maxD, 30)
         veh.altitudeRelative.rawValue = 1; s.climbBlockedText = ""; s.climbBlockedText = "Climbing is off"
         verify(s.targetD <= 1, "below the minimum: no climb to the minimum (" + s.targetD + ")")
         veh.altitudeRelative.rawValue = 47
+        vsd.tethered = false; vsd.tetherLengthAlarm = NaN; veh.homePosition = QtPositioning.coordinate()
+    }
+    // review (14) nit: the tether reach uses the same 90 % as the cable lock that would stop the Go here on the way
+    function test_gohere_tether_reach_90_percent() {
+        veh.homePosition = veh.coordinate
+        vsd.tethered = true; vsd.tetherLengthAlarm = 100
+        var m = createTemporaryObject(menuComp, root, { vs: vsd, coordinate: veh.coordinate.atDistanceAndAzimuth(80, 90) })
+        verify(m.goHereBlock.red, "needs ~93 m of 100: stopped at 90 m, refused (" + m.goHereBlock.text + ")")
+        m.coordinate = veh.coordinate.atDistanceAndAzimuth(60, 90)
+        verify(!m.goHereBlock.red, m.goHereBlock.text)
+        vsd.tethered = false; vsd.tetherLengthAlarm = NaN; veh.homePosition = QtPositioning.coordinate()
     }
 
     // ---- round 5 #12: the drone's altitude fence lowers the maximum (FENCE_ALT_MAX - FENCE_MARGIN)

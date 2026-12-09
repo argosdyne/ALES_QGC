@@ -109,7 +109,7 @@ Item {
             var need = home && home.isValid && isFinite(h) ? Math.sqrt(Math.pow(home.distanceTo(coordinate), 2) + h * h) : NaN
             if (!isFinite(cable) || cable <= 0 || !isFinite(need))
                 r.push({ text: qsTr("Cable length not known"), action: qsTr("Go here needs the station's cable length alarm (Settings › Payloads › Tether).") })
-            else if (need > cable)
+            else if (need > 0.9 * cable)      // the cable lock stops a Go here at 90 % (review (14))
                 r.push({ text: qsTr("Beyond the tether — needs %1 of cable, the alarm is at %2").arg(hDist(need)).arg(hDist(cable)),
                          action: qsTr("Choose a point closer to the station.") })
         }
