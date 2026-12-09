@@ -1549,6 +1549,18 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>Lần gửi hàng rào hoặc điểm tập kết gần nhất chưa xong: không biết drone hiện có gì. Gửi sẽ đưa bản của kế hoạch này (%1 vùng, %2 điểm tập kết); chạm vào hàng để đọc của drone.</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>Không đọc được hàng rào của drone: gửi sẽ thay nó bằng hàng rào trống. Chạm vào dòng này để đọc lại hàng rào; các điểm tập kết của kế hoạch này giữ nguyên.</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>Không đọc được điểm tập kết của drone: gửi sẽ thay chúng bằng danh sách trống. Chạm vào dòng này để đọc lại; hàng rào của kế hoạch này giữ nguyên.</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>Chưa bắt đầu gửi: không có liên kết tới drone nhận kế hoạch. Kiểm tra liên kết và gửi lại.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

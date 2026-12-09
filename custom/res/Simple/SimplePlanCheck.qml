@@ -20,7 +20,9 @@ SPanel {
     signal rereadRequested(bool missingOnly)    // read the drone's fence and rally points again (missingOnly: the parts not read)
     property string geoState: ""        // SimplePlanWizard.geoState: drone | edited | unsent | file | reading | failed | offline
     property bool   rallyFromDrone: false   // SimpleGeoSource.rallyFromDrone: the plan's rally points are the drone's own
+    property string geoFailedPart: ""   // SimpleGeoSource.failedPart: "fence" | "rally" | "both" | "" (geoState "failed")
     signal sendUnconfirmed()            // the send gave up waiting for a result: fence / rally state not known
+    signal sendStarted()                // this panel started a send of the plan (its sendPlanComplete is this send's)
     property bool   rereadBusy: false   // a read again asked while the plan syncs: it starts when the sync ends
     readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
                                         rally: plan && plan.rallyPointController ? plan.rallyPointController.points.count : 0 })
@@ -273,6 +275,9 @@ SPanel {
            : vs.connected && geoState === "reading" ? qsTr("Reading the drone's fence and rally points… Tap the row to read them again.")
            : vs.connected && _rereadAsk && (geoState === "edited" || geoState === "unsent") ? qsTr("Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.")
            : vs.connected && geoState === "unsent" ? qsTr("The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.").arg(_planGeo.areas).arg(_planGeo.rally)
+           // a tap reads again only the part that failed; the other stays as it is (review 2026-12-09 (4))
+           : vs.connected && geoState === "failed" && geoFailedPart === "fence" ? qsTr("The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.")
+           : vs.connected && geoState === "failed" && geoFailedPart === "rally" ? qsTr("The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.")
            : vs.connected && geoState === "failed" ? qsTr("The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.")
            : _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
                             .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)
@@ -411,6 +416,7 @@ SPanel {
         SText { visible: chk._partFailed !== "" && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._partFailed === "fence" ? qsTr("The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.")
                     : chk._partFailed === "rally" ? qsTr("The mission and geofence were sent, but the drone did not accept the rally points. Send again.")
+                    : chk._partFailed === "notstarted" ? qsTr("The send did not start: no link to the drone that takes a plan. Check the link and send again.")
                     : qsTr("The drone did not confirm the plan. Check the link and send again.") }
         SText { visible: chk._blocked && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._notReady === 1 ? qsTr("Loading ground heights for the route… Wait a moment, then send.")
@@ -438,6 +444,11 @@ SPanel {
                 if (MissionInfo.gimbalCommandFor(chk.plan.managerVehicle) === 1000) MissionInfo.convertMountControl(chk._mission)
                 chk._sendFailed = false; chk._missionOk = false; chk._partFailed = ""; chk._sending = true
                 chk.plan.sendToVehicle()
+                // The core starts the mission upload in this call, or returns without one (high latency or no link,
+                // offline, already syncing): then nothing ends the wait and Send stayed off (review 2026-12-09 (4),
+                // pre-existing). Nothing went out: the fence / rally state is unchanged.
+                if (!chk.plan.syncInProgress) { chk._sending = false; chk._partFailed = "notstarted"; return }
+                chk.sendStarted()
             }
         }
         SButton {

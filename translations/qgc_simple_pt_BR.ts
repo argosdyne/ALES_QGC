@@ -1550,6 +1550,18 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>O último envio da cerca ou dos pontos de reunião não terminou: não se sabe o que o drone tem agora. Enviar coloca os deste plano (%1 áreas, %2 pontos de reunião); toque na linha para ler os do drone.</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>Não foi possível ler a cerca do drone: Enviar a substituiria por uma cerca vazia. Toque na linha para ler a cerca de novo; os pontos de reunião deste plano ficam como estão.</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>Não foi possível ler os pontos de reunião do drone: Enviar os substituiria por uma lista vazia. Toque na linha para lê-los de novo; a cerca deste plano fica como está.</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>O envio não começou: não há link com um drone que aceite um plano. Verifique o link e envie de novo.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

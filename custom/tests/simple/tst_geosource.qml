@@ -22,7 +22,7 @@ Item {
         property var  rallyPointController: rally
         signal sendPlanComplete(bool missionError, bool fenceError, bool rallyError)
         // core (Simple mode): a refused send sets every controller dirty again, then says the plan was not sent
-        function failSend() { fence.dirty = true; rally.dirty = true; sendPlanComplete(true, false, false) }
+        function failSend() { gs.noteSend(); fence.dirty = true; rally.dirty = true; sendPlanComplete(true, false, false) }
     }
 
     SimpleGeoSource { id: gs; plan: plan }
@@ -41,6 +41,8 @@ Item {
             plan.managerVehicleChanged()
             wait(0)
         }
+        // S39 started this send (SimpleGeoSource takes only the result of a send S39 started)
+        function ownSend(m, f, r) { gs.noteSend(); plan.sendPlanComplete(m, f, r) }
         function connectRead(fOk, rOk) {
             fence.syncInProgress = true; rally.syncInProgress = true
             fence.finishRead(fOk); rally.finishRead(rOk)
@@ -166,7 +168,7 @@ Item {
             wait(0); wait(0)
             fence.fenceSendComplete(false)
             compare(gs.geoState, "edited")
-            plan.sendPlanComplete(true, false, false)       // this plan's fence and rally went through, the mission did not
+            ownSend(true, false, false)       // this plan's fence and rally went through, the mission did not
             compare(gs.geoState, "drone")
         }
         // review of the H12 fix: a refused send sets the controllers dirty again (core): that is no pilot edit
@@ -193,7 +195,7 @@ Item {
         // pre-existing (same review): a fence / rally upload that failed leaves the drone's unknown, not "the drone's"
         function test_fenceSendErrorIsUnsent() {
             connectRead(true, true)
-            plan.sendPlanComplete(false, true, false)
+            ownSend(false, true, false)
             wait(0)
             compare(gs.geoState, "unsent")
             verify(gs.reread())
@@ -205,11 +207,11 @@ Item {
         function test_fenceErrorKeepsDronesRally() {
             connectRead(true, true)
             verify(gs.rallyFromDrone)
-            plan.sendPlanComplete(false, true, false)
+            ownSend(false, true, false)
             wait(0)
             compare(gs.geoState, "unsent")
             verify(gs.rallyFromDrone)
-            plan.sendPlanComplete(false, false, true)
+            ownSend(false, false, true)
             wait(0)
             verify(!gs.rallyFromDrone)
         }
@@ -230,16 +232,16 @@ Item {
         // review 2026-12-09 (2) nit: a part that goes through on a later send is the drone's again
         function test_laterSendClearsUnsentPart() {
             connectRead(true, true)
-            plan.sendPlanComplete(false, true, true)
+            ownSend(false, true, true)
             wait(0)
             compare(gs.geoState, "unsent")
-            plan.sendPlanComplete(true, false, false)   // fence and rally through, the mission refused
+            ownSend(true, false, false)   // fence and rally through, the mission refused
             wait(0)
             compare(gs.geoState, "drone")
         }
         function test_rallySendErrorIsUnsent() {
             connectRead(true, true)
-            plan.sendPlanComplete(false, false, true)
+            ownSend(false, false, true)
             wait(0)
             compare(gs.geoState, "unsent")
             plan.managerVehicleChanged()
@@ -306,6 +308,35 @@ Item {
             compare(gs.geoState, "edited")
             rally.dirty = false
         }
+        // review 2026-12-09 (4) nit: a read again that waited for the connect read ran before that read's result was
+        // taken and read the part again that had just come in
+        function test_rereadMissingAfterConnectRead() {
+            fence.syncInProgress = true; rally.syncInProgress = true
+            verify(!gs.reread(true))
+            verify(gs.rereadBusy)
+            fence.finishRead(true); rally.finishRead(true)
+            wait(0); wait(0); wait(0)
+            verify(!fence.requested); verify(!rally.requested)
+            verify(!gs.rereadBusy)
+            compare(gs.geoState, "drone")
+        }
+        // S39 names the part whose read failed (review 2026-12-09 (4) nit)
+        function test_failedPart() {
+            connectRead(false, true)
+            compare(gs.failedPart, "fence")
+            verify(gs.reread())
+            fence.finishRead(true); rally.finishRead(false)
+            wait(0); wait(0)
+            compare(gs.failedPart, "rally")
+            verify(gs.reread())
+            fence.finishRead(false); rally.finishRead(false)
+            wait(0); wait(0)
+            compare(gs.failedPart, "both")
+            verify(gs.reread())
+            fence.finishRead(true); rally.finishRead(true)
+            wait(0); wait(0)
+            compare(gs.failedPart, "")
+        }
         // nothing is missing: nothing is read
         function test_rereadMissingNothingToRead() {
             connectRead(true, true)
@@ -333,6 +364,27 @@ Item {
             plan.offline = true
             gs.markUnsent()
             plan.offline = false
+            compare(gs.geoState, "drone")
+        }
+        // review 2026-12-09 (4) pre-existing: the core restarted an old send's chain for another upload (a Fly view
+        // Resume after the drone came back) and said sendPlanComplete: this plan did not send, its edits stay
+        function test_sendNotStartedIgnored() {
+            connectRead(true, true)
+            rally.dirty = true
+            wait(0); wait(0)
+            compare(gs.geoState, "edited")
+            plan.sendPlanComplete(false, false, false)
+            wait(0)
+            compare(gs.geoState, "edited")
+            rally.dirty = false
+        }
+        function test_sendOfOldDroneIgnored() {
+            connectRead(true, true)
+            gs.noteSend()
+            plan.managerVehicleChanged()
+            connectRead(true, true)
+            plan.sendPlanComplete(false, true, true)        // the old send's result, after the drone came back
+            wait(0)
             compare(gs.geoState, "drone")
         }
         function test_markSent() {

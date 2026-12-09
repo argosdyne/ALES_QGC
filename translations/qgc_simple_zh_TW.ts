@@ -1549,6 +1549,18 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>上次圍欄或集結點的傳送未完成:目前無法得知無人機上的內容。傳送會放入此計畫的(%1 個區域、%2 個集結點);按此列可改為讀取無人機的。</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>無法讀取無人機的圍欄，傳送會以空白圍欄取代。請點此列重新讀取圍欄；此計畫的集結點維持不變。</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>無法讀取無人機的集結點，傳送會以空白清單取代。請點此列重新讀取；此計畫的圍欄維持不變。</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>傳送未開始：沒有可接收計畫的無人機連線。請檢查連線後再傳送。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

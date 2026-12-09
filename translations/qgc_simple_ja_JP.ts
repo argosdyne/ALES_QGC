@@ -1549,6 +1549,18 @@
         <source>The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.</source>
         <translation>前回のフェンスまたはラリーポイントの送信が完了していません。機体に今何があるかは不明です。送信するとこのプランのもの(エリア %1、ラリーポイント %2)が入ります。機体のものを読み込むには行をタップしてください。</translation>
     </message>
+    <message>
+        <source>The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.</source>
+        <translation>機体のフェンスを読み込めませんでした。送信すると空のフェンスに置き換わります。この行をタップしてフェンスを再読み込みしてください。この計画のラリーポイントはそのままです。</translation>
+    </message>
+    <message>
+        <source>The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.</source>
+        <translation>機体のラリーポイントを読み込めませんでした。送信すると空のリストに置き換わります。この行をタップして再読み込みしてください。この計画のフェンスはそのままです。</translation>
+    </message>
+    <message>
+        <source>The send did not start: no link to the drone that takes a plan. Check the link and send again.</source>
+        <translation>送信が始まりませんでした。計画を受け付ける機体とのリンクがありません。リンクを確認して再送信してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

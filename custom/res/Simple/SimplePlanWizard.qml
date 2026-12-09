@@ -823,10 +823,12 @@ Item {
         droneGeo: wiz.droneGeo
         geoState: wiz.geoState
         rallyFromDrone: geo.rallyFromDrone
+        geoFailedPart: geo.failedPart
         rereadBusy: wiz.rereadBusy
         onPlanSent: { geo.markSent(); wiz.droneGeo = null }
         onRereadRequested: wiz._rereadGeo(missingOnly)
         onSendUnconfirmed: geo.markUnsent()
+        onSendStarted: geo.noteSend()
     }
 
     //------------------------------------------------------------------ S24 saved missions

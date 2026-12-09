@@ -62,6 +62,11 @@ Item {
     // alone: a fence-only failure keeps them the drone's (review 2026-12-09 (2) #1).
     readonly property bool rallyFromDrone: !!plan && !plan.offline && geoSource !== "file" && _rSup
                                            && rallyRead === "ok" && !rallyEdited
+    // the part whose read failed (geoState "failed"): S39 names it; a tap reads only it again (review 2026-12-09 (4))
+    readonly property string failedPart: {
+        var f = _fSup && fenceRead === "failed", r = _rSup && rallyRead === "failed"
+        return f && r ? "both" : f ? "fence" : r ? "rally" : ""
+    }
     // a fence / rally transaction (read or write) is running: a file opened now would be replaced by a read that ends
     // after it (code review 10 high-3 #3)
     readonly property bool syncing: !!plan && !plan.offline && ((!!_f && _f.syncInProgress) || (!!_r && _r.syncInProgress))
@@ -71,6 +76,11 @@ Item {
     // that failed made New plan read both again and drop an S80 rally point edit without asking (review 2026-12-09 (3),
     // pre-existing). Decided when the read starts (a read that waits for a sync sees the states it leaves).
     property bool _rereadMissingOnly: false
+    // S39 started a send of this plan to this drone: only its sendPlanComplete counts. The core restarted the chain
+    // of a send cut by a drone change for the next mission upload (a Fly view Resume) and said sendPlanComplete for it
+    // (review 2026-12-09 (4), pre-existing; the core now ends the chain on a drone change too)
+    property bool _ownSend: false
+    function noteSend() { _ownSend = true }
     function reread(missingOnly) {
         var only = missingOnly === true
         if (_rereadWanted) only = only && _rereadMissingOnly     // a waiting full read stays full
@@ -92,13 +102,21 @@ Item {
         if (doR) { rallyEdited = false; rallyRead = ""; _rAsked = true; _r.loadFromVehicle(); if (!_r.syncInProgress) { rallyRead = "failed"; _rAsked = false } }
         return true
     }
-    function _rereadLater() { if (_rereadWanted) reread(_rereadMissingOnly) }
+    // The plan's syncInProgressChanged queued this before the controllers' checks of the read that just ended: take
+    // that read's result first, or a missing-only read read the part again that had just come in (review 2026-12-09
+    // (4) nit). The core says loadComplete in the same call that ends the sync, so the result is there.
+    function _rereadLater() {
+        if (!_rereadWanted) return
+        _checkFence(); _checkRally()
+        reread(_rereadMissingOnly)
+    }
     // the drone confirmed the whole plan (mission, fence, rally points): it now has the plan's
     // S39 gave up waiting for the send's result ("not confirmed"): the drone may hold none, a part or the old ones
     // (review 2026-12-09 (2), pre-existing)
     // A drone that went offline (or another drone) says nothing about this plan: ignored (review 2026-12-09 (3) nit;
     // S39 also stops waiting when the plan's drone changes)
     function markUnsent() {
+        _ownSend = false
         if (geoSource === "file" || !plan || plan.offline) return
         if (_fSup) fenceRead = "unsent"
         if (_rSup) rallyRead = "unsent"
@@ -155,12 +173,15 @@ Item {
             gs._fAsked = false; gs._rAsked = false
             gs.rereadBusy = false; gs._rereadWanted = false
             gs.fenceEdited = false; gs.rallyEdited = false
+            gs._ownSend = false
             if (gs.geoSource !== "file") { gs.fenceRead = ""; gs.rallyRead = ""; gs.sourceReset() }
         }
         function onSyncInProgressChanged() { if (gs.plan && !gs.plan.syncInProgress && gs._rereadWanted) Qt.callLater(gs._rereadLater) }
         // this plan's send ended: a part that went through is on the drone now. The core set the controllers dirty just
         // before this signal when anything failed (the _checkEdit queued for it is skipped)
         function onSendPlanComplete(missionError, fenceError, rallyError) {
+            if (!gs._ownSend) return
+            gs._ownSend = false
             // the check queued by the core's dirty change runs first; the flag never outlives it (no dirty change =
             // nothing queued, and the next real edit must count)
             if (!fenceError) gs.fenceEdited = false
