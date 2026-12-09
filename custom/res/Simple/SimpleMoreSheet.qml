@@ -1,7 +1,7 @@
 /****************************************************************************
  * AQGC Simple UI — S78 Fly › More actions (Advanced mode, Figma 129:39962, 2026-11-17).
  * Arm motors (on the ground only, no take-off: service / tests), Emergency stop (hold 3 s, motors off at once — the
- * drone falls; S120 Deploy parachute above it when the drone has one), Change speed, Set home here, Messages (raw
+ * drone falls; S120 Deploy parachute under it when the drone has one), Change speed, Set home here, Messages (raw
  * flight controller text). Every action goes through the
  * classic GuidedActionsController (executeAction), as in the classic fly view.
  * S96 (Figma 169:45516, 2026-11-18): Custom actions from the file set in Settings › Fly screen (CustomActionManager,
@@ -25,6 +25,9 @@ SPanel {
     width: SimpleTheme.px(600)                          // Figma v1.2 S78 panel: 600 wide
     property real maxHeight: SimpleTheme.px(880)       // the fly screen keeps it between the mission card and the HUD
     height: Math.min(maxHeight, SimpleTheme.px(880), col.height + SimpleTheme.px(130))
+    // the panel is never shorter than this: the emergency stop row and the parachute card under it stay in view when it
+    // opens (title and margins 130; PR #349 review: a fixed 420 px hid them with the parachute card on)
+    readonly property real minHeight: Math.max(estopRow.y + estopRow.height, chuteCard.y + chuteCard.height) + SimpleTheme.px(130)
     property string open: ""            // "" | arm | speed | home | custom | messages
     property int    customAsk: -1       // custom action waiting for "Send"
     property real   speed: 5
@@ -56,15 +59,9 @@ SPanel {
                 enabled_: !!more._veh && !more._veh.armed && !!more.guided && more.guided.showArm
                 onActivated: more.act(more.guided.actionArm)
             }
-            // S120 (round 6 #9): parachute, for a drone with CHUTE_ENABLED (card when on, one line when off)
-            SParachuteCard {
-                width: col.width; height: implicitHeight
-                vehicle: more._veh
-                canDeploy: !!more.vs && !!more._veh && more._veh.armed && more.vs.flying && !more.vs.lost
-                onDeployed: more.parachuteDeployed()
-            }
             // Emergency stop: hold the row 3 s
             SActionRow {
+                id: estopRow
                 objectName: "emergencyStop"
                 width: col.width
                 iconSquare: true; title: qsTr("Emergency stop"); titleColor: SimpleTheme.textDanger
@@ -72,6 +69,15 @@ SPanel {
                 accent: SimpleTheme.danger; holdMs: 3000; holdText: qsTr("Hold 3 s")
                 enabled_: !!more._veh && more._veh.armed && !(more.vs && more.vs.lost)     // round 8 #5
                 onActivated: more.act(more.guided.actionEmergencyStop)
+            }
+            // S120 (round 6 #9): parachute, for a drone with CHUTE_ENABLED (card when on, one line when off). Under the
+            // emergency stop row, so that row stays at the top with the parachute card on (PR #349 review)
+            SParachuteCard {
+                id: chuteCard
+                width: col.width; height: implicitHeight
+                vehicle: more._veh
+                canDeploy: !!more.vs && !!more._veh && more._veh.armed && more.vs.flying && !more.vs.lost
+                onDeployed: more.parachuteDeployed()
             }
             // Change speed
             SActionRow {

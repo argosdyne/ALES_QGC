@@ -1109,14 +1109,16 @@ Item {
     }
     // S78 Advanced: More actions
     SimpleMoreSheet {
+        id: moreSheet
         visible: fly.sheet === "more"
         // Figma S78: next to the flight buttons, above the HUD; under the mission card / banners, so the card stays
         // readable (it was centred over the card, bug #41540)
         x: SimpleTheme.px(184)                      // Figma v1.2 S78: panel at x 184, 36 above the HUD
         anchors.bottom: telemetryBar.top; anchors.bottomMargin: SimpleTheme.px(36)
-        // never smaller than the title + Arm / parachute / Emergency stop rows: with many banners in flight it covers the
-        // lower banners instead (Advanced mode has the emergency stop only here)
-        maxHeight: Math.max(Math.min(SimpleTheme.px(420), telemetryBar.y - SimpleTheme.px(36) - topBar.height - SimpleTheme.px(16)),
+        // never smaller than what keeps the Emergency stop row and the parachute card under it in view (moreSheet.minHeight,
+        // from their real place; PR #349 review): with many banners in flight it covers the lower banners instead
+        // (Advanced mode has the emergency stop only here)
+        maxHeight: Math.max(Math.min(moreSheet.minHeight, telemetryBar.y - SimpleTheme.px(36) - topBar.height - SimpleTheme.px(16)),
                             telemetryBar.y - SimpleTheme.px(36)
                             - (bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(16) : topBar.height + SimpleTheme.px(16)))
         vs: fly.vs
