@@ -103,6 +103,10 @@ void PlanMasterController::startStaticActiveVehicle(Vehicle* vehicle, bool delet
 {
     _flyView = true;
     _deleteWhenSendCompleted = deleteWhenSendCompleted;
+    if (deleteWhenSendCompleted && vehicle) {
+        // the vehicle went away during the send: the chain never ends, and the controller must not outlive it
+        connect(vehicle, &QObject::destroyed, this, &QObject::deleteLater);
+    }
     _missionController.start(_flyView);
     _geoFenceController.start(_flyView);
     _rallyPointController.start(_flyView);
@@ -346,9 +350,11 @@ void PlanMasterController::_sendRallyPointsComplete(bool error)
             setDirty(true);
         }
         emit sendPlanComplete(_sendMissionError, _sendFenceError, error);
-    }
-    if (_deleteWhenSendCompleted) {
-        this->deleteLater();
+        // a controller made only for this send ends with its own chain: the rally manager also says sendComplete for
+        // other controllers' uploads, which deleted it in the middle of its mission upload
+        if (_deleteWhenSendCompleted) {
+            this->deleteLater();
+        }
     }
 }
 
@@ -392,6 +398,15 @@ void PlanMasterController::sendToVehicle(void)
         _sendFenceSkipped = false;
         _sendRallySkipped = false;
         _missionController.sendToVehicle();
+        if (_sendGeoFence && !_missionController.syncInProgress()) {
+            // Guard: today MissionController::sendToVehicle starts the upload whenever the checks above pass. Should it
+            // ever return without one, no chain may be left armed (the next mission sendComplete of another
+            // controller would continue it) and the plan stays dirty: nothing of it went out.
+            qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle mission send did not start";
+            _sendGeoFence = false;
+            notStarted();
+            return;
+        }
         setDirty(false);
     }
 }
