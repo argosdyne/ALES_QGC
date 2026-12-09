@@ -207,7 +207,10 @@
     B1 #41525 고급 모드면 메뉴와 S44 패널 함께 열림(236585795). S39 목록은 실제 터치로는 스크롤됨(위 "관찰" 해소).
   - Tuleap: 세 버그 In QA(사용자 2026-12-09: Close Date = 수정일, New → In Progress → In QA, 단계마다 코멘트) + Resolved 코멘트.
     Notion 상태 "진행 중". 목록·번호: `aqgc-build/reviews/figma-v12-compare-2026-12-09/FIX-LIST.md`(🔧 = 수정됨).
-  - 다음: 쉬운 순서 B3 #41527, B11 #41535, C17 #41561; B19 / D8 / #41574는 사용자 결정 후.
+  - 이어서 B3 #41527 S92 버튼 글자 줄임(SButton fitMin, 한국어 "웨이포인트 %1부터 계속", 0d2dbf4e9), B11 #41535 S84 꺼진 스위치
+    트랙(SToggle offColor, f8fa5361b), C17 #41561 모든 SSheet 제목 줄 X(잠긴 시트 제외) + S44 패널 X(7092fead0). 기기 + SITL 확인,
+    Tuleap In QA, Notion 완료.
+  - 결정이 필요한 B19 #41543 / D8 #41570 / #41574는 사용자가 뒤로 미룸(2026-12-09). 다음: FIX-LIST의 나머지를 쉬운 순서로.
 - **2026-12-09 (오후, 최신): 변경분 리뷰 3회 반복 끝 — 마지막 리뷰 Pass(새 important 0). HEAD `30f5ebbe1`까지 push됨.**
   - 리뷰 이력(모두 `/code-review high`, 변경분만, `--max-findings all`):
     1) `dd6d3800b..3a8b3325a` = important 2 → 수정 `704e7ecb9`..`f806da149`(S39 "edited" 감지, core 집결점 dirty, "unsent" 상태, 다시 읽기 두 번 탭)
