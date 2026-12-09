@@ -191,6 +191,20 @@ void CodevCameraControl::_restartVideoPipeline()
     if (videoManager->recording()) {
         return;
     }
+    // R3 only (intentional): skip the forced restart while the decoder branch is up. Repeated
+    // stop/start of the shared GL video sink on photo/video toggles could leave the surface black
+    // until app restart (R3, since V01.22.00).
+    // decoding() stays true until the decoder branch is torn down, so it does not mean frames are
+    // arriving right now. Do NOT replace it with a "recent frame" (1-2 s) check: the camera
+    // encoder reset briefly stalls frames on every mode switch, so that check would restart on
+    // nearly every toggle again and reopen the black-screen bug. A truly stalled stream is
+    // recovered by the GstVideoReceiver watchdog in rtspTimeout..2*rtspTimeout (8-16 s default).
+    // Sony and other cameras keep the #195 restart: the Sony stream can go dead on a photo/video
+    // switch (bug 8414 flicker); Sony switches are spaced by the 2.5 s mode-switch lock instead.
+    if (videoManager->decoding() && _isR3Camera()) {
+        qCDebug(CodevCameraLog) << "Skip video pipeline restart: R3 stream still decoding";
+        return;
+    }
 
     qCDebug(CodevCameraLog) << "Restarting video pipeline (RTSP/GStreamer reset)";
     videoManager->restartVideo(0);
