@@ -438,7 +438,11 @@ SPanel {
                 if (MissionInfo.badPositionIndex(chk._mission) > 0) return   // an item without a position (round 5 #8)
                 // the drone fence is sent with the plan: keep the "do not enter" My zones in it (decision 2026-11-15)
                 // -3: the My zones file cannot be read; the fence is unchanged and not sent (code review 10 #12)
-                if (chk._zm && chk._zm.applyMyZonesToFence(chk.plan.geoFenceController) === -3) return
+                // My zones are put into the fence again (the same areas): the fence turns dirty. If the send does not
+                // start below, that is no pilot edit: a fence that was clean is clean again (review 2026-12-09 (5))
+                var fence = chk.plan.geoFenceController
+                var fenceWasDirty = !!fence && fence.dirty
+                if (chk._zm && chk._zm.applyMyZonesToFence(fence) === -3) return
                 // a DO_MOUNT_CONTROL (205) from a file or the drone turns a drone without a mount yaw axis to its yaw
                 // (#17595): send it as DO_GIMBAL_MANAGER_PITCHYAW where the drone takes it (code review 10 #18)
                 if (MissionInfo.gimbalCommandFor(chk.plan.managerVehicle) === 1000) MissionInfo.convertMountControl(chk._mission)
@@ -447,7 +451,11 @@ SPanel {
                 // The core starts the mission upload in this call, or returns without one (high latency or no link,
                 // offline, already syncing): then nothing ends the wait and Send stayed off (review 2026-12-09 (4),
                 // pre-existing). Nothing went out: the fence / rally state is unchanged.
-                if (!chk.plan.syncInProgress) { chk._sending = false; chk._partFailed = "notstarted"; return }
+                if (!chk.plan.syncInProgress) {
+                    chk._sending = false; chk._partFailed = "notstarted"
+                    if (fence && !fenceWasDirty) fence.dirty = false     // before SimpleGeoSource checks for an edit
+                    return
+                }
                 chk.sendStarted()
             }
         }

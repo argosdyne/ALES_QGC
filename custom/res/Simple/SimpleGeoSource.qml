@@ -81,6 +81,13 @@ Item {
     // (review 2026-12-09 (4), pre-existing; the core now ends the chain on a drone change too)
     property bool _ownSend: false
     function noteSend() { _ownSend = true }
+    // The core says sendPlanComplete in the call that ends the send's last sync, and the next step of the chain starts
+    // in the call that ends the step before: a sync end still open after that call is a send that stopped without a
+    // result (e.g. the link went away). Decided here, not by S39, which stops waiting when it is reopened (review
+    // 2026-12-09 (5) nit): the drone's lists are not known, and no later sendPlanComplete is this send's.
+    function _checkOwnSendEnded() {
+        if (_ownSend && plan && !plan.syncInProgress) markUnsent()
+    }
     function reread(missingOnly) {
         var only = missingOnly === true
         if (_rereadWanted) only = only && _rereadMissingOnly     // a waiting full read stays full
@@ -176,7 +183,10 @@ Item {
             gs._ownSend = false
             if (gs.geoSource !== "file") { gs.fenceRead = ""; gs.rallyRead = ""; gs.sourceReset() }
         }
-        function onSyncInProgressChanged() { if (gs.plan && !gs.plan.syncInProgress && gs._rereadWanted) Qt.callLater(gs._rereadLater) }
+        function onSyncInProgressChanged() {
+            if (gs.plan && !gs.plan.syncInProgress && gs._ownSend) Qt.callLater(gs._checkOwnSendEnded)
+            if (gs.plan && !gs.plan.syncInProgress && gs._rereadWanted) Qt.callLater(gs._rereadLater)
+        }
         // this plan's send ended: a part that went through is on the drone now. The core set the controllers dirty just
         // before this signal when anything failed (the _checkEdit queued for it is skipped)
         function onSendPlanComplete(missionError, fenceError, rallyError) {

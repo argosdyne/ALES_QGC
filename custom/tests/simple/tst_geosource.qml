@@ -387,6 +387,32 @@ Item {
             wait(0)
             compare(gs.geoState, "drone")
         }
+        // review 2026-12-09 (5) nit: S39 reopened during a send stops waiting; a chain that ended without a result left
+        // _ownSend set, and a later stale sendPlanComplete was taken as this plan's. The sync end decides it now.
+        function test_ownSendEndsWithSync() {
+            connectRead(true, true)
+            rally.dirty = true
+            wait(0); wait(0)
+            gs.noteSend()
+            fence.syncInProgress = true                     // this plan's send runs (its fence step)
+            fence.syncInProgress = false                    // ... and stops without a sendPlanComplete
+            wait(0); wait(0)
+            compare(gs.geoState, "unsent")                  // the drone's lists are not known
+            plan.sendPlanComplete(false, false, false)      // a stale result later
+            wait(0)
+            compare(gs.geoState, "unsent")
+            rally.dirty = false
+        }
+        // the result comes in the call that ends the sync: no "unsent"
+        function test_ownSendResultWithSync() {
+            connectRead(true, true)
+            gs.noteSend()
+            fence.syncInProgress = true
+            fence.syncInProgress = false
+            plan.sendPlanComplete(false, false, false)
+            wait(0); wait(0)
+            compare(gs.geoState, "drone")
+        }
         function test_markSent() {
             connectRead(false, false)
             gs.markSent()
