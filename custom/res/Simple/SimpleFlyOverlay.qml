@@ -1114,8 +1114,11 @@ Item {
         // readable (it was centred over the card, bug #41540)
         x: SimpleTheme.px(184)                      // Figma v1.2 S78: panel at x 184, 36 above the HUD
         anchors.bottom: telemetryBar.top; anchors.bottomMargin: SimpleTheme.px(36)
-        maxHeight: telemetryBar.y - SimpleTheme.px(36)
-                   - (bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(16) : topBar.height + SimpleTheme.px(16))
+        // never smaller than the title + Arm / parachute / Emergency stop rows: with many banners in flight it covers the
+        // lower banners instead (Advanced mode has the emergency stop only here)
+        maxHeight: Math.max(Math.min(SimpleTheme.px(420), telemetryBar.y - SimpleTheme.px(36) - topBar.height - SimpleTheme.px(16)),
+                            telemetryBar.y - SimpleTheme.px(36)
+                            - (bannerCol.height > 0 ? bannerCol.y + bannerCol.height + SimpleTheme.px(16) : topBar.height + SimpleTheme.px(16)))
         vs: fly.vs
         guided: fly._guided
         homeCheck: tapMenu.homeBlockAt
