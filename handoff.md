@@ -200,6 +200,18 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (밤, 최신): `/code-review high 30f5ebbe1..HEAD`(리뷰 4) = Pass(important 0), pre_existing 3·nit 3 모두 수정,
+  커밋 3개 `e3e6efeb9`..`dbd8f49c7`(로컬, push 전).**
+  - P1(core, 두 모드): 전송 중 기체가 바뀌면 `PlanMasterController`의 전송 단계 플래그를 지움(옛 전송 체인이 다음 미션 업로드
+    — 예: 비행 화면 Resume — 때 계획의 펜스·집결점을 묻지 않고 올리던 문제). Simple: `SimpleGeoSource`는 S39가 시작한
+    전송(`sendStarted` → `noteSend()`)의 결과만 받음.
+  - P2: S39 Send가 전송을 시작하지 못하면(고지연·링크 없음 등) 바로 "전송이 시작되지 않았습니다" 표시(전에는 버튼이 계속 꺼짐).
+  - P3·N3: S60 `SimpleReference.enumIndexOf`는 1e-6 오차로 비교, "Unknown: n"은 언어가 아니라 "<말>: <자기 값>" 형태로 판별.
+  - N1: 기다리던 다시 읽기는 끝난 읽기 결과를 먼저 반영(같은 부분 중복 읽기 없음). N2: S39 "failed" 문구에 실패한 부분(펜스/집결점)
+    표시, 번역 7개 언어(3문장).
+  - 확인: tests.bat 383/383, 정적 검사 0 실패, Release 빌드 OK, 앱 시작 시 `qrc:/simple` 경고 0. SITL 미실행(P1 링크 끊김 중 전송 →
+    재연결 → Resume, P2 고지연 링크).
+  - 다음: (사용자 확인 후) push → `/code-review high 6a092c9e7..HEAD` → "바로 할 일" 3(H10·H11, 진행 전 확인).
 - **2026-12-09 (저녁, 최신): 아래 "바로 할 일" 1·2 끝, 커밋 3개 `5ee2fb093`..`1d35a77d8`(로컬, push 전).**
   - 1: `SimpleGeoSource.reread(missingOnly)` = 읽지 않았거나 실패한 부분만 다시 읽음. 새 계획, S39 "failed"/"reading" 탭이 사용.
     편집·unsent 부분은 S39 두 번째 탭에서만 버림.
