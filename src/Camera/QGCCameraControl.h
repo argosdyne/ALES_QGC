@@ -399,6 +399,7 @@ protected:
     virtual void    _requestTrackingStatus  ();
     virtual QGCVideoStreamInfo* _findStream (uint8_t streamID, bool report = true);
     virtual QGCVideoStreamInfo* _findStream (const QString name);
+    virtual void    _cameraDefinitionLoaded () {}
 
 protected slots:
     virtual void    _initWhenReady          ();

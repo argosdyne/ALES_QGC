@@ -139,10 +139,24 @@ Rectangle {
         z: 100001
     }
 
-    ColumnLayout {
+    Flickable {
         z: 100002
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: stationSetupLink.top
         anchors.margins: ScreenTools.defaultFontPixelWidth * 0.8
+        contentWidth: width
+        contentHeight: panelContent.implicitHeight
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        Controls2.ScrollBar.vertical: Controls2.ScrollBar { policy: Controls2.ScrollBar.AsNeeded }
+
+        ColumnLayout {
+        id: panelContent
+        width: parent.width
         spacing: ScreenTools.defaultFontPixelHeight * 0.28
 
         RowLayout {
@@ -239,7 +253,7 @@ Rectangle {
                 text: qsTr("Automatic Torque Control")
                 color: root.mutedText
                 font.pointSize: ScreenTools.defaultFontPointSize
-                elide: Text.ElideRight
+                wrapMode: Text.Wrap
             }
             Switch {
                 id: torqueControlSwitch
@@ -274,11 +288,21 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            QGCLabel { text: qsTr("Set %1 / 10").arg(root.torqueLevelKnown ? (root.torqueReferenceIsApplied ? "≈ " : "") + root.torqueLevel : "—"); color: "white"; font.pointSize: ScreenTools.defaultFontPointSize }
+            QGCLabel { text: qsTr("Set %1 / 10").arg(root.torqueLevelKnown ? root.torqueLevel : "—"); color: "white"; font.pointSize: ScreenTools.defaultFontPointSize }
             Item { Layout.fillWidth: true }
             QGCLabel {
-                text: qsTr("applied %1%").arg(station.activeFrameVersion === "Extended V1" && station.hasMonitoring ? station.appliedTorquePercent : "—")
-                color: "white"; font.family: ScreenTools.demiboldFontFamily; font.pointSize: ScreenTools.defaultFontPointSize
+                id: appliedTorqueLabel
+                readonly property string appliedValue: station.activeFrameVersion === "Extended V1" && station.hasMonitoring ? String(station.appliedTorquePercent) : "—"
+                Layout.preferredWidth: Math.ceil(appliedTorqueMetrics.advanceWidth)
+                Layout.minimumWidth: Layout.preferredWidth
+                Layout.maximumWidth: Layout.preferredWidth
+                text: qsTr("applied %1%").arg(("   " + appliedValue).slice(-3))
+                color: "white"; font.family: "monospace"; font.pointSize: ScreenTools.defaultFontPointSize
+                TextMetrics {
+                    id: appliedTorqueMetrics
+                    font: appliedTorqueLabel.font
+                    text: qsTr("applied %1%").arg("100")
+                }
             }
         }
 
@@ -385,31 +409,37 @@ Rectangle {
             Item { Layout.fillWidth: true }
             QGCLabel { text: station.cableLength.toFixed(1) + " m"; color: "white"; font.family: ScreenTools.demiboldFontFamily; font.pointSize: ScreenTools.largeFontPointSize }
         }
-        QGCLabel { Layout.fillWidth: true; opacity: root.telemetryOpacity; text: qsTr("Cable speed %1 m/s - Spool %2 C").arg(station.cableSpeed.toFixed(1)).arg(station.spoolTemperature); color: mutedText; font.pointSize: ScreenTools.smallFontPointSize }
+        QGCLabel { Layout.fillWidth: true; opacity: root.telemetryOpacity; text: qsTr("Cable speed %1 m/s - Spool %2 °C").arg(station.cableSpeed.toFixed(1)).arg(station.spoolTemperature); color: mutedText; font.pointSize: ScreenTools.smallFontPointSize }
         Rectangle { Layout.fillWidth: true; opacity: root.telemetryOpacity; Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 0.5; radius: height / 2; color: "#44505b"; Rectangle { width: parent.width * root.percent(station.cableLength, 100); height: parent.height; radius: parent.radius; color: orange } }
 
         Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: dividerColor }
         Rectangle {
-            Layout.fillWidth: true; Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 1.75; radius: ScreenTools.defaultFontPixelWidth * 0.35
-            color: station.linkLost ? "#765718" : (station.alarmActive ? "#6d322f" : "#1e5e51")
+            Layout.fillWidth: true; Layout.preferredHeight: Math.max(ScreenTools.defaultFontPixelHeight * 1.75, alarmMessage.implicitHeight + ScreenTools.defaultFontPixelWidth * 1.4); radius: ScreenTools.defaultFontPixelWidth * 0.35
+            color: station.linkLost || (station.activeFrameVersion === "Standard" && !station.alarmActive) ? "#765718" : (station.alarmActive ? "#6d322f" : "#1e5e51")
             RowLayout {
                 anchors.fill: parent; anchors.margins: ScreenTools.defaultFontPixelWidth * 0.7
-                QGCLabel { text: station.linkLost ? qsTr("Station link lost") : (!station.alarmActive ? qsTr("No active alarms") : station.alarmSummary); color: station.linkLost ? "#ffe2a0" : (station.alarmActive ? "#ff867e" : "#28d49b"); font.pointSize: ScreenTools.defaultFontPointSize }
-                Item { Layout.fillWidth: true }
+                QGCLabel { id: alarmMessage; Layout.fillWidth: true; wrapMode: Text.WordWrap; text: station.linkLost ? qsTr("Station link lost") : (station.activeFrameVersion === "Standard" ? station.alarmSummary : (!station.alarmActive ? qsTr("No active alarms") : station.alarmSummary)); color: station.linkLost || (station.activeFrameVersion === "Standard" && !station.alarmActive) ? "#ffe2a0" : (station.alarmActive ? "#ff867e" : "#28d49b"); font.pointSize: ScreenTools.defaultFontPointSize }
                 QGCLabel { text: station.linkLost ? qsTr("last %1 - retry %2").arg(station.lastMonitoringTime.length ? station.lastMonitoringTime : "--").arg(station.reconnectAttempt) : station.lastMonitoringTime; color: mutedText; font.pointSize: ScreenTools.smallFontPointSize }
             }
         }
-        QGCLabel {
-            Layout.fillWidth: true
-            text: qsTr("Station Setup  >")
-            color: blue
-            font.pointSize: ScreenTools.defaultFontPointSize
-            MouseArea {
-                anchors.fill: parent
-                onClicked: mainWindow.showStationSetupTool()
-            }
-        }
         QGCLabel { Layout.fillWidth: true; visible: station.lastError.length > 0; text: station.lastError; color: danger; wrapMode: Text.WordWrap; font.pointSize: ScreenTools.smallFontPointSize }
+        }
+    }
+
+    QGCLabel {
+        id: stationSetupLink
+        z: 100002
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: ScreenTools.defaultFontPixelWidth * 0.8
+        text: qsTr("Station Setup  >")
+        color: blue
+        font.pointSize: ScreenTools.defaultFontPointSize
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mainWindow.showStationSetupTool()
+        }
     }
 
     // SAFE-T T-01b: power-off during flight requires a deliberate slide action.

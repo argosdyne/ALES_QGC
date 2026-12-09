@@ -1508,6 +1508,8 @@ QGCCameraControl::_loadSettings(const QDomNodeList nodeList)
     if(_nameToFactMetaDataMap.size() > 0) {
         _addFactGroup(this, "camera");
         _processRanges();
+        // Allow camera-specific metadata to be prepared before QML sees the settings.
+        _cameraDefinitionLoaded();
         _activeSettings = _settings;
         qCDebug(CameraControlLog) << "[CameraControl]"
                 << "Camera definition loaded for compId" << _compID
@@ -1533,7 +1535,7 @@ QGCCameraControl::_handleLocalization(QByteArray& bytes)
         return false;
     }
     //-- Find out where we are
-    QLocale locale = QLocale::system();
+    QLocale locale = qgcApp()->getCurrentLanguage();
 #if defined (Q_OS_MAC)
     locale = QLocale(locale.name());
 #endif
@@ -1575,7 +1577,7 @@ QGCCameraControl::_handleLocalization(QByteArray& bytes)
         }
     }
     //-- Could not find a language to use
-    qCWarning(CameraControlLog) <<  "No match for" << QLocale::system().name() << "in camera definition file";
+    qCWarning(CameraControlLog) <<  "No match for" << locale.name() << "in camera definition file";
     //-- Just use default, en_US
     return true;
 }
