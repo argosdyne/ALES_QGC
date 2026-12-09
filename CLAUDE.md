@@ -131,8 +131,12 @@ Reply to the user in Korean unless they write in English.
 - Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
   until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
-  that was read from the drone (geoState "drone") is an orange caution and Send stays allowed (Send gives it back
-  unchanged; Simple has no rally editor); a rally point from a file or from an unconfirmed read is red and blocks Send.
+  that is the drone's own is an orange caution and Send stays allowed (Send gives it back unchanged). "The drone's own"
+  = `SimpleGeoSource.rallyFromDrone`, decided for the rally part alone: rally read "ok", not edited (S80 Rally tab), not
+  a file, no failed rally upload (a fence-only failure keeps it the drone's; review 2026-12-09 (2)). Any other rally
+  point above the limit (file, edited, read failed / not confirmed, upload failed) is red and blocks Send.
+  New plan / S39 "read again" after a failed read read only the failed part again (an edited part stays; review
+  2026-12-09 (3)); an edited / unsent part is dropped only after the S39 second tap.
 - Settings › Safety (2026-11-14): failsafe actions in plain words; no-protection values in orange; battery level from the drone.
 - First start (2026-11-14, S57): one welcome screen (language + Metric/Imperial); classic QGC first-run prompts are
   not shown. Planning vehicle without a drone = **ArduPilot multicopter**. Company drones run ArduPilot.
