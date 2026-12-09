@@ -925,6 +925,10 @@
         <source>Zones here are not shown or checked — keep clear of them yourself.</source>
         <translation>此處的區域不會顯示或檢查,請自行避開。</translation>
     </message>
+    <message>
+        <source>Zones for this area are being downloaded.</source>
+        <translation>正在下載此地區的區域。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1532,6 +1536,10 @@
     <message>
         <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
         <translation>飛行約 %1 分鐘：一顆電池即可完成（%2 無酬載時可用約 %3 分鐘，掛載酬載時會縮短）</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>傳送會以編輯後的圍欄與集結點(%1 個區域、%2 個集結點)取代無人機的。我的區域會重新加入。</translation>
     </message>
 </context>
 <context>
@@ -4283,6 +4291,10 @@
         <translation>區域伺服器傳來的資料無法讀取。</translation>
     </message>
     <message>
+        <source>The zone server sent the request to another address (HTTP %1). The app does not follow it: check the zone server address.</source>
+        <translation>區域伺服器把要求轉到其他位址(HTTP %1)。App 不會跟隨：請檢查區域伺服器位址。</translation>
+    </message>
+    <message>
         <source>The zone server refused the API key.</source>
         <translation>區域伺服器拒絕了 API 金鑰。</translation>
     </message>
@@ -6626,6 +6638,14 @@
     <message>
         <source>Send now</source>
         <translation>立即傳送</translation>
+    </message>
+    <message>
+        <source>In flight: turn on “%1” in %2 now? The drone uses it at once.</source>
+        <translation>飛行中：現在開啟 %2 的「%1」嗎？無人機會立即套用。</translation>
+    </message>
+    <message>
+        <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
+        <translation>飛行中：現在關閉 %2 的「%1」嗎？無人機會立即套用。</translation>
     </message>
 </context>
 <context>

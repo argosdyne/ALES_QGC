@@ -925,6 +925,10 @@
         <source>Zones here are not shown or checked — keep clear of them yourself.</source>
         <translation>この場所のゾーンは表示・確認されません — ご自身で避けてください。</translation>
     </message>
+    <message>
+        <source>Zones for this area are being downloaded.</source>
+        <translation>このエリアのゾーンをダウンロード中です。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1532,6 +1536,10 @@
     <message>
         <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
         <translation>飛行 約 %1 分: バッテリー1本で完了（%2 ペイロードなしで使用可能 約 %3 分、ペイロード搭載時は短くなります）</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>送信すると機体のフェンスとラリーポイントが編集したもの(エリア %1、ラリーポイント %2)に置き換わります。マイゾーンは再度追加されます。</translation>
     </message>
 </context>
 <context>
@@ -4283,6 +4291,10 @@
         <translation>ゾーンサーバーから読み取れないデータが送られました。</translation>
     </message>
     <message>
+        <source>The zone server sent the request to another address (HTTP %1). The app does not follow it: check the zone server address.</source>
+        <translation>ゾーンサーバーが要求を別のアドレスへ転送しました(HTTP %1)。アプリは転送先に従いません：ゾーンサーバーのアドレスを確認してください。</translation>
+    </message>
+    <message>
         <source>The zone server refused the API key.</source>
         <translation>ゾーンサーバーが API キーを拒否しました。</translation>
     </message>
@@ -6626,6 +6638,14 @@
     <message>
         <source>Send now</source>
         <translation>今すぐ送信</translation>
+    </message>
+    <message>
+        <source>In flight: turn on “%1” in %2 now? The drone uses it at once.</source>
+        <translation>飛行中: %2 の「%1」を今オンにしますか？ドローンはすぐに適用します。</translation>
+    </message>
+    <message>
+        <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
+        <translation>飛行中: %2 の「%1」を今オフにしますか？ドローンはすぐに適用します。</translation>
     </message>
 </context>
 <context>

@@ -925,6 +925,10 @@
         <source>Zones here are not shown or checked — keep clear of them yourself.</source>
         <translation>이곳의 구역은 표시·점검되지 않습니다 — 직접 피해 주세요.</translation>
     </message>
+    <message>
+        <source>Zones for this area are being downloaded.</source>
+        <translation>이 지역의 구역을 내려받는 중입니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1532,6 +1536,10 @@
     <message>
         <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
         <translation>비행 약 %1분: 배터리 1개로 충분(%2 페이로드 없이 사용 가능 약 %3분, 페이로드를 달면 짧아짐)</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>보내면 드론의 펜스와 집결점이 편집한 것(구역 %1개, 집결점 %2개)으로 바뀝니다. 내 구역은 다시 추가됩니다.</translation>
     </message>
 </context>
 <context>
@@ -4283,6 +4291,10 @@
         <translation>구역 서버가 읽을 수 없는 데이터를 보냈습니다.</translation>
     </message>
     <message>
+        <source>The zone server sent the request to another address (HTTP %1). The app does not follow it: check the zone server address.</source>
+        <translation>구역 서버가 요청을 다른 주소로 보냈습니다(HTTP %1). 앱은 따라가지 않습니다: 구역 서버 주소를 확인하세요.</translation>
+    </message>
+    <message>
         <source>The zone server refused the API key.</source>
         <translation>구역 서버가 API 키를 거부했습니다.</translation>
     </message>
@@ -6626,6 +6638,14 @@
     <message>
         <source>Send now</source>
         <translation>지금 보내기</translation>
+    </message>
+    <message>
+        <source>In flight: turn on “%1” in %2 now? The drone uses it at once.</source>
+        <translation>비행 중: %2의 “%1”을(를) 지금 켤까요? 드론이 바로 적용합니다.</translation>
+    </message>
+    <message>
+        <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
+        <translation>비행 중: %2의 “%1”을(를) 지금 끌까요? 드론이 바로 적용합니다.</translation>
     </message>
 </context>
 <context>

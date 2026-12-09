@@ -925,6 +925,10 @@
         <source>Zones here are not shown or checked — keep clear of them yourself.</source>
         <translation>Các vùng tại đây không được hiển thị hay kiểm tra — hãy tự tránh xa.</translation>
     </message>
+    <message>
+        <source>Zones for this area are being downloaded.</source>
+        <translation>Đang tải các vùng của khu vực này.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1532,6 +1536,10 @@
     <message>
         <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
         <translation>Khoảng %1 phút bay: đủ một pin (%2 dùng được khoảng %3 phút khi không mang tải; mang tải sẽ ngắn hơn)</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>Gửi sẽ thay hàng rào và điểm tập kết của drone bằng bản đã sửa (%1 vùng, %2 điểm tập kết). Vùng của tôi được thêm lại.</translation>
     </message>
 </context>
 <context>
@@ -4283,6 +4291,10 @@
         <translation>Máy chủ vùng gửi dữ liệu không đọc được.</translation>
     </message>
     <message>
+        <source>The zone server sent the request to another address (HTTP %1). The app does not follow it: check the zone server address.</source>
+        <translation>Máy chủ vùng đã chuyển yêu cầu sang địa chỉ khác (HTTP %1). Ứng dụng không đi theo: hãy kiểm tra địa chỉ máy chủ vùng.</translation>
+    </message>
+    <message>
         <source>The zone server refused the API key.</source>
         <translation>Máy chủ vùng từ chối khóa API.</translation>
     </message>
@@ -6626,6 +6638,14 @@
     <message>
         <source>Send now</source>
         <translation>Gửi ngay</translation>
+    </message>
+    <message>
+        <source>In flight: turn on “%1” in %2 now? The drone uses it at once.</source>
+        <translation>Đang bay: bật “%1” trong %2 ngay? Drone áp dụng ngay lập tức.</translation>
+    </message>
+    <message>
+        <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
+        <translation>Đang bay: tắt “%1” trong %2 ngay? Drone áp dụng ngay lập tức.</translation>
     </message>
 </context>
 <context>

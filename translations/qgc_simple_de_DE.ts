@@ -926,6 +926,10 @@
         <source>Zones here are not shown or checked — keep clear of them yourself.</source>
         <translation>Zonen hier werden weder angezeigt noch geprüft – halten Sie selbst Abstand.</translation>
     </message>
+    <message>
+        <source>Zones for this area are being downloaded.</source>
+        <translation>Die Zonen für dieses Gebiet werden heruntergeladen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1533,6 +1537,10 @@
     <message>
         <source>About %1 min of flight: fits one battery (%2 about %3 min usable without payload; a payload shortens it)</source>
         <translation>Etwa %1 min Flug: passt für einen Akku (%2 etwa %3 min nutzbar ohne Nutzlast; mit Nutzlast kürzer)</translation>
+    </message>
+    <message>
+        <source>Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.</source>
+        <translation>Senden ersetzt Geofence und Sammelpunkte der Drohne durch die bearbeiteten (%1 Bereiche, %2 Sammelpunkte). Meine Zonen werden wieder hinzugefügt.</translation>
     </message>
 </context>
 <context>
@@ -4284,6 +4292,10 @@
         <translation>Der Zonenserver hat unlesbare Daten gesendet.</translation>
     </message>
     <message>
+        <source>The zone server sent the request to another address (HTTP %1). The app does not follow it: check the zone server address.</source>
+        <translation>Der Zonenserver hat die Anfrage an eine andere Adresse umgeleitet (HTTP %1). Die App folgt nicht: Adresse des Zonenservers prüfen.</translation>
+    </message>
+    <message>
         <source>The zone server refused the API key.</source>
         <translation>Der Zonenserver hat den API-Schlüssel abgelehnt.</translation>
     </message>
@@ -6628,6 +6640,14 @@
     <message>
         <source>Send now</source>
         <translation>Jetzt senden</translation>
+    </message>
+    <message>
+        <source>In flight: turn on “%1” in %2 now? The drone uses it at once.</source>
+        <translation>Im Flug: „%1“ in %2 jetzt einschalten? Die Drohne übernimmt den Wert sofort.</translation>
+    </message>
+    <message>
+        <source>In flight: turn off “%1” in %2 now? The drone uses it at once.</source>
+        <translation>Im Flug: „%1“ in %2 jetzt ausschalten? Die Drohne übernimmt den Wert sofort.</translation>
     </message>
 </context>
 <context>
