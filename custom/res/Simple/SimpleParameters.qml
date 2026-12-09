@@ -79,7 +79,17 @@ Rectangle {
             property string note: ""            // result line (saved file, restart needed …)
             property bool   moreOpen: false
             property string confirm: ""         // "" | "resetall" | "inflight"
-            property var    pending: null       // in flight: { fact, value, raw, bit } waiting for the pilot's confirm
+            property var    pending: null       // in flight: { fact, value, raw, set, clr, bit, on } waiting for the pilot's confirm
+            // A choice is only picked on the page and sent with Save, like a typed number (bug #41521: a list option
+            // was written at its first tap, so a wrong tap changed the drone). pick = the list value picked;
+            // pickSet / pickClr = bitmask options turned on / off (applied to the drone's value at Save).
+            property var    pick: undefined
+            property int    pickSet: 0
+            property int    pickClr: 0
+            function _clearPick() { pick = undefined; pickSet = 0; pickClr = 0 }
+            function _bitsValue(f) { return (Number(f.value) | pickSet) & ~pickClr }
+            readonly property bool choiceChanged: !!fact && (fact.bitmaskStrings.length > 0 ? (pickSet | pickClr) !== 0 && _bitsValue(fact) !== Number(fact.value)
+                                                              : fact.enumStrings.length > 0 && pick !== undefined && Number(pick) !== Number(fact.value))
             // a confirm is open: the other inputs wait for Send / Cancel, so a second tap cannot replace the value the
             // pilot is reading (code review 10 high re-run H9)
             readonly property bool awaiting: confirm === "inflight" && !!pending
@@ -146,6 +156,7 @@ Rectangle {
             function select(f) {
                 if (f !== fact && confirm === "inflight") { confirm = ""; pending = null }   // a confirm names one value only
                 fact = f
+                _clearPick()
                 editError = ""
                 editText = f ? (f.enumStrings.length > 0 || f.bitmaskStrings.length > 0 ? "" : f.valueString) : ""
                 Qt.callLater(function() { valField.reset() })      // also when the text is the same as before typing
@@ -156,21 +167,37 @@ Rectangle {
             // (code review max finding 9: the raw number was written as a display value)
             // Armed: a change is sent only after a confirm that names the value (user 2026-12-08: in-flight changes are
             // allowed, e.g. speeds, but never on a single tap; code review 10 #21)
-            function apply(value, raw, bit) {
+            function apply(value, raw) {
                 if (!fact || awaiting) return
                 if (!raw) {
                     var err = fact.validate(String(value), false)
                     if (err !== "") { editError = err; return }
                 }
                 if (pp._veh && pp._veh.armed) {
-                    // a bitmask keeps the option and its wanted state, applied to the value the drone has at Send (another
-                    // option changed meanwhile is not undone; review of the H9 fix)
-                    var b = bit === undefined ? 0 : bit
-                    pending = { fact: fact, value: value, raw: !!raw, bit: b, on: b ? (Number(value) & b) !== 0 : false }
+                    pending = { fact: fact, value: value, raw: !!raw, set: 0, clr: 0, bit: 0, on: false }
                     confirm = "inflight"
                     return
                 }
                 _send(fact, value, raw)
+            }
+            // bitmask Save: the options picked on / off are applied to the value the drone has at Send (another option
+            // changed meanwhile is not undone; review of the H9 fix). One option: the confirm names it.
+            function applyBits() {
+                if (!fact || awaiting || !choiceChanged) return
+                var set = pickSet, clr = pickClr, chg = set | clr
+                if (pp._veh && pp._veh.armed) {
+                    var one = (chg & (chg - 1)) === 0
+                    pending = { fact: fact, value: _bitsValue(fact), raw: false, set: set, clr: clr, bit: one ? chg : 0, on: one && (set & chg) !== 0 }
+                    confirm = "inflight"
+                    return
+                }
+                _send(fact, _bitsValue(fact), false)
+            }
+            function toggleBit(bit) {
+                if (!fact || awaiting) return
+                var on = (_bitsValue(fact) & bit) !== 0
+                if (on) { if (pickSet & bit) pickSet &= ~bit; else pickClr |= bit }
+                else    { if (pickClr & bit) pickClr &= ~bit; else pickSet |= bit }
             }
             // The confirm names both values the way the page shows them (code review 10 high re-run H8): display units,
             // a raw value (reset to reference) converted like SimpleReference.text, a choice by its name.
@@ -215,10 +242,8 @@ Rectangle {
             function sendPending() {
                 var p = pending; pending = null; confirm = ""
                 if (!p || !p.fact || p.fact !== fact) return
-                if (p.bit) {
-                    var now = Number(p.fact.value)
-                    _send(p.fact, p.on ? (now | p.bit) : (now & ~p.bit), false)
-                } else _send(p.fact, p.value, p.raw)
+                if (p.set || p.clr) _send(p.fact, (Number(p.fact.value) | p.set) & ~p.clr, false)
+                else _send(p.fact, p.value, p.raw)
             }
             function _send(f, value, raw) {
                 SimpleTheme.quietRestart = true        // the note below says it (no restart toast)
@@ -226,6 +251,7 @@ Rectangle {
                 else f.value = value
                 SimpleTheme.quietRestart = false
                 editError = ""
+                _clearPick()
                 note = f.vehicleRebootRequired ? qsTr("%1 saved. Restart the drone to use the new value.").arg(f.name) : qsTr("%1 saved on the drone.").arg(f.name)
                 rev++
             }
@@ -450,9 +476,11 @@ Rectangle {
                                 Repeater {
                                     model: ed.fact && ed.fact.bitmaskStrings.length === 0 ? ed.fact.enumStrings : []
                                     SButton { width: pCol.width; designHeight: 64; textSize: 22
-                                              kind: ed.fact && ed.fact.enumIndex === index ? "selected" : "secondary"
+                                              kind: !ed.fact ? "secondary"
+                                                    : ed.pick !== undefined ? (Number(ed.fact.enumValues[index]) === Number(ed.pick) ? "selected" : "secondary")
+                                                    : ed.fact.enumIndex === index ? "selected" : "secondary"
                                               enabled_: !ed.awaiting
-                                              text: modelData; onClicked: ed.apply(ed.fact.enumValues[index]) }
+                                              text: modelData; onClicked: ed.pick = ed.fact.enumValues[index] }
                                 }
                             }
                             // bitmask
@@ -466,14 +494,14 @@ Rectangle {
                                         width: pCol.width; height: SimpleTheme.px(56)
                                         opacity: ed.awaiting ? 0.4 : 1
                                         readonly property int bit: ed.fact ? Number(ed.fact.bitmaskValues[index]) : 0
-                                        readonly property bool on: ed.fact ? (Number(ed.fact.value) & bit) !== 0 : false
+                                        readonly property bool on: ed.fact ? (ed._bitsValue(ed.fact) & bit) !== 0 : false
                                         Rectangle { id: bbox; width: SimpleTheme.px(36); height: width; radius: SimpleTheme.px(8); anchors.verticalCenter: parent.verticalCenter
                                                     color: parent.on ? SimpleTheme.brandGreen : "transparent"; border.width: SimpleTheme.px(3)
                                                     border.color: parent.on ? SimpleTheme.brandGreen : SimpleTheme.textSecondary
                                                     SIcon { anchors.centerIn: parent; name: "check"; color: SimpleTheme.textOnAccent; size: 26; visible: parent.parent.on } }
                                         SText { anchors.left: bbox.right; anchors.leftMargin: SimpleTheme.px(14); anchors.right: parent.right
                                                 anchors.verticalCenter: parent.verticalCenter; text: modelData; size: 22; elide: Text.ElideRight }
-                                        MouseArea { anchors.fill: parent; enabled: !ed.awaiting; onClicked: ed.apply(Number(ed.fact.value) ^ parent.bit, false, parent.bit) }
+                                        MouseArea { anchors.fill: parent; enabled: !ed.awaiting; onClicked: ed.toggleBit(parent.bit) }
                                     }
                                 }
                             }
@@ -493,6 +521,12 @@ Rectangle {
                                 width: parent.width; kind: "primary"; text: qsTr("Save"); objectName: "paramSave"
                                 enabled_: !ed.awaiting && !!ed.fact && valField.currentText !== "" && valField.currentText !== ed.fact.valueString
                                 onClicked: ed.apply(valField.currentText)
+                            }
+                            SButton {      // list / bitmask: nothing is sent before Save (bug #41521)
+                                visible: !!ed.fact && (ed.fact.enumStrings.length > 0 || ed.fact.bitmaskStrings.length > 0)
+                                width: parent.width; kind: "primary"; text: qsTr("Save"); objectName: "paramSaveChoice"
+                                enabled_: !ed.awaiting && ed.choiceChanged
+                                onClicked: ed.fact.bitmaskStrings.length > 0 ? ed.applyBits() : ed.apply(ed.pick)
                             }
                             SButton {
                                 visible: !!ed.fact && SimpleReference.refValue(ed.fact.name) !== undefined
