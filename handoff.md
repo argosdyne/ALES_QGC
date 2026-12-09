@@ -200,6 +200,16 @@
 ## 3. 남은 일
 
 **0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (밤 2, 최신): `/code-review high 6a092c9e7..HEAD`(리뷰 5) = Pass(important 0), pre_existing 1·nit 4 처리,
+  커밋 3개 `08de95938`..`03b63a321`(로컬, push 전).**
+  - core: 전송 체인의 펜스·집결점 단계가 시작되지 못하면(관리자가 다른 컨트롤러 작업 중) 바로 실패로 끝냄, 미션 단계가 시작 안 되면
+    체인을 남기지 않고 계획 dirty 유지, `setDirty(false)`를 펜스 단계 앞으로.
+  - Simple: `_ownSend`는 계획 동기화가 결과 없이 끝나면 `markUnsent()`(S39를 다시 열어도), 전송이 시작되지 않으면 깨끗하던 펜스를 다시
+    깨끗하게(My zones 재적용 때문의 "편집됨" 방지), S60 "Unknown: n"은 목록 끝·콜론 앞 숫자 없음일 때만.
+  - 바꾸지 않음: "전체 읽기 대기 중 부분 문구" — 대기 중에는 rereadBusy라 busy 문구가 먼저 나옴.
+  - 확인: tests.bat 386/386, 정적 검사 0, Release 빌드, SITL S39 영역 매핑 전송 "전송 완료"(체인 정상, 경고 없음, ini 복원 OK).
+    관리자 busy 경로 자체는 재현 못 함.
+  - 다음: (사용자 확인 후) push → `/code-review high 3bef211fe..HEAD` → "바로 할 일" 3(H10·H11).
 - **2026-12-09 (밤, 최신): `/code-review high 30f5ebbe1..HEAD`(리뷰 4) = Pass(important 0), pre_existing 3·nit 3 모두 수정,
   커밋 3개 `e3e6efeb9`..`dbd8f49c7`(로컬, push 전).**
   - P1(core, 두 모드): 전송 중 기체가 바뀌면 `PlanMasterController`의 전송 단계 플래그를 지움(옛 전송 체인이 다음 미션 업로드
