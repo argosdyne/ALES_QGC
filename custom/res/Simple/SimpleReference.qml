@@ -59,7 +59,6 @@ QtObject {
         var r = fact ? refValue(fact.name) : undefined
         if (r === undefined) return ""
         // the file holds raw values: show them in the display units (every ArduPilot unit conversion is a factor)
-        var rawNow = Number(fact.rawValue), shown = Number(fact.value)
         var plain = fact.enumStrings.length > 0 || fact.bitmaskStrings.length > 0 || fact.units === ""
         if (plain) return String(r)
         var c = cooked(fact, r)
