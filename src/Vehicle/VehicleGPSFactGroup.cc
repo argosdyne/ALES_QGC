@@ -78,6 +78,8 @@ void VehicleGPSFactGroup::_handleGpsRawInt(mavlink_message_t& message)
     vdop()->setRawValue             (gpsRawInt.epv == UINT16_MAX ? qQNaN() : gpsRawInt.epv / 100.0);
     courseOverGround()->setRawValue (gpsRawInt.cog == UINT16_MAX ? qQNaN() : gpsRawInt.cog / 100.0);
     lock()->setRawValue             (gpsRawInt.fix_type);
+    _rawIntSerial++;
+    emit rawIntSerialChanged();
 }
 
 void VehicleGPSFactGroup::_handleHighLatency(mavlink_message_t& message)

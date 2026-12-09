@@ -2238,6 +2238,9 @@ void Vehicle::_handleHeartbeat(mavlink_message_t& message)
                 << ", custom_mode:" << heartbeat.custom_mode;
 
     }
+    // Simple UI (#9225 after a reboot): tells a mode just reported from the one kept since before the reboot
+    _heartbeatSerial++;
+    emit heartbeatSerialChanged();
 }
 
 void Vehicle::_handleCurrentMode(mavlink_message_t& message)

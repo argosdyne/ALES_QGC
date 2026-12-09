@@ -179,6 +179,7 @@ public:
 
     Q_PROPERTY(int                  id                          READ id                                                             CONSTANT)
     Q_PROPERTY(int                  defaultComponentId          READ defaultComponentId                                             NOTIFY defaultComponentIdChanged)   ///< autopilot component id (Simple UI: which STATUSTEXT is the FC's)
+    Q_PROPERTY(int                  heartbeatSerial             READ heartbeatSerial                                                NOTIFY heartbeatSerialChanged)      ///< autopilot HEARTBEATs received (Simple UI: a mode reported after a reboot)
     Q_PROPERTY(AutoPilotPlugin*     autopilot                   MEMBER _autopilotPlugin                                             CONSTANT)
     Q_PROPERTY(QGeoCoordinate       coordinate                  READ coordinate                                                     NOTIFY coordinateChanged)
     Q_PROPERTY(QGeoCoordinate       homePosition                READ homePosition                                                   NOTIFY homePositionChanged)
@@ -923,6 +924,7 @@ public:
     void setSoloFirmware(bool soloFirmware);
 
     int defaultComponentId() const{ return _defaultComponentId; }
+    int heartbeatSerial() const { return _heartbeatSerial; }
     /// True for a message from this drone's autopilot (its system id and, once known, its component id)
     bool isFromAutopilot(const mavlink_message_t& message) const;
 
@@ -1059,6 +1061,7 @@ signals:
     void geoFenceAlertTierChanged      (int tier);
     void fcFenceBreachCountChanged     (void);
     void defaultComponentIdChanged     (void);
+    void heartbeatSerialChanged        (void);
     void geoFenceLoadedChanged         (bool loaded);
     void geoFenceActiveChanged         (bool active);
     void geoFenceParamsMissingChanged  (bool missing);
@@ -1283,6 +1286,7 @@ private:
 
     int     _id;                    ///< Mavlink system id
     int     _defaultComponentId;
+    int     _heartbeatSerial = 0;   ///< autopilot HEARTBEATs handled (counted after the mode / armed update)
     bool    _offlineEditingVehicle = false; ///< true: This Vehicle is a "disconnected" vehicle for ui use while offline editing
 
     MAV_AUTOPILOT       _firmwareType;
