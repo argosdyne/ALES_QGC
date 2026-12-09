@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-08 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-09 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,8 +199,15 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-08 기준) — 여기부터 시작**
-- **2026-12-08~09 (최신, PR #345): Tuleap UI 버그 수정 브랜치 `fix/ui-bugs-2026-12`(`feature/simple-ui-v1.2`에서).** 2026-12-09 base에 들어온 커밋 45개 위로 rebase(충돌: S39 배터리 행은 반복 구간 안내 + 제품 비행 시간 둘 다 유지, removeAll·S39 행 높이 커밋은 base에 같은 수정이 있어 빠짐). 사용자 결정: UI 버그는
+**0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+- **2026-12-09 (최신): high 재실행 H7·H4·H13·H8·H9·H12 + S80·S32 수정, 커밋 8개, #345 위로 rebase(번역 .ts는 양쪽 메시지 모두 유지) 후 push.**
+  - 12-08 커밋 45개는 PR #338(`bfabf5b1c`) 위로 rebase 후 push 완료(백업 브랜치 `backup/r10-before-rebase-20261209`).
+  - 작업 트리 변경분 `/code-review high` = important 4, nit 3(모두 이번 수정이 만든 것): 전부 반영해 같은 커밋들에 포함.
+  - 확인: Qt Quick 시험 359/359, 정적 검사 0 실패, Release 빌드 OK, SITL H7(재부팅 후 첫 3D fix 0.1 s 뒤 Position Hold).
+    미실행: H4·H13(구역 서버·키 없음), S60(단위 시험 없음), H7 거부 재시도(SITL이 거부하지 않음 → 단위 시험만).
+  - 백업 브랜치 `backup/hr-before-rebase-20261209`(rebase 전).
+  - 남은 것: `/code-review high` (이번 변경분) → 리뷰 반영 → 남은 백로그(H10·H11, 그 밖의 그룹).
+- **2026-12-08~09 (PR #345, merge됨 `dd6d3800b`): Tuleap UI 버그 수정 브랜치 `fix/ui-bugs-2026-12`(`feature/simple-ui-v1.2`에서).** 2026-12-09 base에 들어온 커밋 45개 위로 rebase(충돌: S39 배터리 행은 반복 구간 안내 + 제품 비행 시간 둘 다 유지, removeAll·S39 행 높이 커밋은 base에 같은 수정이 있어 빠짐). 사용자 결정: UI 버그는
   브랜치 하나, 버그마다 커밋 하나(메시지에 `bug #번호`), 끝나면 PR 하나. 비행 안전 수정만 별도 브랜치.
   - PR #338(EasyGripper)은 2026-12-08 사용자가 병합(squash `bfabf5b1c`).
   - #27680 회랑 매핑 상단 빈 막대 = 클래식 polyline 편집 도구 막대(Basic / Trace / Load KML). 면적 매핑 polygon처럼 Simple UI에서는
