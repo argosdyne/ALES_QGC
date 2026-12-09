@@ -519,7 +519,10 @@ Item {
         anchors.fill: parent
         tapMenuEnabled: vs.present
         rightLimit: rail.visible ? rail.x - SimpleTheme.px(16) : parent.width - SimpleTheme.px(16)
-        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && typeof flightView !== "undefined"
+        // Figma v1.2 S25 / S26 / S27 / S29: with a status detail or the messages open, the map buttons are hidden like the
+        // camera panel (they showed below the panel; user 2026-12-09)
+        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && fly.sheet !== "chip" && fly.sheet !== "messages"
+                 && typeof flightView !== "undefined"
         map: typeof flightView !== "undefined" ? flightView.simpleMap : null
         vehicle: fly._veh
     }
