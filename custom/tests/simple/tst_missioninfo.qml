@@ -287,6 +287,10 @@ TestCase {
         verify(r.collision, "a point below the ground")
         r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, NaN), wp(b, 42)], [seg(a, b, [40, 42])]))
         verify(!r.collision && !r.missing, "a point without its own ground height, the leg has samples: not missing (2026-12-08)")
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(c, NaN)], []))
+        verify(r.missing, "a point without ground height that no sampled leg touches is still missing (PR #345 review)")
+        r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), wp(b, 42), wp(c, NaN)], [seg(a, b, [40, 42])]))
+        verify(r.missing, "a point off the sampled legs keeps missing")
         r = MissionInfo.groundCheck(withSegs([settingsItem, wp(a, 40), wp(b, 42)], [seg(a, b, [])]))
         verify(r.missing, "a leg without samples (no data or still loading)")
         var cx = { isSimpleItem: false, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: c, terrainCollision: true }
