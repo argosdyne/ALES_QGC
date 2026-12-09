@@ -52,6 +52,7 @@
 #include <QtNetwork/QNetworkAccessManager>
 #include <QFile>
 #include <QCoreApplication>
+#include <QHostAddress>
 #include "TerrainTile.h"
 #include "CustomQmlInterface.h"
 #include "MapProvider.h"
@@ -438,21 +439,34 @@ QGeoTiledMapReplyQGC::networkReplyError(QNetworkReply::NetworkError error)
 void
 QGeoTiledMapReplyQGC::cacheError(QGCMapTask::TaskType type, QString /*errorString*/)
 {
-    if(!getQGCMapEngine()->isInternetActive()) {
-        if( getQGCMapEngine()->urlFactory()->isElevation(tileSpec().mapId())){
+    if(type != QGCMapTask::taskFetchTile) {
+        qWarning() << "QGeoTiledMapReplyQGC::cacheError() for wrong task";
+    }
+    const bool elevation = getQGCMapEngine()->urlFactory()->isElevation(tileSpec().mapId());
+    const QString mapType = getQGCMapEngine()->urlFactory()->getTypeFromId(tileSpec().mapId());
+    const QString host = _request.url().host();
+    const QHostAddress address(host);
+    const bool localHost = host.compare(QStringLiteral("localhost"), Qt::CaseInsensitive) == 0 ||
+                           host.endsWith(QStringLiteral(".local"), Qt::CaseInsensitive) ||
+                           address.isLoopback() ||
+                           address.isInSubnet(QHostAddress(QStringLiteral("10.0.0.0")), 8) ||
+                           address.isInSubnet(QHostAddress(QStringLiteral("172.16.0.0")), 12) ||
+                           address.isInSubnet(QHostAddress(QStringLiteral("192.168.0.0")), 16) ||
+                           address.isInSubnet(QHostAddress(QStringLiteral("169.254.0.0")), 16) ||
+                           address.isInSubnet(QHostAddress(QStringLiteral("fc00::")), 7) ||
+                           address.isInSubnet(QHostAddress(QStringLiteral("fe80::")), 10);
+    const bool customMap = mapType.startsWith(QStringLiteral("CustomURL "));
+    if (getQGCMapEngine()->isInternetStatusKnown() && !getQGCMapEngine()->isInternetActive() &&
+        (elevation || (!customMap && !localHost))) {
+        if (elevation) {
             emit terrainDone(QByteArray(), QNetworkReply::NetworkSessionFailedError);
         } else {
-            setError(QGeoTiledMapReply::CommunicationError, "Network not available");
-            CustomQmlInterface::instance()->showMessage(mapDownloadRequiredMessage(), SystemMessage::Error);
+            setError(QGeoTiledMapReply::CommunicationError, QStringLiteral("Network not available"));
             setFinished(true);
         }
-    } else {
-        if(type != QGCMapTask::taskFetchTile) {
-            qWarning() << "QGeoTiledMapReplyQGC::cacheError() for wrong task";
-        }
-        //-- Tile not in cache. Get it off the Internet.
-        _scheduleTileDownload();
+        return;
     }
+    _scheduleTileDownload();
 }
 
 //-----------------------------------------------------------------------------

@@ -30,6 +30,7 @@ QGCPopupDialog {
     property bool   validate:       false
     property string validateValue
     property bool   setFocus:       true    ///< true: focus is set to text field on display, false: focus not set (works around strange virtual keyboard bug with FactValueSlider
+    property var    additionalValidation: null
 
     signal valueChanged
 
@@ -54,6 +55,9 @@ QGCPopupDialog {
             valueChanged()
         } else {
             var errorString = fact.validate(valueField.text, forceSave.checked)
+            if (errorString === "" && additionalValidation) {
+                errorString = additionalValidation(valueField.text)
+            }
             if (errorString === "") {
                 fact.value = valueField.text
                 fact.valueChanged(fact.value)
@@ -149,6 +153,13 @@ QGCPopupDialog {
                 text:       qsTr("Reset To Default")
 
                 onClicked: {
+                    if (additionalValidation) {
+                        var errorString = additionalValidation(fact.defaultValue)
+                        if (errorString !== "") {
+                            validationError.text = errorString
+                            return
+                        }
+                    }
                     fact.value = fact.defaultValue
                     fact.valueChanged(fact.value)
                     close()
