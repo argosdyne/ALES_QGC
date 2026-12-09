@@ -298,6 +298,7 @@ void PlanMasterController::_sendMissionComplete(bool error)
             }
             if (_sendRallyPoints && (busy || !_geoFenceController.syncInProgress())) {
                 qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle GeoFence send did not start";
+                _sendStepSkipped = true;    // not sent at all: not a refusal by the vehicle
                 _sendGeoFenceComplete(true);
             }
         } else {
@@ -322,6 +323,7 @@ void PlanMasterController::_sendGeoFenceComplete(bool error)
             }
             if (_sendPlanRally && (busy || !_rallyPointController.syncInProgress())) {
                 qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle rally send did not start";
+                _sendStepSkipped = true;
                 _sendRallyPointsComplete(true);
             }
         } else {
@@ -352,22 +354,34 @@ void PlanMasterController::_sendRallyPointsComplete(bool error)
 
 void PlanMasterController::sendToVehicle(void)
 {
+    // A controller made only for this send (sendPlanToVehicle, deleteWhenSendCompleted) is freed when the send ends,
+    // and also when it does not start: it was freed only by the end of a rally upload, and stayed for good otherwise.
+    const auto notStarted = [this]() {
+        if (_deleteWhenSendCompleted) {
+            this->deleteLater();
+        }
+    };
+
     WeakLinkInterfacePtr weakLink = _managerVehicle->vehicleLinkManager()->primaryLink();
     if (weakLink.expired()) {
         // Vehicle is shutting down
+        notStarted();
         return;
     } else {
         SharedLinkInterfacePtr sharedLink = weakLink.lock();
         if (sharedLink->linkConfiguration()->isHighLatency()) {
             qgcApp()->showAppMessage(tr("Upload not supported on high latency links."));
+            notStarted();
             return;
         }
     }
 
     if (offline()) {
         qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle called while offline";
+        notStarted();
     } else if (syncInProgress()) {
         qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle called while syncInProgress";
+        notStarted();
     } else {
         qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start mission sendToVehicle";
         _sendGeoFence = true;
@@ -375,14 +389,8 @@ void PlanMasterController::sendToVehicle(void)
         _sendPlanRally = false;
         _sendMissionError = false;
         _sendFenceError = false;
+        _sendStepSkipped = false;
         _missionController.sendToVehicle();
-        if (_sendGeoFence && !_missionController.syncInProgress()) {
-            // the mission upload did not start (e.g. no vehicle link): nothing was sent, no chain is left armed
-            // The plan stays dirty: nothing of it is on the vehicle.
-            qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle mission send did not start";
-            _sendGeoFence = false;
-            return;
-        }
         setDirty(false);
     }
 }

@@ -352,8 +352,10 @@ void GeoFenceController::sendToVehicle(void)
         qCWarning(GeoFenceControllerLog) << "GeoFenceController::sendToVehicle called while syncInProgress";
     } else {
         qCDebug(GeoFenceControllerLog) << "GeoFenceController::sendToVehicle";
-        _geoFenceManager->sendToVehicle(_breachReturnPoint, _polygons, _circles);
+        // Before the send, as RallyPointController does: a fence the manager refuses at once can end the whole plan
+        // send in this call, and the dirty flag a failed send sets again must not be cleared after it.
         setDirty(false);
+        _geoFenceManager->sendToVehicle(_breachReturnPoint, _polygons, _circles);
     }
 }
 
