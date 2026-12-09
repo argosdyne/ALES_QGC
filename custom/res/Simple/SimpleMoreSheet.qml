@@ -105,9 +105,9 @@ SPanel {
                         visible: parent.parent.can
                         spacing: SimpleTheme.px(14)
                         readonly property real maxSpeed: more._veh && more._veh.haveMRSpeedLimits ? more._veh.maximumHorizontalSpeedMultirotor() : 15
-                        SStepper { value: more.speed; from: 0.5; to: parent.maxSpeed; step: 0.5; decimals: 1; unit: "m/s"; onEdited: more.speed = value }
+                        SStepper { value: Math.min(more.speed, parent.maxSpeed); from: 0.5; to: parent.maxSpeed; step: 0.5; decimals: 1; unit: "m/s"; onEdited: more.speed = value }
                         SButton { kind: "primary"; designHeight: 76; text: qsTr("Apply")
-                                  onClicked: more.act(more.guided.actionChangeSpeed, null, QGroundControl.unitsConversion.metersSecondToAppSettingsSpeedUnits(more.speed)) }
+                                  onClicked: more.act(more.guided.actionChangeSpeed, null, QGroundControl.unitsConversion.metersSecondToAppSettingsSpeedUnits(Math.min(more.speed, parent.maxSpeed))) }
                     }
                 }
             }

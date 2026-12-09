@@ -1242,6 +1242,10 @@ double APMFirmwarePlugin::maximumHorizontalSpeedMultirotor(Vehicle* vehicle)
 
 void APMFirmwarePlugin::guidedModeChangeGroundSpeedMetersSecond(Vehicle* vehicle, double groundspeed)
 {
+    // never faster than the vehicle's own limit (WPNAV_SPEED), whatever the UI sent (PR #345 review)
+    if (mulirotorSpeedLimitsAvailable(vehicle)) {
+        groundspeed = qMin(groundspeed, maximumHorizontalSpeedMultirotor(vehicle));
+    }
     vehicle->sendMavCommand(
         vehicle->defaultComponentId(),
         MAV_CMD_DO_CHANGE_SPEED,
