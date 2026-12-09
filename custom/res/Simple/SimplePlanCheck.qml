@@ -18,7 +18,7 @@ SPanel {
     property var  droneGeo: null        // the drone's fence areas / rally points before a .plan file replaced them (round 8 #3)
     signal planSent()                   // mission, fence and rally points all confirmed by the drone
     signal rereadRequested()            // read the drone's fence and rally points again
-    property string geoState: ""        // SimplePlanWizard.geoState: drone | edited | file | reading | failed | offline
+    property string geoState: ""        // SimplePlanWizard.geoState: drone | edited | unsent | file | reading | failed | offline
     property bool   rallyEdited: false  // the rally points were changed after the read (S80; code review 10 high re-run H12)
     property bool   rereadBusy: false   // a read again asked while the plan syncs: it starts when the sync ends
     readonly property var  _planGeo: ({ areas: plan && plan.geoFenceController ? plan.geoFenceController.polygons.count + plan.geoFenceController.circles.count : 0,
@@ -263,12 +263,15 @@ SPanel {
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
         { lvl: _myZonesUnread || (vs.connected && (geoState === "failed" || geoState === "reading")) ? 2
-             : _geoReplaced || (vs.connected && ((geoState === "file" && !droneGeo) || geoState === "edited")) ? 1 : 0,
-          // "edited": a read again gives back the drone's own (review of the H12 fix)
-          t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading" || geoState === "edited") ? "reread" : "",
+             : _geoReplaced || (vs.connected && ((geoState === "file" && !droneGeo) || geoState === "edited" || geoState === "unsent")) ? 1 : 0,
+          // "edited" / "unsent": a read again gives back the drone's own; it drops the plan's, so the first tap asks
+          // (review of the H12 fix)
+          t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading" || geoState === "edited" || geoState === "unsent") ? "reread" : "",
           d: _myZonesUnread ? qsTr("My zones cannot be confirmed (file missing or unreadable, or it lacks “do not enter” zones that are in the drone's fence), so the fence cannot be sent. Repair them on the My zones page, or check the folder in Settings › Data & logs.")
            : vs.connected && rereadBusy && (geoState === "failed" || geoState === "reading") ? qsTr("Busy: the drone is still sending its plan. Reading its fence and rally points starts when it is done.")
            : vs.connected && geoState === "reading" ? qsTr("Reading the drone's fence and rally points… Tap the row to read them again.")
+           : vs.connected && _rereadAsk && (geoState === "edited" || geoState === "unsent") ? qsTr("Tap again to drop this plan's fence and rally points and read the drone's. Your changes are lost.")
+           : vs.connected && geoState === "unsent" ? qsTr("The last send of the fence or rally points did not finish: what the drone holds now is not known. Send puts this plan's (%1 areas, %2 rally points); tap the row to read the drone's instead.").arg(_planGeo.areas).arg(_planGeo.rally)
            : vs.connected && geoState === "failed" ? qsTr("The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.")
            : _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
                             .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)
@@ -304,7 +307,15 @@ SPanel {
     }
     readonly property bool _blocked: { if (_notReady) return true; for (var i = 0; i < _checks.length; i++) if (_checks[i].lvl === 2) return true; return false }
 
-    onVisibleChanged: if (visible) { _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
+    // a read again drops edited / unsent fence and rally points: the first tap asks (review of the H12 fix)
+    property bool _rereadAsk: false
+    onGeoStateChanged: _rereadAsk = false
+    function _rereadTap() {
+        if (!_rereadAsk && (geoState === "edited" || geoState === "unsent")) { _rereadAsk = true; return }
+        _rereadAsk = false
+        rereadRequested()
+    }
+    onVisibleChanged: if (visible) { _rereadAsk = false; _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
         target: chk.plan
         function onSendPlanComplete(missionError, fenceError, rallyError) {
@@ -343,7 +354,7 @@ SPanel {
             model: chk._checks
             Rectangle {
                 width: parent.width; height: Math.max(SimpleTheme.px(92), rowText.implicitHeight + SimpleTheme.px(24)); radius: SimpleTheme.px(16)
-                MouseArea { anchors.fill: parent; enabled: modelData.act === "reread"; onClicked: chk.rereadRequested() }
+                MouseArea { anchors.fill: parent; enabled: modelData.act === "reread"; onClicked: chk._rereadTap() }
                 color: modelData.lvl === 0 ? SimpleTheme.surfaceRaised : modelData.lvl === 1 ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.tint(SimpleTheme.danger)
                 border.width: modelData.lvl === 0 ? 0 : SimpleTheme.px(2)
                 border.color: modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.danger

@@ -134,7 +134,7 @@ Item {
         // stay "file" until the read is done (code review 10 high-2 #1)
         if (_plan.offline) {
             droneGeo = null; geo.geoSource = ""
-        } else if (geoSource === "file" || geoState === "failed") {
+        } else if (geoSource === "file" || geoState === "failed" || geoState === "unsent") {
             _rereadGeo()
         }
         _mission.globalAltitudeMode = QGroundControl.AltitudeModeRelative

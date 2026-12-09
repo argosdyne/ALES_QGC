@@ -8,6 +8,8 @@
  *                          "ok"
  *                          "failed"  the read failed, or it ended without replacing the plan's (Plan view keeps a
  *                                    plan that is not empty unless the read was asked for)
+ *                          "unsent"  this plan's upload of that part failed: the drone's are not known (a read again
+ *                                    or a send that goes through ends it; Send stays allowed, it puts the plan's)
  * Code review 10 high re-run H12: fence / rally points edited after the read (S80 Fence / Rally tabs, the S39 My
  * zones before a send) are not the drone's any more: geoState "edited" (fenceEdited / rallyEdited) until a read again,
  * this plan's own send of that part (sendPlanComplete; fenceSendComplete is not used: it comes from any controller of
@@ -42,7 +44,6 @@ Item {
     property bool _rGot: false
     property bool _fAsked: false            // reread() asked the fence / rally read now ending
     property bool _rAsked: false
-    property bool _skipEdit: false          // the dirty change now pending came from a refused send (core), not an edit
 
     readonly property var  _f: plan ? plan.geoFenceController : null
     readonly property var  _r: plan ? plan.rallyPointController : null
@@ -52,7 +53,9 @@ Item {
     readonly property string geoState: !plan || plan.offline ? "offline"
                                      : geoSource === "file" ? "file"
                                      : (_fSup && fenceRead === "failed") || (_rSup && rallyRead === "failed") ? "failed"
-                                     : (_fSup && fenceRead !== "ok") || (_rSup && rallyRead !== "ok") ? "reading"
+                                     // a fence / rally upload that failed: the drone may hold a part, none or the old ones
+                                     : (_fSup && fenceRead === "unsent") || (_rSup && rallyRead === "unsent") ? "unsent"
+                                     : (_fSup && fenceRead === "") || (_rSup && rallyRead === "") ? "reading"
                                      : (_fSup && fenceEdited) || (_rSup && rallyEdited) ? "edited" : "drone"
     // a fence / rally transaction (read or write) is running: a file opened now would be replaced by a read that ends
     // after it (code review 10 high-3 #3)
@@ -77,9 +80,7 @@ Item {
     function markSent() { geoSource = ""; fenceRead = "ok"; rallyRead = "ok"; fenceEdited = false; rallyEdited = false }
     // an edit = the controller turned dirty outside a read or send (a read fills the lists while it syncs and ends
     // with dirty false); checked after the change settles
-    function _endSkip() { _skipEdit = false }
     function _checkEdit() {
-        if (_skipEdit) { _skipEdit = false; return }
         if (geoSource === "file" || (plan && plan.syncInProgress)) return
         if (_f && _f.dirty && !_f.syncInProgress && fenceRead === "ok") fenceEdited = true
         if (_r && _r.dirty && !_r.syncInProgress && rallyRead === "ok") rallyEdited = true
@@ -136,9 +137,21 @@ Item {
         function onSendPlanComplete(missionError, fenceError, rallyError) {
             // the check queued by the core's dirty change runs first; the flag never outlives it (no dirty change =
             // nothing queued, and the next real edit must count)
-            if (missionError || fenceError || rallyError) { gs._skipEdit = true; Qt.callLater(gs._endSkip) }
             if (!fenceError) gs.fenceEdited = false
             if (!rallyError) gs.rallyEdited = false
+            // a part that did not go through: what the drone holds now is not known (review, pre-existing)
+            if (gs.geoSource !== "file") {
+                if (fenceError && gs._fSup) gs.fenceRead = "unsent"
+                if (rallyError && gs._rSup) gs.rallyRead = "unsent"
+            }
+            // The core set every controller dirty again for a refused send (Simple mode, keeps the mission on a
+            // re-read). That is no edit, and a controller left dirty never reports the next edit (dirtyChanged only
+            // on a change: review of the H12 fix). Clear it for the parts that hold no edit; the mission keeps the
+            // plan dirty. Done here, before the _checkEdit queued for the core's change runs.
+            if (missionError || fenceError || rallyError) {
+                if (gs._f && !gs.fenceEdited) gs._f.dirty = false
+                if (gs._r && !gs.rallyEdited) gs._r.dirty = false
+            }
         }
     }
     Connections {
