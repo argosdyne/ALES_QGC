@@ -404,7 +404,7 @@ Rectangle {
             function serialOn(on) {
                 if (!_onGround) return                             // code review 7 #13
                 if (on) {
-                    if (_src && (_src.isLogIn || _src.isLogIning)) _src.logOut()
+                    if (_src) _src.logOut()                        // always: also stops a retrying client (round 10 #33)
                     want = false
                     _srcFact.rawValue = 2                          // creates the serial source synchronously
                     var s = CustomQmlInterface.codevRTCMManager.rtcmSource
@@ -445,7 +445,10 @@ Rectangle {
             function rtkOff() {
                 if (!_onGround) return                             // code review 7 #13
                 _tried = false; rtkMsg = ""; rtkErr = false; want = false
-                if (_src && (_src.isLogIn || _src.isLogIning)) _src.logOut()
+                // always log out, whatever the state: a client that failed is neither logged in nor logging in, but
+                // keeps retrying every 5 s with the stored account and would send corrections when the caster comes
+                // back while S22 says Off (round 10 backlog #33). logOut() stops the retry timer.
+                if (_src) _src.logOut()
             }
             function setField(fact, value) {
                 if (!_onGround) return                             // code review 7 #13
