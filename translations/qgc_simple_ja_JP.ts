@@ -957,6 +957,10 @@
         <source>Waiting for the drone's state after the link came back</source>
         <translation>リンク復帰後、ドローンの状態を待っています</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>リンクロスト</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

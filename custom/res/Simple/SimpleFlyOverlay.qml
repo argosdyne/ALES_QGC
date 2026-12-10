@@ -72,7 +72,8 @@ Item {
     function openWaypointSheet(seq) {
         if (!fly._isWaypointSeq(seq)) return
         if (!fly._canSetWaypoint) {
-            fly.toast(fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
+            fly.toast(fly._droneLinkLost && vs.flying ? qsTr("Link lost")
+                      : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
                       : vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
                                 : qsTr("A mission starts with its take-off: use Start mission"))
             return
@@ -123,7 +124,7 @@ Item {
         id: linkSettleTimer; interval: 1500
         onTriggered: if (!fly._droneLinkLost) { fly._hbSerialAtSettle = fly._hbSerial; fly._linkSettled = true }
     }
-    on_HbVehicleChanged: { _hbSerialAtSettle = -1; _linkSettled = true }
+    on_HbVehicleChanged: { linkSettleTimer.stop(); _hbSerialAtSettle = -1; _linkSettled = true }   // (review (22))
     readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtSettle < 0 || (_linkSettled && _hbSerial > _hbSerialAtSettle))
     // flying, link back, mode not known yet: Resume / set waypoint say so instead of a wrong reason (review (20));
     // not while the link is still lost (review (21))
@@ -1090,6 +1091,7 @@ Item {
             title: qsTr("Paused — holding position")
             detail: fly._canResume ? ""
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
+                  : fly._droneLinkLost ? qsTr("Link lost")
                   : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
                   : qsTr("Use Return home or Land, or change the flight mode.")
             actionText: fly._canResume ? qsTr("Resume mission") : ""
@@ -1248,7 +1250,7 @@ Item {
         onConfirmed: {
             fly.closeSheet()
             // checked again: the mission may have ended or paused into a return while the sheet was open
-            if (!fly._canSetWaypoint) { fly.toast(fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back") : qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
+            if (!fly._canSetWaypoint) { fly.toast(fly._droneLinkLost ? qsTr("Link lost") : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back") : qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
             if (fly._tetherMissionRefused()) return
             fly._act(fly._guided.actionSetWaypoint, seq)
         }

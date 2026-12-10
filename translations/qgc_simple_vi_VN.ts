@@ -957,6 +957,10 @@
         <source>Waiting for the drone's state after the link came back</source>
         <translation>Đang chờ trạng thái drone sau khi liên kết được khôi phục</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Mất liên kết</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
