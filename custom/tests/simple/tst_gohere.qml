@@ -2,6 +2,7 @@
 import QtQuick 2.12
 import QtPositioning 5.12
 import QtTest 1.12
+import QGroundControl 1.0
 import "../../res/Simple"
 
 Item {
@@ -61,7 +62,7 @@ TestCase {
         veh.altitudeRelative.rawValue = 47
         vsd.tethered = false; vsd.tetherLengthAlarm = NaN; veh.homePosition = QtPositioning.coordinate()
     }
-    function cleanup() { globals.guidedControllerFlyView = undefined; globals.planMasterControllerFlyView = undefined; spy.clear() }
+    function cleanup() { globals.guidedControllerFlyView = undefined; globals.planMasterControllerFlyView = undefined; spy.clear(); _feet(false) }
 
     function menuAt(dNorthM) {
         return createTemporaryObject(menuComp, root, { vs: vsd, coordinate: veh.coordinate.atDistanceAndAzimuth(dNorthM, 0) })
@@ -306,6 +307,40 @@ TestCase {
         verify(!off._byFence); compare(off._maxD, 120)
         s._set(95); s.fenceCeilingM = 30          // lowered while open: the chosen height follows
         compare(s.targetD, 30)
+    }
+    // Round 10 backlog (units): the unit system changed at run time (Settings › General) while the sheets already
+    // existed. Unit text, steps and presets stayed metric while the conversion used feet: the "120 m" preset sent 36.6 m.
+    // Everything now follows the unit setting together, and a height chosen before the change keeps its metres.
+    function _feet(on) { QGroundControl.settingsManager.unitsSettings.verticalDistanceUnits.rawValue = on ? 0 : 1 }
+    function test_alt_unit_change_at_run_time() {
+        var s = createTemporaryObject(altComp, root, { vehicle: veh })
+        s._set(100)
+        compare(s.targetM, 100)
+        _feet(true)
+        compare(s._vu, "ft")
+        compare(s.targetM, 100, "the chosen height keeps its metres")
+        compare(s.targetD, 328)
+        compare(s._stepD, 15)
+        s._set(300)                                   // a feet preset
+        fuzzyCompare(s.targetM, 91.44, 0.01)
+        s._step(1)
+        fuzzyCompare(s.targetM, 315 * 0.3048, 0.01)
+        s._set(9999)
+        verify(s.targetM <= 120, "max is still 120 m in feet")
+        _feet(false)
+        compare(s._vu, "m")
+    }
+    function test_go_here_unit_change_at_run_time() {
+        veh.altitudeRelative.rawValue = 47
+        var sh = createTemporaryObject(goComp, root, { vehicle: veh, coordinate: veh.coordinate.atDistanceAndAzimuth(300, 0) })
+        sh._init()
+        var m = sh.heightM
+        _feet(true)
+        compare(sh._vu, "ft")
+        compare(sh.heightM, m, "the height keeps its metres")
+        sh.heightM = sh._toM(200)
+        fuzzyCompare(sh.heightM, 60.96, 0.01)
+        _feet(false)
     }
     function test_go_here_fence_ceiling() {
         veh.altitudeRelative.rawValue = 110

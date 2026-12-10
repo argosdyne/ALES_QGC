@@ -42,10 +42,11 @@ SPanel {
     }
     readonly property bool _ok: isFinite(heightM) && isFinite(_homeAMSL) && coordinate.isValid
 
-    function _toDisp(m) { return Number(_units.metersToAppSettingsVerticalDistanceUnits(m)) }
-    function _toM(d)    { return Number(_units.appSettingsVerticalDistanceUnitsToMeters(d)) }
-    readonly property string _vu: _units.appSettingsVerticalDistanceUnitsString
-    function _hDist(m) { return Math.round(_units.metersToAppSettingsHorizontalDistanceUnits(m)) + " " + _units.appSettingsHorizontalDistanceUnitsString }
+    // unit and conversion follow the unit setting together (SimpleTheme; round 10 backlog); heightM stays in metres
+    function _toDisp(m) { return SimpleTheme.toV(m) }
+    function _toM(d)    { return SimpleTheme.fromV(d) }
+    readonly property string _vu: SimpleTheme.vUnit()
+    function _hDist(m) { return Math.round(SimpleTheme.toH(m)) + " " + SimpleTheme.hUnit() }
     function _time(s) {
         if (!isFinite(s)) return "—"
         s = Math.round(s)

@@ -25,6 +25,11 @@ QtObject {
         property var ysManager: null
     }
     property QtObject settingsManager: QtObject {
+        // UnitsSettings: 1 = metres, 0 = feet (a test switches it while a sheet is open, as Settings › General does)
+        property QtObject unitsSettings: QtObject {
+            property QtObject verticalDistanceUnits:   QtObject { property var rawValue: 1 }
+            property QtObject horizontalDistanceUnits: QtObject { property var rawValue: 1 }
+        }
         property QtObject remoteIDSettings: QtObject {
             property QtObject enable: QtObject { property var rawValue: false }
         }
@@ -44,14 +49,17 @@ QtObject {
             property QtObject telemetrySave:              QtObject { property var rawValue: true }
         }
     }
-    // metric: metres in, metres out
+    // Like the core QmlUnitsConversion: the unit strings are CONSTANT (QML keeps the value of the moment a binding was
+    // made: "m" here), the conversions read the unit setting at every call (round 10 backlog: S38 / S36 sent a height
+    // in the wrong unit after a unit change at run time).
     property QtObject unitsConversion: QtObject {
+        readonly property var _u: settingsManager.unitsSettings
         property string appSettingsVerticalDistanceUnitsString:   "m"
         property string appSettingsHorizontalDistanceUnitsString: "m"
-        function metersToAppSettingsVerticalDistanceUnits(m)   { return m }
-        function appSettingsVerticalDistanceUnitsToMeters(d)   { return d }
-        function metersToAppSettingsHorizontalDistanceUnits(m) { return m }
-        function appSettingsHorizontalDistanceUnitsToMeters(d) { return d }
+        function metersToAppSettingsVerticalDistanceUnits(m)   { return Number(_u.verticalDistanceUnits.rawValue) === 1 ? m : m / 0.3048 }
+        function appSettingsVerticalDistanceUnitsToMeters(d)   { return Number(_u.verticalDistanceUnits.rawValue) === 1 ? d : d * 0.3048 }
+        function metersToAppSettingsHorizontalDistanceUnits(m) { return Number(_u.horizontalDistanceUnits.rawValue) === 1 ? m : m / 0.3048 }
+        function appSettingsHorizontalDistanceUnitsToMeters(d) { return Number(_u.horizontalDistanceUnits.rawValue) === 1 ? d : d * 0.3048 }
     }
     // vehicles: a test sets { count, get(i) } (S93 armed lock reads every vehicle)
     property QtObject multiVehicleManager: QtObject { property var activeVehicle: null; property var vehicles: null }

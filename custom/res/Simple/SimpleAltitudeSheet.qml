@@ -35,11 +35,13 @@ SPanel {
     on_NowMChanged: if (isFinite(_lockCapM) && isFinite(_nowM) && _nowM + 1 < _lockCapM) _lockCapM = _nowM
     readonly property real _maxM:  isFinite(_lockCapM) ? Math.min(_baseMaxM, _lockCapM) : _baseMaxM
     readonly property bool _byFence: isFinite(fenceCeilingM) && fenceCeilingM < _appMaxM
-    readonly property string _vu:  _units.appSettingsVerticalDistanceUnitsString
-    readonly property bool  _metric: _vu === "m"
+    // unit, steps, presets and conversion all follow the unit setting together (SimpleTheme; a unit change at run time
+    // sent the height in the wrong unit, round 10 backlog); targetM stays in metres
+    readonly property string _vu:  SimpleTheme.vUnit()
+    readonly property bool  _metric: SimpleTheme.vMetric
     readonly property real _stepD: _metric ? 5 : 15           // 5 m or 15 ft
-    function _toDisp(m) { return Number(_units.metersToAppSettingsVerticalDistanceUnits(m)) }
-    function _toM(d)    { return Number(_units.appSettingsVerticalDistanceUnitsToMeters(d)) }
+    function _toDisp(m) { return SimpleTheme.toV(m) }
+    function _toM(d)    { return SimpleTheme.fromV(d) }
 
     readonly property real targetD: Math.round(_toDisp(targetM))
     readonly property real changeD: Math.round(_toDisp(targetM) - _toDisp(_nowM))

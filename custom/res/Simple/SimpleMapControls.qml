@@ -66,8 +66,8 @@ Item {
     }
     function classColor(c) { return c === 1 ? SimpleTheme.danger : c === 2 ? SimpleTheme.warn : c === 4 ? SimpleTheme.surfaceControl : SimpleTheme.info }
     function heightText(z) {
-        var u = QGroundControl.unitsConversion.appSettingsVerticalDistanceUnitsString
-        function h(m) { return Math.round(QGroundControl.unitsConversion.metersToAppSettingsVerticalDistanceUnits(m)) + " " + u }
+        var u = SimpleTheme.vUnit()
+        function h(m) { return Math.round(SimpleTheme.toV(m)) + " " + u }
         var lo = z.altitudeMin > 0 ? h(z.altitudeMin) : qsTr("Ground")
         return z.altitudeMax >= 99999 ? qsTr("%1 and up").arg(lo) : lo + " – " + h(z.altitudeMax)
     }
@@ -115,7 +115,7 @@ Item {
             var cy = mc.map.height / 2, cx = mc.map.width / 2
             var a = mc.map.toCoordinate(Qt.point(cx, cy), false), b = mc.map.toCoordinate(Qt.point(cx + maxPx, cy), false)
             if (!a.isValid || !b.isValid) { _len = 0; return }
-            var maxU = Number(QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnits(a.distanceTo(b)))
+            var maxU = SimpleTheme.toH(a.distanceTo(b))
             if (!(maxU > 0)) { _len = 0; return }
             var p = Math.pow(10, Math.floor(Math.log(maxU) / Math.LN10)), nice = p
             if (5 * p <= maxU) nice = 5 * p; else if (2 * p <= maxU) nice = 2 * p
@@ -131,7 +131,7 @@ Item {
         Component.onCompleted: scaleTimer.start()
         SText {
             x: SimpleTheme.px(14); y: SimpleTheme.px(6); size: 24
-            readonly property string _u: QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString
+            readonly property string _u: SimpleTheme.hUnit()
             text: _u === "m" && scale._len >= 1000 ? (scale._len / 1000) + " km" : scale._len + " " + _u
         }
         Rectangle { id: scaleBar; x: SimpleTheme.px(14); y: SimpleTheme.px(40); width: Math.round(scale._barPx); height: SimpleTheme.px(4); color: SimpleTheme.textPrimary }

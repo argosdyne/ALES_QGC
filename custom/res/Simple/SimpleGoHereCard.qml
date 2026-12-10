@@ -102,8 +102,8 @@ Rectangle {
         onTriggered: if (card._hoverCandidate) { card.map.confirmGotoArrival(); card.arrived() }
     }
 
-    function hDist(m) { return isFinite(m) ? Math.round(_units.metersToAppSettingsHorizontalDistanceUnits(m)) + " " + _units.appSettingsHorizontalDistanceUnitsString : "—" }
-    function vDist(m) { return isFinite(m) ? Math.round(_units.metersToAppSettingsVerticalDistanceUnits(m)) + " " + _units.appSettingsVerticalDistanceUnitsString : "—" }
+    function hDist(m) { return isFinite(m) ? Math.round(SimpleTheme.toH(m)) + " " + SimpleTheme.hUnit() : "—" }
+    function vDist(m) { return isFinite(m) ? Math.round(SimpleTheme.toV(m)) + " " + SimpleTheme.vUnit() : "—" }
 
     function stop()     { if (_guided) _guided.executeAction(_guided.actionPause, null, 0, false) }
     // tether lock: Continue / Go around are refused with this text (user 2026-12-09, review (13))

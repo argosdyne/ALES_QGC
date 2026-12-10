@@ -87,13 +87,12 @@ Item {
 
     // short message at the bottom centre (S36: arrived, Go here not sent, choose a new target)
     function setHomeText(result, heightAboveHome, ceiling) {
-        var u = QGroundControl.unitsConversion
         if (result === 1)  return qsTr("Home point set")
         if (result === 0)  return qsTr("The drone refused the home point")
         if (result === -1) return qsTr("No answer from the drone · the home point may not have changed")
         if (result === -2) return qsTr("Home point not set: no ground height for this point")
-        var t = MissionInfo.overLimitTexts(u.metersToAppSettingsVerticalDistanceUnits(heightAboveHome), u.metersToAppSettingsVerticalDistanceUnits(ceiling))
-        var unit = " " + u.appSettingsVerticalDistanceUnitsString
+        var t = MissionInfo.overLimitTexts(SimpleTheme.toV(heightAboveHome), SimpleTheme.toV(ceiling))
+        var unit = " " + SimpleTheme.vUnit()
         return qsTr("Home point not set: the drone would be %1 above it, over its altitude fence (%2)").arg(t[0] + unit).arg(t[1] + unit)
     }
     // tether profile: every climb (Height +, S38, Go here) is off while the station does not answer or the cable is at
@@ -1022,8 +1021,8 @@ Item {
                                             : _z.zoneStatusNoEntry ? qsTr("No-entry zone")
                                             : _z.zoneStatusClass === 2 ? qsTr("Authorisation zone")
                                             : _z.zoneStatusClass === 4 ? qsTr("My zone") : qsTr("Flight zone")
-            readonly property string _dist: _z ? Math.round(QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnits(_z.zoneDistance))
-                                                 + " " + QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString : ""
+            readonly property string _dist: _z ? Math.round(SimpleTheme.toH(_z.zoneDistance))
+                                                 + " " + SimpleTheme.hUnit() : ""
             visible: _lvl > 0
             level: _lvl === 2 ? "danger" : "warn"; icon: "warn"
             title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead").arg(_kind).arg(_dist)

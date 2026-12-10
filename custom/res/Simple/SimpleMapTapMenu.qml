@@ -51,10 +51,10 @@ Item {
     }
 
     function hDist(m) {
-        return Math.round(_units.metersToAppSettingsHorizontalDistanceUnits(m)) + " " + _units.appSettingsHorizontalDistanceUnitsString
+        return Math.round(SimpleTheme.toH(m)) + " " + SimpleTheme.hUnit()
     }
     function vDist(m) {
-        return Math.round(_units.metersToAppSettingsVerticalDistanceUnits(m)) + " " + _units.appSettingsVerticalDistanceUnitsString
+        return Math.round(SimpleTheme.toV(m)) + " " + SimpleTheme.vUnit()
     }
 
     readonly property real distance: _vehPos && _valid ? _veh.coordinate.distanceTo(coordinate) : NaN
