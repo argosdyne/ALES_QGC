@@ -252,6 +252,10 @@
 >   - **리뷰 18 `/code-review high 1192c9ffe..HEAD` = important 2, pre_existing 2, nit 1 → 모두 수정(사용자 2026-12-10), 커밋 1개 + 문서(로컬, push 전).**
 >     링크 복구 뒤 2 s(하트비트 2회) 동안 멈춤 판정 보류 + 보내기 직전 재확인(Go here 정지 포함) / 1.5 s 재전송은 ArduPilot 멀티콥터만, 그 밖은 pauseVehicle 1회 / 알림은 모드 진입마다 1회.
 >     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL 외부 Auto 2회 → Brake·알림 진입마다, SITL 8 s 정지 후 재개 → 잘못된 Brake·메시지 상자 없음, 앱 경고 0.
+>   - **리뷰 19 `/code-review high 73dc6393a..HEAD` = important 1, pre_existing 1, nit 3 → 수정(사용자), 커밋 1개(로컬, push 전).**
+>     2 s 대기 → 링크 복구 뒤 하트비트 수신(`Vehicle.heartbeatSerial`) 기준, 재개·웨이포인트 지정도 같은 조건, 알림은 모드 + 이유별 1회.
+>     안 고침(제품 범위): 멀티콥터가 아닌 기체·PX4의 멈춤은 1회만 보냄(재전송 없음).
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL(외부 Auto → Brake, 8 s 정지·재개 뒤 Auto → Brake, 메시지 상자 0), 앱 경고 0.
 >   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
 >     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
