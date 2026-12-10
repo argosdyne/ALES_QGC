@@ -7393,6 +7393,10 @@
         <source>Company setting</source>
         <translation>Firmaindstilling</translation>
     </message>
+    <message>
+        <source>On</source>
+        <translation>Til</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupPower</name>
@@ -8424,6 +8428,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Låst, mens motorerne er tændt</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>Havniveau (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9789,6 +9801,154 @@
     <message>
         <source>Full down = zero throttle</source>
         <translation>Helt nede = intet gas</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>Ingen handling</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>Start motorer</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>Stop motorer</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>Start / stop motorer</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: fastvinge</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: multirotor</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>Zoom ind (hold)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>Zoom ud (hold)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>Zoom ind (trin)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>Zoom ud (trin)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>Næste video</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>Forrige video</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>Næste kamera</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>Forrige kamera</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Tag foto</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>Start optagelse</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Stop optagelse</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>Start / stop optagelse</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>Termisk visning</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>Termisk zoom</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>Gimbal ned</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>Gimbal op</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>Gimbal venstre</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>Gimbal højre</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>Gimbal centrer</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>Gimbal centrer / ned (hold 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>Hold position / Guided (hold 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>Lås gimbal-yaw</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>Gimbal-yaw følger</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Nødstop</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>Luk griber</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>Åbn griber</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>Landingsstel ned</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>Landingsstel op</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Zoom ind</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Zoom ud</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>Stop zoom</translation>
     </message>
 </context>
 <context>

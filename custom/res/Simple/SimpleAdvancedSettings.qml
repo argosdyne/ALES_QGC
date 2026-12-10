@@ -113,7 +113,12 @@ Column {
             SSettingRow { visible: !!adv._app.virtualJoystick.rawValue; locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Throttle stick returns to the middle"); sub: qsTr("On-screen throttle centres itself")
                           SFactToggle { fact: adv._app.virtualJoystickAutoCenterThrottle } }
             SSettingRow { title: qsTr("Go here: maximum distance"); sub: qsTr("Farther taps are refused"); SFactField { fact: adv._fly.maxGoToLocationDistance; step: 100; decimals: 0; designWidth: 380 } }
-            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Go here: height reference"); sub: qsTr("What the Go here height is measured from"); SFactField { fact: adv._fly.gotoAltitudeReference; designWidth: 380 } }
+            SSettingRow { locked: adv._armed; lockReason: adv._armedLock; title: qsTr("Go here: height reference"); sub: qsTr("What the Go here height is measured from")
+                          // the setting's own choice names are English only (bug #41529): 1 = home, 2 = sea level (AMSL)
+                          SSegmented { designWidth: 380; model: [qsTr("Home"), qsTr("Sea level (AMSL)")]
+                                       currentIndex: Number(adv._fly.gotoAltitudeReference.rawValue) === 2 ? 1 : 0
+                                       onActivated: { adv._fly.gotoAltitudeReference.rawValue = index === 1 ? 2 : 1
+                                                      currentIndex = Qt.binding(function() { return Number(adv._fly.gotoAltitudeReference.rawValue) === 2 ? 1 : 0 }) } } }
             // Custom actions (S96): buttons in Fly › More actions, from a .json file in the CustomActions folder
             SSettingRow { title: qsTr("Custom actions"); sub: qsTr("Extra buttons in Fly › More actions, from a file"); SFactToggle { fact: adv._fly.enableCustomActions } }
             SSettingRow {

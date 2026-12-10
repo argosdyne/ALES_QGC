@@ -3954,7 +3954,7 @@
     </message>
     <message>
         <source>Set on the drone (parameter GRIP_ENABLE) · Advanced › Parameters</source>
-        <translation>드론에서 설정(파라미터 GRIP_ENABLE) · Advanced › Parameters</translation>
+        <translation>드론에서 설정(파라미터 GRIP_ENABLE) · 고급 모드 › 파라미터</translation>
     </message>
     <message>
         <source>Shows the megaphone card on the flight screen</source>
@@ -7390,6 +7390,10 @@
         <source>Company setting</source>
         <translation>회사 설정</translation>
     </message>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupPower</name>
@@ -8420,6 +8424,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>모터가 켜져 있는 동안 잠금</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>홈 기준</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>해발 (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9779,6 +9791,154 @@
     <message>
         <source>Full down = zero throttle</source>
         <translation>아래 끝 = 스로틀 0</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>동작 없음</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>모터 시동</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>모터 정지</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>모터 시동 / 정지</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: 고정익</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: 멀티로터</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>줌 인 (누르는 동안)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>줌 아웃 (누르는 동안)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>줌 인 (한 단계)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>줌 아웃 (한 단계)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>다음 영상</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>이전 영상</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>다음 카메라</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>이전 카메라</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>사진 촬영</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>녹화 시작</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>녹화 중지</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>녹화 시작 / 중지</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>열화상 보기</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>열화상 줌</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>짐벌 아래</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>짐벌 위</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>짐벌 왼쪽</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>짐벌 오른쪽</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>짐벌 가운데</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>짐벌 가운데 / 아래 (3초 누름)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>위치 유지 / 앱 유도 (2초 누름)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>짐벌 방향 고정</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>짐벌 방향 따라가기</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>비상 정지</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>그리퍼 닫기</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>그리퍼 열기</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>랜딩기어 내리기</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>랜딩기어 올리기</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>줌 인</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>줌 아웃</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>줌 멈춤</translation>
     </message>
 </context>
 <context>

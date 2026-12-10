@@ -72,7 +72,9 @@ Flickable {
                             id: chip
                             anchors.right: btn.left; anchors.rightMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter
                             text: modelData.arm ? (parent.parent.parent._allChecks ? (Number(sf.p("ARMING_CHECK").rawValue) & 1 ? qsTr("All on") : qsTr("Company setting")) : parent.parent.parent._noChecks ? qsTr("None") : qsTr("Some off"))
-                                : parent.parent.parent._noProtect ? qsTr("No protection") : sf.e(modelData.act)
+                                : parent.parent.parent._noProtect ? qsTr("No protection")
+                                : modelData.key === "crash" ? qsTr("On")      // the parameter's own name "Enabled" is English only (bug #41529)
+                                : sf.e(modelData.act)
                             level: modelData.arm ? (parent.parent.parent._allChecks ? "ok" : parent.parent.parent._noChecks ? "danger" : "warn") : parent.parent.parent._noProtect ? "warn" : "info"
                         }
                         SButton { id: btn; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; designHeight: 64; textSize: 22

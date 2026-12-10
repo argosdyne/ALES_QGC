@@ -27,6 +27,75 @@ Column {
     property var  pressed: ({})        // button index → true
     property int  rev: 0
 
+    // Button actions: the core keeps the English names (they are also the stored keys), so the list shows a
+    // translated name and stores the English one (bug #41529). Flight modes use the S79 plain names.
+    function actionLabel(a) {
+        switch (a) {
+        case "No Action":                       return qsTr("No action")
+        case "Arm":                             return qsTr("Start motors")
+        case "Disarm":                          return qsTr("Stop motors")
+        case "Toggle Arm":                      return qsTr("Start / stop motors")
+        case "VTOL: Fixed Wing":                return qsTr("VTOL: fixed wing")
+        case "VTOL: Multi-Rotor":               return qsTr("VTOL: multirotor")
+        case "Continuous Zoom In":              return qsTr("Zoom in (hold)")
+        case "Continuous Zoom Out":             return qsTr("Zoom out (hold)")
+        case "Step Zoom In":                    return qsTr("Zoom in (step)")
+        case "Step Zoom Out":                   return qsTr("Zoom out (step)")
+        case "Next Video Stream":               return qsTr("Next video")
+        case "Previous Video Stream":           return qsTr("Previous video")
+        case "Next Camera":                     return qsTr("Next camera")
+        case "Previous Camera":                 return qsTr("Previous camera")
+        case "Trigger Camera":                  return qsTr("Take photo")
+        case "Start Recording Video":           return qsTr("Start recording")
+        case "Stop Recording Video":            return qsTr("Stop recording")
+        case "Toggle Recording Video":          return qsTr("Start / stop recording")
+        case "Thermal Mode":                    return qsTr("Thermal view")
+        case "Thermal Zoom":                    return qsTr("Thermal zoom")
+        case "Gimbal Down":                     return qsTr("Gimbal down")
+        case "Gimbal Up":                       return qsTr("Gimbal up")
+        case "Gimbal Left":                     return qsTr("Gimbal left")
+        case "Gimbal Right":                    return qsTr("Gimbal right")
+        case "Gimbal Center":                   return qsTr("Gimbal centre")
+        case "Gimbal Center / Down (hold 3 s)": return qsTr("Gimbal centre / down (hold 3 s)")
+        case "Position Hold / Guided":          return qsTr("Position hold / Guided (hold 2 s)")
+        case "Gimbal Yaw Lock":                 return qsTr("Gimbal yaw lock")
+        case "Gimbal Yaw Follow":               return qsTr("Gimbal yaw follow")
+        case "Emergency Stop":                  return qsTr("Emergency stop")
+        case "Gripper Close":                   return qsTr("Gripper close")
+        case "Gripper Open":                    return qsTr("Gripper open")
+        case "Landing gear deploy":             return qsTr("Landing gear down")
+        case "Landing gear retract":            return qsTr("Landing gear up")
+        // flight modes (names as the APM plugin reports them)
+        case "Loiter":          return qsTranslate("SimpleModeSheet", "Position hold")
+        case "Position Hold":   return qsTranslate("SimpleModeSheet", "Position hold (pilot)")
+        case "Brake":           return qsTranslate("SimpleModeSheet", "Brake")
+        case "Altitude Hold":   return qsTranslate("SimpleModeSheet", "Altitude hold")
+        case "Stabilize":       return qsTranslate("SimpleModeSheet", "Stabilize")
+        case "Acro":            return qsTranslate("SimpleModeSheet", "Acro")
+        case "Sport":           return qsTranslate("SimpleModeSheet", "Sport")
+        case "Drift":           return qsTranslate("SimpleModeSheet", "Drift")
+        case "Auto":            return qsTranslate("SimpleModeSheet", "Mission")
+        case "Guided":          return qsTranslate("SimpleModeSheet", "Guided")
+        case "Follow":          return qsTranslate("SimpleModeSheet", "Follow")
+        case "Circle":          return qsTranslate("SimpleModeSheet", "Circle")
+        case "ZigZag":          return qsTranslate("SimpleModeSheet", "ZigZag")
+        case "RTL":             return qsTranslate("SimpleModeSheet", "Return home")
+        case "Smart RTL":       return qsTranslate("SimpleModeSheet", "Smart return")
+        case "AutoRTL":         return qsTranslate("SimpleModeSheet", "Return after mission")
+        case "Land":            return qsTranslate("SimpleModeSheet", "Land")
+        case "Slow":            return qsTranslate("SimpleModeSheet", "Low speed · max 3 m/s")
+        }
+        // payload commands from JoystickMavCommands.json: keep the product name, translate the action
+        var lynx = "Gremsy Lynx: "
+        if (a.indexOf(lynx) === 0) {
+            var r = a.substring(lynx.length)
+            var t = r === "Take Photo" ? qsTr("Take photo") : r === "Start Video" ? qsTr("Start recording") : r === "Stop Video" ? qsTr("Stop recording")
+                  : r === "Zoom In" ? qsTr("Zoom in") : r === "Zoom Out" ? qsTr("Zoom out") : r === "Zoom Stop" ? qsTr("Stop zoom") : r
+            return lynx + t
+        }
+        return a
+    }
+
     Connections {
         target: gp._joy
         ignoreUnknownSignals: true
@@ -189,9 +258,10 @@ Column {
                             x: SimpleTheme.px(80); anchors.verticalCenter: parent.verticalCenter
                             enabled: !gp._armed; opacity: enabled ? 1 : 0.4
                             designWidth: 500
-                            model: gp._joy ? gp._joy.assignableActionTitles : []
-                            onActivated: gp._joy.setButtonAction(parent.btn, textAt(index))
-                            Component.onCompleted: currentIndex = gp._joy ? Math.max(0, find(gp._joy.buttonActions[parent.btn])) : 0
+                            readonly property var keys: gp._joy ? gp._joy.assignableActionTitles : []
+                            model: keys.map(function(a) { return gp.actionLabel(a) })
+                            onActivated: gp._joy.setButtonAction(parent.btn, keys[index])
+                            Component.onCompleted: currentIndex = gp._joy ? Math.max(0, keys.indexOf(gp._joy.buttonActions[parent.btn])) : 0
                         }
                     }
                 }

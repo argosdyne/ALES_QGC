@@ -7390,6 +7390,10 @@
         <source>Company setting</source>
         <translation>Cài đặt của công ty</translation>
     </message>
+    <message>
+        <source>On</source>
+        <translation>Bật</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupPower</name>
@@ -8420,6 +8424,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Bị khóa khi động cơ đang bật</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Điểm Home</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>Mực nước biển (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9779,6 +9791,154 @@
     <message>
         <source>Full down = zero throttle</source>
         <translation>Dưới cùng = ga bằng 0</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>Không thao tác</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>Khởi động động cơ</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>Tắt động cơ</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>Khởi động / tắt động cơ</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: cánh cố định</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: đa cánh quạt</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>Phóng to (giữ)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>Thu nhỏ (giữ)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>Phóng to (từng bước)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>Thu nhỏ (từng bước)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>Video tiếp theo</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>Video trước</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>Camera tiếp theo</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>Camera trước</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Chụp ảnh</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>Bắt đầu quay</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Dừng quay</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>Bắt đầu / dừng quay</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>Chế độ xem nhiệt</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>Thu phóng nhiệt</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>Gimbal xuống</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>Gimbal lên</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>Gimbal sang trái</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>Gimbal sang phải</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>Gimbal về giữa</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>Gimbal về giữa / xuống (giữ 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>Giữ vị trí / Guided (giữ 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>Khóa hướng gimbal</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>Gimbal theo hướng</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Dừng khẩn cấp</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>Đóng kẹp</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>Mở kẹp</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>Hạ càng đáp</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>Thu càng đáp</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Phóng to</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Thu nhỏ</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>Dừng thu phóng</translation>
     </message>
 </context>
 <context>

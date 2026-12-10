@@ -7390,6 +7390,10 @@
         <source>Company setting</source>
         <translation>会社設定</translation>
     </message>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupPower</name>
@@ -8420,6 +8424,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>モーター回転中はロック</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>ホーム基準</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>海抜 (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9779,6 +9791,154 @@
     <message>
         <source>Full down = zero throttle</source>
         <translation>一番下 = スロットル 0</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>動作なし</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>モーター始動</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>モーター停止</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>モーター始動 / 停止</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: 固定翼</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: マルチローター</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>ズームイン (長押し)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>ズームアウト (長押し)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>ズームイン (1 段)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>ズームアウト (1 段)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>次の映像</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>前の映像</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>次のカメラ</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>前のカメラ</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>写真を撮影</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>録画開始</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>録画停止</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>録画開始 / 停止</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>サーマル表示</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>サーマルズーム</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>ジンバル下</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>ジンバル上</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>ジンバル左</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>ジンバル右</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>ジンバル中央</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>ジンバル中央 / 下 (3 秒長押し)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>位置保持 / Guided (2 秒長押し)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>ジンバルヨー固定</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>ジンバルヨー追従</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>緊急停止</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>グリッパーを閉じる</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>グリッパーを開く</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>ランディングギアを下げる</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>ランディングギアを上げる</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>ズームイン</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>ズームアウト</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>ズーム停止</translation>
     </message>
 </context>
 <context>

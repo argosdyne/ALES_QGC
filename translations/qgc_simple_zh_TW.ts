@@ -7390,6 +7390,10 @@
         <source>Company setting</source>
         <translation>公司設定</translation>
     </message>
+    <message>
+        <source>On</source>
+        <translation>開啟</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupPower</name>
@@ -8420,6 +8424,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>馬達開啟時鎖定</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>起飛點</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>海平面 (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9779,6 +9791,154 @@
     <message>
         <source>Full down = zero throttle</source>
         <translation>最下方 = 油門 0</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>無動作</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>啟動馬達</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>停止馬達</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>啟動 / 停止馬達</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: 定翼</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: 多旋翼</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>放大 (按住)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>縮小 (按住)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>放大 (一段)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>縮小 (一段)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>下一個影像</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>上一個影像</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>下一個相機</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>上一個相機</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>拍照</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>開始錄影</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>停止錄影</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>開始 / 停止錄影</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>熱影像顯示</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>熱影像變焦</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>雲台向下</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>雲台向上</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>雲台向左</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>雲台向右</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>雲台回中</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>雲台回中 / 向下 (按住 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>定點懸停 / 導引 (按住 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>雲台航向鎖定</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>雲台航向跟隨</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>緊急停槳</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>關閉夾爪</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>打開夾爪</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>放下起落架</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>收起起落架</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>放大</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>縮小</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>停止變焦</translation>
     </message>
 </context>
 <context>
