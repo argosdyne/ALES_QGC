@@ -249,6 +249,11 @@
 >     거부 알림 시간은 뮤텍스 안에서 모드별로 / Brake 재전송은 이전 모드 명령이 대기 중이면 건너뜀(core `Vehicle.flightModeCommandPending()`, 읽기 전용) /
 >     링크 끊김 중에는 멈춤·재전송 없음 / Brake는 ArduPilot 멀티콥터만(그 밖은 pauseVehicle) / RC 스위치·다른 GCS의 AutoRTL은 허용(사용자, CLAUDE.md).
 >     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL 외부 Auto 3회 → Brake, 메시지 상자 0, 앱 경고 0. 링크 끊김 중 동작은 SITL 미재현(코드 확인).
+>   - **리뷰 18 `/code-review high 1192c9ffe..HEAD` = important 2, pre_existing 2, nit 1 → 모두 수정(사용자 2026-12-10), 커밋 1개 + 문서(로컬, push 전).**
+>     링크 복구 뒤 2 s(하트비트 2회) 동안 멈춤 판정 보류 + 보내기 직전 재확인(Go here 정지 포함) / 1.5 s 재전송은 ArduPilot 멀티콥터만, 그 밖은 pauseVehicle 1회 / 알림은 모드 진입마다 1회.
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL 외부 Auto 2회 → Brake·알림 진입마다, SITL 8 s 정지 후 재개 → 잘못된 Brake·메시지 상자 없음, 앱 경고 0.
+>   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
+>     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.
