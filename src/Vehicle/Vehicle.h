@@ -836,6 +836,9 @@ public:
     /// \return
     ///
     bool isMavCommandPending(int targetCompId, MAV_CMD command);
+    /// Read-only, for QML (Simple UI tether stop, 2026-12-10): a flight mode change (MAV_CMD_DO_SET_MODE to the
+    /// autopilot) still waits for its answer, so setting flightMode again now would only fail as a duplicate.
+    Q_INVOKABLE bool flightModeCommandPending() { return isMavCommandPending(defaultComponentId(), MAV_CMD_DO_SET_MODE); }
 
     /// Same as sendMavCommand but available from Qml.
     Q_INVOKABLE void sendCommand(int compId, int command, bool showError, double param1 = 0.0, double param2 = 0.0, double param3 = 0.0, double param4 = 0.0, double param5 = 0.0, double param6 = 0.0, double param7 = 0.0);
