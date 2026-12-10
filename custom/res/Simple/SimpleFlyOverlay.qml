@@ -105,31 +105,51 @@ Item {
     // the cable lock stops it at once; a silent station only after 3 s, as the banner (1-2 s gaps are normal; user
     // 2026-12-10, review (14)); a new Go here / Continue stays refused at once
     readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
-    on_GoHereStopNowChanged: if (_goHereStopNow && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
+    // the drone's mode is known only with the link up and a heartbeat after it came back: the core clears "lost" on the
+    // first packet, before the heartbeat updates the mode, and a stop sent then could replace a failsafe return the
+    // drone chose during the outage (review 2026-12-10 (18)). 2 s = two heartbeats.
+    readonly property bool _droneLinkLost: !!vs && vs.lost
+    property bool _droneModeFresh: true
+    on_DroneLinkLostChanged: { _droneModeFresh = false; if (!_droneLinkLost) droneModeFreshTimer.restart() }
+    Timer { id: droneModeFreshTimer; interval: 2000; onTriggered: fly._droneModeFresh = !fly._droneLinkLost }
+    readonly property bool _droneModeKnown: _droneModeFresh && !_droneLinkLost
+    readonly property bool _goHereStopApply: _goHereStopNow && _droneModeKnown
+    on_GoHereStopApplyChanged: if (_goHereStopApply && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
     // stops the drone where it is: Brake on ArduPilot (no stick input needed; Position Hold sinks with the throttle
     // stick down, user 2026-12-10). Sent once as the mode sheet does: Brake is not in vehicle.flightModes but the APM
     // plugin knows it; pauseVehicle() would retry inside a blocking loop and pop up "Waiting on previous response"
     // (SITL 2026-12-10). Other firmware: pauseVehicle().
+    readonly property bool _tetherHoldRetries: !!vs && !!vs.vehicle && vs.vehicle.apmFirmware && vs.vehicle.multiRotor
     function _tetherHold() {
         var v = vs ? vs.vehicle : null
-        if (!v) return
-        if (v.apmFirmware && v.multiRotor) {
+        if (!v || !(_missionStopNow || _followStopNow)) return     // checked again just before sending
+        if (_tetherHoldRetries) {
             // a Brake still waiting for its answer is not sent again (it would only fail as a duplicate with the
             // classic "Waiting on previous response" box; review (17))
             if (!v.flightModeCommandPending()) v.flightMode = "Brake"
         } else {
-            v.pauseVehicle()        // no Brake on Plane / Rover (review (17))
+            v.pauseVehicle()        // no Brake on Plane / Rover (review (17)); sent once, no retry (review (18))
         }
     }
     // a Follow already running when the lock comes on (or switched on by RC / gamepad under the lock) ends the same
     // way as a Go here: at once for the cable lock, after 3 s for a silent station (user 2026-12-10, review (15) I5)
     // not while the link is lost: the mode is the last one known, and a late Brake could replace a failsafe return the
     // drone chose meanwhile (review (17), as _canResume)
-    readonly property bool _followStopNow: _goHereStopNow && !!vs && !!vs.vehicle && vs.armed && !vs.lost && vs.vehicle.flightMode === "Follow"
+    readonly property bool _followStopNow: _goHereStopNow && _droneModeKnown && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
     on_FollowStopNowChanged: if (_followStopNow) {
         _tetherHold()
-        toast(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
-                                           : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."), "danger")
+        _announceStop(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
+                                                   : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."))
+    }
+    // one toast per entry into the mode: a link that drops and comes back while the drone stays in it does not repeat
+    // it (review (18)); a real mode change clears it
+    property string _announcedStopMode: ""
+    readonly property string _droneMode: vs && vs.vehicle ? vs.vehicle.flightMode : ""
+    on_DroneModeChanged: if (_droneMode !== _announcedStopMode) _announcedStopMode = ""
+    function _announceStop(text) {
+        if (_announcedStopMode === _droneMode) return
+        _announcedStopMode = _droneMode
+        toast(text, "danger")
     }
     // no mission on the tether (SimpleVehicleState.tetherMissionBlock): a tethered drone that gets into a mission mode in
     // flight anyway (RC switch, another GCS, a gamepad without the guard below) is stopped at once (user 2026-12-10).
@@ -137,10 +157,11 @@ Item {
     // the app's own AutoRTL paths (S79, gamepad, H-button exit) are refused before sending; an AutoRTL chosen on the RC
     // flight-mode switch or by another GCS is allowed (user 2026-12-10, review (17); company FLTMODEs have no AutoRTL).
     function _isMissionModeName(n) { return n === "Auto" || (!!vs && !!vs.vehicle && n === vs.vehicle.missionFlightMode) }
-    readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && !vs.lost && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
-    on_MissionStopNowChanged: if (_missionStopNow) { _tetherHold(); toast(vs.tetherMissionBlock, "danger") }
-    // a refused or lost Brake is sent again while the drone stays in the mission / Follow (review (16))
-    Timer { interval: 1500; repeat: true; running: fly._missionStopNow || fly._followStopNow; onTriggered: fly._tetherHold() }
+    readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && _droneModeKnown && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
+    on_MissionStopNowChanged: if (_missionStopNow) { _tetherHold(); _announceStop(vs.tetherMissionBlock) }
+    // a refused or lost Brake is sent again while the drone stays in the mission / Follow (review (16)); ArduPilot
+    // multirotors only (Brake once, pending-checked); other firmware gets one pauseVehicle() (review (18))
+    Timer { interval: 1500; repeat: true; running: (fly._missionStopNow || fly._followStopNow) && fly._tetherHoldRetries; onTriggered: fly._tetherHold() }
     // gamepad buttons are refused before anything is sent (core Joystick.blockedFlightModes; user 2026-12-10)
     readonly property var _joystick: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
     readonly property var _joystickBlockedModes: {
