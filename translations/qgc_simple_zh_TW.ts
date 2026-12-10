@@ -945,6 +945,14 @@
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>無法使用「飛往此處」：繫留纜線接近上限。</translation>
     </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>已停止「跟隨」：繫留站無回應。無人機保持定點懸停。</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>已停止「跟隨」：繫留纜線接近上限。無人機保持定點懸停。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

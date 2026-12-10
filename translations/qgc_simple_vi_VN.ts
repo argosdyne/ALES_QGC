@@ -945,6 +945,14 @@
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>Không thể dùng “Bay tới đây”: cáp tether gần giới hạn.</translation>
     </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>Đã dừng “Theo sau”: trạm tether không phản hồi. Drone giữ vị trí.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>Đã dừng “Theo sau”: cáp tether gần giới hạn. Drone giữ vị trí.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

@@ -946,6 +946,14 @@
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>„Hierhin fliegen“ ist aus: Das Tether-Kabel ist nahe am Limit.</translation>
     </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>„Folgen“ beendet: Die Tether-Station antwortet nicht. Die Drohne hält ihre Position.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>„Folgen“ beendet: Das Tether-Kabel ist nahe am Limit. Die Drohne hält ihre Position.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

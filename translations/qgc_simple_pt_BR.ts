@@ -946,6 +946,14 @@
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>“Ir para cá” desligado: o cabo do tether está perto do limite.</translation>
     </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>“Seguir” parado: a estação do tether não responde. O drone mantém a posição.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>“Seguir” parado: o cabo do tether está perto do limite. O drone mantém a posição.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

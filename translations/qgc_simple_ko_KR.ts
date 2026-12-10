@@ -945,6 +945,14 @@
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>‘여기로 이동’ 불가: 테더 케이블이 한계에 가깝습니다.</translation>
     </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>‘따라가기’ 중지: 테더 스테이션이 응답하지 않습니다. 드론이 위치를 유지합니다.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>‘따라가기’ 중지: 테더 케이블이 한계에 가깝습니다. 드론이 위치를 유지합니다.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

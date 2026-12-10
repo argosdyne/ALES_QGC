@@ -945,6 +945,14 @@
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>「ここへ飛行」はオフです：テザーケーブルが上限に近づいています。</translation>
     </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>「追従」を停止しました：テザーステーションが応答しません。ドローンは位置を保持します。</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>「追従」を停止しました：テザーケーブルが上限に近づいています。ドローンは位置を保持します。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

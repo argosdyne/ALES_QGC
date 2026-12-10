@@ -105,6 +105,14 @@ Item {
     // 2026-12-10, review (14)); a new Go here / Continue stays refused at once
     readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
     on_GoHereStopNowChanged: if (_goHereStopNow && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
+    // a Follow already running when the lock comes on (or an RC switch into Follow under the lock) is ended the same
+    // way: Position Hold, at once for the cable lock, after 3 s for a silent station (user 2026-12-10, review (15) I5)
+    readonly property bool _followStopNow: _goHereStopNow && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
+    on_FollowStopNowChanged: if (_followStopNow) {
+        vs.vehicle.flightMode = "Position Hold"
+        toast(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
+                                           : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."), "danger")
+    }
     // the "station not answering" banner only after 3 s of silence (a 1-2 s gap on a lossy link must not flash it);
     // the climb lock itself is at once
     readonly property bool _stationSilent: !!vs && vs.tethered && vs.flying && !tetherCard.stationAnswering
