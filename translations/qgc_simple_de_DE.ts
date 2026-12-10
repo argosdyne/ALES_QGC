@@ -954,6 +954,10 @@
         <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
         <translation>„Folgen“ beendet: Das Tether-Kabel ist nahe am Limit. Die Drohne hält ihre Position.</translation>
     </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>Warte nach der Wiederverbindung auf den Zustand der Drohne</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

@@ -953,6 +953,10 @@
         <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
         <translation>已停止「跟隨」：繫留纜線接近上限。無人機保持定點懸停。</translation>
     </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>連線恢復後，正在等待無人機狀態</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

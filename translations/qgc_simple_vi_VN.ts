@@ -953,6 +953,10 @@
         <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
         <translation>Đã dừng “Theo sau”: cáp tether gần giới hạn. Drone giữ vị trí.</translation>
     </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>Đang chờ trạng thái drone sau khi liên kết được khôi phục</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

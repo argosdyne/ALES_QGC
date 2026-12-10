@@ -72,7 +72,8 @@ Item {
     function openWaypointSheet(seq) {
         if (!fly._isWaypointSeq(seq)) return
         if (!fly._canSetWaypoint) {
-            fly.toast(vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
+            fly.toast(fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
+                      : vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
                                 : qsTr("A mission starts with its take-off: use Start mission"))
             return
         }
@@ -113,10 +114,16 @@ Item {
     readonly property bool _droneLinkLost: !!vs && vs.lost
     readonly property var  _hbVehicle: vs ? vs.vehicle : null
     readonly property int  _hbSerial: _hbVehicle ? _hbVehicle.heartbeatSerial : 0
-    property int _hbSerialAtLinkChange: -1          // -1 = no outage on this vehicle
-    on_DroneLinkLostChanged: _hbSerialAtLinkChange = _hbSerial
-    on_HbVehicleChanged: _hbSerialAtLinkChange = -1
-    readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtLinkChange < 0 || _hbSerial > _hbSerialAtLinkChange)
+    // two heartbeats and 1.5 s: the first heartbeat after an outage may have waited in a radio queue and still show the
+    // mode from before a failsafe (review (20))
+    property int  _hbSerialAtLinkChange: -1         // -1 = no outage on this vehicle
+    property bool _linkSettled: true
+    on_DroneLinkLostChanged: { _hbSerialAtLinkChange = _hbSerial; _linkSettled = false; if (!_droneLinkLost) linkSettleTimer.restart() }
+    Timer { id: linkSettleTimer; interval: 1500; onTriggered: fly._linkSettled = !fly._droneLinkLost }
+    on_HbVehicleChanged: { _hbSerialAtLinkChange = -1; _linkSettled = true }
+    readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtLinkChange < 0 || (_linkSettled && _hbSerial >= _hbSerialAtLinkChange + 2))
+    // flying, link back, mode not known yet: Resume / set waypoint say so instead of a wrong reason (review (20))
+    readonly property bool _waitingDroneState: !!vs && vs.flying && !_droneModeKnown
     readonly property bool _goHereStopApply: _goHereStopNow && _droneModeKnown
     on_GoHereStopApplyChanged: if (_goHereStopApply && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
     // stops the drone where it is: Brake on ArduPilot (no stick input needed; Position Hold sinks with the throttle
@@ -140,19 +147,22 @@ Item {
     // not while the link is lost: the mode is the last one known, and a late Brake could replace a failsafe return the
     // drone chose meanwhile (review (17), as _canResume)
     readonly property bool _followStopNow: _goHereStopNow && _droneModeKnown && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
-    on_FollowStopNowChanged: if (_followStopNow) {
-        _tetherHold()
-        _announceStop(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
-                                                   : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."))
+    function _followStopText() {
+        return _tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
+                                            : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position.")
     }
+    on_FollowStopNowChanged: if (_followStopNow) { _tetherHold(); _announceStop(_followStopText()) }
+    // the reason can change while the stop stays on (silent station -> cable limit, review (20))
+    on_TetherLockKindChanged: if (_followStopNow) _announceStop(_followStopText())
     // one toast per entry into the mode and reason: a link that drops and comes back while the drone stays in it does
     // not repeat it (review (18)); another reason (silent station -> cable limit) is shown (review (19)); a real mode
     // change clears it
     property string _announcedStop: ""
     readonly property string _droneMode: vs && vs.vehicle ? vs.vehicle.flightMode : ""
-    on_DroneModeChanged: _announcedStop = ""
+    // cleared only for another mode: a stop handler may have run before this binding updated (review (20))
+    on_DroneModeChanged: if (_announcedStop.split("|")[0] !== _droneMode) _announcedStop = ""
     function _announceStop(text) {
-        var key = _droneMode + "|" + text
+        var key = (vs && vs.vehicle ? vs.vehicle.flightMode : "") + "|" + text
         if (_announcedStop === key) return
         _announcedStop = key
         toast(text, "danger")
@@ -1075,6 +1085,7 @@ Item {
             title: qsTr("Paused — holding position")
             detail: fly._canResume ? ""
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
+                  : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
                   : qsTr("Use Return home or Land, or change the flight mode.")
             actionText: fly._canResume ? qsTr("Resume mission") : ""
             onAction: if (!fly._tetherMissionRefused()) fly._act(fly._guided.actionContinueMission)
@@ -1232,7 +1243,7 @@ Item {
         onConfirmed: {
             fly.closeSheet()
             // checked again: the mission may have ended or paused into a return while the sheet was open
-            if (!fly._canSetWaypoint) { fly.toast(qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
+            if (!fly._canSetWaypoint) { fly.toast(fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back") : qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
             if (fly._tetherMissionRefused()) return
             fly._act(fly._guided.actionSetWaypoint, seq)
         }
