@@ -196,6 +196,13 @@ QGeoTiledMapReplyQGC::_clearReply()
     releaseNetworkReply(extra);
 }
 
+// Outside the class: inside a member lambda MSVC reads QObject::disconnect as a
+// member call that needs 'this' (warning C4573).
+static void disconnectConnection(const QMetaObject::Connection& connection)
+{
+    QObject::disconnect(connection);
+}
+
 //-----------------------------------------------------------------------------
 // This Android Qt build corrupts QNetworkAccessManager when a map switch starts
 // every visible tile at once. Keep only a few HTTP requests in flight.
@@ -214,7 +221,7 @@ QGeoTiledMapReplyQGC::_trackNetworkRequest(QNetworkReply* reply)
         }
         *holdsSlot = false;
         // The manager lives long: drop this connection, or one is left per request
-        QObject::disconnect(*managerGone);
+        disconnectConnection(*managerGone);
         if (_activeTileDownloads > 0) {
             _activeTileDownloads--;
         }
