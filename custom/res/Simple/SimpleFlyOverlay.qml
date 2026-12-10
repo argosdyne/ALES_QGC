@@ -106,24 +106,28 @@ Item {
     // the cable lock stops it at once; a silent station only after 3 s, as the banner (1-2 s gaps are normal; user
     // 2026-12-10, review (14)); a new Go here / Continue stays refused at once
     readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
-    // the drone's mode is known only with the link up and a heartbeat after it came back: the core clears "lost" on the
-    // first packet, before the heartbeat updates the mode, and a stop sent then could replace a failsafe return the
-    // drone chose during the outage (review 2026-12-10 (18)). Known again only after a HEARTBEAT came in since the link
-    // returned (Vehicle.heartbeatSerial counts after the mode update; review (19): a fixed wait trusted a lossy link).
-    // Also for Resume / set waypoint (paused = a mode from the heartbeat).
+    // the drone's mode after a link loss: the core clears "lost" on the first packet, before a heartbeat updates the mode,
+    // and a stop sent on a mode from before the outage could replace a failsafe return the drone chose meanwhile
+    // (reviews 2026-12-10 (18)-(21)). Rule: the link has been back 1.5 s AND a HEARTBEAT arrived after those 1.5 s
+    // (Vehicle.heartbeatSerial counts after the mode update), so heartbeats that waited in a radio queue and arrive
+    // together at reconnect do not count. Known limit: HEARTBEAT has no timestamp, so a radio backlog longer than 1.5 s
+    // still cannot be told apart. Also for Resume / set waypoint (paused = a mode from the heartbeat).
     readonly property bool _droneLinkLost: !!vs && vs.lost
     readonly property var  _hbVehicle: vs ? vs.vehicle : null
     readonly property int  _hbSerial: _hbVehicle ? _hbVehicle.heartbeatSerial : 0
-    // two heartbeats and 1.5 s: the first heartbeat after an outage may have waited in a radio queue and still show the
-    // mode from before a failsafe (review (20))
-    property int  _hbSerialAtLinkChange: -1         // -1 = no outage on this vehicle
+    property int  _hbSerialAtSettle: -1             // -1 = no outage on this vehicle; else the serial when the link had
+                                                    // been back 1.5 s (a heartbeat after it is needed)
     property bool _linkSettled: true
-    on_DroneLinkLostChanged: { _hbSerialAtLinkChange = _hbSerial; _linkSettled = false; if (!_droneLinkLost) linkSettleTimer.restart() }
-    Timer { id: linkSettleTimer; interval: 1500; onTriggered: fly._linkSettled = !fly._droneLinkLost }
-    on_HbVehicleChanged: { _hbSerialAtLinkChange = -1; _linkSettled = true }
-    readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtLinkChange < 0 || (_linkSettled && _hbSerial >= _hbSerialAtLinkChange + 2))
-    // flying, link back, mode not known yet: Resume / set waypoint say so instead of a wrong reason (review (20))
-    readonly property bool _waitingDroneState: !!vs && vs.flying && !_droneModeKnown
+    on_DroneLinkLostChanged: { _linkSettled = false; _hbSerialAtSettle = 0x7fffffff; if (!_droneLinkLost) linkSettleTimer.restart() }
+    Timer {
+        id: linkSettleTimer; interval: 1500
+        onTriggered: if (!fly._droneLinkLost) { fly._hbSerialAtSettle = fly._hbSerial; fly._linkSettled = true }
+    }
+    on_HbVehicleChanged: { _hbSerialAtSettle = -1; _linkSettled = true }
+    readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtSettle < 0 || (_linkSettled && _hbSerial > _hbSerialAtSettle))
+    // flying, link back, mode not known yet: Resume / set waypoint say so instead of a wrong reason (review (20));
+    // not while the link is still lost (review (21))
+    readonly property bool _waitingDroneState: !!vs && vs.flying && !_droneLinkLost && !_droneModeKnown
     readonly property bool _goHereStopApply: _goHereStopNow && _droneModeKnown
     on_GoHereStopApplyChanged: if (_goHereStopApply && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
     // stops the drone where it is: Brake on ArduPilot (no stick input needed; Position Hold sinks with the throttle
@@ -149,11 +153,12 @@ Item {
     readonly property bool _followStopNow: _goHereStopNow && _droneModeKnown && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
     function _followStopText() {
         return _tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
-                                            : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position.")
+             : _tetherLockKind === "cable"  ? qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position.") : ""
     }
-    on_FollowStopNowChanged: if (_followStopNow) { _tetherHold(); _announceStop(_followStopText()) }
+    on_FollowStopNowChanged: if (_followStopNow) { _tetherHold(); if (_followStopText() !== "") _announceStop(_followStopText()) }
     // the reason can change while the stop stays on (silent station -> cable limit, review (20))
-    on_TetherLockKindChanged: if (_followStopNow) _announceStop(_followStopText())
+    // decided after the bindings settle (_followStopNow depends on the kind too; review (21)); no toast without a lock
+    on_TetherLockKindChanged: Qt.callLater(function() { if (fly._followStopNow && fly._followStopText() !== "") fly._announceStop(fly._followStopText()) })
     // one toast per entry into the mode and reason: a link that drops and comes back while the drone stays in it does
     // not repeat it (review (18)); another reason (silent station -> cable limit) is shown (review (19)); a real mode
     // change clears it
