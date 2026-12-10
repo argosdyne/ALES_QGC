@@ -9788,6 +9788,10 @@
         <source>Full down = zero throttle</source>
         <translation>最下方 = 油門 0</translation>
     </message>
+    <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>繫留設定檔：按鈕 %1 會選擇任務或「跟隨」。繫留時 App 會拒絕（飛行中一律拒絕任務，爬升鎖定時拒絕「跟隨」）。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupMission</name>

@@ -23,6 +23,17 @@ Column {
     // Settings › Devices opens this page in flight too: gamepad choice, use switch, throttle mode and button actions
     // are locked while the motors run, as in Vehicle setup (code review round 4 #2, Figma S95 note 653:97)
     readonly property bool _armed: !!_veh && _veh.armed
+    // tether profile: mission modes and Follow are refused on the tether (SimpleFlyOverlay sets the gamepad's
+    // blockedFlightModes): such buttons are marked here (user 2026-12-10)
+    readonly property bool _tetherProfile: Number(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue) === 2
+    function _tetherRefused(a) { return a === "Auto" || a === "AutoRTL" || a === "Follow" || (!!_veh && a === _veh.missionFlightMode) }
+    readonly property var _tetherButtons: {
+        var r = []
+        if (!_tetherProfile || !_joy) return r
+        var acts = _joy.buttonActions
+        for (var i = 0; i < acts.length && i < 32; i++) if (_tetherRefused(acts[i])) r.push(i + 1)
+        return r
+    }
     property var  axes: []             // raw axis values, -32768..32767
     property var  pressed: ({})        // button index → true
     property int  rev: 0
@@ -168,6 +179,11 @@ Column {
             SText { text: qsTr("Buttons"); size: 30; medium: true }
             SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
                     text: qsTr("Press a button to find it in the list. Actions are sent only while the gamepad is in use.") }
+            SNotice {
+                visible: gp._tetherButtons.length > 0
+                level: "warn"
+                text: qsTr("Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).").arg(gp._tetherButtons.join(", "))
+            }
             Flow {
                 width: parent.width
                 spacing: SimpleTheme.px(14)
@@ -178,6 +194,8 @@ Column {
                         readonly property bool down: (gp.rev, !!gp.pressed[btn])
                         width: SimpleTheme.px(600); height: SimpleTheme.px(76); radius: SimpleTheme.px(12)
                         color: down ? SimpleTheme.tint(SimpleTheme.ok) : SimpleTheme.bgBase
+                        border.width: gp._tetherProfile && gp._tetherRefused(gp._joy.buttonActions[btn]) ? SimpleTheme.px(2) : 0
+                        border.color: SimpleTheme.warn
                         Rectangle {
                             x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
                             width: SimpleTheme.px(52); height: SimpleTheme.px(44); radius: SimpleTheme.px(8)

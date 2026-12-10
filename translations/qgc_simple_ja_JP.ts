@@ -9788,6 +9788,10 @@
         <source>Full down = zero throttle</source>
         <translation>一番下 = スロットル 0</translation>
     </message>
+    <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>テザープロファイル：ボタン %1 はミッションまたは「追従」を選択します。テザー中はアプリが拒否します（ミッションは飛行中は常に、「追従」は上昇ロック中）。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupMission</name>

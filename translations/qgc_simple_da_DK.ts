@@ -9798,6 +9798,10 @@
         <source>Full down = zero throttle</source>
         <translation>Helt nede = intet gas</translation>
     </message>
+    <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>Tether-profil: Knap %1 vælger en mission eller »Følg«. På tether afviser appen den (missioner altid under flyvning, »Følg« mens stigning er låst).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupMission</name>

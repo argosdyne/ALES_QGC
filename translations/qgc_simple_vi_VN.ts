@@ -9788,6 +9788,10 @@
         <source>Full down = zero throttle</source>
         <translation>Dưới cùng = ga bằng 0</translation>
     </message>
+    <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>Hồ sơ tether: nút %1 chọn nhiệm vụ hoặc “Theo sau”. Khi bay tether, ứng dụng từ chối (nhiệm vụ luôn bị từ chối khi bay, “Theo sau” khi khóa leo cao).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSetupMission</name>
