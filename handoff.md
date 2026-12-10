@@ -245,6 +245,10 @@
 >     I2 H 버튼 RTL 해제(FLTMODEn) 경로도 막을 모드 확인 → 막히면 RTL 유지. nit: Brake 1.5 s마다 재전송, 미션 금지 중 재개 버튼 숨김,
 >     거부 알림 1초에 한 번, S95는 테더(프로필 + 스테이션)일 때만 표시, 게임패드 제거 시 TypeError 없음, CLAUDE.md 규칙 2 예외(blockedFlightModes) 기록.
 >     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL(외부 AutoRTL 유지, 외부 Auto → Brake + 재개 버튼 없음, H 재해제 → "RTL exit refused"), 앱 qrc:/simple 경고 0.
+>   - **리뷰 17 `/code-review high fb3de8be1..HEAD` = important 3, nit 2, pre_existing 1 → 모두 수정(사용자 2026-12-10), 커밋 3개 + 문서(로컬, push 전).**
+>     거부 알림 시간은 뮤텍스 안에서 모드별로 / Brake 재전송은 이전 모드 명령이 대기 중이면 건너뜀(core `Vehicle.flightModeCommandPending()`, 읽기 전용) /
+>     링크 끊김 중에는 멈춤·재전송 없음 / Brake는 ArduPilot 멀티콥터만(그 밖은 pauseVehicle) / RC 스위치·다른 GCS의 AutoRTL은 허용(사용자, CLAUDE.md).
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL 외부 Auto 3회 → Brake, 메시지 상자 0, 앱 경고 0. 링크 끊김 중 동작은 SITL 미재현(코드 확인).
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.

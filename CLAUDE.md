@@ -144,8 +144,9 @@ Reply to the user in Korean unless they write in English.
   shows station values only while it answers; the cable lock keeps the last known cable (hasMonitoring stays true until
   a disconnect / stop, not 5 s). Gamepad / outside entry (user 2026-12-10, done): core `Joystick.blockedFlightModes` (set by SimpleFlyOverlay) refuses
   Auto / AutoRTL / mission-mode buttons (also the H-button RTL exit) while tetherMissionBlock and Follow under the climb
-  lock; a tethered drone in Auto / the mission mode in flight anyway (RC switch, other GCS) goes to Brake (retried every
-  1.5 s; not AutoRTL: a failsafe return stays allowed, review (16)) (sent once as vehicle.flightMode: pauseVehicle's
+  lock; a tethered drone in Auto / the mission mode in flight anyway (RC switch, other GCS) goes to Brake (Copter only, retried
+  every 1.5 s unless the last mode command still waits, not while the link is lost; not AutoRTL: a failsafe return, an
+  RC-switch or other-GCS AutoRTL stay allowed, reviews (16)-(17), user 2026-12-10) (sent once as vehicle.flightMode: pauseVehicle's
   validate loop pops up "Waiting on previous response"); S95 marks such buttons. Brake / Follow are not in
   vehicle.flightModes (APM plugin: not settable), but the plugin can send them.
 - Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
