@@ -148,6 +148,13 @@ void APMSensorsComponentController::abortCalibration(void)
         }
         qCWarning(APMSensorsComponentControllerLog) << "CompassMot ended from the app (page closed)";
     }
+    // The six-position accelerometer calibration kept running in the drone (asking for positions) when the page was
+    // closed in the middle (Back, the emergency-stop combo or the messages sheet jumping to the fly screen): ask it to
+    // stop, as Cancel does (round 10 backlog #36). Nothing is saved: no parameters to read again.
+    if (_calTypeInProgress == CalTypeAccel) {
+        _vehicle->stopCalibration(false /* showError */);
+        qCWarning(APMSensorsComponentControllerLog) << "Accelerometer calibration stopped from the app (page closed)";
+    }
     if (_calTypeInProgress == CalTypeOnboardCompass || magCalPending) {
         if (!_vehicle->isMavCommandPending(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL)) {
             _vehicle->sendMavCommand(_vehicle->defaultComponentId(), MAV_CMD_DO_CANCEL_MAG_CAL, false /* showError */);
