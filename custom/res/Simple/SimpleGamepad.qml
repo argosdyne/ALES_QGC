@@ -231,6 +231,12 @@ Column {
         // stuck; EasyGripper test 2026-12-10). A cancel ends it too and keeps the sheet open.
         property bool _ran: false
         property bool _cancelled: false
+        // the gamepad was unplugged while the sheet is open: close it (round 10 backlog #30; the core controller ends
+        // the calibration itself and saves nothing)
+        Connections {
+            target: gp
+            function on_JoyChanged() { if (!gp._joy && calSheet.visible) calSheet.close() }
+        }
         Connections {
             target: calSheet.ctl
             ignoreUnknownSignals: true
