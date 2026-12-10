@@ -265,6 +265,10 @@
 >   - **리뷰 22 `/code-review high a28a5562b..HEAD` = important 0 (Pass), pre_existing 1, nit 3 → nit 수정, push, 태그 `simple_ui_v1_2026121001`.**
 >     링크 끊김 중 "Link lost" 문구, 기체 변경 시 대기 타이머 정지, CLAUDE.md 문장 위치. 남김(pre_existing): 비행 중 Vehicle이 새로 만들어지면
 >     첫 하트비트를 바로 믿음(지상 무선기 USB 재연결 등) — 실기에서 생기는지 확인 후 결정.
+>   - **EasyGripper 실기 시험 (2026-12-10, 태그 `simple_ui_v1_2026121001`, `aqgc-build/runs/eg_20261210/results.md`): adb reverse로 이 PC의 SITL + 가짜 스테이션.**
+>     통과: Android 시작(경고 0), 스테이션 연결, S95 경고(C1 = Auto), 비행 중 C1 → "Missions are off while a tethered drone flies."(Guided 유지), H 2 s → RTL.
+>     참고: 새 설치 앱은 게임패드 꺼짐·미보정(먼저 S95 보정), EasyGripper 스로틀은 "Centre = zero throttle".
+>     버그 수정: S95 보정 창이 마지막 Next 뒤 닫히지 않던 것 → 보정 저장 시 자동으로 닫힘(Windows + 가상 패드로 확인, 기기 재확인은 다음 태그 빌드).
 >   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
 >     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
