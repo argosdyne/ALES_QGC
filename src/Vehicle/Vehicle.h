@@ -1566,8 +1566,7 @@ private:
         int                     tryCount            = 0;
         QElapsedTimer           elapsedTimer;
         int                     ackTimeoutMSecs     = _mavCommandAckTimeoutMSecs;
-        bool                    superseded          = false;    ///< replaced by an emergency stop: kept only to take its own late ACK
-        int                     borrowedAckResult   = -1;       ///< an ACK a superseded entry took while this one waited (code review 8 F5)
+        bool                    superseded          = false;    ///< replaced (emergency stop, newer Go here): kept only to take its own late ACK
     } MavCommandListEntry_t;
 
     QList<MavCommandListEntry_t>    _mavCommandList;
