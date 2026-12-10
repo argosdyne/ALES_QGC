@@ -27,7 +27,8 @@ Item {
     // failsafe return.
     // not while the link is lost: the retried command could still arrive late and pull the drone out of a failsafe
     // return (code review 8 #5)
-    readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused
+    // no Resume while missions are off on the tether: a tether Brake looks like a pause (review 2026-12-10 (16))
+    readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused && !vs.tetherMissionBlock
                                        && !!_guided && _guided.showContinueMission && !vs.lost
     readonly property real _W:      width
     readonly property real _H:      height
@@ -124,10 +125,14 @@ Item {
                                            : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."), "danger")
     }
     // no mission on the tether (SimpleVehicleState.tetherMissionBlock): a tethered drone that gets into a mission mode in
-    // flight anyway (RC switch, another GCS, a gamepad without the guard below) is stopped at once (user 2026-12-10)
-    function _isMissionModeName(n) { return n === "Auto" || n === "AutoRTL" || (!!vs && !!vs.vehicle && n === vs.vehicle.missionFlightMode) }
+    // flight anyway (RC switch, another GCS, a gamepad without the guard below) is stopped at once (user 2026-12-10).
+    // Not AutoRTL: the drone enters it by itself for a failsafe return, and return home stays allowed (review (16), user);
+    // the pilot's own AutoRTL (S79, gamepad) is refused before it is sent.
+    function _isMissionModeName(n) { return n === "Auto" || (!!vs && !!vs.vehicle && n === vs.vehicle.missionFlightMode) }
     readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
     on_MissionStopNowChanged: if (_missionStopNow) { _tetherHold(); toast(vs.tetherMissionBlock, "danger") }
+    // a refused or lost Brake is sent again while the drone stays in the mission / Follow (review (16))
+    Timer { interval: 1500; repeat: true; running: fly._missionStopNow || fly._followStopNow; onTriggered: fly._tetherHold() }
     // gamepad buttons are refused before anything is sent (core Joystick.blockedFlightModes; user 2026-12-10)
     readonly property var _joystick: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
     readonly property var _joystickBlockedModes: {

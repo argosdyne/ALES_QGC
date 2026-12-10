@@ -25,7 +25,10 @@ Column {
     readonly property bool _armed: !!_veh && _veh.armed
     // tether profile: mission modes and Follow are refused on the tether (SimpleFlyOverlay sets the gamepad's
     // blockedFlightModes): such buttons are marked here (user 2026-12-10)
+    // the same "tethered" as SimpleVehicleState: profile Tether and the SAFE-T station on (review (16))
+    readonly property var  _station: QGroundControl.corePlugin.elistairStationManager
     readonly property bool _tetherProfile: Number(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue) === 2
+                                           && !!_station && _station.enabled
     function _tetherRefused(a) { return a === "Auto" || a === "AutoRTL" || a === "Follow" || (!!_veh && a === _veh.missionFlightMode) }
     readonly property var _tetherButtons: {
         var r = []
@@ -194,7 +197,7 @@ Column {
                         readonly property bool down: (gp.rev, !!gp.pressed[btn])
                         width: SimpleTheme.px(600); height: SimpleTheme.px(76); radius: SimpleTheme.px(12)
                         color: down ? SimpleTheme.tint(SimpleTheme.ok) : SimpleTheme.bgBase
-                        border.width: gp._tetherProfile && gp._tetherRefused(gp._joy.buttonActions[btn]) ? SimpleTheme.px(2) : 0
+                        border.width: gp._tetherProfile && !!gp._joy && gp._tetherRefused(gp._joy.buttonActions[btn]) ? SimpleTheme.px(2) : 0
                         border.color: SimpleTheme.warn
                         Rectangle {
                             x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
