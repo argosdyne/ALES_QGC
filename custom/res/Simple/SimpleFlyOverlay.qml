@@ -113,12 +113,19 @@ Item {
     function _tetherHold() {
         var v = vs ? vs.vehicle : null
         if (!v) return
-        if (v.apmFirmware) v.flightMode = "Brake"
-        else v.pauseVehicle()
+        if (v.apmFirmware && v.multiRotor) {
+            // a Brake still waiting for its answer is not sent again (it would only fail as a duplicate with the
+            // classic "Waiting on previous response" box; review (17))
+            if (!v.flightModeCommandPending()) v.flightMode = "Brake"
+        } else {
+            v.pauseVehicle()        // no Brake on Plane / Rover (review (17))
+        }
     }
     // a Follow already running when the lock comes on (or switched on by RC / gamepad under the lock) ends the same
     // way as a Go here: at once for the cable lock, after 3 s for a silent station (user 2026-12-10, review (15) I5)
-    readonly property bool _followStopNow: _goHereStopNow && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
+    // not while the link is lost: the mode is the last one known, and a late Brake could replace a failsafe return the
+    // drone chose meanwhile (review (17), as _canResume)
+    readonly property bool _followStopNow: _goHereStopNow && !!vs && !!vs.vehicle && vs.armed && !vs.lost && vs.vehicle.flightMode === "Follow"
     on_FollowStopNowChanged: if (_followStopNow) {
         _tetherHold()
         toast(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
@@ -127,9 +134,10 @@ Item {
     // no mission on the tether (SimpleVehicleState.tetherMissionBlock): a tethered drone that gets into a mission mode in
     // flight anyway (RC switch, another GCS, a gamepad without the guard below) is stopped at once (user 2026-12-10).
     // Not AutoRTL: the drone enters it by itself for a failsafe return, and return home stays allowed (review (16), user);
-    // the pilot's own AutoRTL (S79, gamepad) is refused before it is sent.
+    // the app's own AutoRTL paths (S79, gamepad, H-button exit) are refused before sending; an AutoRTL chosen on the RC
+    // flight-mode switch or by another GCS is allowed (user 2026-12-10, review (17); company FLTMODEs have no AutoRTL).
     function _isMissionModeName(n) { return n === "Auto" || (!!vs && !!vs.vehicle && n === vs.vehicle.missionFlightMode) }
-    readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
+    readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && !vs.lost && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
     on_MissionStopNowChanged: if (_missionStopNow) { _tetherHold(); toast(vs.tetherMissionBlock, "danger") }
     // a refused or lost Brake is sent again while the drone stays in the mission / Follow (review (16))
     Timer { interval: 1500; repeat: true; running: fly._missionStopNow || fly._followStopNow; onTriggered: fly._tetherHold() }
