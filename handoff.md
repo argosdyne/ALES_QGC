@@ -262,6 +262,9 @@
 >   - **리뷰 21 = important 1, nit 3 → 모두 수정(사용자), 이 경합의 리뷰는 여기서 종료(사용자 2026-12-10).**
 >     규칙: 링크 복구 뒤 1.5 s가 지난 다음 새 하트비트가 와야 모드를 믿음. 한계: 하트비트에 시각이 없어 1.5 s를 넘는 무선 큐 적체는 구분 불가(CLAUDE.md).
 >     Follow 알림은 바인딩 정리 뒤 판단·잠금 없으면 없음, 대기 문구는 링크 끊김 중 표시 안 함. 확인: tests.bat 407/407, SITL 정지·재개 뒤 Auto → Brake, 앱 경고 0.
+>   - **리뷰 22 `/code-review high a28a5562b..HEAD` = important 0 (Pass), pre_existing 1, nit 3 → nit 수정, push, 태그 `simple_ui_v1_2026121001`.**
+>     링크 끊김 중 "Link lost" 문구, 기체 변경 시 대기 타이머 정지, CLAUDE.md 문장 위치. 남김(pre_existing): 비행 중 Vehicle이 새로 만들어지면
+>     첫 하트비트를 바로 믿음(지상 무선기 USB 재연결 등) — 실기에서 생기는지 확인 후 결정.
 >   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
 >     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
