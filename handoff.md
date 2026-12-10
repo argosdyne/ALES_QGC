@@ -274,6 +274,12 @@
 >     (앱: 수동 TCP 127.0.0.1:5763, 스테이션 127.0.0.1:23232). 기존 문제(별건): 보정 단계 문구가 core 영어 그대로(번역 없음).
 >   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
 >     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
+>   - **EasyGripper 재시험 (2026-12-10 저녁, 태그 `simple_ui_v1_2026121002`, `aqgc-build/runs/eg_wifi_20261210/results.md`): S95 보정 창이
+>     마지막 Next 뒤 저절로 닫힘 = 기기에서 B1 해결 확인.** 쉬는 점 가운데(#40942), SITL·스테이션 연결, 시작 경고 0도 통과.
+>     기기의 옛 시험 앱은 서명이 달라 지우고 설치(설정 초기화). 관찰: 보정 저장 때 조이스틱 파일을 0.3 s에 ~10번 씀(무해, 확인 거리).
+>     **Wi-Fi 연결 불가(앱 문제 아님):** EG CE ROM이 PMF(802.11w)를 요구해 PMF 없는 공유기(호텔 망, 이 PC의 WPA2 핫스팟)는 건너뜀
+>     (`MFP Required but network not MFP Capable`). Wi-Fi 시험은 WPA3 또는 PMF를 켠 WPA2 공유기에서. 그 밖에는 adb reverse.
+>     Wi-Fi 시험용 도구: `aqgc-build/wifirelay.py`(Wi-Fi 주소 → 127.0.0.1 TCP 중계), `fakesafet.py`의 세 번째 인자(바인드 주소).
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.
