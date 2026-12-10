@@ -223,7 +223,7 @@ QGCCachedTileSet::_tileListFetched(QList<QGCTile *> tiles)
         _noMoreTiles = true;
     }
     if(!tiles.size()) {
-        _doneWithDownload();
+        _prepareDownload();                         // finishes once the queue and the open requests are done
         return;
     }
     //-- If this is the first time, create Network Manager
@@ -360,9 +360,11 @@ void QGCCachedTileSet::_prepareDownload()
         return;                                     // cancelled: start nothing new
     }
     if(!_tilesToDownload.count()) {
-        //-- Are we done?
+        //-- Are we done? Wait for the open requests too: they still save tiles, and once done no reply comes back here.
         if(_noMoreTiles) {
-            _doneWithDownload();
+            if(_replies.isEmpty()) {
+                _doneWithDownload();
+            }
         } else {
             if(!_batchRequested)
                 createDownloadTask();
