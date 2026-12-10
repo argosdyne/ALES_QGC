@@ -27,13 +27,18 @@ Item {
 
     // Round 10 backlog #29: an RC switch (RCx_OPTION 21 Parachute Enable) turns the parachute on or off only in the
     // drone's memory; the CHUTE_ENABLED the app loaded at connect stays as it was. While the card is shown (S118 / S78
-    // open) CHUTE_ENABLED is read again from the drone every 2 s, so the deploy control follows the switch
+    // open) CHUTE_ENABLED is read again from the drone every 5 s, so the deploy control follows the switch
     // (Vehicle.parachuteEnabled follows the parameter). A read only: nothing is sent to the parachute.
-    function _reread() { if (fpc.item) fpc.item.refreshParameter(-1, "CHUTE_ENABLED") }
+    // Every read restarts ParameterManager's one shared 3 s answer timeout: the interval is longer than it, so retries
+    // and "write failed" of other parameters still happen, and there is no read while a write waits (review 2026-12-10).
+    function _reread() {
+        if (!fpc.item || !pc.vehicle || pc.vehicle.parameterManager.pendingWrites) return
+        fpc.item.refreshParameter(-1, "CHUTE_ENABLED")
+    }
     onVisibleChanged: if (visible) _reread()
     Connections { target: fpc; function onLoaded() { if (pc.visible) pc._reread() } }
     Timer {
-        interval: 2000; repeat: true
+        interval: 5000; repeat: true
         running: pc.visible && !!fpc.item
         onTriggered: pc._reread()
     }
