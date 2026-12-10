@@ -1098,9 +1098,12 @@ Rectangle {
                                 Layout.fillWidth:   true
                             }
 
-                            Item { width: rtkGrid.firstColWidth; height: 1 }
+                            // Hidden (Tuleap bug #9427): it only works with a USB RTK base GPS that finished a survey-in
+                            // in this app, which the company setup does not use, so it always looked disabled.
+                            Item { width: rtkGrid.firstColWidth; height: 1; visible: false }
                             QGCButton {
                                 text:               qsTr("Save Current Base Position")
+                                visible:            false
                                 enabled:            QGroundControl.gpsRtk && QGroundControl.gpsRtk.valid.value
                                 Layout.columnSpan:  2
                                 onClicked: {
