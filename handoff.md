@@ -233,6 +233,13 @@
 >     **관찰:** SITL 스로틀이 최저(RC3 1000)라 Position Hold로 바뀐 뒤 하강·착륙·시동 꺼짐. 실제 조종기 스로틀이 가운데면 높이 유지.
 >     Go here 정지는 Brake(스틱 무관). Position Hold 유지 여부는 사용자 확인 필요.
 >     남은 리뷰 15 항목(고치지 않음, 사용자 지시 범위 밖): I3 무응답 중 케이블 90 % 정지 3 s 지연, P 정지 명령 재전송 없음, nit 3.
+>   - **게임패드 Auto 우회 해결 (2026-12-10, 사용자: A + B + C, Brake): 커밋 4개 `9db8ebe2a`..`e6ce85e6e`(로컬, push 전).**
+>     A core `Joystick.blockedFlightModes`(기본 빈 목록 = 동작 변화 없음) → 비행 화면이 미션 금지 중 Auto·AutoRTL·미션 모드, 상승 잠금 중 Follow를 넣음, 거부 시 알림.
+>     B 테더 비행 중 미션 모드에 들어가면(RC·다른 GCS) 바로 Brake + 알림. I5(진행 중 Follow)도 Position Hold → **Brake**로 변경.
+>     C S95 테더 프로필에서 해당 버튼에 경고 문구 + 주황 테두리. Brake는 `vehicle.flightMode`로 한 번만 보냄(pauseVehicle 재시도 루프가 클래식 "Waiting on previous response" 창을 띄움).
+>     확인: tests.bat 407/407, 정적 검사 0(새 규칙: QtQuick import보다 새 속성 = 실패), Release 빌드, SITL + 가상 패드(A1·B1·B2·C 통과, `results.md`), 앱 경고 0.
+>     **사고 기록:** 첫 빌드는 `Binding.restoreMode`(QtQuick 2.14)를 2.12 파일에 써서 비행 화면 전체가 로드되지 않았음 → SITL 앱 시작 로그에서 발견, 수정, 정적 검사 추가.
+>     관찰: Follow·Brake는 APM 플러그인에서 "설정 불가" 모드라 게임패드 Follow 버튼은 원래 아무것도 보내지 않음. Brake 뒤 "미션 재개"·"재개" 버튼이 초록으로 남음(누르면 거부, nit).
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.

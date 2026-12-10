@@ -135,12 +135,16 @@ Reply to the user in Korean unless they write in English.
   (`SimpleTetherCard.heightUpBlocked` / `heightUpBlockKind`; lowering and landing stay). The length alarm is kept per station
   address (`SimpleVehicleState.tetherLengthAlarm`, used until the station gives it again; the station refuses reads while
   armed / flying / > 200 W); unknown or 0 = caution (a station that answers 0 drops the kept value; review 2026-12-10 (15)).
-  Under the lock Follow is refused and a running Follow changes to Position Hold (cable at once, silent station after 3 s);
-  Circle / ZigZag stay allowed (user 2026-12-10). A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
+  Under the lock Follow is refused and a running Follow changes to Brake (cable at once, silent station after 3 s; Brake,
+  not Position Hold, which sinks with the throttle stick down); Circle / ZigZag stay allowed (user 2026-12-10). A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
   the tether: always while a tethered drone flies; on the ground when power goes up the cable (W > 0) or the station does
   not answer (`SimpleVehicleState.tetherMissionBlock`: Start, Resume, S122, S92 Continue, S79 Auto / AutoRTL). The card
   shows station values only while it answers; the cable lock keeps the last known cable (hasMonitoring stays true until
-  a disconnect / stop, not 5 s). Open: a gamepad button mapped to Auto bypasses the mission block (core Joystick).
+  a disconnect / stop, not 5 s). Gamepad / outside entry (user 2026-12-10, done): core `Joystick.blockedFlightModes` (set by SimpleFlyOverlay) refuses
+  Auto / AutoRTL / mission-mode buttons while tetherMissionBlock and Follow under the climb lock; a tethered drone in a
+  mission mode in flight anyway (RC switch, other GCS) goes to Brake (sent once as vehicle.flightMode: pauseVehicle's
+  validate loop pops up "Waiting on previous response"); S95 marks such buttons. Brake / Follow are not in
+  vehicle.flightModes (APM plugin: not settable), but the plugin can send them.
 - Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
   until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
