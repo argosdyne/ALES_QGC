@@ -902,7 +902,8 @@ Rectangle {
                                     FactCheckBox {
                                         text:       autoConnectRepeater.names[index]
                                         fact:       modelData
-                                        visible:    modelData.visible
+                                        // RTK GPS hidden with the RTK GPS section (Tuleap bug #9427)
+                                        visible:    modelData.visible && modelData !== QGroundControl.settingsManager.autoConnectSettings.autoConnectRTKGPS
                                     }
                                 }
                             }
@@ -983,7 +984,9 @@ Rectangle {
                     QGCLabel {
                         id:         rtkSectionLabel
                         text:       qsTr("RTK GPS")
-                        visible:    QGroundControl.settingsManager.rtkSettings.visible
+                        // Hidden (Tuleap bug #9427): the USB RTK base survey-in settings are not used by the company
+                        // setup (its "Save Current Base Position" button always looked disabled). The code stays.
+                        visible:    false
                     }
                     Rectangle {
                         Layout.preferredHeight: rtkGrid.height + (_margins * 2)
