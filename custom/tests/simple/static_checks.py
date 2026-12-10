@@ -336,6 +336,24 @@ def check_platform_types():
             fail('platform', '%s names desktop-only type %s: Android cannot compile the file (move it to a wrapper '
                  'loaded with Loader.setSource, see SimpleFirmwareController.qml)' % (os.path.basename(f), m.group(1)))
 
+# QML features newer than the file's "import QtQuick 2.x": the engine refuses the whole file at run time (2026-12-10:
+# Binding.restoreMode under QtQuick 2.12 kept SimpleFlyOverlay from loading; unit tests do not load that file).
+# (property revisions only: language features such as inline components work with any import version in Qt 5.15)
+QML_MIN_MINOR = [(re.compile(r'\brestoreMode\s*:'), 14, 'Binding.restoreMode')]
+
+def check_qml_import_versions():
+    for f in sorted(glob.glob(os.path.join(SIMPLE, '*.qml'))):
+        text = open(f, encoding='utf-8').read()
+        m = re.search(r'^import\s+QtQuick\s+2\.(\d+)', text, re.M)
+        if not m:
+            continue
+        minor = int(m.group(1))
+        code = re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)
+        for rx, need, name in QML_MIN_MINOR:
+            if minor < need and rx.search(code):
+                fail('qml', '%s uses %s, which needs QtQuick 2.%d (file imports 2.%d): the file fails to load'
+                     % (os.path.basename(f), name, need, minor))
+
 # ---------------------------------------------------------------- safety patterns (code review round 5, 2026-12-06)
 # Each rule stands for a class of defects the reviews found more than once; the rule makes the whole class fail here,
 # not only the line a review reported (custom/docs/REVIEW-defect-classes.md).
@@ -482,6 +500,7 @@ def check_android_backup():
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}
     check_platform_types()
+    check_qml_import_versions()
     check_safety_patterns()
     check_must_reach()
     check_android_backup()
