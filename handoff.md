@@ -226,6 +226,13 @@
 >     I3 스테이션 미확인(silent) 중 케이블 90 % 도달 시 Go here 정지가 3 s 늦음(`SimpleFlyOverlay.qml:106`) /
 >     I4 잠금 중 Circle·ZigZag 허용(`SimpleModeSheet.qml:53`, 결정 필요) / I5 잠금 전에 시작한 Follow는 멈추지 않음(`SimpleFlyOverlay.qml:107`, 전환 모드 결정 필요) /
 >     P 정지 명령이 유실되면 다시 보내지 않음 / nit: S38 고도 상한이 순간 하강 한 번에 내려감, 탭 메뉴 90 % 거절 문구, tst_modesheet 옛 주석.
+>   - **리뷰 15 수정 (2026-12-10, 사용자 결정): 커밋 2개 `d7dad19d8`, `20ed20af7`(로컬, push 전).**
+>     I1·I2: 스테이션이 이 연결에서 답했으면 그 값을 씀, 0 = 한계 모름(주황, 케이블 잠금 없음) + 저장값 삭제, 답한 뒤에는 다시 읽지 않음.
+>     I4: 잠금 중 거부는 Follow만(Circle·ZigZag 허용, 사용자). I5: 진행 중인 Follow는 잠금 시 Position Hold로(케이블 즉시, 무응답 3 s), 알림 7개 언어.
+>     확인: tests.bat 406/406(새 시험 실패 먼저 확인), 정적 검사 0, Release 빌드 OK, SITL G1(경보 0 → 한계 모름, 읽기 1회)·G2(Follow → Position Hold) 통과, 앱 경고 0.
+>     **관찰:** SITL 스로틀이 최저(RC3 1000)라 Position Hold로 바뀐 뒤 하강·착륙·시동 꺼짐. 실제 조종기 스로틀이 가운데면 높이 유지.
+>     Go here 정지는 Brake(스틱 무관). Position Hold 유지 여부는 사용자 확인 필요.
+>     남은 리뷰 15 항목(고치지 않음, 사용자 지시 범위 밖): I3 무응답 중 케이블 90 % 정지 3 s 지연, P 정지 명령 재전송 없음, nit 3.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.
