@@ -76,7 +76,7 @@ private slots:
 
 private:
     void _clearReply            ();
-    void _scheduleTileDownload  ();
+    void _scheduleTileDownload  (bool first = false);
     void _beginTileDownload     ();
     void _trackNetworkRequest   (QNetworkReply* reply);
     static void _schedulePendingDownloads();

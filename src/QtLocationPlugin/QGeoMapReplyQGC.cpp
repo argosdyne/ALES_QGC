@@ -207,11 +207,14 @@ QGeoTiledMapReplyQGC::_trackNetworkRequest(QNetworkReply* reply)
     _activeTileDownloads++;
     qCDebug(QGeoTiledMapReplyQGCLog) << "HTTP requests in flight:" << _activeTileDownloads;
     auto holdsSlot = std::make_shared<bool>(true);
-    auto releaseSlot = [holdsSlot]() {
+    auto managerGone = std::make_shared<QMetaObject::Connection>();
+    auto releaseSlot = [holdsSlot, managerGone]() {
         if (!*holdsSlot) {
             return;
         }
         *holdsSlot = false;
+        // The manager lives long: drop this connection, or one is left per request
+        QObject::disconnect(*managerGone);
         if (_activeTileDownloads > 0) {
             _activeTileDownloads--;
         }
@@ -219,6 +222,11 @@ QGeoTiledMapReplyQGC::_trackNetworkRequest(QNetworkReply* reply)
     };
     connect(reply, &QNetworkReply::finished, reply, releaseSlot);
     connect(reply, &QObject::destroyed, QCoreApplication::instance(), releaseSlot);
+    // A reply whose manager is destroyed (map page closed while loading) never
+    // finishes and is not deleted (it has no parent): free its slot at once.
+    if (QNetworkAccessManager* manager = reply->manager()) {
+        *managerGone = connect(manager, &QObject::destroyed, QCoreApplication::instance(), releaseSlot);
+    }
     QTimer::singleShot(kNetworkSlotMaxHoldMs, reply, releaseSlot);
 }
 
@@ -251,12 +259,17 @@ QGeoTiledMapReplyQGC::_startPendingDownloads()
 
 //-----------------------------------------------------------------------------
 void
-QGeoTiledMapReplyQGC::_scheduleTileDownload()
+QGeoTiledMapReplyQGC::_scheduleTileDownload(bool first)
 {
     if (_aborted || isFinished() || _reply) {
         return;
     }
-    if (!_pendingTileDownloads.contains(this)) {
+    if (first) {
+        // Follow-up request (overlay, retry) of a tile that already started:
+        // finish it before new tiles start.
+        _pendingTileDownloads.removeAll(this);
+        _pendingTileDownloads.prepend(this);
+    } else if (!_pendingTileDownloads.contains(this)) {
         _pendingTileDownloads.append(this);
     }
     _schedulePendingDownloads();
@@ -301,7 +314,7 @@ QGeoTiledMapReplyQGC::_beginOverlayDownload(const QUrl& url)
     _request = request;
     _awaitingOverlay = true;
     // Queued: get() from inside the satellite reply's finished() handler crashes Qt on Android.
-    _scheduleTileDownload();
+    _scheduleTileDownload(true);
     return true;
 }
 
@@ -541,7 +554,7 @@ QGeoTiledMapReplyQGC::_retryTileDownload()
     // Called after the request ended with an error or a bad body, never while it is
     // still running. The new request waits in the queue for a free slot.
     _clearReply();
-    _scheduleTileDownload();
+    _scheduleTileDownload(true);
     return true;
 }
 
