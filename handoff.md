@@ -203,6 +203,20 @@
 
 > 2026-12-10 확인: `ec04c0a3f`까지 모두 push됨. 아래 항목의 "로컬, push 전"은 작성 당시 상태입니다.
 
+> **2026-12-10 밤 (최신): round 10 백로그 일부 수정, 커밋 8개 `07c5e9619`..`e61ab8efd`(로컬, push 전).**
+> - #37 Go here 늦은 ACK(사용자 (나)안): 대체된 명령의 ACK는 버림, 새 명령에 넘기지 않음(F5 빌리기 삭제). 새 Go here가 자기 응답이 없으면 "응답 없음"(주황). Core 커밋.
+> - #29 S120 낙하산: 카드가 보이는 동안 2 s마다 CHUTE_ENABLED를 드론에서 다시 읽음(RC 스위치 RCx_OPTION 21은 드론 메모리만 바꿈). tst_parachute.
+> - #30 게임패드 분리: core `JoystickConfigController` 보정 종료 + null 검사(Core 커밋), S95 시트 닫힘.
+> - #33 RTK 끄기: 상태와 관계없이 항상 logOut(재시도 타이머 정지).
+> - #36 메시지 목록: 열린 비행 시트(RTL·착륙·테더·비상 정지)나 센서 보정 중에는 대기, 끝나면 열림(안내 문구 7개 언어).
+>   core `abortCalibration`은 가속도계 보정도 멈춤(Core 커밋).
+> - 단위(SW-1/ST-1): 실행 중 단위 변경 뒤 S38 "120 m" 프리셋이 36.6 m로 가던 것 → SimpleTheme `vMetric`/`hMetric`가 단위 설정을 직접 따름,
+>   S38·S36과 같은 클래스 표시(Go here 카드, 탭 메뉴, 지도 축척·구역 높이, 홈 거부 문구, 구역 거리, 저장된 미션)도 SimpleTheme 사용. tst_gohere.
+> - 확인: tests.bat 410/410(새 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0, 설정 ini 복원(해시 일치).
+>   **미확인:** S95 게임패드 분리(UI 드라이버로 장치 페이지 스크롤 불가 — `ui.ps1 wheel` 추가했지만 스크롤 안 됨), RTK 재시도 중 끄기, 메시지 대기, 가속도계 중단, 낙하산 RC 스위치(SITL),
+>   늦은 ACK(SITL에서 ACK 유실 재현 도구 없음).
+> - 남은 결정: #0 S118 비상 정지 재전송·결과 표시(방향 제안함, 사용자 답 대기).
+
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
