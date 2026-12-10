@@ -6737,6 +6737,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>Ikke gemt endnu. Tryk på Gem for at sende den til dronen; vælger du en anden parameter, kasseres den.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (ikke på listen)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>

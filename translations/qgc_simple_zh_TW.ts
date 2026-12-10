@@ -6735,6 +6735,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>尚未儲存。點選儲存即可傳送到無人機；選擇其他參數會取消此選擇。</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (不在清單中)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>

@@ -161,6 +161,14 @@ Rectangle {
                 editText = f ? (f.enumStrings.length > 0 || f.bitmaskStrings.length > 0 ? "" : f.valueString) : ""
                 Qt.callLater(function() { valField.reset() })      // also when the text is the same as before typing
             }
+            // a value missing from the parameter's list is added by the core as "Unknown: <raw>" (Fact::enumIndex), which
+            // did not fit the value column: show the number itself (bug #41534)
+            function unknownChoice(s) { var pre = qsTranslate("Fact", "Unknown: %1").arg(""); return s.indexOf(pre) === 0 ? s.substring(pre.length) : "" }
+            function valueText(f) {
+                var s = f.enumOrValueString, u = unknownChoice(s)
+                if (u !== "") return f.valueString + (f.units !== "" ? " " + f.units : "")    // the edit panel says "not in the list"
+                return s + (f.units !== "" && f.enumStrings.length === 0 ? " " + f.units : "")
+            }
             function stepOf(f) { return f.increment > 0 && isFinite(f.increment) ? f.increment : Math.pow(10, -Math.max(0, f.decimalPlaces)) }
             // value = what the pilot typed (display units); raw = true for a value from the reference file, which
             // is in the parameter's own (raw) units: COMPASS_DEC rad shown in deg, FENCE_RADIUS m shown in ft
@@ -328,22 +336,23 @@ Rectangle {
                     closable: false
                     z: 10
                     anchors.right: parent.right; anchors.top: toolbar.bottom; anchors.topMargin: SimpleTheme.px(8)
-                    width: SimpleTheme.px(460); height: moreCol.height + SimpleTheme.px(32)
+                    // the SPanel body already has 24 px above and below: the old extra 16 px offset cut off the last button (bug #41534)
+                    width: SimpleTheme.px(460); height: moreCol.height + SimpleTheme.px(48)
                     Column {
                         id: moreCol
-                        x: SimpleTheme.px(16); y: SimpleTheme.px(16); width: parent.width - SimpleTheme.px(32)
+                        width: parent.width
                         spacing: SimpleTheme.px(8)
-                        SButton { width: parent.width; designHeight: 76; textSize: 24; text: qsTr("Read again from the drone")
+                        SButton { width: parent.width; designHeight: 76; textSize: 24; fitMin: 0.8; text: qsTr("Read again from the drone")
                                   onClicked: { ed.moreOpen = false; ctl.refresh() } }
                         // not while values are still being written: a reboot cuts off the writer's retries (code review 10 #32)
-                        SButton { width: parent.width; designHeight: 76; textSize: 24
+                        SButton { width: parent.width; designHeight: 76; textSize: 24; fitMin: 0.8
                                   readonly property bool saving: !!pp._veh && pp._veh.parameterManager.pendingWrites
                                   text: saving ? qsTr("Saving on the drone…") : qsTr("Restart the drone")
                                   enabled_: !!pp._veh && !pp._veh.armed && !saving
                                   onClicked: { if (saving || !pp._veh || pp._veh.armed) return; ed.moreOpen = false; pp._veh.rebootVehicle(); ed.note = qsTr("Restart sent to the drone.") } }
-                        SButton { width: parent.width; designHeight: 76; textSize: 24; kind: "danger"; text: qsTr("Reset all to defaults…")
+                        SButton { width: parent.width; designHeight: 76; textSize: 24; fitMin: 0.8; kind: "danger"; text: qsTr("Reset all to defaults…")
                                   enabled_: !!pp._veh && !pp._veh.armed; onClicked: { ed.moreOpen = false; ed.confirm = "resetall" } }
-                        SButton { width: parent.width; designHeight: 76; textSize: 24; text: qsTr("Load from file…"); objectName: "paramLoad"
+                        SButton { width: parent.width; designHeight: 76; textSize: 24; fitMin: 0.8; text: qsTr("Load from file…"); objectName: "paramLoad"
                                   onClicked: { ed.moreOpen = false; paramFile.openLoad() } }
                     }
                 }
@@ -419,8 +428,8 @@ Rectangle {
                             Row {
                                 x: SimpleTheme.px(24); anchors.verticalCenter: parent.verticalCenter
                                 SText { width: table.cName; text: object.name; size: 24; medium: true; elide: Text.ElideRight }
-                                SText { width: table.cVal - SimpleTheme.px(14); size: 24; bold: true; elide: Text.ElideRight
-                                        text: object.enumOrValueString + (object.units !== "" && object.enumStrings.length === 0 ? " " + object.units : "") }
+                                SText { width: table.cVal - SimpleTheme.px(14); size: 24; bold: true; elide: Text.ElideRight; fitMin: 0.8
+                                        text: { ed.rev; return ed.valueText(object) } }
                                 Item { width: SimpleTheme.px(14); height: 1 }
                                 SText { width: table.width - table.cName - table.cVal - SimpleTheme.px(40); size: 22; color: SimpleTheme.textSecondary
                                         text: object.shortDescription; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
@@ -483,7 +492,8 @@ Rectangle {
                                                     : ed.pick !== undefined ? (Number(ed.fact.enumValues[index]) === Number(ed.pick) ? "selected" : "secondary")
                                                     : ed.fact.enumIndex === index ? "selected" : "secondary"
                                               enabled_: !ed.awaiting
-                                              text: modelData; onClicked: ed.pick = ed.fact.enumValues[index] }
+                                              text: ed.unknownChoice(modelData) !== "" ? qsTr("%1 (not in the list)").arg(ed.unknownChoice(modelData)) : modelData
+                                              onClicked: ed.pick = ed.fact.enumValues[index] }
                                 }
                             }
                             // bitmask

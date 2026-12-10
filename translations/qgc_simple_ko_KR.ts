@@ -6735,6 +6735,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>아직 저장되지 않았습니다. 저장을 눌러 드론에 보내세요. 다른 파라미터를 고르면 선택이 취소됩니다.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (목록에 없는 값)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>

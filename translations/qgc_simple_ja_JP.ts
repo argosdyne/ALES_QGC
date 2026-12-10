@@ -6735,6 +6735,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>まだ保存されていません。保存をタップすると機体へ送信されます。別のパラメーターを選ぶと選択は取り消されます。</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (一覧にない値)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>

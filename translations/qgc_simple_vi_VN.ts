@@ -6735,6 +6735,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>Chưa lưu. Nhấn Lưu để gửi tới drone; chọn tham số khác sẽ bỏ lựa chọn này.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (không có trong danh sách)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
