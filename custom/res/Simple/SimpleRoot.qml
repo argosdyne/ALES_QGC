@@ -183,18 +183,32 @@ Item {
     // MainRootWindow critical message popup closed with "Additional errors received": show the message list (the
     // classic message indicator it opened is gone; code review 8, cut T3). Returns true = handled.
     // Round 10 backlog #36: it replaced an open fly sheet (RTL / Land slide, tether power-off, emergency stop) and left a
-    // running sensor calibration (the page is destroyed with it). The list now waits until that sheet is closed or the
-    // calibration ended, then opens; a short note says that messages are waiting.
+    // running calibration (the page is destroyed with it). While one of those is open the list waits; a short note says
+    // that messages are waiting. It opens only on the fly screen, once nothing holds it back there: the app never
+    // changes the page for it (review 2026-12-10: leaving the page, or a calibration ending, jumped to the fly screen
+    // and closed the calibration result).
+    property bool radioCalRunning:  false      // S81 stick calibration sheet open (SimpleRadioCal)
+    property bool motorTestRunning: false      // S74 motor test spinning or "test all" running (SimpleSetupMotors)
+    readonly property bool _calBusy: (!!setupLoader.item && setupLoader.item.calRunning) || escCalSheetRunning
+                                     || radioCalRunning || motorTestRunning
+    readonly property bool _flySheetBusy: flyOverlay.sheet !== "" && flyOverlay.sheet !== "chip" && flyOverlay.sheet !== "messages"
+    readonly property bool _messagesBlocked: _calBusy || (page === "fly" && _flySheetBusy)
     property bool _messagesPending: false
-    readonly property bool _messagesBlocked: (page === "setup" && !!setupLoader.item && setupLoader.item.calRunning)
-                                             || (page === "fly" && flyOverlay.sheet !== "" && flyOverlay.sheet !== "chip"
-                                                 && flyOverlay.sheet !== "messages")
-    on_MessagesBlockedChanged: if (!_messagesBlocked && _messagesPending) { _messagesPending = false; showMessages() }
+    readonly property bool _canOpenPending: _messagesPending && page === "fly" && !_calBusy && !_flySheetBusy
+    on_CanOpenPendingChanged: if (_canOpenPending) Qt.callLater(_openPendingMessages)
+    function _openPendingMessages() {
+        if (!_canOpenPending) return
+        _messagesPending = false
+        var v = QGroundControl.multiVehicleManager.activeVehicle
+        if (!v) return
+        v.resetAllMessages()
+        flyOverlay.openSheet("messages")
+    }
     function showMessages() {
         var v = QGroundControl.multiVehicleManager.activeVehicle
         if (!v) { _messagesPending = false; return false }
         if (_messagesBlocked) {
-            if (!_messagesPending) showToast(qsTr("More drone messages: they open when you finish here."))
+            if (!_messagesPending) showToast(qsTr("More drone messages: they open on the fly screen when you are done here."))
             _messagesPending = true
             return true
         }

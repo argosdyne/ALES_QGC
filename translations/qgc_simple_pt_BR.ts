@@ -10068,8 +10068,8 @@
         <translation>Outro drone (ID %1) não conectado: um drone por vez</translation>
     </message>
     <message>
-        <source>More drone messages: they open when you finish here.</source>
-        <translation>Mais mensagens do drone: elas abrem quando você terminar aqui.</translation>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Mais mensagens do drone: elas abrem na tela de voo quando você terminar aqui.</translation>
     </message>
 </context>
 <context>

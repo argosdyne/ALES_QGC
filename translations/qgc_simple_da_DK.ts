@@ -10068,8 +10068,8 @@
         <translation>Anden drone (ID %1) ikke forbundet: kun én drone ad gangen</translation>
     </message>
     <message>
-        <source>More drone messages: they open when you finish here.</source>
-        <translation>Flere dronebeskeder: De åbnes, når du er færdig her.</translation>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Flere dronebeskeder: De åbnes på flyveskærmen, når du er færdig her.</translation>
     </message>
 </context>
 <context>

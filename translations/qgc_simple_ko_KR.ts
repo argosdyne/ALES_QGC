@@ -10058,8 +10058,8 @@
         <translation>다른 드론(ID %1)은 연결하지 않음: 한 번에 한 대만</translation>
     </message>
     <message>
-        <source>More drone messages: they open when you finish here.</source>
-        <translation>드론 메시지가 더 있습니다: 여기서 작업을 마치면 열립니다.</translation>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>드론 메시지가 더 있습니다: 여기서 작업을 마치면 비행 화면에서 열립니다.</translation>
     </message>
 </context>
 <context>

@@ -10058,8 +10058,8 @@
         <translation>別のドローン（ID %1）は未接続：一度に1機のみ</translation>
     </message>
     <message>
-        <source>More drone messages: they open when you finish here.</source>
-        <translation>ドローンからのメッセージがあります。ここでの作業が終わると表示されます。</translation>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>ドローンからのメッセージがあります。ここでの作業が終わると飛行画面で表示されます。</translation>
     </message>
 </context>
 <context>

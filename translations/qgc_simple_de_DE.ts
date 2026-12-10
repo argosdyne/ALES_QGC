@@ -10068,8 +10068,8 @@
         <translation>Weitere Drohne (ID %1) nicht verbunden: nur eine Drohne gleichzeitig</translation>
     </message>
     <message>
-        <source>More drone messages: they open when you finish here.</source>
-        <translation>Weitere Drohnenmeldungen: Sie werden geöffnet, wenn Sie hier fertig sind.</translation>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Weitere Drohnenmeldungen: Sie werden im Flugbildschirm geöffnet, wenn Sie hier fertig sind.</translation>
     </message>
 </context>
 <context>

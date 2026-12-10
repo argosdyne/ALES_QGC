@@ -10058,8 +10058,8 @@
         <translation>Drone khác (ID %1) không được kết nối: mỗi lần một drone</translation>
     </message>
     <message>
-        <source>More drone messages: they open when you finish here.</source>
-        <translation>Còn thông báo từ drone: sẽ mở khi bạn hoàn tất ở đây.</translation>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Còn thông báo từ drone: sẽ mở trên màn hình bay khi bạn hoàn tất ở đây.</translation>
     </message>
 </context>
 <context>
