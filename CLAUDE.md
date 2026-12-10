@@ -134,7 +134,9 @@ Reply to the user in Korean unless they write in English.
   length alarm; **return home (RTL / Smart RTL / To station) stays allowed** as the escape path (user 2026-12-10)
   (`SimpleTetherCard.heightUpBlocked` / `heightUpBlockKind`; lowering and landing stay). The length alarm is kept per station
   address (`SimpleVehicleState.tetherLengthAlarm`, used until the station gives it again; the station refuses reads while
-  armed / flying / > 200 W); unknown or 0 = caution. A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
+  armed / flying / > 200 W); unknown or 0 = caution (a station that answers 0 drops the kept value; review 2026-12-10 (15)).
+  Under the lock Follow is refused and a running Follow changes to Position Hold (cable at once, silent station after 3 s);
+  Circle / ZigZag stay allowed (user 2026-12-10). A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
   the tether: always while a tethered drone flies; on the ground when power goes up the cable (W > 0) or the station does
   not answer (`SimpleVehicleState.tetherMissionBlock`: Start, Resume, S122, S92 Continue, S79 Auto / AutoRTL). The card
   shows station values only while it answers; the cable lock keeps the last known cable (hasMonitoring stays true until
