@@ -105,14 +105,42 @@ Item {
     // 2026-12-10, review (14)); a new Go here / Continue stays refused at once
     readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
     on_GoHereStopNowChanged: if (_goHereStopNow && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
-    // a Follow already running when the lock comes on (or an RC switch into Follow under the lock) is ended the same
-    // way: Position Hold, at once for the cable lock, after 3 s for a silent station (user 2026-12-10, review (15) I5)
+    // stops the drone where it is: Brake on ArduPilot (no stick input needed; Position Hold sinks with the throttle
+    // stick down, user 2026-12-10). Sent once as the mode sheet does: Brake is not in vehicle.flightModes but the APM
+    // plugin knows it; pauseVehicle() would retry inside a blocking loop and pop up "Waiting on previous response"
+    // (SITL 2026-12-10). Other firmware: pauseVehicle().
+    function _tetherHold() {
+        var v = vs ? vs.vehicle : null
+        if (!v) return
+        if (v.apmFirmware) v.flightMode = "Brake"
+        else v.pauseVehicle()
+    }
+    // a Follow already running when the lock comes on (or switched on by RC / gamepad under the lock) ends the same
+    // way as a Go here: at once for the cable lock, after 3 s for a silent station (user 2026-12-10, review (15) I5)
     readonly property bool _followStopNow: _goHereStopNow && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
     on_FollowStopNowChanged: if (_followStopNow) {
-        vs.vehicle.flightMode = "Position Hold"
+        _tetherHold()
         toast(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
                                            : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."), "danger")
     }
+    // no mission on the tether (SimpleVehicleState.tetherMissionBlock): a tethered drone that gets into a mission mode in
+    // flight anyway (RC switch, another GCS, a gamepad without the guard below) is stopped at once (user 2026-12-10)
+    function _isMissionModeName(n) { return n === "Auto" || n === "AutoRTL" || (!!vs && !!vs.vehicle && n === vs.vehicle.missionFlightMode) }
+    readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
+    on_MissionStopNowChanged: if (_missionStopNow) { _tetherHold(); toast(vs.tetherMissionBlock, "danger") }
+    // gamepad buttons are refused before anything is sent (core Joystick.blockedFlightModes; user 2026-12-10)
+    readonly property var _joystick: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
+    readonly property var _joystickBlockedModes: {
+        var m = {}
+        if (vs && vs.tetherMissionBlock) {
+            m["Auto"] = vs.tetherMissionBlock; m["AutoRTL"] = vs.tetherMissionBlock
+            if (vs.vehicle && vs.vehicle.missionFlightMode) m[vs.vehicle.missionFlightMode] = vs.tetherMissionBlock
+        }
+        if (_climbBlockText) m["Follow"] = _climbBlockText
+        return m
+    }
+    // (no restoreMode: not in QtQuick 2.12, the whole overlay then fails to load)
+    Binding { target: fly._joystick; property: "blockedFlightModes"; value: fly._joystickBlockedModes }
     // the "station not answering" banner only after 3 s of silence (a 1-2 s gap on a lossy link must not flash it);
     // the climb lock itself is at once
     readonly property bool _stationSilent: !!vs && vs.tethered && vs.flying && !tetherCard.stationAnswering
@@ -596,6 +624,7 @@ Item {
     Connections {
         target: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
         ignoreUnknownSignals: true
+        function onFlightModeRefused(flightMode, reason) { fly.toast(reason, "danger") }
         function onEmergencyStopComboProgress(secondsLeft) {
             if (secondsLeft > 0) {
                 fly.estopComboLeft = secondsLeft
