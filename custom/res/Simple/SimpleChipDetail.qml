@@ -76,9 +76,11 @@ SPanel {
         Repeater {
             model: panel._rows
             Item {
-                width: col.width; height: SimpleTheme.px(44)
-                SText { text: modelData[0]; size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
-                SText { text: modelData[1]; size: 26; bold: true; color: modelData[2] !== undefined ? modelData[2] : SimpleTheme.textPrimary; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, col.width * 0.6); horizontalAlignment: Text.AlignRight }
+                // a long value (e.g. "If the link is lost") wraps beside its label instead of "…" (bug #41536)
+                width: col.width; height: Math.max(SimpleTheme.px(44), cdVal.height)
+                SText { id: cdKey; text: modelData[0]; size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                SText { id: cdVal; text: modelData[1]; size: 26; bold: true; color: modelData[2] !== undefined ? modelData[2] : SimpleTheme.textPrimary; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, col.width - cdKey.implicitWidth - SimpleTheme.px(24)); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight }
             }
         }
     }
