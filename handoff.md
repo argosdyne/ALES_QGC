@@ -223,6 +223,11 @@
 >   확인: tests.bat 410/410(낙하산 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0, ini 복원.
 >   사고 기록: S81에 `Component.onDestruction`을 두 번 써서 첫 빌드가 QML 컴파일 오류(tests.bat도 실패) → 합쳐서 해결.
 >   다음: 변경분 리뷰 `/code-review high 1de8ebd04..HEAD`.
+> - **리뷰 24 `/code-review high 1de8ebd04..HEAD` (2026-12-10, `ab0084965`까지 push됨) = important 1 → 수정 전, 사용자 결정 대기.**
+>   `SParachuteCard.qml:35`: 쓰기 대기(pendingWrites) 중 건너뛰기 때문에 응답 없는 쓰기 하나가 재시도(3 s × 5)하는 동안
+>   다시 읽기가 최대 ~18 s(+ 5 s) 멈춤 → RC 스위치로 켠 낙하산의 펼치기 버튼이 S118에 늦게 나옴.
+>   제안(답 대기): 건너뛰기를 없애고 5 s 간격만 유지(3 s 타임아웃은 매 주기 끝나므로 재시도는 계속됨, 간격만 최대 5 s) + pendingWrites가 false가 되면 바로 한 번 읽기.
+>   그 밖에 대기: #0 S118 비상 정지 재전송·결과 표시(방향 제안함). 다음 시작: 위 두 결정 → 수정 → 변경분 리뷰.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
