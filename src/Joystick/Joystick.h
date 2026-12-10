@@ -15,6 +15,7 @@
 #include <QObject>
 #include <QThread>
 #include <QSet>
+#include <QHash>
 #include <QElapsedTimer>
 #include <QMutex>
 #include <atomic>
@@ -377,7 +378,7 @@ protected:
 private:
     mutable QMutex  _blockedModesMutex;
     QVariantMap     _blockedFlightModes;
-    QElapsedTimer   _lastModeRefusal;       ///< joystick thread only
+    QHash<QString, QElapsedTimer> _lastModeRefusal;   ///< per mode; under _blockedModesMutex (two threads)
     void            _emitFlightModeRefused(const QString& mode, const QString& reason);
     static constexpr int   _axisVirtualButtonStartAxis = 0;   ///< All axes can be mapped as virtual buttons (dials included)
     static constexpr float _axisVirtualButtonOnThreshold = 0.65f;

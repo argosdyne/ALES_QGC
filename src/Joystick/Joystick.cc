@@ -1938,11 +1938,16 @@ bool Joystick::_exitApmRtlToFlightModeSwitch()
     return true;
 }
 
-// joystick thread: once per second at most (a held repeat button calls this at the button rate)
+// once per second per mode at most (a held repeat button calls this at the button rate). Called on the joystick
+// thread (buttons) and the main thread (H-button RTL exit): the times are kept under the mutex (review (17)).
 void Joystick::_emitFlightModeRefused(const QString& mode, const QString& reason)
 {
-    if (_lastModeRefusal.isValid() && _lastModeRefusal.elapsed() < 1000) return;
-    _lastModeRefusal.start();
+    {
+        QMutexLocker lock(&_blockedModesMutex);
+        QElapsedTimer& last = _lastModeRefusal[mode];
+        if (last.isValid() && last.elapsed() < 1000) return;
+        last.start();
+    }
     QMetaObject::invokeMethod(this, [this, mode, reason]() { emit flightModeRefused(mode, reason); }, Qt::QueuedConnection);
 }
 
