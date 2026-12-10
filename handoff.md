@@ -256,6 +256,9 @@
 >     2 s 대기 → 링크 복구 뒤 하트비트 수신(`Vehicle.heartbeatSerial`) 기준, 재개·웨이포인트 지정도 같은 조건, 알림은 모드 + 이유별 1회.
 >     안 고침(제품 범위): 멀티콥터가 아닌 기체·PX4의 멈춤은 1회만 보냄(재전송 없음).
 >     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL(외부 Auto → Brake, 8 s 정지·재개 뒤 Auto → Brake, 메시지 상자 0), 앱 경고 0.
+>   - **리뷰 20 `/code-review high c1b3dde9b..HEAD` = important 1, nit 3 → 모두 수정(사용자), 커밋 1개(로컬, push 전).**
+>     링크 복구 뒤 하트비트 2개 + 1.5 s(큐에 남은 옛 하트비트 대비) / 잠금 이유 바뀌면 Follow 알림 재판단 / 알림 키는 vehicle.flightMode /
+>     상태 대기 중 "링크가 다시 연결된 뒤 드론 상태를 기다리는 중"(7개 언어). 확인: tests.bat 407/407, 정적 검사 0, SITL(정지·재개 직후 대기 문구, 이후 Auto → Brake), 앱 경고 0.
 >   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
 >     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
