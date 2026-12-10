@@ -29,6 +29,8 @@ Reply to the user in Korean unless they write in English.
    Exception (user 2026-12-08): existing core plan functions the Simple UI needs may be made callable from QML
    (Q_INVOKABLE), unguarded, in their own "Core:" commit: `PlanElementController.removeAll` / `loadFromVehicle`
    (mission, fence or rally alone) and `GeoFenceController` / `RallyPointController.lastLoadSucceeded` / `lastLoadSerial`.
+   Exception (user 2026-12-10, review (16)): `Joystick.blockedFlightModes` (core, unguarded, own "Core:" commit): empty by
+   default = no behaviour change; only the Simple UI fills it (tether mission / climb lock).
 3. New QML or icon files must be added to `custom/custom.qrc` (prefix `/simple`) **and** `custom/res/Simple/qmldir`.
 4. Do not duplicate flight logic: call `GuidedActionsController.executeAction()`, `PlanMasterController`,
    and FC parameters via `FactPanelController`.
@@ -141,8 +143,9 @@ Reply to the user in Korean unless they write in English.
   not answer (`SimpleVehicleState.tetherMissionBlock`: Start, Resume, S122, S92 Continue, S79 Auto / AutoRTL). The card
   shows station values only while it answers; the cable lock keeps the last known cable (hasMonitoring stays true until
   a disconnect / stop, not 5 s). Gamepad / outside entry (user 2026-12-10, done): core `Joystick.blockedFlightModes` (set by SimpleFlyOverlay) refuses
-  Auto / AutoRTL / mission-mode buttons while tetherMissionBlock and Follow under the climb lock; a tethered drone in a
-  mission mode in flight anyway (RC switch, other GCS) goes to Brake (sent once as vehicle.flightMode: pauseVehicle's
+  Auto / AutoRTL / mission-mode buttons (also the H-button RTL exit) while tetherMissionBlock and Follow under the climb
+  lock; a tethered drone in Auto / the mission mode in flight anyway (RC switch, other GCS) goes to Brake (retried every
+  1.5 s; not AutoRTL: a failsafe return stays allowed, review (16)) (sent once as vehicle.flightMode: pauseVehicle's
   validate loop pops up "Waiting on previous response"); S95 marks such buttons. Brake / Follow are not in
   vehicle.flightModes (APM plugin: not settable), but the plugin can send them.
 - Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
