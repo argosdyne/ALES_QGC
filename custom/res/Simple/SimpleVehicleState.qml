@@ -127,15 +127,24 @@ QtObject {
     function _storedLengthAlarm(key, json) {
         try { var m = JSON.parse(json); return key !== "" && m[key] > 0 ? Number(m[key]) : NaN } catch (e) { return NaN }
     }
+    // the station answered a settings read in this connection (cleared on a disconnect): its value counts, 0 = no alarm
+    // set = unknown, and the value kept for this address is dropped (review 2026-12-10 (15) I1)
+    readonly property bool   _liveLengthRead: !isNaN(_liveLengthAlarm)
     on_LiveLengthAlarmChanged: {
-        if (!(_liveLengthAlarm > 0) || _tetherKey === "") return
+        if (isNaN(_liveLengthAlarm) || _tetherKey === "") return       // not _liveLengthRead: it may not be updated yet here
         var m = {}
         try { m = JSON.parse(_tetherMem.lengthAlarms) } catch (e) { m = {} }
-        if (m[_tetherKey] === _liveLengthAlarm) return
-        m[_tetherKey] = _liveLengthAlarm
+        if (_liveLengthAlarm > 0) {
+            if (m[_tetherKey] === _liveLengthAlarm) return
+            m[_tetherKey] = _liveLengthAlarm
+        } else {
+            if (m[_tetherKey] === undefined) return
+            delete m[_tetherKey]
+        }
         _tetherMem.lengthAlarms = JSON.stringify(m)
     }
-    readonly property real   tetherLengthAlarm: _liveLengthAlarm > 0 ? _liveLengthAlarm : _storedLengthAlarm(_tetherKey, _tetherMem.lengthAlarms)
+    readonly property real   tetherLengthAlarm: _liveLengthRead ? (_liveLengthAlarm > 0 ? _liveLengthAlarm : NaN)
+                                                                : _storedLengthAlarm(_tetherKey, _tetherMem.lengthAlarms)
     readonly property bool   _tetherAnswers: tethered && tetherStation.connected && tetherStation.hasMonitoring
     // review 2026-12-09 (13), user: always off while a tethered drone flies (0 W = ground power lost or e-stop, the drone is
     // still on the cable)

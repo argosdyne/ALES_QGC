@@ -26,8 +26,11 @@ Rectangle {
     readonly property string _unconfirmedText: _st && (_st.connected || _st.noReply) ? qsTr("No reply") : qsTr("Not connected")
     // live value, else the one SimpleVehicleState kept for this station (not readable in flight; review 2026-12-09 (13))
     // 0 or no value = unknown (review 2026-12-10 (14))
-    readonly property real _liveAlarm: _st && _st.stationSettings && Number(_st.stationSettings.lengthAlarm) > 0 ? Number(_st.stationSettings.lengthAlarm) : NaN
-    readonly property real lengthAlarm: isFinite(_liveAlarm) ? _liveAlarm : vs && vs.tetherLengthAlarm > 0 ? Number(vs.tetherLengthAlarm) : NaN
+    // once the station answered a settings read in this connection its value counts: 0 = no alarm set = unknown, never
+    // the value kept for this address (review 2026-12-10 (15) I1)
+    readonly property bool _liveRead: !!_st && !!_st.stationSettings && _st.stationSettings.lengthAlarm !== undefined
+    readonly property real _liveAlarm: _liveRead && Number(_st.stationSettings.lengthAlarm) > 0 ? Number(_st.stationSettings.lengthAlarm) : NaN
+    readonly property real lengthAlarm: _liveRead ? _liveAlarm : vs && vs.tetherLengthAlarm > 0 ? Number(vs.tetherLengthAlarm) : NaN
     // the cable lock (Height +) and the "Cable near its limit" banner keep the LAST KNOWN cable length: a station that
     // stops answering must not unlock a climb at the limit (review 2026-12-09 (11), important)
     readonly property real cableRatio: _mon && isFinite(lengthAlarm) && lengthAlarm > 0 ? _st.cableLength / lengthAlarm : NaN
@@ -41,10 +44,11 @@ Rectangle {
                                      && !(_st.powerWatts > 200) && _st.activeFrameVersion === "Extended V1"
     // asks until the station itself gives the value: a kept one may be another station's at the same address or an
     // old one (review 2026-12-10 (14) #1)
-    function _ask() { if (_canRead && !isFinite(_liveAlarm)) _st.readSettings() }
+    // and only until it answered once: an alarm of 0 is an answer too (no read every 10 s; review (15) I2)
+    function _ask() { if (_canRead && !_liveRead) _st.readSettings() }
     Component.onCompleted: _ask()
     Connections { target: tc._st; function onConnectedChanged() { tc._ask() } }
-    Timer { interval: 10000; repeat: true; running: tc._canRead && !isFinite(tc._liveAlarm); onTriggered: tc._ask() }
+    Timer { interval: 10000; repeat: true; running: tc._canRead && !tc._liveRead; onTriggered: tc._ask() }
 
     // power on but nothing delivered (an open interlock or e-stop delivers 0 W)
     // Height + in the tether panel: off at the cable limit and while the station does not answer (user 2026-12-09:

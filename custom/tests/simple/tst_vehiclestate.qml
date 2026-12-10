@@ -251,6 +251,12 @@ TestCase {
         verify(isNaN(s.tetherLengthAlarm))
         st.stationSettings = { lengthAlarm: 0 }         // 0 is no value: not kept
         verify(isNaN(s.tetherLengthAlarm))
+        st.stationSettings = null; st.stationPort = st.stationPort - 1   // back to the first station (the manager clears its settings): kept 120
+        compare(s.tetherLengthAlarm, 120)
+        st.stationSettings = { lengthAlarm: 0 }         // it answers 0 now (review (15) I1): unknown, and the kept value is dropped
+        verify(isNaN(s.tetherLengthAlarm), "live 0 = unknown")
+        st.stationSettings = null
+        verify(isNaN(s.tetherLengthAlarm), "the old 120 is not used again")
         QGroundControl.corePlugin.elistairStationManager = null
         s._tetherMem.lengthAlarms = "{}"                // keep the test settings file clean (review (14) nit)
     }
