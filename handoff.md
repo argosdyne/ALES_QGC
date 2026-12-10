@@ -269,6 +269,9 @@
 >     통과: Android 시작(경고 0), 스테이션 연결, S95 경고(C1 = Auto), 비행 중 C1 → "Missions are off while a tethered drone flies."(Guided 유지), H 2 s → RTL.
 >     참고: 새 설치 앱은 게임패드 꺼짐·미보정(먼저 S95 보정), EasyGripper 스로틀은 "Centre = zero throttle".
 >     버그 수정: S95 보정 창이 마지막 Next 뒤 닫히지 않던 것 → 보정 저장 시 자동으로 닫힘(Windows + 가상 패드로 확인, 기기 재확인은 다음 태그 빌드).
+>     **다음에 할 일:** 태그 `simple_ui_v1_2026121002`(`5dfcc3b3b`) CI APK를 EasyGripper에 설치(시험용 패키지 org.mavlink.qgroundcontrolbeta, 설정 유지) →
+>     S95 스틱 보정 후 마지막 Next에서 창이 닫히는지 확인. 재현 환경: `adb reverse tcp:5763 tcp:5763` + `tcp:23232`, `sitl.sh run`, `fakesafet.py`
+>     (앱: 수동 TCP 127.0.0.1:5763, 스테이션 127.0.0.1:23232). 기존 문제(별건): 보정 단계 문구가 core 영어 그대로(번역 없음).
 >   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
 >     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
