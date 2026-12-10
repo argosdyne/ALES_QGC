@@ -155,10 +155,6 @@ Item {
     //     }
     // }
 
-    Item {
-        anchors.fill: parent
-        visible: mapControl.pipState.state === mapControl.pipState.fullState
-
     Rectangle {
         id:                 telemetryPanel
         height:             telemetryLayout.height + (_toolsMargin * 2)
@@ -669,9 +665,6 @@ Item {
 //            anchors.centerIn:   parent
 //        }
 //    }
-
-    //-----------------------------------------------------------
-    }
 
     //-----------------------------------------------------------
     // Life Jacket panel (left-anchored, beside the toolStrip)
