@@ -147,16 +147,12 @@ Rectangle {
                         }
 
                         QGCLabel { text: qsTr("Elevation Provider"); Layout.fillWidth: true }
-                        QGCComboBox {
-                            id:                     elevationCombo
+                        // Read-only: terrain queries always use this provider (elevationProviderName is a constant)
+                        QGCLabel {
                             Layout.preferredWidth: _mapComboWidth
                             Layout.alignment:      Qt.AlignRight
-                            model:                  QGroundControl.mapEngineManager.elevationProviderList
-                            Component.onCompleted: {
-                                var index = elevationCombo.find(QGroundControl.elevationProviderName)
-                                if (index < 0) index = 0
-                                elevationCombo.currentIndex = index
-                            }
+                            horizontalAlignment:   Text.AlignRight
+                            text:                  QGroundControl.elevationProviderName
                         }
                     }
                 }
