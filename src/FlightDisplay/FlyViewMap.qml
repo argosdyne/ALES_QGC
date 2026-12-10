@@ -609,8 +609,8 @@ FlightMap {
             vehicle:        object
             coordinate:     object.coordinate
             map:            _root
-            // Simple UI: the arrow drawn ~75 px wide at 1920 x 1080 like the Figma drone icon (was ~130 px)
-            size:           pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight * (typeof mainWindow !== "undefined" && mainWindow.simpleUI ? 1.75 : 3)
+            // Simple UI: the arrow drawn ~94 px wide at 1920 x 1080 (was ~130 px; user asked for a little larger than the Figma ~75 px)
+            size:           pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight * (typeof mainWindow !== "undefined" && mainWindow.simpleUI ? 2.1 : 3)
             z:              QGroundControl.zOrderVehicles
         }
     }

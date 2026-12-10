@@ -503,7 +503,7 @@ Item {
                     coordinate:     object.coordinate
                     map:            editorMap
                     // Simple UI: same drone size as the fly screen
-                    size:           ScreenTools.defaultFontPixelHeight * (typeof mainWindow !== "undefined" && mainWindow.simpleUI ? 1.75 : 3)
+                    size:           ScreenTools.defaultFontPixelHeight * (typeof mainWindow !== "undefined" && mainWindow.simpleUI ? 2.1 : 3)
                     z:              QGroundControl.zOrderMapItems - 1
                 }
             }
