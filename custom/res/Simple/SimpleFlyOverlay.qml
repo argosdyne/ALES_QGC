@@ -29,7 +29,7 @@ Item {
     // return (code review 8 #5)
     // no Resume while missions are off on the tether: a tether Brake looks like a pause (review 2026-12-10 (16))
     readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused && !vs.tetherMissionBlock
-                                       && !!_guided && _guided.showContinueMission && !vs.lost
+                                       && !!_guided && _guided.showContinueMission && !vs.lost && _droneModeKnown
     readonly property real _W:      width
     readonly property real _H:      height
 
@@ -58,7 +58,7 @@ Item {
             fly.openWaypointSheet(seq)
         }
     }
-    readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost
+    readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost && fly._droneModeKnown
     property int waypointSeq: -1
     // a map waypoint (own position, on the flight line): not an ROI or a command without position
     function _isWaypointSeq(seq) {
@@ -107,12 +107,16 @@ Item {
     readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
     // the drone's mode is known only with the link up and a heartbeat after it came back: the core clears "lost" on the
     // first packet, before the heartbeat updates the mode, and a stop sent then could replace a failsafe return the
-    // drone chose during the outage (review 2026-12-10 (18)). 2 s = two heartbeats.
+    // drone chose during the outage (review 2026-12-10 (18)). Known again only after a HEARTBEAT came in since the link
+    // returned (Vehicle.heartbeatSerial counts after the mode update; review (19): a fixed wait trusted a lossy link).
+    // Also for Resume / set waypoint (paused = a mode from the heartbeat).
     readonly property bool _droneLinkLost: !!vs && vs.lost
-    property bool _droneModeFresh: true
-    on_DroneLinkLostChanged: { _droneModeFresh = false; if (!_droneLinkLost) droneModeFreshTimer.restart() }
-    Timer { id: droneModeFreshTimer; interval: 2000; onTriggered: fly._droneModeFresh = !fly._droneLinkLost }
-    readonly property bool _droneModeKnown: _droneModeFresh && !_droneLinkLost
+    readonly property var  _hbVehicle: vs ? vs.vehicle : null
+    readonly property int  _hbSerial: _hbVehicle ? _hbVehicle.heartbeatSerial : 0
+    property int _hbSerialAtLinkChange: -1          // -1 = no outage on this vehicle
+    on_DroneLinkLostChanged: _hbSerialAtLinkChange = _hbSerial
+    on_HbVehicleChanged: _hbSerialAtLinkChange = -1
+    readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtLinkChange < 0 || _hbSerial > _hbSerialAtLinkChange)
     readonly property bool _goHereStopApply: _goHereStopNow && _droneModeKnown
     on_GoHereStopApplyChanged: if (_goHereStopApply && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
     // stops the drone where it is: Brake on ArduPilot (no stick input needed; Position Hold sinks with the throttle
@@ -141,14 +145,16 @@ Item {
         _announceStop(_tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
                                                    : qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position."))
     }
-    // one toast per entry into the mode: a link that drops and comes back while the drone stays in it does not repeat
-    // it (review (18)); a real mode change clears it
-    property string _announcedStopMode: ""
+    // one toast per entry into the mode and reason: a link that drops and comes back while the drone stays in it does
+    // not repeat it (review (18)); another reason (silent station -> cable limit) is shown (review (19)); a real mode
+    // change clears it
+    property string _announcedStop: ""
     readonly property string _droneMode: vs && vs.vehicle ? vs.vehicle.flightMode : ""
-    on_DroneModeChanged: if (_droneMode !== _announcedStopMode) _announcedStopMode = ""
+    on_DroneModeChanged: _announcedStop = ""
     function _announceStop(text) {
-        if (_announcedStopMode === _droneMode) return
-        _announcedStopMode = _droneMode
+        var key = _droneMode + "|" + text
+        if (_announcedStop === key) return
+        _announcedStop = key
         toast(text, "danger")
     }
     // no mission on the tether (SimpleVehicleState.tetherMissionBlock): a tethered drone that gets into a mission mode in
