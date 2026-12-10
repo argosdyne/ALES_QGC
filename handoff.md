@@ -215,6 +215,17 @@
 >   - 확인: tests.bat 405/405, 정적 검사 0, Release 빌드 OK, 앱 시작 경고 0. SITL·SAFE-T 실물 확인 안 함.
 >   - 다음(2026-12-10 합의): 테더 수정(리뷰 10–14) SITL 확인(`fakesafet.py`) → 변경분 리뷰 `/code-review high d142c92d9..HEAD` →
 >     결정 대기 항목(게임패드 Auto 우회, 리뷰 9 nit 2–6, #41574 / B19 / D8, 다음 백로그) 중 사용자 선택.
+>   - **SITL 확인 (2026-12-10, `aqgc-build/runs/tether_20261210/results.md`, `tethertest.ps1`): 7개 통과, 1개 실행 못 함.**
+>     지상에서 경보 읽기·저장, 저장값 50 → 스테이션 30 다시 읽기(#1) / 비행 중 케이블 28/30 m → Go here 즉시 Brake, "계속" 거부 /
+>     스테이션 무응답 → 높이 + 즉시 잠금, Go here는 3.4 s에 아직 이동, 5.1 s에 Brake / 잠금 중 S79 귀환 → RTL·착륙 / 비행 중 S79 미션 거부.
+>     Follow 거부는 S79 시트를 UI 드라이버로 스크롤하지 못해 SITL 미확인(단위 시험만). 관찰(nit): 잠금 중에도 Go here 카드 "계속"이 초록으로 보임(누르면 거부).
+>     `fakesafet.py`는 이제 Config Read에 "lengthAlarm" / "tetherLength"를 줌.
+>   - **리뷰 15 `/code-review high d142c92d9..HEAD` (2026-12-10) = important 5, pre_existing 1, nit 3 → 수정 전, 사용자 결정 대기.**
+>     I1 스테이션이 경보 0을 주면 저장된 옛 값(예: 150 m)을 계속 씀(`SimpleTetherCard.qml:30`, `SimpleVehicleState.qml:138`) /
+>     I2 경보 0이면 지상에서 10 s마다 설정 읽기 반복, 그동안 S54 저장 버튼이 꺼짐(`SimpleTetherCard.qml:47`) /
+>     I3 스테이션 미확인(silent) 중 케이블 90 % 도달 시 Go here 정지가 3 s 늦음(`SimpleFlyOverlay.qml:106`) /
+>     I4 잠금 중 Circle·ZigZag 허용(`SimpleModeSheet.qml:53`, 결정 필요) / I5 잠금 전에 시작한 Follow는 멈추지 않음(`SimpleFlyOverlay.qml:107`, 전환 모드 결정 필요) /
+>     P 정지 명령이 유실되면 다시 보내지 않음 / nit: S38 고도 상한이 순간 하강 한 번에 내려감, 탭 메뉴 90 % 거절 문구, tst_modesheet 옛 주석.
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.
