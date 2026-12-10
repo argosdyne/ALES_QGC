@@ -76,9 +76,11 @@ private slots:
 
 private:
     void _clearReply            ();
-    void _scheduleTileDownload  ();
-    void _releaseNetworkSlot    ();
+    void _scheduleTileDownload  (bool first = false);
     void _beginTileDownload     ();
+    void _trackNetworkRequest   (QNetworkReply* reply);
+    static void _schedulePendingDownloads();
+    static void _startPendingDownloads();
     bool _beginOverlayDownload  (const QUrl& url);
     void _finishHybridOverlay   (const QByteArray& overlayBytes);
     bool _retryTileDownload     ();
@@ -94,8 +96,9 @@ private:
     int                     _timeoutRetries;
     bool                    _aborted;
     bool                    _awaitingOverlay;
-    bool                    _holdsNetworkSlot;
+    // HTTP requests still running in QNetworkAccessManager, including detached ones
     static int              _activeTileDownloads;
+    static bool             _pendingStartScheduled;
     static QList<QPointer<QGeoTiledMapReplyQGC>> _pendingTileDownloads;
     QByteArray              _baseTileImage;
     static QByteArray       _bingNoTileImage;

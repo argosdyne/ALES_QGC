@@ -55,13 +55,23 @@
 #include "TerrainTile.h"
 #include "CustomQmlInterface.h"
 #include "MapProvider.h"
+#include "QGCLoggingCategory.h"
+
+#include <memory>
+
+QGC_LOGGING_CATEGORY(QGeoTiledMapReplyQGCLog, "QGeoTiledMapReplyQGCLog")
+
 int         QGeoTiledMapReplyQGC::_requestCount = 0;
 int         QGeoTiledMapReplyQGC::_activeTileDownloads = 0;
+bool        QGeoTiledMapReplyQGC::_pendingStartScheduled = false;
 QList<QPointer<QGeoTiledMapReplyQGC>> QGeoTiledMapReplyQGC::_pendingTileDownloads;
 static const int kMaxActiveTileDownloads = 4;
 QByteArray  QGeoTiledMapReplyQGC::_bingNoTileImage;
 static const int kTileDownloadTimeoutMs      = 10000;
 static const int kTileDownloadTimeoutRetries = 2;
+// A detached request whose manager was destroyed may never emit finished().
+// Its slot is given back after this time so the queue cannot stay blocked.
+static const int kNetworkSlotMaxHoldMs       = kTileDownloadTimeoutMs * (kTileDownloadTimeoutRetries + 1) + 10000;
 
 static bool tileBytesAreImage(const QByteArray& image)
 {
@@ -137,7 +147,6 @@ QGeoTiledMapReplyQGC::QGeoTiledMapReplyQGC(QNetworkAccessManager *networkManager
     , _timeoutRetries(0)
     , _aborted(false)
     , _awaitingOverlay(false)
-    , _holdsNetworkSlot(false)
 {
     if (_bingNoTileImage.count() == 0) {
         QFile file(":/res/BingNoTileBytes.dat");
@@ -166,7 +175,7 @@ QGeoTiledMapReplyQGC::QGeoTiledMapReplyQGC(QNetworkAccessManager *networkManager
 //-----------------------------------------------------------------------------
 QGeoTiledMapReplyQGC::~QGeoTiledMapReplyQGC()
 {
-    _releaseNetworkSlot();
+    _pendingTileDownloads.removeAll(this);
     _clearReply();
 }
 
@@ -188,46 +197,82 @@ QGeoTiledMapReplyQGC::_clearReply()
 }
 
 //-----------------------------------------------------------------------------
+// This Android Qt build corrupts QNetworkAccessManager when a map switch starts
+// every visible tile at once. Keep only a few HTTP requests in flight.
+// A slot belongs to the HTTP request, not to this tile: it is given back when the
+// request really ends, also after the tile detached it (abort, timeout, retry).
 void
-QGeoTiledMapReplyQGC::_releaseNetworkSlot()
+QGeoTiledMapReplyQGC::_trackNetworkRequest(QNetworkReply* reply)
 {
-    _pendingTileDownloads.removeAll(this);
-    if (!_holdsNetworkSlot) {
+    _activeTileDownloads++;
+    qCDebug(QGeoTiledMapReplyQGCLog) << "HTTP requests in flight:" << _activeTileDownloads;
+    auto holdsSlot = std::make_shared<bool>(true);
+    auto managerGone = std::make_shared<QMetaObject::Connection>();
+    auto releaseSlot = [holdsSlot, managerGone]() {
+        if (!*holdsSlot) {
+            return;
+        }
+        *holdsSlot = false;
+        // The manager lives long: drop this connection, or one is left per request
+        QObject::disconnect(*managerGone);
+        if (_activeTileDownloads > 0) {
+            _activeTileDownloads--;
+        }
+        _schedulePendingDownloads();
+    };
+    connect(reply, &QNetworkReply::finished, reply, releaseSlot);
+    connect(reply, &QObject::destroyed, QCoreApplication::instance(), releaseSlot);
+    // A reply whose manager is destroyed (map page closed while loading) never
+    // finishes and is not deleted (it has no parent): free its slot at once.
+    if (QNetworkAccessManager* manager = reply->manager()) {
+        *managerGone = connect(manager, &QObject::destroyed, QCoreApplication::instance(), releaseSlot);
+    }
+    QTimer::singleShot(kNetworkSlotMaxHoldMs, reply, releaseSlot);
+}
+
+//-----------------------------------------------------------------------------
+// Never start a request from inside a reply's finished() / error() handler:
+// get() from there crashes Qt on Android. Waiting tiles start from the event loop.
+void
+QGeoTiledMapReplyQGC::_schedulePendingDownloads()
+{
+    if (_pendingStartScheduled || _pendingTileDownloads.isEmpty()) {
         return;
     }
-    _holdsNetworkSlot = false;
-    if (_activeTileDownloads > 0) {
-        _activeTileDownloads--;
-    }
+    _pendingStartScheduled = true;
+    QTimer::singleShot(0, QCoreApplication::instance(), &QGeoTiledMapReplyQGC::_startPendingDownloads);
+}
+
+//-----------------------------------------------------------------------------
+void
+QGeoTiledMapReplyQGC::_startPendingDownloads()
+{
+    _pendingStartScheduled = false;
     while (_activeTileDownloads < kMaxActiveTileDownloads && !_pendingTileDownloads.isEmpty()) {
         QPointer<QGeoTiledMapReplyQGC> next = _pendingTileDownloads.takeFirst();
-        if (!next || next->_aborted || next->isFinished() || next->_holdsNetworkSlot) {
+        if (!next || next->_aborted || next->isFinished() || next->_reply) {
             continue;
         }
-        next->_holdsNetworkSlot = true;
-        _activeTileDownloads++;
         next->_beginTileDownload();
     }
 }
 
 //-----------------------------------------------------------------------------
 void
-QGeoTiledMapReplyQGC::_scheduleTileDownload()
+QGeoTiledMapReplyQGC::_scheduleTileDownload(bool first)
 {
-    if (_aborted || isFinished() || _holdsNetworkSlot) {
+    if (_aborted || isFinished() || _reply) {
         return;
     }
-    // This Android Qt build corrupts QNetworkAccessManager when a map switch
-    // starts every visible tile at once. Keep only a few HTTP requests in flight.
-    if (_activeTileDownloads >= kMaxActiveTileDownloads) {
-        if (!_pendingTileDownloads.contains(this)) {
-            _pendingTileDownloads.append(this);
-        }
-        return;
+    if (first) {
+        // Follow-up request (overlay, retry) of a tile that already started:
+        // finish it before new tiles start.
+        _pendingTileDownloads.removeAll(this);
+        _pendingTileDownloads.prepend(this);
+    } else if (!_pendingTileDownloads.contains(this)) {
+        _pendingTileDownloads.append(this);
     }
-    _holdsNetworkSlot = true;
-    _activeTileDownloads++;
-    _beginTileDownload();
+    _schedulePendingDownloads();
 }
 
 //-----------------------------------------------------------------------------
@@ -241,10 +286,10 @@ QGeoTiledMapReplyQGC::abort()
     _timer.stop();
     _awaitingOverlay = false;
     _baseTileImage.clear();
-    _releaseNetworkSlot();
+    _pendingTileDownloads.removeAll(this);
     // Detach the HTTP reply without aborting it. Aborting every visible tile here
     // leaves QNetworkAccessManager half-destroyed, and the new map type's get()
-    // calls a null createRequest.
+    // calls a null createRequest. Its slot stays taken until the request ends.
     _clearReply();
     if (!getQGCMapEngine()->urlFactory()->isElevation(tileSpec().mapId()) && !isFinished()) {
         setFinished(true);
@@ -259,15 +304,7 @@ QGeoTiledMapReplyQGC::_beginOverlayDownload(const QUrl& url)
     if (_aborted || isFinished()) {
         return false;
     }
-    if (_reply) {
-        QNetworkReply* done = _reply;
-        _reply = nullptr;
-        done->disconnect(this);
-        done->deleteLater();
-        if (_requestCount > 0) {
-            _requestCount--;
-        }
-    }
+    _clearReply();
     QNetworkRequest request(url);
     request.setRawHeader(QByteArrayLiteral("Accept"), QByteArrayLiteral("*/*"));
     request.setRawHeader(QByteArrayLiteral("Referrer"), QByteArrayLiteral("www.vworld.kr"));
@@ -276,12 +313,8 @@ QGeoTiledMapReplyQGC::_beginOverlayDownload(const QUrl& url)
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     _request = request;
     _awaitingOverlay = true;
-    // get() from inside the satellite reply's finished() handler crashes Qt on Android.
-    QTimer::singleShot(0, this, [this]() {
-        if (!_aborted && !isFinished() && !_reply && _awaitingOverlay) {
-            _beginTileDownload();
-        }
-    });
+    // Queued: get() from inside the satellite reply's finished() handler crashes Qt on Android.
+    _scheduleTileDownload(true);
     return true;
 }
 
@@ -319,7 +352,6 @@ QGeoTiledMapReplyQGC::_finishHybridOverlay(const QByteArray& overlayBytes)
                                           tileSpec().x(), tileSpec().y(), tileSpec().zoom(), image, format);
         }
     }
-    _releaseNetworkSlot();
     setFinished(true);
 }
 
@@ -463,7 +495,6 @@ QGeoTiledMapReplyQGC::_beginTileDownload()
     // null and the call jumps to address 0.
     QNetworkAccessManager* manager = _networkManager.data();
     if (!qobject_cast<QNetworkAccessManager*>(manager)) {
-        _releaseNetworkSlot();
         if (!isFinished()) {
             setError(QGeoTiledMapReply::CommunicationError, QStringLiteral("Map network is unavailable"));
             setFinished(true);
@@ -480,16 +511,15 @@ QGeoTiledMapReplyQGC::_beginTileDownload()
     _request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
     _reply = manager->get(_request);
     _reply->setParent(nullptr);
+    _trackNetworkRequest(_reply);
 
     setIgnoreSSLErrorsIfNeeded(*_reply);
 
     connect(_reply, &QNetworkReply::finished, this, &QGeoTiledMapReplyQGC::networkReplyFinished);
-    connect(_reply, SIGNAL(error(QNetworkReply::NetworkError)), this, SLOT(networkReplyError(QNetworkReply::NetworkError)));
+    connect(_reply, &QNetworkReply::errorOccurred, this, &QGeoTiledMapReplyQGC::networkReplyError);
 #if !defined(__mobile__)
     manager->setProxy(proxy);
 #endif
-    // Queued tiles share a small per-host connection pool, so a request can
-    // still be waiting when this timer fires. Retry those instead of dropping the tile.
     connect(&_timer, &QTimer::timeout, this, &QGeoTiledMapReplyQGC::timeout, Qt::UniqueConnection);
     _timer.setSingleShot(true);
     _timer.start(kTileDownloadTimeoutMs);
@@ -521,14 +551,10 @@ QGeoTiledMapReplyQGC::_retryTileDownload()
         return false;
     }
     _timeoutRetries++;
-    // Leave the HTTP request running. abort() destroys the reply while Qt is still
-    // delivering headers, and the next virtual call lands in non-executable data.
+    // Called after the request ended with an error or a bad body, never while it is
+    // still running. The new request waits in the queue for a free slot.
     _clearReply();
-    QTimer::singleShot(0, this, [this]() {
-        if (!_aborted && !isFinished() && !_reply) {
-            _beginTileDownload();
-        }
-    });
+    _scheduleTileDownload(true);
     return true;
 }
 
@@ -547,7 +573,11 @@ QGeoTiledMapReplyQGC::timeout()
         emit aborted();
         return;
     }
-    if (_retryTileDownload()) {
+    // Do not send a second request while the first one is still running: keep
+    // waiting for it, up to the same number of tries as before.
+    if (!_aborted && !isFinished() && _reply && _timeoutRetries < kTileDownloadTimeoutRetries) {
+        _timeoutRetries++;
+        _timer.start(kTileDownloadTimeoutMs);
         return;
     }
     _clearReply();
