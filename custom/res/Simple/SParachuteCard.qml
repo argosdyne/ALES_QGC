@@ -4,7 +4,8 @@ import "."
 
 // S120 (code review round 6 #9, Figma 672:8016): deploy the parachute with a 3 s hold (Vehicle.deployParachute =
 // MAV_CMD_DO_PARACHUTE release). The classic toolbar had it (PARA ARMED / OFF + confirm); it went with the classic UI.
-// Shown only for a drone with the CHUTE_ENABLED parameter: a card when it is on, one grey line when it is off.
+// Shown only for a drone with the CHUTE_ENABLED parameter: a card when it is on, one grey line when it is off
+// (read again from the drone while shown: an RC switch changes it in the drone's memory only).
 // The firmware decides the rest (too low, landed, disabled) and reports it as a message.
 // Used in the S118 emergency sheet (Simple mode) and the S78 More sheet (Advanced mode).
 Item {
@@ -20,9 +21,22 @@ Item {
     implicitHeight: !available ? 0 : on ? card.height : offRow.height
 
     // CHUTE_ALT_MIN: FactPanelController only once the parameters are ready (parachuteAvailable implies it)
-    SFactLoader { id: fpc; vehicle: pc.vehicle; when: pc.on }      // rebuilt for another drone (round 5 cut V18)
-    readonly property var _minAlt: fpc.item && fpc.item.parameterExists(-1, "CHUTE_ALT_MIN")
+    SFactLoader { id: fpc; vehicle: pc.vehicle; when: pc.available }   // rebuilt for another drone (round 5 cut V18)
+    readonly property var _minAlt: pc.on && fpc.item && fpc.item.parameterExists(-1, "CHUTE_ALT_MIN")
                                    ? fpc.item.getParameterFact(-1, "CHUTE_ALT_MIN", false) : null
+
+    // Round 10 backlog #29: an RC switch (RCx_OPTION 21 Parachute Enable) turns the parachute on or off only in the
+    // drone's memory; the CHUTE_ENABLED the app loaded at connect stays as it was. While the card is shown (S118 / S78
+    // open) CHUTE_ENABLED is read again from the drone every 2 s, so the deploy control follows the switch
+    // (Vehicle.parachuteEnabled follows the parameter). A read only: nothing is sent to the parachute.
+    function _reread() { if (fpc.item) fpc.item.refreshParameter(-1, "CHUTE_ENABLED") }
+    onVisibleChanged: if (visible) _reread()
+    Connections { target: fpc; function onLoaded() { if (pc.visible) pc._reread() } }
+    Timer {
+        interval: 2000; repeat: true
+        running: pc.visible && !!fpc.item
+        onTriggered: pc._reread()
+    }
 
     Row {
         id: offRow

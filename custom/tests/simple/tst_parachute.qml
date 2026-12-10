@@ -22,6 +22,7 @@ Item {
 
     Component { id: cardComp; SParachuteCard { width: 900; vehicle: veh } }
     SignalSpy { id: spy; signalName: "deployed" }
+    Component { id: recComp; QtObject { property var names: [] } }
 
 TestCase {
     name: "SParachuteCard"
@@ -59,6 +60,25 @@ TestCase {
         verify(c.implicitHeight > 0)
         verify(_texts(c, []).join("|").indexOf("CHUTE_ENABLED 0") >= 0)
         verify(!_find(c, "parachuteHold").visible, "no deploy button while off")
+    }
+    // round 10 backlog #29: an RC switch (RCx_OPTION 21) turns the parachute on in the drone's memory only, so the
+    // cached CHUTE_ENABLED stays 0. The card reads it again from the drone while it is shown, and the deploy control
+    // appears as soon as the drone says it is on.
+    function test_rereads_enable_while_shown() {
+        veh.parachuteAvailable = true
+        var rec = recComp.createObject(root)
+        globals.mockParams = { __refresh: rec }
+        var c = createTemporaryObject(cardComp, root)
+        tryVerify(function() { return rec.names.indexOf("CHUTE_ENABLED") >= 0 }, 2000, "read again when shown")
+        var n = rec.names.length
+        tryVerify(function() { return rec.names.length > n }, 5000, "read again while shown")
+        veh.parachuteEnabled = true                                  // the drone's answer: on (switch)
+        verify(_find(c, "parachuteHold").visible, "deploy control once the drone says on")
+        c.visible = false                                            // hidden (sheet closed): no more reads
+        wait(50); n = rec.names.length
+        wait(3500)
+        compare(rec.names.length, n, "no reads while hidden")
+        rec.destroy()
     }
     function test_card_shows_min_height() {
         veh.parachuteAvailable = true; veh.parachuteEnabled = true
