@@ -96,4 +96,13 @@ TestCase {
         // hat buttons come before the axis buttons
         compare(joystickTest.axisVirtualButton(15, 4, 0, 0, false), 19)
     }
+    // tether lock (user 2026-12-10): a gamepad mode button in the blocked list sends nothing and gives the reason
+    function test_refusedFlightModeReason() {
+        var blocked = { "Auto": "Missions are off", "AutoRTL": "Missions are off", "Follow": "Climbing is off" }
+        compare(joystickTest.refusedFlightModeReason(blocked, "Auto", true), "Missions are off")
+        compare(joystickTest.refusedFlightModeReason(blocked, "Follow", true), "Climbing is off")
+        compare(joystickTest.refusedFlightModeReason(blocked, "RTL", true), "", "return home stays allowed")
+        compare(joystickTest.refusedFlightModeReason(blocked, "Auto", false), "", "release: nothing to refuse")
+        compare(joystickTest.refusedFlightModeReason({}, "Auto", true), "", "empty list (classic): never refused")
+    }
 }

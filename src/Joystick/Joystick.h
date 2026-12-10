@@ -123,6 +123,9 @@ public:
     Q_PROPERTY(float    exponential             READ exponential            WRITE setExponential        NOTIFY exponentialChanged)
     Q_PROPERTY(bool     accumulator             READ accumulator            WRITE setAccumulator        NOTIFY accumulatorChanged)
     Q_PROPERTY(bool     circleCorrection        READ circleCorrection       WRITE setCircleCorrection   NOTIFY circleCorrectionChanged)
+    /// Flight modes a button must not request now: mode name -> reason shown to the pilot. Empty (default) = no
+    /// change. Set by the Simple UI (tether mission / climb lock); read on the joystick thread.
+    Q_PROPERTY(QVariantMap blockedFlightModes   READ blockedFlightModes     WRITE setBlockedFlightModes NOTIFY blockedFlightModesChanged)
 
     Q_INVOKABLE void    setButtonRepeat     (int button, bool repeat);
     Q_INVOKABLE bool    getButtonRepeat     (int button);
@@ -132,6 +135,8 @@ public:
     // Property accessors
 
     QString     name                () { return _name; }
+    QVariantMap blockedFlightModes  () const { QMutexLocker lock(&_blockedModesMutex); return _blockedFlightModes; }
+    void        setBlockedFlightModes(const QVariantMap& modes);
     bool        calibrated          () const { return _calibrated; }
     int         totalButtonCount    () const{ return _totalButtonCount; }
     int         axisCount           () const{ return _axisCount; }
@@ -238,6 +243,9 @@ signals:
     /// EasyGripper emergency-stop combo (Thermal + Zoom In held together, user 2026-12-04). Emitted on the joystick
     /// thread: secondsLeft 5..1 while both are held, 0 = force disarm sent, -1 = released before the stop.
     void emergencyStopComboProgress (int secondsLeft);
+    /// A button asked for a mode in blockedFlightModes: nothing was sent. Emitted on the joystick object's thread.
+    void flightModeRefused          (const QString& flightMode, const QString& reason);
+    void blockedFlightModesChanged  ();
     void gripperAction              (GRIPPER_ACTIONS gripperAction);
     void landingGearDeploy          ();
     void landingGearRetract         ();
@@ -367,6 +375,8 @@ protected:
     static const float  _maxButtonFrequencyHz;
 
 private:
+    mutable QMutex  _blockedModesMutex;
+    QVariantMap     _blockedFlightModes;
     static constexpr int   _axisVirtualButtonStartAxis = 0;   ///< All axes can be mapped as virtual buttons (dials included)
     static constexpr float _axisVirtualButtonOnThreshold = 0.65f;
     static constexpr float _axisVirtualButtonOffThreshold = 0.45f;   ///< Hysteresis to avoid chatter

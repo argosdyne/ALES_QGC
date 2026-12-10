@@ -1931,6 +1931,16 @@ bool Joystick::_exitApmRtlToFlightModeSwitch()
     return true;
 }
 
+void Joystick::setBlockedFlightModes(const QVariantMap& modes)
+{
+    {
+        QMutexLocker lock(&_blockedModesMutex);
+        if (_blockedFlightModes == modes) return;
+        _blockedFlightModes = modes;
+    }
+    emit blockedFlightModesChanged();
+}
+
 bool Joystick::_isApmRtlAction(const QString& action) const
 {
     return _activeVehicle && _activeVehicle->apmFirmware() && _activeVehicle->firmwarePlugin()
@@ -2098,7 +2108,11 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
             }
         }
     } else if (_activeVehicle->flightModes().contains(action)) {
-        if (buttonDown) {
+        const QString refused = JoystickHelpers::refusedFlightModeReason(blockedFlightModes(), action, buttonDown);
+        if (!refused.isEmpty()) {
+            qCDebug(JoystickLog) << "Flight mode button refused:" << action << refused;
+            QMetaObject::invokeMethod(this, [this, action, refused]() { emit flightModeRefused(action, refused); }, Qt::QueuedConnection);
+        } else if (buttonDown) {
             // A second APM RTL press leaves RTL for the flight-mode switch slot.
             // Button release is ignored so a momentary joystick button stays in RTL.
             // PX4 and every other flight-mode button keep sending that mode.

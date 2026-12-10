@@ -95,6 +95,11 @@ public:
         return JoystickHelpers::photoRecordSwapped(pictureKeyAction, recordKeyAction,
                                                    QStringLiteral("Toggle Recording Video"), QStringLiteral("Trigger Camera"));
     }
+    /// flight-mode button guard (tether lock, 2026-12-10)
+    Q_INVOKABLE QString refusedFlightModeReason(const QVariantMap& blocked, const QString& mode, bool buttonDown)
+    {
+        return JoystickHelpers::refusedFlightModeReason(blocked, mode, buttonDown);
+    }
     /// axis virtual button index (adb tuning T8)
     Q_INVOKABLE int axisVirtualButton(int buttonCount, int hatButtonCount, int startAxis, int axis, bool positive)
     {
