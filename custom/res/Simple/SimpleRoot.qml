@@ -182,9 +182,22 @@ Item {
     // a toast instead of the classic message box. The top-bar chip and the link-lost banner already show the state.
     // MainRootWindow critical message popup closed with "Additional errors received": show the message list (the
     // classic message indicator it opened is gone; code review 8, cut T3). Returns true = handled.
+    // Round 10 backlog #36: it replaced an open fly sheet (RTL / Land slide, tether power-off, emergency stop) and left a
+    // running sensor calibration (the page is destroyed with it). The list now waits until that sheet is closed or the
+    // calibration ended, then opens; a short note says that messages are waiting.
+    property bool _messagesPending: false
+    readonly property bool _messagesBlocked: (page === "setup" && !!setupLoader.item && setupLoader.item.calRunning)
+                                             || (page === "fly" && flyOverlay.sheet !== "" && flyOverlay.sheet !== "chip"
+                                                 && flyOverlay.sheet !== "messages")
+    on_MessagesBlockedChanged: if (!_messagesBlocked && _messagesPending) { _messagesPending = false; showMessages() }
     function showMessages() {
         var v = QGroundControl.multiVehicleManager.activeVehicle
-        if (!v) return false
+        if (!v) { _messagesPending = false; return false }
+        if (_messagesBlocked) {
+            if (!_messagesPending) showToast(qsTr("More drone messages: they open when you finish here."))
+            _messagesPending = true
+            return true
+        }
         showFly()
         v.resetAllMessages()
         flyOverlay.openSheet("messages")
@@ -338,6 +351,7 @@ Item {
         sourceComponent: Component { SimpleAnalyze { } }
     }
     Loader {
+        id: setupLoader
         anchors.fill: parent
         active: simpleRoot.page === "setup"
         sourceComponent: Component { SimpleVehicleSetup { category: simpleRoot.vehicleSetupCategory } }

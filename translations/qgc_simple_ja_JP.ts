@@ -10057,6 +10057,10 @@
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>別のドローン（ID %1）は未接続：一度に1機のみ</translation>
     </message>
+    <message>
+        <source>More drone messages: they open when you finish here.</source>
+        <translation>ドローンからのメッセージがあります。ここでの作業が終わると表示されます。</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

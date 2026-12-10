@@ -10057,6 +10057,10 @@
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>另一架無人機（ID %1）未連線：一次只能連一架</translation>
     </message>
+    <message>
+        <source>More drone messages: they open when you finish here.</source>
+        <translation>還有無人機訊息：完成這裡的操作後就會開啟。</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

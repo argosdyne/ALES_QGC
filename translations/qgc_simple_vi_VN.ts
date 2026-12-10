@@ -10057,6 +10057,10 @@
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>Drone khác (ID %1) không được kết nối: mỗi lần một drone</translation>
     </message>
+    <message>
+        <source>More drone messages: they open when you finish here.</source>
+        <translation>Còn thông báo từ drone: sẽ mở khi bạn hoàn tất ở đây.</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

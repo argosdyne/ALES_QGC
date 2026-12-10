@@ -10067,6 +10067,10 @@
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>Outro drone (ID %1) não conectado: um drone por vez</translation>
     </message>
+    <message>
+        <source>More drone messages: they open when you finish here.</source>
+        <translation>Mais mensagens do drone: elas abrem quando você terminar aqui.</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>
