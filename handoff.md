@@ -216,6 +216,13 @@
 >   **미확인:** S95 게임패드 분리(UI 드라이버로 장치 페이지 스크롤 불가 — `ui.ps1 wheel` 추가했지만 스크롤 안 됨), RTK 재시도 중 끄기, 메시지 대기, 가속도계 중단, 낙하산 RC 스위치(SITL),
 >   늦은 ACK(SITL에서 ACK 유실 재현 도구 없음).
 > - 남은 결정: #0 S118 비상 정지 재전송·결과 표시(방향 제안함, 사용자 답 대기).
+> - **리뷰 23 `/code-review high 9f1a4acbe..HEAD` = important 3 → 모두 수정(사용자), 커밋 2개 `745ffbd76`, `b21d63cac`(로컬, push 전).**
+>   #1 낙하산 다시 읽기 2 s가 ParameterManager 공유 3 s 타임아웃을 계속 재시작 → 5 s 간격, 쓰기 대기(pendingWrites) 중에는 읽지 않음.
+>   #2 대기 메시지가 화면 이동·보정 끝에 비행 화면으로 강제 이동 → 비행 화면에서 막는 것이 없을 때만 열림, 화면은 바꾸지 않음.
+>   #3 S81 스틱 보정·S83 ESC 보정·모터 시험 중에도 대기(`radioCalRunning` / `motorTestRunning` / `escCalSheetRunning`). 안내 문구 수정(7개 언어).
+>   확인: tests.bat 410/410(낙하산 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0, ini 복원.
+>   사고 기록: S81에 `Component.onDestruction`을 두 번 써서 첫 빌드가 QML 컴파일 오류(tests.bat도 실패) → 합쳐서 해결.
+>   다음: 변경분 리뷰 `/code-review high 1de8ebd04..HEAD`.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
