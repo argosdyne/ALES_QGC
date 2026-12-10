@@ -377,6 +377,8 @@ protected:
 private:
     mutable QMutex  _blockedModesMutex;
     QVariantMap     _blockedFlightModes;
+    QElapsedTimer   _lastModeRefusal;       ///< joystick thread only
+    void            _emitFlightModeRefused(const QString& mode, const QString& reason);
     static constexpr int   _axisVirtualButtonStartAxis = 0;   ///< All axes can be mapped as virtual buttons (dials included)
     static constexpr float _axisVirtualButtonOnThreshold = 0.65f;
     static constexpr float _axisVirtualButtonOffThreshold = 0.45f;   ///< Hysteresis to avoid chatter

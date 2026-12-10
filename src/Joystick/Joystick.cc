@@ -1924,11 +1924,26 @@ bool Joystick::_exitApmRtlToFlightModeSwitch()
         qCWarning(JoystickLog) << "APM RTL exit stays in RTL because" << modeParam << "is also RTL";
         return false;
     }
+    // the flight-mode buttons' guard covers this path too (review 2026-12-10 (16)): a blocked mode stays in RTL
+    const QString refused = JoystickHelpers::refusedFlightModeReason(blockedFlightModes(), modeName, true);
+    if (!refused.isEmpty()) {
+        qCDebug(JoystickLog) << "APM RTL exit refused:" << modeName << refused;
+        _emitFlightModeRefused(modeName, refused);
+        return false;
+    }
     qCDebug(JoystickLog) << "APM joystick RTL exit to" << modeName << modeParam << "pwm" << pwm;
     // Flag before emit so a same-thread flightModeChanged still sees the joystick exit request.
     _apmRtlBeepPendingExit = true;
     emit setFlightMode(modeName);
     return true;
+}
+
+// joystick thread: once per second at most (a held repeat button calls this at the button rate)
+void Joystick::_emitFlightModeRefused(const QString& mode, const QString& reason)
+{
+    if (_lastModeRefusal.isValid() && _lastModeRefusal.elapsed() < 1000) return;
+    _lastModeRefusal.start();
+    QMetaObject::invokeMethod(this, [this, mode, reason]() { emit flightModeRefused(mode, reason); }, Qt::QueuedConnection);
 }
 
 void Joystick::setBlockedFlightModes(const QVariantMap& modes)
@@ -2111,7 +2126,7 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
         const QString refused = JoystickHelpers::refusedFlightModeReason(blockedFlightModes(), action, buttonDown);
         if (!refused.isEmpty()) {
             qCDebug(JoystickLog) << "Flight mode button refused:" << action << refused;
-            QMetaObject::invokeMethod(this, [this, action, refused]() { emit flightModeRefused(action, refused); }, Qt::QueuedConnection);
+            _emitFlightModeRefused(action, refused);
         } else if (buttonDown) {
             // A second APM RTL press leaves RTL for the flight-mode switch slot.
             // Button release is ignored so a momentary joystick button stays in RTL.
