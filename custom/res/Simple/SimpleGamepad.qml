@@ -226,7 +226,20 @@ Column {
         designWidth: 1000
         title: qsTr("Calibrate gamepad sticks")
         subtitle: qsTr("Choose the stick layout, press Start and move the sticks as shown. Keep the gamepad still between steps.")
-        onClosed: { if (calLoader.item && calLoader.item.calibrating) calLoader.item.cancelButtonClicked() }
+        onClosed: { _ran = false; if (calLoader.item && calLoader.item.calibrating) calLoader.item.cancelButtonClicked() }
+        // the last Next saves the calibration and ends it: close the sheet then (it went back to "Press Start" and looked
+        // stuck; EasyGripper test 2026-12-10). A cancel ends it too and keeps the sheet open.
+        property bool _ran: false
+        property bool _cancelled: false
+        Connections {
+            target: calSheet.ctl
+            ignoreUnknownSignals: true
+            function onCalibratingChanged() {
+                if (calSheet.ctl.calibrating) { calSheet._ran = true; calSheet._cancelled = false; return }
+                if (calSheet._ran && !calSheet._cancelled && calSheet.visible) calSheet.close()
+                calSheet._ran = false
+            }
+        }
         Loader {
             id: calLoader
             active: calSheet.visible
@@ -282,7 +295,7 @@ Column {
         Item {
             width: parent.width; height: SimpleTheme.px(72)
             SButton { designHeight: 72; textSize: 24; text: calSheet.ctl && calSheet.ctl.calibrating ? qsTr("Cancel") : qsTr("Close")
-                      onClicked: { if (calSheet.ctl && calSheet.ctl.calibrating) calSheet.ctl.cancelButtonClicked(); else calSheet.close() } }
+                      onClicked: { if (calSheet.ctl && calSheet.ctl.calibrating) { calSheet._cancelled = true; calSheet.ctl.cancelButtonClicked() } else calSheet.close() } }
             Row {
                 anchors.right: parent.right
                 spacing: SimpleTheme.px(14)
