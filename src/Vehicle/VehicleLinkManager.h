@@ -54,7 +54,7 @@ public:
     bool                    communicationLostEnabled    (void) const { return _communicationLostEnabled; }
     void                    setPrimaryLinkByName        (const QString& name);
     void                    setCommunicationLostEnabled (bool communicationLostEnabled);
-    void                    closeVehicle                (void);
+    void                    closeVehicle                (bool keepLinks = false);   ///< keepLinks: the links stay connected for the next vehicle
 
 signals:
     void primaryLinkChanged             (void);
@@ -71,7 +71,7 @@ private slots:
 private:
     int                     _containsLinkIndex      (LinkInterface* link);
     void                    _addLink                (LinkInterface* link, bool fromAutopilot = true);
-    void                    _removeLink             (LinkInterface* link);
+    void                    _removeLink             (LinkInterface* link, bool keepConnected = false);
     void                    _linkDisconnected       (void);
     bool                    _updatePrimaryLink      (void);
     SharedLinkInterfacePtr  _bestActivePrimaryLink  (void);

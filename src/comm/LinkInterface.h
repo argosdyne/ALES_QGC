@@ -68,7 +68,7 @@ public:
     bool    setDecodedFirstMavlinkPacket(bool decodedFirstMavlinkPacket) { return _decodedFirstMavlinkPacket = decodedFirstMavlinkPacket; }
     void    writeBytesThreadSafe        (const char *bytes, int length);
     void    addVehicleReference         (void);
-    void    removeVehicleReference      (void);
+    void    removeVehicleReference      (bool keepConnected = false);  ///< keepConnected: the last vehicle went away, the link waits for the next
 
 signals:
     void bytesReceived      (LinkInterface* link, QByteArray data);

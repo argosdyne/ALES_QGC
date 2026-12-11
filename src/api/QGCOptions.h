@@ -118,7 +118,7 @@ public:
     virtual bool    showFirmwareUpgrade             () const { return true; }
     virtual bool    missionWaypointsOnly            () const { return false; }  ///< true: Only allow waypoints and complex items in Plan
     virtual bool    multiVehicleEnabled             () const { return true; }   ///< false: multi vehicle support is disabled
-    virtual int     closeLostVehicleMSecs           () const { return 0; }      ///< > 0: a vehicle lost this long on every link whose last known state is disarmed is closed (its links stay for the next one)
+    virtual int     closeLostVehicleMSecs           () const { return 0; }      ///< > 0: a vehicle lost this long on every link whose last known state is disarmed, not flying and at most 3 m above home is closed (its links stay connected for the next one)
     virtual bool    guidedActionsRequireRCRSSI      () const { return false; }  ///< true: Guided actions will be disabled is there is no RC RSSI
     virtual bool    showOfflineMapExport            () const { return true; }
     virtual bool    showOfflineMapImport            () const { return true; }

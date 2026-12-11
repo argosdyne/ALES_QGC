@@ -90,11 +90,11 @@ void LinkInterface::addVehicleReference(void)
     _vehicleReferenceCount++;
 }
 
-void LinkInterface::removeVehicleReference(void)
+void LinkInterface::removeVehicleReference(bool keepConnected)
 {
     if (_vehicleReferenceCount != 0) {
         _vehicleReferenceCount--;
-        if (_vehicleReferenceCount == 0) {
+        if (_vehicleReferenceCount == 0 && !keepConnected) {
             disconnect();
         }
     } else {
