@@ -310,6 +310,7 @@ Item {
                 QGCLabel { text: qsTr("Mapbox Access Token"); visible: _mapboxFact ? _mapboxFact.visible : false }
                 FactTextField {
                     fact:               _mapboxFact
+                    selectAllOnFocus:   false   // Tuleap bug #22470: Backspace erased the whole token
                     visible:            _mapboxFact ? _mapboxFact.visible : false
                     maximumLength:      256
                     width:              ScreenTools.defaultFontPixelWidth * 30
@@ -361,6 +362,7 @@ Item {
                 QGCLabel { text: qsTr("Esri Access Token"); visible: _esriFact ? _esriFact.visible : false }
                 FactTextField {
                     fact:               _esriFact
+                    selectAllOnFocus:   false   // Tuleap bug #22470: Backspace erased the whole token
                     visible:            _esriFact ? _esriFact.visible : false
                     maximumLength:      256
                     width:              ScreenTools.defaultFontPixelWidth * 30
@@ -378,6 +380,7 @@ Item {
                 QGCLabel { text: qsTr("VWorld Access Token"); visible: _vworldFact ? _vworldFact.visible : false }
                 FactTextField {
                     fact:               _vworldFact
+                    selectAllOnFocus:   false   // Tuleap bug #22470: Backspace erased the whole token
                     visible:            _vworldFact ? _vworldFact.visible : false
                     maximumLength:      256
                     width:              ScreenTools.defaultFontPixelWidth * 30

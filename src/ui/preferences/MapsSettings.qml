@@ -308,6 +308,7 @@ Rectangle {
                             fact:                   _mapboxFact
                             visible:                _mapboxFact && _mapboxFact.visible
                             maximumLength:          256
+                            selectAllOnFocus:       false   // Tuleap bug #22470: Backspace erased the whole token
                             Layout.preferredWidth:  _comboFieldWidth
                         }
 
@@ -316,6 +317,7 @@ Rectangle {
                             fact:                   _esriFact
                             visible:                _esriFact && _esriFact.visible
                             maximumLength:          256
+                            selectAllOnFocus:       false   // Tuleap bug #22470: Backspace erased the whole token
                             Layout.preferredWidth:  _comboFieldWidth
                         }
 
@@ -324,6 +326,7 @@ Rectangle {
                             fact:                   _vworldFact
                             visible:                _vworldFact && _vworldFact.visible
                             maximumLength:          256
+                            selectAllOnFocus:       false   // Tuleap bug #22470: Backspace erased the whole token
                             Layout.preferredWidth:  _comboFieldWidth
                         }
                         QGCLabel {

@@ -21,6 +21,9 @@ TextField {
     property string unitsLabel:         ""
     property string extraUnitsLabel:    ""
     property bool   numericValuesOnly:  false   // true: Used as hint for mobile devices to show numeric only keyboard
+    // Select all text when the field gets focus, so a new value replaces the old one. Set false for
+    // long values that are edited, not replaced (access tokens), where one Backspace would erase it all.
+    property bool   selectAllOnFocus:   true
     // Consumers set this after applying their field-specific validator. Keeping it here
     // makes invalid input unmistakable instead of relying on a colour-only hint.
     property bool   validationError:    false
@@ -44,7 +47,7 @@ TextField {
     }
 
     function selectAllIfActiveFocus() {
-        if (activeFocus) {
+        if (activeFocus && selectAllOnFocus) {
             selectAll()
         }
     }
