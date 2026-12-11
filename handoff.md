@@ -288,6 +288,10 @@
 >   링크가 끊기면(phase 1–3) 대기 중인 Start 쓰기를 바로 취소하고, 링크가 돌아오면 드론 부팅 시계(새 core 읽기 전용 `Vehicle.onboardBootTimeMs`,
 >   ATTITUDE time_boot_ms)로 판단: 줄지 않았으면(재부팅 없음) phase 1로 돌아가 값을 읽고 3이 아니면 Start를 다시 씀. 재부팅이면 그대로.
 >   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: SITL·실제 기체의 끊김/재부팅 흐름.
+> - **리뷰 32 `/code-review high c5c6d3fd3..HEAD` (2026-12-11) = important 2 → 모두 수정(로컬, push 전).** #1 부팅 시계가 끊기기 전보다
+>   크기만 하면 "재부팅 아님"으로 봐서, 재연결이 오래 걸린 재부팅 드론에 3을 다시 씀 → 끊긴 시간만큼 시계가 흘렀을 때만(여유 1 s) 재부팅 아님.
+>   #2 재전송 확인 전에 다시 끊기면 Start가 영영 사라짐 → Start가 확인될 때까지 "잃음" 상태와 첫 끊김의 시계를 유지.
+>   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: SITL·실제 기체.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
