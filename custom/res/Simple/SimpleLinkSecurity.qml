@@ -2,7 +2,8 @@
  * AQGC Simple UI — S66 Settings › Connection › Link security (Figma node 119:39331, 00 Overview §10)
  * How the links to the drone and to online services are protected. Orange = action needed.
  * - Drone control link · MAVLink: MAVLink 2 signing (corePlugin.linkSecurity, src/comm/MAVLinkSigning). The key goes
- *   to the drone only over a USB cable (or a link to this PC, SITL), drone disarmed. Set / change / remove.
+ *   to the drone only over a USB cable (or a link to this PC, SITL), drone disarmed. Set / change / remove. One key
+ *   per drone: the row shows the connected drone's key.
  * - Video stream (RTSP): not encrypted (information, blue). RTK correction (NTRIP 1): not encrypted (orange).
  *   Flight zone service (Altitude Angel): HTTPS, certificate checked.
  * - The Doodle Labs radio password / encryption cards were removed with the Doodle Labs radio support
@@ -19,14 +20,15 @@ Column {
 
     readonly property var  _sec:   QGroundControl.corePlugin.linkSecurity
     readonly property var  _pd:    QGroundControl.corePlugin.privacyData
-    readonly property bool _key:   !!_sec && _sec.hasKey
+    readonly property bool _key:   !!_sec && _sec.droneHasKey     // this drone's key (one key per drone, code review 10 #26)
+    readonly property bool _anyKey: !!_sec && _sec.hasKey
     readonly property int  _state: _sec ? _sec.activeState : -1
     property string confirm: ""            // "" | "set" | "remove"
 
     // chip for the drone link: no drone / protected / not protected / key mismatch
     readonly property var _chip: _state === 2 ? { t: qsTr("Protected"), l: "ok" }
                                : _state === 3 ? { t: qsTr("Key mismatch"), l: "danger" }
-                               : _state < 0   ? { t: _key ? qsTr("Key set") : qsTr("No key"), l: _key ? "info" : "warn" }
+                               : _state < 0   ? { t: _anyKey ? qsTr("Key set") : qsTr("No key"), l: _anyKey ? "info" : "warn" }
                                : { t: qsTr("Not protected"), l: "warn" }
     readonly property string _blockText: !_sec ? ""
         : _sec.pairBlock === "novehicle" ? qsTr("Connect the drone first.")
@@ -103,7 +105,7 @@ Column {
                 spacing: SimpleTheme.px(12)
                 Rectangle { width: parent.width; height: 1; color: SimpleTheme.line }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 24
-                        text: ls._key ? qsTr("A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.")
+                        text: ls._key ? qsTr("A new key is sent to this drone and used from now on. Other paired drones keep their own keys.")
                                       : qsTr("A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).") }
                 SText { visible: ls._blockText !== ""; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger; text: ls._blockText }
                 Row {

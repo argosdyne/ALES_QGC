@@ -6011,10 +6011,6 @@
         <translation>正在等待無人機以新金鑰回應…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>新金鑰會傳送至此無人機並從現在起使用。以舊金鑰配對的其他無人機必須重新配對。</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>此平板會產生新金鑰並傳送至無人機。之後無人機只會聽從此應用程式（及持有相同金鑰的其他應用程式）。</translation>
     </message>
@@ -6065,6 +6061,10 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>相機影像未加密 · 相機登入資訊以未加密方式存放在此 App 的儲存空間（影像 › 相機登入）</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>新金鑰會傳送至此無人機並從現在起使用。其他已配對的無人機保留各自的金鑰。</translation>
     </message>
 </context>
 <context>

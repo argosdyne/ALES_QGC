@@ -6011,10 +6011,6 @@
         <translation>드론이 새 키로 응답하기를 기다리는 중…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>새 키를 이 드론에 보내고 앞으로 그 키를 씁니다. 이전 키로 연결했던 다른 드론은 다시 키를 설정해야 합니다.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>이 태블릿에서 새 키를 만들어 드론에 보냅니다. 그 뒤로 드론은 이 앱(과 같은 키를 가진 앱)의 명령만 따릅니다.</translation>
     </message>
@@ -6065,6 +6061,10 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>카메라 영상은 암호화되지 않음 · 카메라 로그인은 이 앱 저장소에 암호화 없이 보관 (영상 › 카메라 로그인)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>새 키를 이 드론에 보내고 앞으로 그 키를 씁니다. 키를 설정한 다른 드론은 각자의 키를 그대로 씁니다.</translation>
     </message>
 </context>
 <context>

@@ -30,6 +30,27 @@ public:
     Q_INVOKABLE void    forgetSystem(int s)     { MAVLinkSigning::forgetSystem(static_cast<uint8_t>(s)); }
     Q_INVOKABLE int     state       (int c)     { return MAVLinkSigning::channelState(static_cast<uint8_t>(c)); }
     Q_INVOKABLE double  channelTimestamp(int c) { return static_cast<double>(MAVLinkSigning::channelTimestamp(static_cast<uint8_t>(c))); }
+    // one key per drone (code review 10 #26); board = any text (a board id hash in the app)
+    Q_INVOKABLE int     keyCount    ()          { return MAVLinkSigning::instance()->keyCount(); }
+    Q_INVOKABLE int     beginPairing(int c, int sysid, int b, const QString& board)
+    { return MAVLinkSigning::instance()->beginPairing(static_cast<uint8_t>(c), static_cast<uint8_t>(sysid), keyOf(b), board); }
+    Q_INVOKABLE void    cancelPairing(int c, int sysid, int keyId)
+    { MAVLinkSigning::instance()->cancelPairing(static_cast<uint8_t>(c), static_cast<uint8_t>(sysid), keyId); }
+    Q_INVOKABLE void    removeSystemKey(int sysid) { MAVLinkSigning::instance()->removeSystemKey(static_cast<uint8_t>(sysid)); }
+    Q_INVOKABLE bool    confirmBoard(int sysid, const QString& board) { return MAVLinkSigning::instance()->confirmBoard(static_cast<uint8_t>(sysid), board); }
+    /// fingerprint of the key a system is bound to ("" = none)
+    Q_INVOKABLE QString systemKey   (int sysid) { return MAVLinkSigning::instance()->keyFingerprint(MAVLinkSigning::keyIdForSystem(static_cast<uint8_t>(sysid))); }
+    Q_INVOKABLE int     systemState (int c, int sysid) { return MAVLinkSigning::systemState(static_cast<uint8_t>(c), static_cast<uint8_t>(sysid)); }
+    /// the key a channel signs its outgoing packets with: keyOf(b) -> b, unsigned -> 0, another key -> -1
+    Q_INVOKABLE int     channelSignsWith(int c)
+    {
+        const mavlink_status_t* st = mavlink_get_channel_status(static_cast<uint8_t>(c));
+        if (!st->signing || !(st->signing->flags & MAVLINK_SIGNING_FLAG_SIGN_OUTGOING)) return 0;
+        for (int b = 1; b < 256; b++) {
+            if (std::memcmp(st->signing->secret_key, keyOf(b).constData(), 32) == 0) return b;
+        }
+        return -1;
+    }
     /// bytes as a link sends them: "s" = SETUP_SIGNING (signed with key 7 when signed), "h" = HEARTBEAT, "x" = 3 junk
     /// bytes; returns what MAVLinkSigning::withoutSetupSigning keeps as a list of "s" / "h" / "?<n>"
     Q_INVOKABLE QString tlogKeeps(const QString& frames, bool sign = false)

@@ -45,7 +45,11 @@ Status colours only on chips / icons / backgrounds, text uses `text/link` or `te
 
 ## Behaviour (decided here; confirm with the user only if something cannot be built this way)
 
-1. **One app key** (32 random bytes from `QRandomGenerator::system()`), shared by all drones paired with this app.
+1. **One key per drone** (changed 2026-12-11, code review 10 #26, user option (나)): 32 random bytes from
+   `QRandomGenerator::system()` for each paired drone, kept with the drone's board id hash (AUTOPILOT_VERSION uid2).
+   A signed packet tells which drone sent it by the key that matches; a per-drone key used by another board is refused.
+   The old single app key is kept as a shared key until each drone is paired again. (Before: **one app key**, shared by
+   all drones paired with this app.)
    Show only a fingerprint: first 4 + last 4 hex of SHA-256(key), e.g. `4F2A…9C1D`, and the date it was set.
    Never show, log or export the key itself.
 2. **Pairing only over USB** (a `SerialLink` on a USB port), drone disarmed. Over the radio the key would travel in clear,

@@ -6013,10 +6013,6 @@
         <translation>Venter på, at dronen svarer med den nye nøgle…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>En ny nøgle sendes til denne drone og bruges fra nu af. Andre droner parret med den gamle nøgle skal parres igen.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>En ny nøgle oprettes på denne tablet og sendes til dronen. Derefter adlyder dronen kun denne app (og andre med samme nøgle).</translation>
     </message>
@@ -6067,6 +6063,10 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>Kameravideo er ikke krypteret · kameralogin gemmes ukrypteret i appens lager (Video › Kameralogin)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>En ny nøgle sendes til denne drone og bruges fra nu af. Andre parrede droner beholder deres egne nøgler.</translation>
     </message>
 </context>
 <context>

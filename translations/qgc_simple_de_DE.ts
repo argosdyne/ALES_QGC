@@ -6013,10 +6013,6 @@
         <translation>Warte, bis die Drohne mit dem neuen Schlüssel antwortet…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>Ein neuer Schlüssel wird an diese Drohne gesendet und ab jetzt verwendet. Andere mit dem alten Schlüssel gekoppelte Drohnen müssen neu gekoppelt werden.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>Ein neuer Schlüssel wird auf diesem Tablet erzeugt und an die Drohne gesendet. Danach gehorcht die Drohne nur dieser App (und anderen mit demselben Schlüssel).</translation>
     </message>
@@ -6067,6 +6063,10 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>Kameravideo nicht verschlüsselt · die Kamera-Anmeldung liegt unverschlüsselt im Speicher dieser App (Video › Kamera-Anmeldung)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>Ein neuer Schlüssel wird an diese Drohne gesendet und ab jetzt verwendet. Andere gekoppelte Drohnen behalten ihre eigenen Schlüssel.</translation>
     </message>
 </context>
 <context>

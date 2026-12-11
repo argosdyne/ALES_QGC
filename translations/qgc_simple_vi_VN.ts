@@ -6011,10 +6011,6 @@
         <translation>Đang chờ drone trả lời bằng khóa mới…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>Khóa mới được gửi tới drone này và được dùng từ bây giờ. Các drone khác đã ghép đôi bằng khóa cũ phải ghép đôi lại.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>Khóa mới được tạo trên máy tính bảng này và gửi tới drone. Từ đó drone chỉ tuân theo ứng dụng này (và các ứng dụng có cùng khóa).</translation>
     </message>
@@ -6065,6 +6061,10 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>Video camera không mã hóa · đăng nhập camera được lưu trong bộ nhớ của ứng dụng, không mã hóa (Video › Đăng nhập camera)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>Khóa mới được gửi tới drone này và được dùng từ bây giờ. Các drone khác đã ghép đôi vẫn giữ khóa riêng của chúng.</translation>
     </message>
 </context>
 <context>

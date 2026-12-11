@@ -6011,10 +6011,6 @@
         <translation>機体が新しいキーで応答するのを待っています…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>新しいキーをこの機体に送信し、以後はそのキーを使用します。古いキーでペアリングした他の機体は再度ペアリングが必要です。</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>このタブレットで新しいキーを作成し、機体に送信します。以後、機体はこのアプリ（と同じキーを持つアプリ）の指示にのみ従います。</translation>
     </message>
@@ -6065,6 +6061,10 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>カメラ映像は暗号化されません · カメラのサインインはこのアプリの保存領域に暗号化なしで保存 (映像 › カメラのサインイン)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>新しいキーをこの機体に送信し、以後はそのキーを使用します。ペアリング済みの他の機体はそれぞれのキーをそのまま使用します。</translation>
     </message>
 </context>
 <context>

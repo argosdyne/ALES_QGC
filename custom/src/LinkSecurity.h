@@ -2,7 +2,8 @@
  * AQGC — link security for the Simple UI (Figma S66 / S22 / S27, 2026-11-17): MAVLink 2 signing key pairing.
  * The signing itself is in src/comm/MAVLinkSigning (core, all modes). Exposed as corePlugin.linkSecurity.
  *
- * Pairing = send SETUP_SIGNING with a new random key to the active drone, then sign with it. Only over a USB cable
+ * Pairing = send SETUP_SIGNING with a new random key to the active drone, then sign with it. One key per drone
+ * (code review 10 #26): pairing or removing a key changes only that drone's key. Only over a USB cable
  * (SerialLink, the FC's own USB ids) or a link to this computer (localhost, SITL; debug build or Developer tools on), drone disarmed: over the radio the key would travel in
  * clear. With an existing key the SETUP_SIGNING is signed with it (ArduPilot needs that to change or remove a key).
  * Success = signed packets from the drone within 6 s. A refused key change goes back to the old key (or the drone
@@ -23,7 +24,10 @@ class LinkSecurity : public QObject
 public:
     explicit LinkSecurity(QObject* parent = nullptr);
 
+    /// any key in this app (one per paired drone)
     Q_PROPERTY(bool     hasKey          READ hasKey         NOTIFY keyChanged)
+    /// the active drone signs with one of this app's keys; fingerprint / keyDate are that key's
+    Q_PROPERTY(bool     droneHasKey     READ droneHasKey    NOTIFY keyChanged)
     Q_PROPERTY(QString  fingerprint     READ fingerprint    NOTIFY keyChanged)
     Q_PROPERTY(QString  keyDate         READ keyDate        NOTIFY keyChanged)
     /// MAVLinkSigning::State of the active drone's primary link (0 no key, 1 not protected, 2 protected,
@@ -36,14 +40,15 @@ public:
     Q_PROPERTY(QString  result          READ result         NOTIFY resultChanged)
     Q_PROPERTY(QString  securityLogPath READ securityLogPath CONSTANT)
 
-    Q_INVOKABLE void pair           ();     ///< set a new key on the drone (or change it)
-    Q_INVOKABLE void removeKey      ();     ///< remove the key on the drone and here
-    Q_INVOKABLE void forgetLocalKey ();     ///< S67 Delete my data: delete the key here only
+    Q_INVOKABLE void pair           ();     ///< set a new key on the active drone (or change its key)
+    Q_INVOKABLE void removeKey      ();     ///< remove the active drone's key on the drone and here
+    Q_INVOKABLE void forgetLocalKey ();     ///< S67 Delete my data: delete every key here only
 
     /// the Developer tools switch (CustomSettings simpleDeveloperTools): allows pairing over TCP to this PC (SITL) in a release build
     void setDeveloperToolsFact(Fact* fact);
 
     bool    hasKey      () const;
+    bool    droneHasKey () const;
     QString fingerprint () const;
     QString keyDate     () const;
     int     activeState () const;
@@ -63,9 +68,13 @@ private slots:
     void _activeVehicleChanged  (Vehicle* vehicle);
     void _channelStateChanged   (int chan, int state);
     void _pairTimeout           ();
+    void _systemKeyChanged      (int sysid);
 
 private:
     int  _activeChannel () const;
+    int  _droneKeyId    () const;
+    QString _boardHash  (Vehicle* vehicle) const;
+    void _confirmBoard  (Vehicle* vehicle);
     bool _localPairingAllowed() const;
     bool _sendSetupSigning(const QByteArray& key, uint64_t timestamp);
     void _setBusy       (bool busy);
@@ -75,7 +84,9 @@ private:
     QTimer              _timer;
     bool                _busy = false;
     QString             _result;
-    QByteArray          _oldKey;        // during a key change: the key to go back to if the drone refuses
     int                 _pairChan = -1;
+    int                 _pairSysId = 0;
+    int                 _pairKeyId = 0;     // the new key while the drone has not answered with it
+    bool                _hadKey = false;    // a key change (else a first key)
     QPointer<Fact>      _developerTools;
 };

@@ -29,6 +29,7 @@ LinkSecurity::LinkSecurity(QObject* parent)
     connect(signing, &MAVLinkSigning::keyChanged, this, &LinkSecurity::keyChanged);
     connect(signing, &MAVLinkSigning::keyChanged, this, &LinkSecurity::activeStateChanged);
     connect(signing, &MAVLinkSigning::channelStateChanged, this, &LinkSecurity::_channelStateChanged);
+    connect(signing, &MAVLinkSigning::systemKeyChanged, this, &LinkSecurity::_systemKeyChanged);
 
     MultiVehicleManager* mvm = qgcApp()->toolbox()->multiVehicleManager();
     connect(mvm, &MultiVehicleManager::activeVehicleChanged, this, &LinkSecurity::_activeVehicleChanged);
@@ -36,6 +37,9 @@ LinkSecurity::LinkSecurity(QObject* parent)
     auto watchArmed = [this](Vehicle* v) {
         if (v) {
             connect(v, &Vehicle::armedChanged, this, &LinkSecurity::pairBlockChanged, Qt::UniqueConnection);
+            // one key per drone: a drone's board id must be the one its key was made for (code review 10 #26)
+            connect(v, &Vehicle::vehicleUIDChanged, this, [this, v]() { _confirmBoard(v); });
+            _confirmBoard(v);
         }
     };
     connect(mvm, &MultiVehicleManager::vehicleAdded, this, watchArmed);
@@ -63,16 +67,59 @@ void LinkSecurity::_activeVehicleChanged(Vehicle* vehicle)
     }
     emit pairBlockChanged();
     emit activeStateChanged();
+    emit keyChanged();      // fingerprint / date / droneHasKey are the active drone's
 }
 
 bool LinkSecurity::hasKey() const       { return MAVLinkSigning::instance()->hasKey(); }
-QString LinkSecurity::fingerprint() const { return MAVLinkSigning::instance()->fingerprint(); }
 QString LinkSecurity::securityLogPath() const { return MAVLinkSigning::instance()->securityLogPath(); }
+
+/// The key the active drone signs with in this app (0 = none)
+int LinkSecurity::_droneKeyId() const
+{
+    return _vehicle ? MAVLinkSigning::keyIdForSystem(static_cast<uint8_t>(_vehicle->id())) : 0;
+}
+
+bool LinkSecurity::droneHasKey() const    { return _droneKeyId() != 0; }
+QString LinkSecurity::fingerprint() const { return MAVLinkSigning::instance()->keyFingerprint(_droneKeyId()); }
 
 QString LinkSecurity::keyDate() const
 {
-    const QDateTime d = MAVLinkSigning::instance()->keyDate();
+    const QDateTime d = MAVLinkSigning::instance()->keyDate(_droneKeyId());
     return d.isValid() ? d.date().toString(Qt::ISODate) : QString();
+}
+
+QString LinkSecurity::_boardHash(Vehicle* vehicle) const
+{
+    return vehicle ? MAVLinkSigning::boardHashOf(vehicle->unitIdStr()) : QString();
+}
+
+void LinkSecurity::_confirmBoard(Vehicle* vehicle)
+{
+    if (vehicle) {
+        MAVLinkSigning::instance()->confirmBoard(static_cast<uint8_t>(vehicle->id()), _boardHash(vehicle));
+    }
+}
+
+void LinkSecurity::_systemKeyChanged(int sysid)
+{
+    // a drone was bound to one of our keys (first signed packet, or the end of a pairing): check its board
+    QmlObjectListModel* vehicles = qgcApp()->toolbox()->multiVehicleManager()->vehicles();
+    for (int i = 0; i < vehicles->count(); i++) {
+        Vehicle* v = qobject_cast<Vehicle*>(vehicles->get(i));
+        if (v && v->id() == sysid) {
+            _confirmBoard(v);
+        }
+    }
+    if (_vehicle && _vehicle->id() == sysid) {
+        emit keyChanged();
+        emit activeStateChanged();
+        if (_busy && _pairKeyId && MAVLinkSigning::keyIdForSystem(static_cast<uint8_t>(sysid)) == _pairKeyId) {
+            _timer.stop();
+            _pairKeyId = 0;
+            _setBusy(false);
+            _setResult(QStringLiteral("ok"));
+        }
+    }
 }
 
 int LinkSecurity::_activeChannel() const
@@ -93,8 +140,8 @@ int LinkSecurity::activeState() const
 
 QString LinkSecurity::pairBlock() const
 {
-    if (!_vehicle) {
-        return QStringLiteral("novehicle");
+    if (!_vehicle || _boardHash(_vehicle).isEmpty()) {
+        return QStringLiteral("novehicle");     // a key is made for one board: wait for AUTOPILOT_VERSION
     }
     if (_vehicle->armed()) {
         return QStringLiteral("armed");
@@ -190,31 +237,27 @@ void LinkSecurity::pair()
     }
     MAVLinkSigning* signing = MAVLinkSigning::instance();
     const QByteArray newKey = signing->createKey();
-    // a key change: keep the old key in memory until the drone confirms the new one
-    _oldKey = signing->hasKey() ? signing->keyBytes() : QByteArray();
     _pairChan = _activeChannel();
-    // Packed (and signed with the current key, if any) before the local key changes
+    _pairSysId = _vehicle->id();
+    // Packed on the channel, so signed with the drone's current key if it has one (ArduPilot needs that to change a
+    // key), before the channel signs with the new key
     if (!_sendSetupSigning(newKey, MAVLinkSigning::timestampNow())) {
         _setResult(QStringLiteral("refused"));
         return;
     }
-    signing->setKey(newKey);
+    _hadKey = _droneKeyId() != 0;
+    // a new key for this drone only: the drones paired before keep theirs (code review 10 #26). The old key of this
+    // drone stays valid until the drone answers with the new one.
+    _pairKeyId = signing->beginPairing(static_cast<uint8_t>(_pairChan), static_cast<uint8_t>(_pairSysId), newKey, _boardHash(_vehicle));
     _setResult(QString());
     _setBusy(true);
     _timer.start();
 }
 
-void LinkSecurity::_channelStateChanged(int chan, int state)
+void LinkSecurity::_channelStateChanged(int chan, int /*state*/)
 {
     if (chan == _activeChannel()) {
         emit activeStateChanged();
-    }
-    if (_busy && chan == _pairChan && state == MAVLinkSigning::StateProtected) {
-        _timer.stop();
-        _setBusy(false);
-        _oldKey.fill('\0');
-        _oldKey.clear();
-        _setResult(QStringLiteral("ok"));
     }
 }
 
@@ -223,28 +266,26 @@ void LinkSecurity::_pairTimeout()
     _setBusy(false);
     MAVLinkSigning* signing = MAVLinkSigning::instance();
     signing->logEvent(QStringLiteral("the drone did not accept the key (no signed packets in 6 s)"));
-    if (!_oldKey.isEmpty()) {
-        // the drone still has the old key: without it we could not control the drone any more
-        signing->setKey(_oldKey);
-        _oldKey.fill('\0');
-        _oldKey.clear();
-        signing->logEvent(QStringLiteral("went back to the previous key"));
-        _setResult(QStringLiteral("reverted"));
-        return;
+    // the drone still has its old key (or none): delete the new one and sign with the old one again
+    if (_pairKeyId) {
+        signing->cancelPairing(static_cast<uint8_t>(_pairChan), static_cast<uint8_t>(_pairSysId), _pairKeyId);
+        _pairKeyId = 0;
     }
-    _setResult(QStringLiteral("refused"));
+    _setResult(_hadKey ? QStringLiteral("reverted") : QStringLiteral("refused"));
 }
 
 void LinkSecurity::removeKey()
 {
-    if (_busy || !pairBlock().isEmpty() || !hasKey()) {
+    if (_busy || !pairBlock().isEmpty() || !droneHasKey()) {
         return;
     }
-    // signed with the current key: ArduPilot ignores an unsigned SETUP_SIGNING once it has a key
+    // signed with the drone's key: ArduPilot ignores an unsigned SETUP_SIGNING once it has a key
     _sendSetupSigning(QByteArray(32, '\0'), 0);
     _setBusy(true);
-    QTimer::singleShot(800, this, [this]() {
-        MAVLinkSigning::instance()->removeKey();
+    const int sysid = _vehicle->id();
+    QTimer::singleShot(800, this, [this, sysid]() {
+        // only this drone's key: the other paired drones keep theirs (code review 10 #26)
+        MAVLinkSigning::instance()->removeSystemKey(static_cast<uint8_t>(sysid));
         _setBusy(false);
         _setResult(QStringLiteral("removed"));
     });

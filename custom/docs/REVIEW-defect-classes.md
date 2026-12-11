@@ -393,3 +393,23 @@ code looked for them ("Param1:"), not the way SimpleMissionItem names them (tran
 in order). Rule: a mock of a core object copies the core's behaviour (command change resets the params, fact names), and
 values are written by position through raw edit, never by a fact name.
 
+
+## 21. A signed packet taken without asking which drone signed it and when
+
+Root cause: the receive check asked only "is the signature made with our key", not "with *this drone's* key" and not
+"is it newer than the last packet of this stream". One app-wide key made every paired drone look the same (pairing a
+second drone replaced the first one's key, code review 10 #26), and a recorded signed stream could be replayed
+(code review 10 #10). Flight-safety: yes (a replayed stream hides a link loss; a broken key ignores every command).
+
+Search: `rg "signatureMatches|s_sysKey|s_chanKey|setKey\(|keyBytes\(" src/comm custom/src`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `LinkSecurity::pair()` made a new app key for every pairing | fixed | one key per drone (`beginPairing` / `finishPairing` / `cancelPairing`); the old key of that drone stays valid until it answers with the new one, then it is deleted | tst_signing test_pairing_second_drone_keeps_first, test_repair_same_drone_replaces_its_key, test_refused_key_change_goes_back |
+| 2 | `MAVLinkSigning::packetReceived` checked the channel's one key | fixed | a system is bound to the key it signs with; another of our keys in its name is not it | same |
+| 3 | `LinkSecurity::removeKey()` removed the app key (every drone) | fixed | only the active drone's key (`removeSystemKey`; a shared key only forgets that drone) | test_remove_one_drone_key |
+| 4 | A key used by another board (copied key) | fixed | `confirmBoard` on AUTOPILOT_VERSION: a per-drone key accepts only its board; the system is refused (S27 / S66 "Key mismatch") | test_board_must_match_its_key |
+| 5 | Old single app key in the settings | migrated | kept as a shared key, learns every board that signs with it; a drone gets its own key when it is paired again | test_shared_old_key_learns_boards; SITL 2026-12-11 (ini with the old key, SITL keyed with it: protected, board recorded) |
+| 6 | Channel 0 (plain `mavlink_msg_*_encode`) | fixed | signs with the last drone's key that signed on a link | test_drone_clock_ahead_raises_channel0 |
+| 7 | S67 Delete my data / settings reset | not affected | removes every key / keeps the `MAVLinkSigning/` group (array keys included) | - |
+| 8 | Pairing while the drone keeps another app's key | fixed | its telemetry stays visible while the pairing waits | test_pairing_a_drone_with_another_apps_key |

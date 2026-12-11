@@ -116,6 +116,97 @@ TestCase {
         verify(signingTest.tlogKeeps("xs") !== "KEY", "a buffer that does not start at a frame never keeps the key")
         compare(signingTest.tlogKeeps("hx"), "h?3", "short junk after a frame is kept")
     }
+    // ---- one key per drone (code review 10 #26)
+    function test_pairing_second_drone_keeps_first() {
+        signingTest.initChannel(1)
+        var a = signingTest.beginPairing(1, 1, 7, "boardA")
+        verify(a > 0)
+        compare(signingTest.channelSignsWith(1), 7, "the channel signs with the new key at once")
+        verify(signingTest.feed(1, heartbeat, 7), "drone A answers with its new key")
+        compare(signingTest.systemKey(1), signingTest.fingerprintOf(7), "drone A is bound to key 7")
+        // drone swap: A is gone, B (same system id) is paired with this tablet
+        signingTest.forgetSystem(1)
+        signingTest.clearChannel(1); signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 8, "boardB")
+        verify(signingTest.feed(1, heartbeat, 8), "drone B answers with its own key")
+        compare(signingTest.keyCount(), 2, "drone A's key is still here")
+        // A comes back: its key still works (pairing B did not break it)
+        signingTest.forgetSystem(1)
+        signingTest.clearChannel(1); signingTest.initChannel(1)
+        verify(signingTest.feed(1, heartbeat, 7), "drone A signs with key 7")
+        compare(signingTest.systemKey(1), signingTest.fingerprintOf(7))
+        compare(signingTest.channelSignsWith(1), 7, "and the channel signs with A's key")
+        verify(!signingTest.feed(1, heartbeat, 8), "now B's key in A's name is not A")
+    }
+    function test_repair_same_drone_replaces_its_key() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 7, "boardA")
+        signingTest.feed(1, heartbeat, 7)
+        signingTest.beginPairing(1, 1, 9, "boardA")
+        verify(signingTest.feed(1, heartbeat, 7), "until the drone takes the new key its old key is still taken")
+        compare(signingTest.systemKey(1), signingTest.fingerprintOf(7))
+        verify(signingTest.feed(1, heartbeat, 9), "the drone answers with the new key")
+        compare(signingTest.systemKey(1), signingTest.fingerprintOf(9))
+        compare(signingTest.keyCount(), 1, "the old key of this drone is deleted")
+        verify(!signingTest.feed(1, heartbeat, 7), "and no longer taken")
+    }
+    function test_refused_key_change_goes_back() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 7, "boardA")
+        signingTest.feed(1, heartbeat, 7)
+        var n = signingTest.beginPairing(1, 1, 9, "boardA")
+        compare(signingTest.channelSignsWith(1), 9)
+        signingTest.cancelPairing(1, 1, n)
+        compare(signingTest.keyCount(), 1, "the refused key is deleted")
+        compare(signingTest.channelSignsWith(1), 7, "the channel signs with the drone's old key again")
+        verify(signingTest.feed(1, heartbeat, 7))
+        verify(!signingTest.feed(1, heartbeat, 9), "the refused key is not taken")
+    }
+    function test_pairing_a_drone_with_another_apps_key() {
+        signingTest.initChannel(1)
+        var n = signingTest.beginPairing(1, 1, 7, "boardA")
+        verify(signingTest.feed(1, heartbeat, 9), "while the pairing waits, the drone's telemetry (other app's key) is still shown")
+        signingTest.cancelPairing(1, 1, n)
+        compare(signingTest.keyCount(), 0)
+        verify(signingTest.feed(1, heartbeat, 9))
+        compare(signingTest.systemState(1, 1), mismatch, "the drone keeps the other key")
+    }
+    function test_board_must_match_its_key() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 7, "boardA")
+        signingTest.feed(1, heartbeat, 7)
+        verify(signingTest.confirmBoard(1, "boardA"), "the drone the key was made for")
+        verify(!signingTest.confirmBoard(1, "boardB"), "another board with that key: refused")
+        verify(!signingTest.feed(1, heartbeat, 7), "its signed packets are dropped")
+        verify(!signingTest.feed(1, heartbeat, 0), "and its unsigned packets")
+        compare(signingTest.systemState(1, 1), mismatch)
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 7), "after its Vehicle is gone the id is free again")
+    }
+    function test_shared_old_key_learns_boards() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        signingTest.feed(1, heartbeat, 7)
+        verify(signingTest.confirmBoard(1, "boardA"), "the old app key: drone A")
+        signingTest.forgetSystem(1)
+        signingTest.feed(1, heartbeat, 7)
+        verify(signingTest.confirmBoard(1, "boardB"), "and drone B, both paired with the old app key")
+        // B gets its own key: the shared key stays for A
+        signingTest.beginPairing(1, 1, 8, "boardB")
+        verify(signingTest.feed(1, heartbeat, 8))
+        compare(signingTest.keyCount(), 2, "the shared key is kept for the other drones")
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 7), "drone A still signs with the shared key")
+    }
+    function test_remove_one_drone_key() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 7, "boardA"); signingTest.feed(1, heartbeat, 7)
+        signingTest.forgetSystem(1)
+        signingTest.beginPairing(1, 1, 8, "boardB"); signingTest.feed(1, heartbeat, 8)
+        signingTest.removeSystemKey(1)
+        compare(signingTest.keyCount(), 1, "only drone B's key is removed")
+        verify(signingTest.feed(1, heartbeat, 0), "drone B unsigned is taken again")
+        compare(signingTest.channelSignsWith(1), 0, "the channel sends unsigned until a paired drone signs")
+    }
     // ---- abnormal
     function test_key_mismatch() {
         signingTest.setKey(7); signingTest.initChannel(1)
