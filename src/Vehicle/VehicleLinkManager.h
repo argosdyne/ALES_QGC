@@ -89,6 +89,7 @@ private:
     LinkManager*            _linkMgr                    = nullptr;
     QTimer                  _commLostCheckTimer;
     QElapsedTimer           _totalCommLossElapsedTimer;
+    QElapsedTimer           _communicationLostElapsed;      ///< since total communication loss (QGCOptions::closeLostVehicleMSecs)
     QList<LinkInfo_t>       _rgLinkInfo;
     WeakLinkInterfacePtr    _primaryLink;
     bool                    _communicationLost          = false;

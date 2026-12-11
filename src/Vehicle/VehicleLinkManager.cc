@@ -13,6 +13,8 @@
 #include "LinkManager.h"
 #include "QGCApplication.h"
 #include "UDPLink.h"
+#include "QGCCorePlugin.h"
+#include "QGCOptions.h"
 
 QGC_LOGGING_CATEGORY(VehicleLinkManagerLog, "VehicleLinkManagerLog")
 
@@ -79,6 +81,7 @@ void VehicleLinkManager::mavlinkMessageReceived(LinkInterface* link, mavlink_mes
 
         if (_communicationLost && linkIndex != -1 && !_rgLinkInfo[linkIndex].commLost) {
             _communicationLost = false;
+            _communicationLostElapsed.invalidate();
             _totalCommLossElapsedTimer.invalidate();
             qCWarning(VehicleLinkManagerLog) << "Total vehicle communication regained on active link"
                                              << _vehicleLinkLogName(link)
@@ -140,6 +143,7 @@ void VehicleLinkManager::_commRegainedOnLink(LinkInterface* link)
         }
         if (activeCommunicationAvailable) {
             _communicationLost = false;
+            _communicationLostElapsed.invalidate();
             _totalCommLossElapsedTimer.invalidate();
             qCWarning(VehicleLinkManagerLog) << "Total vehicle communication regained"
                                              << "allLinks:" << _logLinkSummary(_primaryLink.lock().get());
@@ -237,9 +241,24 @@ void VehicleLinkManager::_commLostCheck(void)
             _vehicle->_say(tr("%1Communication lost").arg(_vehicle->_vehicleIdSpeech()));
 
             _communicationLost = true;
+            _communicationLostElapsed.start();
             emit communicationLostChanged(true);
         } else {
             _totalCommLossElapsedTimer.invalidate();
+        }
+    } else if (_communicationLostElapsed.isValid()) {
+        // A drone lost on the ground (powered off, swapped) is closed after a while when the plugin says so, so that
+        // the next drone connects like the first one: with one drone at a time a lost Vehicle that is never removed
+        // refused every other drone, and its signing state hid one with the same id, until the app restarted (code
+        // review 10 #22). Never one whose last known state is armed or flying: it keeps its Vehicle, its failsafe
+        // display and its link-lost warnings.
+        const int closeAfterMSecs = qgcApp()->toolbox()->corePlugin()->options()->closeLostVehicleMSecs();
+        if (closeAfterMSecs > 0 && _communicationLostElapsed.elapsed() >= closeAfterMSecs && !_vehicle->armed() && !_vehicle->flying()) {
+            qCWarning(VehicleLinkManagerLog) << "Closing vehicle lost on the ground" << _vehicle->id()
+                                             << "elapsedMs" << _communicationLostElapsed.elapsed()
+                                             << "allLinks:" << _logLinkSummary(_primaryLink.lock().get());
+            _communicationLostElapsed.invalidate();
+            closeVehicle();
         }
     }
 }
