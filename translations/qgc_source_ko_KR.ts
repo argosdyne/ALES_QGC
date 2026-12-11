@@ -15873,6 +15873,44 @@ sudo apt-get remove modemmanager</translation>
     </message>
   </context>
   <context>
+    <name>QGCMapEngineManager</name>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="152"/>
+      <source>To enable VWorld maps, enter your access token.</source>
+      <translation>VWorld 지도를 사용하려면 액세스 토큰을 입력하여 주십시오.</translation>
+    </message>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="154"/>
+      <source>Invalid key format. A VWorld key looks like XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX.</source>
+      <translation>키 형식이 올바르지 않습니다. VWorld 키는 XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX 형식입니다.</translation>
+    </message>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="156"/>
+      <source>Checking the key with VWorld...</source>
+      <translation>VWorld에서 키를 확인하는 중...</translation>
+    </message>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="158"/>
+      <source>Key verified.</source>
+      <translation>키가 확인되었습니다.</translation>
+    </message>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="160"/>
+      <source>This key is not registered at VWorld. VWorld maps will not load.</source>
+      <translation>VWorld에 등록되지 않은 키입니다. VWorld 지도가 표시되지 않습니다.</translation>
+    </message>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="162"/>
+      <source>The usage limit of this key is exceeded. VWorld maps may not load.</source>
+      <translation>이 키의 사용량 한도를 초과했습니다. VWorld 지도가 표시되지 않을 수 있습니다.</translation>
+    </message>
+    <message>
+      <location filename="../src/QtLocationPlugin/QMLControl/QGCMapEngineManager.cc" line="164"/>
+      <source>Cannot check the key now (no answer from VWorld). The key is saved.</source>
+      <translation>지금은 키를 확인할 수 없습니다(VWorld 응답 없음). 키는 저장되었습니다.</translation>
+    </message>
+  </context>
+  <context>
     <name>QGCMapPolygonVisuals</name>
     <message>
       <location filename="../src/MissionManager/QGCMapPolygonVisuals.qml" line="220"/>

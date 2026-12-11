@@ -94,15 +94,12 @@ static void releaseNetworkReply(QNetworkReply* extra)
 }
 
 // VWorld returns these as HTTP 200 XML, not as a network error.
-// The log text is English. The Korean literals below are the server's ExceptionText.
-static QString vworldTileRejection(const QUrl& url, const QByteArray& body)
+// The Korean literals below are the server's ExceptionText.
+VworldRejection vworldRejection(const QByteArray& body)
 {
-    if (!url.host().contains(QLatin1String("vworld.kr"), Qt::CaseInsensitive)) {
-        return QString();
-    }
     // <Exception locator="key"> means the API key is not registered.
     if (body.contains("locator=\"key\"")) {
-        return QStringLiteral("VWorld: unregistered API key");
+        return VworldRejection::UnregisteredKey;
     }
     // Quota ExceptionText is Korean. "초과" = exceeded, together with
     // usage / traffic / calls / limit. OVER_REQUEST is VWorld's English code.
@@ -113,7 +110,24 @@ static QString vworldTileRejection(const QUrl& url, const QByteArray& body)
                 || text.contains(QStringLiteral("트래픽"))
                 || text.contains(QStringLiteral("호출"))
                 || text.contains(QStringLiteral("제한"))))) {
+        return VworldRejection::OverQuota;
+    }
+    return VworldRejection::None;
+}
+
+// The log text is English.
+static QString vworldTileRejection(const QUrl& url, const QByteArray& body)
+{
+    if (!url.host().contains(QLatin1String("vworld.kr"), Qt::CaseInsensitive)) {
+        return QString();
+    }
+    switch (vworldRejection(body)) {
+    case VworldRejection::UnregisteredKey:
+        return QStringLiteral("VWorld: unregistered API key");
+    case VworldRejection::OverQuota:
         return QStringLiteral("VWorld: usage quota exceeded");
+    case VworldRejection::None:
+        break;
     }
     return QString();
 }

@@ -43,14 +43,42 @@ Rectangle {
     readonly property bool _mapTransferBusy:    QGroundControl.mapEngineManager.importAction === QGCMapEngineManager.ActionImporting
                                                 || QGroundControl.mapEngineManager.importAction === QGCMapEngineManager.ActionExporting
     readonly property bool _vworldTokenMissing: _vworldFact && String(_vworldFact.rawValue).length === 0
-    readonly property bool _showVworldTokenWarning: _vworldFact && _vworldFact.visible && _mapProvider === "VWorld" && _vworldTokenMissing
+    // Tuleap bug #22470: the warning used to go away as soon as any text was typed. The key is now
+    // checked (format, then one test tile from VWorld) and the result stays under the field.
+    readonly property int  _vworldKeyStatus:    QGroundControl.mapEngineManager.vworldKeyStatus
+    readonly property bool _showVworldTokenWarning: _vworldFact && _vworldFact.visible
+                                                    && (_vworldTokenMissing ? _mapProvider === "VWorld" : true)
     readonly property bool _showTokens:         (_mapboxFact && _mapboxFact.visible) || (_esriFact && _esriFact.visible) || (_vworldFact && _vworldFact.visible)
     readonly property bool _showMapboxLogin:    (_mapboxAccountFact && _mapboxAccountFact.visible) || (_mapboxStyleFact && _mapboxStyleFact.visible)
     readonly property bool _showCustomUrl:      _customURLFact && _customURLFact.visible
 
     QGCPalette { id: qgcPal }
 
-    Component.onCompleted: QGroundControl.mapEngineManager.loadTileSets()
+    Component.onCompleted: {
+        QGroundControl.mapEngineManager.loadTileSets()
+        _checkVworldKey()
+    }
+
+    function _checkVworldKey() {
+        if (_vworldFact) {
+            QGroundControl.mapEngineManager.checkVworldKey(String(_vworldFact.rawValue))
+        }
+    }
+
+    function _vworldKeyColor(status) {
+        switch (status) {
+        case QGCMapEngineManager.VworldKeyValid:        return qgcPal.colorGreen
+        case QGCMapEngineManager.VworldKeyOverQuota:    return qgcPal.colorOrange
+        case QGCMapEngineManager.VworldKeyChecking:
+        case QGCMapEngineManager.VworldKeyUnchecked:    return qgcPal.text
+        }
+        return qgcPal.warningText
+    }
+
+    Connections {
+        target:             _vworldFact
+        onRawValueChanged:  _checkVworldKey()
+    }
 
     function openAdd() {
         editorOpen = true
@@ -301,10 +329,12 @@ Rectangle {
                         QGCLabel {
                             Layout.columnSpan:      2
                             Layout.fillWidth:       true
-                            color:                  qgcPal.warningText
+                            Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth   // Wrap inside the two columns, do not widen them
+                            wrapMode:               Text.WordWrap
+                            color:                  _vworldKeyColor(_vworldKeyStatus)
                             font.bold:              true
-                            text:                   qsTr("To enable VWorld maps, enter your access token.")
-                            visible:                _showVworldTokenWarning
+                            text:                   QGroundControl.mapEngineManager.vworldKeyStatusText
+                            visible:                _showVworldTokenWarning && text !== ""
                         }
                     }
                 }

@@ -19,9 +19,14 @@
 #include "QGCApplication.h"
 #include "QGCMapTileSet.h"
 #include "QGCMapUrlEngine.h"
+#include "QGeoMapReplyQGC.h"
 
 #include <QSettings>
 #include <QStorageInfo>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QRegularExpression>
 #include <stdio.h>
 
 QGC_LOGGING_CATEGORY(QGCMapEngineManagerLog, "QGCMapEngineManagerLog")
@@ -65,6 +70,110 @@ QGCMapEngineManager::setToolbox(QGCToolbox *toolbox)
    qmlRegisterUncreatableType<QGCMapEngineManager>("QGroundControl.QGCMapEngineManager", 1, 0, "QGCMapEngineManager", "Reference only");
    connect(getQGCMapEngine(), &QGCMapEngine::updateTotals, this, &QGCMapEngineManager::_updateTotals);
    _updateDiskFreeSpace();
+}
+
+//-----------------------------------------------------------------------------
+// Tuleap bug #22470: the map settings only warned while the VWorld key was empty, so any
+// typed text (even one letter) hid the warning. Check the format, then ask VWorld once.
+void
+QGCMapEngineManager::checkVworldKey(const QString& key)
+{
+    if (key == _vworldCheckedKey && _vworldKeyStatus != VworldKeyUnchecked) {
+        return;     // Same key: keep the result (or the running check)
+    }
+    _vworldCheckedKey = key;
+    if (_vworldReply) {
+        _vworldReply->abort();      // Result of the old key is not wanted any more
+    }
+    if (key.isEmpty()) {
+        _setVworldKeyStatus(VworldKeyEmpty);
+        return;
+    }
+    // VWorld keys are 36 characters: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX (hex digits).
+    // The key goes into the tile URL as typed, so spaces make it invalid too.
+    static const QRegularExpression keyFormat(QStringLiteral("^[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}$"));
+    if (!keyFormat.match(key).hasMatch()) {
+        _setVworldKeyStatus(VworldKeyBadFormat);
+        return;
+    }
+    if (!_vworldNetworkManager) {
+        _vworldNetworkManager = new QNetworkAccessManager(this);
+    }
+    // One Base tile over Seoul (zoom 12), inside the area the VWorld provider requests from VWorld.
+    QNetworkRequest request(QUrl(QStringLiteral("https://api.vworld.kr/req/wmts/1.0.0/%1/Base/12/1586/3492.png").arg(key)));
+    request.setRawHeader(QByteArrayLiteral("Accept"), QByteArrayLiteral("*/*"));
+    request.setRawHeader(QByteArrayLiteral("Referrer"), QByteArrayLiteral("www.vworld.kr"));
+    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+    request.setTransferTimeout(10000);
+    _setVworldKeyStatus(VworldKeyChecking);
+    QNetworkReply* reply = _vworldNetworkManager->get(request);
+    _vworldReply = reply;
+    connect(reply, &QNetworkReply::finished, this, [this, reply, key]() {
+        _vworldKeyCheckFinished(reply, key);
+    });
+}
+
+//-----------------------------------------------------------------------------
+void
+QGCMapEngineManager::_vworldKeyCheckFinished(QNetworkReply* reply, const QString& key)
+{
+    reply->deleteLater();
+    if (key != _vworldCheckedKey) {
+        return;     // The key was changed while this request ran
+    }
+    const QByteArray body = reply->error() == QNetworkReply::NoError ? reply->readAll() : QByteArray();
+    if (reply->error() != QNetworkReply::NoError) {
+        qCDebug(QGCMapEngineManagerLog) << "VWorld key check: no answer" << reply->error();
+        _setVworldKeyStatus(VworldKeyUnchecked);
+    } else if (body.startsWith("\x89PNG")) {
+        _setVworldKeyStatus(VworldKeyValid);
+    } else {
+        switch (vworldRejection(body)) {
+        case VworldRejection::UnregisteredKey:
+            _setVworldKeyStatus(VworldKeyUnregistered);
+            break;
+        case VworldRejection::OverQuota:
+            _setVworldKeyStatus(VworldKeyOverQuota);
+            break;
+        case VworldRejection::None:
+            qCDebug(QGCMapEngineManagerLog) << "VWorld key check: unknown answer" << body.left(200);
+            _setVworldKeyStatus(VworldKeyUnchecked);
+            break;
+        }
+    }
+}
+
+//-----------------------------------------------------------------------------
+QString
+QGCMapEngineManager::vworldKeyStatusText() const
+{
+    switch (_vworldKeyStatus) {
+    case VworldKeyEmpty:
+        return tr("To enable VWorld maps, enter your access token.");
+    case VworldKeyBadFormat:
+        return tr("Invalid key format. A VWorld key looks like XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX.");
+    case VworldKeyChecking:
+        return tr("Checking the key with VWorld...");
+    case VworldKeyValid:
+        return tr("Key verified.");
+    case VworldKeyUnregistered:
+        return tr("This key is not registered at VWorld. VWorld maps will not load.");
+    case VworldKeyOverQuota:
+        return tr("The usage limit of this key is exceeded. VWorld maps may not load.");
+    case VworldKeyUnchecked:
+        return tr("Cannot check the key now (no answer from VWorld). The key is saved.");
+    }
+    return QString();
+}
+
+//-----------------------------------------------------------------------------
+void
+QGCMapEngineManager::_setVworldKeyStatus(VworldKeyStatus status)
+{
+    if (_vworldKeyStatus != status) {
+        _vworldKeyStatus = status;
+        emit vworldKeyStatusChanged();
+    }
 }
 
 //-----------------------------------------------------------------------------

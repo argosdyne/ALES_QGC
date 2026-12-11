@@ -382,13 +382,35 @@ Item {
                     maximumLength:      256
                     width:              ScreenTools.defaultFontPixelWidth * 30
                 }
+                // Tuleap bug #22470: show the result of the key check, not only "key missing".
                 QGCLabel {
+                    id:             vworldKeyStatusLabel
                     anchors.left:   parent.left
                     anchors.right:  parent.right
                     wrapMode:       Text.WordWrap
-                    text:           qsTr("To enable VWorld maps, enter your access token.")
-                    visible:        _vworldFact && _vworldFact.visible && _fmSettings && _fmSettings.mapProvider.value === "VWorld" && String(_vworldFact.rawValue).length === 0
+                    color:          _status === QGCMapEngineManager.VworldKeyValid ? qgcPal.colorGreen
+                                    : _status === QGCMapEngineManager.VworldKeyOverQuota ? qgcPal.colorOrange
+                                    : (_status === QGCMapEngineManager.VworldKeyChecking || _status === QGCMapEngineManager.VworldKeyUnchecked) ? qgcPal.text
+                                    : qgcPal.warningText
+                    text:           QGroundControl.mapEngineManager.vworldKeyStatusText
+                    visible:        _vworldFact && _vworldFact.visible
+                                    && (String(_vworldFact.rawValue).length === 0 ? (_fmSettings && _fmSettings.mapProvider.value === "VWorld") : true)
                     font.pointSize: _adjustableFontPointSize
+
+                    property int _status: QGroundControl.mapEngineManager.vworldKeyStatus
+
+                    function _check() {
+                        if (_vworldFact) {
+                            QGroundControl.mapEngineManager.checkVworldKey(String(_vworldFact.rawValue))
+                        }
+                    }
+
+                    Component.onCompleted: _check()
+
+                    Connections {
+                        target:             _vworldFact
+                        onRawValueChanged:  vworldKeyStatusLabel._check()
+                    }
                 }
 
                 Item { width: 1; height: 1; visible: _customURLFact ? _customURLFact.visible : false }
