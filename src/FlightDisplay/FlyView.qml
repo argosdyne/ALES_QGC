@@ -90,6 +90,7 @@ Item {
         z:                      _fullItemZorder + 1
         parentToolInsets:       _toolInsets
         mapControl:             _mapControl
+        fpvOverlay:             _fpvOverlay
         visible:                !QGroundControl.videoManager.fullScreen
     }
 
