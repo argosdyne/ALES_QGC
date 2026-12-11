@@ -283,6 +283,11 @@
 > - **리뷰 30 `/code-review high ca1e9af6d..HEAD` (2026-12-11) = important 1 → 수정(로컬, push 전).** phase 1의 짧은 무선 끊김에도 Start 쓰기를
 >   취소해 보정이 설정되지 않음 → 링크가 돌아올 때, 끊김이 5 s 이상(배터리 재연결: 빼고 5 s + 부팅)일 때만 취소. 짧은 끊김은 재시도가 3을 전달.
 >   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: 실제 기체.
+> - **리뷰 31 `/code-review high 4e63a3611..HEAD` (2026-12-11) = important 4 → 모두 수정(로컬, push 전).** 시간으로 재부팅을 판단한 리뷰 30 방식이
+>   틀림(끊김 감지 3.5–4.5 s 지연, 끊김 중 재시도가 재부팅된 드론에 도달, phase 2의 끊김 미측정, 18 s 뒤 "Parameter write failed" 팝업) →
+>   링크가 끊기면(phase 1–3) 대기 중인 Start 쓰기를 바로 취소하고, 링크가 돌아오면 드론 부팅 시계(새 core 읽기 전용 `Vehicle.onboardBootTimeMs`,
+>   ATTITUDE time_boot_ms)로 판단: 줄지 않았으면(재부팅 없음) phase 1로 돌아가 값을 읽고 3이 아니면 Start를 다시 씀. 재부팅이면 그대로.
+>   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: SITL·실제 기체의 끊김/재부팅 흐름.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
