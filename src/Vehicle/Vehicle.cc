@@ -3568,7 +3568,42 @@ void Vehicle::_sendEmergencyStop(MAV_CMD command, float param1, float param2)
     if (_emergencyStopState == EmergencyStopSending && _findMavCommandListEntryIndex(_defaultComponentId, command) < 0) {
         // not queued (no link to send it on): nothing will answer
         _setEmergencyStopState(_armed ? EmergencyStopNoAnswer : EmergencyStopStopped);
+        return;
     }
+    // Resent by its own 1 s timer (review 2026-12-11 #1): the shared 500 ms check never restarts an entry's clock, so
+    // with a short ACK timeout it resent every 500 ms and gave up after ~3 s. Sent at 0, 1, 2, 3, 4 s; "no answer" at 5 s.
+    connect(&_emergencyStopResendTimer, &QTimer::timeout, this, &Vehicle::_emergencyStopResend, Qt::UniqueConnection);
+    _emergencyStopResendTimer.setInterval(_emergencyStopResendMSecs);
+    _emergencyStopResendTimer.start();
+}
+
+void Vehicle::_emergencyStopResend()
+{
+    for (int i = 0; i < _mavCommandList.count(); i++) {
+        if (!_mavCommandList[i].superseded && _isEmergencyStopEntry(_mavCommandList[i])) {
+            _sendMavCommandFromList(i);     // resends, or gives up after its 5 tries ("no answer")
+            return;
+        }
+    }
+    _emergencyStopResendTimer.stop();       // answered, given up or replaced
+}
+
+// An emergency stop sent n times can be answered n times, and an ACK carries only (component, command): a silent entry
+// takes the late ACKs of its resends, so the next ARM_DISARM / DO_AUX_FUNCTION (arm, aux 31 release) does not take one
+// as its own answer (review 2026-12-11 #2). Kept 3 s; a newer command answered in that time ends as "no answer".
+void Vehicle::_keepEmergencyStopAckAbsorber(MavCommandListEntry_t entry, int acks)
+{
+    if (acks <= 0) {
+        return;
+    }
+    entry.superseded      = true;
+    entry.ackHandlerInfo  = {};
+    entry.showError       = false;
+    entry.maxTries        = entry.tryCount;     // never sent again
+    entry.absorbAcks      = acks;
+    entry.ackTimeoutMSecs = _emergencyStopAbsorbMSecs;
+    entry.elapsedTimer.restart();
+    _mavCommandList.append(entry);
 }
 
 void Vehicle::_emergencyStopResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode)
@@ -3648,6 +3683,10 @@ void Vehicle::_clearPendingMavCommand(int targetCompId, MAV_CMD command)
     entry.ackHandlerInfo = {};
     entry.showError      = false;
     entry.maxTries       = entry.tryCount;      // never sent again
+    entry.absorbAcks     = qMax(1, entry.tryCount); // each of its sends may still be answered (review 2026-12-11 #2)
+    if (_isEmergencyStopEntry(entry)) {
+        entry.ackTimeoutMSecs = _emergencyStopAbsorbMSecs;  // its own timeout is "never" (resent by its own timer)
+    }
     entry.elapsedTimer.restart();
 }
 
@@ -3938,7 +3977,7 @@ void Vehicle::_sendMavCommandWorker(
         // stop is sent again every second for at most 5 s, so one lost packet does not leave the motors running.
         // Bounded, so it cannot reach the drone long after the pilot saw "no answer".
         entry.maxTries        = _emergencyStopMaxTries;
-        entry.ackTimeoutMSecs = _emergencyStopAckTimeoutMSecs;
+        entry.ackTimeoutMSecs = 60 * 60 * 1000;     // resent by _emergencyStopResendTimer only, never by the 500 ms check
     }
     entry.elapsedTimer.start();
 
@@ -3962,6 +4001,9 @@ void Vehicle::_sendMavCommandFromList(int index)
     if (++_mavCommandList[index].tryCount > commandEntry.maxTries) {
         qCDebug(VehicleLog) << "_sendMavCommandFromList giving up after max retries" << rawCommandName;
         _mavCommandList.removeAt(index);
+        if (_isEmergencyStopEntry(commandEntry)) {
+            _keepEmergencyStopAckAbsorber(commandEntry, commandEntry.tryCount);     // all its sends may still be answered
+        }
         // An emergency stop whose ACK was taken by a superseded entry (or lost) while the drone shows disarmed in
         // its heartbeat did stop the motors: no false "did not respond" (code review round 5, cut V04)
         if (_isEmergencyStopEntry(commandEntry) && !_armed) {
@@ -4102,7 +4144,7 @@ void Vehicle::_handleCommandAck(mavlink_message_t& message)
     int entryIndex = _findMavCommandListEntryIndex(message.compid, static_cast<MAV_CMD>(ack.command), true /* includeSuperseded */);
     if (entryIndex != -1 && _mavCommandList[entryIndex].superseded) {
         // the late answer to a command that was replaced (emergency stop, newer Go here): not the newer command's result
-        if (ack.result != MAV_RESULT_IN_PROGRESS) {
+        if (ack.result != MAV_RESULT_IN_PROGRESS && --_mavCommandList[entryIndex].absorbAcks <= 0) {
             // An ACK carries only (component, command), so it may also be the newer command's answer when the replaced
             // command's own answer was lost. It is dropped, never passed on: passed on, a late ACCEPTED of the first Go here
             // showed the second target as accepted while the drone flew to the first (round 10 backlog #37, user
@@ -4131,6 +4173,9 @@ void Vehicle::_handleCommandAck(mavlink_message_t& message)
             }
         } else {
             MavCommandListEntry_t commandEntry = _mavCommandList.takeAt(entryIndex);
+            if (_isEmergencyStopEntry(commandEntry)) {
+                _keepEmergencyStopAckAbsorber(commandEntry, commandEntry.tryCount - 1);     // the other sends' ACKs
+            }
 
             if (commandEntry.ackHandlerInfo.resultHandler) {
                 (*commandEntry.ackHandlerInfo.resultHandler)(commandEntry.ackHandlerInfo.resultHandlerData, message.compid, ack, MavCmdResultCommandResultOnly);

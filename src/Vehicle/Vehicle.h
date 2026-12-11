@@ -1287,6 +1287,7 @@ private:
     static void _emergencyStopResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
     void _setEmergencyStopState         (int state);
     void _sendEmergencyStop             (MAV_CMD command, float param1, float param2);
+    void _emergencyStopResend           ();
     static void _setHomeResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
     QString _motorEmergencyStopSettingsKey() const { return QStringLiteral("Vehicle/motorEmergencyStopSet/%1").arg(_id); }
     bool _apmArmingNotRequired          ();
@@ -1424,6 +1425,7 @@ private:
     QString _motorEmergencyStopUnit;        ///< unit id saved with the flag (empty: unknown or older build)
     int     _emergencyStopState = EmergencyStopIdle;
     QElapsedTimer _emergencyStopTimer;      ///< since the last emergency stop was sent
+    QTimer        _emergencyStopResendTimer;///< resends the waiting emergency stop every second (review 2026-12-11 #1)
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE
@@ -1585,6 +1587,7 @@ private:
         QElapsedTimer           elapsedTimer;
         int                     ackTimeoutMSecs     = _mavCommandAckTimeoutMSecs;
         bool                    superseded          = false;    ///< replaced (emergency stop, newer Go here): kept only to take its own late ACK
+        int                     absorbAcks          = 1;        ///< superseded: late ACKs it still takes (an emergency stop sent n times: n)
     } MavCommandListEntry_t;
 
     QList<MavCommandListEntry_t>    _mavCommandList;
@@ -1593,7 +1596,8 @@ private:
     static const int                _mavCommandResponseCheckTimeoutMSecs    = 500;
     static const int                _mavCommandAckTimeoutMSecs              = 5000;
     static const int                _mavCommandAckTimeoutMSecsHighLatency   = 120000;
-    static const int                _emergencyStopAckTimeoutMSecs           = 900;  ///< resend after ~1 s (checked every 500 ms)
+    static const int                _emergencyStopResendMSecs               = 1000; ///< own timer: the 500 ms check does not restart an entry's clock
+    static const int                _emergencyStopAbsorbMSecs               = 3000; ///< late ACKs of the resends are taken this long
     static const int                _emergencyStopMaxTries                  = 5;    ///< sent at 0..4 s, "no answer" at ~5 s
     static const int                _emergencyStopLateDisarmMSecs           = 10000;///< a disarm this soon after "refused / no answer" still counts
 
@@ -1605,6 +1609,7 @@ private:
     void _sendMavCommandFromList(int index);
     int  _findMavCommandListEntryIndex(int targetCompId, MAV_CMD command, bool includeSuperseded = false);
     bool _isEmergencyStopEntry(const MavCommandListEntry_t& entry) const;
+    void _keepEmergencyStopAckAbsorber(MavCommandListEntry_t entry, int acks);
     void _sampleLinkLoss(void);
     bool _sendMavCommandShouldRetry(MAV_CMD command);
     bool _commandCanBeDuplicated(MAV_CMD command);
