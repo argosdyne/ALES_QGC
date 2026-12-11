@@ -297,6 +297,10 @@
 >   부팅 시계가 직전 값 + 지난 시간보다 1 s 넘게 뒤지면 +1). S83은 끊길 때의 값과 비교(끊길 때 부팅 시계가 없으면 "모름" = 다시 보내지 않음).
 >   확인: tests 411/411, static 0 실패, Release 빌드, 앱 경고 0, ini 복원. SITL(`runs/boot33.log`): 90 s 정상 스트림 중 0회, SITL 재시작 시 1회
 >   (같은 Vehicle). 주의: SITL을 SIGSTOP으로 멈추면 SITL 시계도 멈춰 재부팅으로 셈(실제 기체는 시계가 계속 감). 미확인: S83 흐름 전체(실제 기체).
+> - **리뷰 34 `/code-review high d50dca5a8..HEAD` (2026-12-11) = important 1 + nit 1 → 수정(로컬, push 전).** 여유 1 s는 무선 백로그
+>   (재연결 때 늦게 오는 패킷)를 재부팅으로 셈 → 여유 10 s(`_onboardRestartMarginMs`); nit: 상태를 바꾼 뒤 신호(재부팅 수 → 부팅 시계 순서 유지).
+>   확인: tests 411/411, Release 빌드, 앱 경고 0, ini 복원(해시 일치). SITL(`runs/boot34.log`): ~90 s 정상 스트림 중 0회, SITL 재시작 시 1회.
+>   다음: 변경분 리뷰 35 `/code-review high dae459ca6..HEAD`.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
