@@ -27,9 +27,12 @@ Q_LOGGING_CATEGORY(MAVLinkSigningLog, "MAVLinkSigningLog")
 
 namespace {
     const char*     kGroup      = "MAVLinkSigning";
-    const char*     kKeyKey     = "key";
+    const char*     kKeyKey     = "key";        // the old single app key (migrated to a shared entry of "drones")
     const char*     kProtectKey = "protect";
     const char*     kDateKey    = "date";
+    const char*     kDrones     = "drones";
+    const char*     kBoardsKey  = "boards";
+    const char*     kSharedKey  = "shared";
     const qint64    kEpoch2015Ms = Q_INT64_C(1420070400000);    // 2015-01-01 00:00:00 UTC
 
     mavlink_signing_t           s_signing[MAVLINK_COMM_NUM_BUFFERS];
@@ -44,10 +47,14 @@ namespace {
     std::bitset<256>            s_protectedSys[MAVLINK_COMM_NUM_BUFFERS];
     std::bitset<256>            s_dropLogged[MAVLINK_COMM_NUM_BUFFERS];
     std::bitset<256>            s_otherKeySys[MAVLINK_COMM_NUM_BUFFERS];    ///< systems seen signing with another key
-    // Systems that signed with our key on any link (this session, this key). Their autopilot must sign on every link:
-    // a new link starts "not protected", so unsigned packets as system 1 / component 1 on another UDP port were taken
-    // and the vehicle adopted that link (code review 7 #7). Cleared when the key changes.
-    std::bitset<256>            s_pairedSys;
+    // The key each system signed with on any link (this session; 0 = none). Its autopilot must sign with that key on
+    // every link: a new link starts "not protected", so unsigned packets as system 1 / component 1 on another UDP port
+    // were taken and the vehicle adopted that link (code review 7 #7). One key per drone (code review 10 #26): a packet
+    // in the system's name signed with any other key is not from it.
+    int                         s_sysKey[256] = {};
+    int                         s_sysPending[256] = {};    ///< pairing: the new key, also taken from that system
+    std::bitset<256>            s_boardRefused;            ///< its board id is not the one its key was made for
+    int                         s_chanKey[MAVLINK_COMM_NUM_BUFFERS] = {};  ///< key a channel signs its packets with
 
     // The library's own receive checks are turned off (this callback accepts everything, so mavlink_helpers.h never
     // checks or drops a packet). MAVLinkSigning::packetReceived() decides instead: it checks the key (signature hash)
@@ -93,10 +100,9 @@ MAVLinkSigning::MAVLinkSigning(QObject* parent)
     for (int i = 0; i < MAVLINK_COMM_NUM_BUFFERS; i++) {
         s_state[i] = StateNoKey;
     }
-    _loadKey();
-    if (hasKey()) {
-        configureChannel(MAVLINK_COMM_0, _key);  // see clearChannel: plain _pack() / _encode() use channel 0
-    }
+    _loadKeys();
+    // Channel 0 (plain _pack() / _encode(), see clearChannel) and every other channel sign once a drone signs with
+    // one of our keys (_useKeyOnChannel)
 }
 
 uint64_t MAVLinkSigning::timestampNow()
@@ -116,7 +122,16 @@ QString MAVLinkSigning::fingerprintOf(const QByteArray& key)
 
 QString MAVLinkSigning::fingerprint() const
 {
-    return fingerprintOf(_key);
+    return _keys.isEmpty() ? QString() : fingerprintOf(_keys.last().key);
+}
+
+QString MAVLinkSigning::boardHashOf(const QString& unitId)
+{
+    // the board id itself is not kept (settings files are shared for support): a short hash tells boards apart
+    if (unitId.isEmpty()) {
+        return QString();
+    }
+    return QString::fromLatin1(QCryptographicHash::hash(unitId.toLatin1(), QCryptographicHash::Sha256).toHex().left(16));
 }
 
 //-----------------------------------------------------------------------------
@@ -155,7 +170,12 @@ void MAVLinkSigning::initChannel(uint8_t chan)
     s_protectedSys[chan].reset();
     s_dropLogged[chan].reset();
     s_otherKeySys[chan].reset();
-    _setState(chan, configureChannel(chan, self->_key) ? StateNotProtected : StateNoKey);
+    // unsigned until a drone signs with one of our keys on this channel (its key is then used to sign)
+    if (chan != MAVLINK_COMM_0 || !s_chanKey[MAVLINK_COMM_0]) {
+        s_chanKey[chan] = 0;
+        configureChannel(chan, QByteArray());
+    }
+    _setState(chan, self->hasKey() ? StateNotProtected : StateNoKey);
 }
 
 void MAVLinkSigning::clearChannel(uint8_t chan)
@@ -167,12 +187,14 @@ void MAVLinkSigning::clearChannel(uint8_t chan)
     s_protectedSys[chan].reset();
     s_dropLogged[chan].reset();
     s_otherKeySys[chan].reset();
-    // Channel 0 keeps signing while a key exists: older code packs messages for the vehicle with the plain
+    // Channel 0 keeps signing with the last drone's key: older code packs messages for the vehicle with the plain
     // mavlink_msg_*_pack() / _encode() (channel 0) and sends them on the vehicle link.
-    if (chan == MAVLINK_COMM_0 && configureChannel(chan, instance()->_key)) {
+    if (chan == MAVLINK_COMM_0 && s_chanKey[MAVLINK_COMM_0]
+            && configureChannel(chan, instance()->keyBytes(s_chanKey[MAVLINK_COMM_0]))) {
         _setState(chan, StateNoKey);
         return;
     }
+    s_chanKey[chan] = 0;
     mavlink_status_t* status = mavlink_get_channel_status(chan);
     status->signing = nullptr;
     status->signing_streams = nullptr;
@@ -214,10 +236,33 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
     }
 
     if (isSigned) {
-        if (signatureMatches(msg, s_signing[chan].secret_key)) {
+        // Which of our keys signed it. A system bound to a key (or pairing) is only taken with that key.
+        const int bound = s_sysKey[msg.sysid];
+        const int pending = s_sysPending[msg.sysid];
+        int keyId = 0;
+        if (bound || pending) {
+            if (bound && signatureMatches(msg, reinterpret_cast<const uint8_t*>(self->keyBytes(bound).constData()))) {
+                keyId = bound;
+            } else if (pending && signatureMatches(msg, reinterpret_cast<const uint8_t*>(self->keyBytes(pending).constData()))) {
+                keyId = pending;
+            }
+        } else {
+            keyId = _matchingKey(msg);
+        }
+        if (keyId && s_boardRefused.test(msg.sysid)) {
+            return false;   // our key, but not the drone it was made for (confirmBoard)
+        }
+        if (keyId) {
             s_otherKeySys[chan].reset(msg.sysid);
+            if (pending && keyId == pending) {
+                self->finishPairing(msg.sysid, keyId);     // the drone answers with the new key: it took it
+            } else if (!bound) {
+                _bindSystem(msg.sysid, keyId);
+            }
+            if (s_chanKey[chan] != keyId && (!pending || keyId == pending || s_chanKey[chan] == 0)) {
+                _useKeyOnChannel(chan, keyId);
+            }
             _markSystem(s_protectedSys[chan], chan, msg.sysid);
-            s_pairedSys.set(msg.sysid);
             // The drone refuses a new signed stream more than 60 s older than its own signing time. Our timestamps
             // must follow the drone's clock when it is ahead of this tablet, on this channel and on channel 0, which
             // signs the messages older code packs with mavlink_msg_*_encode() (GPS_RTCM_DATA, PLAY_AUDIO, life
@@ -235,18 +280,17 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             }
             if (s_state[chan] != StateProtected) {
                 _setState(chan, StateProtected);
-                uint64_t ts = 0;
-                std::memcpy(&ts, msg.signature + 1, 6);
-                const double behind = (static_cast<double>(now) - static_cast<double>(ts)) / 1e5;
-                self->logEvent(QStringLiteral("link %1 protected: signed packets from system %2 (drone signing time %3 s behind this tablet)")
-                               .arg(chan).arg(msg.sysid).arg(behind, 0, 'f', 1));
+                const double behind = (static_cast<double>(now) - static_cast<double>(droneTs)) / 1e5;
+                self->logEvent(QStringLiteral("link %1 protected: signed packets from system %2, key %3 (drone signing time %4 s behind this tablet)")
+                               .arg(chan).arg(msg.sysid).arg(self->keyFingerprint(keyId)).arg(behind, 0, 'f', 1));
             }
             return true;
         }
-        // signed with another key. A system that signed with our key on any link is paired: its packets with
-        // another key are dropped on every link, also on one where it has not signed yet (a new UDP port could
-        // otherwise carry a forged stream that becomes the primary link; code review 8 #2)
-        if (!s_protectedSys[chan].test(msg.sysid) && !s_pairedSys.test(msg.sysid)) {
+        // signed with a key that is not this system's. A system that signed with one of our keys on any link is
+        // paired: its packets with another key are dropped on every link, also on one where it has not signed yet (a
+        // new UDP port could otherwise carry a forged stream that becomes the primary link; code review 8 #2)
+        if (!bound) {
+            // (also while a pairing waits: a drone that keeps another app's key stays visible until the pairing ends)
             _markSystem(s_otherKeySys[chan], chan, msg.sysid);
             if (s_state[chan] == StateProtected) {
                 // another drone on this link, paired with another app: shown, it ignores our commands anyway
@@ -265,7 +309,7 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             }
             return true;    // not paired: show the telemetry, the drone ignores our commands anyway
         }
-        // a paired system: a packet with another key is not from it
+        // a paired system: a packet with another key (also another of our drones' keys) is not from it
         if (!s_mismatchLogged[chan]) {
             s_mismatchLogged[chan] = true;
             self->logEvent(QStringLiteral("link %1: packets with another key dropped (system %2)").arg(chan).arg(msg.sysid));
@@ -295,7 +339,7 @@ MAVLinkSigning::State MAVLinkSigning::systemState(uint8_t chan, uint8_t sysid)
     if (chan >= MAVLINK_COMM_NUM_BUFFERS || !s_inUse[chan]) {
         return StateNoKey;
     }
-    if (s_otherKeySys[chan].test(sysid)) {
+    if (s_otherKeySys[chan].test(sysid) || s_boardRefused.test(sysid)) {
         return StateKeyMismatch;
     }
     if (!instance()->hasKey()) {
@@ -315,8 +359,11 @@ void MAVLinkSigning::_markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sy
 
 bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
 {
-    if (chan >= MAVLINK_COMM_NUM_BUFFERS || !instance()->hasKey() || !s_pairedSys.test(msg.sysid)) {
-        return true;    // no key, or this system never signed with our key: accept its unsigned packets
+    if (s_boardRefused.test(msg.sysid)) {
+        return false;   // our key on another board: nothing in its name is taken (confirmBoard)
+    }
+    if (chan >= MAVLINK_COMM_NUM_BUFFERS || !instance()->hasKey() || !s_sysKey[msg.sysid]) {
+        return true;    // no key, or this system never signed with one of our keys: accept its unsigned packets
     }
     // Only the paired autopilot signs. Packets the drone relays for its other components (YellowScan 25, searchlight
     // 162, Vision LiDAR 111, camera 100) arrive unsigned and are kept; they never keep a link alive or make it primary
@@ -391,12 +438,97 @@ bool MAVLinkSigning::flightStateMessage(uint32_t msgid)
 
 void MAVLinkSigning::forgetSystem(uint8_t sysid)
 {
-    // s_pairedSys was cleared only on a key change: another drone with the same id stayed hidden on every link until
+    // The binding was cleared only on a key change: another drone with the same id stayed hidden on every link until
     // the app restarted (code review 8 #15). The paired drone is known again from its first signed packet.
-    if (s_pairedSys.test(sysid)) {
-        s_pairedSys.reset(sysid);
+    s_sysPending[sysid] = 0;
+    s_boardRefused.reset(sysid);
+    if (s_sysKey[sysid]) {
+        s_sysKey[sysid] = 0;
         instance()->logEvent(QStringLiteral("system %1 disconnected: its id is not paired any more until it signs again").arg(sysid));
+        emit instance()->systemKeyChanged(sysid);
     }
+}
+
+int MAVLinkSigning::keyIdForSystem(uint8_t sysid)
+{
+    return s_sysKey[sysid];
+}
+
+/// The first key a signed packet matches (a system not bound yet), 0 = none of ours
+int MAVLinkSigning::_matchingKey(const mavlink_message_t& msg)
+{
+    for (const DroneKey& k : instance()->_keys) {
+        if (signatureMatches(msg, reinterpret_cast<const uint8_t*>(k.key.constData()))) {
+            return k.id;
+        }
+    }
+    return 0;
+}
+
+void MAVLinkSigning::_bindSystem(uint8_t sysid, int keyId)
+{
+    if (s_sysKey[sysid] != keyId) {
+        s_sysKey[sysid] = keyId;
+        emit instance()->systemKeyChanged(sysid);
+    }
+}
+
+/// The channel (and channel 0, see clearChannel) signs its outgoing packets with this key
+void MAVLinkSigning::_useKeyOnChannel(uint8_t chan, int keyId)
+{
+    const QByteArray key = instance()->keyBytes(keyId);
+    if (key.size() != 32) {
+        return;
+    }
+    const uint64_t ts = s_signing[chan].timestamp;
+    s_chanKey[chan] = keyId;
+    configureChannel(chan, key);
+    if (s_signing[chan].timestamp < ts) {
+        s_signing[chan].timestamp = ts;     // never go back in time on a stream the drone already saw
+    }
+    if (chan != MAVLINK_COMM_0 && s_chanKey[MAVLINK_COMM_0] != keyId) {
+        const uint64_t ts0 = s_signing[MAVLINK_COMM_0].timestamp;
+        s_chanKey[MAVLINK_COMM_0] = keyId;
+        configureChannel(MAVLINK_COMM_0, key);
+        if (s_signing[MAVLINK_COMM_0].timestamp < ts0) {
+            s_signing[MAVLINK_COMM_0].timestamp = ts0;
+        }
+    }
+}
+
+bool MAVLinkSigning::confirmBoard(uint8_t sysid, const QString& boardHash)
+{
+    const int keyId = s_sysKey[sysid];
+    if (!keyId || boardHash.isEmpty()) {
+        return true;
+    }
+    for (DroneKey& k : _keys) {
+        if (k.id != keyId) {
+            continue;
+        }
+        if (k.boards.contains(boardHash)) {
+            return true;
+        }
+        if (k.shared || k.boards.isEmpty()) {
+            k.boards.append(boardHash);
+            _saveKeys();
+            logEvent(QStringLiteral("key %1 is used by system %2 (board recorded)").arg(fingerprintOf(k.key)).arg(sysid));
+            return true;
+        }
+        // a key made for one drone, signed by another board: a copied key, never this drone's
+        if (!s_boardRefused.test(sysid)) {
+            s_boardRefused.set(sysid);
+            logEvent(QStringLiteral("system %1 signs with key %2, but its board is not the drone that key was made for: refused")
+                     .arg(sysid).arg(fingerprintOf(k.key)));
+            for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
+                if (s_inUse[c]) {
+                    emit channelStateChanged(c, s_state[c]);
+                }
+            }
+        }
+        return false;
+    }
+    return true;
 }
 
 void MAVLinkSigning::_setState(uint8_t chan, State state)
@@ -482,16 +614,199 @@ QByteArray MAVLinkSigning::createKey()
     return key;
 }
 
+const MAVLinkSigning::DroneKey* MAVLinkSigning::_find(int keyId) const
+{
+    for (const DroneKey& k : _keys) {
+        if (k.id == keyId) {
+            return &k;
+        }
+    }
+    return nullptr;
+}
+
+QByteArray MAVLinkSigning::keyBytes(int keyId) const
+{
+    const DroneKey* k = _find(keyId);
+    return k ? k->key : QByteArray();
+}
+
+QString MAVLinkSigning::keyFingerprint(int keyId) const
+{
+    const DroneKey* k = _find(keyId);
+    return k ? fingerprintOf(k->key) : QString();
+}
+
+QDateTime MAVLinkSigning::keyDate(int keyId) const
+{
+    const DroneKey* k = _find(keyId);
+    return k ? k->date : QDateTime();
+}
+
+bool MAVLinkSigning::keyShared(int keyId) const
+{
+    const DroneKey* k = _find(keyId);
+    return k && k->shared;
+}
+
+int MAVLinkSigning::_addKey(const QByteArray& key, const QString& boardHash, bool shared)
+{
+    DroneKey k;
+    k.id = _nextId++;
+    k.key = key;
+    k.date = QDateTime::currentDateTime();
+    k.shared = shared;
+    if (!boardHash.isEmpty()) {
+        k.boards.append(boardHash);
+    }
+    _keys.append(k);
+    return k.id;
+}
+
+/// Delete a key: every system bound to it is unbound, channels signing with it send unsigned again
+void MAVLinkSigning::_deleteKey(int keyId)
+{
+    for (int i = 0; i < _keys.count(); i++) {
+        if (_keys[i].id == keyId) {
+            _keys[i].key.fill('\0');
+            _keys.removeAt(i);
+            break;
+        }
+    }
+    for (int sysid = 0; sysid < 256; sysid++) {
+        if (s_sysPending[sysid] == keyId) {
+            s_sysPending[sysid] = 0;
+        }
+        if (s_sysKey[sysid] == keyId) {
+            s_sysKey[sysid] = 0;
+            s_boardRefused.reset(static_cast<size_t>(sysid));
+            for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
+                s_protectedSys[c].reset(static_cast<size_t>(sysid));
+            }
+            emit systemKeyChanged(sysid);
+        }
+    }
+    for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
+        if (s_chanKey[c] == keyId) {
+            s_chanKey[c] = 0;
+            configureChannel(static_cast<uint8_t>(c), QByteArray());
+        }
+    }
+}
+
+int MAVLinkSigning::beginPairing(uint8_t chan, uint8_t sysid, const QByteArray& key, const QString& boardHash)
+{
+    if (key.size() != 32) {
+        return 0;
+    }
+    const int keyId = _addKey(key, boardHash, false);
+    _saveKeys();
+    s_sysPending[sysid] = keyId;
+    if (chan < MAVLINK_COMM_NUM_BUFFERS) {
+        _useKeyOnChannel(chan, keyId);
+    }
+    logEvent(QStringLiteral("pairing system %1: new key %2 sent").arg(sysid).arg(fingerprintOf(key)));
+    emit keyChanged();
+    return keyId;
+}
+
+void MAVLinkSigning::finishPairing(uint8_t sysid, int keyId)
+{
+    if (!_find(keyId)) {
+        return;
+    }
+    s_sysPending[sysid] = 0;
+    const int oldId = s_sysKey[sysid];
+    const DroneKey* nk = _find(keyId);
+    const QStringList boards = nk ? nk->boards : QStringList();
+    _bindSystem(sysid, keyId);
+    if (oldId && oldId != keyId) {
+        for (DroneKey& k : _keys) {
+            if (k.id == oldId && k.shared) {
+                for (const QString& b : boards) {
+                    k.boards.removeAll(b);      // the shared key stays for the other drones that use it
+                }
+            }
+        }
+        const DroneKey* ok = _find(oldId);
+        if (ok && !ok->shared) {
+            logEvent(QStringLiteral("old key %1 of system %2 deleted").arg(fingerprintOf(ok->key)).arg(sysid));
+            _deleteKey(oldId);
+        }
+    }
+    // the drone's old key may also be a per-drone key of this board from an earlier pairing that was not bound now
+    QList<int> stale;
+    for (const DroneKey& k : _keys) {
+        if (k.id != keyId && !k.shared) {
+            for (const QString& b : boards) {
+                if (k.boards.contains(b)) {
+                    stale.append(k.id);
+                    break;
+                }
+            }
+        }
+    }
+    for (int id : stale) {
+        _deleteKey(id);
+    }
+    _saveKeys();
+    logEvent(QStringLiteral("system %1 paired, key %2").arg(sysid).arg(keyFingerprint(keyId)));
+    emit keyChanged();
+}
+
+void MAVLinkSigning::cancelPairing(uint8_t chan, uint8_t sysid, int keyId)
+{
+    if (s_sysPending[sysid] == keyId) {
+        s_sysPending[sysid] = 0;
+    }
+    logEvent(QStringLiteral("the drone did not take key %1: deleted").arg(keyFingerprint(keyId)));
+    _deleteKey(keyId);
+    // sign with the drone's old key again (or unsigned when it had none)
+    if (chan < MAVLINK_COMM_NUM_BUFFERS && s_sysKey[sysid]) {
+        _useKeyOnChannel(chan, s_sysKey[sysid]);
+    }
+    _saveKeys();
+    emit keyChanged();
+}
+
+void MAVLinkSigning::removeSystemKey(uint8_t sysid)
+{
+    const int keyId = s_sysKey[sysid];
+    const DroneKey* k = _find(keyId);
+    if (!k) {
+        return;
+    }
+    const QString fp = fingerprintOf(k->key);
+    if (k->shared) {
+        // the other drones keep the shared key: only this system is unbound
+        _bindSystem(sysid, 0);
+        for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
+            s_protectedSys[c].reset(sysid);
+            if (s_chanKey[c] == keyId && s_inUse[c]) {
+                s_chanKey[c] = 0;
+                configureChannel(static_cast<uint8_t>(c), QByteArray());
+            }
+        }
+        logEvent(QStringLiteral("key %1 removed from system %2 (shared key kept for the other drones)").arg(fp).arg(sysid));
+    } else {
+        _deleteKey(keyId);
+        logEvent(QStringLiteral("key %1 of system %2 removed").arg(fp).arg(sysid));
+    }
+    _saveKeys();
+    _applyToAllChannels();
+    emit keyChanged();
+}
+
 void MAVLinkSigning::setKey(const QByteArray& key)
 {
     if (key.size() != 32) {
         return;
     }
     const bool change = hasKey();
-    _key = key;
-    _keyDate = QDateTime::currentDateTime();
-    _saveKey();
-    s_pairedSys.reset();
+    while (!_keys.isEmpty()) {
+        _deleteKey(_keys.first().id);
+    }
+    _addKey(key, QString(), true);
+    _saveKeys();
     _applyToAllChannels();
     logEvent(QStringLiteral("key %1, fingerprint %2").arg(change ? QStringLiteral("changed") : QStringLiteral("set"), fingerprint()));
     emit keyChanged();
@@ -502,63 +817,100 @@ void MAVLinkSigning::removeKey()
     if (!hasKey()) {
         return;
     }
-    const QString fp = fingerprint();
-    _key.fill('\0');
-    _key.clear();
-    _keyDate = QDateTime();
+    const int n = _keys.count();
+    while (!_keys.isEmpty()) {
+        _deleteKey(_keys.first().id);
+    }
     QSettings settings;
     settings.remove(QString::fromLatin1(kGroup));
-    s_pairedSys.reset();
     _applyToAllChannels();
-    logEvent(QStringLiteral("key removed, fingerprint %1").arg(fp));
+    logEvent(QStringLiteral("all keys removed (%1)").arg(n));
     emit keyChanged();
 }
 
-void MAVLinkSigning::_loadKey()
+static QByteArray unprotectStored(const QByteArray& stored, const QString& protect)
+{
+    if (protect == QStringLiteral("dpapi") && SecureStore::osProtected()) {
+        return SecureStore::unprotect(stored);
+    }
+    if (protect == QStringLiteral("none")) {
+        return stored;
+    }
+    return QByteArray();
+}
+
+void MAVLinkSigning::_loadKeys()
 {
     QSettings settings;
     settings.beginGroup(QString::fromLatin1(kGroup));
-    const QByteArray stored = QByteArray::fromBase64(settings.value(QString::fromLatin1(kKeyKey)).toByteArray());
-    const QString protect = settings.value(QString::fromLatin1(kProtectKey)).toString();
-    _keyDate = settings.value(QString::fromLatin1(kDateKey)).toDateTime();
+    bool migrated = false;
+    // the single app key of older versions: a shared key (every drone paired with it stays paired)
+    const QByteArray old = QByteArray::fromBase64(settings.value(QString::fromLatin1(kKeyKey)).toByteArray());
+    if (!old.isEmpty()) {
+        const QByteArray key = unprotectStored(old, settings.value(QString::fromLatin1(kProtectKey)).toString());
+        if (key.size() == 32) {
+            const int id = _addKey(key, QString(), true);
+            _keys.last().date = settings.value(QString::fromLatin1(kDateKey)).toDateTime();
+            Q_UNUSED(id)
+        } else {
+            qCWarning(MAVLinkSigningLog) << "stored link key cannot be read (another user or PC?): links are not signed";
+            logEvent(QStringLiteral("stored key cannot be read"));
+        }
+        migrated = true;
+    }
+    const int n = settings.beginReadArray(QString::fromLatin1(kDrones));
+    for (int i = 0; i < n; i++) {
+        settings.setArrayIndex(i);
+        const QByteArray key = unprotectStored(QByteArray::fromBase64(settings.value(QString::fromLatin1(kKeyKey)).toByteArray()),
+                                               settings.value(QString::fromLatin1(kProtectKey)).toString());
+        if (key.size() != 32) {
+            qCWarning(MAVLinkSigningLog) << "a stored drone key cannot be read (another user or PC?)";
+            logEvent(QStringLiteral("a stored drone key cannot be read"));
+            continue;
+        }
+        _addKey(key, QString(), settings.value(QString::fromLatin1(kSharedKey)).toBool());
+        _keys.last().date = settings.value(QString::fromLatin1(kDateKey)).toDateTime();
+        _keys.last().boards = settings.value(QString::fromLatin1(kBoardsKey)).toStringList();
+    }
+    settings.endArray();
     settings.endGroup();
-    if (stored.isEmpty()) {
-        return;
-    }
-    QByteArray key;
-    if (protect == QStringLiteral("dpapi") && SecureStore::osProtected()) {
-        key = SecureStore::unprotect(stored);
-    }
-    if (protect == QStringLiteral("none")) {
-        key = stored;
-    }
-    if (key.size() == 32) {
-        _key = key;
-    } else {
-        qCWarning(MAVLinkSigningLog) << "stored link key cannot be read (another user or PC?): links are not signed";
-        logEvent(QStringLiteral("stored key cannot be read"));
+    if (migrated) {
+        _saveKeys();
+        logEvent(QStringLiteral("the app key of an older version is kept as a shared key"));
     }
 }
 
-void MAVLinkSigning::_saveKey()
+void MAVLinkSigning::_saveKeys()
 {
-    QByteArray stored;
-    QString protect;
-    if (SecureStore::osProtected()) {
-        stored = SecureStore::protect(_key);
-        protect = QStringLiteral("dpapi");
-    }
-    if (stored.isEmpty()) {
-        // TODO(AQGC): Android Keystore. Until then the key is in the app-private settings (per-app storage, no keystore).
-        stored = _key;
-        protect = QStringLiteral("none");
-        qCWarning(MAVLinkSigningLog) << "no OS key store: the link key is kept in the app-private settings";
-    }
     QSettings settings;
+    settings.remove(QString::fromLatin1(kGroup));
+    if (_keys.isEmpty()) {
+        return;
+    }
     settings.beginGroup(QString::fromLatin1(kGroup));
-    settings.setValue(QString::fromLatin1(kKeyKey), stored.toBase64());
-    settings.setValue(QString::fromLatin1(kProtectKey), protect);
-    settings.setValue(QString::fromLatin1(kDateKey), _keyDate);
+    settings.beginWriteArray(QString::fromLatin1(kDrones), _keys.count());
+    for (int i = 0; i < _keys.count(); i++) {
+        const DroneKey& k = _keys[i];
+        QByteArray stored;
+        QString protect;
+        if (SecureStore::osProtected()) {
+            stored = SecureStore::protect(k.key);
+            protect = QStringLiteral("dpapi");
+        }
+        if (stored.isEmpty()) {
+            // TODO(AQGC): Android Keystore. Until then the key is in the app-private settings (per-app storage, no keystore).
+            stored = k.key;
+            protect = QStringLiteral("none");
+            qCWarning(MAVLinkSigningLog) << "no OS key store: the link key is kept in the app-private settings";
+        }
+        settings.setArrayIndex(i);
+        settings.setValue(QString::fromLatin1(kKeyKey), stored.toBase64());
+        settings.setValue(QString::fromLatin1(kProtectKey), protect);
+        settings.setValue(QString::fromLatin1(kDateKey), k.date);
+        settings.setValue(QString::fromLatin1(kBoardsKey), k.boards);
+        settings.setValue(QString::fromLatin1(kSharedKey), k.shared);
+    }
+    settings.endArray();
     settings.endGroup();
 }
 

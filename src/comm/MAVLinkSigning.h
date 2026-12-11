@@ -2,10 +2,16 @@
  * MAVLink 2 signing for alesQGC (AQGC, 2026-11-17; CE RED 3.3(d) / EN 18031 "protected communication").
  * See custom/docs/TASK-security-mavlink-signing.md and Figma S66 / S22 / S27.
  *
- * - One app key (32 random bytes), shared by every drone paired with this app. Only a fingerprint is shown
- *   (first 4 + last 4 hex of SHA-256(key)); the key is never shown, logged or exported.
- * - When a key exists every MAVLink channel signs its outgoing MAVLink 2 packets. A drone without a key ignores the
- *   signature, so this is safe for unpaired drones.
+ * - One key per drone (32 random bytes, code review 10 #26, user option (나) 2026-12-08): pairing a drone makes a key
+ *   for that drone only, so pairing another drone (or the same one again) does not break the drones paired before.
+ *   Each key keeps the board ids (hash of AUTOPILOT_VERSION uid2) of its drone. The single app key of older versions
+ *   is kept as a "shared" key: every drone that signs with it stays paired until it is paired again (then it gets its
+ *   own key). Only a fingerprint is shown (first 4 + last 4 hex of SHA-256(key)); a key is never shown, logged or
+ *   exported.
+ * - A drone is told apart by its key: a signed packet is checked against every key, the one that matches belongs to
+ *   that system id from then on (until its Vehicle is gone). A drone whose board id is not the one its key was made
+ *   for is refused (confirmBoard). A channel signs its outgoing packets with the key of the drone that signs on it;
+ *   until one does, it sends unsigned (an unpaired drone ignores signatures anyway).
  * - Incoming, per channel: unsigned packets are accepted until the first packet signed with our key arrives
  *   (unpaired drone = Not protected). After that unsigned packets are dropped except RADIO_STATUS / RADIO, which
  *   radios insert, and so are packets signed with another key (Protected). Signed with another key before that =
@@ -25,6 +31,8 @@
 #include <QByteArray>
 #include <QDateTime>
 #include <QString>
+#include <QStringList>
+#include <QList>
 
 #include <bitset>
 
@@ -54,12 +62,21 @@ public:
     static void forgetSystem    (uint8_t sysid);                            ///< its Vehicle is gone: another drone may use the id
     static uint64_t channelTimestamp(uint8_t chan);                          ///< next outgoing signing timestamp (tests)
 
-    // Key
-    bool        hasKey          () const { return !_key.isEmpty(); }
-    QByteArray  keyBytes        () const { return _key; }    ///< C++ only (going back after a refused key change); never show or log
-    QString     fingerprint     () const;                                    ///< e.g. "4F2A…9C1D", empty without key
-    QDateTime   keyDate         () const { return _keyDate; }
+    // Keys (one per drone)
+    bool        hasKey          () const { return !_keys.isEmpty(); }     ///< any key in this app
+    int         keyCount        () const { return _keys.count(); }
+    QString     fingerprint     () const;                                    ///< the newest key's fingerprint (tests, logs)
     static QString fingerprintOf(const QByteArray& key);
+    /// The key a system signs with (bound from its first signed packet, or at pairing); 0 = none
+    static int  keyIdForSystem  (uint8_t sysid);
+    QByteArray  keyBytes        (int keyId) const;                           ///< C++ only; never show or log
+    QString     keyFingerprint  (int keyId) const;
+    QDateTime   keyDate         (int keyId) const;
+    bool        keyShared       (int keyId) const;                           ///< the old single app key
+    /// AUTOPILOT_VERSION of a drone that signs with a key: false = its board id is not the key's drone (the system is
+    /// refused from now on). A shared key learns every board that signs with it. boardHash = boardHashOf(unit id).
+    bool        confirmBoard    (uint8_t sysid, const QString& boardHash);
+    static QString boardHashOf  (const QString& unitId);
 
     /// SETUP_SIGNING for the vehicle. With a current key the packet is signed on the channel (required to change or
     /// remove a key on ArduPilot); without one it goes out unsigned (pairing a new drone).
@@ -72,10 +89,19 @@ public:
     /// MAVLink signing time: 10 microseconds since 2015-01-01 00:00 UTC
     static uint64_t timestampNow();
 
-    /// Set (new random key) / remove the local key and apply it to every open channel. Returns the new key.
-    QByteArray  createKey       ();
+    QByteArray  createKey       ();                                          ///< 32 random bytes (not stored)
+    /// Pairing: store a new key for a drone (board) and expect it from sysid: packets signed with it are taken as that
+    /// system's (also while the system is still bound to its old key). The channel signs with it from now on.
+    int         beginPairing    (uint8_t chan, uint8_t sysid, const QByteArray& key, const QString& boardHash);
+    /// The drone answered with the new key: it is bound; its old key is deleted (a shared key only forgets this board)
+    void        finishPairing   (uint8_t sysid, int keyId);
+    /// The drone did not take the new key: delete it; the channel signs with the old key again
+    void        cancelPairing   (uint8_t chan, uint8_t sysid, int keyId);
+    /// The drone's key was removed on the drone: delete it here (a shared key only forgets this board)
+    void        removeSystemKey (uint8_t sysid);
+    /// Replace every key with one shared key (unit tests, and the old single-key behaviour)
     void        setKey          (const QByteArray& key);
-    void        removeKey       ();
+    void        removeKey       ();                                          ///< delete every key (S67 Delete my data)
 
     void        logEvent        (const QString& text);                       ///< security log line (never the key)
     QString     securityLogPath () const;
@@ -86,6 +112,7 @@ public:
 signals:
     void keyChanged     ();
     void channelStateChanged(int chan, int state);
+    void systemKeyChanged(int sysid);       ///< a system was bound to a key (or unbound)
 
 public:
     /// Messages the vehicle and plan handlers take as the drone's own state: accepted only from the autopilot
@@ -93,13 +120,27 @@ public:
     static bool flightStateMessage(uint32_t msgid);
 
 private:
+    struct DroneKey {
+        int         id = 0;
+        QByteArray  key;
+        QDateTime   date;
+        QStringList boards;     ///< board id hashes of the drone(s) that use it
+        bool        shared = false;
+    };
+
     MAVLinkSigning(QObject* parent = nullptr);
-    void _loadKey       ();
-    void _saveKey       ();
+    void _loadKeys      ();
+    void _saveKeys      ();
+    int  _addKey        (const QByteArray& key, const QString& boardHash, bool shared);
+    void _deleteKey     (int keyId);
+    const DroneKey* _find(int keyId) const;
+    static int  _matchingKey(const mavlink_message_t& msg);
+    static void _bindSystem (uint8_t sysid, int keyId);
+    static void _useKeyOnChannel(uint8_t chan, int keyId);
     void _applyToAllChannels();
     static void _setState(uint8_t chan, State state);
     static void _markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sysid);
 
-    QByteArray  _key;
-    QDateTime   _keyDate;
+    QList<DroneKey> _keys;
+    int             _nextId = 1;
 };

@@ -911,7 +911,7 @@ uint8_t LinkManager::allocateMavlinkChannel(void)
                 mavlinkStatus->flags |= MAVLINK_STATUS_FLAG_OUT_MAVLINK1;
             }
             _mavlinkChannelsUsedBitMask |= 1 << mavlinkChannel;
-            MAVLinkSigning::initChannel(mavlinkChannel);    // AQGC: sign / check with the app key (after the reset)
+            MAVLinkSigning::initChannel(mavlinkChannel);    // AQGC: sign / check with the drone keys (after the reset)
             qCDebug(LinkManagerLog) << "allocateMavlinkChannel" << mavlinkChannel;
             return mavlinkChannel;
         }
