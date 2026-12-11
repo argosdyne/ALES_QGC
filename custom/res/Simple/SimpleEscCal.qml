@@ -69,6 +69,7 @@ SSheet {
     // restart from a radio gap: no restart = the drone never got the Start, so it is asked for the value and sent again.
     property bool   _startLost: false   // a waiting Start was cancelled at a link loss
     property double _bootAtLoss: 0      // the drone's boot clock (ms) when the link went
+    property double _lossAt: 0          // app clock (ms) when the link went
     property bool   _awaitBoot: false   // link back: waiting for the drone's boot clock
     property bool   _awaitResend: false // no restart: waiting for the value before sending the Start again
     function _dropStaleStart() {
@@ -86,9 +87,11 @@ SSheet {
         }
         function on_LinkLostChanged() {
             if (esc._linkLost) {
-                if (esc.phase >= 1 && esc.phase <= 3 && esc._dropStaleStart()) {
+                // a second loss while the Start is still lost (resend not yet confirmed) keeps the first loss's clocks (review (32) #2)
+                if (esc.phase >= 1 && esc.phase <= 3 && esc._dropStaleStart() && !esc._startLost) {
                     esc._startLost = true
                     esc._bootAtLoss = esc._veh.onboardBootTimeMs
+                    esc._lossAt = Date.now()
                 }
                 esc._awaitBoot = false; esc._awaitResend = false
                 if (esc.phase === 1) esc.phase = 2        // UDP: the Vehicle stays, the link goes quiet
@@ -105,8 +108,11 @@ SSheet {
         target: esc._awaitBoot ? esc._veh : null
         function onOnboardBootTimeMsChanged(bootMs) {
             esc._awaitBoot = false
-            esc._startLost = false
-            if (esc._bootAtLoss > 0 && bootMs >= esc._bootAtLoss && !esc._startConfirmed && esc.phase === 2 && esc.fact) {
+            // Not restarted only if the drone's clock ran on for the whole gap (review (32) #1): a restarted drone's clock is
+            // at most the gap plus the 3.5-4.5 s it takes to see the loss, far below that unless it had been up only seconds.
+            const notRestarted = esc._bootAtLoss > 0 && bootMs >= esc._bootAtLoss + (Date.now() - esc._lossAt) - 1000
+            if (!notRestarted || esc._startConfirmed || esc.phase !== 2) esc._startLost = false
+            if (notRestarted && !esc._startConfirmed && esc.phase === 2 && esc.fact) {
                 // the drone did not restart: back to "unplug", ask for its value, send the Start again if it is not 3
                 esc.phase = 1
                 esc._awaitResend = true
@@ -117,7 +123,7 @@ SSheet {
     Connections {
         target: esc.fact
         function onVehicleUpdated(value) {
-            if (esc.phase >= 1 && esc.phase <= 2 && Number(value) === 3) esc._startConfirmed = true
+            if (esc.phase >= 1 && esc.phase <= 2 && Number(value) === 3) { esc._startConfirmed = true; esc._startLost = false }
             if (esc._awaitResend) {
                 esc._awaitResend = false
                 if (esc.phase === 1 && Number(value) !== 3) { simpleRoot.escCalWrittenVehicle = esc._veh; esc.fact.rawValue = 3 }
