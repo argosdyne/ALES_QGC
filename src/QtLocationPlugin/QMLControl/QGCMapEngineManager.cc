@@ -20,6 +20,7 @@
 #include "QGCMapTileSet.h"
 #include "QGCMapUrlEngine.h"
 #include "QGeoMapReplyQGC.h"
+#include "QGCFileDownload.h"
 
 #include <QSettings>
 #include <QStorageInfo>
@@ -107,6 +108,7 @@ QGCMapEngineManager::checkVworldKey(const QString& key)
     request.setTransferTimeout(10000);
     _setVworldKeyStatus(VworldKeyChecking);
     QNetworkReply* reply = _vworldNetworkManager->get(request);
+    QGCFileDownload::setIgnoreSSLErrorsIfNeeded(*reply);   // Same TLS handling as the tile downloads
     _vworldReply = reply;
     connect(reply, &QNetworkReply::finished, this, [this, reply, key]() {
         _vworldKeyCheckFinished(reply, key);
