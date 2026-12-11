@@ -274,6 +274,12 @@
 >   (`refreshParameter`: SimpleRoot ESC 확인, FactPanelController, RC 튜닝, S97 미션 옵션)의 응답이 쓰기를 확인으로 끝냄 → 쓰기가 기다리는 이름은
 >   `refreshParameter`가 읽지 않음(쓰기 응답이 값을 가져옴; S97은 `vehicleUpdated`로 그 응답을 받음). 남는 틈(알고 둠): 전체 다시 읽기의
 >   인덱스 읽기, 요청하지 않은 PARAM_VALUE(다른 GCS, FC 자체 저장), 쓰기 직전에 이미 나간 읽기. tests 411/411, Release 빌드.
+> - **리뷰 29 `/code-review high 51e3dd80a..HEAD` (2026-12-11) = important 2 → 모두 수정(로컬, push 전).**
+>   #2 건너뛴 읽기가 사라져 쓰기가 실패하면 호출자(RC 튜닝, SimpleRoot ESC 확인, S97)가 값을 끝내 못 받음 → 읽기를 미뤄 두고 쓰기가 실패하거나
+>   취소되면 보냄(`_deferredReadParamNames`); 쓰기 응답이 오면 그 값이 답. 새 core `ParameterManager.cancelPendingWrite` (Q_INVOKABLE).
+>   #1 S83 ESC 보정: Start(3) 쓰기가 응답 전에 드론이 꺼지면, 재시도가 다시 켜진 드론에 3을 써서 "보정 안 됨" 오판·다음 시동 보정 →
+>   링크가 끊겨 phase 2로 갈 때와 phase 3 확인 전에 대기 중인 ESC_CALIBRATION 쓰기를 취소. tests 411/411, static 0 실패, Release 빌드, 앱 경고 0.
+>   미확인: SITL 재부팅 흐름(ESC 보정은 실제 배터리 재연결이 필요).
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
