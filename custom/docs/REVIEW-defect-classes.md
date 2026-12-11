@@ -229,6 +229,8 @@ backed up (adb backup, cloud backup, device transfer).
 | Android manifest: backup off (the app settings are not restored on a new device) | 5 #15 | fixed |
 | Android SecureStore / signing key in plain settings (Keystore) | 5 #15 | open (TODO) |
 | Doodle Labs radio: a transport error latched the factory password for the session. Radio support removed (user decision): ARManager HTTPS polling, S66 radio password / encryption, S22 card, settings; stored radio password and certificate pin deleted at start | 6 #13 | removed |
+| Signing key sent over a link that leaves the PC: pairing over any serial port classed "Pixhawk" (generic STM32 0483:5740 = mLRS USB radios) and over TCP 127.0.0.1 in release builds (a local proxy may forward it). Now: serial only when the port VID / PID equal the FC's AUTOPILOT_VERSION ids; localhost only in a debug build or with Developer tools on | 10 #27 | fixed |
+| Signing key written in clear to the .tlog (logSentBytes logs every sent frame, SETUP_SIGNING included). Paths: logSentBytes (fixed, `MAVLinkSigning::withoutSetupSigning`, tst_signing); the only other `bytesSent` consumer is none (LinkManager connects logSentBytes only); received side: no drone sends SETUP_SIGNING; MAVLink forwarding forwards received packets only | 10 #27 | fixed |
 
 ## 13. A typed value saved at the wrong moment
 

@@ -12,6 +12,7 @@
 #include "LinkInterface.h"
 #include "LinkConfiguration.h"
 #include "TCPLink.h"
+#include "Fact.h"
 #ifndef NO_SERIAL_LINK
 #include "SerialLink.h"
 #include "QGCSerialPortInfo.h"
@@ -51,11 +52,14 @@ void LinkSecurity::_activeVehicleChanged(Vehicle* vehicle)
     if (_vehicle) {
         // armedChanged stays connected for every vehicle (constructor): only the link manager signals are per active vehicle
         disconnect(_vehicle->vehicleLinkManager(), nullptr, this, nullptr);
+        disconnect(_vehicle, &Vehicle::vehicleUIDChanged, this, &LinkSecurity::pairBlockChanged);
     }
     _vehicle = vehicle;
     if (_vehicle) {
         connect(_vehicle->vehicleLinkManager(), &VehicleLinkManager::primaryLinkChanged, this, &LinkSecurity::pairBlockChanged);
         connect(_vehicle->vehicleLinkManager(), &VehicleLinkManager::primaryLinkChanged, this, &LinkSecurity::activeStateChanged);
+        // the serial pairing rule needs the FC's USB ids from AUTOPILOT_VERSION (code review 10 #27)
+        connect(_vehicle, &Vehicle::vehicleUIDChanged, this, &LinkSecurity::pairBlockChanged);
     }
     emit pairBlockChanged();
     emit activeStateChanged();
@@ -111,8 +115,10 @@ QString LinkSecurity::pairBlock() const
     SharedLinkConfigurationPtr config = link->linkConfiguration();
 #ifndef NO_SERIAL_LINK
     // A serial link is allowed only when it is the flight controller's own USB port: the port's USB VID / PID equal
-    // the board ids the FC reports in AUTOPILOT_VERSION, or QGC knows the port as a Pixhawk-type FC. Any other serial
-    // port (a radio or a telemetry modem on USB / UART) would send the key over the air (code review round 3 #14).
+    // the board ids the FC reports in AUTOPILOT_VERSION. Any other serial port (a radio or a telemetry modem on USB /
+    // UART) would send the key over the air (code review round 3 #14). QGC's "Pixhawk" class is not enough: it also
+    // takes the generic STM32 CDC 0483:5740, which USB radios such as mLRS use (code review 10 #27). An FC that reports
+    // no USB ids (no AUTOPILOT_VERSION yet, or a board without them) cannot be paired over a serial port.
     if (config && config->type() == LinkConfiguration::TypeSerial) {
         SerialConfiguration* serial = qobject_cast<SerialConfiguration*>(config.get());
         const QString portName = serial ? serial->portName() : QString();
@@ -125,24 +131,41 @@ QString LinkSecurity::pairBlock() const
                     && info.productIdentifier() == _vehicle->firmwareBoardProductId()) {
                 return QString();
             }
-            QGCSerialPortInfo::BoardType_t boardType;
-            QString boardName;
-            if (info.getBoardInfo(boardType, boardName) && boardType == QGCSerialPortInfo::BoardTypePixhawk) {
-                return QString();
-            }
             break;
         }
         return QStringLiteral("usb");
     }
 #endif
-    // A link to this computer only (SITL): the key never leaves the PC
-    if (config && config->type() == LinkConfiguration::TypeTcp) {
+    // A link to this computer only (SITL): only in a debug build or with Developer tools on. In a release build a local
+    // proxy (MAVProxy, a radio bridge) could forward the key over the air (code review 10 #27).
+    if (config && config->type() == LinkConfiguration::TypeTcp && _localPairingAllowed()) {
         TCPConfiguration* tcp = qobject_cast<TCPConfiguration*>(config.get());
         if (tcp && (tcp->host() == QStringLiteral("127.0.0.1") || tcp->host() == QStringLiteral("localhost"))) {
             return QString();
         }
     }
     return QStringLiteral("usb");
+}
+
+void LinkSecurity::setDeveloperToolsFact(Fact* fact)
+{
+    if (_developerTools) {
+        disconnect(_developerTools, nullptr, this, nullptr);
+    }
+    _developerTools = fact;
+    if (_developerTools) {
+        connect(_developerTools, &Fact::rawValueChanged, this, &LinkSecurity::pairBlockChanged);
+    }
+    emit pairBlockChanged();
+}
+
+bool LinkSecurity::_localPairingAllowed() const
+{
+#ifdef QT_DEBUG
+    return true;
+#else
+    return _developerTools && _developerTools->rawValue().toBool();
+#endif
 }
 
 bool LinkSecurity::_sendSetupSigning(const QByteArray& key, uint64_t timestamp)

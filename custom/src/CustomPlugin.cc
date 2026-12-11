@@ -195,6 +195,7 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
     _advancedMode = _settings->simpleAdvancedMode()->rawValue().toBool();
     setShowAdvancedUI(false);
     _linkSecurity = new LinkSecurity(this);
+    static_cast<LinkSecurity*>(_linkSecurity)->setDeveloperToolsFact(_settings->simpleDeveloperTools());
     _privacyData = new PrivacyData(static_cast<LinkSecurity*>(_linkSecurity), this);
 
     // Allows us to be notified when the user goes in/out out advanced mode

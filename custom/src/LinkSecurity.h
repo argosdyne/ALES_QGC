@@ -3,7 +3,7 @@
  * The signing itself is in src/comm/MAVLinkSigning (core, all modes). Exposed as corePlugin.linkSecurity.
  *
  * Pairing = send SETUP_SIGNING with a new random key to the active drone, then sign with it. Only over a USB cable
- * (SerialLink) or a link to this computer (localhost, SITL), drone disarmed: over the radio the key would travel in
+ * (SerialLink, the FC's own USB ids) or a link to this computer (localhost, SITL; debug build or Developer tools on), drone disarmed: over the radio the key would travel in
  * clear. With an existing key the SETUP_SIGNING is signed with it (ArduPilot needs that to change or remove a key).
  * Success = signed packets from the drone within 6 s. A refused key change goes back to the old key (or the drone
  * would ignore us); a refused first key is kept (the drone ignores signatures) and shown as refused.
@@ -15,6 +15,7 @@
 #include <QTimer>
 
 class Vehicle;
+class Fact;
 
 class LinkSecurity : public QObject
 {
@@ -39,6 +40,9 @@ public:
     Q_INVOKABLE void removeKey      ();     ///< remove the key on the drone and here
     Q_INVOKABLE void forgetLocalKey ();     ///< S67 Delete my data: delete the key here only
 
+    /// the Developer tools switch (CustomSettings simpleDeveloperTools): allows pairing over TCP to this PC (SITL) in a release build
+    void setDeveloperToolsFact(Fact* fact);
+
     bool    hasKey      () const;
     QString fingerprint () const;
     QString keyDate     () const;
@@ -62,6 +66,7 @@ private slots:
 
 private:
     int  _activeChannel () const;
+    bool _localPairingAllowed() const;
     bool _sendSetupSigning(const QByteArray& key, uint64_t timestamp);
     void _setBusy       (bool busy);
     void _setResult     (const QString& result);
@@ -72,4 +77,5 @@ private:
     QString             _result;
     QByteArray          _oldKey;        // during a key change: the key to go back to if the drone refuses
     int                 _pairChan = -1;
+    QPointer<Fact>      _developerTools;
 };

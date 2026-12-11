@@ -54,6 +54,10 @@ Status colours only on chips / icons / backgrounds, text uses `text/link` or `te
    `initial_timestamp` = now in MAVLink signing units (10 µs since 2015-01-01 00:00 UTC). Then turn signing on for
    every open channel. Confirm success by receiving signed messages from that vehicle within a few seconds; otherwise show
    the S66 row in orange "Drone did not accept the key".
+   Code review 10 #27 (2026-12-11): a serial port counts as USB only when its VID / PID equal the ids the FC reports in
+   AUTOPILOT_VERSION (QGC's "Pixhawk" class also takes the generic STM32 0483:5740 of USB radios such as mLRS). TCP to
+   127.0.0.1 (SITL) only in a debug build or with Settings › Developer tools on. SETUP_SIGNING is never written to the
+   .tlog (`MAVLinkSigning::withoutSetupSigning`).
 3. **Remove key**: send `SETUP_SIGNING` with an all-zero key and timestamp 0 (ArduPilot disables signing), then delete the
    local key. Also over USB only. "Delete my data › Accounts and keys" (S67) deletes the local key only and warns.
 4. **Outgoing**: when a key exists, every channel signs outgoing MAVLink 2 packets
