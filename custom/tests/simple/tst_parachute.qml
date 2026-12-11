@@ -74,13 +74,15 @@ TestCase {
         wait(3500)
         compare(rec.names.length, n, "not every 2 s: the shared 3 s parameter timeout must run out between reads (review 2026-12-10)")
         tryVerify(function() { return rec.names.length > n }, 3000, "read again while shown")
-        // a parameter write waits for its answer: no read (it would restart the shared timeout and stop its retry)
+        // a parameter write waits for its answer: reads go on every 5 s (review 2026-12-10 (24): skipping them held
+        // the deploy control back up to ~18 s while one write retried; the 3 s timeout still runs out between reads)
         veh.parameterManager.pendingWrites = true
         wait(50); n = rec.names.length
-        wait(5500)
-        compare(rec.names.length, n, "no reads while a write waits")
+        tryVerify(function() { return rec.names.length > n }, 6000, "reads go on while a write waits")
+        // the write ends: one read at once (not up to 5 s later)
+        wait(1000); n = rec.names.length
         veh.parameterManager.pendingWrites = false
-        tryVerify(function() { return rec.names.length > n }, 6000, "reads again after the write")
+        tryVerify(function() { return rec.names.length > n }, 500, "read at once when the write ends")
         veh.parachuteEnabled = true                                  // the drone's answer: on (switch)
         verify(_find(c, "parachuteHold").visible, "deploy control once the drone says on")
         c.visible = false                                            // hidden (sheet closed): no more reads

@@ -30,14 +30,23 @@ Item {
     // open) CHUTE_ENABLED is read again from the drone every 5 s, so the deploy control follows the switch
     // (Vehicle.parachuteEnabled follows the parameter). A read only: nothing is sent to the parachute.
     // Every read restarts ParameterManager's one shared 3 s answer timeout: the interval is longer than it, so retries
-    // and "write failed" of other parameters still happen, and there is no read while a write waits (review 2026-12-10).
+    // and "write failed" of other parameters still happen (review 2026-12-10 (23)). Reads go on while a write waits:
+    // skipping them held the deploy control back up to ~18 s while one write retried (review 2026-12-10 (24)); when the
+    // writes end, one read at once.
     function _reread() {
-        if (!fpc.item || !pc.vehicle || pc.vehicle.parameterManager.pendingWrites) return
+        if (!fpc.item || !pc.vehicle) return
         fpc.item.refreshParameter(-1, "CHUTE_ENABLED")
+        rereadTimer.restart()                                        // keep reads at least 5 s apart
     }
     onVisibleChanged: if (visible) _reread()
     Connections { target: fpc; function onLoaded() { if (pc.visible) pc._reread() } }
+    Connections {
+        target: pc.vehicle ? pc.vehicle.parameterManager : null
+        ignoreUnknownSignals: true
+        function onPendingWritesChanged() { if (pc.visible && !pc.vehicle.parameterManager.pendingWrites) pc._reread() }
+    }
     Timer {
+        id: rereadTimer
         interval: 5000; repeat: true
         running: pc.visible && !!fpc.item
         onTriggered: pc._reread()
