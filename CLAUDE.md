@@ -271,8 +271,10 @@ Reply to the user in Korean unless they write in English.
   company firmware on SITL accepts an unsigned SETUP_SIGNING only while it has no key (any port; it then applies to
   all links); changing or removing a key needs SETUP_SIGNING signed with the old key; unsigned commands are then
   ignored on the TCP ports. The SITL signing clock falls behind real time (155-290 s seen): the library receive
-  check drops a new stream more than 60 s old, so our receive path checks only the key (signature hash) and drops
-  unsigned / wrong-key packets itself once protected (accept_unsigned_callback always true). Library gotchas: it
+  check drops a new stream more than 60 s old, so our receive path checks the key (signature hash) and drops
+  unsigned / wrong-key packets itself once protected (accept_unsigned_callback always true); since 2026-12-11 (code
+  review 10 #10) it also drops replays per stream (key, sysid, compid, drone link id) and, for a per-drone key, a new
+  stream > 60 s older than the saved newest timestamp of that drone link id (never against our own clock). Library gotchas: it
   checks a signature only when the callback refuses the packet; packing does not fill msg.ck (the parser does);
   outgoing timestamps only grow by 1 per packet unless updated (we follow the wall clock). Pairing only over a
   serial (USB) link or TCP to 127.0.0.1 (SITL); a UDP link is refused (keys never over the radio). For SITL tests

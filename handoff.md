@@ -946,12 +946,13 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
 - Committed 2026-12-11 night (local, not pushed): 34db5e603 (Core, class 22), aa20acd08 (Core #26), 6ecff7d51
   (Simple UI #26), plus this docs commit. tests.bat 419/419 before the Vehicle fix (the test build does not compile
   Vehicle.cc); Release build with all of it.
-- Not started: #10 replay protection (stream table per key, sysid, compid, link_id; persist the newest timestamp per
-  key), #22 (user: close a lost vehicle after 10 s, **only if its last state was disarmed**; later drones connect
+- #10 replay protection done 2026-12-11 night: 533805981 (per-stream check, per-drone key keeps its newest
+  timestamp per drone link id, shared key per-stream only; test runner now has its own temporary ini). tests 426/426,
+  SITL app start / restart / SITL reboot OK. Not started: #22 (user: close a lost vehicle after 10 s, **only if its last state was disarmed**; later drones connect
   like the first one; this replaces the CLAUDE.md "Known issue" about another system id after a link loss).
 - The ini (hash C11DF91E…) and security.log are restored.
 - The patch backup `aqgc-build/patches/group4-26-wip-2026-12-11.patch` is no longer needed (#26 is committed).
 - rbuild (Release) holds all of it. Keyed-SITL app test: `aqgc-build/signini.py` (test ini from
   `ini_keys26_after.ini`: scratch save folder, no UDP auto-connect; back up the ini and security.log first) and
   `sigproxy.py` (relay that logs and checks every signed frame; point the ini link to its port).
-- **Restart order:** #10, then #22, then `/code-review high d8f844676..HEAD`, then push / tag (user).
+- **Restart order:** #22, then `/code-review high d8f844676..HEAD`, then push / tag (user).
