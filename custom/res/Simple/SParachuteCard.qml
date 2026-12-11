@@ -32,9 +32,11 @@ Item {
     // Every read restarts ParameterManager's one shared 3 s answer timeout: the interval is longer than it, so retries
     // and "write failed" of other parameters still happen (review 2026-12-10 (23)). Reads go on while a write waits:
     // skipping them held the deploy control back up to ~18 s while one write retried (review 2026-12-10 (24)); when the
-    // writes end, one read at once.
+    // writes end, one read at once. Not while CHUTE_ENABLED itself is being written: the drone's answer to the read (the
+    // old value) would end that write as confirmed, with no retry and no "write failed" (review 2026-12-11 #3).
     function _reread() {
         if (!fpc.item || !pc.vehicle) return
+        if (pc.vehicle.parameterManager.parameterWritePending(-1, "CHUTE_ENABLED")) return
         fpc.item.refreshParameter(-1, "CHUTE_ENABLED")
         rereadTimer.restart()                                        // keep reads at least 5 s apart
     }

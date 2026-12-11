@@ -15,7 +15,11 @@ Item {
         property bool parachuteEnabled:   false
         property int  deploys: 0
         // SFactLoader (CHUTE_ALT_MIN) needs the parameters ready, as on a real drone with parachuteAvailable
-        property QtObject parameterManager: QtObject { property bool parametersReady: true; property bool pendingWrites: false }
+        property QtObject parameterManager: QtObject {
+            property bool parametersReady: true; property bool pendingWrites: false
+            property var  writing: []                               // names with a write waiting
+            function parameterWritePending(compId, name) { return writing.indexOf(name) >= 0 }
+        }
         function deployParachute() { deploys++ }
     }
     QtObject { id: minAlt; property var rawValue: 10; property string valueString: "10.0"; property string units: "m" }
@@ -29,7 +33,7 @@ TestCase {
     when: windowShown
 
     function init() {
-        veh.parachuteAvailable = false; veh.parachuteEnabled = false; veh.deploys = 0; veh.parameterManager.pendingWrites = false
+        veh.parachuteAvailable = false; veh.parachuteEnabled = false; veh.deploys = 0; veh.parameterManager.pendingWrites = false; veh.parameterManager.writing = []
         globals.mockParams = undefined
         spy.clear()
     }
@@ -83,6 +87,13 @@ TestCase {
         wait(1000); n = rec.names.length
         veh.parameterManager.pendingWrites = false
         tryVerify(function() { return rec.names.length > n }, 500, "read at once when the write ends")
+        // CHUTE_ENABLED itself is being written: no read (its answer would end that write as confirmed, review 2026-12-11 #3)
+        veh.parameterManager.writing = ["CHUTE_ENABLED"]; veh.parameterManager.pendingWrites = true
+        wait(50); n = rec.names.length
+        wait(5500)
+        compare(rec.names.length, n, "no read while CHUTE_ENABLED waits for its write")
+        veh.parameterManager.writing = []; veh.parameterManager.pendingWrites = false
+        tryVerify(function() { return rec.names.length > n }, 500, "read at once when it is confirmed")
         veh.parachuteEnabled = true                                  // the drone's answer: on (switch)
         verify(_find(c, "parachuteHold").visible, "deploy control once the drone says on")
         c.visible = false                                            // hidden (sheet closed): no more reads
