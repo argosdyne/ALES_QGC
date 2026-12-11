@@ -25,6 +25,11 @@ ColumnLayout {
             if (!missionItem.masterController.controllerVehicle.supportsTerrainFrame) {
                 removeModes.push(QGroundControl.AltitudeModeTerrainFrame)
             }
+            if (missionItem.masterController.controllerVehicle.apmFirmware) {
+                // Terrain Frame only for ArduPilot (Tuleap bug #24155). PX4 (no Terrain Frame) and generic
+                // MAVLink vehicles (onboard terrain support unknown) keep Calculated Above Terrain.
+                removeModes.push(QGroundControl.AltitudeModeCalcAboveTerrain)
+            }
             if (!QGroundControl.corePlugin.options.showMissionAbsoluteAltitude || !_missionItem.cameraCalc.isManualCamera) {
                 removeModes.push(QGroundControl.AltitudeModeAbsolute)
             }
