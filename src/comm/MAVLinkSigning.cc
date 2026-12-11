@@ -467,6 +467,13 @@ void MAVLinkSigning::forgetSystem(uint8_t sysid)
     // the app restarted (code review 8 #15). The paired drone is known again from its first signed packet.
     s_sysPending[sysid] = 0;
     s_boardRefused.reset(sysid);
+    // what each link learned about this id belonged to the drone that is gone: the next drone with it is shown as it
+    // is (unpaired = not protected, another tablet's key = mismatch), like the first drone (code review 10 #22)
+    for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
+        s_protectedSys[c].reset(sysid);
+        s_otherKeySys[c].reset(sysid);
+        s_dropLogged[c].reset(sysid);
+    }
     // the old shared key: another drone with this id may come next, with its own (lower) clock. A per-drone key keeps
     // its streams: the same drone's clock only grows, so its old packets stay replays.
     for (DroneKey& k : instance()->_keys) {

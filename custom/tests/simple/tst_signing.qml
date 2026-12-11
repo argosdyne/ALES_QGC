@@ -184,6 +184,26 @@ TestCase {
         signingTest.forgetSystem(1)
         verify(signingTest.feed(1, heartbeat, 7), "after its Vehicle is gone the id is free again")
     }
+    // code review 10 #22: a lost drone closed on the ground; the next drone with that id connects like the first one
+    function test_next_drone_after_forget_is_shown_as_it_is() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        verify(signingTest.feed(1, heartbeat, 7))
+        compare(signingTest.systemState(1, 1), protectedLink)
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 0), "an unpaired drone B with id 1 is taken")
+        compare(signingTest.systemState(1, 1), notProtected, "and shown not protected, not as the paired drone A")
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 9), "a drone B paired by another tablet is shown")
+        compare(signingTest.systemState(1, 1), mismatch, "as a key mismatch")
+    }
+    function test_other_key_drone_forgotten_too() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        verify(signingTest.feed(1, heartbeat, 9))
+        compare(signingTest.systemState(1, 1), mismatch)
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 7), "our paired drone with that id")
+        compare(signingTest.systemState(1, 1), protectedLink, "is not shown as the other tablet's drone")
+    }
     function test_shared_old_key_learns_boards() {
         signingTest.setKey(7); signingTest.initChannel(1)
         signingTest.feed(1, heartbeat, 7)
