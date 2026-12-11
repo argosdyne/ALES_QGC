@@ -35,6 +35,7 @@ Item {
     property var    parentToolInsets
     property var    totalToolInsets:        _totalToolInsets
     property var    mapControl
+    property var    fpvOverlay:             null    // FPV video window (FlyView), drawn above this layer
 
     property bool   _mainWindowIsMap:       mapControl.pipState.state === mapControl.pipState.fullState
     property var    _activeVehicle:         QGroundControl.multiVehicleManager.activeVehicle
@@ -210,6 +211,28 @@ Item {
 
 
         property real rightEdgeCenterInset: visible ? parent.width - x : 0
+
+        // Tuleap bug #17446: the FPV window (bottom right, drawn above this layer) covered the bottom of
+        // this panel (SD card free space). When they overlap, lift the panel to just above the FPV window,
+        // but not above the top of the layer. FlyView places this layer at (0, 0), so the coordinates match.
+        // Lift only when the FPV window covers the lower part of the centred panel: if its top is at or
+        // above the panel top (window dragged up), lifting would put the panel under it, so stay centred.
+        anchors.verticalCenterOffset: -_fpvLift
+        property real _fpvLift: {
+            if (state !== "verticalCenter" || !fpvOverlay || !fpvOverlay.visible) {
+                return 0
+            }
+            if (fpvOverlay.x >= x + width || fpvOverlay.x + fpvOverlay.width <= x) {
+                return 0
+            }
+            var centeredTop     = (_root.height - height) / 2
+            if (fpvOverlay.y <= centeredTop) {
+                return 0
+            }
+            var overlap         = centeredTop + height - (fpvOverlay.y - _toolsMargin)
+            var maxLift         = centeredTop - _toolsMargin
+            return Math.max(0, Math.min(overlap, maxLift))
+        }
 
         state:                  _verticalCenter ? "verticalCenter" : "topAnchor"
         states: [
