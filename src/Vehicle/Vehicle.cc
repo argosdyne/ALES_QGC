@@ -2926,7 +2926,17 @@ void Vehicle::_sendMessageMultipleNext()
 
         SharedLinkInterfacePtr sharedLink = vehicleLinkManager()->primaryLink().lock();
         if (sharedLink) {
-            sendMessageOnLinkThreadSafe(sharedLink.get(), _sendMessageMultipleList[_nextSendMessageMultipleIndex].message);
+            // Pack each copy again when it is sent (new sequence number and, on a signed link, a new signing
+            // timestamp, on the link that sends it). A copy packed at request time and sent up to 2.5 s later carried
+            // an older timestamp than the packets sent in between, and the copies repeated it: ArduPilot drops such
+            // packets as replays, so no data stream request reached a drone with MAVLink 2 signing (no GPS / battery).
+            mavlink_message_t msg = _sendMessageMultipleList[_nextSendMessageMultipleIndex].message;
+            const mavlink_msg_entry_t* entry = mavlink_get_msg_entry(msg.msgid);
+            if (entry) {
+                mavlink_finalize_message_chan(&msg, msg.sysid, msg.compid, sharedLink->mavlinkChannel(),
+                                              entry->min_msg_len, entry->max_msg_len, entry->crc_extra);
+            }
+            sendMessageOnLinkThreadSafe(sharedLink.get(), msg);
         }
 
         if (--_sendMessageMultipleList[_nextSendMessageMultipleIndex].retryCount <= 0) {
