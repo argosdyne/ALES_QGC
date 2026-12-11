@@ -92,6 +92,10 @@ public:
 
     bool pendingWrites(void);
 
+    /// AQGC (review 2026-12-11 #3): true while a write of this one parameter waits for the drone's answer. Read-only.
+    /// A read of the same name must wait: its PARAM_VALUE (the old value) would be taken as the write's confirmation.
+    Q_INVOKABLE bool parameterWritePending(int componentId, const QString& paramName);
+
     Vehicle* vehicle(void) { return _vehicle; }
 
     static MAV_PARAM_TYPE               factTypeToMavType(FactMetaData::ValueType_t factType);

@@ -1605,6 +1605,13 @@ QList<int> ParameterManager::componentIds(void)
     return _paramCountMap.keys();
 }
 
+bool ParameterManager::parameterWritePending(int componentId, const QString& paramName)
+{
+    componentId = _actualComponentId(componentId);
+    return _waitingWriteParamNameMap.contains(componentId)
+        && _waitingWriteParamNameMap[componentId].contains(_remapParamNameToVersion(paramName));
+}
+
 bool ParameterManager::pendingWrites(void)
 {
     for (int compId: _waitingWriteParamNameMap.keys()) {
