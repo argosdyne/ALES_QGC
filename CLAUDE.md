@@ -165,8 +165,12 @@ Reply to the user in Korean unless they write in English.
   kept as a shared key and bound to drones that sign with it; "Delete my data" deletes every key. **#27** localhost
   pairing only in a debug build or with Developer tools on; serial pairing only on the FC's own USB VID / PID.
   State: `handoff.md` "2026-12-11 evening".
-- Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
-  until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
+- Drone swap (done 2026-12-11, #22): a drone lost on every link for 10 s whose last known state is disarmed (not
+  flying) is closed (`QGCOptions::closeLostVehicleMSecs`, CustomOptions 10000; core default 0); the next drone, also with
+  another system id or the same id unpaired / with another tablet's key, connects like the first one (`forgetSystem`
+  clears the per-link signing state of that id). A drone lost while armed or flying is never closed. Simple mode keeps
+  an unsent plan without the classic "vehicle changed" popup. (Replaces the 2026-12-08 known issue "restart the app
+  after a drone swap".)
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
   that is the drone's own is an orange caution and Send stays allowed (Send gives it back unchanged). "The drone's own"
   = `SimpleGeoSource.rallyFromDrone`, decided for the rally part alone: rally read "ok", not edited (S80 Rally tab), not

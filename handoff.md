@@ -948,11 +948,11 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   Vehicle.cc); Release build with all of it.
 - #10 replay protection done 2026-12-11 night: 533805981 (per-stream check, per-drone key keeps its newest
   timestamp per drone link id, shared key per-stream only; test runner now has its own temporary ini). tests 426/426,
-  SITL app start / restart / SITL reboot OK. Not started: #22 (user: close a lost vehicle after 10 s, **only if its last state was disarmed**; later drones connect
+  SITL app start / restart / SITL reboot OK. #22 done (drone lost 10 s on the ground is closed, class 23), SITL A / B OK. (user: close a lost vehicle after 10 s, **only if its last state was disarmed**; later drones connect
   like the first one; this replaces the CLAUDE.md "Known issue" about another system id after a link loss).
 - The ini (hash C11DF91E…) and security.log are restored.
 - The patch backup `aqgc-build/patches/group4-26-wip-2026-12-11.patch` is no longer needed (#26 is committed).
 - rbuild (Release) holds all of it. Keyed-SITL app test: `aqgc-build/signini.py` (test ini from
   `ini_keys26_after.ini`: scratch save folder, no UDP auto-connect; back up the ini and security.log first) and
   `sigproxy.py` (relay that logs and checks every signed frame; point the ini link to its port).
-- **Restart order:** #22, then `/code-review high d8f844676..HEAD`, then push / tag (user).
+- **Restart order:** `/code-review high d8f844676..HEAD`, then push / tag (user). Group 4 done.

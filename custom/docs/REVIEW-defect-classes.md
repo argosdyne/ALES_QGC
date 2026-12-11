@@ -439,3 +439,24 @@ Rule: pack right before the send, or finalize a stored message again on the send
 | 2 | Command / mission / parameter retries | not affected | packed again for every send | relay capture (COMMAND_LONG timestamps increase) |
 | 3 | `mavlink_msg_to_send_buffer` sites (MAVLinkProtocol log, MultiVehicleManager heartbeat, Vehicle 2440, Payload, YS, AVIATOR, NextVision, MockLink) | not affected | packed and written at once | - |
 | 4 | `RequestMessageInfo.message`, `MAVLinkInspectorController._message`, `PayloadController._rxMsg` | not affected | received messages, never sent | - |
+
+## 23. Drone state cleared only when its Vehicle is removed, but the Vehicle is never removed
+
+Root cause: one-drone rules and per-drone state (refused second drones, signing binding / protection per link) were
+reset when the Vehicle was removed, but a Vehicle whose drone is gone was removed only when its link went away, which
+an auto-connect UDP link never does (`_autoDisconnect` false, no disconnect in the Simple UI). After a drone swap or a
+SYSID change every other drone stayed refused until the app restarted (code review 10 #22, user decision 2026-12-11:
+close a drone lost for 10 s only if its last known state is disarmed). Flight-safety: yes (the next drone cannot be
+flown; a closed drone in flight would lose its link-lost warnings, so never in flight).
+
+Search: `rg "_deleteVehiclePhase1|vehicleRemoved|forgetSystem|allLinksRemoved" src custom/src` (state reset on
+removal) and `rg "closeVehicle|_autoDisconnect" src custom` (removal paths).
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `VehicleLinkManager::_commLostCheck` | fixed | `QGCOptions::closeLostVehicleMSecs` (core default 0, CustomOptions 10 s): total loss that long, last known state not armed and not flying -> `closeVehicle()`; regained -> timer off | SITL 2026-12-11: A (ground, SYSID 1 -> 2 + reboot: drone 1 closed after 11 s, refused drone 2 connected, ready to fly); B (10 m in flight, SITL stopped: not closed after 40 s, link-lost banner kept) |
+| 2 | `MultiVehicleManager::_deleteVehiclePhase1` (`_refusedVehicleIds`, `forgetSystem`) | not affected | already runs on every close; now reached (the refused id 2 was taken after the close) | SITL A |
+| 3 | `MAVLinkSigning::forgetSystem` | fixed | also clears the per-link protected / other-key / drop-logged bits of that id: the next drone with it is shown as it is (the binding alone was cleared before, so S27 showed an unpaired drone B "Protected") | test_next_drone_after_forget_is_shown_as_it_is (failed before), test_other_key_drone_forgotten_too |
+| 4 | `PlanView` `promptForPlanUsageOnVehicleChange` (classic popup) | fixed | Simple mode keeps an unsent plan without the popup (Keep current plan); S39 checks it before sending | not UI-tested |
+| 5 | `_linkDisconnected` (serial / TCP link closed), `_autoDisconnect` (flashing), reboot `closeVehicle`, `LogReplayStatusBar`, `CustomMainToolBar` | not affected | already close the Vehicle; the last two are not reachable in the Simple UI | - |
+| 6 | Simple UI state per connection (#9225 Position Hold once, mission result S91 / S92, tether station values) | not affected | follows `activeVehicle`; a drone that connects again is a new connection (S91 needs armed -> disarmed, never on the ground close) | SITL A |
