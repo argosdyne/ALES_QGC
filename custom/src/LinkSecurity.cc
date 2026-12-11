@@ -187,7 +187,9 @@ QString LinkSecurity::pairBlock() const
                 { 0x1209, 0x5740 },     // ArduPilot ChibiOS
                 { 0x1209, 0x5741 },     // ArduPilot ChibiOS (composite / bootloader)
             };
-            if (info.hasVendorIdentifier() && info.hasProductIdentifier()) {
+            // only when the FC reports no USB ids: an FC that reports others is not this port (a ground-side ArduPilot
+            // board relaying over a radio has the ArduPilot ids too; review of the group 4 fixes)
+            if (_vehicle->firmwareBoardVendorId() == 0 && info.hasVendorIdentifier() && info.hasProductIdentifier()) {
                 for (const auto& id : kCompanyFcUsb) {
                     if (info.vendorIdentifier() == id.vid && info.productIdentifier() == id.pid) {
                         return QString();
@@ -303,7 +305,9 @@ void LinkSecurity::removeKey()
     }
     // signed with the drone's key: ArduPilot ignores an unsigned SETUP_SIGNING once it has a key
     _removeSysId = _vehicle->id();
-    _removeUnsigned = MAVLinkSigning::unsignedCount(static_cast<uint8_t>(_removeSysId));
+    _removeChan = _activeChannel();
+    _removeUnsigned = MAVLinkSigning::unsignedCount(static_cast<uint8_t>(_removeChan), static_cast<uint8_t>(_removeSysId));
+    _removeSigned = MAVLinkSigning::signedCount(static_cast<uint8_t>(_removeSysId));
     _removeTicks = 0;
     _sendSetupSigning(QByteArray(32, '\0'), 0);
     _setResult(QString());
@@ -318,7 +322,15 @@ void LinkSecurity::_removeTick()
 {
     MAVLinkSigning* signing = MAVLinkSigning::instance();
     _removeTicks++;
-    if (MAVLinkSigning::unsignedCount(static_cast<uint8_t>(_removeSysId)) - _removeUnsigned >= 2) {
+    // Unsigned packets count only on the link the zero key went out on (the USB cable), and only after the drone's
+    // last signed packet: a drone that still signs keeps its key, whatever unsigned packets in its name arrive
+    // elsewhere (they can be forged; review of the group 4 fixes).
+    const int unsignedNow = MAVLinkSigning::unsignedCount(static_cast<uint8_t>(_removeChan), static_cast<uint8_t>(_removeSysId));
+    const int signedNow = MAVLinkSigning::signedCount(static_cast<uint8_t>(_removeSysId));
+    if (signedNow != _removeSigned) {
+        _removeSigned = signedNow;
+        _removeUnsigned = unsignedNow;
+    } else if (unsignedNow - _removeUnsigned >= 2) {
         _removeTimer.stop();
         // only this drone's key: the other paired drones keep theirs (code review 10 #26)
         signing->removeSystemKey(static_cast<uint8_t>(_removeSysId));
@@ -340,7 +352,7 @@ void LinkSecurity::_removeTick()
 
 void LinkSecurity::forgetLocalKey()
 {
-    if (!hasKey()) {
+    if (!MAVLinkSigning::instance()->hasStoredKeys()) {     // also keys this PC cannot read
         return;
     }
     // Never while a drone is armed: without the key every later command goes out unsigned and the paired drone

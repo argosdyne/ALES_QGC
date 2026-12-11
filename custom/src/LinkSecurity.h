@@ -93,7 +93,9 @@ private:
     bool                _hadKey = false;    // a key change (else a first key)
     QTimer              _removeTimer;       // removeKey: waits for unsigned packets from the drone
     int                 _removeSysId = 0;
-    int                 _removeUnsigned = 0;    // MAVLinkSigning::unsignedCount at the send
+    int                 _removeChan = -1;       // the link the zero key went out on
+    int                 _removeUnsigned = 0;    // MAVLinkSigning::unsignedCount on that link since the last signed packet
+    int                 _removeSigned = 0;      // MAVLinkSigning::signedCount at the last tick
     int                 _removeTicks = 0;
     QPointer<Fact>      _developerTools;
 };
