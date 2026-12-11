@@ -68,8 +68,7 @@ SSheet {
     // in "Parameter write failed" while the drone is unplugged. When the link is back, the drone's boot clock tells a
     // restart from a radio gap: no restart = the drone never got the Start, so it is asked for the value and sent again.
     property bool   _startLost: false   // a waiting Start was cancelled at a link loss
-    property double _bootAtLoss: 0      // the drone's boot clock (ms) when the link went
-    property double _lossAt: 0          // app clock (ms) when the link went
+    property int    _restartsAtLoss: -1 // Vehicle.onboardRestartCount when the link went (-1: no boot clock then, unknown)
     property bool   _awaitBoot: false   // link back: waiting for the drone's boot clock
     property bool   _awaitResend: false // no restart: waiting for the value before sending the Start again
     function _dropStaleStart() {
@@ -90,8 +89,7 @@ SSheet {
                 // a second loss while the Start is still lost (resend not yet confirmed) keeps the first loss's clocks (review (32) #2)
                 if (esc.phase >= 1 && esc.phase <= 3 && esc._dropStaleStart() && !esc._startLost) {
                     esc._startLost = true
-                    esc._bootAtLoss = esc._veh.onboardBootTimeMs
-                    esc._lossAt = Date.now()
+                    esc._restartsAtLoss = esc._veh.onboardBootTimeMs > 0 ? esc._veh.onboardRestartCount : -1
                 }
                 esc._awaitBoot = false; esc._awaitResend = false
                 if (esc.phase === 1) esc.phase = 2        // UDP: the Vehicle stays, the link goes quiet
@@ -108,9 +106,10 @@ SSheet {
         target: esc._awaitBoot ? esc._veh : null
         function onOnboardBootTimeMsChanged(bootMs) {
             esc._awaitBoot = false
-            // Not restarted only if the drone's clock ran on for the whole gap (review (32) #1): a restarted drone's clock is
-            // at most the gap plus the 3.5-4.5 s it takes to see the loss, far below that unless it had been up only seconds.
-            const notRestarted = esc._bootAtLoss > 0 && bootMs >= esc._bootAtLoss + (Date.now() - esc._lossAt) - 1000
+            // Not restarted only if the drone's boot clock ran on for the whole gap (reviews (32) #1, (33)): the core counts a
+            // restart when the clock is behind the last one plus the time passed, measured on a monotonic clock.
+            // (The first ATTITUDE after the gap has just updated the count: Vehicle emits the count before the boot clock.)
+            const notRestarted = esc._restartsAtLoss >= 0 && esc._veh.onboardRestartCount === esc._restartsAtLoss
             if (!notRestarted || esc._startConfirmed || esc.phase !== 2) esc._startLost = false
             if (notRestarted && !esc._startConfirmed && esc.phase === 2 && esc.fact) {
                 // the drone did not restart: back to "unplug", ask for its value, send the Start again if it is not 3
