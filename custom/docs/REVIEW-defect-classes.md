@@ -413,3 +413,23 @@ Search: `rg "signatureMatches|s_sysKey|s_chanKey|setKey\(|keyBytes\(" src/comm c
 | 6 | Channel 0 (plain `mavlink_msg_*_encode`) | fixed | signs with the last drone's key that signed on a link | test_drone_clock_ahead_raises_channel0 |
 | 7 | S67 Delete my data / settings reset | not affected | removes every key / keeps the `MAVLinkSigning/` group (array keys included) | - |
 | 8 | Pairing while the drone keeps another app's key | fixed | its telemetry stays visible while the pairing waits | test_pairing_a_drone_with_another_apps_key |
+
+## 22. A packet signed when it was queued, not when it was sent
+
+Root cause: a message was packed (and so signed: sequence number, signing timestamp, link id) when it was queued and
+sent later or several times. On a signed link the copy is older than the packets sent in between, and every repeat has
+the same timestamp: ArduPilot drops both as replays. Found on SITL 2026-12-11: `Vehicle::sendMessageMultiple` (data
+stream requests) never reached a keyed drone, so the fly screen had no GPS / battery. Flight-safety: yes (no telemetry
+from a signed drone).
+
+Search: `rg "mavlink_message_t\s+\w+;" src custom/src --glob "*.h"` (stored outgoing messages), and
+`rg "mavlink_msg_to_send_buffer|sendMessageOnLink" src custom/src` for a pack far from its send.
+Rule: pack right before the send, or finalize a stored message again on the sending link's channel
+(`mavlink_get_msg_entry` + `mavlink_finalize_message_chan`).
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `Vehicle::_sendMessageMultipleNext` (REQUEST_DATA_STREAM x 5, 500 ms apart) | fixed (34db5e603) | each copy is finalized again on the primary link's channel | SITL relay capture `aqgc-build/sigproxy.py`: 62 non-increasing timestamps before, 0 after |
+| 2 | Command / mission / parameter retries | not affected | packed again for every send | relay capture (COMMAND_LONG timestamps increase) |
+| 3 | `mavlink_msg_to_send_buffer` sites (MAVLinkProtocol log, MultiVehicleManager heartbeat, Vehicle 2440, Payload, YS, AVIATOR, NextVision, MockLink) | not affected | packed and written at once | - |
+| 4 | `RequestMessageInfo.message`, `MAVLinkInspectorController._message`, `PayloadController._rxMsg` | not affected | received messages, never sent | - |

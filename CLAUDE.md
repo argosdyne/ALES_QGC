@@ -158,6 +158,13 @@ Reply to the user in Korean unless they write in English.
   after that (reviews (18)-(21)); known limit (user 2026-12-10): HEARTBEAT has no timestamp, so a radio backlog longer
   than 1.5 s cannot be told apart. Review of this race closed here (2026-12-10). Brake / Follow are not in
   vehicle.flightModes (APM plugin: not settable), but the plugin can send them.
+- Round-10 group 4 decisions (user 2026-12-11): **#22** a drone that has been link-lost for 10 s is closed **only if its
+  last known state was disarmed** (never in flight); every drone after that connects like the first one (replaces the
+  known issue below once done). **#26** one MAVLink signing key per drone (option 나), kept per board id hash; S66 shows
+  the active drone's fingerprint / date; pairing only after AUTOPILOT_VERSION gave the board id; the old single key is
+  kept as a shared key and bound to drones that sign with it; "Delete my data" deletes every key. **#27** localhost
+  pairing only in a debug build or with Developer tools on; serial pairing only on the FC's own USB VID / PID.
+  State: `handoff.md` "2026-12-11 evening".
 - Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
   until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
@@ -509,6 +516,10 @@ Reply to the user in Korean unless they write in English.
 - SITL helpers: the app's GCS heartbeat (system 255) is forwarded on TCP 5762 — a pymavlink script must lock onto the
   vehicle heartbeat, or it uses ArduPlane mode numbers (RTL 11 = Copter DRIFT, GUIDED 15 = AUTOTUNE). `sitl.py` does now.
   ArduPilot battery failsafe stays latched until reboot (blocks every later arm in a test run).
+  Signed pymavlink helpers: run them with `MAVLINK20=1` (pymavlink 2.4.50 drops the signing setup when it switches a
+  connection to MAVLink 2, so the first connection of a process sends unsigned). A drone keyed with SETUP_SIGNING sets
+  its signing clock to initial_timestamp + 60 s. Relay that logs / checks signed frames app <-> SITL:
+  `aqgc-build/sigproxy.py` (found 2026-12-11: queued copies signed at queue time = replays, class 22).
 
 ## Next steps (agreed order)
 

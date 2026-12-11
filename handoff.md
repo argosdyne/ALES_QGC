@@ -928,3 +928,30 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
 ```
 새 PC라면 그 전에: `git fetch && git checkout feature/simple-ui-v1.2 && git pull`, 도구 묶음
 `aqgc-claude-code-handoff_2026-12-05b.zip`을 `C:\Users\<사용자>\`에 풀기, WSL에 `~/APM-Z01.08` 빌드(`build_z0108.sh`).
+
+## 2026-12-11 evening: round-10 group 4 (signing and drone identity), stopped here
+
+- Done and committed: #27 (ab82c11f8 .tlog without SETUP_SIGNING; 76d1bc937 pairing only over the FC's own USB port,
+  localhost only in debug builds / Developer tools). #7 #8 #9 #23 were already fixed in b69d06159.
+- #26 per-drone keys (user option 나): implemented, committed 2026-12-11 night (aa20acd08 + 6ecff7d51: src/comm/MAVLinkSigning.*,
+  LinkManager.cc comment, custom/src/LinkSecurity.*, SimpleLinkSecurity.qml, 7 .ts files, tests; docs class 21 in
+  REVIEW-defect-classes.md, TASK-security step 1). Tests 419/419. SITL: the old single key is migrated to a shared
+  key, the drone is protected and its board is recorded; the app signs with that key (tlog checked).
+  **Resolved 2026-12-11 night:** the keyed-SITL "no GPS / battery" was two things, neither the SITL:
+  (1) pymavlink 2.4.50 drops the signing setup when it switches a connection to MAVLink 2, so the first connection
+  of a new process sends unsigned (cmdtest.py failed, signtest.py's later steps worked): run helpers with
+  `MAVLINK20=1`. (2) Core bug: `Vehicle::sendMessageMultiple` sent copies packed earlier, ArduPilot dropped them as
+  replays, so no data stream request arrived. Fixed in 34db5e603 (class 22); relay capture (`aqgc-build/sigproxy.py`)
+  0 replays, fly screen with battery / GPS / Position Hold.
+- Committed 2026-12-11 night (local, not pushed): 34db5e603 (Core, class 22), aa20acd08 (Core #26), 6ecff7d51
+  (Simple UI #26), plus this docs commit. tests.bat 419/419 before the Vehicle fix (the test build does not compile
+  Vehicle.cc); Release build with all of it.
+- Not started: #10 replay protection (stream table per key, sysid, compid, link_id; persist the newest timestamp per
+  key), #22 (user: close a lost vehicle after 10 s, **only if its last state was disarmed**; later drones connect
+  like the first one; this replaces the CLAUDE.md "Known issue" about another system id after a link loss).
+- The ini (hash C11DF91E…) and security.log are restored.
+- The patch backup `aqgc-build/patches/group4-26-wip-2026-12-11.patch` is no longer needed (#26 is committed).
+- rbuild (Release) holds all of it. Keyed-SITL app test: `aqgc-build/signini.py` (test ini from
+  `ini_keys26_after.ini`: scratch save folder, no UDP auto-connect; back up the ini and security.log first) and
+  `sigproxy.py` (relay that logs and checks every signed frame; point the ini link to its port).
+- **Restart order:** #10, then #22, then `/code-review high d8f844676..HEAD`, then push / tag (user).
