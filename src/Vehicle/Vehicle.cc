@@ -3561,17 +3561,45 @@ void Vehicle::emergencyStop()
 // emergencyStopState the Simple UI shows (no modal "did not respond" box: the screen says it).
 void Vehicle::_sendEmergencyStop(MAV_CMD command, float param1, float param2)
 {
+    // The newest stop is the one that counts (review 2026-12-11 (26) #2, #4): another kind still waiting (aux 31 from the
+    // gamepad, then S118's force disarm) is replaced, and the silent entries of earlier stops of this command go, so they
+    // cannot take this stop's own answers (a late answer of an earlier, identical stop is a fine answer for this one).
+    for (int i = _mavCommandList.count() - 1; i >= 0; i--) {
+        const MavCommandListEntry_t& entry = _mavCommandList[i];
+        if (!_isEmergencyStopEntry(entry) || entry.targetCompId != _defaultComponentId) {
+            continue;
+        }
+        if (entry.superseded) {
+            if (entry.command == command) {
+                _mavCommandList.removeAt(i);
+            }
+        } else if (entry.command != command) {
+            _clearPendingMavCommand(_defaultComponentId, entry.command);
+        }
+    }
+
     _emergencyStopTimer.start();
     _setEmergencyStopState(EmergencyStopSending);
     const MavCmdAckHandlerInfo_t handlerInfo = { &Vehicle::_emergencyStopResultHandler, this, nullptr, nullptr };
     sendMavCommandWithHandler(&handlerInfo, _defaultComponentId, command, param1, param2);
-    if (_emergencyStopState == EmergencyStopSending && _findMavCommandListEntryIndex(_defaultComponentId, command) < 0) {
-        // not queued (no link to send it on): nothing will answer
-        _setEmergencyStopState(_armed ? EmergencyStopNoAnswer : EmergencyStopStopped);
+    const int index = _findMavCommandListEntryIndex(_defaultComponentId, command);
+    if (index < 0) {
+        if (_emergencyStopState == EmergencyStopSending) {
+            // not queued (no link to send it on): nothing will answer
+            _setEmergencyStopState(_armed ? EmergencyStopNoAnswer : EmergencyStopStopped);
+        }
         return;
     }
-    // Resent by its own 1 s timer (review 2026-12-11 #1): the shared 500 ms check never restarts an entry's clock, so
-    // with a short ACK timeout it resent every 500 ms and gave up after ~3 s. Sent at 0, 1, 2, 3, 4 s; "no answer" at 5 s.
+    // Only this path, never another sender of the same command (custom action, QML sendCommand: review (26) #3), and
+    // not on a high-latency link, which keeps its one try and long answer time (review (26) #1): resent by its own
+    // 1 s timer, since the shared 500 ms check never restarts an entry's clock (review (25) #1). Sent at 0-4 s,
+    // "no answer" at 5 s; bounded, so it cannot reach the drone long after the pilot saw "no answer".
+    SharedLinkInterfacePtr sharedLink = vehicleLinkManager()->primaryLink().lock();
+    if (sharedLink && sharedLink->linkConfiguration()->isHighLatency()) {
+        return;
+    }
+    _mavCommandList[index].maxTries        = _emergencyStopMaxTries;
+    _mavCommandList[index].ackTimeoutMSecs = 60 * 60 * 1000;     // resent by _emergencyStopResendTimer only
     connect(&_emergencyStopResendTimer, &QTimer::timeout, this, &Vehicle::_emergencyStopResend, Qt::UniqueConnection);
     _emergencyStopResendTimer.setInterval(_emergencyStopResendMSecs);
     _emergencyStopResendTimer.start();
@@ -3579,13 +3607,18 @@ void Vehicle::_sendEmergencyStop(MAV_CMD command, float param1, float param2)
 
 void Vehicle::_emergencyStopResend()
 {
-    for (int i = 0; i < _mavCommandList.count(); i++) {
-        if (!_mavCommandList[i].superseded && _isEmergencyStopEntry(_mavCommandList[i])) {
+    // every live stop this timer drives (5 tries); backwards: a give-up removes its entry
+    bool any = false;
+    for (int i = _mavCommandList.count() - 1; i >= 0; i--) {
+        const MavCommandListEntry_t& entry = _mavCommandList[i];
+        if (!entry.superseded && _isEmergencyStopEntry(entry) && entry.maxTries == _emergencyStopMaxTries) {
+            any = true;
             _sendMavCommandFromList(i);     // resends, or gives up after its 5 tries ("no answer")
-            return;
         }
     }
-    _emergencyStopResendTimer.stop();       // answered, given up or replaced
+    if (!any) {
+        _emergencyStopResendTimer.stop();   // answered, given up or replaced
+    }
 }
 
 // An emergency stop sent n times can be answered n times, and an ACK carries only (component, command): a silent entry
@@ -3972,13 +4005,6 @@ void Vehicle::_sendMavCommandWorker(
     entry.rgParam7          = param7;
     entry.maxTries          = _sendMavCommandShouldRetry(command) ? _mavCommandMaxRetryCount : 1;
     entry.ackTimeoutMSecs   = sharedLink->linkConfiguration()->isHighLatency() ? _mavCommandAckTimeoutMSecsHighLatency : _mavCommandAckTimeoutMSecs;
-    if (_isEmergencyStopEntry(entry) && !sharedLink->linkConfiguration()->isHighLatency()) {
-        // AQGC (round 10 backlog #0, user 2026-12-11): the one exception to "never retry an arm / disarm": an emergency
-        // stop is sent again every second for at most 5 s, so one lost packet does not leave the motors running.
-        // Bounded, so it cannot reach the drone long after the pilot saw "no answer".
-        entry.maxTries        = _emergencyStopMaxTries;
-        entry.ackTimeoutMSecs = 60 * 60 * 1000;     // resent by _emergencyStopResendTimer only, never by the 500 ms check
-    }
     entry.elapsedTimer.start();
 
     _mavCommandList.append(entry);
