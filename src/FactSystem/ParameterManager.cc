@@ -420,20 +420,6 @@ void ParameterManager::_handleParamValue(int componentId, QString parameterName,
         qCDebug(ParameterManagerVerbose1Log) << _logVehiclePrefix(componentId) << "Unrequested param update" << parameterName;
     }
 
-    // AQGC (review 2026-12-11 (26) #5): a write of this name waits, and the value is not the one written: it is the
-    // answer to an earlier read (or a stream update) sent before the write reached the drone, not the write's answer.
-    // Taken as the confirmation, it ended a lost write with the old value (no retry, no "write failed") and put the
-    // old value back in the Fact. The write keeps waiting: the drone's echo of the new value confirms it; otherwise its
-    // retries and "write failed" run as usual. Real bug fix, both modes.
-    if (_waitingWriteParamNameMap[componentId].contains(parameterName)
-            && _mapCompId2FactMap.contains(componentId) && _mapCompId2FactMap[componentId].contains(parameterName)
-            && !_sameParamValue(_mapCompId2FactMap[componentId][parameterName]->rawValue(), parameterValue)) {
-        qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "Value of" << parameterName
-                                     << "while its write waits is not the written one: not taken as the write's answer";
-        _waitingReadParamNameMap[componentId].remove(parameterName);
-        return;
-    }
-
     // Remove this parameter from the waiting lists
     if (_waitingReadParamIndexMap[componentId].contains(parameterIndex)) {
         _waitingReadParamIndexMap[componentId].remove(parameterIndex);
@@ -546,6 +532,13 @@ void ParameterManager::_factRawValueUpdateWorker(int componentId, const QString&
             _waitingWriteParamBatchCount++;
         }
         _waitingWriteParamNameMap[componentId][name] = 0; // Add new entry and set retry count
+        // AQGC (review 2026-12-11 (26) #5, (27), user option A): a read of this name still waiting (and its retries)
+        // would be answered with the old value, which this write would take as its confirmation (no retry, no "write
+        // failed", old value back in the Fact). The write's own answer carries the value, so the read is not needed.
+        // Left: a read already on its way when the write starts (one round trip).
+        if (_waitingReadParamNameMap.contains(componentId)) {
+            _waitingReadParamNameMap[componentId].remove(name);
+        }
         _updateProgressBar();
         _waitingParamTimeoutTimer.start();
         _saveRequired = true;
@@ -1617,14 +1610,6 @@ void ParameterManager::_setLoadProgress(double loadProgress)
 QList<int> ParameterManager::componentIds(void)
 {
     return _paramCountMap.keys();
-}
-
-bool ParameterManager::_sameParamValue(const QVariant& written, const QVariant& received)
-{
-    // PARAM_VALUE carries every value as a float32: compare at that precision
-    const float a = static_cast<float>(written.toDouble());
-    const float b = static_cast<float>(received.toDouble());
-    return a == b || qFuzzyCompare(a, b);
 }
 
 bool ParameterManager::parameterWritePending(int componentId, const QString& paramName)

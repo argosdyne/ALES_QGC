@@ -96,10 +96,6 @@ public:
     /// A read of the same name must wait: its PARAM_VALUE (the old value) would be taken as the write's confirmation.
     Q_INVOKABLE bool parameterWritePending(int componentId, const QString& paramName);
 
-private:
-    static bool _sameParamValue(const QVariant& written, const QVariant& received);
-public:
-
     Vehicle* vehicle(void) { return _vehicle; }
 
     static MAV_PARAM_TYPE               factTypeToMavType(FactMetaData::ValueType_t factType);
