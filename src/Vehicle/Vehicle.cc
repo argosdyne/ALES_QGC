@@ -3571,6 +3571,8 @@ void Vehicle::_sendEmergencyStop(MAV_CMD command, float param1, float param2)
         }
         if (entry.superseded) {
             if (entry.command == command) {
+                // its late ACKs still come: they go to this stop, then to its silent entry (review (27) #4)
+                _emergencyStopCarryAcks[command] += entry.absorbAcks;
                 _mavCommandList.removeAt(i);
             }
         } else if (entry.command != command) {
@@ -3626,6 +3628,7 @@ void Vehicle::_emergencyStopResend()
 // as its own answer (review 2026-12-11 #2). Kept 3 s; a newer command answered in that time ends as "no answer".
 void Vehicle::_keepEmergencyStopAckAbsorber(MavCommandListEntry_t entry, int acks)
 {
+    acks += _emergencyStopCarryAcks.take(entry.command);    // late ACKs of earlier stops of this command (review (27) #4)
     if (acks <= 0) {
         return;
     }
@@ -3718,6 +3721,7 @@ void Vehicle::_clearPendingMavCommand(int targetCompId, MAV_CMD command)
     entry.maxTries       = entry.tryCount;      // never sent again
     entry.absorbAcks     = qMax(1, entry.tryCount); // each of its sends may still be answered (review 2026-12-11 #2)
     if (_isEmergencyStopEntry(entry)) {
+        entry.absorbAcks += _emergencyStopCarryAcks.take(entry.command);   // and those of earlier stops (review (27) #4)
         entry.ackTimeoutMSecs = _emergencyStopAbsorbMSecs;  // its own timeout is "never" (resent by its own timer)
     }
     entry.elapsedTimer.restart();

@@ -1426,6 +1426,7 @@ private:
     int     _emergencyStopState = EmergencyStopIdle;
     QElapsedTimer _emergencyStopTimer;      ///< since the last emergency stop was sent
     QTimer        _emergencyStopResendTimer;///< resends the waiting emergency stop every second (review 2026-12-11 #1)
+    QHash<int, int> _emergencyStopCarryAcks;///< per command: late ACKs of removed silent entries, still to be taken (review (27) #4)
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE
