@@ -1528,7 +1528,15 @@ void Vehicle::_handleAttitude(mavlink_message_t& message)
     mavlink_msg_attitude_decode(&message, &attitude);
 
     // AQGC: read-only boot clock for the Simple UI (tell a restarted drone from a radio gap); no behaviour change
+    if (_onboardBootClock.isValid() && _onboardBootTimeMs > 0
+            && attitude.time_boot_ms + 1000.0 < _onboardBootTimeMs + _onboardBootClock.elapsed()) {
+        _onboardRestartCount++;
+        qCDebug(VehicleLog) << "Flight controller restarted: boot clock" << attitude.time_boot_ms << "was" << _onboardBootTimeMs
+                            << "+" << _onboardBootClock.elapsed() << "ms, count" << _onboardRestartCount;
+        emit onboardRestartCountChanged(_onboardRestartCount);
+    }
     _onboardBootTimeMs = attitude.time_boot_ms;
+    _onboardBootClock.start();
     emit onboardBootTimeMsChanged(_onboardBootTimeMs);
 
     if (_receivingAttitudeQuaternion) {
