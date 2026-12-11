@@ -280,6 +280,9 @@
 >   #1 S83 ESC 보정: Start(3) 쓰기가 응답 전에 드론이 꺼지면, 재시도가 다시 켜진 드론에 3을 써서 "보정 안 됨" 오판·다음 시동 보정 →
 >   링크가 끊겨 phase 2로 갈 때와 phase 3 확인 전에 대기 중인 ESC_CALIBRATION 쓰기를 취소. tests 411/411, static 0 실패, Release 빌드, 앱 경고 0.
 >   미확인: SITL 재부팅 흐름(ESC 보정은 실제 배터리 재연결이 필요).
+> - **리뷰 30 `/code-review high ca1e9af6d..HEAD` (2026-12-11) = important 1 → 수정(로컬, push 전).** phase 1의 짧은 무선 끊김에도 Start 쓰기를
+>   취소해 보정이 설정되지 않음 → 링크가 돌아올 때, 끊김이 5 s 이상(배터리 재연결: 빼고 5 s + 부팅)일 때만 취소. 짧은 끊김은 재시도가 3을 전달.
+>   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: 실제 기체.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
