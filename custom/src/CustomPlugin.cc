@@ -118,6 +118,13 @@ bool CustomOptions::multiVehicleEnabled(void) const
     return false;
 }
 
+// One drone at a time: a drone lost on the ground (powered off, swapped) is closed after 10 s, so the next drone
+// connects like the first one. Never one that was armed or flying (user 2026-12-11, code review 10 #22).
+int CustomOptions::closeLostVehicleMSecs(void) const
+{
+    return 10000;
+}
+
 CustomPlugin::CustomPlugin(QGCApplication *app, QGCToolbox* toolbox)
     : QGCCorePlugin(app, toolbox)
 {

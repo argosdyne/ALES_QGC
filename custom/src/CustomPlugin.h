@@ -61,6 +61,7 @@ public:
     bool                    wifiReliableForCalibration  (void) const final;
     bool                    showFirmwareUpgrade         (void) const final;
     bool                    multiVehicleEnabled         (void) const final;
+    int                     closeLostVehicleMSecs       (void) const final;
     QGCFlyViewOptions*      flyViewOptions(void) final;
 
 private:

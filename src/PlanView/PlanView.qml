@@ -205,6 +205,15 @@ Item {
         }
 
         onPromptForPlanUsageOnVehicleChange: {
+            // AQGC Simple UI: an unsent plan is kept, without the classic popup, when the drone goes away (a drone lost on
+            // the ground is now closed after 10 s, code review 10 #22) or another drone connects ("Keep current plan").
+            // The S39 check runs before it is sent.
+            if (simpleMode) {
+                if (!_planMasterController.managerVehicle.isOfflineEditingVehicle) {
+                    _planMasterController.dirty = true
+                }
+                return
+            }
             if (!_promptForPlanUsageShowing) {
                 _promptForPlanUsageShowing = true
                 promptForPlanUsageOnVehicleChangePopupComponent.createObject(mainWindow).open()
