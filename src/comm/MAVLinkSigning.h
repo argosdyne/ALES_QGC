@@ -39,6 +39,7 @@
 #include <QStringList>
 #include <QList>
 #include <QHash>
+#include <QVariantMap>
 
 #include <bitset>
 
@@ -66,6 +67,8 @@ public:
     static State channelState   (uint8_t chan);
     static State systemState    (uint8_t chan, uint8_t sysid);              ///< one drone on the channel
     static void forgetSystem    (uint8_t sysid);                            ///< its Vehicle is gone: another drone may use the id
+    static void vehicleAdded    (uint8_t sysid);                            ///< a Vehicle was made for it (forgetSystem ends it)
+    static int  unsignedCount   (uint8_t sysid);                            ///< unsigned packets its autopilot sent (key removal check)
     static uint64_t channelTimestamp(uint8_t chan);                          ///< next outgoing signing timestamp (tests)
 
     // Keys (one per drone)
@@ -103,6 +106,9 @@ public:
     void        finishPairing   (uint8_t sysid, int keyId);
     /// The drone did not take the new key: delete it; the channel signs with the old key again
     void        cancelPairing   (uint8_t chan, uint8_t sysid, int keyId);
+    /// A first key the drone did not confirm in time: kept (not bound, not pending). The drone may have stored it
+    /// (answer lost, cable pulled); its next signed packet binds it. Deleting it would lock the drone out for good.
+    void        abandonPairing  (uint8_t sysid, int keyId);
     /// The drone's key was removed on the drone: delete it here (a shared key only forgets this board)
     void        removeSystemKey (uint8_t sysid);
     /// Replace every key with one shared key (unit tests, and the old single-key behaviour)
@@ -135,6 +141,7 @@ private:
         QStringList boards;     ///< board id hashes of the drone(s) that use it
         bool        shared = false;
         QHash<quint32, quint64> streams;    ///< this session: newest timestamp per stream (sysid << 16 | compid << 8 | link id)
+        QHash<quint32, quint64> chanStreams;    ///< the same per app channel (stream | channel << 24)
         QHash<int, quint64>     newest;     ///< per-drone key: newest timestamp per drone link id (saved)
         int                     stored = -1;    ///< its index in the saved "drones" array (-1 = not saved yet)
     };
@@ -148,7 +155,7 @@ private:
     const DroneKey* _find(int keyId) const;
     static int  _matchingKey(const mavlink_message_t& msg);
     /// false = a replay of a signed packet (its stream's timestamp did not grow, or older than the drone's newest)
-    static bool _freshStream(int keyId, const mavlink_message_t& msg);
+    static bool _freshStream(uint8_t chan, int keyId, const mavlink_message_t& msg);
     static void _bindSystem (uint8_t sysid, int keyId);
     static void _useKeyOnChannel(uint8_t chan, int keyId);
     void _applyToAllChannels();
@@ -156,5 +163,6 @@ private:
     static void _markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sysid);
 
     QList<DroneKey> _keys;
+    QList<QVariantMap> _unreadable;     ///< saved drone keys this PC could not read: written back as they were
     int             _nextId = 1;
 };

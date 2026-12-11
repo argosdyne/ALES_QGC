@@ -17,6 +17,7 @@ TestCase {
         signingTest.removeKey()
         signingTest.resetFeedClock()
         for (var c = 1; c <= 3; c++) signingTest.clearChannel(c)
+        for (var s = 1; s <= 3; s++) signingTest.forgetSystem(s)
     }
     function cleanupTestCase() { init() }
 
@@ -182,7 +183,9 @@ TestCase {
         verify(!signingTest.feed(1, heartbeat, 0), "and its unsigned packets")
         compare(signingTest.systemState(1, 1), mismatch)
         signingTest.forgetSystem(1)
-        verify(signingTest.feed(1, heartbeat, 7), "after its Vehicle is gone the id is free again")
+        verify(!signingTest.feed(1, heartbeat, 7), "after its Vehicle is gone the copied key stays refused")
+        compare(signingTest.systemKey(1), "", "and is not bound again")
+        verify(signingTest.feed(1, heartbeat, 0), "another (unpaired) drone with the id is taken")
     }
     // code review 10 #22: a lost drone closed on the ground; the next drone with that id connects like the first one
     function test_next_drone_after_forget_is_shown_as_it_is() {
@@ -203,6 +206,56 @@ TestCase {
         signingTest.forgetSystem(1)
         verify(signingTest.feed(1, heartbeat, 7), "our paired drone with that id")
         compare(signingTest.systemState(1, 1), protectedLink, "is not shown as the other tablet's drone")
+    }
+    // review of #26: a first key the drone did not confirm in time is kept: it may have stored it
+    function test_first_key_kept_when_not_confirmed() {
+        signingTest.initChannel(1)
+        var n = signingTest.beginPairing(1, 1, 7, "boardA")
+        signingTest.abandonPairing(1, n)
+        compare(signingTest.keyCount(), 1, "the new key is kept")
+        compare(signingTest.systemKey(1), "", "not bound yet")
+        verify(signingTest.feed(1, heartbeat, 7), "the drone signs with it later")
+        compare(signingTest.systemKey(1), signingTest.fingerprintOf(7), "and it is bound")
+        compare(signingTest.systemState(1, 1), protectedLink)
+    }
+    // review of #26: a refused second paired drone does not move the link to its key
+    function test_other_paired_drone_does_not_switch_key() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 2, 8, "boardB")
+        verify(signingTest.feed(1, heartbeat, 8, 0, 2))
+        signingTest.forgetSystem(2)
+        signingTest.beginPairing(1, 1, 7, "boardA")
+        verify(signingTest.feed(1, heartbeat, 7))
+        signingTest.vehicleAdded(1)
+        compare(signingTest.channelSignsWith(1), 7)
+        verify(signingTest.feed(1, heartbeat, 8, 0, 2), "drone B (refused second vehicle) is still read")
+        compare(signingTest.channelSignsWith(1), 7, "the link keeps signing with the flown drone's key")
+        compare(signingTest.channelSignsWith(0), 7, "and channel 0 too")
+    }
+    // review of #26: the key is deleted here only once the drone sends unsigned (it took the zero key)
+    function test_unsigned_packets_counted() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        verify(signingTest.feed(1, heartbeat, 7))
+        var n = signingTest.unsignedCount(1)
+        verify(signingTest.feed(1, heartbeat, 7))
+        compare(signingTest.unsignedCount(1), n, "signed packets do not count")
+        signingTest.feed(1, radioStatus, 0)
+        compare(signingTest.unsignedCount(1), n, "radio packets do not count")
+        signingTest.feed(1, heartbeat, 0)
+        compare(signingTest.unsignedCount(1), n + 1, "the autopilot sends unsigned")
+    }
+    // review of #26: a saved key this PC cannot read is not deleted by a save
+    function test_unreadable_key_kept() {
+        signingTest.setKey(7)
+        signingTest.addUnreadableStoredKey()
+        compare(signingTest.storedDroneCount(), 2)
+        signingTest.reloadKeys()
+        compare(signingTest.keyCount(), 1, "only the readable key is used")
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 8, "boardA")      // saves the keys
+        compare(signingTest.storedDroneCount(), 3, "the unreadable key is written back")
+        signingTest.removeKey()
+        compare(signingTest.storedDroneCount(), 0, "Delete my data deletes it too")
     }
     function test_shared_old_key_learns_boards() {
         signingTest.setKey(7); signingTest.initChannel(1)
@@ -243,7 +296,18 @@ TestCase {
         signingTest.setKey(7); signingTest.initChannel(1); signingTest.initChannel(2)
         var t = signingTest.timestampNow()
         verify(signingTest.feedAt(1, heartbeat, 7, t))
-        verify(!signingTest.feedAt(2, heartbeat, 7, t), "replayed into another app link")
+        verify(!signingTest.feedAt(2, heartbeat, 7, t - 6 * 1e5), "a packet 6 s older replayed into another app link")
+        verify(!signingTest.feedAt(1, heartbeat, 7, t), "the same packet again on its own link")
+    }
+    function test_copy_on_another_link_taken() {
+        // the UDP bridge sends the drone's stream to the local radio and to LTE: the slower copy is not a replay
+        signingTest.setKey(7); signingTest.initChannel(1); signingTest.initChannel(2)
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t))
+        verify(signingTest.feedAt(1, heartbeat, 7, t + 100000))
+        verify(signingTest.feedAt(2, heartbeat, 7, t), "the slower copy on the second link")
+        verify(signingTest.feedAt(2, heartbeat, 7, t + 100000), "and the next one")
+        verify(!signingTest.feedAt(2, heartbeat, 7, t + 100000), "a repeat on that link is still a replay")
     }
     function test_streams_are_separate() {
         signingTest.setKey(7); signingTest.initChannel(1)

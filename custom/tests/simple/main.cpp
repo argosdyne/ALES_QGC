@@ -147,6 +147,19 @@ public:
     Q_INVOKABLE void    resetFeedClock()        { _feedClock.clear(); }
     /// read the keys again from the settings, as at an app start (the stream table of this session is gone)
     Q_INVOKABLE void    reloadKeys  ()          { MAVLinkSigning::instance()->reloadKeys(); }
+    Q_INVOKABLE void    vehicleAdded(int s)     { MAVLinkSigning::vehicleAdded(static_cast<uint8_t>(s)); }
+    Q_INVOKABLE int     unsignedCount(int s)    { return MAVLinkSigning::unsignedCount(static_cast<uint8_t>(s)); }
+    Q_INVOKABLE void    abandonPairing(int sysid, int keyId) { MAVLinkSigning::instance()->abandonPairing(static_cast<uint8_t>(sysid), keyId); }
+    /// a saved drone key this PC cannot read (as when DPAPI fails): appended to the saved list
+    Q_INVOKABLE void    addUnreadableStoredKey()
+    {
+        QSettings s;
+        const int n = s.value(QStringLiteral("MAVLinkSigning/drones/size")).toInt();
+        s.setValue(QStringLiteral("MAVLinkSigning/drones/%1/key").arg(n + 1), QStringLiteral("AAAA"));
+        s.setValue(QStringLiteral("MAVLinkSigning/drones/%1/protect").arg(n + 1), QStringLiteral("lost"));
+        s.setValue(QStringLiteral("MAVLinkSigning/drones/size"), n + 1);
+    }
+    Q_INVOKABLE int     storedDroneCount()      { return QSettings().value(QStringLiteral("MAVLinkSigning/drones/size")).toInt(); }
 private:
     QHash<quint32, quint64> _feedClock;     ///< newest timestamp feed() used per drone stream (sysid, compid)
 };
