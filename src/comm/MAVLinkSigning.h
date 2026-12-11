@@ -66,6 +66,9 @@ public:
     static void packSetupSigning(uint8_t chan, uint8_t ownSysId, uint8_t ownCompId, uint8_t targetSys, uint8_t targetComp,
                                  const QByteArray& key, uint64_t timestamp, mavlink_message_t* msg);
 
+    /// The bytes without any MAVLink 2 SETUP_SIGNING frame (it carries the key in clear): what may go into a .tlog
+    static QByteArray withoutSetupSigning(const QByteArray& bytes);
+
     /// MAVLink signing time: 10 microseconds since 2015-01-01 00:00 UTC
     static uint64_t timestampNow();
 

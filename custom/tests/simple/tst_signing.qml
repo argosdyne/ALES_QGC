@@ -106,6 +106,16 @@ TestCase {
         verify(signingTest.feed(1, 242, 7, 0, 1, 1), "signed HOME_POSITION from the autopilot")
         verify(signingTest.feed(1, 242, 0, 0, 2, 25), "an unpaired drone's component: kept")
     }
+    // code review 10 #27: SETUP_SIGNING carries the key in clear and must never reach the .tlog
+    function test_tlog_without_setup_signing() {
+        compare(signingTest.tlogKeeps("s"), "", "a SETUP_SIGNING alone is not logged")
+        compare(signingTest.tlogKeeps("s", true), "", "nor signed with the old key")
+        compare(signingTest.tlogKeeps("h"), "h", "other packets are logged")
+        compare(signingTest.tlogKeeps("hsh"), "hh", "only the SETUP_SIGNING is left out of a joined buffer")
+        compare(signingTest.tlogKeeps("hsh", true), "hh")
+        verify(signingTest.tlogKeeps("xs") !== "KEY", "a buffer that does not start at a frame never keeps the key")
+        compare(signingTest.tlogKeeps("hx"), "h?3", "short junk after a frame is kept")
+    }
     // ---- abnormal
     function test_key_mismatch() {
         signingTest.setKey(7); signingTest.initChannel(1)

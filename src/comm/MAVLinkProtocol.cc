@@ -165,6 +165,12 @@ void MAVLinkProtocol::logSentBytes(LinkInterface* link, QByteArray b){
 
     Q_UNUSED(link);
     if (!_logSuspendError && !_logSuspendReplay && _tempLogFile.isOpen()) {
+        // AQGC (code review 10 #27): SETUP_SIGNING carries the signing key in clear. A .tlog is shared for support,
+        // so the key must never be in it (both modes).
+        b = MAVLinkSigning::withoutSetupSigning(b);
+        if (b.isEmpty()) {
+            return;
+        }
 
         quint64 time = static_cast<quint64>(QDateTime::currentMSecsSinceEpoch() * 1000);
 

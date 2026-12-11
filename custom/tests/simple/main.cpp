@@ -30,6 +30,50 @@ public:
     Q_INVOKABLE void    forgetSystem(int s)     { MAVLinkSigning::forgetSystem(static_cast<uint8_t>(s)); }
     Q_INVOKABLE int     state       (int c)     { return MAVLinkSigning::channelState(static_cast<uint8_t>(c)); }
     Q_INVOKABLE double  channelTimestamp(int c) { return static_cast<double>(MAVLinkSigning::channelTimestamp(static_cast<uint8_t>(c))); }
+    /// bytes as a link sends them: "s" = SETUP_SIGNING (signed with key 7 when signed), "h" = HEARTBEAT, "x" = 3 junk
+    /// bytes; returns what MAVLinkSigning::withoutSetupSigning keeps as a list of "s" / "h" / "?<n>"
+    Q_INVOKABLE QString tlogKeeps(const QString& frames, bool sign = false)
+    {
+        const uint8_t packChan = MAVLINK_COMM_NUM_BUFFERS - 1;
+        mavlink_status_t* st = mavlink_get_channel_status(packChan);
+        std::memset(st, 0, sizeof(*st));
+        mavlink_signing_t sg;
+        std::memset(&sg, 0, sizeof(sg));
+        if (sign) {
+            sg.flags = MAVLINK_SIGNING_FLAG_SIGN_OUTGOING; sg.timestamp = 1;
+            const QByteArray k = keyOf(7); std::memcpy(sg.secret_key, k.constData(), 32);
+            st->signing = &sg;
+        }
+        QByteArray bytes;
+        for (const QChar c : frames) {
+            mavlink_message_t msg;
+            if (c == QLatin1Char('x')) { bytes.append("\x01\x02\x03", 3); continue; }
+            if (c == QLatin1Char('s')) {
+                MAVLinkSigning::packSetupSigning(packChan, 255, 190, 1, 1, keyOf(9), 12345, &msg);
+            } else {
+                mavlink_msg_heartbeat_pack_chan(255, 190, packChan, &msg, MAV_TYPE_GCS, MAV_AUTOPILOT_INVALID, 0, 0, 0);
+            }
+            uint8_t buf[MAVLINK_MAX_PACKET_LEN];
+            const uint16_t n = mavlink_msg_to_send_buffer(buf, &msg);
+            bytes.append(reinterpret_cast<const char*>(buf), n);
+        }
+        st->signing = nullptr;
+        const QByteArray kept = MAVLinkSigning::withoutSetupSigning(bytes);
+        if (kept.contains(keyOf(9))) {
+            return QStringLiteral("KEY");
+        }
+        QString out;
+        int i = 0;
+        while (i < kept.size()) {
+            const uint8_t magic = static_cast<uint8_t>(kept.at(i));
+            if (magic != MAVLINK_STX || i + 10 > kept.size()) { out += QStringLiteral("?%1").arg(kept.size() - i); break; }
+            const int len = 12 + static_cast<uint8_t>(kept.at(i + 1)) + ((static_cast<uint8_t>(kept.at(i + 2)) & MAVLINK_IFLAG_SIGNED) ? 13 : 0);
+            const uint32_t id = static_cast<uint8_t>(kept.at(i + 7)) | (static_cast<uint8_t>(kept.at(i + 8)) << 8);
+            out += id == MAVLINK_MSG_ID_SETUP_SIGNING ? QStringLiteral("s") : QStringLiteral("h");
+            i += len;
+        }
+        return out;
+    }
     /// a packet from a drone (system sysId, default 1): msgId 0 = HEARTBEAT, 109 = RADIO_STATUS, 4 = PING (from
     /// component compId, default 240 = UDP bridge); signKey 0 = unsigned, else signed with keyOf(signKey);
     /// droneAgeSec = how far the drone signing clock is behind ours

@@ -421,6 +421,43 @@ void MAVLinkSigning::_applyToAllChannels()
 //-----------------------------------------------------------------------------
 // SETUP_SIGNING
 
+/// AQGC: the bytes without any MAVLink 2 SETUP_SIGNING (256) frame. A buffer the walk cannot follow (not starting
+/// at a frame, cut frame) is dropped whole when it might hold one, never written with the key in it.
+QByteArray MAVLinkSigning::withoutSetupSigning(const QByteArray& bytes)
+{
+    QByteArray out;
+    int i = 0;
+    while (i < bytes.size()) {
+        const uint8_t magic = static_cast<uint8_t>(bytes.at(i));
+        int frameLen = 0;
+        uint32_t msgid = 0;
+        if (magic == MAVLINK_STX && i + 10 <= bytes.size()) {
+            const uint8_t len = static_cast<uint8_t>(bytes.at(i + 1));
+            const uint8_t incompat = static_cast<uint8_t>(bytes.at(i + 2));
+            frameLen = 10 + len + 2 + ((incompat & MAVLINK_IFLAG_SIGNED) ? MAVLINK_SIGNATURE_BLOCK_LEN : 0);
+            msgid = static_cast<uint8_t>(bytes.at(i + 7)) | (static_cast<uint32_t>(static_cast<uint8_t>(bytes.at(i + 8))) << 8)
+                    | (static_cast<uint32_t>(static_cast<uint8_t>(bytes.at(i + 9))) << 16);
+        } else if (magic == MAVLINK_STX_MAVLINK1 && i + 6 <= bytes.size()) {
+            frameLen = 6 + static_cast<uint8_t>(bytes.at(i + 1)) + 2;
+            msgid = static_cast<uint8_t>(bytes.at(i + 5));      // MAVLink 1 has no SETUP_SIGNING (id above 255)
+        }
+        if (frameLen == 0 || i + frameLen > bytes.size()) {
+            // not a frame start or a cut frame: keep the rest only if it cannot hold a SETUP_SIGNING
+            const QByteArray rest = bytes.mid(i);
+            if (rest.size() < MAVLINK_MSG_ID_SETUP_SIGNING_LEN) {
+                out.append(rest);
+            }
+            break;
+        }
+        if (msgid != MAVLINK_MSG_ID_SETUP_SIGNING) {
+            out.append(bytes.mid(i, frameLen));
+        }
+        i += frameLen;
+    }
+    return out;
+}
+
+
 void MAVLinkSigning::packSetupSigning(uint8_t chan, uint8_t ownSysId, uint8_t ownCompId, uint8_t targetSys, uint8_t targetComp,
                                       const QByteArray& key, uint64_t timestamp, mavlink_message_t* msg)
 {
