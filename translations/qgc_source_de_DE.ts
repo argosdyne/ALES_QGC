@@ -16119,22 +16119,23 @@ Click 'Ok' to upload the Plan anyway.</source>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118" />
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation>Senken Sie den Gas-Stick ganz nach unten, wie im Diagramm gezeigt. Es wird empfohlen, zur zusätzlichen Sicherheit alle Motoren zu trennen; das System ist jedoch so ausgelegt, dass es während der Kalibrierung nicht scharfschaltet. Klicken Sie auf „Weiter“, um fortzufahren</translation>
+      <translation>Bringen Sie alle Sticks in die Mitte, wie im Diagramm gezeigt. Setzen Sie alle Sendertrimmungen auf die Mitte zurück. Es wird empfohlen, zur zusätzlichen Sicherheit alle Motoren zu trennen; das System ist jedoch so ausgelegt, dass es während der Kalibrierung nicht scharfschaltet. Klicken Sie auf „Weiter“, um fortzufahren</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121" />
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation>Senken Sie den Gas-Stick ganz nach unten, wie im Diagramm gezeigt. Setzen Sie alle Sendertrimmungen auf die Mitte zurück. Bitte stellen Sie sicher, dass die gesamte Motorstromversorgung getrennt ist UND alle Propeller vom Fluggerät entfernt sind. Klicken Sie auf „Weiter“, um fortzufahren</translation>
+      <translation>Bringen Sie alle Sticks in die Mitte, wie im Diagramm gezeigt. Setzen Sie alle Sendertrimmungen auf die Mitte zurück. Bitte stellen Sie sicher, dass die gesamte Motorstromversorgung getrennt ist UND alle Propeller vom Fluggerät entfernt sind. Klicken Sie auf „Weiter“, um fortzufahren</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="124" />
