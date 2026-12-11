@@ -750,6 +750,13 @@ void ParameterManager::refreshParameter(int componentId, const QString& paramNam
     componentId = _actualComponentId(componentId);
     qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "refreshParameter - name:" << paramName << ")";
 
+    // AQGC (review 2026-12-11 (28)): while a write of this name waits, its answer (the old value) would end the write
+    // as confirmed (no retry, no "write failed", old value back in the Fact). The write's own answer carries the value.
+    if (parameterWritePending(componentId, paramName)) {
+        qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "refreshParameter skipped: write pending" << paramName;
+        return;
+    }
+
     if (_waitingReadParamNameMap.contains(componentId)) {
         QString mappedParamName = _remapParamNameToVersion(paramName);
 
