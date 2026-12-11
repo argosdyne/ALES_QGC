@@ -32,7 +32,8 @@ Reply to the user in Korean unless they write in English.
    Exception (user 2026-12-10, review (16)): `Joystick.blockedFlightModes` (core, unguarded, own "Core:" commit): empty by
    default = no behaviour change; only the Simple UI fills it (tether mission / climb lock).
    Exception (user 2026-12-11, round 10 backlog #0): an emergency stop (21196 or ArduPilot aux 31 high) is the one
-   arm / disarm command core resends: every ~1 s, at most 5 s (`Vehicle._sendEmergencyStop`, own "Core:" commit); its
+   arm / disarm command core resends: own 1 s timer, sent at 0-4 s, "no answer" at 5 s; late ACKs of its sends are taken
+   silently for 3 s (`Vehicle._sendEmergencyStop`, own "Core:" commits); its
    result is `Vehicle.emergencyStopState`, shown by S118 / S78 / S119 / gamepad. Stopped = ACK accepted or a disarm
    (aux 31 keeps the drone armed; Z01.08 auto-disarms it after DISARM_DELAY / 2, in flight too).
 3. New QML or icon files must be added to `custom/custom.qrc` (prefix `/simple`) **and** `custom/res/Simple/qmldir`.

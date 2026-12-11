@@ -236,7 +236,7 @@
 >   1 s × 최대 5 s(비상 정지만, Core 커밋), 결과 = disarm 보임 → 멈춤 / ACK 거부 → 빨강 / 5 s 응답 없음 → 빨강 "다시 누르세요"(창 대신),
 >   네 경로 같은 규칙(aux 31은 ACK 수락 = 성공), 새 문구 8개 언어. 결정: 재전송 여부·간격, 범위(S118만 / 네 곳), aux 31 성공 기준.
 > - **#0 수정 (2026-12-11, 사용자: 1 s 간격 최대 5 s, 네 곳 모두).** Core `Vehicle.emergencyStopState`(0 없음, 1 보냄, 2 멈춤, 3 거부,
->   4 응답 없음) + 비상 정지 명령만 900 ms 타임아웃 × 5회(0–4 s 전송, ~5 s에 응답 없음, "did not respond" 창 없음). 멈춤 = ACK 수락 또는
+>   4 응답 없음) + 비상 정지 명령만 자체 1 s 타이머로 5회(0–4 s 전송, 5 s에 응답 없음, "did not respond" 창 없음; 리뷰 25 #1). 멈춤 = ACK 수락 또는
 >   disarm(거부·응답 없음 뒤 10 s 안의 disarm도 멈춤). `motorEmergencyStopSent` 삭제(보내기 전 토스트). S118은 시트 유지 + 상태 줄 +
 >   "3초 눌러 다시 시도", S78 행 아래 상태 줄, S119·조이스틱·S78은 토스트(보냄·거부·응답 없음 빨강, 멈춤 정보). 문구 5개 7개 언어.
 >   **aux 31 성공 기준 확인 (SITL Z01.08, `aqgc-build/aux31test.py`, 고도 14 m, DISARM_DELAY 2):** ACK 수락 0.01 s, SERVO_OUTPUT_RAW
@@ -246,6 +246,13 @@
 >   정상 → 시트 닫힘 + "모터 정지됨" / SITL 일시 정지(SIGSTOP) 중 누르기 → 주황 "보냄 — 기다리는 중"(버튼 꺼짐) → 5 s에 빨강 "응답 없음"(다시 시도 켜짐) →
 >   SITL 재개 시 TCP에 쌓인 재전송으로 disarm → 시트 닫힘(무선 링크에서는 사라진 패킷이라 이런 늦은 실행이 없음).
 >   **미확인:** S78 More(고급 모드), S119 조합·조이스틱 버튼(장치 없음; 같은 core 상태와 같은 토스트 처리), ACK 거부(SITL에서 재현 못 함).
+> - **리뷰 25 `/code-review high bfdb8574e..HEAD` (2026-12-11) = important 3 → 모두 수정(사용자), 커밋 2개(로컬, push 전).**
+>   #1 재전송이 1 s가 아니라 0.5 s마다, ~3 s에 포기(500 ms 검사가 항목 시계를 다시 시작하지 않음) → 비상 정지 전용 1 s 타이머(`_emergencyStopResend`).
+>   #2 재전송으로 생긴 늦은 ACK가 다음 ARM_DISARM / 218(시동, aux 31 해제)의 결과로 잡힘 → 닫힌·포기·대체된 비상 정지는 보낸 횟수만큼 ACK를 3 s 동안 조용히 받음.
+>   #3 낙하산 다시 읽기의 응답(옛 값)이 CHUTE_ENABLED 쓰기를 확인으로 끝냄 → 그 파라미터 쓰기가 대기 중이면 읽지 않음(core 읽기 전용 `ParameterManager.parameterWritePending`).
+>   확인: tests.bat 411/411(#3 새 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드, 앱 경고 0, ini 복원. SITL(VehicleLog 시각, `runs/estop2.log`):
+>   SITL 일시 정지 중 S118 → 21196을 0 / 1 / 2 / 3 / 4 s에 전송, 5.0 s에 응답 없음, 재개 뒤 늦은 ACK 5개 모두 조용히 받음, disarm → 시트 닫힘.
+>   참고: `tst_parachute` hold 시험이 가끔 실패(마우스 타이밍, 이번 변경과 무관, 다시 돌리면 통과).
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
