@@ -235,6 +235,17 @@
 >   ArduPilot 비행 중 aux 31 high(armed 유지). 응답 없으면 5 s 뒤 "Vehicle did not respond" 창. 제안: 시트 유지 "모터 정지 중…", core 재시도
 >   1 s × 최대 5 s(비상 정지만, Core 커밋), 결과 = disarm 보임 → 멈춤 / ACK 거부 → 빨강 / 5 s 응답 없음 → 빨강 "다시 누르세요"(창 대신),
 >   네 경로 같은 규칙(aux 31은 ACK 수락 = 성공), 새 문구 8개 언어. 결정: 재전송 여부·간격, 범위(S118만 / 네 곳), aux 31 성공 기준.
+> - **#0 수정 (2026-12-11, 사용자: 1 s 간격 최대 5 s, 네 곳 모두).** Core `Vehicle.emergencyStopState`(0 없음, 1 보냄, 2 멈춤, 3 거부,
+>   4 응답 없음) + 비상 정지 명령만 900 ms 타임아웃 × 5회(0–4 s 전송, ~5 s에 응답 없음, "did not respond" 창 없음). 멈춤 = ACK 수락 또는
+>   disarm(거부·응답 없음 뒤 10 s 안의 disarm도 멈춤). `motorEmergencyStopSent` 삭제(보내기 전 토스트). S118은 시트 유지 + 상태 줄 +
+>   "3초 눌러 다시 시도", S78 행 아래 상태 줄, S119·조이스틱·S78은 토스트(보냄·거부·응답 없음 빨강, 멈춤 정보). 문구 5개 7개 언어.
+>   **aux 31 성공 기준 확인 (SITL Z01.08, `aqgc-build/aux31test.py`, 고도 14 m, DISARM_DELAY 2):** ACK 수락 0.01 s, SERVO_OUTPUT_RAW
+>   모터 1000 µs 0.07 s, STATUSTEXT "Disarming motors" 0.97 s, HEARTBEAT disarm 1.66 s(비행 중에도: motors.cpp auto_disarm_check가
+>   e-stop이면 착지 조건 없이 DISARM_DELAY/2 뒤 disarm; DISARM_DELAY 0이면 disarm 없음). 지금 코드: ACK 수락이나 disarm 중 먼저 오는 것.
+>   확인: tests.bat 411/411, 정적 검사 0, Release 빌드, 앱 경고 0, ini 복원(해시 일치). SITL S118(`runs/estop_e*.png`, `estop_f*.png`):
+>   정상 → 시트 닫힘 + "모터 정지됨" / SITL 일시 정지(SIGSTOP) 중 누르기 → 주황 "보냄 — 기다리는 중"(버튼 꺼짐) → 5 s에 빨강 "응답 없음"(다시 시도 켜짐) →
+>   SITL 재개 시 TCP에 쌓인 재전송으로 disarm → 시트 닫힘(무선 링크에서는 사라진 패킷이라 이런 늦은 실행이 없음).
+>   **미확인:** S78 More(고급 모드), S119 조합·조이스틱 버튼(장치 없음; 같은 core 상태와 같은 토스트 처리), ACK 거부(SITL에서 재현 못 함).
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
