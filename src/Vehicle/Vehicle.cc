@@ -1984,6 +1984,15 @@ void Vehicle::_updateArmed(bool armed)
     if (_armed != armed) {
         _armed = armed;
         emit armedChanged(_armed);
+        // AQGC (round 10 backlog #0): disarmed while an emergency stop waits, or soon after it ended as refused / no
+        // answer (the stop or a late resend did work): the motors are off. Its remaining resends are dropped.
+        if (!_armed && _emergencyStopState != EmergencyStopIdle && _emergencyStopState != EmergencyStopStopped
+                && (_emergencyStopState == EmergencyStopSending || _emergencyStopTimer.elapsed() < _emergencyStopLateDisarmMSecs)) {
+            if (_emergencyStopState == EmergencyStopSending) {
+                _clearPendingMavCommand(_defaultComponentId, MAV_CMD_COMPONENT_ARM_DISARM);   // no-op for aux 31
+            }
+            _setEmergencyStopState(EmergencyStopStopped);
+        }
         // We are transitioning to the armed state, begin tracking trajectory points for the map
         if (_armed) {
             _trajectoryPoints->start();
@@ -3544,19 +3553,53 @@ void Vehicle::emergencyStop()
     // to the ACK timeout: drop it so the e-stop is always sent (code review max finding 8; motorEmergencyStop()
     // does the same for its own command).
     _clearPendingMavCommand(_defaultComponentId, MAV_CMD_COMPONENT_ARM_DISARM);
-    sendMavCommand(
-                _defaultComponentId,
-                MAV_CMD_COMPONENT_ARM_DISARM,
-                true,        // show error if fails
-                0.0f,
-                21196.0f);  // Magic number for emergency stop
+    _sendEmergencyStop(MAV_CMD_COMPONENT_ARM_DISARM, 0.0f, 21196.0f);   // 21196: magic number for emergency stop
+}
+
+// AQGC (round 10 backlog #0, user 2026-12-11): every emergency stop goes through here. It is sent again every second
+// (_sendMavCommandWorker) until the drone answers or disarms, for at most 5 s, and its result is the
+// emergencyStopState the Simple UI shows (no modal "did not respond" box: the screen says it).
+void Vehicle::_sendEmergencyStop(MAV_CMD command, float param1, float param2)
+{
+    _emergencyStopTimer.start();
+    _setEmergencyStopState(EmergencyStopSending);
+    const MavCmdAckHandlerInfo_t handlerInfo = { &Vehicle::_emergencyStopResultHandler, this, nullptr, nullptr };
+    sendMavCommandWithHandler(&handlerInfo, _defaultComponentId, command, param1, param2);
+    if (_emergencyStopState == EmergencyStopSending && _findMavCommandListEntryIndex(_defaultComponentId, command) < 0) {
+        // not queued (no link to send it on): nothing will answer
+        _setEmergencyStopState(_armed ? EmergencyStopNoAnswer : EmergencyStopStopped);
+    }
+}
+
+void Vehicle::_emergencyStopResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode)
+{
+    Vehicle* vehicle = static_cast<Vehicle*>(resultHandlerData);
+    if (failureCode == MavCmdResultCommandResultOnly && ack.result == MAV_RESULT_ACCEPTED) {
+        vehicle->_setEmergencyStopState(EmergencyStopStopped);
+    } else if (!vehicle->_armed) {
+        vehicle->_setEmergencyStopState(EmergencyStopStopped);      // the heartbeat already shows the motors off
+    } else if (failureCode == MavCmdResultCommandResultOnly) {
+        qCWarning(VehicleLog) << "Emergency stop refused: result" << ack.result;
+        vehicle->_setEmergencyStopState(EmergencyStopRefused);
+    } else {
+        qCWarning(VehicleLog) << "Emergency stop: no answer" << failureCode;
+        vehicle->_setEmergencyStopState(EmergencyStopNoAnswer);
+    }
+}
+
+void Vehicle::_setEmergencyStopState(int state)
+{
+    if (_emergencyStopState != state) {
+        _emergencyStopState = state;
+        emit emergencyStopStateChanged(state);
+    }
 }
 
 void Vehicle::motorEmergencyStop()
 {
     // Disarmed: nothing to stop. The aux switch would stay high (no disarm follows to release it) and
     // block the next arming with "Motor Emergency Stopped", so keep the old force-disarm instead.
-    emit motorEmergencyStopSent();   // AQGC (Tuleap #25426): on-screen notice; the voice comes from the vehicle message
+    // AQGC (Tuleap #25426): the on-screen notice follows emergencyStopState (sent, stopped, refused, no answer)
     if (!apmFirmware() || !_armed) {
         emergencyStop();
         return;
@@ -3584,12 +3627,9 @@ void Vehicle::motorEmergencyStop()
                           _motorEmergencyStopUnit.isEmpty() ? QStringLiteral("true") : _motorEmergencyStopUnit);
         settings.sync();
     }
-    sendMavCommand(
-                _defaultComponentId,
-                static_cast<MAV_CMD>(218),
-                true,        // show error if fails
-                31.0f,
-                2.0f);
+    // Success = accepted: the FC stops the motors but stays armed (Z01.08 Copter auto-disarms it after half of
+    // DISARM_DELAY once the motors have spooled down, ArduCopter/motors.cpp auto_disarm_check)
+    _sendEmergencyStop(static_cast<MAV_CMD>(218), 31.0f, 2.0f);
 }
 
 void Vehicle::_clearPendingMavCommand(int targetCompId, MAV_CMD command)
@@ -3893,6 +3933,13 @@ void Vehicle::_sendMavCommandWorker(
     entry.rgParam7          = param7;
     entry.maxTries          = _sendMavCommandShouldRetry(command) ? _mavCommandMaxRetryCount : 1;
     entry.ackTimeoutMSecs   = sharedLink->linkConfiguration()->isHighLatency() ? _mavCommandAckTimeoutMSecsHighLatency : _mavCommandAckTimeoutMSecs;
+    if (_isEmergencyStopEntry(entry) && !sharedLink->linkConfiguration()->isHighLatency()) {
+        // AQGC (round 10 backlog #0, user 2026-12-11): the one exception to "never retry an arm / disarm": an emergency
+        // stop is sent again every second for at most 5 s, so one lost packet does not leave the motors running.
+        // Bounded, so it cannot reach the drone long after the pilot saw "no answer".
+        entry.maxTries        = _emergencyStopMaxTries;
+        entry.ackTimeoutMSecs = _emergencyStopAckTimeoutMSecs;
+    }
     entry.elapsedTimer.start();
 
     _mavCommandList.append(entry);

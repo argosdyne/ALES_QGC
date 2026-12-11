@@ -185,6 +185,8 @@ public:
     Q_PROPERTY(QGeoCoordinate       homePosition                READ homePosition                                                   NOTIFY homePositionChanged)
     Q_PROPERTY(QGeoCoordinate       armedPosition               READ armedPosition                                                  NOTIFY armedPositionChanged)
     Q_PROPERTY(bool                 armed                       READ armed                      WRITE setArmedShowError             NOTIFY armedChanged)
+    /// AQGC (round 10 backlog #0): progress of the last emergency stop (EmergencyStopState), for the Simple UI
+    Q_PROPERTY(int                  emergencyStopState          READ emergencyStopState                                             NOTIFY emergencyStopStateChanged)
     Q_PROPERTY(bool                 autoDisarm                  READ autoDisarm                                                     NOTIFY autoDisarmChanged)
     Q_PROPERTY(bool                 flightModeSetAvailable      READ flightModeSetAvailable                                         CONSTANT)
     Q_PROPERTY(QStringList          flightModes                 READ flightModes                                                    NOTIFY flightModesChanged)
@@ -843,6 +845,18 @@ public:
     /// Same as sendMavCommand but available from Qml.
     Q_INVOKABLE void sendCommand(int compId, int command, bool showError, double param1 = 0.0, double param2 = 0.0, double param3 = 0.0, double param4 = 0.0, double param5 = 0.0, double param6 = 0.0, double param7 = 0.0);
 
+    /// AQGC (round 10 backlog #0, user 2026-12-11): an emergency stop (force disarm 21196 or ArduPilot aux 31 high) is
+    /// sent again every second until the drone answers or disarms, for at most 5 s; the result is reported here.
+    enum EmergencyStopState {
+        EmergencyStopIdle = 0,      ///< none sent on this Vehicle yet
+        EmergencyStopSending,       ///< sent, no answer yet (resent every second)
+        EmergencyStopStopped,       ///< accepted, or the drone shows disarmed
+        EmergencyStopRefused,       ///< the drone refused it: the motors may still run
+        EmergencyStopNoAnswer,      ///< no answer in 5 s (or no link to send it on): the motors may still run
+    };
+    Q_ENUM(EmergencyStopState)
+    int emergencyStopState() const { return _emergencyStopState; }
+
     typedef enum {
         MavCmdResultCommandResultOnly,          ///< commandResult specifies full success/fail info
         MavCmdResultFailureNoResponseToCommand, ///< No response from vehicle to command
@@ -1023,8 +1037,7 @@ public slots:
     void _offlineVehicleTypeSettingChanged  (QVariant varVehicleType);  // Should only be used by MissionController to set vehicle type from Plan file
 
 signals:
-    /// AQGC (Tuleap #25426): the joystick emergency stop sent its command (for an on-screen notice)
-    void motorEmergencyStopSent         ();
+    void emergencyStopStateChanged      (int state);
     void coordinateChanged              (QGeoCoordinate coordinate);
     void joystickEnabledChanged         (bool enabled);
     //void mavlinkMessageReceived         (const mavlink_message_t& message);
@@ -1271,6 +1284,9 @@ private:
     void _releaseMotorEmergencyStop     ();
     void _clearPendingMavCommand        (int targetCompId, MAV_CMD command);
     static void _motorEmergencyStopReleaseResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
+    static void _emergencyStopResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
+    void _setEmergencyStopState         (int state);
+    void _sendEmergencyStop             (MAV_CMD command, float param1, float param2);
     static void _setHomeResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
     QString _motorEmergencyStopSettingsKey() const { return QStringLiteral("Vehicle/motorEmergencyStopSet/%1").arg(_id); }
     bool _apmArmingNotRequired          ();
@@ -1406,6 +1422,8 @@ private:
     bool    _motorEmergencyStopSet = false; ///< true: motorEmergencyStop() set ArduPilot aux 31 high; released on explicit QGC arm only
     bool    _motorEmergencyStopReleasePending = false; ///< this Vehicle sent aux 31 low and has no accepted ACK yet (link recovery retries only then)
     QString _motorEmergencyStopUnit;        ///< unit id saved with the flag (empty: unknown or older build)
+    int     _emergencyStopState = EmergencyStopIdle;
+    QElapsedTimer _emergencyStopTimer;      ///< since the last emergency stop was sent
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE
@@ -1575,6 +1593,9 @@ private:
     static const int                _mavCommandResponseCheckTimeoutMSecs    = 500;
     static const int                _mavCommandAckTimeoutMSecs              = 5000;
     static const int                _mavCommandAckTimeoutMSecsHighLatency   = 120000;
+    static const int                _emergencyStopAckTimeoutMSecs           = 900;  ///< resend after ~1 s (checked every 500 ms)
+    static const int                _emergencyStopMaxTries                  = 5;    ///< sent at 0..4 s, "no answer" at ~5 s
+    static const int                _emergencyStopLateDisarmMSecs           = 10000;///< a disarm this soon after "refused / no answer" still counts
 
     void _sendMavCommandWorker  (
             bool commandInt, bool showError, 
