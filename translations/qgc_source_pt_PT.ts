@@ -14814,12 +14814,14 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation>Abaixe o interruptor do Acelerador até embaixo como mostrado no diagrama.
+      <translation>Coloque todos os manches no centro como mostrado no diagrama.
+Redefina todos os trims do transmissor para o centro.
 
 É recomendado desconectar todos os motores para segurança adicional, entretanto, o sistema é projetado para não armar durante a calibração.
 
@@ -14827,13 +14829,13 @@ Clique em Próximo para continuar</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation type="unfinished">Lower the Throttle stick all the way down as shown in diagram.
+      <translation type="unfinished">Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.

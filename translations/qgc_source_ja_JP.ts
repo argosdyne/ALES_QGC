@@ -14807,12 +14807,14 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation>図に示すように、スロットルスティックを完全に下げてください。
+      <translation>図に示すように、すべてのスティックを中央に置いてください。
+すべての送信機トリム値を中央にリセットします。
 
 安全性を高めるためにすべてのモーターを切断することを推奨しますが、システムはキャリブレーション中に作動しないように設計されています。
 
@@ -14820,13 +14822,13 @@ Click Next to continue</source>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation>図に示すように、スロットルスティックを完全に下げてください。
+      <translation>図に示すように、すべてのスティックを中央に置いてください。
 すべての送信機トリム値を中央にリセットします。
 
 すべてのモーター電源が切断され、すべてのプロペラが機体から取り外されていることを確認してください。

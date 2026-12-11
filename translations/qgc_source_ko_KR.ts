@@ -16746,12 +16746,14 @@ sudo apt-get remove modemmanager</translation>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation>그림과 같이 스로틀 스틱을 끝까지 내려주십시오.
+      <translation>그림과 같이 모든 스틱을 중앙에 위치시켜주십시오.
+조종기의 모든 트림을 초기화해주십시오.
 
 시스템 상 모터가 시동되지 않지만, 안전을 위해 모터와 분리한 상태에서 진행하는 것을 추천합니다.
 
@@ -16759,13 +16761,13 @@ Click Next to continue</source>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation>그림과 같이 스로틀 스틱을 끝까지 내려주십시오.
+      <translation>그림과 같이 모든 스틱을 중앙에 위치시켜주십시오.
 조종기의 모든 트림을 초기화해주십시오.
 
 기체로부터 모든 모터의 전원 공급을 끊고 프로펠러를 제거한채로 진행하십시오.

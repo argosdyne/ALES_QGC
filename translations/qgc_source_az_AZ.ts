@@ -14819,12 +14819,14 @@ Click &apos;Ok&apos; to upload the Plan anyway.</translation>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation>Diaqramda göstərildiyi kimi Trottle çubuğunu aşağıya endir.
+      <translation>Diaqramda göstərildiyi kimi bütün çubuqları mərkəzə qoyun.
+Bütün ötürücü trimləri mərkəzə bərpa edin.
 
 Əlavə təhlükəsizlik üçün bütün mühərrikləri ayırmaq tövsiyə olunur, lakin sistem kalibrləmə zamanı xodlamamaq üçün hazırlanmışdır.
 
@@ -14832,13 +14834,13 @@ Davam etmək üçün Sonrakı düyməsini basın</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation>Diaqramda göstərildiyi kimi Trottle çubuğunu aşağıya endir.
+      <translation>Diaqramda göstərildiyi kimi bütün çubuqları mərkəzə qoyun.
 Bütün ötürücü trimləri mərkəzə bərpa edin.
 
 Zəhmət olmasa, bütün motor gücünün kəsildiyini və bütün pərvanələrin aparatdan çıxarılmasını təmin edin.
