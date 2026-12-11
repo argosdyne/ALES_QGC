@@ -270,6 +270,10 @@
 >   4: 새 비상 정지가 지운 앞 흡수 항목의 남은 ACK 수를 버림 → 다음 흡수 항목으로 넘김(`_emergencyStopCarryAcks`).
 >   확인: tests.bat 411/411, Release 빌드, 앱 경고 0, ini 복원. SITL(`runs/estop4.log`): 귀환 고도 쓰기·되돌리기 재전송 없이 확인, 비상 정지 0–4 s 전송·5 s 응답 없음.
 >   #4는 SITL에서 재현 불가(SITL을 멈추면 링크 끊김으로 S118 버튼이 꺼져 두 번째 누르기가 안 됨): 코드 확인만.
+> - **리뷰 28 `/code-review high 210626b89..HEAD` (2026-12-11) = important 1 → 수정(로컬, push 전).** 쓰기가 시작된 뒤에 보낸 읽기
+>   (`refreshParameter`: SimpleRoot ESC 확인, FactPanelController, RC 튜닝, S97 미션 옵션)의 응답이 쓰기를 확인으로 끝냄 → 쓰기가 기다리는 이름은
+>   `refreshParameter`가 읽지 않음(쓰기 응답이 값을 가져옴; S97은 `vehicleUpdated`로 그 응답을 받음). 남는 틈(알고 둠): 전체 다시 읽기의
+>   인덱스 읽기, 요청하지 않은 PARAM_VALUE(다른 GCS, FC 자체 저장), 쓰기 직전에 이미 나간 읽기. tests 411/411, Release 빌드.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
