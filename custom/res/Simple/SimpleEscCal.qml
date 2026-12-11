@@ -31,7 +31,7 @@ SSheet {
     readonly property var fact: factLoader.item ? factLoader.item.fact : null
 
     step: phase <= 0 ? 0 : phase <= 2 ? 1 : 2
-    onAboutToShow: { phase = 0; propsOff = false; _startConfirmed = false }
+    onAboutToShow: { phase = 0; propsOff = false; _startConfirmed = false; _gapStart = 0 }
     // the drone sent ESC_CALIBRATION = 3 back after Start: only then can a 0 after the restart mean "done"
     // (a lost write also reads 0; code review 8 #13)
     property bool _startConfirmed: false
@@ -65,6 +65,10 @@ SSheet {
     property bool _awaitRead: false     // phase 3: asked the drone for the value, waiting for its answer
     // Review 2026-12-11 (29) #1: a Start write (3) not answered before the drone went away must not be resent to the
     // restarted drone (it would store 3 again and calibrate at the next start, and phase 3 would read 3 back).
+    // Review (30): only after a gap long enough for a battery cycle (unplug, wait 5 s, boot); after a short radio gap the
+    // drone stayed on and the write's retries still have to deliver the 3.
+    readonly property int _restartGapMs: 5000
+    property double _gapStart: 0        // when the link went in phase 1 (0 = no gap being timed)
     function _dropStaleStart() {
         if (esc._veh && esc._veh.parameterManager.parameterWritePending(-1, "ESC_CALIBRATION"))
             esc._veh.parameterManager.cancelPendingWrite(-1, "ESC_CALIBRATION")
@@ -75,8 +79,12 @@ SSheet {
             if (!esc._veh && esc.phase === 1) esc.phase = 2
         }
         function on_LinkLostChanged() {
-            if (esc._linkLost && esc.phase === 1) { esc._dropStaleStart(); esc.phase = 2 }   // UDP: the Vehicle stays, the link goes quiet
-            else if (!esc._linkLost && esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
+            if (esc._linkLost && esc.phase === 1) { esc._gapStart = Date.now(); esc.phase = 2 }   // UDP: the Vehicle stays, the link goes quiet
+            else if (!esc._linkLost) {
+                if (esc._gapStart > 0 && Date.now() - esc._gapStart >= esc._restartGapMs) esc._dropStaleStart()
+                esc._gapStart = 0
+                if (esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
+            }
         }
         function on_ReadyChanged() {
             if (esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
