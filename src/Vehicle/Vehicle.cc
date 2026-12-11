@@ -1524,12 +1524,16 @@ void Vehicle::_handleAttitude(mavlink_message_t& message)
         return;
     }
 
+    mavlink_attitude_t attitude;
+    mavlink_msg_attitude_decode(&message, &attitude);
+
+    // AQGC: read-only boot clock for the Simple UI (tell a restarted drone from a radio gap); no behaviour change
+    _onboardBootTimeMs = attitude.time_boot_ms;
+    emit onboardBootTimeMsChanged(_onboardBootTimeMs);
+
     if (_receivingAttitudeQuaternion) {
         return;
     }
-
-    mavlink_attitude_t attitude;
-    mavlink_msg_attitude_decode(&message, &attitude);
 
     _handleAttitudeWorker(attitude.roll, attitude.pitch, attitude.yaw);
 }

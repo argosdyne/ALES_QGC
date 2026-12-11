@@ -187,6 +187,8 @@ public:
     Q_PROPERTY(bool                 armed                       READ armed                      WRITE setArmedShowError             NOTIFY armedChanged)
     /// AQGC (round 10 backlog #0): progress of the last emergency stop (EmergencyStopState), for the Simple UI
     Q_PROPERTY(int                  emergencyStopState          READ emergencyStopState                                             NOTIFY emergencyStopStateChanged)
+    /// AQGC: the flight controller's time since boot (ms) from its last ATTITUDE; 0 = none yet. Smaller than before = the drone restarted.
+    Q_PROPERTY(double               onboardBootTimeMs           READ onboardBootTimeMs                                              NOTIFY onboardBootTimeMsChanged)
     Q_PROPERTY(bool                 autoDisarm                  READ autoDisarm                                                     NOTIFY autoDisarmChanged)
     Q_PROPERTY(bool                 flightModeSetAvailable      READ flightModeSetAvailable                                         CONSTANT)
     Q_PROPERTY(QStringList          flightModes                 READ flightModes                                                    NOTIFY flightModesChanged)
@@ -856,6 +858,7 @@ public:
     };
     Q_ENUM(EmergencyStopState)
     int emergencyStopState() const { return _emergencyStopState; }
+    double onboardBootTimeMs() const { return _onboardBootTimeMs; }
 
     typedef enum {
         MavCmdResultCommandResultOnly,          ///< commandResult specifies full success/fail info
@@ -1038,6 +1041,7 @@ public slots:
 
 signals:
     void emergencyStopStateChanged      (int state);
+    void onboardBootTimeMsChanged       (double bootTimeMs);
     void coordinateChanged              (QGeoCoordinate coordinate);
     void joystickEnabledChanged         (bool enabled);
     //void mavlinkMessageReceived         (const mavlink_message_t& message);
@@ -1426,6 +1430,7 @@ private:
     int     _emergencyStopState = EmergencyStopIdle;
     QElapsedTimer _emergencyStopTimer;      ///< since the last emergency stop was sent
     QTimer        _emergencyStopResendTimer;///< resends the waiting emergency stop every second (review 2026-12-11 #1)
+    double        _onboardBootTimeMs = 0;   ///< AQGC: ATTITUDE time_boot_ms of the flight controller
     QHash<int, int> _emergencyStopCarryAcks;///< per command: late ACKs of removed silent entries, still to be taken (review (27) #4)
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT
