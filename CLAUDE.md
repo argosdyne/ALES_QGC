@@ -163,12 +163,12 @@ Reply to the user in Korean unless they write in English.
   known issue below once done). **#26** one MAVLink signing key per drone (option 나), kept per board id hash; S66 shows
   the active drone's fingerprint / date; pairing only after AUTOPILOT_VERSION gave the board id; the old single key is
   kept as a shared key and bound to drones that sign with it; "Delete my data" deletes every key. **#27** localhost
-  pairing only in a debug build or with Developer tools on; serial pairing only on the FC's own USB VID / PID or the
-  company FC allow list (user 2026-12-11: ArduPilot 1209:5740 / 5741 for now; add the company FC ids after T20).
+  pairing only in a debug build or with Developer tools on; serial pairing only on the FC's own USB VID / PID or, when the FC
+  reports no USB ids, the company FC allow list (user 2026-12-11: ArduPilot 1209:5740 / 5741 for now; add the company FC ids after T20).
   Review of group 4 (2026-12-11, user): #6 kept (an auto-closed id accepts an unsigned drone again, shown not protected).
   State: `handoff.md` "2026-12-11 evening".
 - Drone swap (done 2026-12-11, #22): a drone lost on every link for 10 s whose last known state is disarmed (not
-  flying, not more than 3 m above home: user 2026-12-11, a drone disarmed in the air keeps its last position) is closed, its links stay connected (`QGCOptions::closeLostVehicleMSecs`, CustomOptions 10000; core default 0); the next drone, also with
+  flying, within 3 m of home's height above or below: user 2026-12-11 / 12, a drone disarmed in the air keeps its last position) is closed, its links stay connected (`QGCOptions::closeLostVehicleMSecs`, CustomOptions 10000; core default 0); the next drone, also with
   another system id or the same id unpaired / with another tablet's key, connects like the first one (`forgetSystem`
   clears the per-link signing state of that id). A drone lost while armed or flying is never closed. Simple mode keeps
   an unsent plan without the classic "vehicle changed" popup. (Replaces the 2026-12-08 known issue "restart the app

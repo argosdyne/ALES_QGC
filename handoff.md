@@ -958,4 +958,6 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
 - `/code-review high d8f844676..HEAD` (2026-12-11 night): 8 important + 1 pre_existing + 1 nit, all fixed except #6
   (user: keep). Decisions: no close above 3 m, USB allow list. Tests 433/433, SITL A'/C + keyed fly screen OK; key
   removal (#9) unit-tested only (no SITL UI run).
-- **Restart order:** push / tag (user), or another `/code-review high` on the fix commits.
+- 2nd `/code-review high f45edec8e..HEAD` (2026-12-12): 6 important, all fixed (user: ±3 m of home height; a once-
+  refused key is taken as a key mismatch until its board is checked).
+- **Restart order:** push / tag (user), or another `/code-review high` on the new fix commits.
