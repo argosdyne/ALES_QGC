@@ -101,7 +101,27 @@ Item {
         parentToolInsets:   widgetLayer.totalToolInsets
         mapControl:         _mapControl
         tetherCriticalBannerOffset: tetherCriticalBanner.visible ? tetherCriticalBanner.y + tetherCriticalBanner.height + _toolsMargin : 0
+        lidarPanelInset:    lidarPanelLoader.item ? lidarPanelLoader.width + _toolsMargin : 0
         visible:            _mainWindowIsMap //!QGroundControl.videoManager.fullScreen
+    }
+
+    //-----------------------------------------------------------
+    // YellowScan LiDAR panel (YS-03, right side). Opened by toolstrip [LiDAR] / toolbar LiDAR indicator.
+    // Tuleap bug #28122: it was inside the custom layer, which is shown only while the map is the main view.
+    // With the camera video as main view the panel opened hidden while the camera controls it replaces were
+    // hidden. It now sits here, like the Tether panel, so it shows in both views. Same z as before (above
+    // the widget layer, below the PiP / FPV windows).
+    Loader {
+        id:                 lidarPanelLoader
+        anchors.right:      widgetLayer.right
+        anchors.top:        widgetLayer.top
+        anchors.margins:    _toolsMargin
+        z:                  customOverlay.z + 1
+        visible:            widgetLayer.visible
+        active:             mainWindow.lidarPanelShown
+        source:             "qrc:/qml/LiDARPanel.qml"
+
+        onLoaded: item.maxHeight = Qt.binding(function() { return widgetLayer.height - (_toolsMargin * 2) })
     }
 
     // Development tool for visualizing the insets for a paticular layer, enable if needed
