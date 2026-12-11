@@ -300,7 +300,7 @@
 > - **리뷰 34 `/code-review high d50dca5a8..HEAD` (2026-12-11) = important 1 + nit 1 → 수정(로컬, push 전).** 여유 1 s는 무선 백로그
 >   (재연결 때 늦게 오는 패킷)를 재부팅으로 셈 → 여유 10 s(`_onboardRestartMarginMs`); nit: 상태를 바꾼 뒤 신호(재부팅 수 → 부팅 시계 순서 유지).
 >   확인: tests 411/411, Release 빌드, 앱 경고 0, ini 복원(해시 일치). SITL(`runs/boot34.log`): ~90 s 정상 스트림 중 0회, SITL 재시작 시 1회.
->   다음: 변경분 리뷰 35 `/code-review high dae459ca6..HEAD`.
+>   push됨(`85fd467db`). 리뷰 35 `/code-review high dae459ca6..HEAD` = 발견 0 → 재부팅 판단(S83) 영역 리뷰 끝.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
