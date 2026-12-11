@@ -428,6 +428,7 @@ void ParameterManager::_handleParamValue(int componentId, QString parameterName,
     }
     _waitingReadParamNameMap[componentId].remove(parameterName);
     _waitingWriteParamNameMap[componentId].remove(parameterName);
+    _deferredReadParamNames[componentId].remove(parameterName);    // this value answers the deferred read too
     if (_waitingReadParamIndexMap[componentId].count()) {
         qCDebug(ParameterManagerVerbose2Log) << _logVehiclePrefix(componentId) << "_waitingReadParamIndexMap:" << _waitingReadParamIndexMap[componentId];
     }
@@ -752,8 +753,10 @@ void ParameterManager::refreshParameter(int componentId, const QString& paramNam
 
     // AQGC (review 2026-12-11 (28)): while a write of this name waits, its answer (the old value) would end the write
     // as confirmed (no retry, no "write failed", old value back in the Fact). The write's own answer carries the value.
+    // The read is kept and sent if the write fails or is cancelled (review (29) #2): its caller still gets the drone's value.
     if (parameterWritePending(componentId, paramName)) {
-        qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "refreshParameter skipped: write pending" << paramName;
+        qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "refreshParameter deferred: write pending" << paramName;
+        _deferredReadParamNames[componentId].insert(_remapParamNameToVersion(paramName));
         return;
     }
 
@@ -925,6 +928,7 @@ void ParameterManager::_waitingParamTimeout(void)
                     QString errorMsg = tr("Parameter write failed: veh:%1 comp:%2 param:%3").arg(_vehicle->id()).arg(componentId).arg(paramName);
                     qCDebug(ParameterManagerLog) << errorMsg;
                     qgcApp()->showAppMessage(errorMsg);
+                    _sendDeferredRead(componentId, paramName);   // the drone's real value back in the Fact
                 }
             }
         }
@@ -1617,6 +1621,25 @@ void ParameterManager::_setLoadProgress(double loadProgress)
 QList<int> ParameterManager::componentIds(void)
 {
     return _paramCountMap.keys();
+}
+
+void ParameterManager::_sendDeferredRead(int componentId, const QString& paramName)
+{
+    if (_deferredReadParamNames[componentId].remove(paramName)) {
+        refreshParameter(componentId, paramName);
+    }
+}
+
+void ParameterManager::cancelPendingWrite(int componentId, const QString& paramName)
+{
+    componentId = _actualComponentId(componentId);
+    const QString name = _remapParamNameToVersion(paramName);
+    if (!_waitingWriteParamNameMap.contains(componentId) || !_waitingWriteParamNameMap[componentId].remove(name)) {
+        return;
+    }
+    qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "Pending write cancelled" << name;
+    _updateProgressBar();
+    _sendDeferredRead(componentId, name);
 }
 
 bool ParameterManager::parameterWritePending(int componentId, const QString& paramName)

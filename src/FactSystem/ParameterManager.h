@@ -11,6 +11,7 @@
 
 #include <QObject>
 #include <QMap>
+#include <QSet>
 #include <QXmlStreamReader>
 #include <QLoggingCategory>
 #include <QMutex>
@@ -95,6 +96,9 @@ public:
     /// AQGC (review 2026-12-11 #3): true while a write of this one parameter waits for the drone's answer. Read-only.
     /// A read of the same name must wait: its PARAM_VALUE (the old value) would be taken as the write's confirmation.
     Q_INVOKABLE bool parameterWritePending(int componentId, const QString& paramName);
+    /// AQGC: stop resending a write that waits (e.g. one meant for a drone that has restarted since); a read deferred
+    /// by it is sent now. No effect when no write of the name waits.
+    Q_INVOKABLE void cancelPendingWrite(int componentId, const QString& paramName);
 
     Vehicle* vehicle(void) { return _vehicle; }
 
@@ -130,6 +134,7 @@ private:
     void    _setLoadProgress                    (double loadProgress);
     bool    _fillIndexBatchQueue                (bool waitingParamTimeout);
     void    _updateProgressBar                  (void);
+    void    _sendDeferredRead                   (int componentId, const QString& paramName);
     void    _checkInitialLoadComplete           (void);
     void    _ftpDownloadComplete                (const QString& fileName, const QString& errorMsg);
     void    _ftpDownloadProgress                (float progress);
@@ -182,6 +187,7 @@ private:
     QMap<int, QMap<int, int> >      _waitingReadParamIndexMap;  ///< Key: Component id, Value: Map { Key: parameter index still waiting for, Value: retry count }
     QMap<int, QMap<QString, int> >  _waitingReadParamNameMap;   ///< Key: Component id, Value: Map { Key: parameter name still waiting for, Value: retry count }
     QMap<int, QMap<QString, int> >  _waitingWriteParamNameMap;  ///< Key: Component id, Value: Map { Key: parameter name still waiting for, Value: retry count }
+    QMap<int, QSet<QString> >       _deferredReadParamNames;    ///< AQGC: reads asked while a write of the name waited (review (29) #2)
     QMap<int, QList<int> >          _failedReadParamIndexMap;   ///< Key: Component id, Value: failed parameter index
 
     int _totalParamCount;                       ///< Number of parameters across all components
