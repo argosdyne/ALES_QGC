@@ -250,13 +250,14 @@ void VehicleLinkManager::_commLostCheck(void)
         // A drone lost on the ground (powered off, swapped) is closed after a while when the plugin says so, so that
         // the next drone connects like the first one: with one drone at a time a lost Vehicle that is never removed
         // refused every other drone, and its signing state hid one with the same id, until the app restarted (code
-        // review 10 #22). Never one whose last known state is armed or flying, or higher than 3 m above home (a drone
-        // disarmed in the air by an emergency stop or a crash: its last position stays on the map; user 2026-12-11):
+        // review 10 #22). Never one whose last known state is armed or flying, or more than 3 m above or below home (a
+        // drone disarmed in the air by an emergency stop or a crash, also below a rooftop home: its last position stays
+        // on the map; user 2026-12-11 / 2026-12-12; a drone landed 3 m lower than home is not closed either):
         // it keeps its Vehicle, its failsafe display and its link-lost warnings. The links stay connected (a manual
         // TCP / UDP link is not made again by itself; code review of #22).
         const int closeAfterMSecs = qgcApp()->toolbox()->corePlugin()->options()->closeLostVehicleMSecs();
         const double relAlt = _vehicle->altitudeRelative()->rawValue().toDouble();
-        const bool high = !qIsNaN(relAlt) && relAlt > 3.0;
+        const bool high = !qIsNaN(relAlt) && qAbs(relAlt) > 3.0;
         if (closeAfterMSecs > 0 && _communicationLostElapsed.elapsed() >= closeAfterMSecs && !_vehicle->armed() && !_vehicle->flying() && !high) {
             qCWarning(VehicleLinkManagerLog) << "Closing vehicle lost on the ground" << _vehicle->id()
                                              << "elapsedMs" << _communicationLostElapsed.elapsed()
