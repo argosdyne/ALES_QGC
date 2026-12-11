@@ -10,6 +10,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QCoreApplication>
+#include <QElapsedTimer>
+#include <QSet>
 #include <QRandomGenerator>
 #include <QSettings>
 #include <QStandardPaths>
@@ -33,6 +36,9 @@ namespace {
     const char*     kDrones     = "drones";
     const char*     kBoardsKey  = "boards";
     const char*     kSharedKey  = "shared";
+    const char*     kNewestKey  = "newest";     // per-drone key: "<drone link id>:<newest timestamp>" list
+    const quint64   kNewStreamSlack = Q_UINT64_C(6000000);   // 60 s in 10 us units
+    const qint64    kNewestSaveMs   = 30000;                 // save the newest timestamps at most every 30 s (and at exit)
     const qint64    kEpoch2015Ms = Q_INT64_C(1420070400000);    // 2015-01-01 00:00:00 UTC
 
     mavlink_signing_t           s_signing[MAVLINK_COMM_NUM_BUFFERS];
@@ -55,12 +61,15 @@ namespace {
     int                         s_sysPending[256] = {};    ///< pairing: the new key, also taken from that system
     std::bitset<256>            s_boardRefused;            ///< its board id is not the one its key was made for
     int                         s_chanKey[MAVLINK_COMM_NUM_BUFFERS] = {};  ///< key a channel signs its packets with
+    bool                        s_newestDirty = false;     ///< a per-drone key's newest timestamp is not saved yet
+    QElapsedTimer               s_newestSaved;
+    QSet<quint64>               s_replayLogged;            ///< (key id << 32 | stream) already in the security log
 
     // The library's own receive checks are turned off (this callback accepts everything, so mavlink_helpers.h never
     // checks or drops a packet). MAVLinkSigning::packetReceived() decides instead: it checks the key (signature hash)
-    // but not the timestamps, because a drone without GPS time lets its signing clock fall behind and the library
-    // would then drop all its telemetry ("old timestamp" for a new stream). Replay protection of commands is done by
-    // the drone, which checks our timestamps.
+    // and replays per stream (_freshStream), but not the library's "new stream more than 1 minute older than our own
+    // clock" rule: a drone without GPS time lets its signing clock fall behind and that rule would drop all its
+    // telemetry. Replay protection of our commands is done by the drone, which checks our timestamps.
     bool acceptUnsignedCallback(const mavlink_status_t*, uint32_t)
     {
         return true;
@@ -101,6 +110,13 @@ MAVLinkSigning::MAVLinkSigning(QObject* parent)
         s_state[i] = StateNoKey;
     }
     _loadKeys();
+    if (QCoreApplication::instance()) {
+        connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() {
+            if (s_newestDirty) {
+                _saveNewest();
+            }
+        });
+    }
     // Channel 0 (plain _pack() / _encode(), see clearChannel) and every other channel sign once a drone signs with
     // one of our keys (_useKeyOnChannel)
 }
@@ -251,6 +267,15 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
         }
         if (keyId && s_boardRefused.test(msg.sysid)) {
             return false;   // our key, but not the drone it was made for (confirmBoard)
+        }
+        if (keyId && !_freshStream(keyId, msg)) {
+            // A replay (code review 10 #10): it neither binds, pairs nor protects. The link still signs with that key
+            // if it signs with none yet: a drone whose clock came back behind the newest saved one (power lost right
+            // after a clock jump) moves its clock up from our signed packets; unsigned, it would ignore us for ever.
+            if (s_chanKey[chan] == 0) {
+                _useKeyOnChannel(chan, keyId);
+            }
+            return false;
         }
         if (keyId) {
             s_otherKeySys[chan].reset(msg.sysid);
@@ -442,6 +467,16 @@ void MAVLinkSigning::forgetSystem(uint8_t sysid)
     // the app restarted (code review 8 #15). The paired drone is known again from its first signed packet.
     s_sysPending[sysid] = 0;
     s_boardRefused.reset(sysid);
+    // the old shared key: another drone with this id may come next, with its own (lower) clock. A per-drone key keeps
+    // its streams: the same drone's clock only grows, so its old packets stay replays.
+    for (DroneKey& k : instance()->_keys) {
+        if (!k.shared) {
+            continue;
+        }
+        for (auto it = k.streams.begin(); it != k.streams.end(); ) {
+            it = ((it.key() >> 16) == sysid) ? k.streams.erase(it) : std::next(it);
+        }
+    }
     if (s_sysKey[sysid]) {
         s_sysKey[sysid] = 0;
         instance()->logEvent(QStringLiteral("system %1 disconnected: its id is not paired any more until it signs again").arg(sysid));
@@ -463,6 +498,58 @@ int MAVLinkSigning::_matchingKey(const mavlink_message_t& msg)
         }
     }
     return 0;
+}
+
+bool MAVLinkSigning::_freshStream(int keyId, const mavlink_message_t& msg)
+{
+    MAVLinkSigning* self = instance();
+    DroneKey* k = nullptr;
+    for (DroneKey& d : self->_keys) {
+        if (d.id == keyId) {
+            k = &d;
+            break;
+        }
+    }
+    if (!k) {
+        return true;
+    }
+    uint64_t ts = 0;
+    std::memcpy(&ts, msg.signature + 1, 6);
+    const int link = msg.signature[0];
+    const quint32 stream = (static_cast<quint32>(msg.sysid) << 16) | (static_cast<quint32>(msg.compid) << 8) | static_cast<quint32>(link);
+    const char* why = nullptr;
+    auto it = k->streams.find(stream);
+    if (it != k->streams.end()) {
+        if (ts <= it.value()) {
+            why = "its stream had a newer packet";
+        } else {
+            it.value() = ts;
+        }
+    } else {
+        const quint64 newest = k->shared ? 0 : k->newest.value(link);
+        if (newest && ts + kNewStreamSlack < newest) {
+            why = "more than 60 s older than this drone's newest packet";
+        } else {
+            k->streams.insert(stream, ts);
+        }
+    }
+    if (why) {
+        const quint64 tag = (static_cast<quint64>(keyId) << 32) | stream;
+        if (!s_replayLogged.contains(tag)) {
+            s_replayLogged.insert(tag);
+            self->logEvent(QStringLiteral("replayed signed packets dropped (system %1, component %2, drone link %3, key %4): %5")
+                           .arg(msg.sysid).arg(msg.compid).arg(link).arg(self->keyFingerprint(keyId), QString::fromLatin1(why)));
+        }
+        return false;
+    }
+    if (!k->shared && ts > k->newest.value(link)) {
+        k->newest.insert(link, ts);
+        s_newestDirty = true;
+        if (!s_newestSaved.isValid() || s_newestSaved.elapsed() >= kNewestSaveMs) {
+            self->_saveNewest();
+        }
+    }
+    return true;
 }
 
 void MAVLinkSigning::_bindSystem(uint8_t sysid, int keyId)
@@ -812,6 +899,17 @@ void MAVLinkSigning::setKey(const QByteArray& key)
     emit keyChanged();
 }
 
+void MAVLinkSigning::reloadKeys()
+{
+    if (s_newestDirty) {
+        _saveNewest();      // as at app exit
+    }
+    while (!_keys.isEmpty()) {
+        _deleteKey(_keys.first().id);     // the settings stay
+    }
+    _loadKeys();
+}
+
 void MAVLinkSigning::removeKey()
 {
     if (!hasKey()) {
@@ -871,6 +969,16 @@ void MAVLinkSigning::_loadKeys()
         _addKey(key, QString(), settings.value(QString::fromLatin1(kSharedKey)).toBool());
         _keys.last().date = settings.value(QString::fromLatin1(kDateKey)).toDateTime();
         _keys.last().boards = settings.value(QString::fromLatin1(kBoardsKey)).toStringList();
+        _keys.last().stored = i;
+        for (const QString& entry : settings.value(QString::fromLatin1(kNewestKey)).toStringList()) {
+            const int colon = entry.indexOf(QLatin1Char(':'));
+            bool okLink = false, okTs = false;
+            const int link = entry.left(colon).toInt(&okLink);
+            const quint64 ts = entry.mid(colon + 1).toULongLong(&okTs);
+            if (colon > 0 && okLink && okTs && link >= 0 && link < 256) {
+                _keys.last().newest.insert(link, ts);
+            }
+        }
     }
     settings.endArray();
     settings.endGroup();
@@ -882,6 +990,8 @@ void MAVLinkSigning::_loadKeys()
 
 void MAVLinkSigning::_saveKeys()
 {
+    s_newestDirty = false;
+    s_newestSaved.start();
     QSettings settings;
     settings.remove(QString::fromLatin1(kGroup));
     if (_keys.isEmpty()) {
@@ -904,14 +1014,42 @@ void MAVLinkSigning::_saveKeys()
             qCWarning(MAVLinkSigningLog) << "no OS key store: the link key is kept in the app-private settings";
         }
         settings.setArrayIndex(i);
+        _keys[i].stored = i;
         settings.setValue(QString::fromLatin1(kKeyKey), stored.toBase64());
         settings.setValue(QString::fromLatin1(kProtectKey), protect);
         settings.setValue(QString::fromLatin1(kDateKey), k.date);
         settings.setValue(QString::fromLatin1(kBoardsKey), k.boards);
         settings.setValue(QString::fromLatin1(kSharedKey), k.shared);
+        if (!k.newest.isEmpty()) {
+            QStringList newest;
+            for (auto it = k.newest.constBegin(); it != k.newest.constEnd(); ++it) {
+                newest.append(QStringLiteral("%1:%2").arg(it.key()).arg(it.value()));
+            }
+            settings.setValue(QString::fromLatin1(kNewestKey), newest);
+        }
     }
     settings.endArray();
     settings.endGroup();
+}
+
+/// The newest timestamps of the per-drone keys into their saved entries. _saveKeys() is not used for this: it
+/// rewrites every key and leaves out one this PC could not read at start (it would then be lost every 30 s).
+void MAVLinkSigning::_saveNewest()
+{
+    s_newestDirty = false;
+    s_newestSaved.start();
+    QSettings settings;
+    for (const DroneKey& k : _keys) {
+        if (k.stored < 0 || k.shared || k.newest.isEmpty()) {
+            continue;
+        }
+        QStringList newest;
+        for (auto it = k.newest.constBegin(); it != k.newest.constEnd(); ++it) {
+            newest.append(QStringLiteral("%1:%2").arg(it.key()).arg(it.value()));
+        }
+        settings.setValue(QStringLiteral("%1/%2/%3/%4").arg(QString::fromLatin1(kGroup), QString::fromLatin1(kDrones))
+                          .arg(k.stored + 1).arg(QString::fromLatin1(kNewestKey)), newest);
+    }
 }
 
 //-----------------------------------------------------------------------------

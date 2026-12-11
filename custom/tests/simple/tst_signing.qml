@@ -15,6 +15,7 @@ TestCase {
 
     function init() {
         signingTest.removeKey()
+        signingTest.resetFeedClock()
         for (var c = 1; c <= 3; c++) signingTest.clearChannel(c)
     }
     function cleanupTestCase() { init() }
@@ -206,6 +207,66 @@ TestCase {
         compare(signingTest.keyCount(), 1, "only drone B's key is removed")
         verify(signingTest.feed(1, heartbeat, 0), "drone B unsigned is taken again")
         compare(signingTest.channelSignsWith(1), 0, "the channel sends unsigned until a paired drone signs")
+    }
+    // ---- code review 10 #10: a recorded signed stream played again (stream = system, component, drone link id)
+    function test_replayed_packet_dropped() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t), "first packet")
+        verify(!signingTest.feedAt(1, heartbeat, 7, t), "the same packet again: replay")
+        verify(!signingTest.feedAt(1, heartbeat, 7, t - 100), "an older packet of the stream: replay")
+        verify(signingTest.feedAt(1, heartbeat, 7, t + 1), "the next packet")
+        compare(signingTest.state(1), protectedLink, "a replay does not change the link state")
+    }
+    function test_replay_on_another_link_dropped() {
+        // the drone's stream copied into a second app link (another UDP port) is still the same stream
+        signingTest.setKey(7); signingTest.initChannel(1); signingTest.initChannel(2)
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t))
+        verify(!signingTest.feedAt(2, heartbeat, 7, t), "replayed into another app link")
+    }
+    function test_streams_are_separate() {
+        signingTest.setKey(7); signingTest.initChannel(1)
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t))
+        verify(signingTest.feedAt(1, 4, 7, t - 1000, 1, 154), "another component: its own stream")
+        verify(signingTest.feedAt(1, heartbeat, 7, t - 1000, 1, 1, 2), "another drone link id: its own stream")
+    }
+    function test_new_stream_any_age() {
+        // a drone without GPS time lets its signing clock fall behind: a new stream is taken at any age
+        signingTest.setKey(7); signingTest.initChannel(1)
+        verify(signingTest.feedAt(1, heartbeat, 7, signingTest.timestampNow() - 3600 * 1e5))
+    }
+    function test_drone_key_recording_refused_after_restart() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 7, "boardA")
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t), "paired drone")
+        signingTest.reloadKeys()                // app restart: the streams of this session are gone
+        signingTest.initChannel(1)
+        compare(signingTest.keyCount(), 1, "the drone key is read again")
+        verify(!signingTest.feedAt(1, heartbeat, 7, t - 120 * 1e5), "a recording 2 min older than the newest packet seen")
+        compare(signingTest.channelSignsWith(1), 7, "the link signs with that key anyway: a drone clock behind moves up from our packets")
+        verify(signingTest.feedAt(1, heartbeat, 7, t - 30 * 1e5), "within 60 s (the drone saves its clock every 30 s)")
+        verify(signingTest.feedAt(1, heartbeat, 7, t + 1e5), "the drone after a restart")
+    }
+    function test_drone_key_same_drone_after_forget() {
+        signingTest.initChannel(1)
+        signingTest.beginPairing(1, 1, 7, "boardA")
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t))
+        signingTest.forgetSystem(1)             // its Vehicle is gone
+        verify(!signingTest.feedAt(1, heartbeat, 7, t - 1e5), "its old packets are still a replay")
+        verify(signingTest.feedAt(1, heartbeat, 7, t + 1e5), "the drone itself comes back")
+    }
+    function test_shared_key_other_drone_same_id() {
+        // the old shared key: two drones with system id 1; once drone A's Vehicle is gone, drone B (clock behind) is taken
+        signingTest.setKey(7); signingTest.initChannel(1)
+        var t = signingTest.timestampNow()
+        verify(signingTest.feedAt(1, heartbeat, 7, t))
+        verify(!signingTest.feedAt(1, heartbeat, 7, t - 300 * 1e5), "while drone A is connected: a replay")
+        signingTest.forgetSystem(1)
+        verify(signingTest.feedAt(1, heartbeat, 7, t - 300 * 1e5), "drone B with the shared key, clock 5 min behind")
     }
     // ---- abnormal
     function test_key_mismatch() {

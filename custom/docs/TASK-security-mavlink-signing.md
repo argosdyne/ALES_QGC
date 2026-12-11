@@ -73,6 +73,14 @@ Status colours only on chips / icons / backgrounds, text uses `text/link` or `te
      (`accept_unsigned_callback` returns false) except `RADIO_STATUS` (109) and `RADIO` (166), which radios insert unsigned
      → state **Protected**.
    - Bad signature / bad timestamp (`mavlink_signing_t.last_status`) → state **Key mismatch** (red), keep rejecting.
+   - Replays (changed 2026-12-11, code review 10 #10): our own check, not the library's (its 1-minute rule for a new
+     stream compares with this tablet's clock and dropped a drone without GPS time). A signed packet whose timestamp does
+     not grow on its stream (key, system, component, drone link id) is dropped, on every app link. A new stream is taken
+     at any age, except for a per-drone key: more than 60 s older than the newest timestamp seen on that drone link id
+     (saved in `MAVLinkSigning/drones/<n>/newest`, at most every 30 s and at exit) = a recording. The drone saves its
+     clock every 30 s and starts 60 s ahead of it, so it never comes back behind. The old shared key (several drones)
+     only has the per-stream check; its streams of a system start again when the Vehicle is gone (`forgetSystem`).
+     A dropped replay still makes an unsigned link sign with that key (a drone clock behind moves up from our packets).
 6. Status is per link; the UI shows the active vehicle's primary link. Fly screen: the link chip gets an orange dot when
    the link is not protected **and** a key exists (paired fleet, wrong/unpaired drone). Without any key: no fly-screen
    warning, only S66 / S27 say "Not protected" (do not alarm users who never paired).

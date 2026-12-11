@@ -4,6 +4,8 @@
 #include <QtQml>
 #include <QQmlContext>
 #include <QQmlPropertyMap>
+#include <QSettings>
+#include <QTemporaryDir>
 
 #include <cstring>
 #include "MAVLinkSigning.h"
@@ -97,8 +99,21 @@ public:
     }
     /// a packet from a drone (system sysId, default 1): msgId 0 = HEARTBEAT, 109 = RADIO_STATUS, 4 = PING (from
     /// component compId, default 240 = UDP bridge); signKey 0 = unsigned, else signed with keyOf(signKey);
-    /// droneAgeSec = how far the drone signing clock is behind ours
+    /// droneAgeSec = how far the drone signing clock is behind ours. Like a real drone, a stream's timestamps only grow
+    /// (at least +1 per packet), so two packets in the same millisecond are not a replay (code review 10 #10).
     Q_INVOKABLE bool    feed(int chan, int msgId, int signKey, double droneAgeSec = 0, int sysId = 1, int compId = 240)
+    {
+        const int streamComp = (msgId == MAVLINK_MSG_ID_HEARTBEAT) ? 1 : (msgId == MAVLINK_MSG_ID_RADIO_STATUS ? 68 : compId);
+        const quint32 stream = (static_cast<quint32>(sysId) << 8) | static_cast<quint32>(streamComp);
+        quint64 ts = static_cast<quint64>(static_cast<double>(MAVLinkSigning::timestampNow()) - droneAgeSec * 1e5);
+        if (_feedClock.contains(stream) && ts <= _feedClock.value(stream)) {
+            ts = _feedClock.value(stream) + 1;
+        }
+        _feedClock.insert(stream, ts);
+        return feedAt(chan, msgId, signKey, static_cast<double>(ts), sysId, compId, 0);
+    }
+    /// the same with the drone's signing timestamp (10 us units since 2015) and link id given: replays, old streams
+    Q_INVOKABLE bool    feedAt(int chan, int msgId, int signKey, double timestamp, int sysId = 1, int compId = 240, int linkId = 0)
     {
         const uint8_t packChan = MAVLINK_COMM_NUM_BUFFERS - 1;     // a spare channel to pack the drone's packet
         mavlink_status_t* st = mavlink_get_channel_status(packChan);
@@ -106,8 +121,8 @@ public:
         mavlink_signing_t sg;
         std::memset(&sg, 0, sizeof(sg));
         if (signKey) {
-            sg.flags = MAVLINK_SIGNING_FLAG_SIGN_OUTGOING; sg.link_id = 0;
-            sg.timestamp = static_cast<uint64_t>(static_cast<double>(MAVLinkSigning::timestampNow()) - droneAgeSec * 1e5);
+            sg.flags = MAVLINK_SIGNING_FLAG_SIGN_OUTGOING; sg.link_id = static_cast<uint8_t>(linkId);
+            sg.timestamp = static_cast<uint64_t>(timestamp);
             const QByteArray k = keyOf(signKey); std::memcpy(sg.secret_key, k.constData(), 32);
             st->signing = &sg;
         }
@@ -129,6 +144,11 @@ public:
         msg.ck[1] = static_cast<uint8_t>(msg.checksum >> 8);
         return MAVLinkSigning::packetReceived(static_cast<uint8_t>(chan), msg);
     }
+    Q_INVOKABLE void    resetFeedClock()        { _feedClock.clear(); }
+    /// read the keys again from the settings, as at an app start (the stream table of this session is gone)
+    Q_INVOKABLE void    reloadKeys  ()          { MAVLinkSigning::instance()->reloadKeys(); }
+private:
+    QHash<quint32, quint64> _feedClock;     ///< newest timestamp feed() used per drone stream (sysid, compid)
 };
 
 // Joystick rules (core src/Joystick/JoystickHelpers.h) for tst_joystick.qml
@@ -185,6 +205,17 @@ class Setup : public QObject
 {
     Q_OBJECT
 public slots:
+    void applicationAvailable()
+    {
+        // MAVLinkSigning keeps its keys in QSettings. Without an organisation name QSettings reads and writes nothing,
+        // so "saved, then read again at the next start" could not be tested: the runner gets its own ini in a new
+        // temporary folder for every run (code review 10 #10).
+        static QTemporaryDir settingsDir;
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, settingsDir.path());
+        QCoreApplication::setOrganizationName(QStringLiteral("AQGCSimpleTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tst_simple"));
+    }
     void qmlEngineAvailable(QQmlEngine* engine)
     {
         qmlRegisterUncreatableType<LinkConfigurationEnums>("QGroundControl", 1, 0, "LinkConfiguration", QStringLiteral("enums only"));

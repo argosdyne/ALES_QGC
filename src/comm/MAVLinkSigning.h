@@ -15,9 +15,14 @@
  * - Incoming, per channel: unsigned packets are accepted until the first packet signed with our key arrives
  *   (unpaired drone = Not protected). After that unsigned packets are dropped except RADIO_STATUS / RADIO, which
  *   radios insert, and so are packets signed with another key (Protected). Signed with another key before that =
- *   Key mismatch. Only the key is checked on receive, not the timestamps: a drone without GPS time lets its signing
- *   clock fall behind (SITL: minutes), and the library's 1-minute rule would drop all its telemetry. The drone checks
- *   our timestamps, which follow the wall clock.
+ *   Key mismatch. Replays (code review 10 #10): a signed packet whose timestamp does not grow on its stream (key,
+ *   system, component, drone link id) is dropped, also when it comes in on another app link. A new stream is taken at
+ *   any age, not compared with this tablet's clock: a drone without GPS time lets its signing clock fall behind (SITL:
+ *   minutes), and the library's 1-minute rule would drop all its telemetry. For a per-drone key the newest timestamp
+ *   seen per drone link id is saved: after an app restart (or for a new stream) a packet more than 60 s older than it
+ *   is a recording (the drone saves its own clock every 30 s and starts 60 s ahead of it). The old shared key cannot
+ *   do that (several drones, different clocks): its streams start again when a Vehicle is gone. The drone checks our
+ *   timestamps, which follow the wall clock.
  * - The key is stored with Windows DPAPI (current user). Other platforms: app-private settings (TODO: Android Keystore).
  * - Every key event goes to a security log next to the app data (key set / changed / removed / refused / mismatch).
  *
@@ -33,6 +38,7 @@
 #include <QString>
 #include <QStringList>
 #include <QList>
+#include <QHash>
 
 #include <bitset>
 
@@ -102,6 +108,8 @@ public:
     /// Replace every key with one shared key (unit tests, and the old single-key behaviour)
     void        setKey          (const QByteArray& key);
     void        removeKey       ();                                          ///< delete every key (S67 Delete my data)
+    /// Read the keys again from the settings, as at an app start (unit tests): this session's bindings and streams go
+    void        reloadKeys      ();
 
     void        logEvent        (const QString& text);                       ///< security log line (never the key)
     QString     securityLogPath () const;
@@ -126,15 +134,21 @@ private:
         QDateTime   date;
         QStringList boards;     ///< board id hashes of the drone(s) that use it
         bool        shared = false;
+        QHash<quint32, quint64> streams;    ///< this session: newest timestamp per stream (sysid << 16 | compid << 8 | link id)
+        QHash<int, quint64>     newest;     ///< per-drone key: newest timestamp per drone link id (saved)
+        int                     stored = -1;    ///< its index in the saved "drones" array (-1 = not saved yet)
     };
 
     MAVLinkSigning(QObject* parent = nullptr);
     void _loadKeys      ();
     void _saveKeys      ();
+    void _saveNewest    ();     ///< only the newest timestamps (no key rewritten)
     int  _addKey        (const QByteArray& key, const QString& boardHash, bool shared);
     void _deleteKey     (int keyId);
     const DroneKey* _find(int keyId) const;
     static int  _matchingKey(const mavlink_message_t& msg);
+    /// false = a replay of a signed packet (its stream's timestamp did not grow, or older than the drone's newest)
+    static bool _freshStream(int keyId, const mavlink_message_t& msg);
     static void _bindSystem (uint8_t sysid, int keyId);
     static void _useKeyOnChannel(uint8_t chan, int keyId);
     void _applyToAllChannels();

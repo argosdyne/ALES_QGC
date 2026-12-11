@@ -401,7 +401,8 @@ Root cause: the receive check asked only "is the signature made with our key", n
 second drone replaced the first one's key, code review 10 #26), and a recorded signed stream could be replayed
 (code review 10 #10). Flight-safety: yes (a replayed stream hides a link loss; a broken key ignores every command).
 
-Search: `rg "signatureMatches|s_sysKey|s_chanKey|setKey\(|keyBytes\(" src/comm custom/src`.
+Search: `rg "signatureMatches|s_sysKey|s_chanKey|setKey\(|keyBytes\(" src/comm custom/src`; receive paths:
+`rg "mavlink_parse_char|mavlink_frame_char|packetReceived\(" src custom/src`.
 
 | # | Place | Verdict | Reason | Test |
 |---|---|---|---|---|
@@ -413,6 +414,11 @@ Search: `rg "signatureMatches|s_sysKey|s_chanKey|setKey\(|keyBytes\(" src/comm c
 | 6 | Channel 0 (plain `mavlink_msg_*_encode`) | fixed | signs with the last drone's key that signed on a link | test_drone_clock_ahead_raises_channel0 |
 | 7 | S67 Delete my data / settings reset | not affected | removes every key / keeps the `MAVLinkSigning/` group (array keys included) | - |
 | 8 | Pairing while the drone keeps another app's key | fixed | its telemetry stays visible while the pairing waits | test_pairing_a_drone_with_another_apps_key |
+| 9 | `MAVLinkSigning::packetReceived`: signed packet with a timestamp not above its stream's last (code review 10 #10) | fixed | `_freshStream` per (key, system, component, drone link id), on every app link, before binding / pairing / protecting | test_replayed_packet_dropped, test_replay_on_another_link_dropped, test_streams_are_separate |
+| 10 | New stream after an app restart or a Vehicle gone (per-drone key) | fixed | refused when more than 60 s older than the saved newest timestamp of that drone link id; any age without one (drone clock behind) | test_drone_key_recording_refused_after_restart, test_drone_key_same_drone_after_forget, test_new_stream_any_age; SITL 2026-12-11 app restart + SITL reboot |
+| 11 | Old shared key, another drone with the same system id | fixed (limit) | per-stream check only; its streams start again at `forgetSystem` (another drone, another clock); a recording replayed after the Vehicle is gone is taken | test_shared_key_other_drone_same_id |
+| 12 | A dropped replay leaves the link unsigned (drone clock came back behind: lockout) | fixed | an unsigned link signs with that key anyway | test_drone_key_recording_refused_after_restart |
+| 13 | `LogReplayLink`, `PayloadController`, `AVIATORInterface` parsers | not affected | not a drone link with our keys (log replay is not reachable in the Simple UI, user 2026-12-07; payload UDP socket; RC controller serial channel) | - |
 
 ## 22. A packet signed when it was queued, not when it was sent
 
