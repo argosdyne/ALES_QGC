@@ -148,7 +148,9 @@ public:
     /// read the keys again from the settings, as at an app start (the stream table of this session is gone)
     Q_INVOKABLE void    reloadKeys  ()          { MAVLinkSigning::instance()->reloadKeys(); }
     Q_INVOKABLE void    vehicleAdded(int s)     { MAVLinkSigning::vehicleAdded(static_cast<uint8_t>(s)); }
-    Q_INVOKABLE int     unsignedCount(int s)    { return MAVLinkSigning::unsignedCount(static_cast<uint8_t>(s)); }
+    Q_INVOKABLE int     unsignedCount(int c, int s) { return MAVLinkSigning::unsignedCount(static_cast<uint8_t>(c), static_cast<uint8_t>(s)); }
+    Q_INVOKABLE int     signedCount (int s)     { return MAVLinkSigning::signedCount(static_cast<uint8_t>(s)); }
+    Q_INVOKABLE bool    hasStoredKeys()         { return MAVLinkSigning::instance()->hasStoredKeys(); }
     Q_INVOKABLE void    abandonPairing(int sysid, int keyId) { MAVLinkSigning::instance()->abandonPairing(static_cast<uint8_t>(sysid), keyId); }
     /// a saved drone key this PC cannot read (as when DPAPI fails): appended to the saved list
     Q_INVOKABLE void    addUnreadableStoredKey()

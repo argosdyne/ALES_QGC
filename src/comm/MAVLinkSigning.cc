@@ -64,7 +64,12 @@ namespace {
     // Protected until its AUTOPILOT_VERSION, every ~15 s; code review of #22). Another drone with the id is not.
     int                         s_refusedKey[256] = {};
     std::bitset<256>            s_vehicleSys;              ///< systems with a Vehicle (vehicleAdded .. forgetSystem)
-    int                         s_unsignedCount[256] = {}; ///< unsigned packets from each system's autopilot
+    int                         s_unsignedCount[MAVLINK_COMM_NUM_BUFFERS][256] = {};  ///< unsigned packets from each system's autopilot, per link
+    int                         s_signedCount[256] = {};   ///< packets signed with one of our keys, per system
+    // A system that signs with a key once refused for its board (s_refusedKey) is taken but not trusted until its
+    // board is checked again: shown as a key mismatch, not signed for (review of the group 4 fixes: the genuine drone
+    // with that key and id was dropped until the app restarted)
+    std::bitset<256>            s_boardPending;
     const quint64               kOtherLinkSlack = Q_UINT64_C(500000);   // 5 s: a copy of the stream on another app link
     int                         s_chanKey[MAVLINK_COMM_NUM_BUFFERS] = {};  ///< key a channel signs its packets with
     bool                        s_newestDirty = false;     ///< a per-drone key's newest timestamp is not saved yet
@@ -271,7 +276,7 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
         } else {
             keyId = _matchingKey(msg);
         }
-        if (keyId && (s_boardRefused.test(msg.sysid) || s_refusedKey[msg.sysid] == keyId)) {
+        if (keyId && s_boardRefused.test(msg.sysid)) {
             return false;   // our key, but not the drone it was made for (confirmBoard)
         }
         if (keyId && !_freshStream(chan, keyId, msg)) {
@@ -284,6 +289,7 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             return false;
         }
         if (keyId) {
+            s_signedCount[msg.sysid]++;
             s_otherKeySys[chan].reset(msg.sysid);
             if (pending && keyId == pending) {
                 self->finishPairing(msg.sysid, keyId);     // the drone answers with the new key: it took it
@@ -297,7 +303,15 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
                     && (s_vehicleSys.none() || s_vehicleSys.test(msg.sysid))) {
                 _useKeyOnChannel(chan, keyId);
             }
-            _markSystem(s_protectedSys[chan], chan, msg.sysid);
+            // Refused once for its board: taken (the genuine drone has the same key and id) and signed for, so that its
+            // AUTOPILOT_VERSION can be asked for, but shown as a key mismatch, never protected, until confirmBoard()
+            // sees the right board again (a wrong board is refused again)
+            const bool boardPending = (s_refusedKey[msg.sysid] == keyId);
+            if (boardPending) {
+                s_boardPending.set(msg.sysid);
+            } else {
+                _markSystem(s_protectedSys[chan], chan, msg.sysid);
+            }
             // The drone refuses a new signed stream more than 60 s older than its own signing time. Our timestamps
             // must follow the drone's clock when it is ahead of this tablet, on this channel and on channel 0, which
             // signs the messages older code packs with mavlink_msg_*_encode() (GPS_RTCM_DATA, PLAY_AUDIO, life
@@ -312,6 +326,9 @@ bool MAVLinkSigning::packetReceived(uint8_t chan, const mavlink_message_t& msg)
             if (chan != MAVLINK_COMM_0 && mavlink_get_channel_status(MAVLINK_COMM_0)->signing
                     && s_signing[MAVLINK_COMM_0].timestamp < s_signing[chan].timestamp) {
                 s_signing[MAVLINK_COMM_0].timestamp = s_signing[chan].timestamp;
+            }
+            if (boardPending) {
+                return true;
             }
             if (s_state[chan] != StateProtected) {
                 _setState(chan, StateProtected);
@@ -374,7 +391,7 @@ MAVLinkSigning::State MAVLinkSigning::systemState(uint8_t chan, uint8_t sysid)
     if (chan >= MAVLINK_COMM_NUM_BUFFERS || !s_inUse[chan]) {
         return StateNoKey;
     }
-    if (s_otherKeySys[chan].test(sysid) || s_boardRefused.test(sysid)) {
+    if (s_otherKeySys[chan].test(sysid) || s_boardRefused.test(sysid) || s_boardPending.test(sysid)) {
         return StateKeyMismatch;
     }
     if (!instance()->hasKey()) {
@@ -394,8 +411,9 @@ void MAVLinkSigning::_markSystem(std::bitset<256>& set, uint8_t chan, uint8_t sy
 
 bool MAVLinkSigning::acceptUnsigned(uint8_t chan, const mavlink_message_t& msg)
 {
-    if (msg.compid == MAV_COMP_ID_AUTOPILOT1 && msg.msgid != MAVLINK_MSG_ID_RADIO_STATUS && msg.msgid != 166) {
-        s_unsignedCount[msg.sysid]++;   // the drone sends unsigned: it has no key (LinkSecurity::removeKey)
+    if (chan < MAVLINK_COMM_NUM_BUFFERS && msg.compid == MAV_COMP_ID_AUTOPILOT1
+            && msg.msgid != MAVLINK_MSG_ID_RADIO_STATUS && msg.msgid != 166) {
+        s_unsignedCount[chan][msg.sysid]++;     // the drone sends unsigned: it has no key (LinkSecurity::removeKey)
     }
     if (s_boardRefused.test(msg.sysid)) {
         return false;   // our key on another board: nothing in its name is taken (confirmBoard)
@@ -480,6 +498,7 @@ void MAVLinkSigning::forgetSystem(uint8_t sysid)
     // the app restarted (code review 8 #15). The paired drone is known again from its first signed packet.
     s_sysPending[sysid] = 0;
     s_boardRefused.reset(sysid);
+    s_boardPending.reset(sysid);
     s_vehicleSys.reset(sysid);
     // what each link learned about this id belonged to the drone that is gone: the next drone with it is shown as it
     // is (unpaired = not protected, another tablet's key = mismatch), like the first drone (code review 10 #22)
@@ -513,9 +532,14 @@ void MAVLinkSigning::vehicleAdded(uint8_t sysid)
     s_vehicleSys.set(sysid);
 }
 
-int MAVLinkSigning::unsignedCount(uint8_t sysid)
+int MAVLinkSigning::unsignedCount(uint8_t chan, uint8_t sysid)
 {
-    return s_unsignedCount[sysid];
+    return chan < MAVLINK_COMM_NUM_BUFFERS ? s_unsignedCount[chan][sysid] : 0;
+}
+
+int MAVLinkSigning::signedCount(uint8_t sysid)
+{
+    return s_signedCount[sysid];
 }
 
 int MAVLinkSigning::keyIdForSystem(uint8_t sysid)
@@ -562,6 +586,8 @@ bool MAVLinkSigning::_freshStream(uint8_t chan, int keyId, const mavlink_message
     if (ci != k->chanStreams.constEnd()) {
         if (ts <= ci.value()) {
             why = "its stream had a newer packet on this link";
+        } else if (it != k->streams.constEnd() && ts + kOtherLinkSlack < it.value()) {
+            why = "more than 5 s older than its stream on another link";    // a recording played into a quiet link
         }
     } else if (it != k->streams.constEnd()) {
         if (ts + kOtherLinkSlack < it.value()) {
@@ -640,6 +666,16 @@ bool MAVLinkSigning::confirmBoard(uint8_t sysid, const QString& boardHash)
             continue;
         }
         if (k.boards.contains(boardHash)) {
+            if (s_refusedKey[sysid] == keyId || s_boardPending.test(sysid)) {
+                s_refusedKey[sysid] = 0;    // the drone that key was made for: trusted again
+                s_boardPending.reset(sysid);
+                logEvent(QStringLiteral("system %1: board matches key %2 again").arg(sysid).arg(fingerprintOf(k.key)));
+                for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
+                    if (s_inUse[c]) {
+                        emit channelStateChanged(c, s_state[c]);
+                    }
+                }
+            }
             return true;
         }
         if (k.shared || k.boards.isEmpty()) {
@@ -649,10 +685,12 @@ bool MAVLinkSigning::confirmBoard(uint8_t sysid, const QString& boardHash)
             return true;
         }
         // a key made for one drone, signed by another board: a copied key, never this drone's
+        const bool known = (s_refusedKey[sysid] == keyId);
         s_refusedKey[sysid] = keyId;
+        s_boardPending.reset(sysid);
         if (!s_boardRefused.test(sysid)) {
             s_boardRefused.set(sysid);
-            logEvent(QStringLiteral("system %1 signs with key %2, but its board is not the drone that key was made for: refused")
+            if (!known) logEvent(QStringLiteral("system %1 signs with key %2, but its board is not the drone that key was made for: refused")
                      .arg(sysid).arg(fingerprintOf(k.key)));
             for (int c = 0; c < MAVLINK_COMM_NUM_BUFFERS; c++) {
                 if (s_inUse[c]) {
@@ -812,6 +850,7 @@ void MAVLinkSigning::_deleteKey(int keyId)
         }
         if (s_refusedKey[sysid] == keyId) {
             s_refusedKey[sysid] = 0;
+            s_boardPending.reset(static_cast<size_t>(sysid));
         }
         if (s_sysKey[sysid] == keyId) {
             s_sysKey[sysid] = 0;

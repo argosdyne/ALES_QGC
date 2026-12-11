@@ -68,11 +68,13 @@ public:
     static State systemState    (uint8_t chan, uint8_t sysid);              ///< one drone on the channel
     static void forgetSystem    (uint8_t sysid);                            ///< its Vehicle is gone: another drone may use the id
     static void vehicleAdded    (uint8_t sysid);                            ///< a Vehicle was made for it (forgetSystem ends it)
-    static int  unsignedCount   (uint8_t sysid);                            ///< unsigned packets its autopilot sent (key removal check)
+    static int  unsignedCount   (uint8_t chan, uint8_t sysid);              ///< unsigned packets its autopilot sent on a link (key removal check)
+    static int  signedCount     (uint8_t sysid);                            ///< packets it sent signed with one of our keys, any link
     static uint64_t channelTimestamp(uint8_t chan);                          ///< next outgoing signing timestamp (tests)
 
     // Keys (one per drone)
     bool        hasKey          () const { return !_keys.isEmpty(); }     ///< any key in this app
+    bool        hasStoredKeys   () const { return !_keys.isEmpty() || !_unreadable.isEmpty(); }   ///< also keys this PC cannot read (Delete my data)
     int         keyCount        () const { return _keys.count(); }
     QString     fingerprint     () const;                                    ///< the newest key's fingerprint (tests, logs)
     static QString fingerprintOf(const QByteArray& key);

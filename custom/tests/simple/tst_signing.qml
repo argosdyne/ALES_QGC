@@ -183,8 +183,16 @@ TestCase {
         verify(!signingTest.feed(1, heartbeat, 0), "and its unsigned packets")
         compare(signingTest.systemState(1, 1), mismatch)
         signingTest.forgetSystem(1)
-        verify(!signingTest.feed(1, heartbeat, 7), "after its Vehicle is gone the copied key stays refused")
-        compare(signingTest.systemKey(1), "", "and is not bound again")
+        verify(signingTest.feed(1, heartbeat, 7), "after its Vehicle is gone a drone with that key is taken (it may be the genuine one)")
+        compare(signingTest.systemState(1, 1), mismatch, "but never shown protected before its board is checked")
+        verify(!signingTest.confirmBoard(1, "boardB"), "the copied board again: refused")
+        verify(!signingTest.feed(1, heartbeat, 7))
+        signingTest.forgetSystem(1)
+        verify(signingTest.feed(1, heartbeat, 7))
+        verify(signingTest.confirmBoard(1, "boardA"), "the genuine drone")
+        verify(signingTest.feed(1, heartbeat, 7))
+        compare(signingTest.systemState(1, 1), protectedLink, "is protected again")
+        signingTest.forgetSystem(1)
         verify(signingTest.feed(1, heartbeat, 0), "another (unpaired) drone with the id is taken")
     }
     // code review 10 #22: a lost drone closed on the ground; the next drone with that id connects like the first one
@@ -235,14 +243,19 @@ TestCase {
     // review of #26: the key is deleted here only once the drone sends unsigned (it took the zero key)
     function test_unsigned_packets_counted() {
         signingTest.setKey(7); signingTest.initChannel(1)
+        signingTest.initChannel(2)
         verify(signingTest.feed(1, heartbeat, 7))
-        var n = signingTest.unsignedCount(1)
+        var n = signingTest.unsignedCount(1, 1)
+        var s = signingTest.signedCount(1)
         verify(signingTest.feed(1, heartbeat, 7))
-        compare(signingTest.unsignedCount(1), n, "signed packets do not count")
+        compare(signingTest.unsignedCount(1, 1), n, "signed packets do not count as unsigned")
+        compare(signingTest.signedCount(1), s + 1, "they count as signed")
         signingTest.feed(1, radioStatus, 0)
-        compare(signingTest.unsignedCount(1), n, "radio packets do not count")
+        compare(signingTest.unsignedCount(1, 1), n, "radio packets do not count")
+        signingTest.feed(2, heartbeat, 0)
+        compare(signingTest.unsignedCount(1, 1), n, "unsigned packets on another link do not count for this one")
         signingTest.feed(1, heartbeat, 0)
-        compare(signingTest.unsignedCount(1), n + 1, "the autopilot sends unsigned")
+        compare(signingTest.unsignedCount(1, 1), n + 1, "the autopilot sends unsigned on this link")
     }
     // review of #26: a saved key this PC cannot read is not deleted by a save
     function test_unreadable_key_kept() {
@@ -255,6 +268,12 @@ TestCase {
         signingTest.beginPairing(1, 1, 8, "boardA")      // saves the keys
         compare(signingTest.storedDroneCount(), 3, "the unreadable key is written back")
         signingTest.removeKey()
+        compare(signingTest.storedDroneCount(), 0, "Delete my data deletes it too")
+        signingTest.addUnreadableStoredKey()
+        signingTest.reloadKeys()
+        verify(!signingTest.hasKey() && signingTest.hasStoredKeys(), "only an unreadable key: still listed for Delete my data")
+        signingTest.removeKey()
+        verify(!signingTest.hasStoredKeys())
         compare(signingTest.storedDroneCount(), 0, "Delete my data deletes it too")
     }
     function test_shared_old_key_learns_boards() {
@@ -308,6 +327,8 @@ TestCase {
         verify(signingTest.feedAt(2, heartbeat, 7, t), "the slower copy on the second link")
         verify(signingTest.feedAt(2, heartbeat, 7, t + 100000), "and the next one")
         verify(!signingTest.feedAt(2, heartbeat, 7, t + 100000), "a repeat on that link is still a replay")
+        verify(signingTest.feedAt(1, heartbeat, 7, t + 120 * 1e5), "link 1 goes on for 2 min")
+        verify(!signingTest.feedAt(2, heartbeat, 7, t + 200000), "a recording played into the quiet link 2 is dropped")
     }
     function test_streams_are_separate() {
         signingTest.setKey(7); signingTest.initChannel(1)
