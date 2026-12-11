@@ -7,7 +7,9 @@
  * (SerialLink, the FC's own USB ids) or a link to this computer (localhost, SITL; debug build or Developer tools on), drone disarmed: over the radio the key would travel in
  * clear. With an existing key the SETUP_SIGNING is signed with it (ArduPilot needs that to change or remove a key).
  * Success = signed packets from the drone within 6 s. A refused key change goes back to the old key (or the drone
- * would ignore us); a refused first key is kept (the drone ignores signatures) and shown as refused.
+ * would ignore us); a first key not confirmed in time is kept (the drone may have stored it: its next signed packet
+ * binds it) and shown as refused. Remove = SETUP_SIGNING with a zero key; this app deletes its key only once the
+ * drone sends unsigned (else the drone would keep a key this app no longer has).
  ****************************************************************************/
 #pragma once
 
@@ -69,6 +71,7 @@ private slots:
     void _channelStateChanged   (int chan, int state);
     void _pairTimeout           ();
     void _systemKeyChanged      (int sysid);
+    void _removeTick            ();
 
 private:
     int  _activeChannel () const;
@@ -88,5 +91,9 @@ private:
     int                 _pairSysId = 0;
     int                 _pairKeyId = 0;     // the new key while the drone has not answered with it
     bool                _hadKey = false;    // a key change (else a first key)
+    QTimer              _removeTimer;       // removeKey: waits for unsigned packets from the drone
+    int                 _removeSysId = 0;
+    int                 _removeUnsigned = 0;    // MAVLinkSigning::unsignedCount at the send
+    int                 _removeTicks = 0;
     QPointer<Fact>      _developerTools;
 };

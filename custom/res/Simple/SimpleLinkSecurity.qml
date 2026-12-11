@@ -40,6 +40,7 @@ Column {
         : _sec.result === "refused"   ? { t: qsTr("The drone did not accept the key. Check the firmware supports MAVLink signing and try again over USB."), l: "warn" }
         : _sec.result === "reverted"  ? { t: qsTr("The drone did not accept the new key, so the app went back to the old key."), l: "warn" }
         : _sec.result === "removed"   ? { t: qsTr("The key was removed from the drone and from this app."), l: "info" }
+        : _sec.result === "removefailed" ? { t: qsTr("The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB."), l: "warn" }
         : { t: qsTr("The key was deleted from this app. Paired drones must be paired again."), l: "info" }
 
     // header: breadcrumb + title + description

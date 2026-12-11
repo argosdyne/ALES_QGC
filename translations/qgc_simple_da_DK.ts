@@ -6068,6 +6068,10 @@
         <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
         <translation>En ny nøgle sendes til denne drone og bruges fra nu af. Andre parrede droner beholder deres egne nøgler.</translation>
     </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>Dronen bekræftede ikke fjernelsen og bruger stadig sin nøgle, så appen beholdt den. Prøv igen via USB.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>

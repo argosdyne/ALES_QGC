@@ -6066,6 +6066,10 @@
         <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
         <translation>新しいキーをこの機体に送信し、以後はそのキーを使用します。ペアリング済みの他の機体はそれぞれのキーをそのまま使用します。</translation>
     </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>ドローンがキーの削除を確認せず、キーを使い続けているため、アプリにもキーを残しました。USBで再度お試しください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSecurityPrivacy</name>

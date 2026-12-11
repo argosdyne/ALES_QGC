@@ -24,6 +24,8 @@ LinkSecurity::LinkSecurity(QObject* parent)
     _timer.setSingleShot(true);
     _timer.setInterval(6000);
     connect(&_timer, &QTimer::timeout, this, &LinkSecurity::_pairTimeout);
+    _removeTimer.setInterval(500);
+    connect(&_removeTimer, &QTimer::timeout, this, &LinkSecurity::_removeTick);
 
     MAVLinkSigning* signing = MAVLinkSigning::instance();
     connect(signing, &MAVLinkSigning::keyChanged, this, &LinkSecurity::keyChanged);
@@ -178,6 +180,20 @@ QString LinkSecurity::pairBlock() const
                     && info.productIdentifier() == _vehicle->firmwareBoardProductId()) {
                 return QString();
             }
+            // The company flight controllers' own USB ids (user 2026-12-11): an FC that reports no USB ids in
+            // AUTOPILOT_VERSION. Only ids that no radio uses: ArduPilot's own (pid.codes 1209:5740 / 5741), never the
+            // generic STM32 0483:5740. Add the company FC's ids here once device check T20 has read them.
+            static const struct { quint16 vid; quint16 pid; } kCompanyFcUsb[] = {
+                { 0x1209, 0x5740 },     // ArduPilot ChibiOS
+                { 0x1209, 0x5741 },     // ArduPilot ChibiOS (composite / bootloader)
+            };
+            if (info.hasVendorIdentifier() && info.hasProductIdentifier()) {
+                for (const auto& id : kCompanyFcUsb) {
+                    if (info.vendorIdentifier() == id.vid && info.productIdentifier() == id.pid) {
+                        return QString();
+                    }
+                }
+            }
             break;
         }
         return QStringLiteral("usb");
@@ -266,9 +282,15 @@ void LinkSecurity::_pairTimeout()
     _setBusy(false);
     MAVLinkSigning* signing = MAVLinkSigning::instance();
     signing->logEvent(QStringLiteral("the drone did not accept the key (no signed packets in 6 s)"));
-    // the drone still has its old key (or none): delete the new one and sign with the old one again
     if (_pairKeyId) {
-        signing->cancelPairing(static_cast<uint8_t>(_pairChan), static_cast<uint8_t>(_pairSysId), _pairKeyId);
+        if (_hadKey) {
+            // the drone checks a key change with its old key: it still has it. Delete the new one, sign with the old.
+            signing->cancelPairing(static_cast<uint8_t>(_pairChan), static_cast<uint8_t>(_pairSysId), _pairKeyId);
+        } else {
+            // A first key: the drone may have stored it (answer lost, cable pulled). Deleting it would lock the drone
+            // out for good (an unsigned SETUP_SIGNING is refused once it has a key; code review of #26): keep it.
+            signing->abandonPairing(static_cast<uint8_t>(_pairSysId), _pairKeyId);
+        }
         _pairKeyId = 0;
     }
     _setResult(_hadKey ? QStringLiteral("reverted") : QStringLiteral("refused"));
@@ -280,15 +302,40 @@ void LinkSecurity::removeKey()
         return;
     }
     // signed with the drone's key: ArduPilot ignores an unsigned SETUP_SIGNING once it has a key
+    _removeSysId = _vehicle->id();
+    _removeUnsigned = MAVLinkSigning::unsignedCount(static_cast<uint8_t>(_removeSysId));
+    _removeTicks = 0;
     _sendSetupSigning(QByteArray(32, '\0'), 0);
+    _setResult(QString());
     _setBusy(true);
-    const int sysid = _vehicle->id();
-    QTimer::singleShot(800, this, [this, sysid]() {
+    _removeTimer.start();
+}
+
+// The key is deleted here only once the drone sends unsigned packets: it took the zero key. A fixed delay deleted it
+// even when the SETUP_SIGNING was lost, and the drone then kept a key this app no longer had (code review of #26,
+// pre-existing). Sent again every second, up to 3 times; no unsigned packet in 4 s = not removed, key kept.
+void LinkSecurity::_removeTick()
+{
+    MAVLinkSigning* signing = MAVLinkSigning::instance();
+    _removeTicks++;
+    if (MAVLinkSigning::unsignedCount(static_cast<uint8_t>(_removeSysId)) - _removeUnsigned >= 2) {
+        _removeTimer.stop();
         // only this drone's key: the other paired drones keep theirs (code review 10 #26)
-        MAVLinkSigning::instance()->removeSystemKey(static_cast<uint8_t>(sysid));
+        signing->removeSystemKey(static_cast<uint8_t>(_removeSysId));
         _setBusy(false);
         _setResult(QStringLiteral("removed"));
-    });
+        return;
+    }
+    if (_removeTicks >= 8) {
+        _removeTimer.stop();
+        signing->logEvent(QStringLiteral("system %1 still signs after the key removal: key kept").arg(_removeSysId));
+        _setBusy(false);
+        _setResult(QStringLiteral("removefailed"));
+        return;
+    }
+    if (_removeTicks % 2 == 0 && _vehicle && _vehicle->id() == _removeSysId) {
+        _sendSetupSigning(QByteArray(32, '\0'), 0);
+    }
 }
 
 void LinkSecurity::forgetLocalKey()
