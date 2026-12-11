@@ -791,10 +791,6 @@
         <translation>Fotos oder Videos auf der Fernsteuerung löschen.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Not-Aus gesendet — Motoren stoppen</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Not-Aus</translation>
     </message>
@@ -961,6 +957,10 @@
     <message>
         <source>Link lost</source>
         <translation>Verbindung verloren</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>3 s halten, um es erneut zu versuchen</translation>
     </message>
 </context>
 <context>
@@ -3299,6 +3299,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Missionen sind aus, solange eine Drohne am Tether fliegt.</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Not-Aus gesendet — warte auf die Drohne…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Motoren gestoppt</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>Die Drohne hat den Not-Aus abgelehnt. Die Motoren laufen möglicherweise noch — erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Keine Antwort auf den Not-Aus. Die Motoren laufen möglicherweise noch — erneut versuchen.</translation>
     </message>
 </context>
 <context>

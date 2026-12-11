@@ -669,7 +669,15 @@ Item {
     Connections {
         target: fly._veh
         ignoreUnknownSignals: true
-        function onMotorEmergencyStopSent() { fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+        // round 10 backlog #0: every emergency stop path reports what the drone did (S118 shows it in the sheet)
+        function onEmergencyStopStateChanged(state) {
+            if (state === 2) {
+                if (fly.sheet === "estop") fly.closeSheet()
+                fly.toast(vs.estopText(2), "info")
+            } else if (state !== 0 && !(estopSheet.visible && estopSheet.attempted)) {
+                fly.toast(vs.estopText(state), "danger")
+            }
+        }
         // S35 / S78 set home: the drone's answer, or why the core did not send it (code review round 6 #7)
         function onSetHomeResult(result, heightAboveHome, ceiling) { fly.toast(fly.setHomeText(result, heightAboveHome, ceiling), result === 1 ? "ok" : result === -1 ? "warn" : "danger") }
         function onArmedChanged(armed) { if (!armed && fly.sheet === "estop") fly.closeSheet() }
@@ -685,8 +693,8 @@ Item {
                 fly.estopComboLeft = secondsLeft
             } else {
                 fly.estopComboLeft = -1
-                if (secondsLeft === 0) fly.toast(qsTr("Emergency stop sent — motors stop"), "danger")
-                else                   fly.toast(qsTr("Emergency stop cancelled"), "info")
+                // 0 = sent: the drone's answer comes as Vehicle.emergencyStopState (round 10 backlog #0)
+                if (secondsLeft !== 0) fly.toast(qsTr("Emergency stop cancelled"), "info")
             }
         }
     }
@@ -1188,6 +1196,10 @@ Item {
         id: estopSheet
         visible: fly.sheet === "estop"
         readonly property bool chute: chuteCard.on
+        // round 10 backlog #0: held here; the sheet stays open and shows the drone's answer until the motors stop
+        property bool attempted: false
+        readonly property bool waiting: attempted && vs.estopState === 1
+        onVisibleChanged: attempted = false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(68)
         width: SimpleTheme.px(980); height: estopCol.height + SimpleTheme.px(136)
@@ -1226,12 +1238,17 @@ Item {
                         SText { width: stopCol.width - SimpleTheme.px(40); wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary
                                 text: qsTr("Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.") }
                     }
+                    SText { objectName: "emergencyStopStatus"
+                            visible: estopSheet.attempted && (vs.estopState === 1 || vs.estopState === 3 || vs.estopState === 4)
+                            width: parent.width; wrapMode: Text.WordWrap; size: 24; medium: true
+                            color: vs.estopState === 1 ? SimpleTheme.warn : SimpleTheme.textDanger
+                            text: vs.estopText(vs.estopState) }
                     SHoldButton {
                         objectName: "emergencyStopHold"
                         width: parent.width; designHeight: 88; holdMs: 3000
-                        text: qsTr("Hold 3 s to stop the motors")
-                        enabled_: !!fly._veh && fly._veh.armed && !vs.lost
-                        onActivated: { fly._act(fly._guided.actionEmergencyStop); fly.closeSheet(); fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+                        text: estopSheet.attempted ? qsTr("Hold 3 s to try again") : qsTr("Hold 3 s to stop the motors")
+                        enabled_: !!fly._veh && fly._veh.armed && !vs.lost && !estopSheet.waiting
+                        onActivated: { estopSheet.attempted = true; fly._act(fly._guided.actionEmergencyStop) }
                     }
                 }
             }

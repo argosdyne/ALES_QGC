@@ -790,10 +790,6 @@
         <translation>Hãy xóa ảnh hoặc video trên bộ điều khiển.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Đã gửi dừng khẩn cấp — động cơ dừng</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Dừng khẩn cấp</translation>
     </message>
@@ -960,6 +956,10 @@
     <message>
         <source>Link lost</source>
         <translation>Mất liên kết</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>Giữ 3 s để thử lại</translation>
     </message>
 </context>
 <context>
@@ -3298,6 +3298,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Không thể chạy nhiệm vụ khi drone tether đang bay.</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Đã gửi dừng khẩn cấp — đang chờ drone…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Động cơ đã dừng</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>Drone đã từ chối dừng khẩn cấp. Động cơ có thể vẫn đang chạy — hãy thử lại.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Không có phản hồi cho lệnh dừng khẩn cấp. Động cơ có thể vẫn đang chạy — hãy thử lại.</translation>
     </message>
 </context>
 <context>

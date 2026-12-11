@@ -790,10 +790,6 @@
         <translation>送信機の写真や動画を削除してください。</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>緊急停止を送信しました — モーターが停止します</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>緊急停止</translation>
     </message>
@@ -960,6 +956,10 @@
     <message>
         <source>Link lost</source>
         <translation>リンクロスト</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>3 秒長押しで再試行</translation>
     </message>
 </context>
 <context>
@@ -3298,6 +3298,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>テザー機の飛行中はミッションはオフです。</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>緊急停止を送信しました — ドローンの応答を待っています…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>モーターが停止しました</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>ドローンが緊急停止を拒否しました。モーターがまだ回っている可能性があります — もう一度試してください。</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>緊急停止に応答がありません。モーターがまだ回っている可能性があります — もう一度試してください。</translation>
     </message>
 </context>
 <context>

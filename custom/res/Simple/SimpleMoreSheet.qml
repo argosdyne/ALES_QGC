@@ -32,7 +32,8 @@ SPanel {
     property int    customAsk: -1       // custom action waiting for "Send"
     property real   speed: 5
     // opens at the top: it kept the scroll of the last visit (bug #41540)
-    onVisibleChanged: { open = ""; customAsk = -1; if (visible) moreFlick.contentY = 0 }
+    onVisibleChanged: { open = ""; customAsk = -1; estopAttempted = false; if (visible) moreFlick.contentY = 0 }
+    property bool estopAttempted: false     // round 10 backlog #0: the drone's answer is shown under the row
 
     CustomActionManager { id: customManager }
     readonly property bool hasCustom: !!QGroundControl.settingsManager.flyViewSettings.enableCustomActions.rawValue && customManager.hasActions
@@ -68,7 +69,16 @@ SPanel {
                 subtitle: qsTr("Motors go off at once — the drone falls")
                 accent: SimpleTheme.danger; holdMs: 3000; holdText: qsTr("Hold 3 s")
                 enabled_: !!more._veh && more._veh.armed && !(more.vs && more.vs.lost)     // round 8 #5
-                onActivated: more.act(more.guided.actionEmergencyStop)
+                          && !(more.estopAttempted && more.vs.estopState === 1)                // waiting for the drone
+                onActivated: { more.estopAttempted = true; more.act(more.guided.actionEmergencyStop) }
+            }
+            SText {
+                objectName: "emergencyStopStatus"
+                visible: more.estopAttempted && !!more.vs && more.vs.estopState !== 0
+                x: SimpleTheme.px(20); width: col.width - SimpleTheme.px(40); wrapMode: Text.WordWrap; size: 22; medium: true
+                color: !more.vs ? SimpleTheme.textSecondary : more.vs.estopState === 2 ? SimpleTheme.textSecondary
+                     : more.vs.estopState === 1 ? SimpleTheme.warn : SimpleTheme.textDanger
+                text: more.vs ? more.vs.estopText(more.vs.estopState) : ""
             }
             // S120 (round 6 #9): parachute, for a drone with CHUTE_ENABLED (card when on, one line when off). Under the
             // emergency stop row, so that row stays at the top with the parachute card on (PR #349 review)

@@ -23,6 +23,20 @@ QtObject {
     readonly property bool   paused:        present && flying && mode === vehicle.pauseFlightMode
     readonly property bool   hasMission:    present && globals.planMasterControllerFlyView && globals.planMasterControllerFlyView.missionController.visualItems.count > 1
 
+    // Round 10 backlog #0 (user 2026-12-11): the last emergency stop of any path (S118, S78 More, S119 controller combo,
+    // gamepad button). Core Vehicle.emergencyStopState: 0 none, 1 sent (resent every second, at most 5 s), 2 stopped,
+    // 3 refused, 4 no answer. "Stopped" only on the drone's answer or a disarm, never when it is only sent.
+    readonly property int    estopState:    present ? (vehicle.emergencyStopState || 0) : 0
+    function estopText(state) {
+        switch (state) {
+        case 1: return qsTr("Emergency stop sent — waiting for the drone…")
+        case 2: return qsTr("Motors stopped")
+        case 3: return qsTr("The drone refused the emergency stop. The motors may still run — try again.")
+        case 4: return qsTr("No answer to the emergency stop. The motors may still run — try again.")
+        }
+        return ""
+    }
+
     // Battery
     readonly property var    battery:       present && vehicle.batteries.count > 0 ? vehicle.batteries.get(0) : null
     readonly property real   batteryPct:    battery ? Number(battery.percentRemaining.rawValue) : NaN

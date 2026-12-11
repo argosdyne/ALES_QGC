@@ -791,10 +791,6 @@
         <translation>Slet fotos eller videoer på fjernbetjeningen.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Nødstop sendt — motorerne stopper</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Nødstop</translation>
     </message>
@@ -961,6 +957,10 @@
     <message>
         <source>Link lost</source>
         <translation>Forbindelse tabt</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>Hold 3 s for at prøve igen</translation>
     </message>
 </context>
 <context>
@@ -3299,6 +3299,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Missioner er slået fra, mens en tethered drone flyver.</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Nødstop sendt — venter på dronen…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Motorerne er stoppet</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>Dronen afviste nødstoppet. Motorerne kører måske stadig — prøv igen.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Intet svar på nødstoppet. Motorerne kører måske stadig — prøv igen.</translation>
     </message>
 </context>
 <context>

@@ -790,10 +790,6 @@
         <translation>請刪除遙控器上的照片或影片。</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>已送出緊急停止——馬達將停止</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>緊急停槳</translation>
     </message>
@@ -960,6 +956,10 @@
     <message>
         <source>Link lost</source>
         <translation>鏈路中斷</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>長按 3 s 再試一次</translation>
     </message>
 </context>
 <context>
@@ -3298,6 +3298,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>繫留無人機飛行時無法執行任務。</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>已送出緊急停槳 — 正在等待無人機回應…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>馬達已停止</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>無人機拒絕緊急停槳。馬達可能仍在運轉 — 請再試一次。</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>緊急停槳沒有回應。馬達可能仍在運轉 — 請再試一次。</translation>
     </message>
 </context>
 <context>

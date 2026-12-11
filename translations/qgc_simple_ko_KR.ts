@@ -790,10 +790,6 @@
         <translation>조종기의 사진이나 영상을 지우세요.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>비상 정지를 보냈습니다 — 모터가 멈춥니다</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>비상 정지</translation>
     </message>
@@ -960,6 +956,10 @@
     <message>
         <source>Link lost</source>
         <translation>링크 끊김</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>3초 눌러 다시 시도</translation>
     </message>
 </context>
 <context>
@@ -3298,6 +3298,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>테더 드론이 비행하는 동안은 미션을 할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>비상 정지 보냄 — 드론 응답을 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>모터 정지됨</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>드론이 비상 정지를 거부했습니다. 모터가 아직 돌 수 있습니다 — 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>비상 정지에 응답이 없습니다. 모터가 아직 돌 수 있습니다 — 다시 시도하세요.</translation>
     </message>
 </context>
 <context>

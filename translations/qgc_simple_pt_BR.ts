@@ -791,10 +791,6 @@
         <translation>Apague fotos ou vídeos do controle.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Parada de emergência enviada — motores param</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Parada de emergência</translation>
     </message>
@@ -961,6 +957,10 @@
     <message>
         <source>Link lost</source>
         <translation>Link perdido</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>Segure 3 s para tentar de novo</translation>
     </message>
 </context>
 <context>
@@ -3299,6 +3299,22 @@
     <message>
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Missões desligadas enquanto um drone com tether voa.</translation>
+    </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Parada de emergência enviada — aguardando o drone…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Motores parados</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>O drone recusou a parada de emergência. Os motores podem ainda estar girando — tente de novo.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Sem resposta à parada de emergência. Os motores podem ainda estar girando — tente de novo.</translation>
     </message>
 </context>
 <context>

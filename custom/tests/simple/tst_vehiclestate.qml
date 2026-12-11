@@ -83,6 +83,18 @@ TestCase {
         compare(s.batteryLevel, "off"); compare(s.gpsLevel, "off"); compare(s.linkLevel, "off")
         verify(!s.readyToTakeOff); verify(!s.hasMission)
     }
+    // round 10 backlog #0: the emergency stop state of any path and its text; "stopped" is never said for "sent"
+    function test_emergency_stop_state() {
+        compare(s.estopState, 0, "a vehicle without the property (older double): none")
+        var t = s.estopText(1)
+        verify(t.indexOf("waiting") >= 0 && t.indexOf("stopped") < 0, t)
+        compare(s.estopText(2), "Motors stopped")
+        verify(s.estopText(3).indexOf("may still run") >= 0)
+        verify(s.estopText(4).indexOf("No answer") >= 0 && s.estopText(4).indexOf("may still run") >= 0)
+        compare(s.estopText(0), "")
+        s.vehicle = null
+        compare(s.estopState, 0)
+    }
     function test_ground() { compare(s.state, "ground"); verify(s.readyToTakeOff) }
     function test_flying() { v.armed = true; v.flying = true; compare(s.state, "flying"); verify(!s.readyToTakeOff) }
     function test_mission() { v.armed = true; v.flying = true; v.flightMode = "Auto"; verify(s.missionActive); compare(s.state, "flying") }
