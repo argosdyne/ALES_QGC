@@ -189,7 +189,7 @@ public:
     Q_PROPERTY(int                  emergencyStopState          READ emergencyStopState                                             NOTIFY emergencyStopStateChanged)
     /// AQGC: the flight controller's time since boot (ms) from its last ATTITUDE; 0 = none yet. Smaller than before = the drone restarted.
     Q_PROPERTY(double               onboardBootTimeMs           READ onboardBootTimeMs                                              NOTIFY onboardBootTimeMsChanged)
-    /// AQGC: restarts of the flight controller seen in this connection: its boot clock is more than 1 s behind the last one
+    /// AQGC: restarts of the flight controller seen in this connection: its boot clock is more than 10 s behind the last one
     /// plus the time passed since (a monotonic app clock, so a wall-clock change cannot fake or hide one).
     Q_PROPERTY(int                  onboardRestartCount         READ onboardRestartCount                                            NOTIFY onboardRestartCountChanged)
     Q_PROPERTY(bool                 autoDisarm                  READ autoDisarm                                                     NOTIFY autoDisarmChanged)
@@ -1438,6 +1438,7 @@ private:
     double        _onboardBootTimeMs = 0;   ///< AQGC: ATTITUDE time_boot_ms of the flight controller
     QElapsedTimer _onboardBootClock;        ///< AQGC: app time since _onboardBootTimeMs arrived
     int           _onboardRestartCount = 0;
+    static const qint64 _onboardRestartMarginMs = 10000;
     QHash<int, int> _emergencyStopCarryAcks;///< per command: late ACKs of removed silent entries, still to be taken (review (27) #4)
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT

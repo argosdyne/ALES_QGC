@@ -1528,15 +1528,18 @@ void Vehicle::_handleAttitude(mavlink_message_t& message)
     mavlink_msg_attitude_decode(&message, &attitude);
 
     // AQGC: read-only boot clock for the Simple UI (tell a restarted drone from a radio gap); no behaviour change
-    if (_onboardBootClock.isValid() && _onboardBootTimeMs > 0
-            && attitude.time_boot_ms + 1000.0 < _onboardBootTimeMs + _onboardBootClock.elapsed()) {
-        _onboardRestartCount++;
-        qCDebug(VehicleLog) << "Flight controller restarted: boot clock" << attitude.time_boot_ms << "was" << _onboardBootTimeMs
-                            << "+" << _onboardBootClock.elapsed() << "ms, count" << _onboardRestartCount;
-        emit onboardRestartCountChanged(_onboardRestartCount);
-    }
+    // A restart resets the boot clock; a radio backlog only delays packets. 10 s margin (review 2026-12-11 (34)): a backlog
+    // of several seconds is not a restart, and a drone is up far longer than 10 s before anything here depends on it.
+    const qint64 expectedMs = _onboardBootClock.isValid() ? static_cast<qint64>(_onboardBootTimeMs) + _onboardBootClock.elapsed() : 0;
+    const bool restarted = _onboardBootTimeMs > 0 && static_cast<qint64>(attitude.time_boot_ms) + _onboardRestartMarginMs < expectedMs;
     _onboardBootTimeMs = attitude.time_boot_ms;
     _onboardBootClock.start();
+    if (restarted) {
+        _onboardRestartCount++;
+        qCDebug(VehicleLog) << "Flight controller restarted: boot clock" << attitude.time_boot_ms << "expected" << expectedMs
+                            << "ms, count" << _onboardRestartCount;
+        emit onboardRestartCountChanged(_onboardRestartCount);  // before the boot clock signal: S83 reads the count there
+    }
     emit onboardBootTimeMsChanged(_onboardBootTimeMs);
 
     if (_receivingAttitudeQuaternion) {
