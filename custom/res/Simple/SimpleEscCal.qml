@@ -63,13 +63,19 @@ SSheet {
     }
     readonly property bool _linkLost: !!_veh && _veh.vehicleLinkManager.communicationLost
     property bool _awaitRead: false     // phase 3: asked the drone for the value, waiting for its answer
+    // Review 2026-12-11 (29) #1: a Start write (3) not answered before the drone went away must not be resent to the
+    // restarted drone (it would store 3 again and calibrate at the next start, and phase 3 would read 3 back).
+    function _dropStaleStart() {
+        if (esc._veh && esc._veh.parameterManager.parameterWritePending(-1, "ESC_CALIBRATION"))
+            esc._veh.parameterManager.cancelPendingWrite(-1, "ESC_CALIBRATION")
+    }
     Connections {
         target: esc
         function on_VehChanged() {
             if (!esc._veh && esc.phase === 1) esc.phase = 2
         }
         function on_LinkLostChanged() {
-            if (esc._linkLost && esc.phase === 1) esc.phase = 2        // UDP: the Vehicle stays, the link goes quiet
+            if (esc._linkLost && esc.phase === 1) { esc._dropStaleStart(); esc.phase = 2 }   // UDP: the Vehicle stays, the link goes quiet
             else if (!esc._linkLost && esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
         }
         function on_ReadyChanged() {
@@ -90,6 +96,7 @@ SSheet {
         if (_veh === simpleRoot.escCalWrittenVehicle) {
             // same Vehicle as the Start write: its cached 3 is ours, ask the drone (answer → onVehicleUpdated)
             _awaitRead = true
+            _dropStaleStart()               // a Start write still waiting is not the drone's value
             factLoader.item.refresh()
             return
         }
