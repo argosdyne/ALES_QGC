@@ -2880,10 +2880,6 @@
         <translation> · altere em Modo avançado › Configuração do veículo › Segurança</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>Este app não altera as configurações do rádio M2.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>Correção RTK · porta serial</translation>
     </message>
@@ -3006,6 +3002,54 @@
     <message>
         <source>Zone files</source>
         <translation>Arquivos de zona</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>Canal desconhecido</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>Procurando canais…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Procurar canais</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>Nenhum canal encontrado. Procure novamente.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>qualidade %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>Mudar o canal de rádio para %1 MHz? O link cai até o rádio do drone acompanhar.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>Reiniciar o rádio do controle? O link cai até ele iniciar novamente.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>Mudar canal</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>Mudando o canal de rádio. O link volta quando o rádio do drone acompanhar.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>Reiniciando o rádio do controle. O link volta após a reinicialização.</translation>
     </message>
 </context>
 <context>

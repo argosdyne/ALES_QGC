@@ -372,16 +372,24 @@ Rectangle {
 
             // ---- radio
             readonly property var  _ar:       typeof CustomQmlInterface !== "undefined" ? CustomQmlInterface.arManager : null
-            readonly property bool _m2:       !!QGroundControl.corePlugin.m2Manager
-            readonly property bool _paired:   !!_ar && !!_ar.connected
-            readonly property bool _mounted:  !!_ar && !!_ar.mounted
-            readonly property bool _pairing:  !!_ar && !!_ar.binding
+            // M2 radio (bug #41002): same card as Enpulse; channel instead of band (M2Manager: scan / setChannel / wps / reboot)
+            readonly property var  _m2m:      QGroundControl.corePlugin.m2Manager
+            readonly property bool _m2:       !!_m2m
+            readonly property bool _paired:   _m2 ? !!_m2m.connected : !!_ar && !!_ar.connected
+            readonly property bool _mounted:  _m2 ? !!_m2m.mounted : !!_ar && !!_ar.mounted
+            readonly property bool _pairing:  _m2 ? !!_m2m.binding : !!_ar && !!_ar.binding
             readonly property bool _onGround: !vs.armed
-            readonly property bool _canRadio: !_m2 && _mounted && !_pairing && _onGround && !simpleRoot.enpulseBandChanging
+            readonly property bool _canRadio: _mounted && !_pairing && _onGround && (_m2 ? !_m2m.scanning : !simpleRoot.enpulseBandChanging)
             readonly property var  _is24:     _ar ? _ar.is24G : undefined
             readonly property string _band:   _is24 === true ? qsTr("2.4 GHz") : _is24 === false ? qsTr("5.8 GHz") : qsTr("Band unknown")
             readonly property real _rssi:     _ar && _ar.rssiA !== undefined && Number(_ar.rssiA) > 0 ? Number(_ar.rssiA) : NaN
-            property string confirm:  ""        // "" | "band24" | "band58" | "restart" | "pair"
+            // M2 values: frequency in MHz, signal in dBm (shown negative like the Enpulse line)
+            readonly property real _m2Freq:   _m2 && Number(_m2m.freq) > 0 ? Number(_m2m.freq) : NaN
+            readonly property real _m2Rssi:   _m2 && Number(_m2m.rssi) !== 0 && !isNaN(Number(_m2m.rssi)) ? -Math.abs(Math.round(Number(_m2m.rssi))) : NaN
+            property bool   m2Scanned: false    // a channel search was started on this page
+            property int    m2ChanId:  -1       // channel waiting for the confirm
+            property int    m2ChanFreq: 0
+            property string confirm:  ""        // "" | "band24" | "band58" | "restart" | "pair" | "channel" (M2)
             property string radioMsg: ""        // shown after an action, cleared by a timer
             // the four steps run in SimpleRoot: this page is destroyed when the category changes, and a sequence cut
             // after the air unit left the two radios on different bands (code review round 4, cut finding)
@@ -494,7 +502,6 @@ Rectangle {
                             height: SimpleTheme.px(48); radius: SimpleTheme.px(12)
                             width: radioPill.implicitWidth + SimpleTheme.px(28)
                             color: _c
-                            visible: !conn._m2
                             SText {
                                 id: radioPill; anchors.centerIn: parent; size: 24; medium: true
                                 color: conn._mounted && conn._paired && !conn._pairing ? SimpleTheme.bgBase : SimpleTheme.textPrimary
@@ -504,11 +511,53 @@ Rectangle {
                     }
                     SText {
                         width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
-                        text: conn._m2 ? qsTr("This app does not change the settings of the M2 radio.")
-                            : !conn._mounted ? qsTr("No radio found. Check that the controller is on and its radio is connected.")
+                        text: !conn._mounted ? qsTr("No radio found. Check that the controller is on and its radio is connected.")
                             : conn._pairing ? qsTr("Pairing… Keep the drone close and turned on.")
+                            : conn._m2 ? (isNaN(conn._m2Freq) ? qsTr("Channel unknown") : qsTr("%1 MHz").arg(Math.round(conn._m2Freq)))
+                                         + (isNaN(conn._m2Rssi) ? "" : " · " + qsTr("signal %1 dB").arg(conn._m2Rssi))
+                                         + " · " + (conn._paired ? qsTr("drone radio paired") : qsTr("drone radio not paired"))
                             : conn._band + (isNaN(conn._rssi) ? "" : " · " + qsTr("signal %1 dB").arg(-Math.round(conn._rssi)))
                               + " · " + (conn._paired ? qsTr("drone radio paired") : qsTr("drone radio not paired"))
+                    }
+                    // M2: channel search and choice (bug #41002). The list is the controller radio's scan
+                    // (quality 0-100 per channel); the current channel is marked.
+                    Flow {
+                        width: parent.width
+                        spacing: SimpleTheme.px(14)
+                        visible: conn._m2 && conn.confirm === ""
+                        Item {
+                            width: chanLabel.implicitWidth + SimpleTheme.px(14); height: SimpleTheme.px(72)
+                            SText { id: chanLabel; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Channel"); size: 26; color: SimpleTheme.textSecondary }
+                        }
+                        SButton {
+                            designHeight: 72; textSize: 26
+                            text: conn._m2 && conn._m2m.scanning ? qsTr("Searching channels…") : qsTr("Search channels")
+                            enabled_: conn._canRadio
+                            onClicked: if (enabled_) { conn.m2Scanned = true; conn._m2m.scan() }
+                        }
+                        SButton { designHeight: 72; textSize: 26; text: qsTr("Pair new radio"); enabled_: conn._canRadio; onClicked: if (enabled_) conn.confirm = "pair" }
+                        SButton { designHeight: 72; textSize: 26; text: qsTr("Restart radio");  enabled_: conn._canRadio; onClicked: if (enabled_) conn.confirm = "restart" }
+                    }
+                    Flow {
+                        width: parent.width
+                        spacing: SimpleTheme.px(12)
+                        visible: conn._m2 && conn.confirm === "" && conn.m2Scanned && !conn._m2m.scanning
+                        SText {
+                            visible: conn._m2 && conn._m2m.scanedChannels.count === 0
+                            text: qsTr("No channels found. Search again.")
+                            size: 24; color: SimpleTheme.warn
+                        }
+                        Repeater {
+                            model: conn._m2 ? conn._m2m.scanedChannels : 0
+                            SButton {
+                                readonly property bool _cur: conn._m2m.freqIndex === index
+                                designHeight: 72; textSize: 24
+                                kind: _cur ? "selected" : "secondary"
+                                text: qsTr("%1 MHz").arg(object.freq) + " · " + qsTr("quality %1 %").arg(object.quality)
+                                enabled_: conn._canRadio || _cur      // the current channel stays bright
+                                onClicked: if (!_cur && conn._canRadio) { conn.m2ChanId = object.id; conn.m2ChanFreq = object.freq; conn.confirm = "channel" }
+                            }
+                        }
                     }
                     Flow {
                         width: parent.width
@@ -549,6 +598,8 @@ Rectangle {
                                 text: conn.confirm === "band24" ? qsTr("Change both radios to 2.4 GHz? The drone and controller restart their radios. The link is lost for about a minute.")
                                     : conn.confirm === "band58" ? qsTr("Change both radios to 5.8 GHz? The drone and controller restart their radios. The link is lost for about a minute.")
                                     : conn.confirm === "pair"   ? qsTr("Pair a new radio? The current pairing ends. Put the drone's radio in pairing mode within 1 minute.")
+                                    : conn.confirm === "channel" ? qsTr("Change the radio channel to %1 MHz? The link drops until the drone's radio follows.").arg(conn.m2ChanFreq)
+                                    : conn._m2 ? qsTr("Restart the controller radio? The link is lost until it has started again.")
                                     : qsTr("Restart the controller radio? The link is lost for about a minute.")
                             }
                             Row {
@@ -557,10 +608,17 @@ Rectangle {
                                 SButton {
                                     designHeight: 72; textSize: 26; kind: "primary"
                                     enabled_: conn._canRadio
-                                    text: conn.confirm === "pair" ? qsTr("Pair") : conn.confirm === "restart" ? qsTr("Restart") : qsTr("Change band")
+                                    text: conn.confirm === "pair" ? qsTr("Pair") : conn.confirm === "restart" ? qsTr("Restart")
+                                        : conn.confirm === "channel" ? qsTr("Change channel") : qsTr("Change band")
                                     onClicked: {
                                         if (!enabled_) return
                                         var c = conn.confirm; conn.confirm = ""
+                                        if (conn._m2) {
+                                            if (c === "channel") { conn._m2m.setChannel(conn.m2ChanId); conn.radioMsg = qsTr("Changing the radio channel. The link comes back when the drone's radio follows."); msgTimer.restart() }
+                                            else if (c === "pair") { conn._m2m.pair(); conn.radioMsg = "" }
+                                            else if (c === "restart") { conn._m2m.reboot(false); conn.radioMsg = qsTr("Restarting the controller radio. The link comes back after the restart."); msgTimer.restart() }
+                                            return
+                                        }
                                         if (c === "band24" || c === "band58") conn.applyBand(c === "band24")
                                         else if (c === "pair") { conn._ar.pair(); conn.radioMsg = ""; }
                                         else { conn._ar.restartDevice(); conn.radioMsg = qsTr("Restarting the controller radio. The link comes back in about a minute."); msgTimer.restart() }
@@ -570,7 +628,7 @@ Rectangle {
                         }
                     }
                     SText {
-                        visible: conn.radioMsg !== "" || (!conn._onGround && !conn._m2 && conn._mounted)
+                        visible: conn.radioMsg !== "" || (!conn._onGround && conn._mounted)
                         width: parent.width; wrapMode: Text.WordWrap; size: 22
                         color: conn.radioMsg !== "" ? SimpleTheme.textSecondary : SimpleTheme.warn
                         text: conn.radioMsg !== "" ? conn.radioMsg : qsTr("Change radio settings on the ground (motors off)")

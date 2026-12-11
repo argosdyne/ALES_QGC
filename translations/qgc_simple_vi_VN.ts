@@ -2879,10 +2879,6 @@
         <translation> · đổi trong Chế độ nâng cao › Thiết lập drone › An toàn</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>Ứng dụng này không thay đổi cài đặt của radio M2.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>Hiệu chỉnh RTK · Cổng serial</translation>
     </message>
@@ -3005,6 +3001,54 @@
     <message>
         <source>Zone files</source>
         <translation>Tệp vùng</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>Không rõ kênh</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Kênh</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>Đang tìm kênh…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Tìm kênh</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>Không tìm thấy kênh. Hãy tìm lại.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>chất lượng %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>Đổi kênh vô tuyến sang %1 MHz? Liên kết sẽ mất cho đến khi bộ vô tuyến của drone chuyển theo.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>Khởi động lại bộ vô tuyến của bộ điều khiển? Liên kết sẽ mất cho đến khi nó khởi động xong.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>Đổi kênh</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>Đang đổi kênh vô tuyến. Liên kết sẽ trở lại khi bộ vô tuyến của drone chuyển theo.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>Đang khởi động lại bộ vô tuyến của bộ điều khiển. Liên kết sẽ trở lại sau khi khởi động xong.</translation>
     </message>
 </context>
 <context>

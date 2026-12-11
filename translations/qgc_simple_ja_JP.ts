@@ -2879,10 +2879,6 @@
         <translation> · 詳細モード › 機体設定 › 安全 で変更</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>このアプリでは M2 無線機の設定を変更しません。</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK 補正 · シリアルポート</translation>
     </message>
@@ -3005,6 +3001,54 @@
     <message>
         <source>Zone files</source>
         <translation>ゾーンファイル</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>チャンネル不明</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>チャンネル</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>チャンネルを検索中…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>チャンネル検索</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>チャンネルが見つかりません。もう一度検索してください。</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>品質 %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>無線チャンネルを %1 MHz に変更しますか？ドローンの無線機が追従するまでリンクが切れます。</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>コントローラーの無線機を再起動しますか？再起動が終わるまでリンクが切れます。</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>チャンネル変更</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>無線チャンネルを変更しています。ドローンの無線機が追従するとリンクが戻ります。</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>コントローラーの無線機を再起動しています。再起動後にリンクが戻ります。</translation>
     </message>
 </context>
 <context>

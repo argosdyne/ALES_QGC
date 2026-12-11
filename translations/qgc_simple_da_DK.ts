@@ -2880,10 +2880,6 @@
         <translation> · skift under Avanceret tilstand › Droneopsætning › Sikkerhed</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>Denne app ændrer ikke M2-radioens indstillinger.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK-korrektion · seriel port</translation>
     </message>
@@ -3006,6 +3002,54 @@
     <message>
         <source>Zone files</source>
         <translation>Zonefiler</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>Kanal ukendt</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Kanal</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>Søger kanaler…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Søg kanaler</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>Ingen kanaler fundet. Søg igen.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>kvalitet %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>Skift radiokanal til %1 MHz? Forbindelsen afbrydes, indtil dronens radio følger med.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>Genstart controllerens radio? Forbindelsen afbrydes, indtil den er startet igen.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>Skift kanal</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>Radiokanalen skiftes. Forbindelsen kommer tilbage, når dronens radio følger med.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>Controllerens radio genstartes. Forbindelsen kommer tilbage efter genstarten.</translation>
     </message>
 </context>
 <context>

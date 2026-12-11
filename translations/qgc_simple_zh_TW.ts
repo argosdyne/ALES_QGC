@@ -2879,10 +2879,6 @@
         <translation> · 請至進階模式 › 飛行器設定 › 安全變更</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>此 App 不會變更 M2 無線電的設定。</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK 修正 · 序列埠</translation>
     </message>
@@ -3005,6 +3001,54 @@
     <message>
         <source>Zone files</source>
         <translation>區域檔案</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>頻道不明</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>頻道</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>正在搜尋頻道…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>搜尋頻道</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>找不到頻道，請再搜尋一次。</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>品質 %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>要將無線頻道改為 %1 MHz 嗎？在無人機的無線電跟上之前，連結會中斷。</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>要重新啟動遙控器無線電嗎？在重新啟動完成之前，連結會中斷。</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>變更頻道</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>正在變更無線頻道。無人機的無線電跟上後，連結就會恢復。</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>正在重新啟動遙控器無線電。重新啟動後連結就會恢復。</translation>
     </message>
 </context>
 <context>

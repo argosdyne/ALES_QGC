@@ -2879,10 +2879,6 @@
         <translation> · 고급 모드 › 기체 설정 › 안전에서 변경</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>이 앱에서는 M2 무선기 설정을 바꾸지 않습니다.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK 보정 · 시리얼 포트</translation>
     </message>
@@ -3005,6 +3001,54 @@
     <message>
         <source>Zone files</source>
         <translation>구역 파일</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>채널 알 수 없음</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>채널</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>채널 검색 중…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>채널 검색</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>찾은 채널이 없습니다. 다시 검색하세요.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>품질 %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>무선 채널을 %1 MHz로 바꿀까요? 드론 무선기가 따라올 때까지 링크가 끊깁니다.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>조종기 무선기를 다시 시작할까요? 다시 켜질 때까지 링크가 끊깁니다.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>채널 변경</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>무선 채널을 바꾸는 중입니다. 드론 무선기가 따라오면 링크가 다시 연결됩니다.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>조종기 무선기를 다시 시작하는 중입니다. 다시 켜지면 링크가 연결됩니다.</translation>
     </message>
 </context>
 <context>
