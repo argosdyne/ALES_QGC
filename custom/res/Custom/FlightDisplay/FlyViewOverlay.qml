@@ -31,6 +31,7 @@ Item {
     property var mapControl
     // Keep all system warnings visible below the persistent SAFE-T banner.
     property real tetherCriticalBannerOffset: 0
+    property real lidarPanelInset: 0                    // Width taken by the LiDAR panel at the right (panel is in FlyView, bug #28122)
 
     readonly property string noGPS:         qsTr("NO GPS")
     readonly property real   indicatorValueWidth:   ScreenTools.defaultFontPixelWidth * 7
@@ -677,21 +678,6 @@ Item {
 //    }
 
     //-----------------------------------------------------------
-    // YellowScan LiDAR panel (YS-03, right side). Opened by toolstrip [LiDAR] / toolbar LiDAR indicator.
-    Loader {
-        id:                 lidarPanelLoader
-        anchors.right:      parent.right
-        anchors.top:        parent.top
-        anchors.margins:    _toolsMargin
-        z:                  QGroundControl.zOrderWidgets + 1
-        active:             mainWindow.lidarPanelVisible &&
-                            (QGroundControl.corePlugin.settings ? QGroundControl.corePlugin.settings.ysEnable.rawValue : false)
-        source:             "qrc:/qml/LiDARPanel.qml"
-
-        onLoaded: item.maxHeight = Qt.binding(function() { return _flyViewOverlay.height - (_toolsMargin * 2) })
-    }
-
-    //-----------------------------------------------------------
     // YellowScan LiDAR status message (YS-05 ⑨): warnings and no response, from LiDARAlerts. Tap to close a warning.
     Rectangle {
         id:                     lidarBanner
@@ -700,7 +686,7 @@ Item {
         anchors.top:            parent.top
         anchors.topMargin:      (parentToolInsets ? parentToolInsets.topEdgeCenterInset : 0) + _toolsMargin
         width:                  Math.min(lidarBannerLabel.implicitWidth + lidarBannerDot.width + ScreenTools.defaultFontPixelWidth * 4,
-                                         parent.width - anchors.leftMargin - _toolsMargin - (lidarPanelLoader.item ? lidarPanelLoader.width + _toolsMargin : 0))
+                                         parent.width - anchors.leftMargin - _toolsMargin - _flyViewOverlay.lidarPanelInset)
         height:                 lidarBannerLabel.height + ScreenTools.defaultFontPixelHeight
         color:                  qgcPal.window
         border.color:           qgcPal.windowShade
