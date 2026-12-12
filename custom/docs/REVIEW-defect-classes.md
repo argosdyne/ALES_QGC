@@ -106,6 +106,10 @@ may open, may be confirmed), `SimpleAlerts.closeSheets()` (modal popups of every
 | 11 | Classic map click Popup (FlyViewMap), MissionResetBanner dialogs | not affected | Simple mode routes map taps to S35 and shows the reset notice as a Simple banner | - |
 | 12 | QGCFileDialog (S24 import / export, S68 firmware, settings file) | known limit | a native file dialog cannot be closed from QML; ground tasks | - |
 | 13 | Full-screen video hides the fly overlay: every fly banner (19 in the banner column) uses `show`; one that appears or turns to danger ends full screen, full screen is refused while a danger banner shows (#6) | fixed | link / battery / tether / zone banners were hidden (only `critical` ended full screen) | tst_flyrules test_full_screen_rules, tst_alertsheets test_banner_appears_while_hidden |
+| 14 | `mainWindow.closeMessageDialogs()` list (`src/ui/MessageDialogList.js`): a dismissed message dialog destroys itself, its JS wrapper stayed truthy and `close()` threw a TypeError, so the alert handler stopped before `showFly()` (review 2026-12-12 high #1) | fixed | only live dialogs counted (`typeof close === "function"`), each close guarded, a dialog leaves the list in its `closed()` | tst_messagedialogs (3 of 3 failed before) |
+| 15 | SimpleRoot `onCriticalChanged` / `onEmergencyStopComboProgress`: covers closed before `showFly()` | fixed | `showFly()` first, `_closeAlertCovers()` after and guarded: a cover can never keep the pilot off the fly screen | - |
+| 16 | `SimpleAlerts.closeSheets` listeners (SSheet, S67 popup), SimplePlanWizard map lines, QGCDynamicObjectManager | not affected | a signal (a `Connections` dies with its object) / objects owned and destroyed only by their list | - |
+| 17 | S50 tether no-power sheet (`tethernp`) not in the rule lists: open while lost, its Return to station during a no-power Land; Smart RTL in the mode sheet during a landing (review 2026-12-12 high #2) | not affected (user 2026-12-12: keep the sheet as decided in row 7) | the station's request must not be dropped | - |
 
 ## 5. A cached state that is not checked again when it is used
 

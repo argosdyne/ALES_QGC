@@ -1010,3 +1010,9 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   SITL: read waited 45 s, answered after the link came back, no popup. Not tested in the app: a quiet read that fails
   with the link up (the drone ignores it; unit test only). Next: `/code-review high 2b76c4469..HEAD`.
 - ini and security.log restored (byte-compare), SITL stopped.
+- `/code-review high 2b76c4469..HEAD` (2026-12-12): 2 important. **#1 fixed** (class 4 rows 14-16): a dismissed
+  message dialog is destroyed, the list kept it and `closeMessageDialogs()` threw a TypeError, so a critical alert /
+  e-stop combo did not bring the pilot to the fly screen (reproduced: tst_messagedialogs 3/3 failed before). Now
+  `src/ui/MessageDialogList.js` (live dialogs only, guarded close, removed on closed) and SimpleRoot calls `showFly()`
+  before closing the covers. **#2 not changed (user 2026-12-12):** the S50 tether no-power sheet stays as decided in
+  class 4 row 7 (also its Return to station during a no-power Land, and Smart RTL in the mode sheet while landing).
