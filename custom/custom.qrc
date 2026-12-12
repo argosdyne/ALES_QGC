@@ -170,6 +170,7 @@
         <file alias="SimpleMissionInfo.js">res/Simple/SimpleMissionInfo.js</file>
         <file alias="SimpleLidarQueue.js">res/Simple/SimpleLidarQueue.js</file>
         <file alias="SimpleFlyRules.js">res/Simple/SimpleFlyRules.js</file>
+        <file alias="SimpleToastQueue.js">res/Simple/SimpleToastQueue.js</file>
         <file alias="SimplePayloadPanel.qml">res/Simple/SimplePayloadPanel.qml</file>
         <file alias="SimpleGoHereCard.qml">res/Simple/SimpleGoHereCard.qml</file>
         <file alias="SimpleCoordSheet.qml">res/Simple/SimpleCoordSheet.qml</file>

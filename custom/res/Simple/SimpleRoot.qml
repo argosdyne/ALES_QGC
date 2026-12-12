@@ -10,6 +10,7 @@ import QGroundControl.FactSystem 1.0
 import QGroundControl.Controllers 1.0
 import Qt.labs.settings 1.0
 import "."
+import "SimpleToastQueue.js" as ToastQueue
 
 Item {
     id: simpleRoot
@@ -27,9 +28,7 @@ Item {
     SimpleAutoPosHold {
         vs: vs
         onSwitched: {
-            restartToast.text = qsTr("Flight mode changed to Position hold (the drone started in Stabilize).")
-            restartToast.visible = true
-            restartToastTimer.restart()
+            simpleRoot.showToast(qsTr("Flight mode changed to Position hold (the drone started in Stabilize)."))
         }
     }
 
@@ -130,12 +129,30 @@ Item {
             else                                 { ar.restartDevice(); stop(); simpleRoot._bandAr = null }
         }
     }
+    // One toast line for every short notice. Texts take turns (SimpleToastQueue.js): a new one waits until the shown one
+    // has been up 3 s, so nothing is replaced before it can be read (review 2026-12-12 of backlog #36).
+    property var  _toastQueue: []
+    property real _toastSince: 0
     function showToast(t) {
-        // the drone-restarted notice is showing: show it again after this one (FC warning toasts come often, #36)
-        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText) { _rebootShown = false; _rebootPending = true }
+        if (!restartToast.visible) { _showToastNow(t); return }
+        _toastQueue = ToastQueue.add(_toastQueue, restartToast.text, t)
+        if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.waitMs(_toastSince, Date.now()); toastTurnTimer.restart() }
+    }
+    function _showToastNow(t) {
+        // the drone-restarted notice is replaced: show it again when the line is free (MainRootWindow banner rule)
+        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText && t !== _rebootText) { _rebootShown = false; _rebootPending = true }
         restartToast.text = t
         restartToast.visible = true
+        _toastSince = Date.now()
+        restartToastTimer.interval = ToastQueue.fullMs
         restartToastTimer.restart()
+        if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.minMs; toastTurnTimer.restart() }
+    }
+    function _nextToast() {
+        if (_toastQueue.length === 0) { restartToast.visible = false; return }
+        var t = _toastQueue[0]
+        _toastQueue = _toastQueue.slice(1)
+        _showToastNow(t)
     }
 
     //------------------------------------------------------------------ Navigation
@@ -172,11 +189,8 @@ Item {
     function showRestartNotice(vehicle, name) {
         if (SimpleTheme.quietRestart || SimpleTheme.ownRestartHints > 0) return true
         // the drone-restarted notice is showing: show it again after this one
-        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText) { _rebootShown = false; _rebootPending = true }
-        restartToast.text = vehicle ? qsTr("%1 saved. Restart the drone to use the new value.").arg(name)
-                                    : qsTr("“%1” changes after the app restarts.").arg(name)
-        restartToast.visible = true
-        restartToastTimer.restart()
+        showToast(vehicle ? qsTr("%1 saved. Restart the drone to use the new value.").arg(name)
+                          : qsTr("“%1” changes after the app restarts.").arg(name))
         return true
     }
 
@@ -259,9 +273,7 @@ Item {
         if (!on || _rebootShown || page === "fly") return
         if (restartToast.visible) { _rebootPending = true; return }
         _rebootShown = true
-        restartToast.text = _rebootText
-        restartToast.visible = true
-        restartToastTimer.restart()
+        _showToastNow(_rebootText)
     }
     Connections {
         target: vs.present && vs.vehicle.missionResetMonitor ? vs.vehicle.missionResetMonitor : null
@@ -343,9 +355,7 @@ Item {
     Timer {
         interval: 3000; running: !!QGroundControl.corePlugin.privacyData && QGroundControl.corePlugin.privacyData.settingsRestored
         onTriggered: {
-            restartToast.text = qsTr("App settings were restored from the backup.")
-            restartToast.visible = true
-            restartToastTimer.restart()
+            simpleRoot.showToast(qsTr("App settings were restored from the backup."))
         }
     }
 
@@ -427,8 +437,10 @@ Item {
         color: SimpleTheme.surfaceGlass
         border.width: 1; border.color: SimpleTheme.lineSoft
         SText { id: restartToastText; anchors.centerIn: parent; width: Math.min(implicitWidth, restartToast.width - SimpleTheme.px(48))
-                elide: Text.ElideRight; text: restartToast.text; size: 22; medium: true }
-        Timer { id: restartToastTimer; interval: 6000; onTriggered: restartToast.visible = false }
+                elide: Text.ElideRight; text: restartToast.text; size: 22; medium: true
+                textFormat: Text.PlainText }        // drone texts (FC warnings) are shown as they are, never as rich text
+        Timer { id: restartToastTimer; interval: 6000; onTriggered: simpleRoot._nextToast() }
+        Timer { id: toastTurnTimer; onTriggered: if (simpleRoot._toastQueue.length > 0) simpleRoot._nextToast() }
         onVisibleChanged: if (!visible && simpleRoot._rebootPending) simpleRoot._rebootToast()
     }
 
