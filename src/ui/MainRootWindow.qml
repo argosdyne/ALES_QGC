@@ -175,7 +175,17 @@ ApplicationWindow {
     //-- Global simple message dialog
 
     function showMessageDialog(dialogTitle, dialogText, buttons = StandardButton.Ok, acceptFunction = null) {
-        simpleMessageDialogComponent.createObject(mainWindow, { title: dialogTitle, text: dialogText, buttons: buttons, acceptFunction: acceptFunction }).open()
+        var dlg = simpleMessageDialogComponent.createObject(mainWindow, { title: dialogTitle, text: dialogText, buttons: buttons, acceptFunction: acceptFunction })
+        _messageDialogs = _messageDialogs.filter(function(d) { return !!d }).concat([dlg])     // closed ones are destroyed (null)
+        dlg.open()
+    }
+    // Simple UI (round 10 backlog item 5): these modal dialogs (showAppMessage, ~140 core callers) must not cover the fly
+    // screen after a critical alert or the emergency-stop combo; SimpleRoot closes them then
+    property var _messageDialogs: []
+    function closeMessageDialogs() {
+        var list = _messageDialogs
+        _messageDialogs = []
+        for (var i = 0; i < list.length; i++) if (list[i]) list[i].close()
     }
 
     // -- Custom Simple message dialog
