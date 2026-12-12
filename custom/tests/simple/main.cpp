@@ -10,6 +10,7 @@
 #include <cstring>
 #include "MAVLinkSigning.h"
 #include "JoystickHelpers.h"
+#include "ParameterRetryRules.h"
 
 // QGCApplication.cc owns the channel status array in the app (MAVLINK_EXTERNAL_RX_STATUS)
 mavlink_status_t m_mavlink_status[MAVLINK_COMM_NUM_BUFFERS];
@@ -208,6 +209,24 @@ public:
 };
 
 // LinkConfiguration link type enum for S93 (SimpleManualLinks: LinkConfiguration.TypeSerial / TypeUdp / TypeTcp)
+// Parameter read retries (core src/FactSystem/ParameterRetryRules.h) for tst_paramretry.qml
+class ParamRetryTest : public QObject
+{
+    Q_OBJECT
+public:
+    using QObject::QObject;
+    Q_INVOKABLE void reset()   { _retries = 0; }
+    Q_INVOKABLE int  retries() { return _retries; }
+    /// one answer-timeout round of the waiting read: 0 resend, 1 wait (link lost), 2 give up
+    Q_INVOKABLE int  round(int maxRetries, bool linkLost, bool noRetries)
+    {
+        return static_cast<int>(ParameterRetryRules::readRound(_retries, maxRetries, linkLost, noRetries));
+    }
+    Q_INVOKABLE bool reportFailure(bool quietRead) { return ParameterRetryRules::reportReadFailure(quietRead); }
+private:
+    int _retries = 0;
+};
+
 class LinkConfigurationEnums : public QObject
 {
     Q_OBJECT
@@ -241,6 +260,7 @@ public slots:
         engine->rootContext()->setContextProperty(QStringLiteral("globals"), globals);
         engine->rootContext()->setContextProperty(QStringLiteral("signingTest"), new SigningTest(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("joystickTest"), new JoystickTest(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("paramRetryTest"), new ParamRetryTest(engine));
     }
 };
 

@@ -18,6 +18,8 @@
 #include "ComponentInformationManager.h"
 #include "CompInfoParam.h"
 #include "FTPManager.h"
+#include "ParameterRetryRules.h"
+#include "VehicleLinkManager.h"
 
 #include <QEasingCurve>
 #include <QFile>
@@ -427,6 +429,7 @@ void ParameterManager::_handleParamValue(int componentId, QString parameterName,
         _fillIndexBatchQueue(false /* waitingParamTimeout */);
     }
     _waitingReadParamNameMap[componentId].remove(parameterName);
+    _quietReadParamNames[componentId].remove(parameterName);
     _waitingWriteParamNameMap[componentId].remove(parameterName);
     _deferredReadParamNames[componentId].remove(parameterName);    // this value answers the deferred read too
     if (_waitingReadParamIndexMap[componentId].count()) {
@@ -539,6 +542,7 @@ void ParameterManager::_factRawValueUpdateWorker(int componentId, const QString&
         // Left: a read already on its way when the write starts (one round trip).
         if (_waitingReadParamNameMap.contains(componentId)) {
             _waitingReadParamNameMap[componentId].remove(name);
+            _quietReadParamNames[componentId].remove(name);
         }
         _updateProgressBar();
         _waitingParamTimeoutTimer.start();
@@ -748,7 +752,29 @@ int ParameterManager::_actualComponentId(int componentId)
 
 void ParameterManager::refreshParameter(int componentId, const QString& paramName)
 {
+    _refreshParameter(componentId, paramName, false);
+}
+
+void ParameterManager::refreshParameterQuiet(int componentId, const QString& paramName)
+{
+    _refreshParameter(componentId, paramName, true);
+}
+
+/// AQGC: true while the vehicle's communication is lost on every link (nothing sent can arrive)
+bool ParameterManager::_linkLost(void) const
+{
+    return _vehicle->vehicleLinkManager() && _vehicle->vehicleLinkManager()->communicationLost();
+}
+
+void ParameterManager::_refreshParameter(int componentId, const QString& paramName, bool quiet)
+{
     componentId = _actualComponentId(componentId);
+    // AQGC (user option A): a quiet read stays quiet only until someone asks for the value normally
+    if (quiet) {
+        _quietReadParamNames[componentId].insert(_remapParamNameToVersion(paramName));
+    } else {
+        _quietReadParamNames[componentId].remove(_remapParamNameToVersion(paramName));
+    }
     qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "refreshParameter - name:" << paramName << ")";
 
     // AQGC (review 2026-12-11 (28)): while a write of this name waits, its answer (the old value) would end the write
@@ -837,6 +863,8 @@ bool ParameterManager::_fillIndexBatchQueue(bool waitingParamTimeout)
     }
 
     const int maxBatchSize = 10;
+    const bool linkLost = _linkLost();
+    bool waitingForLink = false;     // AQGC: indices kept waiting because the link is lost
 
     if (waitingParamTimeout) {
         // We timed out, clear the queue and try again
@@ -862,8 +890,15 @@ bool ParameterManager::_fillIndexBatchQueue(bool waitingParamTimeout)
                 break;
             }
 
-            _waitingReadParamIndexMap[componentId][paramIndex]++;   // Bump retry count
-            if (_disableAllRetries || _waitingReadParamIndexMap[componentId][paramIndex] > _maxInitialLoadRetrySingleParam) {
+            // AQGC (user option B): link lost = nothing sent, no retry counted; the index waits for the link
+            const ParameterRetryRules::ReadRound round = ParameterRetryRules::readRound(
+                        _waitingReadParamIndexMap[componentId][paramIndex], _maxInitialLoadRetrySingleParam,
+                        linkLost, _disableAllRetries);
+            if (round == ParameterRetryRules::ReadWait) {
+                waitingForLink = true;
+                continue;
+            }
+            if (round == ParameterRetryRules::ReadGiveUp) {
                 // Give up on this index
                 _failedReadParamIndexMap[componentId] << paramIndex;
                 qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "Giving up on (paramIndex:" << paramIndex << "retryCount:" << _waitingReadParamIndexMap[componentId][paramIndex] << ")";
@@ -877,7 +912,7 @@ bool ParameterManager::_fillIndexBatchQueue(bool waitingParamTimeout)
         }
     }
 
-    return _indexBatchQueue.count() != 0;
+    return _indexBatchQueue.count() != 0 || waitingForLink;
 }
 
 void ParameterManager::_waitingParamTimeout(void)
@@ -935,11 +970,17 @@ void ParameterManager::_waitingParamTimeout(void)
     }
 
     if (!paramsRequested) {
+        const bool linkLost = _linkLost();
         for(int componentId: _waitingReadParamNameMap.keys()) {
             for(const QString &paramName: _waitingReadParamNameMap[componentId].keys()) {
                 paramsRequested = true;
-                _waitingReadParamNameMap[componentId][paramName]++;   // Bump retry count
-                if (_waitingReadParamNameMap[componentId][paramName] <= _maxReadWriteRetry) {
+                // AQGC (user option B): link lost = nothing sent, no retry counted; the read waits for the link
+                const ParameterRetryRules::ReadRound round = ParameterRetryRules::readRound(
+                            _waitingReadParamNameMap[componentId][paramName], _maxReadWriteRetry, linkLost);
+                if (round == ParameterRetryRules::ReadWait) {
+                    continue;
+                }
+                if (round == ParameterRetryRules::ReadResend) {
                     _readParameterRaw(componentId, paramName, -1);
                     qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "Read re-request for (paramName:" << paramName << "retryCount:" << _waitingReadParamNameMap[componentId][paramName] << ")";
                     if (++batchCount > maxBatchSize) {
@@ -951,6 +992,11 @@ void ParameterManager::_waitingParamTimeout(void)
                     _timedOutReadParamNamesByComp[componentId] << paramName;
                     qCDebug(ParameterManagerLog) << _logVehiclePrefix(componentId) << "Parameter read failed:" << paramName;
                     _logInitialLoadProgress(QStringLiteral("param-read-timeout"), componentId, paramName);
+                    // AQGC (user option A): a quiet background read that fails shows no popup (logged above)
+                    const bool quiet = _quietReadParamNames[componentId].remove(paramName);
+                    if (!ParameterRetryRules::reportReadFailure(quiet)) {
+                        continue;
+                    }
                     // One message for all values that failed together (it was one message per value)
                     // the values of one burst run out of retries over several rounds: wait for the last of them
                     // (restart the timer), at most 20 s after the first failure
@@ -1444,7 +1490,13 @@ void ParameterManager::_checkInitialLoadComplete(void)
 
 void ParameterManager::_initialRequestTimeout(void)
 {
-    if (!_disableAllRetries && ++_initialRequestRetryCount <= _maxInitialRequestListRetry) {
+    // AQGC (user option B): link lost = no request, no retry counted; wait for the link
+    const ParameterRetryRules::ReadRound round = ParameterRetryRules::readRound(
+                _initialRequestRetryCount, _maxInitialRequestListRetry, _linkLost(), _disableAllRetries);
+    if (round == ParameterRetryRules::ReadWait) {
+        qCDebug(ParameterManagerLog) << _logVehiclePrefix(-1) << "Initial parameter request list waits: link lost";
+        _initialRequestTimeoutTimer.start();
+    } else if (round == ParameterRetryRules::ReadResend) {
         qCDebug(ParameterManagerLog) << _logVehiclePrefix(-1) << "Retrying initial parameter request list";
         _logInitialLoadProgress(QStringLiteral("request-list-retry"));
         refreshAllParameters();
@@ -1626,7 +1678,7 @@ QList<int> ParameterManager::componentIds(void)
 void ParameterManager::_sendDeferredRead(int componentId, const QString& paramName)
 {
     if (_deferredReadParamNames[componentId].remove(paramName)) {
-        refreshParameter(componentId, paramName);
+        _refreshParameter(componentId, paramName, _quietReadParamNames[componentId].contains(paramName));
     }
 }
 

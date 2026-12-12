@@ -1378,6 +1378,7 @@ HEADERS += \
     src/FactSystem/FactSystem.h \
     src/FactSystem/FactValueSliderListModel.h \
     src/FactSystem/ParameterManager.h \
+    src/FactSystem/ParameterRetryRules.h \
     src/FactSystem/SettingsFact.h \
 
 SOURCES += \

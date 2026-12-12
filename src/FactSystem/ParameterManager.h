@@ -66,6 +66,11 @@ public:
     /// Request a refresh on the specific parameter
     void refreshParameter(int componentId, const QString& paramName);
 
+    /// AQGC (2026-12-12, user option A): the same read for a status the app re-reads by itself (S118 / S78 parachute
+    /// card, CHUTE_ENABLED): if it fails, no "Parameter read failed" popup (logged only). A later refreshParameter of
+    /// the same name makes it a normal read again.
+    Q_INVOKABLE void refreshParameterQuiet(int componentId, const QString& paramName);
+
     /// Request a refresh on all parameters that begin with the specified prefix
     void refreshParametersPrefix(int componentId, const QString& namePrefix);
 
@@ -133,6 +138,8 @@ private:
     QString _logVehiclePrefix                   (int componentId) const;
     void    _setLoadProgress                    (double loadProgress);
     bool    _fillIndexBatchQueue                (bool waitingParamTimeout);
+    void    _refreshParameter                   (int componentId, const QString& paramName, bool quiet);
+    bool    _linkLost                           (void) const;
     void    _updateProgressBar                  (void);
     void    _sendDeferredRead                   (int componentId, const QString& paramName);
     void    _checkInitialLoadComplete           (void);
@@ -187,6 +194,7 @@ private:
     QMap<int, QMap<int, int> >      _waitingReadParamIndexMap;  ///< Key: Component id, Value: Map { Key: parameter index still waiting for, Value: retry count }
     QMap<int, QMap<QString, int> >  _waitingReadParamNameMap;   ///< Key: Component id, Value: Map { Key: parameter name still waiting for, Value: retry count }
     QMap<int, QMap<QString, int> >  _waitingWriteParamNameMap;  ///< Key: Component id, Value: Map { Key: parameter name still waiting for, Value: retry count }
+    QMap<int, QSet<QString> >       _quietReadParamNames;       ///< AQGC: waiting reads whose failure shows no popup
     QMap<int, QSet<QString> >       _deferredReadParamNames;    ///< AQGC: reads asked while a write of the name waited (review (29) #2)
     QMap<int, QList<int> >          _failedReadParamIndexMap;   ///< Key: Component id, Value: failed parameter index
 
