@@ -287,8 +287,10 @@ Item {
     // Modal popups lie above every page (Overlay.overlay): SSheets of Settings / Vehicle setup and the core message
     // dialogs (showAppMessage) are closed when an alert brings the pilot to the fly screen (round 10 backlog item 5)
     function _closeAlertCovers() {
-        SimpleAlerts.closeSheets()
-        if (typeof mainWindow !== "undefined" && mainWindow && typeof mainWindow.closeMessageDialogs === "function") mainWindow.closeMessageDialogs()
+        try { SimpleAlerts.closeSheets() } catch (e) { console.warn("closeSheets", e) }
+        try {
+            if (typeof mainWindow !== "undefined" && mainWindow && typeof mainWindow.closeMessageDialogs === "function") mainWindow.closeMessageDialogs()
+        } catch (e2) { console.warn("closeMessageDialogs", e2) }
     }
 
     // Layer rule 1: critical alerts bring the user back to the fly screen
@@ -298,9 +300,11 @@ Item {
             if (!vs.critical) return
             QGroundControl.videoManager.fullScreen = false     // never hide an alert behind full-screen video
             simpleRoot.closeMenu()                             // nor behind the menu (code review round 5 #2)
-            simpleRoot._closeAlertCovers()                     // nor behind a modal sheet of another page (round 10 #5)
             if (simpleRoot.page === "plan") planWizard.interrupted = true
             if (simpleRoot.page !== "fly") simpleRoot.showFly()
+            // nor behind a modal sheet of another page (round 10 #5); after showFly: closing them can never keep the
+            // pilot off the fly screen (review 2026-12-12 high #1)
+            simpleRoot._closeAlertCovers()
         }
     }
 
@@ -314,9 +318,9 @@ Item {
             if (secondsLeft <= 0) return
             QGroundControl.videoManager.fullScreen = false
             simpleRoot.closeMenu()
-            simpleRoot._closeAlertCovers()                     // the S119 countdown lies under modal sheets (round 10 #5)
             if (simpleRoot.page === "plan") planWizard.interrupted = true
             if (simpleRoot.page !== "fly") simpleRoot.showFly()
+            simpleRoot._closeAlertCovers()                     // the S119 countdown lies under modal sheets (round 10 #5); after showFly (review 2026-12-12 high #1)
         }
     }
 
