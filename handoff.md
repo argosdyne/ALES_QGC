@@ -1027,3 +1027,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   SITL: mode FOLLOW refused -> toast; same again within 30 s -> bell only. Release link of the last QML-only change was
   blocked by a running app instance (QML compiled). Not pushed.
   Next: `/code-review high f7c95f718..HEAD`, then group A2 item 28.
+- `/code-review high f7c95f718..HEAD` (2026-12-12): 2 important + 1 nit, all fixed (class 25 row 10): toasts take
+  turns of 3 s (`SimpleToastQueue.js`, every SimpleRoot toast writer), toast text is plain text. Tests 467/467, static 0,
+  Release build OK, SITL: three FC warnings 1 s apart shown in turn. ini / security.log restored, SITL stopped.
+  Next: `/code-review high fee4095a6..HEAD`, push on approval, then group A2 item 28.
