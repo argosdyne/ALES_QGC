@@ -983,3 +983,24 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   (FC WARNING / NOTICE only in the bell list); A6 items 40 (EasyGripper default buttons without `layout.identified`),
   41 (JoystickHelpers adjustThrottleRange); B items 42-47, 50-54 (non flight-safety). Nits 55-65 only with their files.
   Evidence per item: the subagent table in this session (summary above is enough to restart).
+
+## 2026-12-12 midday: checks of items 3-6 (A1) on SITL
+
+- App start log (Release build of 10:00 = HEAD code): `qrc:/simple` warnings 0; the only other warnings are the old core
+  ones (GeoFenceMapVisuals:111, GuidedActionsController:151, GeoCage "Unsupported path type"), same as runs r22a / r23a.
+- SITL (Z01.08, link = SITL paused with SIGSTOP, screenshots `runs/a1_*.png`):
+  - Return home sheet open, then LAND from outside (sitl.py mode LAND, stands in for a failsafe Land): sheet closed,
+    Return home button gone while landing. Pass.
+  - Mode sheet open, link lost in flight: sheet closed; tapping the mode block while lost opens nothing. Pass.
+  - Advanced Settings › Data & logs › Save folder sheet open, link lost in flight: sheet closed, back on the fly screen
+    with the link-lost banner. Pass.
+  - Advanced More sheet open, link lost: closed; reopening while lost refused with the "링크 끊김" toast. Pass.
+  - **Not checked:** full screen + banner (the local build has no GStreamer, so the video view never shows a frame and
+    its double-tap area is not active; unit tests only), the waypoint sheet (same rule list as the mode sheet; unit test).
+- **Found (not fixed, user to decide):** after the More sheet was open when the link was lost, the core modal
+  "파라미터 읽기 실패: veh:1 comp:1 param:CHUTE_ENABLED" appeared over the fly screen in flight once the link came back.
+  Cause: the S118 / S78 parachute card re-read (round 10 #29) was waiting when the link went; ParameterManager retries
+  ran out during the loss and the failure popup was held back until the link returned. Any link loss longer than the
+  retries with S118 / More open gives this popup. Options: no failure popup for this background re-read (silent read),
+  or no retries counted while the link is lost.
+- ini and security.log restored (byte-compare), SITL stopped.
