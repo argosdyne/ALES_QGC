@@ -21,6 +21,8 @@ import QGroundControl.FlightDisplay 1.0
 import QGroundControl.FlightMap     1.0
 import QGroundControl.Controllers           1.0
 
+import "MessageDialogList.js" as MessageDialogList
+
 /// @brief Native QML top level window
 /// All properties defined here are visible to all QML pages.
 ApplicationWindow {
@@ -176,7 +178,8 @@ ApplicationWindow {
 
     function showMessageDialog(dialogTitle, dialogText, buttons = StandardButton.Ok, acceptFunction = null) {
         var dlg = simpleMessageDialogComponent.createObject(mainWindow, { title: dialogTitle, text: dialogText, buttons: buttons, acceptFunction: acceptFunction })
-        _messageDialogs = _messageDialogs.filter(function(d) { return !!d }).concat([dlg])     // closed ones are destroyed (null)
+        _messageDialogs = MessageDialogList.add(_messageDialogs, dlg)
+        dlg.closed.connect(function() { mainWindow._messageDialogs = MessageDialogList.remove(mainWindow._messageDialogs, dlg) })
         dlg.open()
     }
     // Simple UI (round 10 backlog item 5): these modal dialogs (showAppMessage, ~140 core callers) must not cover the fly
@@ -185,7 +188,7 @@ ApplicationWindow {
     function closeMessageDialogs() {
         var list = _messageDialogs
         _messageDialogs = []
-        for (var i = 0; i < list.length; i++) if (list[i]) list[i].close()
+        MessageDialogList.closeAll(list)      // never throws: a dismissed dialog is destroyed (review 2026-12-12 high #1)
     }
 
     // -- Custom Simple message dialog
