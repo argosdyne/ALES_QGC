@@ -1018,3 +1018,12 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   class 4 row 7 (also its Return to station during a no-power Land, and Smart RTL in the mode sheet while landing).
 - `/code-review high 0323f2774..HEAD` (2026-12-12): 0 findings = Pass. 12 commits local, not pushed.
   Next: push / tag (user), then group A2 item 28 (MAVLinkProtocol.cc loss count, S123).
+- Pushed 2026-12-12 (7b6c1c441..f7c95f718), tag `simple_ui_v1_2026121202` (CI was running at the time of writing).
+- User 2026-12-12 asked about "화면 가림과 상태 규칙": items 3, 4, 5, 6, 37 were already fixed (6 needs a device: no
+  GStreamer here), item 11 rest = not defects (user 2026-12-12). **Item 36 fixed (user option A), class 25** (c186c955e):
+  FC WARNING = toast "Drone: <text> · details in Messages" (autopilot only, no PreArm, not the app's fence / C2 texts,
+  one per text in 30 s), NOTICE stays in the bell, ERROR+ keep the core popup; a refused tether action shows its reason
+  as a toast; showToast keeps the drone-restarted notice. Tests 461/461 (test_fc_warning_toast failed before), static 0,
+  SITL: mode FOLLOW refused -> toast; same again within 30 s -> bell only. Release link of the last QML-only change was
+  blocked by a running app instance (QML compiled). Not pushed.
+  Next: `/code-review high f7c95f718..HEAD`, then group A2 item 28.

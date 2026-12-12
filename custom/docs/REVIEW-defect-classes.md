@@ -525,3 +525,26 @@ Search: `rg "Bump retry count|RetryCount|_maxReadWriteRetry|_maxInitial" src/Fac
 | 7 | Core callers (ParameterEditor / Airframe / MissionResetMonitor `refreshAllParameters`, APM MIS_OPTIONS, RCToParam, sensor prefixes) | not affected | asked by the pilot or a ground task; with #1-#3 they wait during a loss instead of failing | - |
 | 8 | `Vehicle::_sendMavCommand*` retries ("Vehicle did not respond") | not affected | a command must not run late after a loss (round 10 #0: e-stop resend has its own 5 s rule); the failure is the answer | - |
 | 9 | Plan transfers (`PlanManager`), FTP, log download | not affected | ground tasks the pilot started; a transfer cut by a loss must end as failed, not finish late | - |
+
+## 25. A warning for the pilot that goes only to a list the fly screen does not show
+
+Root cause: a warning is put only into a message list (the bell / S29 list, or the classic `CustomQmlInterface`
+system message list that no Simple screen shows) and nothing on the fly screen tells the pilot it came. Round 10
+backlog #36 (carried over from round 9 B-1). User 2026-12-12, option A: an FC WARNING is a toast on the screen
+("Drone: <text> · details in Messages", 6 s), NOTICE stays in the bell, ERROR and worse keep the core popup.
+Flight-safety: yes (an FC warning in flight was seen only after opening the bell).
+
+Search: `rg "showMessage\(" custom/src src --glob '*.cc' --glob '*.cpp'` (classic list),
+`rg "textMessageReceived" src/Vehicle custom/res/Simple` (FC texts), `rg "actionRefused|showAppMessage" custom/src src`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | FC STATUSTEXT WARNING (`Vehicle.textMessageReceived`, severity 4) → bell only | fixed | `SimpleVehicleState.fcWarningToast` → `SimpleRoot` toast. Autopilot only, no PreArm (S02), not the app's own fence / C2 texts (S121 / S123), one toast per text in 30 s, HTML-unescaped | tst_vehiclestate test_fc_warning_toast (failed before); SITL 2026-12-12: mode FOLLOW refused → toast "드론: Mode change to FOLLOW failed: init failed · 자세한 내용은 메시지에서"; same again within 30 s: bell only (`runs/fcwarn_t_1.png`, `fcwarn_r_1.png`) |
+| 2 | FC NOTICE | not affected | user option A: bell only | test_fc_warning_toast |
+| 3 | FC ERROR / CRITICAL / ALERT / EMERGENCY | not affected | core `showCriticalVehicleMessage` popup (shown in Simple; full screen ends for critical states, class 4) | - |
+| 4 | `CustomVehicle::_handleTextMessage` → `CustomPlugin::showMessage` (classic list) | not affected | the same STATUSTEXT also reaches `Vehicle.textMessageReceived` (#1) | - |
+| 5 | `ElistairStationManager::_refuseAction` (power off, no-power Land / To station, drone association refused) → classic list | fixed | `actionRefused` → `SimpleRoot` toast with the reason | - (no station here; signal exists, `rg actionRefused`) |
+| 6 | Elistair `_announceNoPower`, action sent, station link lost → classic list | not affected | spoken; the S16 no-power banner and the tether chip ("Station lost", red) show it | - |
+| 7 | `CustomVehicle` forced landing point set / remove | not affected | no Simple screen sends it (`rg ForcedLanding custom/res/Simple` empty) | - |
+| 8 | `CustomVehicle` "Switch to Local / LTE Link" (Info), map tiles updated / map download needed | not affected | information, spoken (link) or shown in Layers / S46 (maps) | - |
+| 9 | `qgcApp()->showAppMessage` | not affected | MainRootWindow message dialog, shown in Simple (class 4 rows 14-17) | - |
