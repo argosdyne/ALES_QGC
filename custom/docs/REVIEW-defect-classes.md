@@ -380,13 +380,19 @@ Flight-safety: yes.
 
 Root cause: an editor shows a mission item as the command the drone accepts, but the item is sent unchanged, so the
 drone gets a command it refuses or treats otherwise (code review 10 #18: DO_MOUNT_CONTROL 205 shown as the gimbal
-command 1000). Flight-safety: low (gimbal only).
+command 1000). Flight-safety: low (gimbal only), except row 4 (vehicle heading).
 
 | # | Place | Verdict | Reason | Test |
 |---|---|---|---|---|
 | 1 | S39 send: 205 items are converted to 1000 (pitch / yaw kept) when the drone uses 1000 (`MissionInfo.gimbalCommandFor` / `convertMountControl`) | fixed | the drone gets what the editor showed | test_convert_mount_control |
 | 2 | S80 gimbal row: same helper (`gimbalCommandFor`) | fixed | one rule | - |
 | 3 | Core `_apmMountWithoutPan`: a MAVLink gimbal (MNT1_TYPE 6, R3) with no yaw range has no pan either | fixed | yaw range checked for every backend | - |
+| 4 | Core `CodevCameraControl::gimbalControlInImage` (tap-to-aim, long press on the video, desktop only): DO_MOUNT_CONTROL to compid 154 with the image point (0..1) as pitch / yaw. When the FC has no route to 154 it handles the command itself (Z01.08 `MAVLink_routing.cpp`: not forwarded = processed locally) and `GCS_Mavlink.cpp` handle_command_mount turns the vehicle to param3 (~north) for a mount without pan, in any mount mode | fixed (user 2026-12-12, option B: off on ArduPilot) | flight-safety: unasked heading change in Guided / Auto / RTL (SITL `runs/mounttest_servo.txt`: 135 -> 0 deg) | static_checks `check_mount_control_yaw` |
+| 5 | Core `centerGimbal` / `pointGimbalDown` | not affected | `_sendGimbalManagerPitchYaw` first on every firmware: gimbal manager for a mount without pan or with parameters not loaded | static_checks `check_mount_control_yaw` |
+| 6 | Core `_sendLegacyMountControl` | not affected | no caller | - |
+| 7 | `APMFirmwarePlugin` / `PX4FirmwarePlugin` / `CameraSection` / `MissionItem` (DO_MOUNT_CONTROL in supported-command lists, plan items) | not affected | lists and plan items; plan items are converted at S39 send (#1) | - |
+
+Search patterns: `rg 'MAV_CMD_DO_MOUNT_CONTROL' src custom --glob '!**/mavlink/**'`, `rg 'gimbalControlInImage|_sendLegacyMountControl'`.
 
 Recurrence (review high after group 5): #1 sent pitch 0 / yaw 0. Missed because the test mock named the facts the way the
 code looked for them ("Param1:"), not the way SimpleMissionItem names them (translated JSON labels; raw edit = Param1 … Param7

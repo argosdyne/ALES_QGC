@@ -158,6 +158,8 @@ Reply to the user in Korean unless they write in English.
   after that (reviews (18)-(21)); known limit (user 2026-12-10): HEARTBEAT has no timestamp, so a radio backlog longer
   than 1.5 s cannot be told apart. Review of this race closed here (2026-12-10). Brake / Follow are not in
   vehicle.flightModes (APM plugin: not settable), but the plugin can send them.
+  Not defects (user 2026-12-12, round 10 backlog item 11 rest): Set home for a tethered drone, the S11 − / + buttons
+  during Go here, and no 3-D cable-length check of the S38 target height (the 90 % lock is the rule).
 - Round-10 group 4 decisions (user 2026-12-11): **#22** a drone that has been link-lost for 10 s is closed **only if its
   last known state was disarmed** (never in flight); every drone after that connects like the first one (replaces the
   known issue below once done). **#26** one MAVLink signing key per drone (option 나), kept per board id hash; S66 shows
@@ -395,6 +397,8 @@ Reply to the user in Korean unless they write in English.
   the FC streams its own target (RC ch9/10 by default) and overrides commands sent straight to the gimbal. The R3 SDK says
   the R3 sends its heartbeat as MAV_COMP_ID_CAMERA (100) on UDP 192.168.2.119:14551: check on an R3 drone whether the
   FC finds it before changing the app's gimbal command path. The company reference file has MNT1_TYPE 0 (S60 flags 6).
+- Tap-to-aim (long press on the video, desktop only, `CodevCameraControl::gimbalControlInImage`) is off on ArduPilot
+  (user 2026-12-12, round 10 backlog item 18, option B): the FC turned the vehicle to the image x as a heading.
 - `guidedMaximumAltitude` default 120 m. "EasyGripper" is the smart-controller name, not a payload (use "Winch").
 - App version shown in the menu / About is a fixed string in `src/QmlControls/QGroundControlQmlGlobal.cc` qgcVersion()
   (not APP_VERSION_STR): **V02.00.00BT03** since 2026-12-05 (BT02 = 2026-11-29, Tuleap Image Release #37569 under SW Milestone #28591).

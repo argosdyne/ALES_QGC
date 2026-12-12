@@ -475,6 +475,24 @@ def check_safety_patterns():
                 fail('safety', '%s creates a FactPanelController outside a Loader that is built again for another '
                      'active drone (use SFactLoader)' % name)
 
+def check_mount_control_yaw():
+    """#17595 / round 10 backlog item 18: on ArduPilot a DO_MOUNT_CONTROL that the FC handles itself (no route to the
+    gimbal component) turns the whole vehicle to param3 when the mount has no yaw axis (Guided, Auto, RTL). A function
+    of CodevCameraControl that sends DO_MOUNT_CONTROL must, on ArduPilot, either try the gimbal manager first for
+    every firmware (_sendGimbalManagerPitchYaw returns true for a mount without a pan axis) or not send at all."""
+    path = os.path.join(ROOT, 'src', 'Camera', 'CodevCameraControl.cc')
+    code = open(path, encoding='utf-8').read()
+    for m in re.finditer(r'^[^\s/][^\n]*CodevCameraControl::(\w+)\([^)]*\)[^\n{]*\n\{(.*?)\n\}\n', code, flags=re.M | re.S):
+        fn, body = m.group(1), m.group(2)
+        if not re.search(r'sendMavCommandWithTarget\(\s*MAV_CMD_DO_MOUNT_CONTROL', body):
+            continue
+        guarded_all = re.search(r'if\s*\(\s*_sendGimbalManagerPitchYaw\(', body)
+        apm_never = re.search(r'if\s*\(\s*!\s*_vehicle->px4Firmware\(\)\s*\)\s*\{[^}]*return;', body)
+        if not (guarded_all or apm_never):
+            fail('safety', 'CodevCameraControl::%s sends DO_MOUNT_CONTROL on ArduPilot without the no-pan-mount guard '
+                 '(#17595: the FC turns the vehicle to param3)' % fn)
+
+
 # Drone actions every pilot needs: each must still be called from a Simple page (class 16, round 6 #9: the parachute
 # deploy went with the classic toolbar and nothing called Vehicle.deployParachute any more)
 MUST_REACH = ['deployParachute', 'actionEmergencyStop', 'actionRTL', 'actionLand', 'actionPause', 'actionTakeoff',
@@ -503,6 +521,7 @@ def main():
     check_qml_import_versions()
     check_safety_patterns()
     check_must_reach()
+    check_mount_control_yaw()
     check_android_backup()
     aliases = check_resources()
     check_licenses(aliases)
