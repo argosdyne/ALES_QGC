@@ -961,6 +961,14 @@
         <source>Hold 3 s to try again</source>
         <translation>3 秒長押しで再試行</translation>
     </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>機体は着陸中です：帰還は送信しません</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>危険警告の表示中は全画面にできません</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1321,6 +1329,10 @@
     <message>
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>低速はドローンが対応している場合のみ表示されます。その他の飛行モードは詳細モードにあります。</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>リンクロスト</translation>
     </message>
 </context>
 <context>

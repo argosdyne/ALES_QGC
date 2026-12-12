@@ -961,6 +961,14 @@
         <source>Hold 3 s to try again</source>
         <translation>Giữ 3 s để thử lại</translation>
     </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>Drone đang hạ cánh: chưa gửi Quay về</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>Toàn màn hình bị tắt khi đang có cảnh báo nguy hiểm</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1321,6 +1329,10 @@
     <message>
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>Tốc độ thấp chỉ hiện khi drone hỗ trợ. Các chế độ bay khác có trong Chế độ nâng cao.</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Mất liên kết</translation>
     </message>
 </context>
 <context>

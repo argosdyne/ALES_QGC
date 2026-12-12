@@ -962,6 +962,14 @@
         <source>Hold 3 s to try again</source>
         <translation>Hold 3 s for at prøve igen</translation>
     </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>Dronen lander: Returner hjem er ikke sendt</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>Fuld skærm er slået fra, mens en fareadvarsel vises</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1322,6 +1330,10 @@
     <message>
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>Lav fart vises kun, når dronen har det. Andre flyvetilstande findes i Avanceret tilstand.</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Forbindelse tabt</translation>
     </message>
 </context>
 <context>

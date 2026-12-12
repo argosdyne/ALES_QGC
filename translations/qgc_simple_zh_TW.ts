@@ -961,6 +961,14 @@
         <source>Hold 3 s to try again</source>
         <translation>長按 3 s 再試一次</translation>
     </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>無人機正在降落：未傳送返航</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>顯示危險警示時無法使用全螢幕</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1321,6 +1329,10 @@
     <message>
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>只有無人機支援時才會顯示低速。其他飛行模式在進階模式中。</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>鏈路中斷</translation>
     </message>
 </context>
 <context>

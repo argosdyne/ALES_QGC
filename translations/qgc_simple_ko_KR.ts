@@ -961,6 +961,14 @@
         <source>Hold 3 s to try again</source>
         <translation>3초 눌러 다시 시도</translation>
     </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>드론이 착륙 중입니다: 귀환을 보내지 않았습니다</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>위험 경보가 있는 동안에는 전체 화면을 쓸 수 없습니다</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1321,6 +1329,10 @@
     <message>
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>저속은 드론이 지원할 때만 나타납니다. 다른 비행 모드는 고급 모드에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>링크 끊김</translation>
     </message>
 </context>
 <context>

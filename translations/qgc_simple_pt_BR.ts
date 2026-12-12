@@ -962,6 +962,14 @@
         <source>Hold 3 s to try again</source>
         <translation>Segure 3 s para tentar de novo</translation>
     </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>O drone está pousando: Retornar à base não enviado</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>Tela cheia desativada enquanto um alerta de perigo é exibido</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1322,6 +1330,10 @@
     <message>
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>Baixa velocidade aparece só quando o drone tem esse modo. Outros modos de voo estão no Modo avançado.</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Link perdido</translation>
     </message>
 </context>
 <context>
