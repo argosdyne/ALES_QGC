@@ -496,3 +496,28 @@ removal) and `rg "closeVehicle|_autoDisconnect" src custom` (removal paths).
 | 5 | `_linkDisconnected` (serial / TCP link closed), `_autoDisconnect` (flashing), reboot `closeVehicle`, `LogReplayStatusBar`, `CustomMainToolBar` | not affected | already close the Vehicle; the last two are not reachable in the Simple UI | - |
 | 6 | Simple UI state per connection (#9225 Position Hold once, mission result S91 / S92, tether station values) | not affected | follows `activeVehicle`; a drone that connects again is a new connection (S91 needs armed -> disarmed, never on the ground close) | SITL A |
 | 7 | `confirmBoard` refusal reset by `forgetSystem` (review of #22) | fixed | the refused (system, key) is remembered after the close (`s_refusedKey`): such a drone is taken and signed for but shown as a key mismatch, never protected, until `confirmBoard` sees the key's board (then trusted again) or refuses it again; the genuine drone was dropped until a restart (2nd review). Another drone with that id is not affected | test_board_must_match_its_key (failed before) |
+
+## 24. A read retried, and its failure shown, while the drone's link is lost
+
+Root cause: ParameterManager counts read retries and shows "Parameter read failed" while the drone's link is lost, and
+a status read the app repeats by itself shows the same popup as a read the pilot asked for. Found on SITL 2026-12-12
+(check of round 10 items 3-6): More (S78) open when the link went, the parachute card's CHUTE_ENABLED re-read ran out
+of retries during the loss, and the popup covered the fly screen in flight when the link came back. User options A
+(quiet read for the card) + B (no retry counted while lost). Rules in one place: `src/FactSystem/ParameterRetryRules.h`.
+Flight-safety: yes (modal popup over the fly screen in flight).
+
+Search: `rg "Bump retry count|RetryCount|_maxReadWriteRetry|_maxInitial" src/FactSystem` (retry loops),
+`rg "refreshParameter|refreshAllParameters|refreshParametersPrefix" custom src --glob '!*.ts'` (callers),
+`rg "maxTries|_mavCommandMaxRetryCount|showAppMessage" src/Vehicle src/MissionManager src/FactSystem` (other retry loops).
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `ParameterManager::_waitingParamTimeout`, named reads | fixed | link lost: no resend, no retry counted; goes on when the link is back | tst_paramretry (4 of 7 failed with the old rule); SITL 2026-12-12: More open, CHUTE_ENABLED read sent at the pause, 45 s lost: no resend, answered after the link came back, no popup (`runs/chute2.log`, `chute2_d.png`) |
+| 2 | `ParameterManager::_fillIndexBatchQueue` (initial-load index reads) | fixed | same rule; the load waits instead of giving up on indices (missing parameters) | tst_paramretry |
+| 3 | `ParameterManager::_initialRequestTimeout` (PARAM_REQUEST_LIST) | fixed | same rule; no "did not respond to request for parameters" for a loss during the load | tst_paramretry |
+| 4 | `ParameterManager::_waitingParamTimeout`, writes | not affected | a write held through a loss could reach a drone that restarted meanwhile (reviews 2026-12-11 (29)-(31), S83 cancels its write at a loss); "write failed" with the drone's value read back is the right answer | - |
+| 5 | `SParachuteCard._reread` (CHUTE_ENABLED every 5 s while S118 / S78 shows it) | fixed | `parameterManager.refreshParameterQuiet`: a failure is logged, no popup; the next round tells the value. A normal `refreshParameter` of the same name makes it loud again | tst_parachute test_rereads_enable_while_shown (failed before) |
+| 6 | `SimpleRoot` ESC_CALIBRATION check after the app wrote 0, `SimpleEscCal.refresh`, `SimpleSetupFrame.checkSaved` | not affected | reads the pilot's own task depends on: a failure must be shown (calibration may still be on, frame not confirmed) | - |
+| 7 | Core callers (ParameterEditor / Airframe / MissionResetMonitor `refreshAllParameters`, APM MIS_OPTIONS, RCToParam, sensor prefixes) | not affected | asked by the pilot or a ground task; with #1-#3 they wait during a loss instead of failing | - |
+| 8 | `Vehicle::_sendMavCommand*` retries ("Vehicle did not respond") | not affected | a command must not run late after a loss (round 10 #0: e-stop resend has its own 5 s rule); the failure is the answer | - |
+| 9 | Plan transfers (`PlanManager`), FTP, log download | not affected | ground tasks the pilot started; a transfer cut by a loss must end as failed, not finish late | - |

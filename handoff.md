@@ -1003,4 +1003,10 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   ran out during the loss and the failure popup was held back until the link returned. Any link loss longer than the
   retries with S118 / More open gives this popup. Options: no failure popup for this background re-read (silent read),
   or no retries counted while the link is lost.
+  **Fixed 2026-12-12 (user: both options), class 24:** core `ParameterRetryRules.h` + ParameterManager: while the link is
+  lost no read is resent or counted (named reads, initial-load index reads, request list; writes keep counting: a late
+  write could reach a restarted drone), `refreshParameterQuiet` (a failure is logged, no popup), used by SParachuteCard.
+  Tests 454/454 (tst_paramretry failed 4/7 with the old rule, tst_parachute failed before), static 0, Release build OK,
+  SITL: read waited 45 s, answered after the link came back, no popup. Not tested in the app: a quiet read that fails
+  with the link up (the drone ignores it; unit test only). Next: `/code-review high 2b76c4469..HEAD`.
 - ini and security.log restored (byte-compare), SITL stopped.
