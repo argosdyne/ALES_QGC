@@ -10103,6 +10103,10 @@
         <source>More drone messages: they open on the fly screen when you are done here.</source>
         <translation>Mais mensagens do drone: elas abrem na tela de voo quando você terminar aqui.</translation>
     </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>Drone: %1 · detalhes em Mensagens</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

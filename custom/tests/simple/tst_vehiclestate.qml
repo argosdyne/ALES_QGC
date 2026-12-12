@@ -294,6 +294,29 @@ TestCase {
         compare(s.recentCause, "Crash detected")
         verify(s.recentReason.indexOf("Crash detected") === 0)
     }
+    // round 10 backlog #36 (user option A 2026-12-12): an FC WARNING shows a toast on the screen (it was only in the bell
+    // list); ERROR and worse have the core popup, NOTICE stays in the bell; PreArm, other components, the app's own C2
+    // texts and a repeat of the same text within 30 s show nothing
+    SignalSpy { id: toastSpy; signalName: "fcWarningToast" }
+    function test_fc_warning_toast() {
+        toastSpy.target = s; toastSpy.clear()
+        v.textMessageReceived(1, 1, 4, "GPS Glitch", "")
+        compare(toastSpy.count, 1, "FC WARNING: toast")
+        compare(toastSpy.signalArguments[0][0], "GPS Glitch")
+        v.textMessageReceived(1, 1, 4, "GPS Glitch", "")
+        compare(toastSpy.count, 1, "same text again within 30 s: no new toast")
+        v.textMessageReceived(1, 1, 5, "Notice only", "")                 // NOTICE: bell only
+        v.textMessageReceived(1, 1, 3, "Error has its popup", "")         // ERROR: core popup
+        v.textMessageReceived(1, 1, 4, "PreArm: GPS 1: Bad fix", "")      // S02 shows pre-arm checks
+        v.textMessageReceived(1, 25, 4, "LiDAR warning", "")              // not the autopilot
+        v.textMessageReceived(1, 1, 4, qsTranslate("Vehicle", "C2 link quality degraded"), "")   // S123 banner
+        compare(toastSpy.count, 1, "nothing else")
+        v.textMessageReceived(1, 1, 4, "Vibe &amp; EKF &lt;high&gt;", "") // the core HTML-escapes the text
+        compare(toastSpy.count, 2)
+        compare(toastSpy.signalArguments[1][0], "Vibe & EKF <high>")
+        v.textMessageReceived(1, 1, 4, "GPS Glitch cleared", "")          // a "cleared" line is news too
+        compare(toastSpy.count, 3)
+    }
     function test_cause_only_from_the_autopilot() {
         v.textMessageReceived(1, 25, 4, "GPS not fixed", "")              // YellowScan LiDAR (component 25)
         v.textMessageReceived(1, 236, 2, "Battery low", "")               // Remote ID module

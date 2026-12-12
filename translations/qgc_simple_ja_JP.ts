@@ -10093,6 +10093,10 @@
         <source>More drone messages: they open on the fly screen when you are done here.</source>
         <translation>ドローンからのメッセージがあります。ここでの作業が終わると飛行画面で表示されます。</translation>
     </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>ドローン: %1 · 詳細はメッセージで</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

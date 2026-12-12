@@ -10093,6 +10093,10 @@
         <source>More drone messages: they open on the fly screen when you are done here.</source>
         <translation>還有無人機訊息：完成這裡的操作後，會在飛行畫面開啟。</translation>
     </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>無人機：%1 · 詳情請見訊息</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

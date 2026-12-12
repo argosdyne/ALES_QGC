@@ -10093,6 +10093,10 @@
         <source>More drone messages: they open on the fly screen when you are done here.</source>
         <translation>Còn thông báo từ drone: sẽ mở trên màn hình bay khi bạn hoàn tất ở đây.</translation>
     </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>Drone: %1 · xem chi tiết trong Tin nhắn</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

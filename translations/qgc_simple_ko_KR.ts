@@ -10093,6 +10093,10 @@
         <source>More drone messages: they open on the fly screen when you are done here.</source>
         <translation>드론 메시지가 더 있습니다: 여기서 작업을 마치면 비행 화면에서 열립니다.</translation>
     </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>드론: %1 · 자세한 내용은 메시지에서</translation>
+    </message>
 </context>
 <context>
     <name>SLanguageCombo</name>

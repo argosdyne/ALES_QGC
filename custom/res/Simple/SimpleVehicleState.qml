@@ -390,6 +390,28 @@ QtObject {
         n[kind] = { rank: rank, cause: cause, text: text, t: now, st: _inStartWindow(now) }
         _setCauses(n)
     }
+    // Round 10 backlog #36 (user option A 2026-12-12): an FC WARNING (severity 4) was only counted on the bell; it is
+    // now also a toast (SimpleRoot) so the pilot sees it in flight. ERROR and worse already open the core popup, NOTICE
+    // stays in the bell (S29). Same filters as the causes: autopilot only, no PreArm (S02 shows them), not the app's own
+    // geofence / C2 texts (S121 / S123 banners). One toast per text within 30 s (the FC repeats some lines).
+    signal fcWarningToast(string text)
+    readonly property int _toastRepeatMs: 30000
+    property var _toastShownAt: ({})                      // text -> time shown
+    function _unescape(t) {
+        return t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+    }
+    function _warnToast(severity, text) {
+        if (severity !== 4) return                         // MAV_SEVERITY_WARNING
+        var plain = _unescape(text)
+        var now = _now()
+        var last = _toastShownAt[plain]
+        if (last !== undefined && now - last < _toastRepeatMs) return
+        var n = {}
+        for (var k in _toastShownAt) if (now - _toastShownAt[k] < _toastRepeatMs) n[k] = _toastShownAt[k]
+        n[plain] = now
+        _toastShownAt = n
+        fcWarningToast(plain)
+    }
     function _onFcWarning(componentid, severity, text) {
         var tier = _appTier
         _appTier = -1
@@ -406,6 +428,7 @@ QtObject {
         if (tier >= 0 || _isC2Message(text)) return
         var fc = present && vehicle.defaultComponentId !== undefined ? vehicle.defaultComponentId : _autopilotComponent
         if (componentid !== fc || text === "" || text.indexOf("PreArm") === 0) return
+        _warnToast(severity, text)
         // a problem reported gone (any severity): forget that kind ("GPS Glitch cleared", "Radio failsafe cleared")
         if (/\bclear(ed)?\b|\brestored\b|\brecovered\b|\bresolved\b/i.test(text)) {
             var gone = _causeOf(text.replace(/\bclear(ed)?\b|\brestored\b|\brecovered\b|\bresolved\b/ig, ""))

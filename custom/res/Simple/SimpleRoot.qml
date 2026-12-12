@@ -131,6 +131,8 @@ Item {
         }
     }
     function showToast(t) {
+        // the drone-restarted notice is showing: show it again after this one (FC warning toasts come often, #36)
+        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText) { _rebootShown = false; _rebootPending = true }
         restartToast.text = t
         restartToast.visible = true
         restartToastTimer.restart()
@@ -291,6 +293,19 @@ Item {
         try {
             if (typeof mainWindow !== "undefined" && mainWindow && typeof mainWindow.closeMessageDialogs === "function") mainWindow.closeMessageDialogs()
         } catch (e2) { console.warn("closeMessageDialogs", e2) }
+    }
+
+    // Round 10 backlog #36 (user option A): an FC WARNING as a toast (it was only counted on the bell)
+    Connections {
+        target: vs
+        function onFcWarningToast(text) { simpleRoot.showToast(qsTr("Drone: %1 · details in Messages").arg(text)) }
+    }
+    // Same class: a refused tether action (power off, no-power Land / To station, drone association) gave its reason only
+    // to the classic message list; the Simple sheets and banners showed nothing
+    Connections {
+        target: QGroundControl.corePlugin.elistairStationManager
+        ignoreUnknownSignals: true
+        function onActionRefused(reason) { simpleRoot.showToast(reason) }
     }
 
     // Layer rule 1: critical alerts bring the user back to the fly screen
