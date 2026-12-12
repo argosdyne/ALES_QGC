@@ -84,6 +84,29 @@ above the fly overlay, so every sheet opening and every critical alert closes th
 |---|---|---|
 | SimpleFlyOverlay.openSheet(), SimpleRoot critical alert | 5 #2 | fixed |
 
+Round 10 backlog items 3-6 (2026-12-12). Root cause: the fly screen closes or hides what covers an alert only on
+`vs.critical`, in several places, and a sheet's confirm does not check the drone's state again; modal popups of
+other pages and full-screen video stay over the alerts. One rule set now: `SimpleFlyRules.js` (which fly sheet closes,
+may open, may be confirmed), `SimpleAlerts.closeSheets()` (modal popups of every page), SBanner `show` / `appeared`
+(full screen). Flight-safety: yes. Search: `rg 'openSheet\(|fly\._act\(|executeAction\(' custom/res/Simple`,
+`rg 'modal: *true|parent: Overlay.overlay|showMessageDialog' custom/res/Simple src/ui`, `rg 'SBanner \{' custom/res/Simple/SimpleFlyOverlay.qml`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | Return home sheet open when a landing starts (failsafe / pilot Land keeps the state "returning"): closes on `landing`, its slide refused (#3) | fixed | the slide sent RTL over a failsafe Land | tst_flyrules |
+| 2 | `openSheet()` (rail Return home / Land / More, banners' Return home / Land, tether alarm Land, mode sheet RTL / Land, mission card Skip → waypoint): command sheets refused while lost (#4) | fixed | one gate for every opener | tst_flyrules |
+| 3 | Mode sheet (S28 / S79): closed on lost, `_setMode` refused while lost (#4) | fixed | it was in no close list | tst_modesheet test_nothing_sent_while_lost |
+| 4 | Mission card Pause: nothing sent while lost (#4) | fixed | no gate | - |
+| 5 | More (S78) closed on a battery alert cancelled its emergency-stop hold: closed on lost only (#4) | fixed | critical = lost or battery while returning | tst_flyrules |
+| 6 | Resume rail / pause banner (`_canResume` has !lost), rail Pause (`enabled_: !lost`), Go here card, S11 tether −/+ (hidden unless "flying"), S122 waypoint confirm (`_canSetWaypoint`), Set home confirm (`homeBlockNow`), Take off confirm (`readyToTakeOff`) | not affected | already gated on the link / state | - |
+| 7 | S118 emergency stop sheet, tether sheets (`tetheroff` = station, `tethernp` = the station's no-power request) | not affected | e-stop is resent by the core and shows its result; refusing a station request would drop it (its slide works again when the link is back) | tst_flyrules test_estop_never_closed |
+| 8 | SSheet popups of Settings / Vehicle setup / Analyze (modal, Overlay.overlay) on a critical alert or the emergency-stop combo: closed (`SimpleAlerts.closeSheets()`), except `locked` (CompassMot phase 1: ground step, critical needs flight) (#5) | fixed | they covered the fly screen and the S119 countdown | tst_alertsheets |
+| 9 | S67 Delete my data popup (own Popup, modal) | fixed | same | - |
+| 10 | Core message dialogs (`mainWindow.showMessageDialog`, ~140 `showAppMessage` callers, modal) | fixed (`mainWindow.closeMessageDialogs()`, called only by SimpleRoot) | same | - |
+| 11 | Classic map click Popup (FlyViewMap), MissionResetBanner dialogs | not affected | Simple mode routes map taps to S35 and shows the reset notice as a Simple banner | - |
+| 12 | QGCFileDialog (S24 import / export, S68 firmware, settings file) | known limit | a native file dialog cannot be closed from QML; ground tasks | - |
+| 13 | Full-screen video hides the fly overlay: every fly banner (19 in the banner column) uses `show`; one that appears or turns to danger ends full screen, full screen is refused while a danger banner shows (#6) | fixed | link / battery / tether / zone banners were hidden (only `critical` ended full screen) | tst_flyrules test_full_screen_rules, tst_alertsheets test_banner_appears_while_hidden |
+
 ## 5. A cached state that is not checked again when it is used
 
 A value taken once (resume index, baseline, vehicle pointer) must be checked again at the moment it is used, or be

@@ -962,3 +962,24 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   refused key is taken as a key mismatch until its board is checked).
 - 2026-12-12: pushed (2b76c4469), tag `simple_ui_v1_2026121201` = test build, CI Windows + Android green.
 - **Restart order:** the other round-10 backlog groups by class (or another `/code-review high` if the user asks).
+
+## 2026-12-12 morning: round-10 backlog, remaining groups (stopped 10:20)
+
+- Pushed earlier today: 2b76c4469 + tag `simple_ui_v1_2026121201` (CI Windows + Android green).
+- Backlog status (1-based item numbers of `aqgc-build/reviews/code-review-max-2026-12-08-round10/backlog.txt`; the
+  2026-12-10 commits that say "backlog #N" are 0-based = item N+1): fixed before today 1, 2, 7-10, 12-17, 19-27,
+  29-35, 37-39. User 2026-12-12: item 11 rest (tether Set home, S11 −/+ during Go here, S38 3-D cable check) = not
+  defects; item 18 tap-to-aim = option B (off on ArduPilot).
+- Done today (local, **not pushed**): 37527b3a4 item 18 (class 20 rows 4-7, static check `check_mount_control_yaw`);
+  bd88c5b71 + b3f24f61a + 1b943ee0f group A1 = items 3-6 (class 4 rows 1-13: `SimpleFlyRules.js`, `SimpleAlerts`
+  singleton, SBanner `show` / `appeared`, `mainWindow.closeMessageDialogs()`), tests tst_flyrules / tst_alertsheets /
+  tst_modesheet (failed before), tests 447/447, static 0, Release build OK. Docs commit after these.
+- **Not checked yet (do first next time):** app start log (`qrc:/simple` warnings, TypeError), SITL: RTL sheet open
+  then failsafe Land, link loss with mode / More / waypoint sheets, a settings SSheet open when the link is lost in
+  flight, full screen + battery / link banner. Then `/code-review high 2b76c4469..HEAD`.
+- **Next groups (user order A1 → A2 → A3 → A5 → A6 → B):** A2 item 28 (MAVLinkProtocol.cc ~250: gap >= 128 not counted,
+  lastIndex moved back by a late packet; S123 under-reports); A3 items 45 (GeoFenceManager clears lists on a failed
+  send), 49 (fence / rally sent after a refused mission), 48 (S39 no check against the plan's own fence); A5 item 36
+  (FC WARNING / NOTICE only in the bell list); A6 items 40 (EasyGripper default buttons without `layout.identified`),
+  41 (JoystickHelpers adjustThrottleRange); B items 42-47, 50-54 (non flight-safety). Nits 55-65 only with their files.
+  Evidence per item: the subagent table in this session (summary above is enough to restart).
