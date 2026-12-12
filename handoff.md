@@ -960,4 +960,5 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   removal (#9) unit-tested only (no SITL UI run).
 - 2nd `/code-review high f45edec8e..HEAD` (2026-12-12): 6 important, all fixed (user: ±3 m of home height; a once-
   refused key is taken as a key mismatch until its board is checked).
-- **Restart order:** push / tag (user), or another `/code-review high` on the new fix commits.
+- 2026-12-12: pushed (2b76c4469), tag `simple_ui_v1_2026121201` = test build, CI Windows + Android green.
+- **Restart order:** the other round-10 backlog groups by class (or another `/code-review high` if the user asks).
