@@ -1016,3 +1016,5 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   `src/ui/MessageDialogList.js` (live dialogs only, guarded close, removed on closed) and SimpleRoot calls `showFly()`
   before closing the covers. **#2 not changed (user 2026-12-12):** the S50 tether no-power sheet stays as decided in
   class 4 row 7 (also its Return to station during a no-power Land, and Smart RTL in the mode sheet while landing).
+- `/code-review high 0323f2774..HEAD` (2026-12-12): 0 findings = Pass. 12 commits local, not pushed.
+  Next: push / tag (user), then group A2 item 28 (MAVLinkProtocol.cc loss count, S123).
