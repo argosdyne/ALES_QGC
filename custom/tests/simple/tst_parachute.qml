@@ -19,6 +19,8 @@ Item {
             property bool parametersReady: true; property bool pendingWrites: false
             property var  writing: []                               // names with a write waiting
             function parameterWritePending(compId, name) { return writing.indexOf(name) >= 0 }
+            property var  quietRec: null                            // records refreshParameterQuiet names
+            function refreshParameterQuiet(compId, name) { if (quietRec) quietRec.names.push(name) }
         }
         function deployParachute() { deploys++ }
     }
@@ -33,7 +35,7 @@ TestCase {
     when: windowShown
 
     function init() {
-        veh.parachuteAvailable = false; veh.parachuteEnabled = false; veh.deploys = 0; veh.parameterManager.pendingWrites = false; veh.parameterManager.writing = []
+        veh.parachuteAvailable = false; veh.parachuteEnabled = false; veh.deploys = 0; veh.parameterManager.pendingWrites = false; veh.parameterManager.writing = []; veh.parameterManager.quietRec = null
         globals.mockParams = undefined
         spy.clear()
     }
@@ -70,10 +72,14 @@ TestCase {
     // appears as soon as the drone says it is on.
     function test_rereads_enable_while_shown() {
         veh.parachuteAvailable = true
+        // the card's reads are quiet (SITL check 2026-12-12, user (가)): a failed read during a link loss must not
+        // pop "Parameter read failed" over the fly screen. FactPanelController.refreshParameter (loud) is not used.
         var rec = recComp.createObject(root)
-        globals.mockParams = { __refresh: rec }
+        var loud = recComp.createObject(root)
+        veh.parameterManager.quietRec = rec
+        globals.mockParams = { __refresh: loud }
         var c = createTemporaryObject(cardComp, root)
-        tryVerify(function() { return rec.names.indexOf("CHUTE_ENABLED") >= 0 }, 2000, "read again when shown")
+        tryVerify(function() { return rec.names.indexOf("CHUTE_ENABLED") >= 0 }, 2000, "quiet read again when shown")
         var n = rec.names.length
         wait(3500)
         compare(rec.names.length, n, "not every 2 s: the shared 3 s parameter timeout must run out between reads (review 2026-12-10)")
@@ -100,7 +106,9 @@ TestCase {
         wait(50); n = rec.names.length
         wait(3500)
         compare(rec.names.length, n, "no reads while hidden")
-        rec.destroy()
+        compare(loud.names.length, 0, "no loud read (it would show a popup when it fails)")
+        veh.parameterManager.quietRec = null
+        rec.destroy(); loud.destroy()
     }
     function test_card_shows_min_height() {
         veh.parachuteAvailable = true; veh.parachuteEnabled = true

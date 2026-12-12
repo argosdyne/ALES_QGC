@@ -34,10 +34,12 @@ Item {
     // skipping them held the deploy control back up to ~18 s while one write retried (review 2026-12-10 (24)); when the
     // writes end, one read at once. Not while CHUTE_ENABLED itself is being written: the drone's answer to the read (the
     // old value) would end that write as confirmed, with no retry and no "write failed" (review 2026-12-11 #3).
+    // Quiet read (SITL check 2026-12-12, user option A): if it fails (a link loss), no "Parameter read failed" popup
+    // over the fly screen; the next round tells the value. Core also counts no retries while the link is lost (B).
     function _reread() {
         if (!fpc.item || !pc.vehicle) return
         if (pc.vehicle.parameterManager.parameterWritePending(-1, "CHUTE_ENABLED")) return
-        fpc.item.refreshParameter(-1, "CHUTE_ENABLED")
+        pc.vehicle.parameterManager.refreshParameterQuiet(-1, "CHUTE_ENABLED")
         rereadTimer.restart()                                        // keep reads at least 5 s apart
     }
     onVisibleChanged: if (visible) _reread()
