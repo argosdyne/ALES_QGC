@@ -169,6 +169,7 @@
         <file alias="SimpleSavedMissions.qml">res/Simple/SimpleSavedMissions.qml</file>
         <file alias="SimpleMissionInfo.js">res/Simple/SimpleMissionInfo.js</file>
         <file alias="SimpleLidarQueue.js">res/Simple/SimpleLidarQueue.js</file>
+        <file alias="SimpleFlyRules.js">res/Simple/SimpleFlyRules.js</file>
         <file alias="SimplePayloadPanel.qml">res/Simple/SimplePayloadPanel.qml</file>
         <file alias="SimpleGoHereCard.qml">res/Simple/SimpleGoHereCard.qml</file>
         <file alias="SimpleCoordSheet.qml">res/Simple/SimpleCoordSheet.qml</file>
@@ -202,6 +203,7 @@
         <file alias="SimpleSetupPower.qml">res/Simple/SimpleSetupPower.qml</file>
         <file alias="SimpleSetupRadio.qml">res/Simple/SimpleSetupRadio.qml</file>
         <file alias="SimpleReference.qml">res/Simple/SimpleReference.qml</file>
+        <file alias="SimpleAlerts.qml">res/Simple/SimpleAlerts.qml</file>
         <file alias="SimpleMapSource.qml">res/Simple/SimpleMapSource.qml</file>
         <file alias="reference/AQUILA-3F.param">../docs/REF_45_SC_AQ3F_reference.param</file>
         <file alias="SimpleMissionResult.qml">res/Simple/SimpleMissionResult.qml</file>

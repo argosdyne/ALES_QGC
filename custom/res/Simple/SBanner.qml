@@ -19,6 +19,13 @@ Rectangle {
     signal action()
     signal held()
     signal actionAt(int index)
+    // Fly-screen banners set `show` (their own state), not `visible`: `visible` reads false while the fly overlay is hidden
+    // (full-screen video), `show` does not, so a banner that appears can end full screen (round 10 backlog item 6)
+    property bool   show:       true
+    visible: show
+    signal appeared()              // shown, or turned to danger while shown (battery 30 -> 20 %, link weak -> very weak)
+    onShowChanged: if (show) appeared()
+    onLevelChanged: if (show && level === "danger") appeared()
 
     // the banner column can narrow the banners (bannerWidth) when a panel is open on the right (Tuleap bug #28587)
     // When the buttons leave less than 360 px for the text (narrow banner next to a panel, 4:3 screen), the buttons move

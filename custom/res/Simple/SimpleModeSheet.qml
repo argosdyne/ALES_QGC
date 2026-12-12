@@ -48,10 +48,13 @@ SPanel {
     // tether climb lock: Follow is refused (it climbs and moves away with its target); return home stays allowed as
     // the escape path (user 2026-12-10, review (14))
     property string climbBlockedText: ""
+    // nothing is sent while the link is lost (round 10 backlog item 4; the fly screen also closes this sheet then)
+    property bool   linkLost: false
     signal blocked(string reason)
     function _isMissionMode(n) { return n === "Auto" || n === "AutoRTL" || n === "Mission" || (!!vehicle && n === vehicle.missionFlightMode) }
     function _isClimbLocked(n) { return n === "Follow" }
     function _setMode(n, t) {
+        if (linkLost) { blocked(qsTr("Link lost")); return }
         if (_isMissionMode(n) && autoBlockedText !== "") { blocked(autoBlockedText); return }
         if (_isClimbLocked(n) && climbBlockedText !== "") { blocked(climbBlockedText); return }
         _asked = n; _askedTitle = t; _askedAt = Date.now()
