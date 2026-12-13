@@ -477,6 +477,8 @@ Reply to the user in Korean unless they write in English.
 - Qt 5.15 QML: an inline `component X:` with a `default property alias` inside an SPanel-based file overflowed the stack
   on creation (0xC00000FD). Put such components in their own .qml file (`SPayloadCard.qml`).
 - `vehicle.hasGripper` is CONSTANT but reads GRIP_ENABLE: bind it together with `paramsReady`, or it stays false.
+- After changing an app icon (`resources/icons/qgroundcontrol.ico`), delete `AlesQGroundControl_resource.res` in the
+  build dir before a local build: the .res is rebuilt only when the .rc changes, so the exe keeps the old icon.
 - After changing `CustomPlugin.h` (members), delete `QGCToolbox.obj` in the build dir before a local build: the toolbox
   creates the plugin through `#include CUSTOMHEADER` (a macro), which qmake's dependency scan does not follow, so the
   old object keeps the old class size → heap corruption at start (0xC0000374). CI builds are clean, not affected.

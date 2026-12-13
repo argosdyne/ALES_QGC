@@ -1042,4 +1042,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   build OK, app start warnings 0, ini / security.log restored. Local, not pushed.
   `/code-review high 3c406c092..HEAD`: 1 important (read mark vs. timer clock), fixed (class 25 row 15): a turn timer end
   counts as read. Tests 477/477, static 0, Release build OK, app start warnings 0, ini / security.log restored.
-  Next: `/code-review high 37625bc4e..HEAD`, push on approval, then group A2 item 28.
+  `/code-review high 37625bc4e..HEAD`: 0 findings = Pass (toast work closed). Local, not pushed.
+  Icon gotcha: the local exe kept the old icon: `rbuild\AlesQGroundControl_resource.res` is not rebuilt when only the
+  .ico changes (delete it, then build). CI builds are clean.
+  Next: push on approval, then group A2 item 28.
