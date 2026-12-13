@@ -1,6 +1,7 @@
 // MAVLink packet loss per stream (core src/comm/MAVLinkLossRules.h; feeds S27 and the S123 5 s loss window).
 // Round 10 backlog item 28: a gap of 128 or more was not counted (a 2-3 s radio blackout = 0 lost), and a late
-// older packet moved the newest sequence number back.
+// older packet moved the newest sequence number back. Time in the packet tests is the main thread's running time
+// (MAVLinkLossRules::StallClock: it does not advance while the main thread is stalled).
 import QtQuick 2.12
 import QtTest 1.12
 
@@ -20,7 +21,7 @@ TestCase {
     function after(missing, ms) {
         seq = (seq + missing + 1) % 256
         t += (missing + 1) * ms
-        return linkLossTest.packet(seq, t, -1)        // the main thread ran all the time
+        return linkLossTest.packet(seq, t, -1)
     }
     function init() { linkLossTest.reset(); t = 0; seq = 0; linkLossTest.packet(0, 0, -1) }
 
@@ -45,37 +46,12 @@ TestCase {
         var lost = linkLossTest.packet(seq, t, -1)
         verify(lost >= 140 && lost <= 160, "150 lost, counted " + lost)
     }
-    // review 2026-12-13 of item 28: the extra 256 turns were estimated from the main-thread time since the newest
-    // packet, so a main-thread stall (packets buffered, then handled at once, no number skipped) counted ~250 lost
-    function test_main_thread_stall_is_not_a_loss() {
-        stream(300, 20)                                  // 50 Hz
-        t += 3000                                        // nothing handled for 3 s: the main thread was busy ...
-        compare(linkLossTest.packet((seq + 1) % 256, t, t), 0, "... then the next number: nothing lost")
-        seq = (seq + 1) % 256
-        compare(stream(150, 0), 0, "the buffered packets at once")
-    }
-    // the packets buffered during a stall come at once: they must not make the measured rate faster (a later short
-    // pause would then add a false turn of 256)
-    function test_rate_not_taken_from_the_buffered_packets() {
-        stream(300, 20)                                  // 50 Hz
-        t += 3000
-        var stallEnd = t - 5                             // the late tick ran just before the packets
-        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; linkLossTest.packet(seq, t, stallEnd) }
-        for (i = 0; i < 60; ++i) { seq = (seq + 1) % 256; t += 20; linkLossTest.packet(seq, t, stallEnd) }
-        compare(after(49, 20), 49, "a 1 s pause of a 50 Hz stream: 49 lost, no extra turn")
-    }
-    function test_stall_with_a_real_gap_counts_only_the_gap() {
-        stream(300, 20)
-        seq = (seq + 6) % 256; t += 3000
-        compare(linkLossTest.packet(seq, t, t - 500), 5, "the main thread was stalled: no turns from the silence")
-    }
     function test_blackout_longer_than_the_sequence_range() {
         stream(300, 20)
-        var lost = after(300, 20)                        // 300 lost = 44 modulo 256, main thread running
+        var lost = after(300, 20)                        // 300 lost = 44 modulo 256
         verify(lost >= 200 && lost <= 260, "at most a 5 s window of packets, counted " + lost)
     }
-    // SITL 2026-12-13: 2.5 s blackout of a ~100 Hz stream = ~250 lost; the number lands a few behind the newest and
-    // was taken as a duplicate
+    // SITL 2026-12-13: 2.5 s blackout of a ~100 Hz stream = ~250 lost; the number lands a few behind the newest
     function test_blackout_landing_just_behind_the_newest() {
         stream(300, 10)                                  // 100 Hz
         var lost = after(250, 10)
@@ -91,6 +67,16 @@ TestCase {
         seq = newest
         compare(stream(10, 20), 0, "the newest number did not move back: the next packets are in order")
     }
+    // review 2026-12-13 (2nd) #2: the window had shrunk to 16; a packet delayed 400 ms on a second path (20 behind,
+    // 20 ms after the newest) counted ~250 lost and moved the newest number back
+    function test_late_packet_20_behind_is_a_duplicate() {
+        stream(100, 20)
+        var newest = seq
+        t += 20
+        compare(linkLossTest.packet((newest + 236) % 256, t, -1), 0, "20 behind, just after the newest")
+        seq = newest
+        compare(stream(10, 20), 0, "the newest number stayed")
+    }
     function test_swapped_pair_counts_at_most_one() {
         stream(100, 20)
         var a = seq
@@ -104,7 +90,7 @@ TestCase {
     }
     function test_large_gap_after_a_silence_is_a_blackout() {
         stream(300, 20)
-        compare(after(235, 20), 235, "the number lands 20 behind the newest: lost, not a duplicate")
+        compare(after(235, 20), 235, "the number lands 20 behind the newest after 4.7 s: lost, not a duplicate")
     }
     function test_slow_stream() {
         compare(stream(60, 1000), 0, "a 1 Hz stream (heartbeat only)")
@@ -115,10 +101,44 @@ TestCase {
         compare(linkLossTest.packet(200, 99000, -1), 0, "first packet of a stream")
         compare(linkLossTest.packet(201, 99020, -1), 0)
     }
-    // MAVLinkProtocol's 100 ms main-thread tick: overdue = stalled now, else the end of the last stall
-    function test_stall_time_from_the_tick() {
-        compare(linkLossTest.stallTime(10000, 9950, -1), -1, "tick on time, never stalled")
-        compare(linkLossTest.stallTime(10000, 9950, 7000), 7000, "tick on time: the last stall")
-        compare(linkLossTest.stallTime(10000, 9000, 7000), 10000, "tick 1 s overdue: stalled now")
+
+    // ---- main-thread stalls (review 2026-12-13 of item 28: a stall counted ~250 lost; 2nd run #1: a stall inside a
+    // real blackout made the whole blackout count nothing)
+    function test_clock_does_not_run_during_a_stall() {
+        linkLossTest.clockReset(0)
+        for (var ms = 100; ms <= 1000; ms += 100) linkLossTest.clockTick(ms)
+        compare(linkLossTest.clockRun(1000), 1000, "ticks on time: running time = time")
+        compare(linkLossTest.clockRun(3900), 1000 + 100, "a tick 2.9 s late: only one tick interval counted")
+        linkLossTest.clockTick(4000)                     // the late tick: 2.9 s of the 3 s were a stall
+        compare(linkLossTest.clockRun(4000), 1100)
+        compare(linkLossTest.clockStallEnd(4000), 1100, "the stall ended at running time 1100")
+        linkLossTest.clockTick(4100)
+        compare(linkLossTest.clockRun(4100), 1200, "running again")
+        compare(linkLossTest.clockStallEnd(4100), 1100)
+    }
+    function test_main_thread_stall_is_not_a_loss() {
+        stream(300, 20)                                  // 50 Hz
+        t += 100                                         // a 3 s stall advances the running time by one tick only
+        var end = t
+        compare(linkLossTest.packet((seq + 1) % 256, t, end), 0, "the next number after the stall: nothing lost")
+        seq = (seq + 1) % 256
+        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; compare(linkLossTest.packet(seq, t, end), 0) }
+    }
+    function test_stall_inside_a_blackout() {
+        stream(300, 10)                                  // 100 Hz
+        // 2.5 s blackout (250 lost) with a 400 ms stall inside: running time 2.1 s
+        seq = (seq + 251) % 256; t += 2100
+        var lost = linkLossTest.packet(seq, t, t - 1000)
+        verify(lost >= 200 && lost <= 260, "counted " + lost)
+    }
+    // the packets buffered during a stall come at once: they must not make the measured rate faster (a later pause
+    // would then add a false turn of 256)
+    function test_rate_not_taken_from_the_buffered_packets() {
+        stream(300, 20)                                  // 50 Hz
+        t += 100
+        var end = t
+        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; linkLossTest.packet(seq, t, end) }
+        for (i = 0; i < 60; ++i) { seq = (seq + 1) % 256; t += 20; linkLossTest.packet(seq, t, end) }
+        compare(after(49, 20), 49, "a 1 s pause of a 50 Hz stream: 49 lost, no extra turn")
     }
 }

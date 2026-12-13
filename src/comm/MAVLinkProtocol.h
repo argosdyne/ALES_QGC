@@ -114,9 +114,8 @@ protected:
     // link's packets as lost (code review 7 #10). Key: channel << 16 | sysid << 8 | compid (MAVLinkLossRules.h)
     QHash<quint32, MAVLinkLossRules::Stream> _lossStreams;
     QElapsedTimer _lossClock;                                   ///< monotonic time of the loss rules
-    QTimer      _stallTick;                                     ///< 100 ms main-thread tick: tells a stall from a silence
-    qint64      _lastTickMs     = 0;
-    qint64      _lastStallEndMs = -1;
+    QTimer      _stallTick;                                     ///< main-thread tick: tells a stall from a silence
+    MAVLinkLossRules::StallClock _stallClock;                   ///< main-thread running time of the loss rules
     uint64_t    totalReceiveCounter[MAVLINK_COMM_NUM_BUFFERS];  ///< The total number of successfully received messages
     uint64_t    totalLossCounter[MAVLINK_COMM_NUM_BUFFERS];     ///< Total messages lost during transmission.
     float       runningLossPercent[MAVLINK_COMM_NUM_BUFFERS];   ///< Loss rate

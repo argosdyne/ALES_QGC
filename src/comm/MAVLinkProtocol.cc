@@ -68,14 +68,9 @@ MAVLinkProtocol::MAVLinkProtocol(QGCApplication* app, QGCToolbox* toolbox)
     _lossClock.start();
     // A main-thread stall delays the queued packets without losing any: the loss rules must not read the silence as
     // a blackout (MAVLinkLossRules.h)
-    _stallTick.setInterval(100);
-    connect(&_stallTick, &QTimer::timeout, this, [this]() {
-        const qint64 now = _lossClock.elapsed();
-        if (now - _lastTickMs > MAVLinkLossRules::stallTickMs) {
-            _lastStallEndMs = now;
-        }
-        _lastTickMs = now;
-    });
+    _stallClock.reset(_lossClock.elapsed());
+    _stallTick.setInterval(static_cast<int>(MAVLinkLossRules::StallClock::tickMs));
+    connect(&_stallTick, &QTimer::timeout, this, [this]() { _stallClock.tick(_lossClock.elapsed()); });
     _stallTick.start();
     memset(&_status,            0, sizeof(_status));
     memset(&_message,           0, sizeof(_message));
@@ -252,8 +247,8 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b)
             // Packets lost before this one in its stream (MAVLinkLossRules.h)
             const quint32 streamKey = (static_cast<quint32>(mavlinkChannel) << 16) | (static_cast<quint32>(_message.sysid) << 8) | _message.compid;
             const qint64 lossNow = _lossClock.elapsed();
-            totalLossCounter[mavlinkChannel] += MAVLinkLossRules::onPacket(_lossStreams[streamKey], _message.seq, lossNow,
-                                                                           MAVLinkLossRules::stallTime(lossNow, _lastTickMs, _lastStallEndMs));
+            totalLossCounter[mavlinkChannel] += MAVLinkLossRules::onPacket(_lossStreams[streamKey], _message.seq,
+                                                                           _stallClock.run(lossNow), _stallClock.stallEnd(lossNow));
             // Calculate new loss ratio
             uint64_t totalSent = totalReceiveCounter[mavlinkChannel] + totalLossCounter[mavlinkChannel];
             float receiveLossPercent = static_cast<float>(static_cast<double>(totalLossCounter[mavlinkChannel]) / static_cast<double>(totalSent));

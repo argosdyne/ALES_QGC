@@ -235,18 +235,19 @@ class LinkLossTest : public QObject
 public:
     using QObject::QObject;
     Q_INVOKABLE void   reset()                    { _s = MAVLinkLossRules::Stream(); }
-    /// one packet with sequence number seq at time ms (main thread last known stalled at stallMs, -1 = never):
+    /// one packet with sequence number seq at running time ms (last stall ended at running time stallMs, -1 = never):
     /// the packets counted lost before it
     Q_INVOKABLE double packet(int seq, double ms, double stallMs)
     {
         return static_cast<double>(MAVLinkLossRules::onPacket(_s, static_cast<uint8_t>(seq), static_cast<qint64>(ms), static_cast<qint64>(stallMs)));
     }
-    Q_INVOKABLE double stallTime(double now, double lastTick, double lastStallEnd)
-    {
-        return static_cast<double>(MAVLinkLossRules::stallTime(static_cast<qint64>(now), static_cast<qint64>(lastTick), static_cast<qint64>(lastStallEnd)));
-    }
+    Q_INVOKABLE void   clockReset(double ms)    { _c.reset(static_cast<qint64>(ms)); }
+    Q_INVOKABLE void   clockTick(double ms)     { _c.tick(static_cast<qint64>(ms)); }
+    Q_INVOKABLE double clockRun(double ms)      { return static_cast<double>(_c.run(static_cast<qint64>(ms))); }
+    Q_INVOKABLE double clockStallEnd(double ms) { return static_cast<double>(_c.stallEnd(static_cast<qint64>(ms))); }
 private:
     MAVLinkLossRules::Stream _s;
+    MAVLinkLossRules::StallClock _c;
 };
 
 class LinkConfigurationEnums : public QObject
