@@ -616,7 +616,25 @@ Search: `rg "_sendMissionComplete|_sendGeoFenceComplete|_sendRallyPointsComplete
 | 1 | `PlanMasterController::_sendMissionComplete` (refused mission) | fixed | the chain ends: fence and rally are not sent (marked skipped, `lastSendFence/RallySkipped`), `sendPlanComplete(true, true, true)` | SITL 2026-12-13 `runs/fence45` (plan f49 with DO_SET_ROI_LOCATION, which the company firmware refuses, + fence + rally): before the fix the drone took fence 5 items / rally 1 while refusing the mission; after: fence 0 / rally 0 kept |
 | 2 | `PlanMasterController::_sendGeoFenceComplete` | fixed | does not start the rally upload after a refused mission | same run |
 | 3 | S39 `SimplePlanCheck` refusal text | fixed | says the fence and rally points were not sent either (the drone keeps its own); 7 translations | SITL screenshot `f49_e.png` |
-| 4 | `SimpleGeoSource.onSendPlanComplete` | fixed | a part that was not sent (skipped: refused mission or busy manager) keeps its state (was "not known") | tst_geosource test_refusedMissionKeepsDronesLists (failed before) |
+| 4 | `SimpleGeoSource.onSendPlanComplete` | fixed | a part not sent because the drone refused the mission keeps its state (was "not known"); a part skipped for a busy manager stays "not known" (another controller's transfer, e.g. My zones, changes it: review of item 49) | tst_geosource test_refusedMissionKeepsDronesLists, test_busySkipIsUnsent (each failed before) |
 | 5 | `PlanMasterController::removeAllFromVehicle` | not affected | clears the three lists in parallel on purpose (Remove all); the Simple UI uses only `missionController.removeAllFromVehicle()` (S91) | - |
 | 6 | My zones upload (S32), Fly view resume upload | not affected | one part each (fence only / mission only), no chain | - |
+
+## 29. A route check that ignores the fence's own areas
+
+Root cause: S39 checked the route against flight zones and the circle distance limit, and Go here / Set home checked
+only the target point against the fence, never a leg against the fence's inclusion / exclusion polygons and circles:
+a route or a straight way out of an inclusion area or through an exclusion area showed green, and in flight the drone
+stopped at the fence and ran the fence action. Round 10 backlog item 48 (round 9 A6-3). Flight-safety: yes.
+
+Search: `rg "zoneOnPath|goToTargetBlockReason|isCoordinateOutsideFence|fenceBreach" custom/res/Simple src/Vehicle`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | S39 route (home, route, back home) | fixed | `SimpleMissionInfo.fenceBreach` (ArduPilot rule: inside every inclusion area, outside every exclusion area; leg crossings, circles) against the plan's own fence; red with the polygon fence on (FENCE_TYPE bit 4, as `_fenceOn`), orange when off | tst_missioninfo test_fence* (8, all failed before); SITL 2026-12-13 f45 (route through its exclusion polygon): FENCE_ENABLE 0 orange "not enforced" (`runs/f48_c.png`), 1 red, Send blocked (`f48_d.png`) |
+| 2 | S39 rally legs | fixed | same helper on `_rallyPath` | unit tests above |
+| 3 | Go here way (`SimpleMapTapMenu.goHereBlockNow`, also the S36 recheck at send) | fixed | the straight way against the drone's fence areas; a drone already outside is judged by the target only (the fence action is in charge) | tst_gohere test_go_here_way_through_excluded_area (failed before) |
+| 4 | Set home way (`homeBlockAt`, S35 / S78) | fixed | same, in flight | same test |
+| 5 | Mission flight in progress (S19, resume from a waypoint S122) | not affected | the mission was checked by S39 when sent; resuming flies the same legs | - |
+| 6 | Flight zones (`FlightZoneManager.zoneOnPath`) | not affected | already per leg (class 6) | - |
 

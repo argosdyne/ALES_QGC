@@ -1083,4 +1083,9 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   link is lost) -> fixed as a background read (class 27 row 1b).
 - 2026-12-13 A3 item 49 (class 28): a refused mission ends the plan chain (fence / rally not sent, S39 says so).
   SITL f49 (DO_SET_ROI_LOCATION refused): before fence 5 / rally 1 reached the drone, after 0 / 0. Tests 499/499.
-  Next: `/code-review high 380e913f8..HEAD`, then item 48 (S39 legs against the plan's own fence).
+  Its review (`7f5a291b6..HEAD`): 4 important. #3 fixed (a busy-manager skip stays "not known"). #1 (the background
+  re-read keeps Send / Clear busy, S39 shows "Sending 0 %"), #2 (ArduPilot rally upload is not atomic: a broken one
+  leaves a mix) and #4 (retries run out: old copy kept, no warning) are design questions of the item-45 re-read:
+  asked the user (automatic re-read vs a "not confirmed" state with a manual read).
+- 2026-12-13 A3 item 48 (class 29): S39 route / rally legs against the plan's own fence; Go here / Set home way
+  against the drone's fence areas. SITL f45: red with the fence on, orange when off. Tests 509/509.
