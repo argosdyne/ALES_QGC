@@ -394,9 +394,18 @@ QtObject {
     // now also a toast (SimpleRoot) so the pilot sees it in flight. ERROR and worse already open the core popup, NOTICE
     // stays in the bell (S29). Same filters as the causes: autopilot only, no PreArm (S02 shows them), not the app's own
     // geofence / C2 texts (S121 / S123 banners). One toast per text within 30 s (the FC repeats some lines).
+    // The 30 s count from the time SimpleRoot really shows it (fcToastShown): a warning dropped from a long toast queue
+    // is asked for again when it repeats (review 2026-12-13 #2).
     signal fcWarningToast(string text)
     readonly property int _toastRepeatMs: 30000
-    property var _toastShownAt: ({})                      // text -> time shown
+    property var _toastShownAt: ({})                      // text -> time shown on screen
+    function fcToastShown(text) {
+        var now = _now()
+        var n = {}
+        for (var k in _toastShownAt) if (now - _toastShownAt[k] < _toastRepeatMs) n[k] = _toastShownAt[k]
+        n[text] = now
+        _toastShownAt = n
+    }
     function _unescape(t) {
         return t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&")
     }
@@ -406,10 +415,6 @@ QtObject {
         var now = _now()
         var last = _toastShownAt[plain]
         if (last !== undefined && now - last < _toastRepeatMs) return
-        var n = {}
-        for (var k in _toastShownAt) if (now - _toastShownAt[k] < _toastRepeatMs) n[k] = _toastShownAt[k]
-        n[plain] = now
-        _toastShownAt = n
         fcWarningToast(plain)
     }
     function _onFcWarning(componentid, severity, text) {

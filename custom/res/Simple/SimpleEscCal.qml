@@ -43,7 +43,7 @@ SSheet {
                 simpleRoot.escCalWrittenVehicle = esc._veh
                 fact.rawValue = 0
             }
-            simpleRoot.showToast(qsTr("ESC calibration may still be on: keep the propellers off at the next start."))
+            simpleRoot.showToast(qsTr("ESC calibration may still be on: keep the propellers off at the next start."), { urgent: true })
         }
         if (phase === 4) simpleRoot.escCalMarkPending(false)
         phase = 0

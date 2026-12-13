@@ -64,7 +64,7 @@ Item {
                 function turnOff() {
                     simpleRoot.escCalWrittenVehicle = vs.vehicle
                     fact.rawValue = 0       // stays pending until the drone answers with 0
-                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."))
+                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."), { urgent: true })
                 }
                 function check() {
                     if (simpleRoot.escCalSheetRunning) return      // the S83 sheet owns the value while it runs
@@ -131,25 +131,40 @@ Item {
     }
     // One toast line for every short notice. Texts take turns (SimpleToastQueue.js): a new one waits until the shown one
     // has been up 3 s, so nothing is replaced before it can be read (review 2026-12-12 of backlog #36).
+    // showToast(text, { urgent, key }): urgent = a refused flight command or a propeller warning, shown ahead of the
+    // others (an ordinary text on screen gives way at once and gets the next turn), never dropped (review 2026-12-13 #1);
+    // key = an FC warning text, reported to SimpleVehicleState only when it is really on screen (review 2026-12-13 #2).
     property var  _toastQueue: []
     property real _toastSince: 0
-    function showToast(t) {
-        if (!restartToast.visible) { _showToastNow(t); return }
-        _toastQueue = ToastQueue.add(_toastQueue, restartToast.text, t)
+    property var  _toastShown: null                       // the queue item on screen
+    function showToast(t, opts) {
+        var it = ToastQueue.item({ t: t, urgent: !!opts && !!opts.urgent, key: opts && opts.key ? opts.key : "" })
+        if (!restartToast.visible) { _showToastNow(it); return }
+        if (ToastQueue.preempts(!!_toastShown && _toastShown.urgent, it) && it.t !== restartToast.text) {
+            if (_toastShown && restartToast.text !== _rebootText && Date.now() - _toastSince < ToastQueue.minMs)
+                _toastQueue = ToastQueue.requeue(_toastQueue, _toastShown)
+            _toastQueue = _toastQueue.filter(function (o) { return o.t !== it.t })
+            _showToastNow(it)
+            return
+        }
+        _toastQueue = ToastQueue.add(_toastQueue, restartToast.text, it)
         if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.waitMs(_toastSince, Date.now()); toastTurnTimer.restart() }
     }
-    function _showToastNow(t) {
+    function _showToastNow(x) {
+        var it = ToastQueue.item(x)
         // the drone-restarted notice is replaced: show it again when the line is free (MainRootWindow banner rule)
-        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText && t !== _rebootText) { _rebootShown = false; _rebootPending = true }
-        restartToast.text = t
+        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText && it.t !== _rebootText) { _rebootShown = false; _rebootPending = true }
+        restartToast.text = it.t
         restartToast.visible = true
+        _toastShown = it
         _toastSince = Date.now()
         restartToastTimer.interval = ToastQueue.fullMs
         restartToastTimer.restart()
         if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.minMs; toastTurnTimer.restart() }
+        if (it.key !== "") vs.fcToastShown(it.key)
     }
     function _nextToast() {
-        if (_toastQueue.length === 0) { restartToast.visible = false; return }
+        if (_toastQueue.length === 0) { restartToast.visible = false; _toastShown = null; return }
         var t = _toastQueue[0]
         _toastQueue = _toastQueue.slice(1)
         _showToastNow(t)
@@ -310,14 +325,14 @@ Item {
     // Round 10 backlog #36 (user option A): an FC WARNING as a toast (it was only counted on the bell)
     Connections {
         target: vs
-        function onFcWarningToast(text) { simpleRoot.showToast(qsTr("Drone: %1 · details in Messages").arg(text)) }
+        function onFcWarningToast(text) { simpleRoot.showToast(qsTr("Drone: %1 · details in Messages").arg(text), { key: text }) }
     }
     // Same class: a refused tether action (power off, no-power Land / To station, drone association) gave its reason only
     // to the classic message list; the Simple sheets and banners showed nothing
     Connections {
         target: QGroundControl.corePlugin.elistairStationManager
         ignoreUnknownSignals: true
-        function onActionRefused(reason) { simpleRoot.showToast(reason) }
+        function onActionRefused(reason) { simpleRoot.showToast(reason, { urgent: true }) }
     }
 
     // Layer rule 1: critical alerts bring the user back to the fly screen

@@ -303,6 +303,7 @@ TestCase {
         v.textMessageReceived(1, 1, 4, "GPS Glitch", "")
         compare(toastSpy.count, 1, "FC WARNING: toast")
         compare(toastSpy.signalArguments[0][0], "GPS Glitch")
+        s.fcToastShown("GPS Glitch")                                     // SimpleRoot put it on screen
         v.textMessageReceived(1, 1, 4, "GPS Glitch", "")
         compare(toastSpy.count, 1, "same text again within 30 s: no new toast")
         v.textMessageReceived(1, 1, 5, "Notice only", "")                 // NOTICE: bell only
@@ -316,6 +317,18 @@ TestCase {
         compare(toastSpy.signalArguments[1][0], "Vibe & EKF <high>")
         v.textMessageReceived(1, 1, 4, "GPS Glitch cleared", "")          // a "cleared" line is news too
         compare(toastSpy.count, 3)
+    }
+    // review 2026-12-13 #2: a warning dropped from a long toast queue was marked shown when it was handed over, so its
+    // repeat within 30 s was held back although the pilot never saw it. Only a text really shown counts.
+    function test_fc_warning_not_shown_comes_again() {
+        toastSpy.target = s; toastSpy.clear()
+        v.textMessageReceived(1, 1, 4, "EKF variance", "")
+        compare(toastSpy.count, 1)
+        v.textMessageReceived(1, 1, 4, "EKF variance", "")              // dropped from the queue: never shown
+        compare(toastSpy.count, 2, "not on screen yet: asked again")
+        s.fcToastShown("EKF variance")
+        v.textMessageReceived(1, 1, 4, "EKF variance", "")
+        compare(toastSpy.count, 2, "shown: repeats within 30 s stay in the bell")
     }
     function test_cause_only_from_the_autopilot() {
         v.textMessageReceived(1, 25, 4, "GPS not fixed", "")              // YellowScan LiDAR (component 25)
