@@ -256,6 +256,15 @@ Item {
             verify(gs.rallyFromDrone)
             fence.dirty = false; rally.dirty = false
         }
+        // review of item 49: a part skipped for a busy manager (mission sent) is another transfer's: not known
+        function test_busySkipIsUnsent() {
+            connectRead(true, true)
+            plan.fenceSkipped = true
+            ownSend(false, true, false)
+            wait(0); wait(0)
+            compare(gs.fenceRead, "unsent")
+            compare(gs.rallyRead, "ok")
+        }
         function test_rallySendErrorIsUnsent() {
             connectRead(true, true)
             ownSend(false, false, true)
