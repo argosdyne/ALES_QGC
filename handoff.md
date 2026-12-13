@@ -1059,4 +1059,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   logo, map GCS marker, Linux png, macOS icns, installer header. Exe icon checked (delete the .res first); Android not
   checked yet (needs a tag CI build). Unused old logos left: AgosLogoBlack / White, custom/res/Images/argosdyneLogo.ico,
   resources/icons/android_512x512.png; company wordmark CustomAppIcon*.png kept (brand, not shown in Simple).
-  Next: `/code-review high d47c108f5..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
+  `/code-review high d47c108f5..HEAD`: 2 important (stall inside a blackout = no loss; duplicate window 16) -> fixed
+  with a main-thread running-time clock (`StallClock`, class 26 row 1c). Tests 495/495, SITL (`runs/loss28d_*.png`):
+  1.5 s -> 31 %, 2.5 s -> 49 %, 15 % -> 15 %, all recover; app warnings 0, ini / security.log restored.
+  Next: `/code-review high 445a700fb..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
