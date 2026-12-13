@@ -1426,8 +1426,8 @@
         <translation>Tuyến bay chạm vào %1. Kiểm tra xem bạn có được phép bay ở đó không.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>Drone không nhận nhiệm vụ. Kiểm tra thông báo, sửa nhiệm vụ và gửi lại.</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>Drone không nhận nhiệm vụ nên geofence và các điểm tập kết cũng không được gửi (drone giữ dữ liệu của nó). Kiểm tra thông báo, sửa nhiệm vụ và gửi lại.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>

@@ -1427,8 +1427,8 @@
         <translation>A rota toca %1. Verifique se você pode voar lá.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>O drone não aceitou a missão. Verifique a mensagem, altere a missão e envie de novo.</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>O drone não aceitou a missão, então a geocerca e os pontos de reunião também não foram enviados (o drone mantém os seus). Verifique a mensagem, altere a missão e envie de novo.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>

@@ -196,10 +196,12 @@ Item {
             // nothing queued, and the next real edit must count)
             if (!fenceError) gs.fenceEdited = false
             if (!rallyError) gs.rallyEdited = false
-            // a part that did not go through: what the drone holds now is not known (review, pre-existing)
+            // a part that did not go through: what the drone holds now is not known (review, pre-existing). A part
+            // never sent (refused mission, busy manager) left the drone's list as it was: its state stays (item 49)
+            var fSkip = gs.plan.lastSendFenceSkipped(), rSkip = gs.plan.lastSendRallySkipped()
             if (gs.geoSource !== "file") {
-                if (fenceError && gs._fSup) gs.fenceRead = "unsent"
-                if (rallyError && gs._rSup) gs.rallyRead = "unsent"
+                if (fenceError && !fSkip && gs._fSup) gs.fenceRead = "unsent"
+                if (rallyError && !rSkip && gs._rSup) gs.rallyRead = "unsent"
                 // a part that went through now is the drone's again (review 2026-12-09 (2))
                 if (!fenceError && gs.fenceRead === "unsent") gs.fenceRead = "ok"
                 if (!rallyError && gs.rallyRead === "unsent") gs.rallyRead = "ok"

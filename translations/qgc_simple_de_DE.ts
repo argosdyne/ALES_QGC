@@ -1427,8 +1427,8 @@
         <translation>Die Route berührt %1. Prüfen, ob Sie dort fliegen dürfen.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>Die Drohne hat die Mission nicht angenommen. Meldung prüfen, Mission ändern und erneut senden.</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>Die Drohne hat die Mission nicht angenommen, daher wurden auch Geofence und Sammelpunkte nicht gesendet (die Drohne behält ihre eigenen). Meldung prüfen, Mission ändern und erneut senden.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>

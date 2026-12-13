@@ -1427,8 +1427,8 @@
         <translation>Ruten berører %1. Kontrollér, at du må flyve der.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>Dronen accepterede ikke missionen. Kontrollér beskeden, ret missionen, og send igen.</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>Dronen accepterede ikke missionen, så geofencen og samlepunkterne blev heller ikke sendt (dronen beholder sine egne). Kontrollér beskeden, ret missionen, og send igen.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>

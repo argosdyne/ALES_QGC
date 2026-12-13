@@ -1426,8 +1426,8 @@
         <translation>経路が %1 にかかります。飛行してよいか確認してください。</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>機体がミッションを受け付けませんでした。メッセージを確認し、ミッションを修正して再送信してください。</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>機体がミッションを受け付けなかったため、ジオフェンスとラリーポイントも送信していません(機体は既存のものを保持します)。メッセージを確認し、ミッションを修正して再送信してください。</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>

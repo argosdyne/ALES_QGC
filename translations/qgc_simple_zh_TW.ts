@@ -1426,8 +1426,8 @@
         <translation>航線經過 %1。請確認您可在該處飛行。</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>無人機未接受任務。請檢查訊息、修改任務後再傳送。</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>無人機未接受任務，因此地理圍欄與集結點也未傳送（無人機保留原有設定）。請檢查訊息、修改任務後再傳送。</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>

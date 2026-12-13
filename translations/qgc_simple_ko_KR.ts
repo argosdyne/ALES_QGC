@@ -1426,8 +1426,8 @@
         <translation>경로가 %1에 걸칩니다. 비행해도 되는지 확인하세요.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>드론이 미션을 받지 않았습니다. 메시지를 확인하고 미션을 고친 뒤 다시 보내세요.</translation>
+        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
+        <translation>드론이 미션을 받지 않아 지오펜스와 집결점도 보내지 않았습니다(드론은 기존 것을 유지합니다). 메시지를 확인하고 미션을 고친 뒤 다시 보내세요.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
