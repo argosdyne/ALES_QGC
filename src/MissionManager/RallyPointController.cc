@@ -229,8 +229,9 @@ void RallyPointController::_managerLoadComplete(void)
     // Fly view always reloads on _loadComplete
     // Plan view only reloads if:
     //  - Load was specifically requested
-    //  - There is no current Plan
-    if (_flyView || _itemsRequested || isEmpty()) {
+    //  - There is no current Plan (AQGC: not on a Fly-view-only read, S121 "Read again": an empty Plan view list may be
+    //    a file's or the pilot's deletion)
+    if (_flyView || _itemsRequested || (isEmpty() && !_rallyPointManager->flyViewOnlyRead())) {
         _points.clearAndDeleteContents();
         QObjectList pointList;
         for (int i=0; i<_rallyPointManager->points().count(); i++) {
@@ -368,6 +369,13 @@ bool RallyPointController::isEmpty(void) const
 bool RallyPointController::lastLoadSucceeded(void) const
 {
     return _rallyPointManager && _rallyPointManager->lastReadSucceeded();
+}
+
+void RallyPointController::readVehicleCopy(void)
+{
+    if (_rallyPointManager) {
+        _rallyPointManager->loadFromVehicleFlyViewOnly();
+    }
 }
 
 bool RallyPointController::copyNotConfirmed(void) const

@@ -121,6 +121,17 @@ void PlanManager::_writeMissionCount(void)
     _startAckTimeout(AckMissionRequest);
 }
 
+void PlanManager::loadFromVehicleFlyViewOnly(void)
+{
+    if (inProgress()) {
+        return;
+    }
+    loadFromVehicle();
+    if (_transactionInProgress == TransactionRead) {
+        _flyViewOnlyRead = true;
+    }
+}
+
 void PlanManager::loadFromVehicle(void)
 {
     if (_vehicle->isOfflineEditingVehicle()) {
@@ -128,6 +139,11 @@ void PlanManager::loadFromVehicle(void)
     }
 
     qCDebug(PlanManagerLog) << QStringLiteral("loadFromVehicle %1 read sequence").arg(_planTypeString());
+
+    // AQGC: a plan's read while a Fly-view-only read runs: that read becomes this one
+    if (_transactionInProgress == TransactionRead) {
+        _flyViewOnlyRead = false;
+    }
 
     if (inProgress()) {
         qCDebug(PlanManagerLog) << QStringLiteral("loadFromVehicle %1 called while transaction in progress").arg(_planTypeString());
@@ -861,7 +877,9 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     switch (currentTransactionType) {
     case TransactionRead:
         _lastReadSucceeded = success;
-        _readSerial++;
+        if (!_flyViewOnlyRead) {
+            _readSerial++;
+        }
         if (_planType == MAV_MISSION_TYPE_MISSION) {
             _lastMissionReadSucceeded = success;
             if (success) {
@@ -908,6 +926,7 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     default:
         break;
     }
+    _flyViewOnlyRead = false;   // after the loadComplete above: the controllers ask for it while they take the list
 
     if (_resumeMission) {
         _resumeMission = false;

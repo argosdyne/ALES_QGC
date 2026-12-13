@@ -83,6 +83,8 @@ public:
     /// AQGC Simple UI: number of drone reads that ended (PlanManager::readSerial)
     Q_INVOKABLE int lastLoadSerial(void) const;
     bool copyNotConfirmed(void) const;
+    /// AQGC: S121 "Read again": read the vehicle's list for the Fly view only (PlanManager::loadFromVehicleFlyViewOnly)
+    Q_INVOKABLE void readVehicleCopy(void);
 
     /// Returns an empty string when a GoTo target is permitted by the active fence.
     /// A non-empty result is a user-facing reason why it must be blocked.

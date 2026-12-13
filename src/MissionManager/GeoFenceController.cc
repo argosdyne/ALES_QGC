@@ -442,8 +442,9 @@ void GeoFenceController::_managerLoadComplete(void)
     // Fly view always reloads on _loadComplete
     // Plan view only reloads if:
     //  - Load was specifically requested
-    //  - There is no current Plan
-    if (_flyView || _itemsRequested || isEmpty()) {
+    //  - There is no current Plan (AQGC: not on a Fly-view-only read, S121 "Read again": an empty Plan view list may be
+    //    a file's or the pilot's deletion)
+    if (_flyView || _itemsRequested || (isEmpty() && !_geoFenceManager->flyViewOnlyRead())) {
         _setReturnPointFromManager(_geoFenceManager->breachReturnPoint());
         _setFenceFromManager(_geoFenceManager->polygons(), _geoFenceManager->circles());
         setDirty(false);
@@ -1017,6 +1018,13 @@ bool GeoFenceController::isEmpty(void) const
 bool GeoFenceController::lastLoadSucceeded(void) const
 {
     return _geoFenceManager && _geoFenceManager->lastReadSucceeded();
+}
+
+void GeoFenceController::readVehicleCopy(void)
+{
+    if (_geoFenceManager) {
+        _geoFenceManager->loadFromVehicleFlyViewOnly();
+    }
 }
 
 bool GeoFenceController::copyNotConfirmed(void) const
