@@ -235,8 +235,8 @@ class LinkLossTest : public QObject
 public:
     using QObject::QObject;
     Q_INVOKABLE void   reset()                    { _s = MAVLinkLossRules::Stream(); }
-    /// one packet with sequence number seq received at ms (a link read on the main thread: last stall at stallMs;
-    /// -1 = never or a link read on its own thread): the packets counted lost before it
+    /// one packet with sequence number seq received at ms (the reading thread's last stall at stallMs, -1 = never):
+    /// the packets counted lost before it
     Q_INVOKABLE double packet(int seq, double ms, double stallMs)
     {
         return static_cast<double>(MAVLinkLossRules::onPacket(_s, static_cast<uint8_t>(seq), static_cast<qint64>(ms), static_cast<qint64>(stallMs)));

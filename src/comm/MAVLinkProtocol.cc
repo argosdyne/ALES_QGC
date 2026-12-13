@@ -65,18 +65,6 @@ MAVLinkProtocol::MAVLinkProtocol(QGCApplication* app, QGCToolbox* toolbox)
     memset(totalReceiveCounter, 0, sizeof(totalReceiveCounter));
     memset(totalLossCounter,    0, sizeof(totalLossCounter));
     memset(runningLossPercent,  0, sizeof(runningLossPercent));
-    // A link read on the main thread (Serial, TCP) cannot tell a main-thread stall from a silence: the tick tells the
-    // loss rules when the main thread was stalled (MAVLinkLossRules.h)
-    _lastTickMs = LinkInterface::receiveClockMs();
-    _stallTick.setInterval(100);
-    connect(&_stallTick, &QTimer::timeout, this, [this]() {
-        const qint64 now = LinkInterface::receiveClockMs();
-        if (now - _lastTickMs > MAVLinkLossRules::stallTickMs) {
-            _lastStallEndMs = now;
-        }
-        _lastTickMs = now;
-    });
-    _stallTick.start();
     memset(&_status,            0, sizeof(_status));
     memset(&_message,           0, sizeof(_message));
 }
@@ -212,7 +200,7 @@ void MAVLinkProtocol::logSentBytes(LinkInterface* link, QByteArray b){
  * @see LinkInterface
  **/
 
-void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b, qint64 receivedMs)
+void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b, qint64 receivedMs, qint64 stallMs)
 {
     // Since receiveBytes signals cross threads we can end up with signals in the queue
     // that come through after the link is disconnected. For these we just drop the data
@@ -224,9 +212,6 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b, qint64 rec
     }
 
     uint8_t mavlinkChannel = link->mavlinkChannel();
-    // loss rules: the bytes' receive time; a link read on the main thread also needs the main-thread stall time
-    const qint64 lossStallMs = link->receivesOnOwnThread() ? -1
-            : MAVLinkLossRules::stallTime(LinkInterface::receiveClockMs(), _lastTickMs, _lastStallEndMs);
 
     for (int position = 0; position < b.size(); position++) {
         if (mavlink_parse_char(mavlinkChannel, static_cast<uint8_t>(b[position]), &_message, &_status)) {
@@ -254,7 +239,7 @@ void MAVLinkProtocol::receiveBytes(LinkInterface* link, QByteArray b, qint64 rec
             totalReceiveCounter[mavlinkChannel]++;
             // Packets lost before this one in its stream (MAVLinkLossRules.h)
             const quint32 streamKey = (static_cast<quint32>(mavlinkChannel) << 16) | (static_cast<quint32>(_message.sysid) << 8) | _message.compid;
-            totalLossCounter[mavlinkChannel] += MAVLinkLossRules::onPacket(_lossStreams[streamKey], _message.seq, receivedMs, lossStallMs);
+            totalLossCounter[mavlinkChannel] += MAVLinkLossRules::onPacket(_lossStreams[streamKey], _message.seq, receivedMs, stallMs);
             // Calculate new loss ratio
             uint64_t totalSent = totalReceiveCounter[mavlinkChannel] + totalLossCounter[mavlinkChannel];
             float receiveLossPercent = static_cast<float>(static_cast<double>(totalLossCounter[mavlinkChannel]) / static_cast<double>(totalSent));

@@ -10,6 +10,7 @@
 #include "LinkInterface.h"
 
 #include <QElapsedTimer>
+#include "MAVLinkLossRules.h"
 #include "LinkManager.h"
 #include "QGCApplication.h"
 
@@ -127,4 +128,24 @@ qint64 LinkInterface::receiveClockMs(void)
     // started once (thread-safe static initialisation); elapsed() only reads it
     static const QElapsedTimer clock = []() { QElapsedTimer t; t.start(); return t; }();
     return clock.elapsed();
+}
+
+void LinkInterface::_emitBytesReceived(const QByteArray& data)
+{
+    const qint64 now = receiveClockMs();
+    if (!_readTick && QThread::currentThread() == thread()) {
+        _readTick = new QTimer(this);
+        _readTick->setInterval(100);
+        _readLastTickMs = now;
+        connect(_readTick, &QTimer::timeout, this, [this]() {
+            const qint64 t = receiveClockMs();
+            if (t - _readLastTickMs > MAVLinkLossRules::stallTickMs) {
+                _readLastStallMs = t;
+            }
+            _readLastTickMs = t;
+        });
+        _readTick->start();
+    }
+    const qint64 stallMs = _readTick ? MAVLinkLossRules::stallTime(now, _readLastTickMs, _readLastStallMs) : -1;
+    emit bytesReceived(this, data, now, stallMs);
 }

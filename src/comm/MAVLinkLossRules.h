@@ -14,13 +14,14 @@
  *    enough for them (the stream's own rate, measured in 1 s blocks so bunched arrival does not fool it);
  *  - a silence counts at most one loss window (windowMs) of packets: the S123 window is 5 s, and a longer total loss
  *    is the link-lost state, not a quality value.
- * Time is the RECEIVE time of the bytes (LinkInterface::receiveClockMs, taken where the link reads them). A UDP link
- * reads on its own thread, so a main-thread stall only hands its packets over late: their times stay true, and the
- * rules use them fully (stallEndMs = -1). Serial and TCP links read on the main thread: a stall delays the read
- * itself, so a stall and a silence look the same. For them, after a main-thread stall (MAVLinkProtocol's 100 ms
- * tick, stallTime) the silence is not used: no turns of 256 and only a narrow duplicate window. Known limit (user
- * 2026-12-13, option "receive-thread time"): on a Serial / TCP link a blackout with a main-thread stall inside counts
- * only its gap modulo 256 (0 when it lands up to 15 behind the newest).
+ * Time is the RECEIVE time of the bytes (LinkInterface::receiveClockMs, taken on the thread that reads them). That
+ * time is true while the reading thread runs: a UDP link reads on its own thread, so a main-thread stall does not
+ * touch it. When the reading thread itself did not run (Serial / TCP read on the main thread and it stalled; the whole
+ * app paused, e.g. Android in the background), the bytes waited in the OS buffer and come with the read time: each
+ * link ticks every 100 ms on its reading thread (LinkInterface::_emitBytesReceived, stallTime) and sends the last
+ * stall with the bytes. After such a stall the silence is not used: no turns of 256 and only a narrow duplicate
+ * window. Known limit (user 2026-12-13, option "receive-thread time"): a blackout during which the reading thread
+ * also stalled counts only its gap modulo 256 (0 when it lands up to 15 behind the newest).
  * History: reviews 2026-12-13 of item 28 (5 runs) found a new main-thread stall case each time while the time was
  * taken on the main thread (stall counted as ~250 lost; blackout with a stall inside counted nothing; a packet on a
  * second path 20 behind counted ~250 lost).
@@ -37,10 +38,10 @@ namespace MAVLinkLossRules {
 
 constexpr int    reorderWindow = 64;    ///< packets behind the newest that may be a duplicate / swap
 constexpr qint64 reorderMaxMs  = 1000;  ///< ... when they come this soon after the newest
-constexpr int    stallReorderWindow = 16; ///< the window when the silence length is not known (main-thread link after a stall)
+constexpr int    stallReorderWindow = 16; ///< the window when the silence length is not known (after a reading-thread stall)
 constexpr qint64 rateBlockMs   = 1000;  ///< rate measured over blocks of this length
 constexpr qint64 windowMs      = 5000;  ///< a silence counts at most this long of packets
-constexpr qint64 stallTickMs   = 300;   ///< a main-thread tick this late (100 ms timer) = the main thread was stalled
+constexpr qint64 stallTickMs   = 300;   ///< a reading-thread tick this late (100 ms timer) = that thread was stalled
 
 struct Stream {
     bool    seen = false;           ///< a packet of this stream came since the counters were reset
@@ -59,8 +60,7 @@ inline void _startBlock(Stream& s, qint64 nowMs)
 
 /// One received packet of a stream: returns the number of packets counted as lost before it.
 /// @param nowMs       receive time of the bytes (LinkInterface::receiveClockMs)
-/// @param stallEndMs  a link read on the main thread: the last time the main thread is known to have been stalled
-///                    (stallTime); -1 for a link read on its own thread (or never stalled)
+/// @param stallEndMs  the last time the reading thread is known to have been stalled (stallTime), -1 = never
 inline quint64 onPacket(Stream& s, uint8_t seq, qint64 nowMs, qint64 stallEndMs = -1)
 {
     if (!s.seen) {
@@ -73,8 +73,8 @@ inline quint64 onPacket(Stream& s, uint8_t seq, qint64 nowMs, qint64 stallEndMs 
     const qint64  elapsed = qMax<qint64>(0, nowMs - s.lastMs);
     const uint8_t gap     = static_cast<uint8_t>(seq - static_cast<uint8_t>(s.last + 1));   // packets skipped, modulo 256
     const uint8_t behind  = static_cast<uint8_t>(s.last - seq);                               // 0 = the newest again
-    // a stall after the newest packet hides how long the stream was silent (link read on the main thread): no turns,
-    // a narrow duplicate window, whatever the time says
+    // a stall of the reading thread after the newest packet hides how long the stream was silent: no turns, a narrow
+    // duplicate window, whatever the time says
     const bool    timeOk  = stallEndMs < s.lastMs;
     if (gap != 0 && (timeOk ? (behind < reorderWindow && elapsed < reorderMaxMs) : behind < stallReorderWindow)) {
         return 0;                                       // duplicate or swapped: the newest number stays
@@ -116,8 +116,8 @@ inline quint64 onPacket(Stream& s, uint8_t seq, qint64 nowMs, qint64 stallEndMs 
     return lost;
 }
 
-/// For a link read on the main thread: the stall time to pass to onPacket. MAVLinkProtocol ticks every 100 ms on the
-/// main thread; a tick overdue by more than stallTickMs = stalled now, else the end of the last stall (-1 = never).
+/// The stall time to pass to onPacket. Each link ticks every 100 ms on its reading thread; a tick overdue by more than
+/// stallTickMs = stalled now, else the end of the last stall (-1 = never).
 inline qint64 stallTime(qint64 nowMs, qint64 lastTickMs, qint64 lastStallEndMs)
 {
     return nowMs - lastTickMs > stallTickMs ? nowMs : lastStallEndMs;

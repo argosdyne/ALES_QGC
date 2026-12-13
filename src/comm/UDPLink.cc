@@ -200,7 +200,7 @@ void UDPLink::readBytes()
         databuffer.append(datagram);
         //-- Wait a bit before sending it over
         if (databuffer.size() > 10 * 1024) {
-            emit bytesReceived(this, databuffer, LinkInterface::receiveClockMs());
+            _emitBytesReceived(databuffer);
             databuffer.clear();
         }
         // TODO: This doesn't validade the sender. Anything sending UDP packets to this port gets
@@ -228,7 +228,7 @@ void UDPLink::readBytes()
     }
     //-- Send whatever is left
     if (databuffer.size()) {
-        emit bytesReceived(this, databuffer, LinkInterface::receiveClockMs());
+        _emitBytesReceived(databuffer);
     }
 }
 

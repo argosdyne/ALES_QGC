@@ -248,7 +248,7 @@ void SerialLink::_readBytes(void)
             QByteArray buffer;
             buffer.resize(byteCount);
             _port->read(buffer.data(), buffer.size());
-            emit bytesReceived(this, buffer, LinkInterface::receiveClockMs());
+            _emitBytesReceived(buffer);
         }
     } else {
         // Error occurred

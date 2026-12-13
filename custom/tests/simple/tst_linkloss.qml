@@ -104,8 +104,8 @@ TestCase {
 
     // ---- main-thread stalls. Reviews 2026-12-13 of item 28 found a new stall case in each of 5 runs while the time was
     // taken on the main thread; now (user 2026-12-13) the time is the bytes' receive time.
-    // A UDP link reads on its own thread: its receive times stay true through a stall (stallMs -1), so a stall is
-    // no case at all. The cases of review runs 2 #1, 4 #1 and 5 #2 (blackout with a stall inside) are plain blackouts:
+    // A UDP link reads on its own thread: its receive times stay true through a main-thread stall (stallMs -1), so a
+    // main-thread stall is no case at all. The cases of review runs 2 #1, 4 #1 and 5 #2 are plain blackouts:
     function test_udp_blackout_with_a_stall_inside_is_a_blackout() {
         stream(300, 10)                                  // 100 Hz
         var lost = after(250, 10)                        // 2.5 s, lands 5 behind; the stall does not change the times
@@ -121,13 +121,14 @@ TestCase {
         compare(linkLossTest.packet((newest + 236) % 256, t + 20, -1), 0)
     }
 
-    // Serial / TCP read on the main thread: a stall delays the read itself. MAVLinkProtocol's tick gives the stall time
+    // When the READING thread stalls (Serial / TCP: the main thread; any link: the whole app paused, e.g. Android in the
+    // background, review run 6 #1) the read itself is late. The link's tick on its reading thread gives the stall time
     function test_stall_time_from_the_tick() {
         compare(linkLossTest.stallTime(10000, 9950, -1), -1, "tick on time, never stalled")
         compare(linkLossTest.stallTime(10000, 9950, 7000), 7000, "tick on time: the last stall")
         compare(linkLossTest.stallTime(10000, 9000, 7000), 10000, "tick 1 s overdue: stalled now")
     }
-    function test_main_thread_stall_is_not_a_loss() {
+    function test_reading_thread_stall_is_not_a_loss() {
         stream(300, 20)                                  // 50 Hz
         t += 3000                                        // 3 s stall: the queued bytes are read at once
         for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; compare(linkLossTest.packet(seq, t, t), 0) }
@@ -149,9 +150,9 @@ TestCase {
         for (i = 0; i < 60; ++i) { seq = (seq + 1) % 256; t += 20; linkLossTest.packet(seq, t, stallEnd) }
         compare(after(49, 20), 49, "a 1 s pause of a 50 Hz stream: 49 lost, no extra turn")
     }
-    // known limit (user 2026-12-13): on a Serial / TCP link a blackout with a main-thread stall inside counts only
-    // its gap modulo 256, nothing when it lands up to 15 behind the newest
-    function test_known_limit_main_thread_link_blackout_with_a_stall() {
+    // known limit (user 2026-12-13): a blackout with a stall of the reading thread inside counts only its gap
+    // modulo 256, nothing when it lands up to 15 behind the newest
+    function test_known_limit_blackout_with_a_reading_thread_stall() {
         stream(300, 10)
         seq = (seq + 251) % 256; t += 2500               // 2.5 s blackout, lands 5 behind, stall at the end
         compare(linkLossTest.packet(seq, t, t), 0)

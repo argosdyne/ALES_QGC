@@ -103,7 +103,6 @@ public:
 
     // LinkInterface overrides
     bool isConnected(void) const override;
-    bool receivesOnOwnThread(void) const override { return true; }   ///< AQGC: the socket lives in this QThread (run / exec)
     void disconnect (void) override;
 
     // QThread overrides
