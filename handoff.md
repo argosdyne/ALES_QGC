@@ -1037,4 +1037,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   ordinary text and are never dropped; an FC warning counts as shown (30 s repeat filter) only when it is on screen.
   Tests 473/473 (new tests failed before), static 0, Release build OK, app start `qrc:/simple` warnings 0, ini /
   security.log restored. Not run: SITL / station (no SAFE-T here) for the urgent path. Local, not pushed.
-  Next: `/code-review high 140ceceb2..HEAD`, push on approval, then group A2 item 28.
+  `/code-review high 140ceceb2..HEAD`: 2 important in that fix, both fixed (class 25 row 14): an FC warning counts as read
+  only after a full 3 s turn; a text an urgent one replaced is dropped last in a burst. Tests 476/476, static 0, Release
+  build OK, app start warnings 0, ini / security.log restored. Local, not pushed.
+  Next: `/code-review high 3c406c092..HEAD`, push on approval, then group A2 item 28.
