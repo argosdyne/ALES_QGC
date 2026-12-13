@@ -1095,4 +1095,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   SimpleMissionEditor.qml:299 TypeError fixed (a circle row ran once without its object after a reload).
   Fourth run: 2 important -> fixed: ArduPilot ignores inclusion groups (inside every inclusion area again, class 29
   row 1b) and S121 Read again is a Fly-view-only read (class 27 row 1c).
+  Fifth run: 1 important -> fixed: a failed mission upload kept the old route confirmed (Start mission flew a mission
+  the drone may not hold); core vehicleMissionConfirmed now needs copyNotConfirmed false (class 28 row 7).
+  The old route stays drawn on the Fly view until a good send / read (display only).
   Next: `/code-review high 7f5a291b6..HEAD` again, then A5 (item 36).

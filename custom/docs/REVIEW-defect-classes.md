@@ -620,6 +620,8 @@ Search: `rg "_sendMissionComplete|_sendGeoFenceComplete|_sendRallyPointsComplete
 | 4 | `SimpleGeoSource.onSendPlanComplete` | fixed | a part not sent because the drone refused the mission keeps its state (was "not known"); a part skipped for a busy manager stays "not known" (another controller's transfer, e.g. My zones, changes it: review of item 49) | tst_geosource test_refusedMissionKeepsDronesLists, test_busySkipIsUnsent (each failed before) |
 | 5 | `PlanMasterController::removeAllFromVehicle` | not affected | clears the three lists in parallel on purpose (Remove all); the Simple UI uses only `missionController.removeAllFromVehicle()` (S91) | - |
 | 6 | My zones upload (S32), Fly view resume upload | not affected | one part each (fence only / mission only), no chain | - |
+| 7 | `MissionController::vehicleMissionConfirmed` (Start mission / Continue / Resume, both modes), change review 2026-12-13 | fixed | a failed mission upload left the Fly view's old route "confirmed": Start mission flew a mission the drone may not hold (ArduPilot stores items as they arrive: a refused upload left 6 items of the new plan over the old 51; a lost final ACK looks the same). Now not confirmed while `MissionManager::copyNotConfirmed()` (a failed write / clear; a successful send or read clears it); S39 text says Start mission stays off until a send succeeds | SITL `runs/fence45` mc_*: unfixed build Start mission on after the refusal (`mc_e.png`), fixed build off (`mc_h.png`), on again after a good send (`mc_i.png`) |
+| 3b | S39 refusal text, same review | fixed | "did not accept" -> "did not confirm" (a timeout is not a refusal) + Start mission off; 7 translations | `mc_g.png` |
 
 ## 29. A route check that ignores the fence's own areas
 
