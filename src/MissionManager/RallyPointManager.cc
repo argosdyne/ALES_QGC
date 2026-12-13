@@ -18,7 +18,7 @@ RallyPointManager::RallyPointManager(Vehicle* vehicle)
 {
     connect(this, &PlanManager::inProgressChanged,          this, &RallyPointManager::inProgressChanged);
     connect(this, &PlanManager::error,                      this, &RallyPointManager::error);
-    connect(this, &PlanManager::removeAllComplete,          this, &RallyPointManager::removeAllComplete);
+    connect(this, &PlanManager::removeAllComplete,          this, &RallyPointManager::_removeAllComplete);
     connect(this, &PlanManager::sendComplete,               this, &RallyPointManager::_sendComplete);
     connect(this, &PlanManager::newMissionItemsAvailable,   this, &RallyPointManager::_planManagerLoadComplete);
 }
@@ -65,8 +65,18 @@ void RallyPointManager::sendToVehicle(const QList<QGeoCoordinate>& rgPoints)
 
 void RallyPointManager::removeAll(void)
 {
-    _rgPoints.clear();
+    // AQGC: the app's copy is cleared when the vehicle confirms (_removeAllComplete), not before
     PlanManager::removeAll();
+}
+
+void RallyPointManager::_removeAllComplete(bool error)
+{
+    if (error) {
+        _loadWhenPlansIdle();
+    } else {
+        _rgPoints.clear();
+    }
+    emit removeAllComplete(error);
 }
 
 bool RallyPointManager::supported(void) const
@@ -76,9 +86,14 @@ bool RallyPointManager::supported(void) const
 
 void RallyPointManager::_planManagerLoadComplete(bool removeAllRequested)
 {
-    _rgPoints.clear();
-
     Q_UNUSED(removeAllRequested);
+
+    // AQGC (item 45): a failed read is not an empty list: keep the last known copy
+    if (!lastReadSucceeded()) {
+        emit loadComplete();
+        return;
+    }
+    _rgPoints.clear();
 
     const QList<MissionItem*>& rallyItems = missionItems();
 
@@ -101,8 +116,9 @@ void RallyPointManager::_planManagerLoadComplete(bool removeAllRequested)
 
 void RallyPointManager::_sendComplete(bool error)
 {
+    // AQGC (round 10 item 45): keep the copy on a failed upload (the vehicle keeps its list) and read it again
     if (error) {
-        _rgPoints.clear();
+        _loadWhenPlansIdle();
     } else {
         _rgPoints = _rgSendPoints;
     }

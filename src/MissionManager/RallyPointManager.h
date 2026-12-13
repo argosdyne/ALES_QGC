@@ -53,6 +53,7 @@ signals:
 
 private slots:
     void _sendComplete              (bool error);
+    void _removeAllComplete         (bool error);
     void _planManagerLoadComplete   (bool removeAllRequested);
 
 protected:

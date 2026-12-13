@@ -163,7 +163,13 @@ protected:
     int                 _currentMissionIndex;
     int                 _lastCurrentIndex;
 
+protected:
+    /// AQGC: read this plan type from the vehicle again once no mission / fence / rally transfer of the vehicle runs.
+    /// After a failed fence / rally upload or clear the vehicle may hold the old list or (final ACK lost) the new one.
+    void _loadWhenPlansIdle(void);
+
 private:
+    void _tryPendingLoad(void);
     void _setTransactionInProgress(TransactionType_t type);
     void _saveMissionSnapshot(void);
     void _discardMissionSnapshot(void);
@@ -174,4 +180,6 @@ private:
     int                 _readSerial = 0;
     bool                _haveMissionSnapshot = false;
     QList<MissionItem*> _missionSnapshot;
+    bool                _loadPending = false;
+    int                 _loadRetriesLeft = 0;   ///< reads still allowed after a failed re-read (_loadWhenPlansIdle)
 };

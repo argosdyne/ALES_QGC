@@ -9,6 +9,9 @@
 
 #include "PlanManager.h"
 #include "Vehicle.h"
+#include "MissionManager.h"
+#include "GeoFenceManager.h"
+#include "RallyPointManager.h"
 #include "FirmwarePlugin.h"
 #include "MAVLinkProtocol.h"
 #include "QGCApplication.h"
@@ -849,6 +852,13 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     switch (currentTransactionType) {
     case TransactionRead:
         _lastReadSucceeded = success;
+        if (success) {
+            _loadRetriesLeft = 0;
+        } else if (_loadRetriesLeft > 0) {
+            _loadRetriesLeft--;
+            _loadPending = true;
+            QTimer::singleShot(3000, this, &PlanManager::_tryPendingLoad);
+        }
         _readSerial++;
         if (_planType == MAV_MISSION_TYPE_MISSION) {
             _lastMissionReadSucceeded = success;
@@ -1011,4 +1021,33 @@ void PlanManager::_setTransactionInProgress(TransactionType_t type)
         _transactionInProgress = type;
         emit inProgressChanged(inProgress());
     }
+}
+
+void PlanManager::_loadWhenPlansIdle(void)
+{
+    if (_vehicle->isOfflineEditingVehicle()) {
+        return;
+    }
+    // ArduPilot stays in a broken-off upload for a while (upload timeout ~8 s) and refuses a read meanwhile ("Not
+    // accepting any mission commands"): start after 3 s and try again on a failed read (SITL 2026-12-13)
+    _loadPending = true;
+    _loadRetriesLeft = 4;
+    QTimer::singleShot(3000, this, &PlanManager::_tryPendingLoad);
+}
+
+void PlanManager::_tryPendingLoad(void)
+{
+    if (!_loadPending) {
+        return;
+    }
+    // one transfer at a time per vehicle (the plan chain sends the rally points right after the fence)
+    if ((_vehicle->missionManager() && _vehicle->missionManager()->inProgress()) ||
+            (_vehicle->geoFenceManager() && _vehicle->geoFenceManager()->inProgress()) ||
+            (_vehicle->rallyPointManager() && _vehicle->rallyPointManager()->inProgress())) {
+        QTimer::singleShot(500, this, &PlanManager::_tryPendingLoad);
+        return;
+    }
+    _loadPending = false;
+    qCDebug(PlanManagerLog) << QStringLiteral("%1 read again after a failed transfer").arg(_planTypeString());
+    loadFromVehicle();
 }
