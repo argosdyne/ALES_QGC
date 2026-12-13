@@ -1442,10 +1442,6 @@
         <translation>航線經過 %1。請確認您可在該處飛行。</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
-        <translation>無人機未接受任務，因此地理圍欄與集結點也未傳送（無人機保留原有設定）。請檢查訊息、修改任務後再傳送。</translation>
-    </message>
-    <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
         <translation>超過上限：%1（上限 %2）。請縮小區域，或在設定 › 安全 中提高最大距離。</translation>
     </message>
@@ -1640,6 +1636,10 @@
     <message>
         <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
         <translation>航線或集結點經過設有高度範圍的地理圍欄區域：請確認在該處飛行的高度是否允許。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>無人機未確認任務，因此未傳送地理圍欄與集結點（無人機保留原有設定）。無人機上的任務不明：傳送成功前「開始任務」維持關閉。請檢查訊息後再次傳送。</translation>
     </message>
 </context>
 <context>

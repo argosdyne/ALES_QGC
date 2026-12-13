@@ -443,7 +443,7 @@ SPanel {
             Rectangle { width: parent.width * (chk._mission ? chk._mission.progressPct : 0); height: parent.height; radius: height / 2; color: SimpleTheme.brandGreen }
         }
         SText { visible: chk._sendFailed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
-                text: qsTr("The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.") }
+                text: qsTr("The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.") }
         SText { visible: chk._partFailed !== "" && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._partFailed === "fence" ? qsTr("The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.")
                     : chk._partFailed === "rally" ? qsTr("The mission and geofence were sent, but the drone did not accept the rally points. Send again.")

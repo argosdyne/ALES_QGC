@@ -1442,10 +1442,6 @@
         <translation>Tuyến bay chạm vào %1. Kiểm tra xem bạn có được phép bay ở đó không.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
-        <translation>Drone không nhận nhiệm vụ nên geofence và các điểm tập kết cũng không được gửi (drone giữ dữ liệu của nó). Kiểm tra thông báo, sửa nhiệm vụ và gửi lại.</translation>
-    </message>
-    <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
         <translation>Vượt giới hạn: %1 (giới hạn %2). Thu nhỏ khu vực hoặc tăng Khoảng cách tối đa trong Cài đặt › An toàn.</translation>
     </message>
@@ -1640,6 +1636,10 @@
     <message>
         <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
         <translation>Lộ trình hoặc một điểm tập kết đi qua vùng geofence có dải độ cao: kiểm tra độ cao bay ở đó có được phép không.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>Drone không xác nhận nhiệm vụ nên geofence và điểm tập kết không được gửi (drone giữ dữ liệu của nó). Nhiệm vụ trên drone chưa rõ: Bắt đầu nhiệm vụ bị tắt cho đến khi gửi thành công. Kiểm tra thông báo và gửi lại.</translation>
     </message>
 </context>
 <context>

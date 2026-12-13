@@ -1442,10 +1442,6 @@
         <translation>경로가 %1에 걸칩니다. 비행해도 되는지 확인하세요.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
-        <translation>드론이 미션을 받지 않아 지오펜스와 집결점도 보내지 않았습니다(드론은 기존 것을 유지합니다). 메시지를 확인하고 미션을 고친 뒤 다시 보내세요.</translation>
-    </message>
-    <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
         <translation>제한 초과: %1 (제한 %2). 영역을 줄이거나 설정 › 안전에서 최대 거리를 늘리세요.</translation>
     </message>
@@ -1640,6 +1636,10 @@
     <message>
         <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
         <translation>경로나 집결점이 높이 범위가 있는 지오펜스 구역을 지납니다: 그곳에서 비행하는 높이가 허용되는지 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>드론이 미션을 확인하지 않아 지오펜스와 집결점은 보내지 않았습니다(드론은 기존 것을 유지). 드론의 미션을 알 수 없으므로 전송이 성공할 때까지 미션 시작이 꺼집니다. 메시지를 확인하고 다시 보내세요.</translation>
     </message>
 </context>
 <context>

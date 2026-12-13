@@ -1442,10 +1442,6 @@
         <translation>経路が %1 にかかります。飛行してよいか確認してください。</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
-        <translation>機体がミッションを受け付けなかったため、ジオフェンスとラリーポイントも送信していません(機体は既存のものを保持します)。メッセージを確認し、ミッションを修正して再送信してください。</translation>
-    </message>
-    <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
         <translation>上限超過：%1（上限 %2）。エリアを小さくするか、設定 › 安全 で最大距離を上げてください。</translation>
     </message>
@@ -1640,6 +1636,10 @@
     <message>
         <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
         <translation>ルートまたはラリーポイントが高度帯のあるジオフェンスエリアを通ります:そこで飛行する高度が許可されているか確認してください。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>ドローンがミッションを確認しなかったため、ジオフェンスとラリーポイントは送信していません(ドローンは既存のものを保持)。ドローンのミッションが不明なため、送信が成功するまでミッション開始はオフです。メッセージを確認して再送信してください。</translation>
     </message>
 </context>
 <context>

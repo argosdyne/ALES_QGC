@@ -1443,10 +1443,6 @@
         <translation>Die Route berührt %1. Prüfen, ob Sie dort fliegen dürfen.</translation>
     </message>
     <message>
-        <source>The drone did not accept the mission, so its geofence and rally points were not sent either (the drone keeps its own). Check the message, change the mission and send again.</source>
-        <translation>Die Drohne hat die Mission nicht angenommen, daher wurden auch Geofence und Sammelpunkte nicht gesendet (die Drohne behält ihre eigenen). Meldung prüfen, Mission ändern und erneut senden.</translation>
-    </message>
-    <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
         <translation>Über der Grenze: %1 (Grenze %2). Fläche verkleinern oder Maximale Entfernung unter Einstellungen › Sicherheit erhöhen.</translation>
     </message>
@@ -1641,6 +1637,10 @@
     <message>
         <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
         <translation>Die Route oder ein Sammelpunkt führt durch einen Geofence-Bereich mit Höhenband: prüfen, ob die dort geflogenen Höhen erlaubt sind.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>Die Drohne hat die Mission nicht bestätigt, daher wurden Geofence und Sammelpunkte nicht gesendet (die Drohne behält ihre eigenen). Ihre Mission ist unbekannt: „Mission starten“ bleibt aus, bis ein Senden gelingt. Meldung prüfen und erneut senden.</translation>
     </message>
 </context>
 <context>
