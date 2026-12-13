@@ -60,6 +60,11 @@ public:
 
     virtual bool isConnected    (void) const = 0;
     virtual bool isLogReplay    (void) { return false; }
+    /// AQGC: true when the link reads its bytes on its own thread (their receive time stays true through a main-thread
+    /// stall); false = read on the main thread (MAVLinkLossRules.h)
+    virtual bool receivesOnOwnThread(void) const { return false; }
+    /// AQGC: monotonic clock of the receive times in bytesReceived (thread-safe), ms
+    static qint64 receiveClockMs(void);
 
     uint8_t mavlinkChannel              (void) const;
     bool    mavlinkChannelIsSet         (void) const;
@@ -71,7 +76,7 @@ public:
     void    removeVehicleReference      (bool keepConnected = false);  ///< keepConnected: the last vehicle went away, the link waits for the next
 
 signals:
-    void bytesReceived      (LinkInterface* link, QByteArray data);
+    void bytesReceived      (LinkInterface* link, QByteArray data, qint64 receivedMs);   ///< receivedMs: receiveClockMs() at the read
     void bytesSent          (LinkInterface* link, QByteArray data);
     void connected          (void);
     void disconnected       (void);

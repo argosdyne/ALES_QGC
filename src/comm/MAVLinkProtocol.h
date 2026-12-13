@@ -86,7 +86,7 @@ public:
 
 public slots:
     /** @brief Receive bytes from a communication interface */
-    void receiveBytes(LinkInterface* link, QByteArray b);
+    void receiveBytes(LinkInterface* link, QByteArray b, qint64 receivedMs);
 
     /** @brief Log bytes sent from a communication interface */
     void logSentBytes(LinkInterface* link, QByteArray b);
@@ -113,9 +113,9 @@ protected:
     // Per channel: the same system / component on two links (RF + LTE, a camera bridge) must not count the other
     // link's packets as lost (code review 7 #10). Key: channel << 16 | sysid << 8 | compid (MAVLinkLossRules.h)
     QHash<quint32, MAVLinkLossRules::Stream> _lossStreams;
-    QElapsedTimer _lossClock;                                   ///< monotonic time of the loss rules
-    QTimer      _stallTick;                                     ///< main-thread tick: tells a stall from a silence
-    MAVLinkLossRules::StallClock _stallClock;                   ///< main-thread running time of the loss rules
+    QTimer      _stallTick;                                     ///< 100 ms main-thread tick (links read on the main thread)
+    qint64      _lastTickMs     = 0;                            ///< LinkInterface::receiveClockMs of the last tick
+    qint64      _lastStallEndMs = -1;                           ///< ... of the last tick that came late (stall), -1 = never
     uint64_t    totalReceiveCounter[MAVLINK_COMM_NUM_BUFFERS];  ///< The total number of successfully received messages
     uint64_t    totalLossCounter[MAVLINK_COMM_NUM_BUFFERS];     ///< Total messages lost during transmission.
     float       runningLossPercent[MAVLINK_COMM_NUM_BUFFERS];   ///< Loss rate

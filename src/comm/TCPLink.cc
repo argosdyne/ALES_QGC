@@ -79,7 +79,7 @@ void TCPLink::_readBytes()
             QByteArray buffer;
             buffer.resize(byteCount);
             _socket->read(buffer.data(), buffer.size());
-            emit bytesReceived(this, buffer);
+            emit bytesReceived(this, buffer, LinkInterface::receiveClockMs());
 #ifdef TCPLINK_READWRITE_DEBUG
             writeDebugBytes(buffer.data(), buffer.size());
 #endif

@@ -8,6 +8,8 @@
  ****************************************************************************/
 
 #include "LinkInterface.h"
+
+#include <QElapsedTimer>
 #include "LinkManager.h"
 #include "QGCApplication.h"
 
@@ -119,3 +121,10 @@ bool LinkInterface::isMockLink(void)
     return dynamic_cast<MockLink*>(this);
 }
 #endif
+
+qint64 LinkInterface::receiveClockMs(void)
+{
+    // started once (thread-safe static initialisation); elapsed() only reads it
+    static const QElapsedTimer clock = []() { QElapsedTimer t; t.start(); return t; }();
+    return clock.elapsed();
+}

@@ -102,53 +102,58 @@ TestCase {
         compare(linkLossTest.packet(201, 99020, -1), 0)
     }
 
-    // ---- main-thread stalls (review 2026-12-13 of item 28: a stall counted ~250 lost; 2nd run #1: a stall inside a
-    // real blackout made the whole blackout count nothing)
-    function test_clock_does_not_run_during_a_stall() {
-        linkLossTest.clockReset(0)
-        for (var ms = 100; ms <= 1000; ms += 100) linkLossTest.clockTick(ms)
-        compare(linkLossTest.clockRun(1000), 1000, "ticks on time: running time = time")
-        compare(linkLossTest.clockRun(3900), 1000 + 100, "a tick 2.9 s late: only one tick interval counted")
-        linkLossTest.clockTick(4000)                     // the late tick: 2.9 s of the 3 s were a stall
-        compare(linkLossTest.clockRun(4000), 1100)
-        compare(linkLossTest.clockStallEnd(4000), 1100, "the stall ended at running time 1100")
-        linkLossTest.clockTick(4100)
-        compare(linkLossTest.clockRun(4100), 1200, "running again")
-        compare(linkLossTest.clockStallEnd(4100), 1100)
+    // ---- main-thread stalls. Reviews 2026-12-13 of item 28 found a new stall case in each of 5 runs while the time was
+    // taken on the main thread; now (user 2026-12-13) the time is the bytes' receive time.
+    // A UDP link reads on its own thread: its receive times stay true through a stall (stallMs -1), so a stall is
+    // no case at all. The cases of review runs 2 #1, 4 #1 and 5 #2 (blackout with a stall inside) are plain blackouts:
+    function test_udp_blackout_with_a_stall_inside_is_a_blackout() {
+        stream(300, 10)                                  // 100 Hz
+        var lost = after(250, 10)                        // 2.5 s, lands 5 behind; the stall does not change the times
+        verify(lost >= 240 && lost <= 260, "counted " + lost)
+        stream(300, 10)
+        lost = after(220, 10)                            // 2.2 s, lands 36 behind
+        verify(lost >= 210 && lost <= 230, "counted " + lost)
+    }
+    // ... and run 5 #1 (a packet on a second path 20 behind, in the burst after a stall) is a duplicate
+    function test_udp_late_packet_after_a_stall_is_a_duplicate() {
+        stream(100, 20)
+        var newest = seq
+        compare(linkLossTest.packet((newest + 236) % 256, t + 20, -1), 0)
+    }
+
+    // Serial / TCP read on the main thread: a stall delays the read itself. MAVLinkProtocol's tick gives the stall time
+    function test_stall_time_from_the_tick() {
+        compare(linkLossTest.stallTime(10000, 9950, -1), -1, "tick on time, never stalled")
+        compare(linkLossTest.stallTime(10000, 9950, 7000), 7000, "tick on time: the last stall")
+        compare(linkLossTest.stallTime(10000, 9000, 7000), 10000, "tick 1 s overdue: stalled now")
     }
     function test_main_thread_stall_is_not_a_loss() {
         stream(300, 20)                                  // 50 Hz
-        t += 100                                         // a 3 s stall advances the running time by one tick only
-        var end = t
-        compare(linkLossTest.packet((seq + 1) % 256, t, end), 0, "the next number after the stall: nothing lost")
-        seq = (seq + 1) % 256
-        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; compare(linkLossTest.packet(seq, t, end), 0) }
+        t += 3000                                        // 3 s stall: the queued bytes are read at once
+        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; compare(linkLossTest.packet(seq, t, t), 0) }
+        compare(stream(50, 20), 0, "and after it")
     }
-    function test_stall_inside_a_blackout() {
-        stream(300, 10)                                  // 100 Hz
-        // 2.5 s blackout (250 lost) with a 400 ms stall inside: running time 2.1 s
-        seq = (seq + 251) % 256; t += 2100
-        var lost = linkLossTest.packet(seq, t, t - 1000)
-        verify(lost >= 200 && lost <= 260, "counted " + lost)
-    }
-    // review 2026-12-13 (4th) #1: a blackout mostly inside a stall is short in running time; its first packet landed
-    // within 64 behind the newest and was taken as a duplicate (0 counted)
-    function test_blackout_mostly_inside_a_stall() {
-        stream(300, 10)                                  // 100 Hz
-        // 2.2 s blackout (220 lost), the main thread stalled 2.0 s of it: running time 0.2 s, the stall ended last
-        seq = (seq + 221) % 256; t += 200
-        var lost = linkLossTest.packet(seq, t, t)
-        verify(lost >= 200 && lost <= 230, "counted " + lost)
-        compare(linkLossTest.packet((seq + 250) % 256, t + 1, t), 0, "6 behind right after: still a duplicate")
+    function test_stall_with_a_real_gap_counts_only_the_gap() {
+        stream(300, 20)
+        t += 3000
+        seq = (seq + 6) % 256
+        compare(linkLossTest.packet(seq, t, t), 5)
     }
     // the packets buffered during a stall come at once: they must not make the measured rate faster (a later pause
     // would then add a false turn of 256)
     function test_rate_not_taken_from_the_buffered_packets() {
         stream(300, 20)                                  // 50 Hz
-        t += 100
-        var end = t
-        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; linkLossTest.packet(seq, t, end) }
-        for (i = 0; i < 60; ++i) { seq = (seq + 1) % 256; t += 20; linkLossTest.packet(seq, t, end) }
+        t += 3000
+        var stallEnd = t
+        for (var i = 0; i < 150; ++i) { seq = (seq + 1) % 256; linkLossTest.packet(seq, t, stallEnd) }
+        for (i = 0; i < 60; ++i) { seq = (seq + 1) % 256; t += 20; linkLossTest.packet(seq, t, stallEnd) }
         compare(after(49, 20), 49, "a 1 s pause of a 50 Hz stream: 49 lost, no extra turn")
+    }
+    // known limit (user 2026-12-13): on a Serial / TCP link a blackout with a main-thread stall inside counts only
+    // its gap modulo 256, nothing when it lands up to 15 behind the newest
+    function test_known_limit_main_thread_link_blackout_with_a_stall() {
+        stream(300, 10)
+        seq = (seq + 251) % 256; t += 2500               // 2.5 s blackout, lands 5 behind, stall at the end
+        compare(linkLossTest.packet(seq, t, t), 0)
     }
 }
