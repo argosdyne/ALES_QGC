@@ -1090,4 +1090,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   (`PlanManager::copyNotConfirmed`), S121 chip "Check" with "Read again from the drone" (SITL f45n_*.png).
 - 2026-12-13 A3 item 48 (class 29): S39 route / rally legs against the plan's own fence; Go here / Set home way
   against the drone's fence areas. SITL f45: red with the fence on, orange when off. Tests 509/509.
-  Next: `/code-review high 7f5a291b6..HEAD` (items 45 / 49 / 48 together), then A5 (item 36).
+  Review `7f5a291b6..HEAD` (third run): 1 important (fenceBreach ignored height bands / inclusion groups) -> fixed
+  (class 29 row 1b); core isCoordinateOutsideFence has the same gap, too strict (class 29 row 7, backlog).
+  SimpleMissionEditor.qml:299 TypeError fixed (a circle row ran once without its object after a reload).
+  Next: `/code-review high 7f5a291b6..HEAD` again, then A5 (item 36).
