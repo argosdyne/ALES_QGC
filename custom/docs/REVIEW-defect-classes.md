@@ -599,4 +599,24 @@ Search: `rg "_polygons.clear|_circles.clear|_rgPoints.clear|_breachReturnPoint =
 | 5 | `RallyPointManager::_sendComplete`, `removeAll`, `_planManagerLoadComplete` | fixed | same as rows 1, 3, 4 | not on SITL (same code as the fence) |
 | 6 | `MissionManager` (mission list) | not affected | already keeps a snapshot on a failed read; a failed upload is handled by the plan chain (class 7, item 49) | - |
 | 7 | `GeoFenceController` / `RallyPointController` (fly view copy) | not affected | they reload from the manager only on a load or a confirmed clear / send, so the re-read of row 1 updates the fly view | SITL row 1 |
+| 1b | Re-read of row 1, change review 2026-12-13 (`/code-review high 7f5a291b6..HEAD`, 2 important) | fixed | (a) the re-read filled an EMPTY Plan view editor (core rule "reload when empty"): a file without rally points or a fence the pilot deleted got the drone's list, marked clean; (b) it started and retried while the link was lost and each failing read showed an error toast (up to ~10) and kept Send busy. Now the re-read is a background read (`PlanManager::backgroundRead`): only the manager's copy and the Fly view take it, not counted in `readSerial` (S39 ignores it), no error toast; it waits while the link is lost; a plan's own upload / clear / read cancels it, a plan read during it takes it over | SITL `runs/fence45` app49c: plan without fence over a drone fence, fence replies dropped: one toast (the upload's), the re-read found the drone took the empty fence (final ACK lost) and set the copy to 0 / 0; (a) not reproducible on SITL (ArduPilot clears at once on an upload of 0 items) |
+
+## 28. A plan sent in parts after the drone refused one part
+
+Root cause: `PlanMasterController` went on from a refused mission upload to the fence and rally uploads, so the drone
+kept its old mission but took this plan's fence / rally points (a plan that is not on the drone, half applied), and
+S39 said only "the drone did not accept the mission". Round 10 backlog item 49. Flight-safety: yes (fence / rally
+points of a plan that does not fly).
+
+Search: `rg "_sendMissionComplete|_sendGeoFenceComplete|_sendRallyPointsComplete|sendPlanComplete" src custom/res/Simple`,
+`rg "sendToVehicle\(\)|removeAllFromVehicle" custom/res/Simple src/MissionManager/PlanMasterController.cc`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `PlanMasterController::_sendMissionComplete` (refused mission) | fixed | the chain ends: fence and rally are not sent (marked skipped, `lastSendFence/RallySkipped`), `sendPlanComplete(true, true, true)` | SITL 2026-12-13 `runs/fence45` (plan f49 with DO_SET_ROI_LOCATION, which the company firmware refuses, + fence + rally): before the fix the drone took fence 5 items / rally 1 while refusing the mission; after: fence 0 / rally 0 kept |
+| 2 | `PlanMasterController::_sendGeoFenceComplete` | fixed | does not start the rally upload after a refused mission | same run |
+| 3 | S39 `SimplePlanCheck` refusal text | fixed | says the fence and rally points were not sent either (the drone keeps its own); 7 translations | SITL screenshot `f49_e.png` |
+| 4 | `SimpleGeoSource.onSendPlanComplete` | fixed | a part that was not sent (skipped: refused mission or busy manager) keeps its state (was "not known") | tst_geosource test_refusedMissionKeepsDronesLists (failed before) |
+| 5 | `PlanMasterController::removeAllFromVehicle` | not affected | clears the three lists in parallel on purpose (Remove all); the Simple UI uses only `missionController.removeAllFromVehicle()` (S91) | - |
+| 6 | My zones upload (S32), Fly view resume upload | not affected | one part each (fence only / mission only), no chain | - |
 

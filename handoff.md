@@ -1079,4 +1079,8 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   before 1/1 -> 0/0 while the drone kept its fence, after kept 1/1 and re-read 1/1. Seen, not from this change:
   `SimpleMissionEditor.qml:299` TypeError (circle `radius` of undefined) when a plan with a fence circle opens.
   S24 open after a connect shows a "replace the plan" slide (drone's mission not saved): ui.ps1 `slide 380 423 540`.
-  Next: `/code-review high 7f5a291b6..HEAD`, then items 49, 48.
+  `/code-review high 7f5a291b6..HEAD`: 2 important in the re-read (fills an empty Plan editor; reads / toasts while the
+  link is lost) -> fixed as a background read (class 27 row 1b).
+- 2026-12-13 A3 item 49 (class 28): a refused mission ends the plan chain (fence / rally not sent, S39 says so).
+  SITL f49 (DO_SET_ROI_LOCATION refused): before fence 5 / rally 1 reached the drone, after 0 / 0. Tests 499/499.
+  Next: `/code-review high 380e913f8..HEAD`, then item 48 (S39 legs against the plan's own fence).
