@@ -1093,4 +1093,6 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   Review `7f5a291b6..HEAD` (third run): 1 important (fenceBreach ignored height bands / inclusion groups) -> fixed
   (class 29 row 1b); core isCoordinateOutsideFence has the same gap, too strict (class 29 row 7, backlog).
   SimpleMissionEditor.qml:299 TypeError fixed (a circle row ran once without its object after a reload).
+  Fourth run: 2 important -> fixed: ArduPilot ignores inclusion groups (inside every inclusion area again, class 29
+  row 1b) and S121 Read again is a Fly-view-only read (class 27 row 1c).
   Next: `/code-review high 7f5a291b6..HEAD` again, then A5 (item 36).
