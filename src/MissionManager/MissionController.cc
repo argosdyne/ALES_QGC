@@ -2102,6 +2102,7 @@ void MissionController::_managerVehicleChanged(Vehicle* managerVehicle)
     connect(_missionManager, &MissionManager::sendComplete,             this, &MissionController::_managerSendComplete);
     connect(_missionManager, &MissionManager::removeAllComplete,        this, &MissionController::_managerRemoveAllComplete);
     connect(_missionManager, &MissionManager::inProgressChanged,        this, &MissionController::_inProgressChanged);
+    connect(_missionManager, &MissionManager::copyNotConfirmedChanged,  this, &MissionController::vehicleMissionConfirmedChanged);
     connect(_missionManager, &MissionManager::progressPct,              this, &MissionController::_progressPctChanged);
     connect(_missionManager, &MissionManager::currentIndexChanged,      this, &MissionController::_currentMissionIndexChanged);
     connect(_missionManager, &MissionManager::lastCurrentIndexChanged,  this, &MissionController::resumeMissionIndexChanged);
@@ -2356,6 +2357,12 @@ bool MissionController::vehicleMissionConfirmed(void) const
         return false;
     }
     if (!_missionManager->lastMissionReadSucceeded()) {
+        return false;
+    }
+    // AQGC (change review 2026-12-13, item 49): after a failed mission upload or clear the drone may hold the new, the
+    // old or a part of the mission (ArduPilot stores items as they arrive; a lost final ACK looks like a failure):
+    // not confirmed until a send or a read succeeds
+    if (_missionManager->copyNotConfirmed()) {
         return false;
     }
     return _vehicleHasFlyableMission();
