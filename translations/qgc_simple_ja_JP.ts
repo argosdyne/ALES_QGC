@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>パケットロス（直近5秒）</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>機体</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>未確認:前回の送信に失敗</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>地図と「ここへ飛行」はアプリに残るジオフェンスとラリーポイントを使います。機体には古いもの、新しいもの、または(ラリーポイントは)両方が混ざったものがある可能性があります。</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>機体から再読み込み</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>

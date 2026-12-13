@@ -772,6 +772,22 @@ TestCase {
         v.sensorsEnabledBits = 0
         verify(!s.fenceOn); compare(s.fenceLevel, "warn"); compare(s.fenceText, "Off")
     }
+    // round 10 item 45: a failed fence / rally send leaves the drone's lists not confirmed: the fence chip says Check
+    function test_fence_copy_not_confirmed() {
+        v.fcFenceBreach = false; v.geoFenceParamsMissing = false; v.geoFenceActive = true
+        v.sensorsPresentBits = 0; v.sensorsEnabledBits = 0
+        globals.planMasterControllerFlyView = { missionController: { visualItems: { count: 1 } },
+                                                geoFenceController: { copyNotConfirmed: false }, rallyPointController: { copyNotConfirmed: false } }
+        compare(s.fenceLevel, "ok"); verify(!s.fenceNotConfirmed)
+        globals.planMasterControllerFlyView = { missionController: { visualItems: { count: 1 } },
+                                                geoFenceController: { copyNotConfirmed: false }, rallyPointController: { copyNotConfirmed: true } }
+        verify(s.fenceNotConfirmed); compare(s.fenceLevel, "warn"); compare(s.fenceText, "Check")
+        v.fcFenceBreach = true; v.fcFenceBreachCountChanged()
+        compare(s.fenceLevel, "danger")
+        v.fcFenceBreach = false; v.fcFenceBreachCountChanged()
+        globals.planMasterControllerFlyView = null
+        verify(!s.fenceNotConfirmed)
+    }
     function test_fence_param_fallback_missing_breach() {
         v.fcFenceBreach = false
         v.geoFenceActive = true

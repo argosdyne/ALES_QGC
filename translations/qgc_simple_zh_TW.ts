@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>封包遺失（最近 5 秒）</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>無人機上</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>未確認：上次傳送失敗</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>地圖與「飛往此處」使用 App 最後保留的地理圍欄與集結點。無人機上可能是舊的、新的，或（集結點）兩者混合。</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>從無人機重新讀取</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>

@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>패킷 손실 (최근 5초)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>드론에 저장된 값</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>확인 안 됨: 마지막 전송 실패</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>지도와 &apos;여기로 이동&apos;은 앱에 남은 지오펜스와 집결점을 씁니다. 드론에는 이전 것, 새 것 또는 (집결점은) 둘이 섞인 것이 있을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>드론에서 다시 읽기</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>

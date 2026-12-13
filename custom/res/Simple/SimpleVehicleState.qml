@@ -78,8 +78,13 @@ QtObject {
         void vehicle.fcFenceBreachCount; void vehicle.geoFenceAlertTier       // re-read on every FC fence report
         return vehicle.geoFenceBreached || (typeof vehicle.fenceStatusBreached === "function" && vehicle.fenceStatusBreached())
     }
-    readonly property string fenceLevel:    !present ? "off" : fenceBreach ? "danger" : fenceMissing || !fenceOn ? "warn" : "ok"
-    readonly property string fenceText:     !present ? "—" : fenceBreach ? qsTr("Breach") : fenceMissing ? qsTr("Check") : fenceOn ? qsTr("On") : qsTr("Off")
+    // round 10 item 45 (user 2026-12-13): the last fence / rally upload or clear failed, so what the drone holds is not
+    // confirmed (the app keeps its last copy for Go here / Set home); S121 offers "Read again"
+    readonly property var    _flyPlan:      globals.planMasterControllerFlyView
+    readonly property bool   fenceNotConfirmed: present && !!_flyPlan && ((!!_flyPlan.geoFenceController && _flyPlan.geoFenceController.copyNotConfirmed)
+                                                                       || (!!_flyPlan.rallyPointController && _flyPlan.rallyPointController.copyNotConfirmed))
+    readonly property string fenceLevel:    !present ? "off" : fenceBreach ? "danger" : fenceMissing || !fenceOn || fenceNotConfirmed ? "warn" : "ok"
+    readonly property string fenceText:     !present ? "—" : fenceBreach ? qsTr("Breach") : fenceMissing || fenceNotConfirmed ? qsTr("Check") : fenceOn ? qsTr("On") : qsTr("Off")
     function fenceParam(n) { return _fenceParam(n) }
 
     // Pre-flight readiness (S02)

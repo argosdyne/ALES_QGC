@@ -256,6 +256,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>Paketverlust (letzte 5 s)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>Auf der Drohne</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>Nicht bestätigt: letztes Senden fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>Karte und „Hierhin fliegen“ nutzen die letzte Kopie der App von Geofence und Sammelpunkten. Die Drohne kann die alten, die neuen oder (Sammelpunkte) eine Mischung haben.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>Erneut von der Drohne lesen</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>

@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>Mất gói (5 giây gần nhất)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>Trên drone</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>Chưa xác nhận: lần gửi trước thất bại</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>Bản đồ và Bay tới đây dùng bản sao cuối của ứng dụng cho geofence và điểm tập kết. Drone có thể giữ bản cũ, bản mới hoặc (điểm tập kết) lẫn cả hai.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>Đọc lại từ drone</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
