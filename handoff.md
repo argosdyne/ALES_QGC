@@ -1051,5 +1051,12 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   (gap >= 128, more than 256 by the stream rate, at most 5 s of packets), never moves the newest number back. tst_linkloss
   (6 failed with the old rule), tests 489/489, static 0, Release build OK; SITL through the new `aqgc-build/lossrelay.py`
   (2.5 s blackout in flight -> S123 critical 49 %; 15 % random -> warning 16 %; both recover). ini / security.log restored.
-  Next: `/code-review high ab4030048..HEAD`, then A3 items 45, 49, 48.
-
+  `/code-review high ab4030048..HEAD`: 1 important (a main-thread stall counted as ~250 lost) -> fixed with a 100 ms
+  main-thread stall tick (class 26 row 1b). SITL (`runs/loss28c_*.png`): 1.5 s -> 29 %, 2.5 s -> 43 % critical, 15 % ->
+  14 % warning, all recover. Tests 494 (parachute hold flaky once, passes alone), static 0, app warnings 0, ini restored.
+- 2026-12-13 icons: user's set in `docs/icons` (G1 "Wing Check") used everywhere (4544d672d): Windows .ico, Android
+  adaptive mipmap icons (manifest @mipmap/ic_launcher + roundIcon, <monochrome> left out for android-30), status strip
+  logo, map GCS marker, Linux png, macOS icns, installer header. Exe icon checked (delete the .res first); Android not
+  checked yet (needs a tag CI build). Unused old logos left: AgosLogoBlack / White, custom/res/Images/argosdyneLogo.ico,
+  resources/icons/android_512x512.png; company wordmark CustomAppIcon*.png kept (brand, not shown in Simple).
+  Next: `/code-review high d47c108f5..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
