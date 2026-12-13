@@ -133,7 +133,8 @@ Item {
     // has been up 3 s, so nothing is replaced before it can be read (review 2026-12-12 of backlog #36).
     // showToast(text, { urgent, key }): urgent = a refused flight command or a propeller warning, shown ahead of the
     // others (an ordinary text on screen gives way at once and gets the next turn), never dropped (review 2026-12-13 #1);
-    // key = an FC warning text, reported to SimpleVehicleState only when it is really on screen (review 2026-12-13 #2).
+    // key = an FC warning text, reported to SimpleVehicleState only after a full turn on screen (review 2026-12-13 #2;
+    // 2nd run #1: one replaced by an urgent text after 50 ms was not read).
     property var  _toastQueue: []
     property real _toastSince: 0
     property var  _toastShown: null                       // the queue item on screen
@@ -150,8 +151,14 @@ Item {
         _toastQueue = ToastQueue.add(_toastQueue, restartToast.text, it)
         if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.waitMs(_toastSince, Date.now()); toastTurnTimer.restart() }
     }
+    // the shown text leaves the line: an FC warning that had its full turn counts as read
+    function _toastLeaves() {
+        if (_toastShown && _toastShown.key !== "" && restartToast.visible && ToastQueue.seen(_toastSince, Date.now()))
+            vs.fcToastShown(_toastShown.key)
+    }
     function _showToastNow(x) {
         var it = ToastQueue.item(x)
+        _toastLeaves()
         // the drone-restarted notice is replaced: show it again when the line is free (MainRootWindow banner rule)
         if (restartToast.visible && _rebootShown && restartToast.text === _rebootText && it.t !== _rebootText) { _rebootShown = false; _rebootPending = true }
         restartToast.text = it.t
@@ -161,10 +168,9 @@ Item {
         restartToastTimer.interval = ToastQueue.fullMs
         restartToastTimer.restart()
         if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.minMs; toastTurnTimer.restart() }
-        if (it.key !== "") vs.fcToastShown(it.key)
     }
     function _nextToast() {
-        if (_toastQueue.length === 0) { restartToast.visible = false; _toastShown = null; return }
+        if (_toastQueue.length === 0) { _toastLeaves(); restartToast.visible = false; _toastShown = null; return }
         var t = _toastQueue[0]
         _toastQueue = _toastQueue.slice(1)
         _showToastNow(t)

@@ -3,7 +3,9 @@
 // 2026-12-12 of backlog #36: an FC warning replaced a tether refusal; two FC warnings in a row showed only the second).
 // Review 2026-12-13: an urgent text (a refused flight command, a propeller warning) must not wait behind FC warnings or
 // be dropped in a burst: it goes ahead of every ordinary text, replaces a shown ordinary text at once and is never
-// dropped. A queue item is { t: text, urgent: bool, key: string } (key: the FC warning text, see SimpleRoot).
+// dropped. A queue item is { t: text, urgent: bool, key: string, requeued: bool } (key: the FC warning text, see
+// SimpleRoot; requeued: an ordinary text an urgent one replaced before its turn ended, not dropped in a burst unless
+// every waiting ordinary text is requeued: review 2026-12-13, 2nd run, #2).
 .pragma library
 
 var minMs = 3000        // a shown text stays at least this long when others wait
@@ -11,8 +13,8 @@ var fullMs = 6000       // ... and this long when none waits
 var maxWaiting = 6      // a longer burst drops the oldest waiting ordinary text (FC warnings are also in the bell list)
 
 function item(x) {
-    return typeof x === "string" ? { t: x, urgent: false, key: "" }
-                                 : { t: x.t, urgent: !!x.urgent, key: x.key === undefined ? "" : x.key }
+    return typeof x === "string" ? { t: x, urgent: false, key: "", requeued: false }
+                                 : { t: x.t, urgent: !!x.urgent, key: x.key === undefined ? "" : x.key, requeued: !!x.requeued }
 }
 // index where an item goes: urgent after the last urgent one, ordinary at the end
 function _slot(q, urgent) {
@@ -34,20 +36,31 @@ function add(queue, shown, x, max) {
         break
     }
     q.splice(_slot(q, it.urgent), 0, it)
+    return _trim(q, max)
+}
+// a long queue drops the oldest ordinary text that was not requeued (else the oldest ordinary one); urgent texts stay
+function _trim(q, max) {
     var m = max === undefined ? maxWaiting : max
     while (q.length > m) {
-        var j = _slot(q, true)              // first ordinary text = the oldest one
-        if (j >= q.length) break            // only urgent texts wait: keep them all
-        q.splice(j, 1)
+        var first = _slot(q, true)          // first ordinary text = the oldest one
+        if (first >= q.length) break        // only urgent texts wait: keep them all
+        var j = first
+        while (j < q.length && q[j].requeued) j++
+        q.splice(j < q.length ? j : first, 1)
     }
     return q
 }
 // an ordinary text replaced by an urgent one before its turn ended gets the next ordinary turn
-function requeue(queue, x) {
+function requeue(queue, x, max) {
     var it = item(x)
+    it.requeued = true
     var q = queue.filter(function (o) { return o.t !== it.t })
     q.splice(_slot(q, true), 0, it)
-    return q
+    return _trim(q, max)
+}
+// a text counts as read (FC warning repeat filter) only after a full turn on screen: shown since `since`, gone at `now`
+function seen(since, now) {
+    return now - since >= minMs
 }
 // an urgent text replaces the shown text at once unless that one is urgent too
 function preempts(shownUrgent, x) {

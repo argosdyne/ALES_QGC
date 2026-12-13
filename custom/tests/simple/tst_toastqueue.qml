@@ -73,4 +73,27 @@ TestCase {
         compare(texts(q), ["R2", "Drone: A", "Drone: B"], "the replaced text gets the next ordinary turn")
         compare(q[1].key, "A", "its key is kept")
     }
+
+    // review 2026-12-13 (2nd) #2: the text an urgent one replaced was the first one dropped in a burst
+    function test_requeued_text_survives_a_burst() {
+        var q = ToastQueue.requeue([], { t: "Drone: A", key: "A" }, 6)
+        for (var i = 0; i < 8; ++i) q = ToastQueue.add(q, "Urgent R", "Drone: w" + i, 6)
+        compare(q.length, 6)
+        compare(q[0].t, "Drone: A", "the replaced text keeps the next ordinary turn")
+        compare(q[1].t, "Drone: w3", "the oldest other texts were dropped")
+    }
+    function test_requeue_keeps_the_limit() {
+        var q = []
+        for (var i = 0; i < 6; ++i) q = ToastQueue.add(q, "S", "w" + i, 6)
+        q = ToastQueue.requeue(q, { t: "Drone: A" }, 6)
+        compare(q.length, 6)
+        compare(q[0].t, "Drone: A")
+        compare(q[1].t, "w1", "the oldest other text made room")
+    }
+    // review 2026-12-13 (2nd) #1: a warning counts as seen only after a full turn on screen
+    function test_counts_as_seen_after_a_full_turn() {
+        verify(!ToastQueue.seen(1000, 1050), "replaced after 50 ms: not seen")
+        verify(!ToastQueue.seen(1000, 1000 + ToastQueue.minMs - 1))
+        verify(ToastQueue.seen(1000, 1000 + ToastQueue.minMs))
+    }
 }
