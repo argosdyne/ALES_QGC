@@ -31,6 +31,7 @@ namespace MAVLinkLossRules {
 
 constexpr int    reorderWindow = 64;    ///< packets behind the newest that may be a duplicate / swap
 constexpr qint64 reorderMaxMs  = 1000;  ///< ... when they come this soon after the newest (running time)
+constexpr int    stallReorderWindow = 16; ///< the window when a stall ended after the newest: the silence length is not known
 constexpr qint64 rateBlockMs   = 1000;  ///< rate measured over blocks of this length
 constexpr qint64 windowMs      = 5000;  ///< a silence counts at most this long of packets
 constexpr qint64 stallTickMs   = 300;   ///< a main-thread tick this late (100 ms timer) = the main thread was stalled
@@ -65,7 +66,11 @@ inline quint64 onPacket(Stream& s, uint8_t seq, qint64 nowMs, qint64 stallEndMs 
     const qint64  elapsed = qMax<qint64>(0, nowMs - s.lastMs);
     const uint8_t gap     = static_cast<uint8_t>(seq - static_cast<uint8_t>(s.last + 1));   // packets skipped, modulo 256
     const uint8_t behind  = static_cast<uint8_t>(s.last - seq);                               // 0 = the newest again
-    if (gap != 0 && behind < reorderWindow && elapsed < reorderMaxMs) {
+    // a stall that ended after the newest packet hides how long the stream was silent: a blackout of 193-255 packets
+    // mostly inside the stall looks short in running time, so only a narrow window counts as duplicate (review
+    // 2026-12-13, 4th run)
+    const int window = (stallEndMs >= s.lastMs) ? stallReorderWindow : reorderWindow;
+    if (gap != 0 && behind < window && elapsed < reorderMaxMs) {
         return 0;                                       // duplicate or swapped: the newest number stays
     }
 

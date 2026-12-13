@@ -131,6 +131,16 @@ TestCase {
         var lost = linkLossTest.packet(seq, t, t - 1000)
         verify(lost >= 200 && lost <= 260, "counted " + lost)
     }
+    // review 2026-12-13 (4th) #1: a blackout mostly inside a stall is short in running time; its first packet landed
+    // within 64 behind the newest and was taken as a duplicate (0 counted)
+    function test_blackout_mostly_inside_a_stall() {
+        stream(300, 10)                                  // 100 Hz
+        // 2.2 s blackout (220 lost), the main thread stalled 2.0 s of it: running time 0.2 s, the stall ended last
+        seq = (seq + 221) % 256; t += 200
+        var lost = linkLossTest.packet(seq, t, t)
+        verify(lost >= 200 && lost <= 230, "counted " + lost)
+        compare(linkLossTest.packet((seq + 250) % 256, t + 1, t), 0, "6 behind right after: still a duplicate")
+    }
     // the packets buffered during a stall come at once: they must not make the measured rate faster (a later pause
     // would then add a false turn of 256)
     function test_rate_not_taken_from_the_buffered_packets() {
