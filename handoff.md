@@ -1046,3 +1046,10 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   Icon gotcha: the local exe kept the old icon: `rbuild\AlesQGroundControl_resource.res` is not rebuilt when only the
   .ico changes (delete it, then build). CI builds are clean.
   Next: push on approval, then group A2 item 28.
+- 2026-12-13: pushed (f7c95f718..ab4030048), tag `simple_ui_v1_2026121301` (new icon + toast fixes; CI was running).
+  **Group A2 item 28 fixed (class 26, local, not pushed):** core `src/comm/MAVLinkLossRules.h` counts a burst loss
+  (gap >= 128, more than 256 by the stream rate, at most 5 s of packets), never moves the newest number back. tst_linkloss
+  (6 failed with the old rule), tests 489/489, static 0, Release build OK; SITL through the new `aqgc-build/lossrelay.py`
+  (2.5 s blackout in flight -> S123 critical 49 %; 15 % random -> warning 16 %; both recover). ini / security.log restored.
+  Next: `/code-review high ab4030048..HEAD`, then A3 items 45, 49, 48.
+

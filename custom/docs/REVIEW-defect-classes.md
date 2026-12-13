@@ -554,3 +554,23 @@ Search: `rg "showMessage\(" custom/src src --glob '*.cc' --glob '*.cpp'` (classi
 | 14 | `SimpleRoot._showToastNow` / `SimpleToastQueue.requeue` (rows 11-12 as first written) | fixed | review 2026-12-13, 2nd run: #1 an FC warning was marked read when put on the line, so one an urgent text replaced after 50 ms (then dropped) was held back 30 s; now marked when it leaves the line after a full turn (`ToastQueue.seen`, `_toastLeaves`). #2 the requeued text was the first one a burst dropped and `requeue` did not keep the limit; requeued items are dropped last, `requeue` trims | tst_toastqueue test_requeued_text_survives_a_burst / test_requeue_keeps_the_limit / test_counts_as_seen_after_a_full_turn (failed before) |
 | 15 | `SimpleRoot._toastLeaves` read mark (row 14) | fixed | review 2026-12-13, 3rd run: the read check compared `Date.now()` with the same 3 s the turn timer uses; the timer (animation clock) can end a few ms early, so a warning with a full turn was not marked and repeated. A turn timer end now counts as read (`ToastQueue.readAtLeave`); only the urgent replacement measures the time | tst_toastqueue test_turn_end_counts_as_read (failed before) |
 | 13 | `SimpleFlyOverlay.toast` (second toast line, ~28 writers: Go here, mode and sheet feedback) | not affected | each text answers the pilot's own latest tap (the newest answer is the one that matters); FC warnings and tether refusals do not go there | - |
+
+## 26. A link quality figure that hides a burst loss
+
+Root cause: the packet loss count read the 8-bit sequence gap alone: every gap of 128 or more was taken as a duplicate
+/ reorder (round 8 L2), so a 2-3 s radio blackout (~150-250 packets of one stream) counted nothing, and a late older
+packet moved the newest number back. Round 10 backlog item 28 (round 9 #6). Flight-safety: yes (the S123 warning
+did not come before a link failed).
+
+Search: `rg "totalLossCounter|lostCount|receivedCount" src custom/src`, `rg "\.seq\b" src custom/src --glob '*.cc'`,
+`rg "linkLossRecentPercent|mavlinkLossPercent" src custom/res/Simple`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `MAVLinkProtocol::receiveBytes` sequence check | fixed | new `src/comm/MAVLinkLossRules.h`: only a packet < 64 behind the newest that comes < 1 s after it is a duplicate / swap (not counted, newest kept); every other gap counts, plus whole 256 turns the silence had room for at the stream's own rate (1 s blocks, received + skipped); a silence counts at most 5 s of packets (the S123 window; longer = link lost). Per stream state in a QHash (the two 1 MB arrays per channel are gone) | tst_linkloss (6 of 12 failed with the old rule); SITL 2026-12-13 through `aqgc-build/lossrelay.py` (drops frames drone -> app): 10 m in flight, 2.5 s blackout -> S123 critical "49 %", 36 % after 4 s, normal after 10 s; 15 % random drop -> orange warning "16 %", normal after it stopped (`runs/loss28_*.png`) |
+| 2 | `Vehicle::_sampleLinkLoss` (5 s window) | not affected | reads the channel counters of #1; during a total blackout its "under 5 packets in 5 s = 100 %" rule already holds | SITL above |
+| 3 | `runningLossPercent` / `mavlinkMessageStatus` (S27 loss value) | not affected | same counters as #1 | - |
+| 4 | `MAVLinkProtocol::resetMetadataForLink` | fixed | clears the channel's streams (was the firstMessage flags) | - |
+| 5 | `MAVLinkSigning::packetReceived` drops (unsigned / other key / replay) | not affected | dropped before the count: a forged packet cannot move a stream's number | - |
+| 6 | SiK RADIO_STATUS rxerrors / fixed, Enpulse radio values | not affected | not used for loss; S123 uses SiK dBm only (class 16) | - |
+
