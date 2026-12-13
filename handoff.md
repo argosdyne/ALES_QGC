@@ -1070,4 +1070,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   (`runs/loss28f`): 26 / 49 / 14-16 %, all recover. SITL helper: `AQGC_SITL_UDP=14599` moves SITL's own UDP output away
   so only `lossrelay.py udp` feeds the app (two sources with their own sequence numbers on one UDP link count as heavy
   loss: pre-existing, seen in this test setup only).
-  Next: `/code-review high 0df85facf..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
+  `/code-review high 0df85facf..HEAD`: 1 important (whole-app pause: UDP thread stalls too) -> fixed (row 1f: stall
+  tick on each link's reading thread). SITL with `aqgc-build/pauseproc.py <pid> 3000` (suspends the app): false 34 %
+  before, none after; blackouts still counted (UDP 49 %, TCP 42 %).
+  Next: `/code-review high 465346f5a..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
