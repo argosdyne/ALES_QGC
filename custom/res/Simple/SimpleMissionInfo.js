@@ -401,12 +401,12 @@ function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
 }
 
 // Round 10 item 48: the first leg of `path` (coordinates, flown in order) that breaks the plan's own fence, or null.
-// Exclusion areas: the leg must stay out of each. Inclusion areas: MAVLink rule (param2 = inclusion group): the leg must
-// be inside every area of at least one group (ArduPilot uses one group). An area with a height band
+// Exclusion areas: the leg must stay out of each. Inclusion areas: the leg must be inside EVERY one (ArduPilot,
+// AC_PolyFence: the company firmware ignores the MAVLink inclusion group, param2; review of item 48). An area with a height band
 // (altitudeBandEnabled) applies only within its heights, which a leg's height here does not tell reliably: such an
 // area gives an "uncertain" result (a caution), never a hard one (review of item 48).
-// polys: [{ inclusion, inclusionGroup, altitudeBandEnabled, path: [coord] }],
-// circles: [{ inclusion, inclusionGroup, altitudeBandEnabled, center: coord, radius: { rawValue } }].
+// polys: [{ inclusion, altitudeBandEnabled, path: [coord] }],
+// circles: [{ inclusion, altitudeBandEnabled, center: coord, radius: { rawValue } }].
 // Result: { leg: index of the leg (its first point; a one-point path = 0), inclusion: the broken area's kind,
 // uncertain: only banded areas are broken }. Flat local metres around the path's first point (areas of a few km).
 function fenceBreach(path, polys, circles) {
@@ -437,19 +437,18 @@ function fenceBreach(path, polys, circles) {
         return Math.sqrt(ex * ex + ey * ey)
     }
     function hypot(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) }
-    // areas: { inclusion, group, banded, leaves(a, b): the leg is not wholly inside (inclusion) / touches it (exclusion) }
+    // areas: { inclusion, banded, polygon points or circle }; hits(): the leg is not wholly inside (inclusion) / touches it (exclusion)
     var A = [], i, j
     for (i = 0; polys && i < polys.length; i++) {
         var pp = polys[i].path, pts = []
         for (j = 0; pp && j < pp.length; j++) pts.push(xy(pp[j]))
         if (pts.length < 3) continue
-        A.push({ inclusion: !!polys[i].inclusion, group: Number(polys[i].inclusionGroup) || 0, banded: !!polys[i].altitudeBandEnabled,
-                 pts: pts, poly: true })
+        A.push({ inclusion: !!polys[i].inclusion, banded: !!polys[i].altitudeBandEnabled, pts: pts, poly: true })
     }
     for (i = 0; circles && i < circles.length; i++) {
         var c = circles[i], r = c.radius ? Number(c.radius.rawValue) : NaN
         if (!c.center || !isFinite(r) || r <= 0) continue
-        A.push({ inclusion: !!c.inclusion, group: Number(c.inclusionGroup) || 0, banded: !!c.altitudeBandEnabled, c: xy(c.center), r: r })
+        A.push({ inclusion: !!c.inclusion, banded: !!c.altitudeBandEnabled, c: xy(c.center), r: r })
     }
     if (A.length === 0) return null
     function hits(z, a, b) {
@@ -462,23 +461,11 @@ function fenceBreach(path, polys, circles) {
     var soft = null
     for (var s = 0; s < Math.max(1, P.length - 1); s++) {
         var a = P[s], b = P.length > 1 ? P[s + 1] : a
-        var groups = {}, anyHardInc = false
         for (i = 0; i < A.length; i++) {
             var z = A[i]
-            if (!z.inclusion) {
-                if (hits(z, a, b)) { if (!z.banded) return { leg: s, inclusion: false, uncertain: false }
-                                     if (!soft) soft = { leg: s, inclusion: false, uncertain: true } }
-                continue
-            }
-            if (z.banded) { if (!soft && hits(z, a, b)) soft = { leg: s, inclusion: true, uncertain: true }; continue }
-            anyHardInc = true
-            if (groups[z.group] === undefined) groups[z.group] = true
-            if (groups[z.group] && hits(z, a, b)) groups[z.group] = false
-        }
-        if (anyHardInc) {
-            var ok = false
-            for (var g in groups) if (groups[g]) { ok = true; break }
-            if (!ok) return { leg: s, inclusion: true, uncertain: false }
+            if (!hits(z, a, b)) continue
+            if (!z.banded) return { leg: s, inclusion: z.inclusion, uncertain: false }
+            if (!soft) soft = { leg: s, inclusion: z.inclusion, uncertain: true }
         }
     }
     return soft

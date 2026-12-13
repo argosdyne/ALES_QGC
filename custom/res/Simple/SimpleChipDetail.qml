@@ -94,8 +94,9 @@ SPanel {
             enabled_: vs.connected && !!_p && !_p.geoFenceController.syncInProgress && !_p.rallyPointController.syncInProgress
             // one part per tap (fence first): the drone takes one plan transfer at a time
             onClicked: {
-                if (_p.geoFenceController.copyNotConfirmed) _p.geoFenceController.loadFromVehicle()
-                else if (_p.rallyPointController.copyNotConfirmed) _p.rallyPointController.loadFromVehicle()
+                // a read for the Fly view only: an empty Plan editor list (a file's or a deletion) does not take it
+                if (_p.geoFenceController.copyNotConfirmed) _p.geoFenceController.readVehicleCopy()
+                else if (_p.rallyPointController.copyNotConfirmed) _p.rallyPointController.readVehicleCopy()
             }
         }
     }

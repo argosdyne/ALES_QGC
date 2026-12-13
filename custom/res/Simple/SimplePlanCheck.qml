@@ -158,8 +158,8 @@ SPanel {
     readonly property var  _fenceShapes: {
         var g = plan && plan.geoFenceController, P = [], C = [], i
         if (!g) return { polys: P, circles: C }
-        for (i = 0; i < g.polygons.count; i++) { var q = g.polygons.get(i); if (q) P.push({ inclusion: q.inclusion, inclusionGroup: q.inclusionGroup, altitudeBandEnabled: q.altitudeBandEnabled, path: q.path }) }
-        for (i = 0; i < g.circles.count; i++) { var c = g.circles.get(i); if (c) C.push({ inclusion: c.inclusion, inclusionGroup: c.inclusionGroup, altitudeBandEnabled: c.altitudeBandEnabled, center: c.center, radius: c.radius }) }
+        for (i = 0; i < g.polygons.count; i++) { var q = g.polygons.get(i); if (q) P.push({ inclusion: q.inclusion, altitudeBandEnabled: q.altitudeBandEnabled, path: q.path }) }
+        for (i = 0; i < g.circles.count; i++) { var c = g.circles.get(i); if (c) C.push({ inclusion: c.inclusion, altitudeBandEnabled: c.altitudeBandEnabled, center: c.center, radius: c.radius }) }
         return { polys: P, circles: C }
     }
     // "route" / "rally" = a leg certainly breaks the fence; "heights" = only an area with a height band is touched (its

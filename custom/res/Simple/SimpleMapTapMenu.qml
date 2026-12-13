@@ -144,8 +144,8 @@ Item {
             if (!on || (typ && (Number(typ.rawValue) & 4) === 0)) return false
         }
         var P = [], C = [], i
-        for (i = 0; i < _fence.polygons.count; i++) { var q = _fence.polygons.get(i); if (q) P.push({ inclusion: q.inclusion, inclusionGroup: q.inclusionGroup, altitudeBandEnabled: q.altitudeBandEnabled, path: q.path }) }
-        for (i = 0; i < _fence.circles.count; i++) { var k = _fence.circles.get(i); if (k) C.push({ inclusion: k.inclusion, inclusionGroup: k.inclusionGroup, altitudeBandEnabled: k.altitudeBandEnabled, center: k.center, radius: k.radius }) }
+        for (i = 0; i < _fence.polygons.count; i++) { var q = _fence.polygons.get(i); if (q) P.push({ inclusion: q.inclusion, altitudeBandEnabled: q.altitudeBandEnabled, path: q.path }) }
+        for (i = 0; i < _fence.circles.count; i++) { var k = _fence.circles.get(i); if (k) C.push({ inclusion: k.inclusion, altitudeBandEnabled: k.altitudeBandEnabled, center: k.center, radius: k.radius }) }
         // only a certain breach refuses: an area with a height band is left to the drone's own fence (review of item 48)
         var here = MissionInfo.fenceBreach([from], P, C)
         if (here && !here.uncertain) return false
