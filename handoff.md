@@ -1040,4 +1040,6 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   `/code-review high 140ceceb2..HEAD`: 2 important in that fix, both fixed (class 25 row 14): an FC warning counts as read
   only after a full 3 s turn; a text an urgent one replaced is dropped last in a burst. Tests 476/476, static 0, Release
   build OK, app start warnings 0, ini / security.log restored. Local, not pushed.
-  Next: `/code-review high 3c406c092..HEAD`, push on approval, then group A2 item 28.
+  `/code-review high 3c406c092..HEAD`: 1 important (read mark vs. timer clock), fixed (class 25 row 15): a turn timer end
+  counts as read. Tests 477/477, static 0, Release build OK, app start warnings 0, ini / security.log restored.
+  Next: `/code-review high 37625bc4e..HEAD`, push on approval, then group A2 item 28.
