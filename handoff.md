@@ -1031,3 +1031,10 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   turns of 3 s (`SimpleToastQueue.js`, every SimpleRoot toast writer), toast text is plain text. Tests 467/467, static 0,
   Release build OK, SITL: three FC warnings 1 s apart shown in turn. ini / security.log restored, SITL stopped.
   Next: `/code-review high fee4095a6..HEAD`, push on approval, then group A2 item 28.
+- 2026-12-13: new app icon (b74785fcb: Windows exe / window / installer .ico 16-256 px, Android drawable 36-192 px, Linux
+  512 px png from `playstore_icon_512.png`; macOS .icns unchanged). `/code-review high fee4095a6..HEAD`: 2 important,
+  both fixed (class 25 rows 11-13): urgent toasts (tether refusal, ESC propeller warnings) go ahead, replace a shown
+  ordinary text and are never dropped; an FC warning counts as shown (30 s repeat filter) only when it is on screen.
+  Tests 473/473 (new tests failed before), static 0, Release build OK, app start `qrc:/simple` warnings 0, ini /
+  security.log restored. Not run: SITL / station (no SAFE-T here) for the urgent path. Local, not pushed.
+  Next: `/code-review high 140ceceb2..HEAD`, push on approval, then group A2 item 28.
