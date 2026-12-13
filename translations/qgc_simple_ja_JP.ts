@@ -1609,6 +1609,18 @@
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>ミッションは送信しましたが、アプリが機体のフェンス・ラリーポイントの処理中だったため、それらは送信されませんでした。再送信してください。</translation>
     </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>ルートまたはホームとの往復経路がジオフェンスを外れます(許可エリアの外、または進入禁止エリアの中):機体はそこで停止しフェンス動作を行います。ルートかフェンスを変更してください。</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>ラリーポイントまたはそこへの経路がジオフェンスを外れます:帰還がそこで停止します。ラリーポイントを移動するかフェンスを変更してください。</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>ルートまたはラリーポイントがジオフェンスエリアを外れますが、機体のポリゴンフェンスはオフです(適用されません)。ルートを確認してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5001,6 +5013,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>解消するまで機体を下げるか着陸してください。</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>経路がジオフェンスを外れるか除外エリアを通ります</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>フェンス内を直線で到達できる地点を選んでください。</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>ホームへの経路がジオフェンスを外れるか除外エリアを通ります</translation>
     </message>
 </context>
 <context>

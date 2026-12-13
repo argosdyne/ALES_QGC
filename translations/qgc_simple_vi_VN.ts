@@ -1609,6 +1609,18 @@
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>Đã gửi nhiệm vụ, nhưng ứng dụng đang bận với hàng rào hoặc điểm tập kết của drone nên chúng chưa được gửi. Hãy gửi lại.</translation>
     </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>Lộ trình hoặc đường đi/về điểm xuất phát ra khỏi geofence (ngoài vùng cho phép hoặc vào vùng cấm vào): drone sẽ dừng ở đó và thực hiện hành động fence. Đổi lộ trình hoặc fence.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>Một điểm tập kết hoặc đường đến đó ra khỏi geofence: chuyến bay về sẽ dừng ở đó. Di chuyển điểm tập kết hoặc đổi fence.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>Lộ trình hoặc một điểm tập kết ra khỏi vùng geofence, nhưng fence đa giác của drone đang tắt (không áp dụng). Kiểm tra lộ trình.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5001,6 +5013,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>Hạ thấp drone hoặc hạ cánh cho đến khi khắc phục.</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>Đường đi ra khỏi geofence hoặc đi qua vùng loại trừ</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>Chọn điểm drone có thể đến theo đường thẳng bên trong fence.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>Đường về ra khỏi geofence hoặc đi qua vùng loại trừ</translation>
     </message>
 </context>
 <context>

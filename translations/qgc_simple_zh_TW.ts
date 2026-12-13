@@ -1609,6 +1609,18 @@
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>任務已傳送，但 App 正在處理無人機的圍欄與集結點，因此未傳送這些項目。請再傳送一次。</translation>
     </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>航線或往返起飛點的路徑超出地理圍欄（在允許區域外或進入禁入區域）：無人機會在該處停止並執行圍欄動作。請變更航線或圍欄。</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>集結點或前往該處的路徑超出地理圍欄：返航會在該處停止。請移動集結點或變更圍欄。</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>航線或集結點超出地理圍欄區域，但無人機的多邊形圍欄已關閉（不會執行）。請檢查航線。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5001,6 +5013,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>請降低無人機或降落，直到恢復。</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>路徑超出地理圍欄或穿越排除區域</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>請選擇無人機能在圍欄內直線抵達的地點。</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>返航路徑超出地理圍欄或穿越排除區域</translation>
     </message>
 </context>
 <context>

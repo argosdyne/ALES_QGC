@@ -20,6 +20,7 @@ import QGroundControl 1.0
 import QGroundControl.FactSystem 1.0
 import QGroundControl.Controllers 1.0
 import "."
+import "SimpleMissionInfo.js" as MissionInfo
 
 Item {
     id: tm
@@ -96,6 +97,9 @@ Item {
         // the core text is not translated in the Simple UI (Tuleap bug #28581): own words
         if (_fence && _fence.fenceLoaded && _fence.goToTargetBlockReason(coordinate) !== "")
             r.push({ text: qsTr("Outside the geofence or in an excluded area"), action: qsTr("Choose a point inside the drone's fence.") })
+        else if (_fenceWayBlocked(_veh.coordinate, coordinate))
+            r.push({ text: qsTr("The way leaves the geofence or crosses an excluded area"),
+                     action: qsTr("Choose a point the drone can reach in a straight line inside the fence.") })
         var maxD = Number(_fly.maxGoToLocationDistance.rawValue)
         if (maxD > 0 && distance > maxD)
             r.push({ text: qsTr("Too far — Go here reaches up to %1").arg(hDist(maxD)),
@@ -129,6 +133,22 @@ Item {
         var on = !en || Number(en.rawValue) !== 0 || (!!vs && vs.fenceMayBeOn)     // RC switch / turned on in flight (cut V19-a)
         return on && circle && rad && Number(rad.rawValue) > 0 ? Number(rad.rawValue) : 0
     }
+    // Round 10 item 48 (class 29): the straight way from the drone against the drone's fence areas (polygons and
+    // circles, FENCE_TYPE bit 4): the target check alone let a way through an exclusion area or out of a concave
+    // inclusion area. A drone already outside (fence action in charge) is judged by the target only.
+    function _fenceWayBlocked(from, to) {
+        if (!_fence || !_fence.fenceLoaded || !from || !to || !from.isValid || !to.isValid) return false
+        if (_veh && _veh.apmFirmware) {
+            var en = _param("FENCE_ENABLE"), typ = _param("FENCE_TYPE")
+            var on = !en || Number(en.rawValue) !== 0 || (!!vs && vs.fenceMayBeOn)
+            if (!on || (typ && (Number(typ.rawValue) & 4) === 0)) return false
+        }
+        var P = [], C = [], i
+        for (i = 0; i < _fence.polygons.count; i++) { var q = _fence.polygons.get(i); if (q) P.push({ inclusion: q.inclusion, path: q.path }) }
+        for (i = 0; i < _fence.circles.count; i++) { var k = _fence.circles.get(i); if (k) C.push({ inclusion: k.inclusion, center: k.center, radius: k.radius }) }
+        if (MissionInfo.fenceBreach([from], P, C)) return false
+        return !!MissionInfo.fenceBreach([from, to], P, C)
+    }
     // Why the home point cannot be set here ([] = it can): every failed check with what to do, as for Go here
     readonly property var homeBlock: homeBlockAt(coordinate)
     function homeBlockNow() { return homeBlockAt(coordinate) }
@@ -150,6 +170,9 @@ Item {
         }
         if (_fence && _fence.fenceLoaded && _fence.goToTargetBlockReason(c) !== "")
             r.push({ text: qsTr("Outside the geofence or in an excluded area"), action: qsTr("Choose a point inside the drone's fence.") })
+        else if (_vehPos && vs.flying && _fenceWayBlocked(_veh.coordinate, c))
+            r.push({ text: qsTr("The way home leaves the geofence or crosses an excluded area"),
+                     action: qsTr("Choose a point the drone can reach in a straight line inside the fence.") })
         var rad = _fenceRadius()
         if (rad > 0 && _vehPos && vs.flying && dist > rad)
             r.push({ text: qsTr("The drone would be outside the fence around the new home (%1)").arg(hDist(rad)),

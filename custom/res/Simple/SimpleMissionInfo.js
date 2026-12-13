@@ -399,3 +399,66 @@ function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
     if (rallyError) return rallySkipped ? "skipped" : "rally"
     return ""
 }
+
+// Round 10 item 48: the first leg of `path` (coordinates, flown in order) that breaks the plan's own fence, or null.
+// ArduPilot (AC_PolyFence): the drone must stay inside EVERY inclusion polygon / circle and outside every exclusion
+// one. polys: [{ inclusion, path: [coord] }], circles: [{ inclusion, center: coord, radius: { rawValue } }].
+// Result: { leg: index of the leg (its first point; a one-point path = 0), inclusion: the broken area's kind }.
+// Flat local metres around the path's first point (areas of a few km).
+function fenceBreach(path, polys, circles) {
+    if (!path || path.length === 0) return null
+    var lat0 = path[0].latitude, k = Math.cos(lat0 * Math.PI / 180) * 111320
+    function xy(c) { return { x: (c.longitude - path[0].longitude) * k, y: (c.latitude - lat0) * 110540 } }
+    function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x) }
+    function segsCross(a, b, c, d) {
+        var d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d)
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))
+    }
+    function inside(p, poly) {
+        var r = false
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            var a = poly[i], b = poly[j]
+            if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) r = !r
+        }
+        return r
+    }
+    function crossesEdge(a, b, poly) {
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) if (segsCross(a, b, poly[j], poly[i])) return true
+        return false
+    }
+    function segDist(p, a, b) {
+        var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy
+        var t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0
+        var ex = a.x + t * dx - p.x, ey = a.y + t * dy - p.y
+        return Math.sqrt(ex * ex + ey * ey)
+    }
+    function hypot(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) }
+    var P = [], C = [], i, j
+    for (i = 0; polys && i < polys.length; i++) {
+        var pp = polys[i].path, pts = []
+        for (j = 0; pp && j < pp.length; j++) pts.push(xy(pp[j]))
+        if (pts.length >= 3) P.push({ inclusion: !!polys[i].inclusion, pts: pts })
+    }
+    for (i = 0; circles && i < circles.length; i++) {
+        var c = circles[i], r = c.radius ? Number(c.radius.rawValue) : NaN
+        if (c.center && isFinite(r) && r > 0) C.push({ inclusion: !!c.inclusion, c: xy(c.center), r: r })
+    }
+    if (P.length === 0 && C.length === 0) return null
+    var pts2 = []
+    for (i = 0; i < path.length; i++) pts2.push(xy(path[i]))
+    for (var s = 0; s < Math.max(1, pts2.length - 1); s++) {
+        var a = pts2[s], b = pts2.length > 1 ? pts2[s + 1] : a
+        for (i = 0; i < P.length; i++) {
+            var q = P[i]
+            var bad = q.inclusion ? (!inside(a, q.pts) || !inside(b, q.pts) || crossesEdge(a, b, q.pts))
+                                  : (inside(a, q.pts) || inside(b, q.pts) || crossesEdge(a, b, q.pts))
+            if (bad) return { leg: s, inclusion: q.inclusion }
+        }
+        for (i = 0; i < C.length; i++) {
+            var z = C[i]
+            if (z.inclusion ? (hypot(a, z.c) > z.r || hypot(b, z.c) > z.r) : segDist(z.c, a, b) < z.r)
+                return { leg: s, inclusion: z.inclusion }
+        }
+    }
+    return null
+}

@@ -1610,6 +1610,18 @@
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>Missionen blev sendt, men appen var optaget af dronens hegn eller samlepunkter, så de blev ikke sendt. Send igen.</translation>
     </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>Ruten eller vejen til eller fra hjem forlader geofencen (uden for et tilladt område eller ind i et adgang forbudt-område): dronen vil stoppe der og udføre fence-handlingen. Ret ruten eller fencen.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>Et samlepunkt eller vejen dertil forlader geofencen: en hjemflyvning vil stoppe der. Flyt samlepunktet eller ret fencen.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>Ruten eller et samlepunkt forlader geofence-områderne, men dronens polygon-fence er slået fra (håndhæves ikke). Kontrollér ruten.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5003,6 +5015,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>Sænk dronen, eller land, indtil det er løst.</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>Vejen forlader geofencen eller krydser et udelukket område</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>Vælg et punkt, dronen kan nå i en lige linje inden for fencen.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>Vejen hjem forlader geofencen eller krydser et udelukket område</translation>
     </message>
 </context>
 <context>

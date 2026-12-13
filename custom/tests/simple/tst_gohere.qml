@@ -111,6 +111,25 @@ TestCase {
             function goToTargetBlockReason(c) { return "outside" }
         }
     }
+    // round 10 item 48 (class 29): the straight way through an exclusion circle of the drone's fence, the target outside it
+    QtObject {
+        id: fenceWay
+        property QtObject geoFenceController: QtObject {
+            property bool fenceLoaded: true
+            function goToTargetBlockReason(c) { return "" }
+            property var polygons: ({ count: 0, get: function(i) { return null } })
+            property var circles: ({ count: 1, get: function(i) { return { inclusion: false, radius: { rawValue: 30 },
+                                     center: QtPositioning.coordinate(37.5665, 126.9780).atDistanceAndAzimuth(150, 0) } } })
+        }
+    }
+    function test_go_here_way_through_excluded_area() {
+        globals.planMasterControllerFlyView = fenceWay
+        var north = menuAt(300)
+        compare(north.goHereBlock.text, "The way leaves the geofence or crosses an excluded area")
+        compare(north.homeBlockAt(north.coordinate).length, 1)
+        compare(menuAt(-300).goHereBlock.text, "", "the other way is clear")
+        globals.planMasterControllerFlyView = undefined
+    }
     // round 6 #7: S78 "Set home here" runs the same home checks at the drone's position (homeBlockAt)
     function test_home_checks_at_any_point() {
         var m = menuAt(300)

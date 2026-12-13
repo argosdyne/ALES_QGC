@@ -1610,6 +1610,18 @@
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>Die Mission wurde gesendet, aber die App war mit Geofence oder Sammelpunkten der Drohne beschäftigt, daher wurden diese nicht gesendet. Erneut senden.</translation>
     </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>Die Route oder der Weg vom oder zum Startpunkt verlässt den Geofence (außerhalb eines erlaubten Bereichs oder in einen Kein-Zutritt-Bereich): Die Drohne würde dort anhalten und die Fence-Aktion ausführen. Route oder Fence ändern.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>Ein Sammelpunkt oder der Weg dorthin verlässt den Geofence: Eine Rückkehr würde dort anhalten. Sammelpunkt verschieben oder Fence ändern.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>Die Route oder ein Sammelpunkt verlässt die Geofence-Bereiche, aber der Polygon-Fence der Drohne ist aus (nicht durchgesetzt). Route prüfen.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5003,6 +5015,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>Drohne absenken oder landen, bis es behoben ist.</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>Der Weg verlässt den Geofence oder kreuzt einen ausgeschlossenen Bereich</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>Einen Punkt wählen, den die Drohne in gerader Linie innerhalb des Fence erreicht.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>Der Heimweg verlässt den Geofence oder kreuzt einen ausgeschlossenen Bereich</translation>
     </message>
 </context>
 <context>

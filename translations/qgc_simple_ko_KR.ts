@@ -1609,6 +1609,18 @@
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>미션은 보냈지만 앱이 드론의 펜스·집결점 작업 중이어서 펜스·집결점은 보내지 못했습니다. 다시 보내세요.</translation>
     </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>경로 또는 홈에서 오가는 길이 지오펜스를 벗어납니다(허용 구역 밖이나 진입 금지 구역 안): 드론이 그곳에서 멈추고 펜스 동작을 합니다. 경로나 펜스를 바꾸세요.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>집결점 또는 그곳으로 가는 길이 지오펜스를 벗어납니다: 귀환이 그곳에서 멈춥니다. 집결점을 옮기거나 펜스를 바꾸세요.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>경로나 집결점이 지오펜스 구역을 벗어나지만 드론의 다각형 펜스가 꺼져 있습니다(적용 안 됨). 경로를 확인하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -5001,6 +5013,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>해결될 때까지 드론을 낮추거나 착륙하세요.</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>가는 길이 지오펜스를 벗어나거나 제외 구역을 지납니다</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>드론이 펜스 안에서 직선으로 갈 수 있는 지점을 고르세요.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>홈으로 가는 길이 지오펜스를 벗어나거나 제외 구역을 지납니다</translation>
     </message>
 </context>
 <context>
