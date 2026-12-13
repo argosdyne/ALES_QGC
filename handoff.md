@@ -1064,4 +1064,10 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   1.5 s -> 31 %, 2.5 s -> 49 %, 15 % -> 15 %, all recover; app warnings 0, ini / security.log restored.
   `/code-review high 445a700fb..HEAD`: 1 important (blackout mostly inside a stall = duplicate) -> fixed (row 1d,
   narrow window after a stall). Tests 496/496, Release build, app warnings 0.
-  Next: `/code-review high 90c07a3af..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
+  `/code-review high 90c07a3af..HEAD`: 2 important (stall cases again). User 2026-12-13: stop patching, use the
+  receive-thread time -> row 1e: links stamp bytes where they read them; UDP (own thread) needs no stall rule;
+  Serial / TCP (main thread) keep a conservative stall rule, known limit documented. Tests 498/498, SITL TCP and UDP
+  (`runs/loss28f`): 26 / 49 / 14-16 %, all recover. SITL helper: `AQGC_SITL_UDP=14599` moves SITL's own UDP output away
+  so only `lossrelay.py udp` feeds the app (two sources with their own sequence numbers on one UDP link count as heavy
+  loss: pre-existing, seen in this test setup only).
+  Next: `/code-review high 0df85facf..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
