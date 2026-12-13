@@ -1085,7 +1085,9 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   SITL f49 (DO_SET_ROI_LOCATION refused): before fence 5 / rally 1 reached the drone, after 0 / 0. Tests 499/499.
   Its review (`7f5a291b6..HEAD`): 4 important. #3 fixed (a busy-manager skip stays "not known"). #1 (the background
   re-read keeps Send / Clear busy, S39 shows "Sending 0 %"), #2 (ArduPilot rally upload is not atomic: a broken one
-  leaves a mix) and #4 (retries run out: old copy kept, no warning) are design questions of the item-45 re-read:
-  asked the user (automatic re-read vs a "not confirmed" state with a manual read).
+  leaves a mix) and #4 (retries run out: old copy kept, no warning): user 2026-12-13 chose "not confirmed + manual
+  read": the automatic re-read is gone; a failed fence / rally upload or clear marks the copy not confirmed
+  (`PlanManager::copyNotConfirmed`), S121 chip "Check" with "Read again from the drone" (SITL f45n_*.png).
 - 2026-12-13 A3 item 48 (class 29): S39 route / rally legs against the plan's own fence; Go here / Set home way
   against the drone's fence areas. SITL f45: red with the fence on, orange when off. Tests 509/509.
+  Next: `/code-review high 7f5a291b6..HEAD` (items 45 / 49 / 48 together), then A5 (item 36).
