@@ -814,6 +814,7 @@ HEADERS += \
     src/comm/LinkInterface.h \
     src/comm/LinkManager.h \
     src/comm/LogReplayLink.h \
+    src/comm/MAVLinkLossRules.h \
     src/comm/MAVLinkProtocol.h \
     src/comm/MAVLinkSigning.h \
     src/Utilities/SecureStore.h \

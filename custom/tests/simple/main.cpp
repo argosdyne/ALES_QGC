@@ -11,6 +11,7 @@
 #include "MAVLinkSigning.h"
 #include "JoystickHelpers.h"
 #include "ParameterRetryRules.h"
+#include "MAVLinkLossRules.h"
 
 // QGCApplication.cc owns the channel status array in the app (MAVLINK_EXTERNAL_RX_STATUS)
 mavlink_status_t m_mavlink_status[MAVLINK_COMM_NUM_BUFFERS];
@@ -227,6 +228,19 @@ private:
     int _retries = 0;
 };
 
+// MAVLink loss count per stream (core src/comm/MAVLinkLossRules.h) for tst_linkloss.qml
+class LinkLossTest : public QObject
+{
+    Q_OBJECT
+public:
+    using QObject::QObject;
+    Q_INVOKABLE void   reset()                    { _s = MAVLinkLossRules::Stream(); }
+    /// one packet with sequence number seq at time ms: the packets counted lost before it
+    Q_INVOKABLE double packet(int seq, double ms) { return static_cast<double>(MAVLinkLossRules::onPacket(_s, static_cast<uint8_t>(seq), static_cast<qint64>(ms))); }
+private:
+    MAVLinkLossRules::Stream _s;
+};
+
 class LinkConfigurationEnums : public QObject
 {
     Q_OBJECT
@@ -261,6 +275,7 @@ public slots:
         engine->rootContext()->setContextProperty(QStringLiteral("signingTest"), new SigningTest(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("joystickTest"), new JoystickTest(engine));
         engine->rootContext()->setContextProperty(QStringLiteral("paramRetryTest"), new ParamRetryTest(engine));
+        engine->rootContext()->setContextProperty(QStringLiteral("linkLossTest"), new LinkLossTest(engine));
     }
 };
 
