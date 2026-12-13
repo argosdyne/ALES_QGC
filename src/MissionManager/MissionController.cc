@@ -2350,6 +2350,16 @@ bool MissionController::_vehicleHasFlyableMission(void) const
 
 bool MissionController::vehicleMissionConfirmed(void) const
 {
+    // AQGC (change review 2026-12-13, item 49): after a failed mission upload or clear the drone may hold the new, the
+    // old or a part of the mission (ArduPilot stores items as they arrive; a lost final ACK looks like a failure):
+    // not confirmed until a send or a read succeeds
+    return resumeSourceConfirmed() && !_missionManager->copyNotConfirmed();
+}
+
+// The shown mission is the one read from the vehicle (the copy check aside): Resume uploads a new mission built from
+// it, so a failed upload before it (copyNotConfirmed) does not stop a retry (change review 2026-12-13)
+bool MissionController::resumeSourceConfirmed(void) const
+{
     if (!_flyView || !_managerVehicle || !_missionManager) {
         return false;
     }
@@ -2357,12 +2367,6 @@ bool MissionController::vehicleMissionConfirmed(void) const
         return false;
     }
     if (!_missionManager->lastMissionReadSucceeded()) {
-        return false;
-    }
-    // AQGC (change review 2026-12-13, item 49): after a failed mission upload or clear the drone may hold the new, the
-    // old or a part of the mission (ArduPilot stores items as they arrive; a lost final ACK looks like a failure):
-    // not confirmed until a send or a read succeeds
-    if (_missionManager->copyNotConfirmed()) {
         return false;
     }
     return _vehicleHasFlyableMission();

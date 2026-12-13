@@ -251,7 +251,12 @@ void PlanManager::_ackTimeout(void)
         }
         break;
     case AckGuidedItem:
-        // MISSION_REQUEST is expected, or MISSION_ACK to end sequence
+        // AQGC (change review 2026-12-13): a Go here item (ArduPilot guided write) does not change the vehicle's
+        // mission, so its timeout must not mark the mission copy not confirmed
+        _sendError(AckTimeoutError, tr("Vehicle did not respond to mission item communication: %1").arg(_ackTypeToString(_expectedAck)));
+        _expectedAck = AckNone;
+        _finishTransaction(false, true /* apmGuidedItemWrite */);
+        break;
     default:
         _sendError(AckTimeoutError, tr("Vehicle did not respond to mission item communication: %1").arg(_ackTypeToString(_expectedAck)));
         _expectedAck = AckNone;
