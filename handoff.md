@@ -1098,4 +1098,7 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   Fifth run: 1 important -> fixed: a failed mission upload kept the old route confirmed (Start mission flew a mission
   the drone may not hold); core vehicleMissionConfirmed now needs copyNotConfirmed false (class 28 row 7).
   The old route stays drawn on the Fly view until a good send / read (display only).
+  Sixth run: 3 important -> fixed: Go here guided-item timeout no longer marks the mission (class 28 row 8), S92
+  Resume may retry after a failed upload (row 9, core resumeSourceConfirmed), the Fly view fence / rally follow the
+  manager's copy after a failed send (class 27 row 1d). Rows 8, 9, 1d are code-only checks.
   Next: `/code-review high 7f5a291b6..HEAD` again, then A5 (item 36).
