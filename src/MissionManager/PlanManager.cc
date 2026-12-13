@@ -12,6 +12,7 @@
 #include "MissionManager.h"
 #include "GeoFenceManager.h"
 #include "RallyPointManager.h"
+#include "VehicleLinkManager.h"
 #include "FirmwarePlugin.h"
 #include "MAVLinkProtocol.h"
 #include "QGCApplication.h"
@@ -75,6 +76,7 @@ void PlanManager::writeMissionItems(const QList<MissionItem*>& missionItems)
         qCDebug(PlanManagerLog) << QStringLiteral("writeMissionItems %1 called while transaction in progress").arg(_planTypeString());
         return;
     }
+    _cancelPendingLoad();   // a new upload: the re-read after an older failed transfer is not needed
 
     _clearAndDeleteWriteMissionItems();
 
@@ -132,10 +134,18 @@ void PlanManager::loadFromVehicle(void)
 
     qCDebug(PlanManagerLog) << QStringLiteral("loadFromVehicle %1 read sequence").arg(_planTypeString());
 
+    // a read asked for by a plan while the background re-read runs: that read becomes this one (its result is counted
+    // and shown, and the asking controller takes the list)
+    if (_transactionInProgress == TransactionRead) {
+        _backgroundRead = false;
+        _loadRetriesLeft = 0;
+    }
+
     if (inProgress()) {
         qCDebug(PlanManagerLog) << QStringLiteral("loadFromVehicle %1 called while transaction in progress").arg(_planTypeString());
         return;
     }
+    _cancelPendingLoad();   // a read asked for by a plan: the pending background re-read is not needed
 
     _retryCount = 0;
     _saveMissionSnapshot();
@@ -702,6 +712,12 @@ void PlanManager::_sendError(ErrorCode_t errorCode, const QString& errorMsg)
 {
     qCDebug(PlanManagerLog) << QStringLiteral("Sending error - _planTypeString(%1) errorCode(%2) errorMsg(%4)").arg(_planTypeString()).arg(errorCode).arg(errorMsg);
 
+    // AQGC: the background re-read after a failed transfer is no transfer of the pilot's: no error message for it (the
+    // failure of the transfer itself was already shown; the read is tried again)
+    if (_backgroundRead) {
+        qCWarning(PlanManagerLog) << "background re-read failed:" << _planTypeString() << errorMsg;
+        return;
+    }
     emit error(errorCode, errorMsg);
 }
 
@@ -852,14 +868,16 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     switch (currentTransactionType) {
     case TransactionRead:
         _lastReadSucceeded = success;
-        if (success) {
+        if (success || !_backgroundRead) {
             _loadRetriesLeft = 0;
         } else if (_loadRetriesLeft > 0) {
             _loadRetriesLeft--;
             _loadPending = true;
             QTimer::singleShot(3000, this, &PlanManager::_tryPendingLoad);
         }
-        _readSerial++;
+        if (!_backgroundRead) {
+            _readSerial++;
+        }
         if (_planType == MAV_MISSION_TYPE_MISSION) {
             _lastMissionReadSucceeded = success;
             if (success) {
@@ -906,6 +924,7 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     default:
         break;
     }
+    _backgroundRead = false;    // after the loadComplete above: the controllers ask for it while they take the list
 
     if (_resumeMission) {
         _resumeMission = false;
@@ -952,6 +971,7 @@ void PlanManager::removeAll(void)
     if (inProgress()) {
         return;
     }
+    _cancelPendingLoad();
 
     qCDebug(PlanManagerLog) << QStringLiteral("removeAll %1").arg(_planTypeString());
 
@@ -1035,19 +1055,31 @@ void PlanManager::_loadWhenPlansIdle(void)
     QTimer::singleShot(3000, this, &PlanManager::_tryPendingLoad);
 }
 
+void PlanManager::_cancelPendingLoad(void)
+{
+    _loadPending = false;
+    _loadRetriesLeft = 0;
+}
+
 void PlanManager::_tryPendingLoad(void)
 {
     if (!_loadPending) {
         return;
     }
-    // one transfer at a time per vehicle (the plan chain sends the rally points right after the fence)
-    if ((_vehicle->missionManager() && _vehicle->missionManager()->inProgress()) ||
+    // one transfer at a time per vehicle (the plan chain sends the rally points right after the fence); not while the
+    // link is lost (each read would fail after its retries): read once it is back
+    if ((_vehicle->vehicleLinkManager() && _vehicle->vehicleLinkManager()->communicationLost()) ||
+            (_vehicle->missionManager() && _vehicle->missionManager()->inProgress()) ||
             (_vehicle->geoFenceManager() && _vehicle->geoFenceManager()->inProgress()) ||
             (_vehicle->rallyPointManager() && _vehicle->rallyPointManager()->inProgress())) {
         QTimer::singleShot(500, this, &PlanManager::_tryPendingLoad);
         return;
     }
-    _loadPending = false;
+    const int retriesLeft = _loadRetriesLeft;
     qCDebug(PlanManagerLog) << QStringLiteral("%1 read again after a failed transfer").arg(_planTypeString());
-    loadFromVehicle();
+    loadFromVehicle();      // clears the pending state (a plan's read)
+    if (_transactionInProgress == TransactionRead) {
+        _backgroundRead = true;
+        _loadRetriesLeft = retriesLeft;
+    }
 }

@@ -52,8 +52,12 @@ public:
     /// AQGC Simple UI: the last read of this plan type (mission, fence or rally) ended without an error
     bool lastReadSucceeded(void) const { return _lastReadSucceeded; }
     /// AQGC Simple UI: counts the reads of this plan type that ended (success or not); tells a read that really
-    /// ended from a loadComplete sent without a read (e.g. when a drone becomes active)
+    /// ended from a loadComplete sent without a read (e.g. when a drone becomes active). The background re-read after
+    /// a failed transfer (_loadWhenPlansIdle) is not counted: no plan asked for it.
     int readSerial(void) const { return _readSerial; }
+    /// AQGC: the read now ending is the background re-read after a failed transfer. It updates this manager's copy and
+    /// the Fly view only: a Plan view editor keeps its own list (a file's or an edited one), also when it is empty.
+    bool backgroundRead(void) const { return _backgroundRead; }
 
     /// Writes the specified set of mission items to the vehicle
     /// IMPORTANT NOTE: PlanManager will take control of the MissionItem objects with the missionItems list. It will free them when done.
@@ -170,6 +174,7 @@ protected:
 
 private:
     void _tryPendingLoad(void);
+    void _cancelPendingLoad(void);
     void _setTransactionInProgress(TransactionType_t type);
     void _saveMissionSnapshot(void);
     void _discardMissionSnapshot(void);
@@ -182,4 +187,5 @@ private:
     QList<MissionItem*> _missionSnapshot;
     bool                _loadPending = false;
     int                 _loadRetriesLeft = 0;   ///< reads still allowed after a failed re-read (_loadWhenPlansIdle)
+    bool                _backgroundRead = false;
 };
