@@ -201,6 +201,8 @@ void GeoFenceController::_managerVehicleChanged(Vehicle* managerVehicle)
     connect(_geoFenceManager, &GeoFenceManager::sendComplete,                   this, &GeoFenceController::_managerSendComplete);
     connect(_geoFenceManager, &GeoFenceManager::removeAllComplete,              this, &GeoFenceController::_managerRemoveAllComplete);
     connect(_geoFenceManager, &GeoFenceManager::inProgressChanged,              this, &GeoFenceController::syncInProgressChanged);
+    connect(_geoFenceManager, &GeoFenceManager::copyNotConfirmedChanged,        this, &GeoFenceController::copyNotConfirmedChanged);
+    emit copyNotConfirmedChanged(copyNotConfirmed());
 
     //-- GeoFenceController::supported() tests both the capability bit AND the protocol version.
     connect(_managerVehicle,  &Vehicle::capabilityBitsChanged,                  this, &GeoFenceController::supportedChanged);
@@ -440,9 +442,8 @@ void GeoFenceController::_managerLoadComplete(void)
     // Fly view always reloads on _loadComplete
     // Plan view only reloads if:
     //  - Load was specifically requested
-    //  - There is no current Plan (AQGC: not on the background re-read after a failed transfer, which no plan asked
-    //    for: an empty list may be a file's or the pilot's deletion)
-    if (_flyView || _itemsRequested || (isEmpty() && !_geoFenceManager->backgroundRead())) {
+    //  - There is no current Plan
+    if (_flyView || _itemsRequested || isEmpty()) {
         _setReturnPointFromManager(_geoFenceManager->breachReturnPoint());
         _setFenceFromManager(_geoFenceManager->polygons(), _geoFenceManager->circles());
         setDirty(false);
@@ -1016,6 +1017,11 @@ bool GeoFenceController::isEmpty(void) const
 bool GeoFenceController::lastLoadSucceeded(void) const
 {
     return _geoFenceManager && _geoFenceManager->lastReadSucceeded();
+}
+
+bool GeoFenceController::copyNotConfirmed(void) const
+{
+    return _geoFenceManager && _geoFenceManager->copyNotConfirmed();
 }
 
 int GeoFenceController::lastLoadSerial(void) const

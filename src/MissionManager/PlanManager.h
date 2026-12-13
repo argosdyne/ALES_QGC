@@ -52,12 +52,12 @@ public:
     /// AQGC Simple UI: the last read of this plan type (mission, fence or rally) ended without an error
     bool lastReadSucceeded(void) const { return _lastReadSucceeded; }
     /// AQGC Simple UI: counts the reads of this plan type that ended (success or not); tells a read that really
-    /// ended from a loadComplete sent without a read (e.g. when a drone becomes active). The background re-read after
-    /// a failed transfer (_loadWhenPlansIdle) is not counted: no plan asked for it.
+    /// ended from a loadComplete sent without a read (e.g. when a drone becomes active)
     int readSerial(void) const { return _readSerial; }
-    /// AQGC: the read now ending is the background re-read after a failed transfer. It updates this manager's copy and
-    /// the Fly view only: a Plan view editor keeps its own list (a file's or an edited one), also when it is empty.
-    bool backgroundRead(void) const { return _backgroundRead; }
+    /// AQGC (round 10 item 45, user 2026-12-13): the last upload or clear of this plan type failed, so the app's copy is
+    /// not confirmed: the vehicle may hold the old list, the new one (final ACK lost) or, for rally points, a mix
+    /// (ArduPilot writes them one by one). False again after a successful read, upload or clear.
+    bool copyNotConfirmed(void) const { return _copyNotConfirmed; }
 
     /// Writes the specified set of mission items to the vehicle
     /// IMPORTANT NOTE: PlanManager will take control of the MissionItem objects with the missionItems list. It will free them when done.
@@ -98,6 +98,7 @@ signals:
     void progressPct                (double progressPercentPct);
     void removeAllComplete          (bool error);
     void sendComplete               (bool error);
+    void copyNotConfirmedChanged    (bool notConfirmed);
     void resumeMissionReady         (void);
     void resumeMissionUploadFail    (void);
 
@@ -167,14 +168,7 @@ protected:
     int                 _currentMissionIndex;
     int                 _lastCurrentIndex;
 
-protected:
-    /// AQGC: read this plan type from the vehicle again once no mission / fence / rally transfer of the vehicle runs.
-    /// After a failed fence / rally upload or clear the vehicle may hold the old list or (final ACK lost) the new one.
-    void _loadWhenPlansIdle(void);
-
 private:
-    void _tryPendingLoad(void);
-    void _cancelPendingLoad(void);
     void _setTransactionInProgress(TransactionType_t type);
     void _saveMissionSnapshot(void);
     void _discardMissionSnapshot(void);
@@ -183,9 +177,7 @@ private:
     bool                _lastMissionReadSucceeded = false;
     bool                _lastReadSucceeded = false;
     int                 _readSerial = 0;
+    bool                _copyNotConfirmed = false;
     bool                _haveMissionSnapshot = false;
     QList<MissionItem*> _missionSnapshot;
-    bool                _loadPending = false;
-    int                 _loadRetriesLeft = 0;   ///< reads still allowed after a failed re-read (_loadWhenPlansIdle)
-    bool                _backgroundRead = false;
 };

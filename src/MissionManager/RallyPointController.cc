@@ -90,6 +90,8 @@ void RallyPointController::_managerVehicleChanged(Vehicle* managerVehicle)
     connect(_rallyPointManager, &RallyPointManager::sendComplete,       this, &RallyPointController::_managerSendComplete);
     connect(_rallyPointManager, &RallyPointManager::removeAllComplete,  this, &RallyPointController::_managerRemoveAllComplete);
     connect(_rallyPointManager, &RallyPointManager::inProgressChanged,  this, &RallyPointController::syncInProgressChanged);
+    connect(_rallyPointManager, &RallyPointManager::copyNotConfirmedChanged, this, &RallyPointController::copyNotConfirmedChanged);
+    emit copyNotConfirmedChanged(copyNotConfirmed());
 
     //-- RallyPointController::supported() tests both the capability bit AND the protocol version.
     connect(_managerVehicle,    &Vehicle::capabilityBitsChanged,        this, &RallyPointController::supportedChanged);
@@ -227,9 +229,8 @@ void RallyPointController::_managerLoadComplete(void)
     // Fly view always reloads on _loadComplete
     // Plan view only reloads if:
     //  - Load was specifically requested
-    //  - There is no current Plan (AQGC: not on the background re-read after a failed transfer, which no plan asked
-    //    for: an empty list may be a file's or the pilot's deletion)
-    if (_flyView || _itemsRequested || (isEmpty() && !_rallyPointManager->backgroundRead())) {
+    //  - There is no current Plan
+    if (_flyView || _itemsRequested || isEmpty()) {
         _points.clearAndDeleteContents();
         QObjectList pointList;
         for (int i=0; i<_rallyPointManager->points().count(); i++) {
@@ -367,6 +368,11 @@ bool RallyPointController::isEmpty(void) const
 bool RallyPointController::lastLoadSucceeded(void) const
 {
     return _rallyPointManager && _rallyPointManager->lastReadSucceeded();
+}
+
+bool RallyPointController::copyNotConfirmed(void) const
+{
+    return _rallyPointManager && _rallyPointManager->copyNotConfirmed();
 }
 
 int RallyPointController::lastLoadSerial(void) const

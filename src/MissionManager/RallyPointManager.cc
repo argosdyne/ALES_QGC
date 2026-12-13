@@ -71,9 +71,8 @@ void RallyPointManager::removeAll(void)
 
 void RallyPointManager::_removeAllComplete(bool error)
 {
-    if (error) {
-        _loadWhenPlansIdle();
-    } else {
+    // a failed clear keeps the copy, marked not confirmed (PlanManager::copyNotConfirmed)
+    if (!error) {
         _rgPoints.clear();
     }
     emit removeAllComplete(error);
@@ -116,10 +115,9 @@ void RallyPointManager::_planManagerLoadComplete(bool removeAllRequested)
 
 void RallyPointManager::_sendComplete(bool error)
 {
-    // AQGC (round 10 item 45): keep the copy on a failed upload (the vehicle keeps its list) and read it again
-    if (error) {
-        _loadWhenPlansIdle();
-    } else {
+    // AQGC (round 10 item 45): a failed upload keeps the copy, marked not confirmed (PlanManager::copyNotConfirmed):
+    // ArduPilot writes rally points one by one, so the vehicle may hold the old list, the new one or a mix of both
+    if (!error) {
         _rgPoints = _rgSendPoints;
     }
     _rgSendPoints.clear();

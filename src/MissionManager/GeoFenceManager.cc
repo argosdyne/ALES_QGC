@@ -289,9 +289,8 @@ void GeoFenceManager::removeAll(void)
 
 void GeoFenceManager::_removeAllComplete(bool error)
 {
-    if (error) {
-        _loadWhenPlansIdle();
-    } else {
+    // a failed clear keeps the copy, marked not confirmed (PlanManager::copyNotConfirmed)
+    if (!error) {
         _polygons.clear();
         _circles.clear();
         _breachReturnPoint = QGeoCoordinate();
@@ -303,17 +302,16 @@ void GeoFenceManager::_sendComplete(bool error)
 {
     // AQGC (round 10 item 45): a failed upload cleared the app's copy, while ArduPilot keeps its stored fence (it writes
     // an upload only when it completes): Go here / Set home refusals and the fence warnings then passed silently. Keep
-    // the copy and read the fence again (a lost final ACK means the vehicle may hold the new fence).
-    if (error) {
-        _loadWhenPlansIdle();
-    } else {
+    // the copy, marked not confirmed (a lost final ACK means the vehicle may hold the new fence): the Fly view says so
+    // and offers a read (user 2026-12-13: no automatic re-read)
+    if (!error) {
         _polygons = _sendPolygons;
         _circles = _sendCircles;
         _breachReturnPoint = _sendBreachReturn;
     }
     _sendPolygons.clear();
     _sendCircles.clear();
-    qInfo() << "GeoFence send complete, error" << error << "app fence: polygons" << _polygons.count() << "circles" << _circles.count();
+    qCDebug(GeoFenceManagerLog) << "send complete, error" << error << "app fence: polygons" << _polygons.count() << "circles" << _circles.count();
     emit sendComplete(error);
 }
 
@@ -326,7 +324,7 @@ void GeoFenceManager::_planManagerLoadComplete(bool removeAllRequested)
 
     // AQGC (item 45): a failed read is not an empty fence: keep the last known copy
     if (!lastReadSucceeded()) {
-        qInfo() << "GeoFence load failed, keeping the app fence: polygons" << _polygons.count() << "circles" << _circles.count();
+        qCDebug(GeoFenceManagerLog) << "load failed, keeping the app fence: polygons" << _polygons.count() << "circles" << _circles.count();
         emit loadComplete();
         return;
     }
@@ -450,7 +448,7 @@ void GeoFenceManager::_planManagerLoadComplete(bool removeAllRequested)
         _breachReturnPoint = QGeoCoordinate();
     }
 
-    qInfo() << "GeoFence load complete, read ok" << lastReadSucceeded() << "app fence: polygons" << _polygons.count() << "circles" << _circles.count();
+    qCDebug(GeoFenceManagerLog) << "load complete: polygons" << _polygons.count() << "circles" << _circles.count();
     emit loadComplete();
 }
 
