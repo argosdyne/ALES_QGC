@@ -62,6 +62,11 @@ function requeue(queue, x, max) {
 function seen(since, now) {
     return now - since >= minMs
 }
+// read when the text leaves the line: its turn timer ended (the timer runs on the animation clock and may end a few ms
+// before Date.now() says minMs passed: review 2026-12-13, 3rd run), or it had a full turn before an urgent text came
+function readAtLeave(turnEnded, since, now) {
+    return !!turnEnded || seen(since, now)
+}
 // an urgent text replaces the shown text at once unless that one is urgent too
 function preempts(shownUrgent, x) {
     return item(x).urgent && !shownUrgent

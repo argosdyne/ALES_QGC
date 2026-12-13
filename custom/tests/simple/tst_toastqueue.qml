@@ -96,4 +96,11 @@ TestCase {
         verify(!ToastQueue.seen(1000, 1000 + ToastQueue.minMs - 1))
         verify(ToastQueue.seen(1000, 1000 + ToastQueue.minMs))
     }
+    // review 2026-12-13 (3rd) #1: the turn timer may end a few ms before Date.now() says minMs passed (animation
+    // clock, 15 ms clock steps): a text whose turn timer ended counts as read whatever the clock says
+    function test_turn_end_counts_as_read() {
+        verify(ToastQueue.readAtLeave(true, 1000, 1000 + ToastQueue.minMs - 15), "turn timer ended 15 ms early: read")
+        verify(!ToastQueue.readAtLeave(false, 1000, 1050), "replaced by an urgent text after 50 ms: not read")
+        verify(ToastQueue.readAtLeave(false, 1000, 1000 + ToastQueue.minMs), "replaced after a full turn: read")
+    }
 }

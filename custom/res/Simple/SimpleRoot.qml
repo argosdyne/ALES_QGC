@@ -151,14 +151,15 @@ Item {
         _toastQueue = ToastQueue.add(_toastQueue, restartToast.text, it)
         if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.waitMs(_toastSince, Date.now()); toastTurnTimer.restart() }
     }
-    // the shown text leaves the line: an FC warning that had its full turn counts as read
-    function _toastLeaves() {
-        if (_toastShown && _toastShown.key !== "" && restartToast.visible && ToastQueue.seen(_toastSince, Date.now()))
+    // the shown text leaves the line: an FC warning that had its full turn counts as read (turnEnded = a turn timer
+    // ended it; only the urgent replacement in showToast measures the time)
+    function _toastLeaves(turnEnded) {
+        if (_toastShown && _toastShown.key !== "" && restartToast.visible && ToastQueue.readAtLeave(turnEnded, _toastSince, Date.now()))
             vs.fcToastShown(_toastShown.key)
     }
-    function _showToastNow(x) {
+    function _showToastNow(x, turnEnded) {
         var it = ToastQueue.item(x)
-        _toastLeaves()
+        _toastLeaves(!!turnEnded)
         // the drone-restarted notice is replaced: show it again when the line is free (MainRootWindow banner rule)
         if (restartToast.visible && _rebootShown && restartToast.text === _rebootText && it.t !== _rebootText) { _rebootShown = false; _rebootPending = true }
         restartToast.text = it.t
@@ -169,11 +170,12 @@ Item {
         restartToastTimer.restart()
         if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.minMs; toastTurnTimer.restart() }
     }
+    // called by the two turn timers only
     function _nextToast() {
-        if (_toastQueue.length === 0) { _toastLeaves(); restartToast.visible = false; _toastShown = null; return }
+        if (_toastQueue.length === 0) { _toastLeaves(true); restartToast.visible = false; _toastShown = null; return }
         var t = _toastQueue[0]
         _toastQueue = _toastQueue.slice(1)
-        _showToastNow(t)
+        _showToastNow(t, true)
     }
 
     //------------------------------------------------------------------ Navigation
