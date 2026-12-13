@@ -265,7 +265,7 @@
     </message>
     <message>
         <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
-        <translation>지도와 &apos;여기로 이동&apos;은 앱에 남은 지오펜스와 집결점을 씁니다. 드론에는 이전 것, 새 것 또는 (집결점은) 둘이 섞인 것이 있을 수 있습니다.</translation>
+        <translation>지도와 '여기로 이동'은 앱에 남은 지오펜스와 집결점을 씁니다. 드론에는 이전 것, 새 것 또는 (집결점은) 둘이 섞인 것이 있을 수 있습니다.</translation>
     </message>
     <message>
         <source>Read again from the drone</source>
@@ -1636,6 +1636,10 @@
     <message>
         <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
         <translation>경로나 집결점이 지오펜스 구역을 벗어나지만 드론의 다각형 펜스가 꺼져 있습니다(적용 안 됨). 경로를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>경로나 집결점이 높이 범위가 있는 지오펜스 구역을 지납니다: 그곳에서 비행하는 높이가 허용되는지 확인하세요.</translation>
     </message>
 </context>
 <context>

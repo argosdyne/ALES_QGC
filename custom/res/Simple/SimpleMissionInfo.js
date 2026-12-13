@@ -401,10 +401,14 @@ function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
 }
 
 // Round 10 item 48: the first leg of `path` (coordinates, flown in order) that breaks the plan's own fence, or null.
-// ArduPilot (AC_PolyFence): the drone must stay inside EVERY inclusion polygon / circle and outside every exclusion
-// one. polys: [{ inclusion, path: [coord] }], circles: [{ inclusion, center: coord, radius: { rawValue } }].
-// Result: { leg: index of the leg (its first point; a one-point path = 0), inclusion: the broken area's kind }.
-// Flat local metres around the path's first point (areas of a few km).
+// Exclusion areas: the leg must stay out of each. Inclusion areas: MAVLink rule (param2 = inclusion group): the leg must
+// be inside every area of at least one group (ArduPilot uses one group). An area with a height band
+// (altitudeBandEnabled) applies only within its heights, which a leg's height here does not tell reliably: such an
+// area gives an "uncertain" result (a caution), never a hard one (review of item 48).
+// polys: [{ inclusion, inclusionGroup, altitudeBandEnabled, path: [coord] }],
+// circles: [{ inclusion, inclusionGroup, altitudeBandEnabled, center: coord, radius: { rawValue } }].
+// Result: { leg: index of the leg (its first point; a one-point path = 0), inclusion: the broken area's kind,
+// uncertain: only banded areas are broken }. Flat local metres around the path's first point (areas of a few km).
 function fenceBreach(path, polys, circles) {
     if (!path || path.length === 0) return null
     var lat0 = path[0].latitude, k = Math.cos(lat0 * Math.PI / 180) * 111320
@@ -433,32 +437,49 @@ function fenceBreach(path, polys, circles) {
         return Math.sqrt(ex * ex + ey * ey)
     }
     function hypot(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) }
-    var P = [], C = [], i, j
+    // areas: { inclusion, group, banded, leaves(a, b): the leg is not wholly inside (inclusion) / touches it (exclusion) }
+    var A = [], i, j
     for (i = 0; polys && i < polys.length; i++) {
         var pp = polys[i].path, pts = []
         for (j = 0; pp && j < pp.length; j++) pts.push(xy(pp[j]))
-        if (pts.length >= 3) P.push({ inclusion: !!polys[i].inclusion, pts: pts })
+        if (pts.length < 3) continue
+        A.push({ inclusion: !!polys[i].inclusion, group: Number(polys[i].inclusionGroup) || 0, banded: !!polys[i].altitudeBandEnabled,
+                 pts: pts, poly: true })
     }
     for (i = 0; circles && i < circles.length; i++) {
         var c = circles[i], r = c.radius ? Number(c.radius.rawValue) : NaN
-        if (c.center && isFinite(r) && r > 0) C.push({ inclusion: !!c.inclusion, c: xy(c.center), r: r })
+        if (!c.center || !isFinite(r) || r <= 0) continue
+        A.push({ inclusion: !!c.inclusion, group: Number(c.inclusionGroup) || 0, banded: !!c.altitudeBandEnabled, c: xy(c.center), r: r })
     }
-    if (P.length === 0 && C.length === 0) return null
-    var pts2 = []
-    for (i = 0; i < path.length; i++) pts2.push(xy(path[i]))
-    for (var s = 0; s < Math.max(1, pts2.length - 1); s++) {
-        var a = pts2[s], b = pts2.length > 1 ? pts2[s + 1] : a
-        for (i = 0; i < P.length; i++) {
-            var q = P[i]
-            var bad = q.inclusion ? (!inside(a, q.pts) || !inside(b, q.pts) || crossesEdge(a, b, q.pts))
-                                  : (inside(a, q.pts) || inside(b, q.pts) || crossesEdge(a, b, q.pts))
-            if (bad) return { leg: s, inclusion: q.inclusion }
+    if (A.length === 0) return null
+    function hits(z, a, b) {
+        if (z.poly) return z.inclusion ? (!inside(a, z.pts) || !inside(b, z.pts) || crossesEdge(a, b, z.pts))
+                                       : (inside(a, z.pts) || inside(b, z.pts) || crossesEdge(a, b, z.pts))
+        return z.inclusion ? (hypot(a, z.c) > z.r || hypot(b, z.c) > z.r) : segDist(z.c, a, b) < z.r
+    }
+    var P = []
+    for (i = 0; i < path.length; i++) P.push(xy(path[i]))
+    var soft = null
+    for (var s = 0; s < Math.max(1, P.length - 1); s++) {
+        var a = P[s], b = P.length > 1 ? P[s + 1] : a
+        var groups = {}, anyHardInc = false
+        for (i = 0; i < A.length; i++) {
+            var z = A[i]
+            if (!z.inclusion) {
+                if (hits(z, a, b)) { if (!z.banded) return { leg: s, inclusion: false, uncertain: false }
+                                     if (!soft) soft = { leg: s, inclusion: false, uncertain: true } }
+                continue
+            }
+            if (z.banded) { if (!soft && hits(z, a, b)) soft = { leg: s, inclusion: true, uncertain: true }; continue }
+            anyHardInc = true
+            if (groups[z.group] === undefined) groups[z.group] = true
+            if (groups[z.group] && hits(z, a, b)) groups[z.group] = false
         }
-        for (i = 0; i < C.length; i++) {
-            var z = C[i]
-            if (z.inclusion ? (hypot(a, z.c) > z.r || hypot(b, z.c) > z.r) : segDist(z.c, a, b) < z.r)
-                return { leg: s, inclusion: z.inclusion }
+        if (anyHardInc) {
+            var ok = false
+            for (var g in groups) if (groups[g]) { ok = true; break }
+            if (!ok) return { leg: s, inclusion: true, uncertain: false }
         }
     }
-    return null
+    return soft
 }

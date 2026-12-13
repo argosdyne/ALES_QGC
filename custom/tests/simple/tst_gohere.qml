@@ -122,6 +122,22 @@ TestCase {
                                      center: QtPositioning.coordinate(37.5665, 126.9780).atDistanceAndAzimuth(150, 0) } } })
         }
     }
+    // review of item 48: an exclusion area with a height band is left to the drone (not refused here)
+    QtObject {
+        id: fenceWayBanded
+        property QtObject geoFenceController: QtObject {
+            property bool fenceLoaded: true
+            function goToTargetBlockReason(c) { return "" }
+            property var polygons: ({ count: 0, get: function(i) { return null } })
+            property var circles: ({ count: 1, get: function(i) { return { inclusion: false, altitudeBandEnabled: true, radius: { rawValue: 30 },
+                                     center: QtPositioning.coordinate(37.5665, 126.9780).atDistanceAndAzimuth(150, 0) } } })
+        }
+    }
+    function test_go_here_banded_area_not_refused() {
+        globals.planMasterControllerFlyView = fenceWayBanded
+        compare(menuAt(300).goHereBlock.text, "")
+        globals.planMasterControllerFlyView = undefined
+    }
     function test_go_here_way_through_excluded_area() {
         globals.planMasterControllerFlyView = fenceWay
         var north = menuAt(300)

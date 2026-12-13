@@ -468,4 +468,27 @@ TestCase {
         compare(MissionInfo.fenceBreach([coord(37.5660, 126.9780)], [], []), null)
         compare(MissionInfo.fenceBreach([], [{ inclusion: true, path: sq(37.5662, 126.9782, 0.001) }], []), null)
     }
+
+    // review of item 48: an area with a height band is judged only as a caution (uncertain), and inclusion areas
+    // follow the MAVLink group rule (inside every area of at least one group)
+    function test_fenceBandedExclusionIsUncertain() {
+        var path = [coord(37.5650, 126.9780), coord(37.5680, 126.9780)]
+        var b = MissionInfo.fenceBreach(path, [{ inclusion: false, altitudeBandEnabled: true, path: sq(37.5665, 126.9780, 0.0003) }], [])
+        verify(b !== null); verify(b.uncertain)
+        var c = MissionInfo.fenceBreach(path, [{ inclusion: false, path: sq(37.5665, 126.9780, 0.0003) }], [])
+        verify(c !== null); verify(!c.uncertain)
+    }
+    function test_fenceInclusionGroups() {
+        var a = { inclusion: true, inclusionGroup: 0, path: sq(37.5660, 126.9780, 0.001) }
+        var b = { inclusion: true, inclusionGroup: 1, path: sq(37.5680, 126.9780, 0.001) }
+        compare(MissionInfo.fenceBreach([coord(37.5660, 126.9780)], [a, b], []), null, "inside group 0 is enough")
+        verify(MissionInfo.fenceBreach([coord(37.5670, 126.9800)], [a, b], []) !== null, "inside no group")
+        // a leg from group 0 into group 1: no group holds the whole leg
+        verify(MissionInfo.fenceBreach([coord(37.5660, 126.9780), coord(37.5680, 126.9780)], [a, b], []) !== null)
+    }
+    function test_fenceBandedInclusionOnlyIsUncertain() {
+        var a = { inclusion: true, altitudeBandEnabled: true, path: sq(37.5660, 126.9780, 0.001) }
+        var r = MissionInfo.fenceBreach([coord(37.5700, 126.9780)], [a], [])
+        verify(r !== null); verify(r.uncertain)
+    }
 }

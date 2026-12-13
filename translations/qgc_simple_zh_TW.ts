@@ -1637,6 +1637,10 @@
         <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
         <translation>航線或集結點超出地理圍欄區域，但無人機的多邊形圍欄已關閉（不會執行）。請檢查航線。</translation>
     </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>航線或集結點經過設有高度範圍的地理圍欄區域：請確認在該處飛行的高度是否允許。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

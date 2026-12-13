@@ -1637,6 +1637,10 @@
         <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
         <translation>Lộ trình hoặc một điểm tập kết ra khỏi vùng geofence, nhưng fence đa giác của drone đang tắt (không áp dụng). Kiểm tra lộ trình.</translation>
     </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>Lộ trình hoặc một điểm tập kết đi qua vùng geofence có dải độ cao: kiểm tra độ cao bay ở đó có được phép không.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

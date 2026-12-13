@@ -1638,6 +1638,10 @@
         <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
         <translation>A rota ou um ponto de reunião sai das áreas da geocerca, mas a cerca poligonal do drone está desligada (não aplicada). Verifique a rota.</translation>
     </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>A rota ou um ponto de reunião passa por uma área da geocerca com faixa de altura: verifique se as alturas voadas ali são permitidas.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

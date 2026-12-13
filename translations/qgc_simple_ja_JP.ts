@@ -1637,6 +1637,10 @@
         <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
         <translation>ルートまたはラリーポイントがジオフェンスエリアを外れますが、機体のポリゴンフェンスはオフです(適用されません)。ルートを確認してください。</translation>
     </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>ルートまたはラリーポイントが高度帯のあるジオフェンスエリアを通ります:そこで飛行する高度が許可されているか確認してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

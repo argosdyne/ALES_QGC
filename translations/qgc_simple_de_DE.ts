@@ -1638,6 +1638,10 @@
         <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
         <translation>Die Route oder ein Sammelpunkt verlässt die Geofence-Bereiche, aber der Polygon-Fence der Drohne ist aus (nicht durchgesetzt). Route prüfen.</translation>
     </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>Die Route oder ein Sammelpunkt führt durch einen Geofence-Bereich mit Höhenband: prüfen, ob die dort geflogenen Höhen erlaubt sind.</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
