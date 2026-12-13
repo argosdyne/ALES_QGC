@@ -579,3 +579,24 @@ Search: `rg "totalLossCounter|lostCount|receivedCount" src custom/src`, `rg "\.s
 | 5 | `MAVLinkSigning::packetReceived` drops (unsigned / other key / replay) | not affected | dropped before the count: a forged packet cannot move a stream's number | - |
 | 6 | SiK RADIO_STATUS rxerrors / fixed, Enpulse radio values | not affected | not used for loss; S123 uses SiK dBm only (class 16) | - |
 
+## 27. The app's copy of the drone's fence / rally points cleared by a transfer that failed
+
+Root cause: the core fence and rally managers emptied the app's copy whenever an upload, a clear or a read failed
+(and before a clear even started), while ArduPilot keeps its stored list (it writes an upload only when it completes).
+The Go here / Set home fence refusals, `Vehicle::isCoordinateOutsideFence` and the fence warning tiers then read an
+empty fence for the rest of the flight. Round 10 backlog item 45. Flight-safety: yes.
+
+Search: `rg "_polygons.clear|_circles.clear|_rgPoints.clear|_breachReturnPoint =" src/MissionManager`,
+`rg "sendComplete|removeAllComplete|newMissionItemsAvailable" src/MissionManager/*Manager.cc`,
+`rg "geoFenceManager\(\)->(polygons|circles)|rallyPointManager\(\)->points" src custom/src`.
+
+| # | Place | Verdict | Reason | Test |
+|---|---|---|---|---|
+| 1 | `GeoFenceManager::_sendComplete` (failed upload) | fixed | the copy is kept; the fence is read again once no plan transfer of the vehicle runs (`PlanManager::_loadWhenPlansIdle`: start after 3 s, up to 4 more tries 3 s apart, because ArduPilot refuses a read while a broken-off upload has not timed out, "Not accepting any mission commands"); a lost final ACK (the drone took the new fence) is corrected by that read | SITL 2026-12-13 (`runs/fence45`, `lossrelay.py` "dropfence 1" drops the drone's fence replies, plan sent from S24 / S39): before the fix the app fence went 1 polygon + 1 circle -> 0 / 0 while the drone kept 5 items (`before_fix.log`); after: kept 1 / 1, first re-read refused, the retry read 1 / 1 (`app3.log`) |
+| 2 | `GeoFenceManager::sendToVehicle` breach return point | fixed | `_breachReturnPoint` was set before the upload (also kept after a local rejection); now `_sendBreachReturn`, taken over only on success | review |
+| 3 | `GeoFenceManager::removeAll` / clear | fixed | cleared the copy before the clear was sent (also when it did not start: transfer in progress); now cleared on a confirmed clear, a failed one reads again | review |
+| 4 | `GeoFenceManager::_planManagerLoadComplete` after a failed read | fixed | PlanManager drops the items on a failed read; the copy is kept (a failed read is not an empty fence). A read that succeeds with a broken polygon still clears (the drone holds something the app cannot show) | SITL row 1 (refused re-read kept 1 / 1) |
+| 5 | `RallyPointManager::_sendComplete`, `removeAll`, `_planManagerLoadComplete` | fixed | same as rows 1, 3, 4 | not on SITL (same code as the fence) |
+| 6 | `MissionManager` (mission list) | not affected | already keeps a snapshot on a failed read; a failed upload is handled by the plan chain (class 7, item 49) | - |
+| 7 | `GeoFenceController` / `RallyPointController` (fly view copy) | not affected | they reload from the manager only on a load or a confirmed clear / send, so the re-read of row 1 updates the fly view | SITL row 1 |
+

@@ -1073,4 +1073,10 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   `/code-review high 0df85facf..HEAD`: 1 important (whole-app pause: UDP thread stalls too) -> fixed (row 1f: stall
   tick on each link's reading thread). SITL with `aqgc-build/pauseproc.py <pid> 3000` (suspends the app): false 34 %
   before, none after; blackouts still counted (UDP 49 %, TCP 42 %).
-  Next: `/code-review high 465346f5a..HEAD`, push / tag on approval, then A3 items 45, 49, 48.
+  `/code-review high 465346f5a..HEAD`: Pass (0 findings). Pushed 2026-12-13 (7f5a291b6, user); no tag yet.
+- 2026-12-13 A3 item 45 (class 27, core): a failed fence / rally upload, clear or read no longer empties the app's copy;
+  the list is read again when the transfers are idle (3 s, retries). SITL `runs/fence45` (relay "dropfence 1"):
+  before 1/1 -> 0/0 while the drone kept its fence, after kept 1/1 and re-read 1/1. Seen, not from this change:
+  `SimpleMissionEditor.qml:299` TypeError (circle `radius` of undefined) when a plan with a fence circle opens.
+  S24 open after a connect shows a "replace the plan" slide (drone's mission not saved): ui.ps1 `slide 380 423 540`.
+  Next: `/code-review high 7f5a291b6..HEAD`, then items 49, 48.
