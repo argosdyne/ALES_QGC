@@ -465,7 +465,9 @@ void GeoFenceController::_managerSendComplete(bool error)
     }
     emit fenceSendComplete(error);
     // Fly view always reloads on manager sendComplete
-    if (!error && _flyView) {
+    // AQGC (change review 2026-12-13): after a failed send too: the manager keeps the last confirmed copy, and the Fly
+    // view (map, Go here way check) must show it, not the list that was refused (S32 edits the Fly view list)
+    if (_flyView) {
         showPlanFromManagerVehicle();
     }
 }
