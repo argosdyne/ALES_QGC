@@ -402,9 +402,11 @@ void QGCApplication::setLanguage()
     _locale = QLocale::system();
     qDebug() << "System reported locale:" << _locale << "; Name" << _locale.name() << "; Preffered (used in maps): " << (QLocale::system().uiLanguages().length() > 0 ? QLocale::system().uiLanguages()[0] : "None");
 
-    QLocale::Language possibleLocale = AppSettings::_qLocaleLanguageID();
-    if (possibleLocale != QLocale::AnyLanguage) {
-        _locale = QLocale(possibleLocale);
+    const int possibleLocale = AppSettings::_qLocaleLanguageID();
+    if (possibleLocale == AppSettings::traditionalChineseLanguageId) {
+        _locale = QLocale(QLocale::Chinese, QLocale::Taiwan);
+    } else if (possibleLocale != QLocale::AnyLanguage) {
+        _locale = QLocale(static_cast<QLocale::Language>(possibleLocale));
     }
     //-- We have specific fonts for Korean
     if(_locale == QLocale::Korean) {
@@ -422,17 +424,20 @@ void QGCApplication::setLanguage()
     _app->removeTranslator(&_qgcTranslatorQtLibs);
     if (_locale.name() != "en_US") {
         QLocale::setDefault(_locale);
+        // The bundled Portuguese catalogs are named pt_PT and also serve Brazilian Portuguese.
+        const QLocale catalogLocale = _locale.language() == QLocale::Portuguese
+                ? QLocale(QLocale::Portuguese, QLocale::Portugal) : _locale;
         if(_qgcTranslatorQtLibs.load("qt_" + _locale.name(), QLibraryInfo::location(QLibraryInfo::TranslationsPath))) {
             _app->installTranslator(&_qgcTranslatorQtLibs);
         } else {
             qCWarning(LocalizationLog) << "Qt lib localization for" << _locale.name() << "is not present";
         }
-        if(_qgcTranslatorSourceCode.load(_locale, QLatin1String("qgc_source_"), "", ":/i18n")) {
+        if(_qgcTranslatorSourceCode.load(catalogLocale, QLatin1String("qgc_source_"), "", ":/i18n")) {
             _app->installTranslator(&_qgcTranslatorSourceCode);
         } else {
             qCWarning(LocalizationLog) << "Error loading source localization for" << _locale.name();
         }
-        if(_qgcTranslatorJSON.load(_locale, QLatin1String("qgc_json_"), "", ":/i18n")) {
+        if(_qgcTranslatorJSON.load(catalogLocale, QLatin1String("qgc_json_"), "", ":/i18n")) {
             _app->installTranslator(&_qgcTranslatorJSON);
         } else {
             qCWarning(LocalizationLog) << "Error loading json localization for" << _locale.name();

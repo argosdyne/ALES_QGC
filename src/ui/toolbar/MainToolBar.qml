@@ -33,7 +33,7 @@ Rectangle {
     property bool   _communicationLost: _activeVehicle ? _activeVehicle.vehicleLinkManager.communicationLost : false
     property color  _mainStatusBGColor: qgcPal.brandingPurple
 
-    // Fly view fit: when status + indicators + logo + link indicator are wider than the toolbar, every
+    // Toolbar fit: when status + indicators + logo + link indicator are wider than the toolbar, every
     // item is scaled down by the same factor so all of them stay visible.
     // Below the minimum scale the indicators scroll and the logo hides (old behavior)
     readonly property real  _minFitScale:       0.75
@@ -48,7 +48,7 @@ Rectangle {
     property real           _scaledPartsWidth:  viewButtonRow.width + _toolsLeftMargin + indicatorLoader.width +
                                                 (_logoWanted ? brandingLogo._fullWidth + _logoGap : 0) + _linkWidth
     property real           _fixedPartsWidth:   _logoMinGap + _linkMargin
-    property real           _fitScale:          (currentToolbar === flyViewToolbar && _scaledPartsWidth > 0 && (_scaledPartsWidth + _fixedPartsWidth) > width) ?
+    property real           _fitScale:          ((currentToolbar === flyViewToolbar || currentToolbar === planViewToolbar) && _scaledPartsWidth > 0 && (_scaledPartsWidth + _fixedPartsWidth) > width) ?
                                                     Math.max(_minFitScale, (width - _fixedPartsWidth) / _scaledPartsWidth) : 1
 
     function dropMessageIndicatorTool() {
@@ -123,6 +123,7 @@ Rectangle {
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom
         anchors.right:          parent.right
+        anchors.rightMargin:    currentToolbar === planViewToolbar ? _linkMargin + (_linkWidth * _fitScale) + _logoMinGap : 0
         contentWidth:           indicatorLoader.x + (indicatorLoader.width * _fitScale)
         flickableDirection:     Flickable.HorizontalFlick
 

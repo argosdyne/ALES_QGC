@@ -144,7 +144,8 @@ public:
     // by QGCApplication::setLanguage to query the language setting as early in the boot process as possible.
     // Specfically prior to any JSON files being loaded such that JSON file can be translated. Also since this
     // is a one-off mechanism custom build overrides for language are not currently supported.
-    static QLocale::Language _qLocaleLanguageID(void);
+    static constexpr int traditionalChineseLanguageId = 1000;
+    static int _qLocaleLanguageID(void);
 
 signals:
     void savePathsChanged();

@@ -29,12 +29,14 @@ Rectangle {
 
     readonly property bool showIndicator: station !== null && station !== undefined && station.enabled
     visible: showIndicator
-    width: ScreenTools.defaultFontPixelWidth * 6.4
+    width: Math.max(ScreenTools.defaultFontPixelWidth * 6.4,
+                    indicatorContent.implicitWidth + ScreenTools.defaultFontPixelWidth)
     height: parent ? parent.height : ScreenTools.defaultFontPixelHeight * 2.4
     color: tetherMouse.containsMouse ? "#353e49" : "transparent"
     radius: ScreenTools.defaultFontPixelWidth * 0.35
 
     Row {
+        id: indicatorContent
         anchors.centerIn: parent
         spacing: ScreenTools.defaultFontPixelWidth * 0.38
 
@@ -106,8 +108,12 @@ Rectangle {
                 height: Math.max(summaryTitle.implicitHeight, statusChip.height)
                 QGCLabel {
                     id: summaryTitle
+                    anchors.left: parent.left
+                    anchors.right: statusChip.left
+                    anchors.rightMargin: ScreenTools.defaultFontPixelWidth
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Tether Status")
+                    wrapMode: Text.Wrap
                     color: "white"
                     font.family: ScreenTools.demiboldFontFamily
                     font.pointSize: ScreenTools.largeFontPointSize
@@ -136,10 +142,15 @@ Rectangle {
                 model: root.statusRows
                 Item {
                     width: summaryColumn.width
-                    height: Math.max(fieldLabel.implicitHeight, fieldValue.implicitHeight)
+                    height: Math.max(fieldLabel.height, fieldValue.implicitHeight)
                     QGCLabel {
                         id: fieldLabel
-                        width: parent.width * .28
+                        width: parent.width * .48
+                        height: ScreenTools.defaultFontPixelHeight * 1.2
+                        verticalAlignment: Text.AlignVCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPointSize: Math.min(ScreenTools.smallFontPointSize, ScreenTools.defaultFontPointSize)
+                        elide: Text.ElideRight
                         text: modelData.label; color: root.mutedColor
                     }
                     QGCLabel {
