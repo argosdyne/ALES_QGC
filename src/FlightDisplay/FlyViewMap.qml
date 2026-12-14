@@ -17,6 +17,7 @@ import MAVLink                      1.0
 
 import QGroundControl               1.0
 import QGroundControl.Controllers   1.0
+import QGroundControl.FactSystem    1.0
 import QGroundControl.Controls      1.0
 import QGroundControl.FlightDisplay 1.0
 import QGroundControl.FlightMap     1.0
@@ -57,7 +58,6 @@ FlightMap {
     property bool   gotoEditorHiddenForConfirmation: false
     property bool   gotoDirectConfirmationRequested: false
     property bool   gotoCoordinatesEntry:       false
-    property bool   gotoCoordinatesEntryBeforeConfirmation: false
     property bool   mapTapMenuVisible:          false
     property var    mapTapCoordinate:           QtPositioning.coordinate()
     property bool   gotoProgressActive:         false
@@ -79,9 +79,15 @@ FlightMap {
     property var    gotoFlownTrack:              []
     property int    gotoProgressAltitudeMode:   QGroundControl.AltitudeModeRelative
     property bool   gotoArrivalConfirmed:       false
+    // Trip timing lives here, not in the progress panel, so it survives the panel being
+    // reloaded (camera view, new draft target). Date.now() milliseconds; 0 = not set.
+    property double gotoTripStartedAt:          0
+    property double gotoArrivedAt:              0
     // This is currently the GCS arrival threshold. Keep the map visual and
     // progress check tied to one value until firmware-specific criteria land.
     readonly property real gotoArrivalRadiusMeters: 2
+    // One display precision for every GoTo coordinate (editor, confirmation, progress panel).
+    readonly property int  gotoCoordinateDecimals: 6
     property bool   gotoProgressPaused:         false
     property string gotoProgressTermination:    ""
     readonly property bool gotoTerminationModeConfirmed: {
@@ -159,17 +165,155 @@ FlightMap {
                 " " + QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString
     }
 
-    function gotoConfirmationSummary(distanceMeters) {
+    // ---- GoTo ETA ----
+    // One model for the confirmation step and the progress panel, so both show the same
+    // ETA when the GoTo starts. Speeds come from the vehicle's own parameters when it has
+    // them; the mission planning speeds in Application Settings are only the fallback.
+    Repeater {
+        id: gotoSpeedParams
+        // FactPanelController binds to the active vehicle when it is created, so a new
+        // model per vehicle recreates it.
+        model: _activeVehicle && _activeVehicle.parameterManager.parametersReady ? [_activeVehicle] : []
+        delegate: Item {
+            visible: false
+            FactPanelController { id: paramController }
+
+            function _value(name, scale) {
+                var fact = paramController.parameterExists(-1, name) ? paramController.getParameterFact(-1, name, false) : null
+                return fact ? Number(fact.rawValue) * scale : NaN
+            }
+
+            // ArduPilot uses cm/s and cm/s/s (jerk in m/s/s/s), PX4 uses m/s, m/s/s and m/s/s/s.
+            readonly property var limits: paramController.parameterExists(-1, "WPNAV_SPEED") ? {
+                    horizontal: _value("WPNAV_SPEED", 0.01),
+                    up:         _value("WPNAV_SPEED_UP", 0.01),
+                    down:       _value("WPNAV_SPEED_DN", 0.01),
+                    accel:      _value("WPNAV_ACCEL", 0.01),
+                    jerk:       _value("WPNAV_JERK", 1)
+                } : paramController.parameterExists(-1, "MPC_XY_CRUISE") ? {
+                    horizontal: _value("MPC_XY_CRUISE", 1),
+                    up:         _value("MPC_Z_V_AUTO_UP", 1),
+                    down:       _value("MPC_Z_V_AUTO_DN", 1),
+                    accel:      _value("MPC_ACC_HOR", 1),
+                    jerk:       _value("MPC_JERK_AUTO", 1)
+                } : null
+        }
+    }
+
+    function gotoSpeedLimits() {
+        var item = gotoSpeedParams.count > 0 ? gotoSpeedParams.itemAt(0) : null
+        var params = item ? item.limits : null
+        var appSettings = QGroundControl.settingsManager.appSettings
+        function pick(value, fallback) {
+            return isFinite(value) && value > 0 ? value : fallback
+        }
+        return {
+            horizontal: pick(params ? params.horizontal : NaN, Number(appSettings.offlineEditingHoverSpeed.rawValue)),
+            up:         pick(params ? params.up : NaN, Number(appSettings.offlineEditingAscentSpeed.rawValue)),
+            down:       pick(params ? params.down : NaN, Number(appSettings.offlineEditingDescentSpeed.rawValue)),
+            accel:      pick(params ? params.accel : NaN, NaN),
+            jerk:       pick(params ? params.jerk : NaN, NaN)
+        }
+    }
+
+    // Time to change speed by deltaSpeed. With a jerk limit the acceleration ramps up and
+    // down (S-curve), as ArduPilot and PX4 do, which is slower than a constant acceleration.
+    function _gotoSpeedChangeSeconds(deltaSpeed, accel, jerk) {
+        if (!(deltaSpeed > 0)) {
+            return 0
+        }
+        if (!(jerk > 0)) {
+            return deltaSpeed / accel
+        }
+        // Below a*a/j the jerk limit stops the acceleration from reaching accel.
+        return deltaSpeed >= accel * accel / jerk ? deltaSpeed / accel + accel / jerk : 2 * Math.sqrt(deltaSpeed / jerk)
+    }
+
+    // Distance flown while accelerating from startSpeed to peakSpeed and then stopping.
+    // A symmetric speed change covers its average speed times its duration.
+    function _gotoAccelDecelMeters(startSpeed, peakSpeed, accel, jerk) {
+        return (startSpeed + peakSpeed) / 2 * _gotoSpeedChangeSeconds(peakSpeed - startSpeed, accel, jerk) +
+               peakSpeed / 2 * _gotoSpeedChangeSeconds(peakSpeed, accel, jerk)
+    }
+
+    // Time to fly a straight line that starts at startSpeed, cruises at cruiseSpeed and
+    // stops at the end. When the line is too short to reach cruiseSpeed, the peak speed
+    // is found by bisection.
+    function _gotoTravelSeconds(distance, startSpeed, cruiseSpeed, accel, jerk) {
+        if (!(distance > 0)) {
+            return 0
+        }
+        if (!(cruiseSpeed > 0)) {
+            return NaN
+        }
+        var v0 = Math.max(0, Math.min(isFinite(startSpeed) ? startSpeed : 0, cruiseSpeed))
+        if (!(accel > 0)) {
+            return distance / cruiseSpeed
+        }
+        if (_gotoAccelDecelMeters(v0, v0, accel, jerk) >= distance) {
+            // Already too fast to do more than brake.
+            return 2 * distance / Math.max(v0, 0.01)
+        }
+        var peakSpeed = cruiseSpeed
+        var cruiseMeters = distance - _gotoAccelDecelMeters(v0, cruiseSpeed, accel, jerk)
+        if (cruiseMeters < 0) {
+            var low = v0
+            var high = cruiseSpeed
+            for (var i = 0; i < 30; i++) {
+                peakSpeed = (low + high) / 2
+                if (_gotoAccelDecelMeters(v0, peakSpeed, accel, jerk) > distance) {
+                    high = peakSpeed
+                } else {
+                    low = peakSpeed
+                }
+            }
+            peakSpeed = low
+            cruiseMeters = 0
+        }
+        return _gotoSpeedChangeSeconds(peakSpeed - v0, accel, jerk) +
+               _gotoSpeedChangeSeconds(peakSpeed, accel, jerk) +
+               cruiseMeters / peakSpeed
+    }
+
+    // verticalMeters > 0 climbs. The vehicle climbs or descends while it flies, so the
+    // slower of the two axes sets the ETA.
+    function gotoEtaSeconds(horizontalMeters, verticalMeters, currentGroundSpeed) {
+        if (!isFinite(horizontalMeters)) {
+            return NaN
+        }
+        var limits = gotoSpeedLimits()
+        var horizontal = _gotoTravelSeconds(horizontalMeters, currentGroundSpeed, limits.horizontal, limits.accel, limits.jerk)
+        var vertical = isFinite(verticalMeters) && verticalMeters !== 0 ?
+                    Math.abs(verticalMeters) / (verticalMeters > 0 ? limits.up : limits.down) : 0
+        return Math.max(horizontal, vertical)
+    }
+
+    function gotoEtaText(seconds) {
+        if (!isFinite(seconds) || seconds < 0) {
+            return "--:--"
+        }
+        var rounded = Math.round(seconds)
+        return Math.floor(rounded / 60) + ":" + (rounded % 60 < 10 ? "0" : "") + (rounded % 60)
+    }
+
+    // Target altitude minus the current altitude, both in the given altitude reference.
+    function gotoVerticalMeters(targetAltitudeMeters, altitudeMode) {
+        if (!_activeVehicle) {
+            return NaN
+        }
+        var current = Number((altitudeMode === QGroundControl.AltitudeModeAbsolute ?
+                                  _activeVehicle.altitudeAMSL : _activeVehicle.altitudeRelative).rawValue)
+        return Number(targetAltitudeMeters) - current
+    }
+
+    function gotoConfirmationSummary(distanceMeters, verticalMeters) {
         if (!isFinite(distanceMeters)) {
             return qsTr("Go to location: -- · ETA --")
         }
 
         var units = QGroundControl.unitsConversion
-        var planningSpeed = Number(QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed.rawValue)
-        var etaSeconds = planningSpeed > 0 ? distanceMeters / planningSpeed : NaN
-        var roundedEtaSeconds = Math.round(etaSeconds)
-        var eta = !isFinite(roundedEtaSeconds) ? "--" : Math.floor(roundedEtaSeconds / 60) + ":" +
-                (roundedEtaSeconds % 60 < 10 ? "0" : "") + (roundedEtaSeconds % 60)
+        var groundSpeed = _activeVehicle ? Number(_activeVehicle.groundSpeed.rawValue) : 0
+        var eta = gotoEtaText(gotoEtaSeconds(distanceMeters, verticalMeters, groundSpeed))
         var distanceText = Number(units.metersToAppSettingsHorizontalDistanceUnits(distanceMeters)).toFixed(0) +
                 " " + units.appSettingsHorizontalDistanceUnitsString
         return qsTr("Go to location: %1 · ETA %2").arg(distanceText).arg(eta)
@@ -242,7 +386,6 @@ FlightMap {
         gotoEditorHiddenForConfirmation = false
         gotoDirectConfirmationRequested = true
         gotoCoordinatesEntry = false
-        gotoCoordinatesEntryBeforeConfirmation = false
         setGotoDraftCoordinate(coordinate, false)
 
         var units = QGroundControl.unitsConversion
@@ -257,7 +400,7 @@ FlightMap {
             minimumTargetAltitudeMeters: validation.minimumAltitudeMeters,
             maximumTargetAltitudeMeters: validation.maximumAltitudeMeters,
             homeAltitudeAMSL: validation.homeAltitudeAMSL,
-            gotoSummary: gotoConfirmationSummary(validation.distanceMeters)
+            gotoSummary: gotoConfirmationSummary(validation.distanceMeters, gotoVerticalMeters(targetAltitudeMeters, altitudeMode))
         })
     }
 
@@ -270,7 +413,6 @@ FlightMap {
         gotoEditorHiddenForConfirmation = false
         gotoDirectConfirmationRequested = false
         gotoCoordinatesEntry = true
-        gotoCoordinatesEntryBeforeConfirmation = false
         setGotoDraftCoordinate(coordinate, false)
     }
 
@@ -330,7 +472,6 @@ FlightMap {
         gotoEditorHiddenForConfirmation = false
         gotoDirectConfirmationRequested = false
         gotoCoordinatesEntry = false
-        gotoCoordinatesEntryBeforeConfirmation = false
         gotoDraftCoordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude)
         showGotoRejection(message, guidance)
     }
@@ -367,7 +508,8 @@ FlightMap {
         }
 
         actionData.coordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude, actionData.coordinate.altitude)
-        actionData.gotoSummary = gotoConfirmationSummary(distanceMeters)
+        actionData.gotoSummary = gotoConfirmationSummary(distanceMeters,
+                                                         gotoVerticalMeters(actionData.targetAltitudeMeters, actionData.altitudeMode))
         // GuidedActionConfirm stores its display text separately from actionData.
         dialog.message = actionData.gotoSummary
     }
@@ -551,7 +693,6 @@ FlightMap {
         gotoEditorHiddenForConfirmation = false
         gotoDirectConfirmationRequested = false
         gotoCoordinatesEntry = false
-        gotoCoordinatesEntryBeforeConfirmation = false
         gotoDraftCoordinate = QtPositioning.coordinate()
         clearGotoRejection()
     }
@@ -560,7 +701,6 @@ FlightMap {
         if (gotoSelectionEnabled) {
             gotoTargetEditorVisible = false
             gotoEditorHiddenForConfirmation = true
-            gotoCoordinatesEntryBeforeConfirmation = gotoCoordinatesEntry
             // The coordinate form is no longer modal once the operator has
             // chosen Go; show the normal target/route confirmation preview.
             gotoCoordinatesEntry = false
@@ -568,16 +708,13 @@ FlightMap {
     }
 
     onGotoConfirmationPendingChanged: {
-        if (!gotoConfirmationPending && gotoDirectConfirmationRequested && gotoSelectionEnabled) {
+        // Closing the slide confirmation (X) returns to the map screen, whether it was
+        // opened from a map tap or from the Go to coordinates window. A confirmed action
+        // is unaffected: it uses actionData, not the draft. A GeoFence revalidation
+        // clears both flags first so its blocked target stays visible.
+        if (!gotoConfirmationPending && gotoSelectionEnabled &&
+                (gotoDirectConfirmationRequested || gotoEditorHiddenForConfirmation)) {
             cancelGotoSelection()
-            return
-        }
-        // Re-open the editor after cancelling the slide confirmation. A confirmed
-        // action clears the draft in completeGotoSelection instead.
-        if (!gotoConfirmationPending && gotoEditorHiddenForConfirmation && gotoSelectionEnabled) {
-            gotoTargetEditorVisible = true
-            gotoEditorHiddenForConfirmation = false
-            gotoCoordinatesEntry = gotoCoordinatesEntryBeforeConfirmation
         }
     }
 
@@ -588,6 +725,8 @@ FlightMap {
         gotoProgressCoordinate = QtPositioning.coordinate()
         gotoProgressStartCoordinate = QtPositioning.coordinate()
         gotoFlownTrack = []
+        gotoTripStartedAt = 0
+        gotoArrivedAt = 0
         gotoArrivalConfirmed = false
         gotoProgressTermination = ""
         gotoTerminationTimer.stop()
@@ -614,10 +753,13 @@ FlightMap {
         }
     }
 
-    function confirmGotoArrival() {
+    // arrivedAt: when the vehicle reached the target and stopped, before the hover check
+    // that confirms it, so the confirmation delay is not counted as flight time.
+    function confirmGotoArrival(arrivedAt) {
         if (!gotoProgressActive || gotoArrivalConfirmed) {
             return
         }
+        gotoArrivedAt = arrivedAt > 0 ? arrivedAt : Date.now()
         gotoArrivalConfirmed = true
         gotoLocationItem.setArrived()
         QGroundControl.speak(qsTr("GoTo arrived at target, hovering"))
@@ -632,6 +774,8 @@ FlightMap {
         gotoFlownTrack = gotoProgressStartCoordinate.isValid ? [gotoProgressStartCoordinate] : []
         gotoProgressCoordinate = coordinate
         gotoProgressAltitudeMode = altitudeMode
+        gotoTripStartedAt = Date.now()
+        gotoArrivedAt = 0
         gotoArrivalConfirmed = false
         gotoProgressPaused = false
         gotoProgressTermination = ""

@@ -595,7 +595,8 @@ Item {
             confirmDialog.title = gotoTitle
             confirmDialog.message = actionData && actionData.gotoSummary ? actionData.gotoSummary : (actionData.coordinate ?
                 qsTr("GoTo %1, %2\nAltitude: %3 - %4")
-                    .arg(actionData.coordinate.latitude.toFixed(7)).arg(actionData.coordinate.longitude.toFixed(7))
+                    .arg(actionData.coordinate.latitude.toFixed(actionData.map ? actionData.map.gotoCoordinateDecimals : 6))
+                    .arg(actionData.coordinate.longitude.toFixed(actionData.map ? actionData.map.gotoCoordinateDecimals : 6))
                     .arg(actionData.altitudeText).arg(QGroundControl.altitudeModeShortDescription(actionData.altitudeMode)) : gotoMessage)
             confirmDialog.hideTrigger = Qt.binding(function() {
                 return !showGotoLocation || (actionData.coordinate &&

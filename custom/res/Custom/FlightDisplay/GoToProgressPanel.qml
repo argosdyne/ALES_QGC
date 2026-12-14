@@ -28,8 +28,13 @@ Item {
     readonly property bool paused: mapControl && mapControl.gotoProgressPaused
     readonly property string termination: mapControl ? mapControl.gotoProgressTermination : ""
     readonly property bool terminating: termination.length > 0
-    readonly property real etaSeconds: !paused && !terminating && isFinite(remainingDistance) && isFinite(groundSpeed) && groundSpeed > 0.1 ?
-                                      remainingDistance / groundSpeed : NaN
+    // The target altitude is AMSL (gotoProgressCoordinate), so compare with the AMSL altitude.
+    readonly property real remainingVertical: vehicle && targetValid && isFinite(targetCoordinate.altitude) ?
+                                              targetCoordinate.altitude - Number(vehicle.altitudeAMSL.rawValue) : 0
+    // Same ETA model as the confirmation step, from the remaining distance and the current
+    // speed, so it starts at the confirmed ETA and counts down.
+    readonly property real etaSeconds: !paused && !terminating && mapControl && isFinite(remainingDistance) ?
+                                      mapControl.gotoEtaSeconds(remainingDistance, remainingVertical, groundSpeed) : NaN
     // Keep the arrival decision and the circle drawn on the map in sync.
     readonly property real arrivalRadiusMeters: mapControl && isFinite(mapControl.gotoArrivalRadiusMeters) ?
                                                mapControl.gotoArrivalRadiusMeters : 2
@@ -52,14 +57,22 @@ Item {
                                                 vehicle.objectAvoidance.available && vehicle.objectAvoidance.enabled ?
                                                 qsTr("Level 1") : qsTr("Unavailable")
 
-    property bool commandAcceptedVisible: true
     readonly property var startCoordinate: mapControl ? mapControl.gotoProgressStartCoordinate : QtPositioning.coordinate()
-    property double tripStartedAt: 0
     property int obstacleEventCount: 0
     property bool _obstacleWasDetected: false
     readonly property real tripDistance: startCoordinate && startCoordinate.isValid && targetValid ?
                                         startCoordinate.distanceTo(targetCoordinate) : NaN
-    property real elapsedSeconds: NaN
+    // Trip time from GoTo dispatch to arrival, kept by the map so reloading this panel does not reset it.
+    property double _now: Date.now()
+    property double _hoverCandidateSince: 0
+    readonly property real elapsedSeconds: {
+        var start = mapControl ? mapControl.gotoTripStartedAt : 0
+        if (!(start > 0)) {
+            return NaN
+        }
+        var end = arrived && mapControl.gotoArrivedAt > 0 ? mapControl.gotoArrivedAt : _now
+        return Math.max(0, (end - start) / 1000)
+    }
     // Preserve the last telemetry received before a link loss. Do not keep showing
     // live-looking values after the vehicle has stopped reporting.
     property real lastKnownRemainingDistance: NaN
@@ -79,22 +92,23 @@ Item {
         running: root.hoverCandidate && !root.arrived
         onTriggered: {
             if (root.hoverCandidate) {
-                root.mapControl.confirmGotoArrival()
+                root.mapControl.confirmGotoArrival(root._hoverCandidateSince)
             }
         }
     }
+
+    onHoverCandidateChanged: _hoverCandidateSince = hoverCandidate ? Date.now() : 0
 
     Timer {
         interval: 1000
         repeat: true
         running: !root.arrived
         triggeredOnStart: true
-        onTriggered: root.elapsedSeconds = root.tripStartedAt > 0 ? (Date.now() - root.tripStartedAt) / 1000 : NaN
+        onTriggered: root._now = Date.now()
     }
 
     Component.onCompleted: {
-        tripStartedAt = Date.now()
-        elapsedSeconds = 0
+        _hoverCandidateSince = hoverCandidate ? Date.now() : 0
         if (linkLost) {
             captureLastKnownTelemetry()
         }
@@ -125,13 +139,6 @@ Item {
         onTriggered: root.linkLostSeconds = root.linkLostAt > 0 ? Math.max(0, Math.floor((Date.now() - root.linkLostAt) / 1000)) : 0
     }
 
-    Timer {
-        interval: 4500
-        repeat: false
-        running: root.commandAcceptedVisible
-        onTriggered: root.commandAcceptedVisible = false
-    }
-
     function obstacleDistanceMeters() {
         if (!vehicle || !vehicle.objectAvoidance || !vehicle.objectAvoidance.available) {
             return NaN
@@ -148,6 +155,11 @@ Item {
         return minimum === Number.POSITIVE_INFINITY ? NaN : minimum
     }
 
+    function formatCoordinate(coordinate) {
+        var decimals = mapControl ? mapControl.gotoCoordinateDecimals : 6
+        return coordinate.latitude.toFixed(decimals) + ", " + coordinate.longitude.toFixed(decimals)
+    }
+
     function displayDistance(distance) {
         return isFinite(distance) ? Number(units.metersToAppSettingsHorizontalDistanceUnits(distance)).toFixed(0) + " " +
                                     units.appSettingsHorizontalDistanceUnitsString : "--"
@@ -159,11 +171,7 @@ Item {
     }
 
     function displayEta(seconds) {
-        if (!isFinite(seconds)) {
-            return "--:--"
-        }
-        var rounded = Math.ceil(seconds)
-        return Math.floor(rounded / 60) + ":" + (rounded % 60 < 10 ? "0" : "") + (rounded % 60)
+        return mapControl ? mapControl.gotoEtaText(seconds) : "--:--"
     }
 
     function captureLastKnownTelemetry() {
@@ -190,7 +198,8 @@ Item {
         anchors.right: parent.right
         height: toastSlot.height
         color: qgcPal.missionItemEditor
-        visible: !root.linkLost && (root.commandAcceptedVisible || root.arrived)
+        // The GoTo status message stays up for the whole GoTo; it is hidden only while the link is lost.
+        visible: !root.linkLost
         opacity: visible ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: 180 } }
@@ -328,7 +337,7 @@ Item {
             }
             QGCLabel {
                 Layout.fillWidth: true
-                text: root.targetValid ? root.targetCoordinate.latitude.toFixed(6) + ", " + root.targetCoordinate.longitude.toFixed(6) : "--"
+                text: root.targetValid ? root.formatCoordinate(root.targetCoordinate) : "--"
                 elide: Text.ElideRight
             }
             RowLayout {
@@ -406,7 +415,7 @@ Item {
             }
             QGCLabel {
                 Layout.fillWidth: true
-                text: root.targetValid ? root.targetCoordinate.latitude.toFixed(6) + ", " + root.targetCoordinate.longitude.toFixed(6) : "--"
+                text: root.targetValid ? root.formatCoordinate(root.targetCoordinate) : "--"
                 elide: Text.ElideRight
             }
             GridLayout {

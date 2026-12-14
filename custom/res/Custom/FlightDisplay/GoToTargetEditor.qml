@@ -85,11 +85,6 @@ Item {
     readonly property bool flightConditionsMet: gotoValidation ? gotoValidation.ok : false
     readonly property bool canExecute: coordinatesValid && flightConditionsMet
     readonly property string executionBlockReason: gotoValidation ? gotoValidation.reason : ""
-    readonly property real altitudeDifference: targetAltitudeMeters - currentAltitude
-    // The same configurable planning speeds used by Mission. This is an estimate, not measured progress.
-    readonly property real planningSpeed: Number(QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed.rawValue)
-    readonly property real verticalSpeed: Number((altitudeDifference >= 0 ? QGroundControl.settingsManager.appSettings.offlineEditingAscentSpeed : QGroundControl.settingsManager.appSettings.offlineEditingDescentSpeed).rawValue)
-    readonly property real etaSeconds: isFinite(distanceMeters) && isFinite(altitudeDifference) && planningSpeed > 0 && verticalSpeed > 0 ? distanceMeters / planningSpeed + Math.abs(altitudeDifference) / verticalSpeed : NaN
 
     QGCPalette { id: qgcPal; colorGroupEnabled: root.enabled }
 
@@ -109,8 +104,8 @@ Item {
     function updateCoordinateFields() {
         var coordinate = mapControl ? mapControl.gotoDraftCoordinate : null
         if (coordinate && coordinate.isValid) {
-            latitudeField.text = coordinate.latitude.toFixed(7)
-            longitudeField.text = coordinate.longitude.toFixed(7)
+            latitudeField.text = coordinate.latitude.toFixed(mapControl.gotoCoordinateDecimals)
+            longitudeField.text = coordinate.longitude.toFixed(mapControl.gotoCoordinateDecimals)
         }
     }
 
@@ -145,7 +140,8 @@ Item {
             minimumTargetAltitudeMeters: minimumAltitudeMeters,
             maximumTargetAltitudeMeters: maximumAltitudeMeters,
             homeAltitudeAMSL: homeAltitudeAMSL,
-            gotoSummary: qsTr("Go to location: %1 · ETA %2").arg(displayDistance(distanceMeters)).arg(displayEta(etaSeconds))
+            // Same ETA model as the GoTo progress panel.
+            gotoSummary: mapControl.gotoConfirmationSummary(distanceMeters, mapControl.gotoVerticalMeters(targetAltitudeMeters, altitudeMode))
         })
         mapControl.hideGotoTargetEditorForConfirmation()
     }
@@ -159,22 +155,6 @@ Item {
         } else if (coordinatesValid && executionBlockReason.length) {
             mapControl.showGotoRejection(executionBlockReason, mapControl.gotoBlockGuidance(executionBlockReason))
         }
-    }
-
-    function displayDistance(distance) {
-        if (!isFinite(distance)) {
-            return "--"
-        }
-        return distance >= 1000 ? (distance / 1000).toFixed(1) + " km" : distance.toFixed(0) + " m"
-    }
-
-    function displayEta(seconds) {
-        if (!isFinite(seconds) || seconds < 0) {
-            return "--"
-        }
-        var roundedSeconds = Math.round(seconds)
-        var remainingSeconds = (roundedSeconds % 60).toString()
-        return Math.floor(roundedSeconds / 60) + ":" + (remainingSeconds.length < 2 ? "0" : "") + remainingSeconds
     }
 
     onCurrentAltitudeChanged: initializeAltitude()
