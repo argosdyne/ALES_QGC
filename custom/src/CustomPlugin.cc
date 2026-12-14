@@ -20,6 +20,7 @@
 #include "CustomPlugin.h"
 
 #include "MultiVehicleManager.h"
+#include "Vehicle.h"
 #include "QGCApplication.h"
 #include "SettingsManager.h"
 #include "AppMessages.h"
@@ -152,6 +153,25 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
 
     qmlRegisterSingletonInstance<AVIATORInterface>("CustomQmlInterface", 1, 0, "AVIATORInterface", _aviatorInterface);
 }
+
+#if defined(Q_OS_ANDROID)
+// Bug #755: the AVIATOR controller beeps on its own RTL button and needs the drone's state to stop
+// (mode, armed). As in the Codev app (FlyDynamics3 v3.2.20), pass the autopilot's HEARTBEAT and
+// AUTOPILOT_VERSION on to the controller's serial port. The message is not changed or consumed.
+bool CustomPlugin::mavlinkMessage(Vehicle* vehicle, LinkInterface* link, mavlink_message_t message)
+{
+    Q_UNUSED(link);
+    if (_aviatorInterface && vehicle
+            && message.sysid == vehicle->id()
+            && message.compid == MAV_COMP_ID_AUTOPILOT1
+            && (message.msgid == MAVLINK_MSG_ID_HEARTBEAT || message.msgid == MAVLINK_MSG_ID_AUTOPILOT_VERSION)) {
+        uint8_t buf[MAVLINK_MAX_PACKET_LEN];
+        const int len = mavlink_msg_to_send_buffer(buf, &message);
+        emit _aviatorInterface->write(QByteArray(reinterpret_cast<const char*>(buf), len));
+    }
+    return true;
+}
+#endif
 
 void CustomPlugin::_handleRCChannelValues(const quint16* channels, int count)
 {    

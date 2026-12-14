@@ -97,6 +97,9 @@ public:
     bool                    adjustSettingMetaData           (const QString& settingsGroup, FactMetaData& metaData) final;
     void                    paletteOverride                 (QString colorName, QGCPalette::PaletteColorInfo_t& colorInfo) final;
     QQmlApplicationEngine*  createQmlApplicationEngine      (QObject* parent) final;
+#if defined(Q_OS_ANDROID)
+    bool                    mavlinkMessage                  (Vehicle* vehicle, LinkInterface* link, mavlink_message_t message) final;
+#endif
 
 
     Q_PROPERTY(CustomSettings* settings READ settings CONSTANT)
