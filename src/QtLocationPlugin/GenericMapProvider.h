@@ -10,6 +10,16 @@
 
 #include "MapProvider.h"
 
+class CopernicusSatelliteMapProvider : public MapProvider {
+    Q_OBJECT
+  public:
+    CopernicusSatelliteMapProvider(QObject* parent = nullptr)
+        : MapProvider(QStringLiteral("https://tiles.maps.eox.at/"), QStringLiteral("jpg"),
+                      AVERAGE_TILE_SIZE, QGeoMapType::SatelliteMapDay, parent) {}
+
+    QString _getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) override;
+};
+
 class JapanStdMapProvider : public MapProvider {
     Q_OBJECT
   public:

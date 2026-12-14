@@ -9,6 +9,13 @@
 #include "GenericMapProvider.h"
 #include "QGCApplication.h"
 #include "SettingsManager.h"
+#include <QUrl>
+
+QString CopernicusSatelliteMapProvider::_getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) {
+    Q_UNUSED(networkManager)
+    return QStringLiteral("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/%1/%2/%3.jpg")
+        .arg(zoom).arg(y).arg(x);
+}
 
 static const QString JapanStdMapUrl = QStringLiteral("https://cyberjapandata.gsi.go.jp/xyz/std/%1/%2/%3.png");
 
@@ -45,11 +52,15 @@ QString JapanReliefMapProvider::_getURL(const int x, const int y, const int zoom
     return JapanReliefMapUrl.arg(zoom).arg(x).arg(y);
 }
 
-static const QString LINZBasemapMapUrl = QStringLiteral("https://basemaps.linz.govt.nz/v1/tiles/aerial/EPSG:3857/%1/%2/%3.png?api=d01ev80nqcjxddfvc6amyvkk1ka");
+static const QString LINZBasemapMapUrl = QStringLiteral("https://basemaps.linz.govt.nz/v1/tiles/aerial/EPSG:3857/%1/%2/%3.png?api=%4");
 
 QString LINZBasemapMapProvider::_getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) {
     Q_UNUSED(networkManager)
-    return LINZBasemapMapUrl.arg(zoom).arg(x).arg(y);
+    const QString token = qgcApp()->toolbox()->settingsManager()->appSettings()->linzToken()->rawValue().toString().trimmed();
+    if (token.isEmpty()) {
+        return QString();
+    }
+    return LINZBasemapMapUrl.arg(zoom).arg(x).arg(y).arg(QString::fromLatin1(QUrl::toPercentEncoding(token)));
 }
 
 QString CustomURLMapProvider::_getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) {
@@ -58,22 +69,22 @@ QString CustomURLMapProvider::_getURL(const int x, const int y, const int zoom, 
     return url.replace("{x}",QString::number(x)).replace("{y}",QString::number(y)).replace(QRegExp("\\{(z|zoom)\\}"),QString::number(zoom));
 }
 
-static const QString StatkartMapUrl = QStringLiteral("http://opencache.statkart.no/gatekeeper/gk/gk.open_gmaps?layers=topo4&zoom=%1&x=%2&y=%3");
+static const QString StatkartMapUrl = QStringLiteral("https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/%1/%2/%3.png");
 
 QString StatkartMapProvider::_getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) {
     Q_UNUSED(networkManager)
-    return StatkartMapUrl.arg(zoom).arg(x).arg(y);
+    return StatkartMapUrl.arg(zoom).arg(y).arg(x);
 }
 
-static const QString StatkartBaseMapUrl = QStringLiteral("http://opencache.statkart.no/gatekeeper/gk/gk.open_gmaps?layers=norgeskart_bakgrunn&zoom=%1&x=%2&y=%3");
+static const QString StatkartBaseMapUrl = QStringLiteral("https://cache.kartverket.no/v1/wmts/1.0.0/topograatone/default/webmercator/%1/%2/%3.png");
 
 QString StatkartBaseMapProvider::_getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) {
     Q_UNUSED(networkManager)
-    return StatkartBaseMapUrl.arg(zoom).arg(x).arg(y);
+    return StatkartBaseMapUrl.arg(zoom).arg(y).arg(x);
 }
 
 
-static const QString EniroMapUrl = QStringLiteral("http://map.eniro.com/geowebcache/service/tms1.0.0/map/%1/%2/%3.png");
+static const QString EniroMapUrl = QStringLiteral("https://map.eniro.com/geowebcache/service/tms1.0.0/map/%1/%2/%3.png");
 
 QString EniroMapProvider::_getURL(const int x, const int y, const int zoom, QNetworkAccessManager* networkManager) {
     Q_UNUSED(networkManager)

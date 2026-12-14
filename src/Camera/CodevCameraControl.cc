@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QDateTime>
+#include <QTimeZone>
 #include <algorithm>
 #include <cmath>
 #include <algorithm>
@@ -106,6 +107,12 @@ static bool _isR3CameraModel(const QString& modelName)
 {
     return modelName.contains(QStringLiteral("R3"), Qt::CaseInsensitive)
             || modelName.contains(QStringLiteral("RHYTHM"), Qt::CaseInsensitive);
+}
+
+static bool _isSonyRlr1CameraModel(const QString& modelName)
+{
+    const QString model = modelName.trimmed();
+    return model.contains(QStringLiteral("LR1"), Qt::CaseInsensitive);
 }
 
 // Sony R1 / LR1 / IR1 (and similar) ride CodevCameraControl but have no optical zoom.
@@ -436,9 +443,12 @@ void CodevCameraControl::_sendR3TimeZone()
     }
 
     mavlink_param_ext_set_t param{};
-    // R3 already converts SYSTEM_TIME to its local time. Keep this parameter at
-    // UTC to prevent the local offset from being applied a second time.
-    const QByteArray timeZone = QByteArrayLiteral("UTC");
+    // SYSTEM_TIME is a UTC Unix timestamp; R3 uses TIME_ZONE for display.
+    const QByteArray timeZone = QTimeZone::systemTimeZoneId();
+    if (timeZone.isEmpty() || timeZone.size() > MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN) {
+        qWarning() << "Cannot send R3 system time zone:" << timeZone;
+        return;
+    }
     memcpy(param.param_value,
            timeZone.constData(),
            static_cast<size_t>(qMin(timeZone.size(), MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN)));
@@ -567,7 +577,9 @@ void CodevCameraControl::_sendR3TimeSync()
 
     mavlink_system_time_t systemTime{};
     systemTime.time_unix_usec = static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * 1000ULL;
-    systemTime.time_boot_ms = static_cast<uint32_t>(QGC::groundTimeMilliseconds() & 0xFFFFFFFF);
+    // This message uses the FC identity for R3 compatibility, but QGC does not
+    // know the FC's boot time. Do not advertise the Unix clock as its uptime.
+    systemTime.time_boot_ms = 0;
 
     mavlink_message_t timeMsg;
     mavlink_msg_system_time_encode_chan(kR3TimeSyncSourceSystem,
@@ -1536,6 +1548,8 @@ void CodevCameraControl::_parametersReady()
     if(fact) {
         if (_isR3CameraModel(modelName())) {
             QTimer::singleShot(1000, this, &CodevCameraControl::_startR3TimeSync);
+        } else if (_isSonyRlr1CameraModel(modelName())) {
+            fact->forceSetRawValue(QVariant(QByteArrayLiteral("UTC")));
         } else {
             fact->forceSetRawValue(QVariant(QTimeZone::systemTimeZoneId()));
         }
