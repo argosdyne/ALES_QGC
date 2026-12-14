@@ -9,6 +9,7 @@
 
 #include <inttypes.h>
 #include <iostream>
+#include <iterator>
 
 #include <QDebug>
 #include <QTime>
@@ -149,7 +150,7 @@ void MAVLinkProtocol::resetMetadataForLink(LinkInterface *link)
     totalLossCounter[channel]    = 0;
     runningLossPercent[channel]  = 0.0f;
     for (auto it = _lossStreams.begin(); it != _lossStreams.end(); ) {
-        it = (static_cast<int>(it.key() >> 16) == channel) ? _lossStreams.erase(it) : it + 1;
+        it = (static_cast<int>(it.key() >> 16) == channel) ? _lossStreams.erase(it) : std::next(it);
     }
     link->setDecodedFirstMavlinkPacket(false);
 }
