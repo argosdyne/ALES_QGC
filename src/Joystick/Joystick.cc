@@ -509,6 +509,24 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
         settings.setValue(photoRecordFixedKey, true);
     }
 
+    // C3 (bug #9570, user 2026-12-14): older builds stored plain "Gimbal Center" on the C3 key, so the 3 s hold
+    // (gimbal down) never worked on a device that already had a button setup. Changed once per install to
+    // "Gimbal Center / Down (hold 3 s)", only if the key still holds that old value (any other user choice is kept),
+    // and only on a positively identified EasyGripper.
+    static const QString gimbalDownFixedKey = QStringLiteral("EasyGripperGimbalDownFixed");
+    if (layout.identified && !settings.value(gimbalDownFixedKey, false).toBool()) {
+        AssignedButtonAction* gimbalKey = _validButton(layout.buttonGimbal) ? _buttonActionArray[layout.buttonGimbal] : nullptr;
+        if (buttonsStored && gimbalKey && gimbalKey->action == QString(_buttonActionGimbalCenter)) {
+            gimbalKey->action = QString(_buttonActionGimbalCenterDown);
+            gimbalKey->repeat = false;
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper C3 changed from Gimbal Center to Gimbal Center / Down" << _name
+                                << layout.buttonGimbal;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(gimbalDownFixedKey, true);
+    }
+
     // Jog dials -> gimbal buttons (adb tuning T8, 2026-12-07): each dial also drives two axis virtual buttons
     // (negative / positive direction). Gimbal Up / Down / Right / Left on them is the path that moves the R3
     // (QGCCameraManager -> CodevCameraControl, moves while held, stops on release); the dial axes reach only
