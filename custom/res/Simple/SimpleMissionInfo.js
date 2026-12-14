@@ -399,3 +399,74 @@ function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
     if (rallyError) return rallySkipped ? "skipped" : "rally"
     return ""
 }
+
+// Round 10 item 48: the first leg of `path` (coordinates, flown in order) that breaks the plan's own fence, or null.
+// Exclusion areas: the leg must stay out of each. Inclusion areas: the leg must be inside EVERY one (ArduPilot,
+// AC_PolyFence: the company firmware ignores the MAVLink inclusion group, param2; review of item 48). An area with a height band
+// (altitudeBandEnabled) applies only within its heights, which a leg's height here does not tell reliably: such an
+// area gives an "uncertain" result (a caution), never a hard one (review of item 48).
+// polys: [{ inclusion, altitudeBandEnabled, path: [coord] }],
+// circles: [{ inclusion, altitudeBandEnabled, center: coord, radius: { rawValue } }].
+// Result: { leg: index of the leg (its first point; a one-point path = 0), inclusion: the broken area's kind,
+// uncertain: only banded areas are broken }. Flat local metres around the path's first point (areas of a few km).
+function fenceBreach(path, polys, circles) {
+    if (!path || path.length === 0) return null
+    var lat0 = path[0].latitude, k = Math.cos(lat0 * Math.PI / 180) * 111320
+    function xy(c) { return { x: (c.longitude - path[0].longitude) * k, y: (c.latitude - lat0) * 110540 } }
+    function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x) }
+    function segsCross(a, b, c, d) {
+        var d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d)
+        return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))
+    }
+    function inside(p, poly) {
+        var r = false
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            var a = poly[i], b = poly[j]
+            if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) r = !r
+        }
+        return r
+    }
+    function crossesEdge(a, b, poly) {
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) if (segsCross(a, b, poly[j], poly[i])) return true
+        return false
+    }
+    function segDist(p, a, b) {
+        var dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy
+        var t = l > 0 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0
+        var ex = a.x + t * dx - p.x, ey = a.y + t * dy - p.y
+        return Math.sqrt(ex * ex + ey * ey)
+    }
+    function hypot(a, b) { return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) }
+    // areas: { inclusion, banded, polygon points or circle }; hits(): the leg is not wholly inside (inclusion) / touches it (exclusion)
+    var A = [], i, j
+    for (i = 0; polys && i < polys.length; i++) {
+        var pp = polys[i].path, pts = []
+        for (j = 0; pp && j < pp.length; j++) pts.push(xy(pp[j]))
+        if (pts.length < 3) continue
+        A.push({ inclusion: !!polys[i].inclusion, banded: !!polys[i].altitudeBandEnabled, pts: pts, poly: true })
+    }
+    for (i = 0; circles && i < circles.length; i++) {
+        var c = circles[i], r = c.radius ? Number(c.radius.rawValue) : NaN
+        if (!c.center || !isFinite(r) || r <= 0) continue
+        A.push({ inclusion: !!c.inclusion, banded: !!c.altitudeBandEnabled, c: xy(c.center), r: r })
+    }
+    if (A.length === 0) return null
+    function hits(z, a, b) {
+        if (z.poly) return z.inclusion ? (!inside(a, z.pts) || !inside(b, z.pts) || crossesEdge(a, b, z.pts))
+                                       : (inside(a, z.pts) || inside(b, z.pts) || crossesEdge(a, b, z.pts))
+        return z.inclusion ? (hypot(a, z.c) > z.r || hypot(b, z.c) > z.r) : segDist(z.c, a, b) < z.r
+    }
+    var P = []
+    for (i = 0; i < path.length; i++) P.push(xy(path[i]))
+    var soft = null
+    for (var s = 0; s < Math.max(1, P.length - 1); s++) {
+        var a = P[s], b = P.length > 1 ? P[s + 1] : a
+        for (i = 0; i < A.length; i++) {
+            var z = A[i]
+            if (!hits(z, a, b)) continue
+            if (!z.banded) return { leg: s, inclusion: z.inclusion, uncertain: false }
+            if (!soft) soft = { leg: s, inclusion: z.inclusion, uncertain: true }
+        }
+    }
+    return soft
+}

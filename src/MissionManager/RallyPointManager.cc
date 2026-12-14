@@ -18,7 +18,7 @@ RallyPointManager::RallyPointManager(Vehicle* vehicle)
 {
     connect(this, &PlanManager::inProgressChanged,          this, &RallyPointManager::inProgressChanged);
     connect(this, &PlanManager::error,                      this, &RallyPointManager::error);
-    connect(this, &PlanManager::removeAllComplete,          this, &RallyPointManager::removeAllComplete);
+    connect(this, &PlanManager::removeAllComplete,          this, &RallyPointManager::_removeAllComplete);
     connect(this, &PlanManager::sendComplete,               this, &RallyPointManager::_sendComplete);
     connect(this, &PlanManager::newMissionItemsAvailable,   this, &RallyPointManager::_planManagerLoadComplete);
 }
@@ -65,8 +65,17 @@ void RallyPointManager::sendToVehicle(const QList<QGeoCoordinate>& rgPoints)
 
 void RallyPointManager::removeAll(void)
 {
-    _rgPoints.clear();
+    // AQGC: the app's copy is cleared when the vehicle confirms (_removeAllComplete), not before
     PlanManager::removeAll();
+}
+
+void RallyPointManager::_removeAllComplete(bool error)
+{
+    // a failed clear keeps the copy, marked not confirmed (PlanManager::copyNotConfirmed)
+    if (!error) {
+        _rgPoints.clear();
+    }
+    emit removeAllComplete(error);
 }
 
 bool RallyPointManager::supported(void) const
@@ -76,9 +85,14 @@ bool RallyPointManager::supported(void) const
 
 void RallyPointManager::_planManagerLoadComplete(bool removeAllRequested)
 {
-    _rgPoints.clear();
-
     Q_UNUSED(removeAllRequested);
+
+    // AQGC (item 45): a failed read is not an empty list: keep the last known copy
+    if (!lastReadSucceeded()) {
+        emit loadComplete();
+        return;
+    }
+    _rgPoints.clear();
 
     const QList<MissionItem*>& rallyItems = missionItems();
 
@@ -101,9 +115,9 @@ void RallyPointManager::_planManagerLoadComplete(bool removeAllRequested)
 
 void RallyPointManager::_sendComplete(bool error)
 {
-    if (error) {
-        _rgPoints.clear();
-    } else {
+    // AQGC (round 10 item 45): a failed upload keeps the copy, marked not confirmed (PlanManager::copyNotConfirmed):
+    // ArduPilot writes rally points one by one, so the vehicle may hold the old list, the new one or a mix of both
+    if (!error) {
         _rgPoints = _rgSendPoints;
     }
     _rgSendPoints.clear();

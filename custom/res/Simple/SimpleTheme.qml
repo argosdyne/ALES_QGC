@@ -71,13 +71,22 @@ QtObject {
     // Units on the plan screens (Tuleap bug #22586: heights and distances were always shown in metres). Values stay in
     // metres; these convert for display and back from a stepper. The unit system is set in Settings › General (it
     // applies after a restart, like every QGC unit).
+    // Round 10 backlog (units): the core unit strings (QmlUnitsConversion ...UnitsString) are CONSTANT, so a binding keeps
+    // the unit of the moment it was made, while the core conversions read the setting at every call. Changed at run
+    // time (Settings › General), S38 / S36 showed "m" steps and presets but converted feet: the "120 m" preset sent
+    // 36.6 m. Unit, text and conversion here all follow the unit setting itself (1 = metres, 0 = feet), so bindings that
+    // call these functions update together; values stay in metres.
     readonly property var _uc: QGroundControl.unitsConversion
-    function vUnit()   { return _uc.appSettingsVerticalDistanceUnitsString }
-    function hUnit()   { return _uc.appSettingsHorizontalDistanceUnitsString }
-    function toV(m)    { return Number(_uc.metersToAppSettingsVerticalDistanceUnits(m)) }
-    function fromV(d)  { return Number(_uc.appSettingsVerticalDistanceUnitsToMeters(d)) }
-    function toH(m)    { return Number(_uc.metersToAppSettingsHorizontalDistanceUnits(m)) }
-    function fromH(d)  { return Number(_uc.appSettingsHorizontalDistanceUnitsToMeters(d)) }
+    readonly property var _us: QGroundControl.settingsManager ? QGroundControl.settingsManager.unitsSettings : null
+    readonly property bool vMetric: !_us || Number(_us.verticalDistanceUnits.rawValue) === 1
+    readonly property bool hMetric: !_us || Number(_us.horizontalDistanceUnits.rawValue) === 1
+    readonly property real _ft: 0.3048
+    function vUnit()   { return vMetric ? "m" : "ft" }
+    function hUnit()   { return hMetric ? "m" : "ft" }
+    function toV(m)    { return vMetric ? Number(m) : Number(m) / _ft }
+    function fromV(d)  { return vMetric ? Number(d) : Number(d) * _ft }
+    function toH(m)    { return hMetric ? Number(m) : Number(m) / _ft }
+    function fromH(d)  { return hMetric ? Number(d) : Number(d) * _ft }
     // whole numbers with the unit, "—" for no value
     function vText(m)  { return isFinite(m) ? Math.round(toV(m)) + " " + vUnit() : "—" }
     function hText(m)  { return isFinite(m) ? Math.round(toH(m)) + " " + hUnit() : "—" }

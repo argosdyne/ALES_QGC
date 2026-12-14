@@ -28,6 +28,11 @@ Flickable {
     property int  spinning: -1          // motor index being tested
     property int  queue: -1             // next motor in "test all"
     readonly property string letters: "ABCDEFGH"
+    // a test running (one motor or "test all"): the root holds the message list back (review 2026-12-10)
+    readonly property bool _testing: spinning >= 0 || queue >= 0
+    function _tellRoot(on) { if (typeof simpleRoot !== "undefined" && simpleRoot) simpleRoot.motorTestRunning = on }
+    on_TestingChanged: _tellRoot(_testing)
+    Component.onDestruction: _tellRoot(false)
     // a test arms the drone for a moment: the next motor of "test all" may start while it still reports armed
     // A refused start ends "test all": a queue left behind would spin the next motors after any later single test
     // (code review round 4, cut finding: the queue advanced before spin() was known to start)

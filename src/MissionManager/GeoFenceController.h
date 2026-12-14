@@ -54,6 +54,8 @@ public:
     Q_PROPERTY(bool                 fenceLoaded             READ fenceLoaded                                       NOTIFY fenceLoadedChanged)
     Q_PROPERTY(bool                 fenceActive             READ fenceActive                                       NOTIFY fenceActiveChanged)
     Q_PROPERTY(bool                 fenceParamsMissing      READ fenceParamsMissing                                NOTIFY fenceParamsMissingChanged)
+    /// AQGC: the last fence upload / clear to the vehicle failed: the app's copy is not confirmed (PlanManager)
+    Q_PROPERTY(bool                 copyNotConfirmed        READ copyNotConfirmed                                  NOTIFY copyNotConfirmedChanged)
 
     /// Add a new inclusion polygon to the fence
     ///     @param topLeft: Top left coordinate or map viewport
@@ -80,6 +82,9 @@ public:
     Q_INVOKABLE bool lastLoadSucceeded(void) const;
     /// AQGC Simple UI: number of drone reads that ended (PlanManager::readSerial)
     Q_INVOKABLE int lastLoadSerial(void) const;
+    bool copyNotConfirmed(void) const;
+    /// AQGC: S121 "Read again": read the vehicle's list for the Fly view only (PlanManager::loadFromVehicleFlyViewOnly)
+    Q_INVOKABLE void readVehicleCopy(void);
 
     /// Returns an empty string when a GoTo target is permitted by the active fence.
     /// A non-empty result is a user-facing reason why it must be blocked.
@@ -134,6 +139,7 @@ public:
     bool fenceParamsMissing     (void) const { return _fenceParamsMissing; }
 
 signals:
+    void copyNotConfirmedChanged        (bool notConfirmed);
     void breachReturnPointChanged       (QGeoCoordinate breachReturnPoint);
     void editorQmlChanged               (QString editorQml);
     void loadComplete                   (void);

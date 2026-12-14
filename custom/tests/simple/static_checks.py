@@ -336,6 +336,24 @@ def check_platform_types():
             fail('platform', '%s names desktop-only type %s: Android cannot compile the file (move it to a wrapper '
                  'loaded with Loader.setSource, see SimpleFirmwareController.qml)' % (os.path.basename(f), m.group(1)))
 
+# QML features newer than the file's "import QtQuick 2.x": the engine refuses the whole file at run time (2026-12-10:
+# Binding.restoreMode under QtQuick 2.12 kept SimpleFlyOverlay from loading; unit tests do not load that file).
+# (property revisions only: language features such as inline components work with any import version in Qt 5.15)
+QML_MIN_MINOR = [(re.compile(r'\brestoreMode\s*:'), 14, 'Binding.restoreMode')]
+
+def check_qml_import_versions():
+    for f in sorted(glob.glob(os.path.join(SIMPLE, '*.qml'))):
+        text = open(f, encoding='utf-8').read()
+        m = re.search(r'^import\s+QtQuick\s+2\.(\d+)', text, re.M)
+        if not m:
+            continue
+        minor = int(m.group(1))
+        code = re.sub(r'//[^\n]*|/\*.*?\*/', '', text, flags=re.S)
+        for rx, need, name in QML_MIN_MINOR:
+            if minor < need and rx.search(code):
+                fail('qml', '%s uses %s, which needs QtQuick 2.%d (file imports 2.%d): the file fails to load'
+                     % (os.path.basename(f), name, need, minor))
+
 # ---------------------------------------------------------------- safety patterns (code review round 5, 2026-12-06)
 # Each rule stands for a class of defects the reviews found more than once; the rule makes the whole class fail here,
 # not only the line a review reported (custom/docs/REVIEW-defect-classes.md).
@@ -457,6 +475,24 @@ def check_safety_patterns():
                 fail('safety', '%s creates a FactPanelController outside a Loader that is built again for another '
                      'active drone (use SFactLoader)' % name)
 
+def check_mount_control_yaw():
+    """#17595 / round 10 backlog item 18: on ArduPilot a DO_MOUNT_CONTROL that the FC handles itself (no route to the
+    gimbal component) turns the whole vehicle to param3 when the mount has no yaw axis (Guided, Auto, RTL). A function
+    of CodevCameraControl that sends DO_MOUNT_CONTROL must, on ArduPilot, either try the gimbal manager first for
+    every firmware (_sendGimbalManagerPitchYaw returns true for a mount without a pan axis) or not send at all."""
+    path = os.path.join(ROOT, 'src', 'Camera', 'CodevCameraControl.cc')
+    code = open(path, encoding='utf-8').read()
+    for m in re.finditer(r'^[^\s/][^\n]*CodevCameraControl::(\w+)\([^)]*\)[^\n{]*\n\{(.*?)\n\}\n', code, flags=re.M | re.S):
+        fn, body = m.group(1), m.group(2)
+        if not re.search(r'sendMavCommandWithTarget\(\s*MAV_CMD_DO_MOUNT_CONTROL', body):
+            continue
+        guarded_all = re.search(r'if\s*\(\s*_sendGimbalManagerPitchYaw\(', body)
+        apm_never = re.search(r'if\s*\(\s*!\s*_vehicle->px4Firmware\(\)\s*\)\s*\{[^}]*return;', body)
+        if not (guarded_all or apm_never):
+            fail('safety', 'CodevCameraControl::%s sends DO_MOUNT_CONTROL on ArduPilot without the no-pan-mount guard '
+                 '(#17595: the FC turns the vehicle to param3)' % fn)
+
+
 # Drone actions every pilot needs: each must still be called from a Simple page (class 16, round 6 #9: the parachute
 # deploy went with the classic toolbar and nothing called Vehicle.deployParachute any more)
 MUST_REACH = ['deployParachute', 'actionEmergencyStop', 'actionRTL', 'actionLand', 'actionPause', 'actionTakeoff',
@@ -482,8 +518,10 @@ def check_android_backup():
 def main():
     all_ts = {lang_of(p): check_translations(p) for p in TS_FILES}
     check_platform_types()
+    check_qml_import_versions()
     check_safety_patterns()
     check_must_reach()
+    check_mount_control_yaw()
     check_android_backup()
     aliases = check_resources()
     check_licenses(aliases)

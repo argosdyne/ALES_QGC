@@ -45,7 +45,11 @@ Status colours only on chips / icons / backgrounds, text uses `text/link` or `te
 
 ## Behaviour (decided here; confirm with the user only if something cannot be built this way)
 
-1. **One app key** (32 random bytes from `QRandomGenerator::system()`), shared by all drones paired with this app.
+1. **One key per drone** (changed 2026-12-11, code review 10 #26, user option (나)): 32 random bytes from
+   `QRandomGenerator::system()` for each paired drone, kept with the drone's board id hash (AUTOPILOT_VERSION uid2).
+   A signed packet tells which drone sent it by the key that matches; a per-drone key used by another board is refused.
+   The old single app key is kept as a shared key until each drone is paired again. (Before: **one app key**, shared by
+   all drones paired with this app.)
    Show only a fingerprint: first 4 + last 4 hex of SHA-256(key), e.g. `4F2A…9C1D`, and the date it was set.
    Never show, log or export the key itself.
 2. **Pairing only over USB** (a `SerialLink` on a USB port), drone disarmed. Over the radio the key would travel in clear,
@@ -54,6 +58,10 @@ Status colours only on chips / icons / backgrounds, text uses `text/link` or `te
    `initial_timestamp` = now in MAVLink signing units (10 µs since 2015-01-01 00:00 UTC). Then turn signing on for
    every open channel. Confirm success by receiving signed messages from that vehicle within a few seconds; otherwise show
    the S66 row in orange "Drone did not accept the key".
+   Code review 10 #27 (2026-12-11): a serial port counts as USB only when its VID / PID equal the ids the FC reports in
+   AUTOPILOT_VERSION (QGC's "Pixhawk" class also takes the generic STM32 0483:5740 of USB radios such as mLRS). TCP to
+   127.0.0.1 (SITL) only in a debug build or with Settings › Developer tools on. SETUP_SIGNING is never written to the
+   .tlog (`MAVLinkSigning::withoutSetupSigning`).
 3. **Remove key**: send `SETUP_SIGNING` with an all-zero key and timestamp 0 (ArduPilot disables signing), then delete the
    local key. Also over USB only. "Delete my data › Accounts and keys" (S67) deletes the local key only and warns.
 4. **Outgoing**: when a key exists, every channel signs outgoing MAVLink 2 packets
@@ -65,6 +73,14 @@ Status colours only on chips / icons / backgrounds, text uses `text/link` or `te
      (`accept_unsigned_callback` returns false) except `RADIO_STATUS` (109) and `RADIO` (166), which radios insert unsigned
      → state **Protected**.
    - Bad signature / bad timestamp (`mavlink_signing_t.last_status`) → state **Key mismatch** (red), keep rejecting.
+   - Replays (changed 2026-12-11, code review 10 #10): our own check, not the library's (its 1-minute rule for a new
+     stream compares with this tablet's clock and dropped a drone without GPS time). A signed packet whose timestamp does
+     not grow on its stream (key, system, component, drone link id) is dropped, on every app link. A new stream is taken
+     at any age, except for a per-drone key: more than 60 s older than the newest timestamp seen on that drone link id
+     (saved in `MAVLinkSigning/drones/<n>/newest`, at most every 30 s and at exit) = a recording. The drone saves its
+     clock every 30 s and starts 60 s ahead of it, so it never comes back behind. The old shared key (several drones)
+     only has the per-stream check; its streams of a system start again when the Vehicle is gone (`forgetSystem`).
+     A dropped replay still makes an unsigned link sign with that key (a drone clock behind moves up from our packets).
 6. Status is per link; the UI shows the active vehicle's primary link. Fly screen: the link chip gets an orange dot when
    the link is not protected **and** a key exists (paired fleet, wrong/unpaired drone). Without any key: no fly-screen
    warning, only S66 / S27 say "Not protected" (do not alarm users who never paired).

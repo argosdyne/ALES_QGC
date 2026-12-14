@@ -90,6 +90,8 @@ void RallyPointController::_managerVehicleChanged(Vehicle* managerVehicle)
     connect(_rallyPointManager, &RallyPointManager::sendComplete,       this, &RallyPointController::_managerSendComplete);
     connect(_rallyPointManager, &RallyPointManager::removeAllComplete,  this, &RallyPointController::_managerRemoveAllComplete);
     connect(_rallyPointManager, &RallyPointManager::inProgressChanged,  this, &RallyPointController::syncInProgressChanged);
+    connect(_rallyPointManager, &RallyPointManager::copyNotConfirmedChanged, this, &RallyPointController::copyNotConfirmedChanged);
+    emit copyNotConfirmedChanged(copyNotConfirmed());
 
     //-- RallyPointController::supported() tests both the capability bit AND the protocol version.
     connect(_managerVehicle,    &Vehicle::capabilityBitsChanged,        this, &RallyPointController::supportedChanged);
@@ -227,8 +229,9 @@ void RallyPointController::_managerLoadComplete(void)
     // Fly view always reloads on _loadComplete
     // Plan view only reloads if:
     //  - Load was specifically requested
-    //  - There is no current Plan
-    if (_flyView || _itemsRequested || isEmpty()) {
+    //  - There is no current Plan (AQGC: not on a Fly-view-only read, S121 "Read again": an empty Plan view list may be
+    //    a file's or the pilot's deletion)
+    if (_flyView || _itemsRequested || (isEmpty() && !_rallyPointManager->flyViewOnlyRead())) {
         _points.clearAndDeleteContents();
         QObjectList pointList;
         for (int i=0; i<_rallyPointManager->points().count(); i++) {
@@ -252,7 +255,9 @@ void RallyPointController::_managerSendComplete(bool error)
         }
     }
     // Fly view always reloads after send
-    if (!error && _flyView) {
+    // AQGC (change review 2026-12-13): after a failed send too: the manager keeps the last confirmed copy, and the Fly
+    // view (map, Go here way check) must show it, not the list that was refused (S32 edits the Fly view list)
+    if (_flyView) {
         showPlanFromManagerVehicle();
     }
 }
@@ -366,6 +371,18 @@ bool RallyPointController::isEmpty(void) const
 bool RallyPointController::lastLoadSucceeded(void) const
 {
     return _rallyPointManager && _rallyPointManager->lastReadSucceeded();
+}
+
+void RallyPointController::readVehicleCopy(void)
+{
+    if (_rallyPointManager) {
+        _rallyPointManager->loadFromVehicleFlyViewOnly();
+    }
+}
+
+bool RallyPointController::copyNotConfirmed(void) const
+{
+    return _rallyPointManager && _rallyPointManager->copyNotConfirmed();
 }
 
 int RallyPointController::lastLoadSerial(void) const

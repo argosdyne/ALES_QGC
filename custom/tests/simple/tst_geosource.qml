@@ -20,6 +20,10 @@ Item {
         property var  managerVehicle: vehicle
         property var  geoFenceController: fence
         property var  rallyPointController: rally
+        property bool fenceSkipped: false   // the part was not sent at all (refused mission, busy manager)
+        property bool rallySkipped: false
+        function lastSendFenceSkipped() { return fenceSkipped }
+        function lastSendRallySkipped() { return rallySkipped }
         signal sendPlanComplete(bool missionError, bool fenceError, bool rallyError)
         // core (Simple mode): a refused send sets every controller dirty again, then says the plan was not sent
         function failSend() { gs.noteSend(); fence.dirty = true; rally.dirty = true; sendPlanComplete(true, false, false) }
@@ -38,6 +42,7 @@ Item {
             fence.isEmpty = true; rally.isEmpty = true
             fence.dirty = false; rally.dirty = false
             gs.geoSource = ""
+            plan.fenceSkipped = false; plan.rallySkipped = false
             plan.managerVehicleChanged()
             wait(0)
         }
@@ -238,6 +243,27 @@ Item {
             ownSend(true, false, false)   // fence and rally through, the mission refused
             wait(0)
             compare(gs.geoState, "drone")
+        }
+        // round 10 item 49: a refused mission stops the chain; the fence and rally points are not sent (skipped), so the
+        // drone keeps its own lists: their state stays "the drone's", not "not known"
+        function test_refusedMissionKeepsDronesLists() {
+            connectRead(true, true)
+            plan.fenceSkipped = true; plan.rallySkipped = true
+            ownSend(true, true, true)
+            wait(0); wait(0)
+            compare(gs.fenceRead, "ok")
+            compare(gs.rallyRead, "ok")
+            verify(gs.rallyFromDrone)
+            fence.dirty = false; rally.dirty = false
+        }
+        // review of item 49: a part skipped for a busy manager (mission sent) is another transfer's: not known
+        function test_busySkipIsUnsent() {
+            connectRead(true, true)
+            plan.fenceSkipped = true
+            ownSend(false, true, false)
+            wait(0); wait(0)
+            compare(gs.fenceRead, "unsent")
+            compare(gs.rallyRead, "ok")
         }
         function test_rallySendErrorIsUnsent() {
             connectRead(true, true)

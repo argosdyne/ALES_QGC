@@ -1,6 +1,6 @@
 # 작업 인계 (handoff) — AQGC Simple UI
 
-다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-09 기준**입니다(남은 일은 3장 0-0 → 0-a 순서로 최신)(2장 맨 위가 최신 세션).
+다른 PC에서 이어서 작업하기 위한 현황 정리입니다. **2026-12-12 기준**입니다(최신 상태는 맨 끝 "2026-12-11 evening" 절, 그 앞은 3장 0-0 → 0-a)(2장 맨 위가 최신 세션).
 작업 규칙과 결정 사항의 원본은 `CLAUDE.md`, 고급 모드 개편 기록은 `custom/docs/TASK-advanced-mode-redesign.md`,
 화면별 파일 목록은 `custom/res/Simple/README.md`입니다. 이 문서는 그 위에 "지금 어디까지 왔고 무엇이 남았는지"만 적습니다.
 
@@ -199,18 +199,186 @@
 
 ## 3. 남은 일
 
-**0-0. 현재 상태 (2026-12-09 기준) — 여기부터 시작**
+**0-0. 현재 상태 (2026-12-10 기준) — 여기부터 시작**
+
+> 2026-12-10 확인: `ec04c0a3f`까지 모두 push됨. 아래 항목의 "로컬, push 전"은 작성 당시 상태입니다.
+
+> **2026-12-10 밤 (최신): round 10 백로그 일부 수정, 커밋 8개 `07c5e9619`..`e61ab8efd`(로컬, push 전).**
+> - #37 Go here 늦은 ACK(사용자 (나)안): 대체된 명령의 ACK는 버림, 새 명령에 넘기지 않음(F5 빌리기 삭제). 새 Go here가 자기 응답이 없으면 "응답 없음"(주황). Core 커밋.
+> - #29 S120 낙하산: 카드가 보이는 동안 2 s마다 CHUTE_ENABLED를 드론에서 다시 읽음(RC 스위치 RCx_OPTION 21은 드론 메모리만 바꿈). tst_parachute.
+> - #30 게임패드 분리: core `JoystickConfigController` 보정 종료 + null 검사(Core 커밋), S95 시트 닫힘.
+> - #33 RTK 끄기: 상태와 관계없이 항상 logOut(재시도 타이머 정지).
+> - #36 메시지 목록: 열린 비행 시트(RTL·착륙·테더·비상 정지)나 센서 보정 중에는 대기, 끝나면 열림(안내 문구 7개 언어).
+>   core `abortCalibration`은 가속도계 보정도 멈춤(Core 커밋).
+> - 단위(SW-1/ST-1): 실행 중 단위 변경 뒤 S38 "120 m" 프리셋이 36.6 m로 가던 것 → SimpleTheme `vMetric`/`hMetric`가 단위 설정을 직접 따름,
+>   S38·S36과 같은 클래스 표시(Go here 카드, 탭 메뉴, 지도 축척·구역 높이, 홈 거부 문구, 구역 거리, 저장된 미션)도 SimpleTheme 사용. tst_gohere.
+> - 확인: tests.bat 410/410(새 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0, 설정 ini 복원(해시 일치).
+>   **미확인:** S95 게임패드 분리(UI 드라이버로 장치 페이지 스크롤 불가 — `ui.ps1 wheel` 추가했지만 스크롤 안 됨), RTK 재시도 중 끄기, 메시지 대기, 가속도계 중단, 낙하산 RC 스위치(SITL),
+>   늦은 ACK(SITL에서 ACK 유실 재현 도구 없음).
+> - 남은 결정: #0 S118 비상 정지 재전송·결과 표시(방향 제안함, 사용자 답 대기).
+> - **리뷰 23 `/code-review high 9f1a4acbe..HEAD` = important 3 → 모두 수정(사용자), 커밋 2개 `745ffbd76`, `b21d63cac`(로컬, push 전).**
+>   #1 낙하산 다시 읽기 2 s가 ParameterManager 공유 3 s 타임아웃을 계속 재시작 → 5 s 간격, 쓰기 대기(pendingWrites) 중에는 읽지 않음.
+>   #2 대기 메시지가 화면 이동·보정 끝에 비행 화면으로 강제 이동 → 비행 화면에서 막는 것이 없을 때만 열림, 화면은 바꾸지 않음.
+>   #3 S81 스틱 보정·S83 ESC 보정·모터 시험 중에도 대기(`radioCalRunning` / `motorTestRunning` / `escCalSheetRunning`). 안내 문구 수정(7개 언어).
+>   확인: tests.bat 410/410(낙하산 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드 OK, 앱 시작 `qrc:/simple` 경고 0, ini 복원.
+>   사고 기록: S81에 `Component.onDestruction`을 두 번 써서 첫 빌드가 QML 컴파일 오류(tests.bat도 실패) → 합쳐서 해결.
+>   다음: 변경분 리뷰 `/code-review high 1de8ebd04..HEAD`.
+> - **리뷰 24 `/code-review high 1de8ebd04..HEAD` (2026-12-10, `ab0084965`까지 push됨) = important 1 → 수정 전, 사용자 결정 대기.**
+>   `SParachuteCard.qml:35`: 쓰기 대기(pendingWrites) 중 건너뛰기 때문에 응답 없는 쓰기 하나가 재시도(3 s × 5)하는 동안
+>   다시 읽기가 최대 ~18 s(+ 5 s) 멈춤 → RC 스위치로 켠 낙하산의 펼치기 버튼이 S118에 늦게 나옴.
+>   제안(답 대기): 건너뛰기를 없애고 5 s 간격만 유지(3 s 타임아웃은 매 주기 끝나므로 재시도는 계속됨, 간격만 최대 5 s) + pendingWrites가 false가 되면 바로 한 번 읽기.
+>   그 밖에 대기: #0 S118 비상 정지 재전송·결과 표시(방향 제안함). 다음 시작: 위 두 결정 → 수정 → 변경분 리뷰.
+> - **2026-12-11: 리뷰 24 수정 `0111fe84e`(로컬, push 전, 사용자 선택 = 제안대로).** 쓰기 대기 중에도 5 s 다시 읽기 계속, 쓰기가 끝나면 즉시 1회.
+>   확인: tests.bat 410/410(새 시험 수정 전 실패 확인), 정적 검사 0, Release 빌드 OK. 앱 실행·SITL 확인 안 함.
+> - **#0 S118 비상 정지 (round 10 backlog #0, 2026-12-11 구체안 제시, 사용자 답 대기).** 지금: S118·S78·S119 조합은 21196 한 번(재시도 없음, core
+>   `_sendMavCommandShouldRetry`), S118은 바로 닫히고 "sent — motors stop" 토스트, S119·조이스틱 버튼은 보내기 전 토스트, 조이스틱 버튼은
+>   ArduPilot 비행 중 aux 31 high(armed 유지). 응답 없으면 5 s 뒤 "Vehicle did not respond" 창. 제안: 시트 유지 "모터 정지 중…", core 재시도
+>   1 s × 최대 5 s(비상 정지만, Core 커밋), 결과 = disarm 보임 → 멈춤 / ACK 거부 → 빨강 / 5 s 응답 없음 → 빨강 "다시 누르세요"(창 대신),
+>   네 경로 같은 규칙(aux 31은 ACK 수락 = 성공), 새 문구 8개 언어. 결정: 재전송 여부·간격, 범위(S118만 / 네 곳), aux 31 성공 기준.
+> - **#0 수정 (2026-12-11, 사용자: 1 s 간격 최대 5 s, 네 곳 모두).** Core `Vehicle.emergencyStopState`(0 없음, 1 보냄, 2 멈춤, 3 거부,
+>   4 응답 없음) + 비상 정지 명령만 자체 1 s 타이머로 5회(0–4 s 전송, 5 s에 응답 없음, "did not respond" 창 없음; 리뷰 25 #1). 멈춤 = ACK 수락 또는
+>   disarm(거부·응답 없음 뒤 10 s 안의 disarm도 멈춤). `motorEmergencyStopSent` 삭제(보내기 전 토스트). S118은 시트 유지 + 상태 줄 +
+>   "3초 눌러 다시 시도", S78 행 아래 상태 줄, S119·조이스틱·S78은 토스트(보냄·거부·응답 없음 빨강, 멈춤 정보). 문구 5개 7개 언어.
+>   **aux 31 성공 기준 확인 (SITL Z01.08, `aqgc-build/aux31test.py`, 고도 14 m, DISARM_DELAY 2):** ACK 수락 0.01 s, SERVO_OUTPUT_RAW
+>   모터 1000 µs 0.07 s, STATUSTEXT "Disarming motors" 0.97 s, HEARTBEAT disarm 1.66 s(비행 중에도: motors.cpp auto_disarm_check가
+>   e-stop이면 착지 조건 없이 DISARM_DELAY/2 뒤 disarm; DISARM_DELAY 0이면 disarm 없음). 지금 코드: ACK 수락이나 disarm 중 먼저 오는 것.
+>   확인: tests.bat 411/411, 정적 검사 0, Release 빌드, 앱 경고 0, ini 복원(해시 일치). SITL S118(`runs/estop_e*.png`, `estop_f*.png`):
+>   정상 → 시트 닫힘 + "모터 정지됨" / SITL 일시 정지(SIGSTOP) 중 누르기 → 주황 "보냄 — 기다리는 중"(버튼 꺼짐) → 5 s에 빨강 "응답 없음"(다시 시도 켜짐) →
+>   SITL 재개 시 TCP에 쌓인 재전송으로 disarm → 시트 닫힘(무선 링크에서는 사라진 패킷이라 이런 늦은 실행이 없음).
+>   **미확인:** S78 More(고급 모드), S119 조합·조이스틱 버튼(장치 없음; 같은 core 상태와 같은 토스트 처리), ACK 거부(SITL에서 재현 못 함).
+> - **리뷰 25 `/code-review high bfdb8574e..HEAD` (2026-12-11) = important 3 → 모두 수정(사용자), 커밋 2개(로컬, push 전).**
+>   #1 재전송이 1 s가 아니라 0.5 s마다, ~3 s에 포기(500 ms 검사가 항목 시계를 다시 시작하지 않음) → 비상 정지 전용 1 s 타이머(`_emergencyStopResend`).
+>   #2 재전송으로 생긴 늦은 ACK가 다음 ARM_DISARM / 218(시동, aux 31 해제)의 결과로 잡힘 → 닫힌·포기·대체된 비상 정지는 보낸 횟수만큼 ACK를 3 s 동안 조용히 받음.
+>   #3 낙하산 다시 읽기의 응답(옛 값)이 CHUTE_ENABLED 쓰기를 확인으로 끝냄 → 그 파라미터 쓰기가 대기 중이면 읽지 않음(core 읽기 전용 `ParameterManager.parameterWritePending`).
+>   확인: tests.bat 411/411(#3 새 시험은 수정 전 실패 확인), 정적 검사 0, Release 빌드, 앱 경고 0, ini 복원. SITL(VehicleLog 시각, `runs/estop2.log`):
+>   SITL 일시 정지 중 S118 → 21196을 0 / 1 / 2 / 3 / 4 s에 전송, 5.0 s에 응답 없음, 재개 뒤 늦은 ACK 5개 모두 조용히 받음, disarm → 시트 닫힘.
+>   참고: `tst_parachute` hold 시험이 가끔 실패(마우스 타이밍, 이번 변경과 무관, 다시 돌리면 통과).
+> - **리뷰 26 `/code-review high bd97e83d5..HEAD` (2026-12-11) = important 5 → 모두 수정(사용자), 커밋 2개(로컬, push 전).**
+>   #1 고지연 링크에서 1 s 타이머가 1회 시도 항목을 바로 포기시킴 → 고지연 링크는 원래 규칙(1회, 120 s), 타이머 없음.
+>   #2 다른 종류의 비상 정지 두 개가 대기하면 오래된 것만 재전송 → 새 비상 정지가 다른 종류 대기분을 대체, 타이머는 살아 있는 것 모두 재전송.
+>   #3 다른 경로(S96 사용자 동작, QML sendCommand)의 21196 / aux 31에도 1시간 타임아웃이 붙어 재전송도 포기도 없음 → 5회·타이머 설정은 `_sendEmergencyStop`에서만.
+>   #4 3 s 안에 다시 누른 비상 정지의 응답을 앞 비상 정지의 흡수 항목이 먹음 → 새 비상 정지가 같은 명령의 흡수 항목을 지움.
+>   남은 절충(알고 둠): 비상 정지 뒤 3 s 안의 보통 시동·disarm 응답은 흡수될 수 있음("응답 없음"으로 보임, 잘못된 성공은 없음).
+>   #5 낙하산 읽기를 막아도 쓰기 직전에 보낸 읽기(재시도 포함)의 응답이 쓰기를 확인으로 끝냄 → (값 비교로 고쳤다가 리뷰 27에서 되돌림, 아래 참고).
+>   확인: tests.bat 411/411, Release 빌드, 앱 경고 0, ini 복원. SITL(`runs/estop3.log`): 비상 정지 0–4 s 전송·5 s 응답 없음·늦은 ACK 5개 흡수 그대로;
+>   설정 › 안전 귀환 고도(RTL_ALT, 정수)·최대 거리(FENCE_RADIUS, 실수) 쓰기가 재전송 없이 확인되고 드론 값 일치, 원래 값으로 되돌림.
+>   미확인: #2 두 종류 동시(게임패드 없음), #4 다시 누르기 직후 응답(SITL에서 분리 재현 못 함), 고지연 링크.
+> - **리뷰 27 `/code-review high 2a9d4d92b..HEAD` (2026-12-11) = important 4 → 모두 수정, 커밋 2개(로컬, push 전).**
+>   1–3: 리뷰 26 #5의 ParameterManager 값 비교가 새 문제를 만듦(쓰기 재시도 타이머 정지로 영원히 대기, 드론이 거부한 값을 화면이 계속 보임,
+>   전체 다시 읽기에서 "없음") → **사용자 선택 A: 값 비교 되돌림**, 대신 쓰기가 시작되면 같은 이름의 대기 중인 읽기(재시도 포함)를 지움.
+>   남는 틈(알고 둠): 쓰기 직전에 이미 보낸 읽기 1개의 응답이 왕복 시간 안에 오고 쓰기 패킷도 사라진 경우. 낙하산 카드의 쓰기 중 읽기 금지는 유지.
+>   4: 새 비상 정지가 지운 앞 흡수 항목의 남은 ACK 수를 버림 → 다음 흡수 항목으로 넘김(`_emergencyStopCarryAcks`).
+>   확인: tests.bat 411/411, Release 빌드, 앱 경고 0, ini 복원. SITL(`runs/estop4.log`): 귀환 고도 쓰기·되돌리기 재전송 없이 확인, 비상 정지 0–4 s 전송·5 s 응답 없음.
+>   #4는 SITL에서 재현 불가(SITL을 멈추면 링크 끊김으로 S118 버튼이 꺼져 두 번째 누르기가 안 됨): 코드 확인만.
+> - **리뷰 28 `/code-review high 210626b89..HEAD` (2026-12-11) = important 1 → 수정(로컬, push 전).** 쓰기가 시작된 뒤에 보낸 읽기
+>   (`refreshParameter`: SimpleRoot ESC 확인, FactPanelController, RC 튜닝, S97 미션 옵션)의 응답이 쓰기를 확인으로 끝냄 → 쓰기가 기다리는 이름은
+>   `refreshParameter`가 읽지 않음(쓰기 응답이 값을 가져옴; S97은 `vehicleUpdated`로 그 응답을 받음). 남는 틈(알고 둠): 전체 다시 읽기의
+>   인덱스 읽기, 요청하지 않은 PARAM_VALUE(다른 GCS, FC 자체 저장), 쓰기 직전에 이미 나간 읽기. tests 411/411, Release 빌드.
+> - **리뷰 29 `/code-review high 51e3dd80a..HEAD` (2026-12-11) = important 2 → 모두 수정(로컬, push 전).**
+>   #2 건너뛴 읽기가 사라져 쓰기가 실패하면 호출자(RC 튜닝, SimpleRoot ESC 확인, S97)가 값을 끝내 못 받음 → 읽기를 미뤄 두고 쓰기가 실패하거나
+>   취소되면 보냄(`_deferredReadParamNames`); 쓰기 응답이 오면 그 값이 답. 새 core `ParameterManager.cancelPendingWrite` (Q_INVOKABLE).
+>   #1 S83 ESC 보정: Start(3) 쓰기가 응답 전에 드론이 꺼지면, 재시도가 다시 켜진 드론에 3을 써서 "보정 안 됨" 오판·다음 시동 보정 →
+>   링크가 끊겨 phase 2로 갈 때와 phase 3 확인 전에 대기 중인 ESC_CALIBRATION 쓰기를 취소. tests 411/411, static 0 실패, Release 빌드, 앱 경고 0.
+>   미확인: SITL 재부팅 흐름(ESC 보정은 실제 배터리 재연결이 필요).
+> - **리뷰 30 `/code-review high ca1e9af6d..HEAD` (2026-12-11) = important 1 → 수정(로컬, push 전).** phase 1의 짧은 무선 끊김에도 Start 쓰기를
+>   취소해 보정이 설정되지 않음 → 링크가 돌아올 때, 끊김이 5 s 이상(배터리 재연결: 빼고 5 s + 부팅)일 때만 취소. 짧은 끊김은 재시도가 3을 전달.
+>   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: 실제 기체.
+> - **리뷰 31 `/code-review high 4e63a3611..HEAD` (2026-12-11) = important 4 → 모두 수정(로컬, push 전).** 시간으로 재부팅을 판단한 리뷰 30 방식이
+>   틀림(끊김 감지 3.5–4.5 s 지연, 끊김 중 재시도가 재부팅된 드론에 도달, phase 2의 끊김 미측정, 18 s 뒤 "Parameter write failed" 팝업) →
+>   링크가 끊기면(phase 1–3) 대기 중인 Start 쓰기를 바로 취소하고, 링크가 돌아오면 드론 부팅 시계(새 core 읽기 전용 `Vehicle.onboardBootTimeMs`,
+>   ATTITUDE time_boot_ms)로 판단: 줄지 않았으면(재부팅 없음) phase 1로 돌아가 값을 읽고 3이 아니면 Start를 다시 씀. 재부팅이면 그대로.
+>   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: SITL·실제 기체의 끊김/재부팅 흐름.
+> - **리뷰 32 `/code-review high c5c6d3fd3..HEAD` (2026-12-11) = important 2 → 모두 수정(로컬, push 전).** #1 부팅 시계가 끊기기 전보다
+>   크기만 하면 "재부팅 아님"으로 봐서, 재연결이 오래 걸린 재부팅 드론에 3을 다시 씀 → 끊긴 시간만큼 시계가 흘렀을 때만(여유 1 s) 재부팅 아님.
+>   #2 재전송 확인 전에 다시 끊기면 Start가 영영 사라짐 → Start가 확인될 때까지 "잃음" 상태와 첫 끊김의 시계를 유지.
+>   tests 411/411, static 0 실패, Release 빌드, 앱 경고 0. 미확인: SITL·실제 기체.
+> - **리뷰 33 `/code-review high f81971d51..HEAD` (2026-12-11) = important 1 → 수정(로컬, push 전).** 끊긴 시간을 Date.now()(벽시계)로 재서
+>   시간 동기화로 시계가 뒤로 가면 재부팅 드론을 "재부팅 아님"으로 봄 → core가 단조 시계로 재부팅을 셈(`Vehicle.onboardRestartCount`, 읽기 전용:
+>   부팅 시계가 직전 값 + 지난 시간보다 1 s 넘게 뒤지면 +1). S83은 끊길 때의 값과 비교(끊길 때 부팅 시계가 없으면 "모름" = 다시 보내지 않음).
+>   확인: tests 411/411, static 0 실패, Release 빌드, 앱 경고 0, ini 복원. SITL(`runs/boot33.log`): 90 s 정상 스트림 중 0회, SITL 재시작 시 1회
+>   (같은 Vehicle). 주의: SITL을 SIGSTOP으로 멈추면 SITL 시계도 멈춰 재부팅으로 셈(실제 기체는 시계가 계속 감). 미확인: S83 흐름 전체(실제 기체).
+> - **리뷰 34 `/code-review high d50dca5a8..HEAD` (2026-12-11) = important 1 + nit 1 → 수정(로컬, push 전).** 여유 1 s는 무선 백로그
+>   (재연결 때 늦게 오는 패킷)를 재부팅으로 셈 → 여유 10 s(`_onboardRestartMarginMs`); nit: 상태를 바꾼 뒤 신호(재부팅 수 → 부팅 시계 순서 유지).
+>   확인: tests 411/411, Release 빌드, 앱 경고 0, ini 복원(해시 일치). SITL(`runs/boot34.log`): ~90 s 정상 스트림 중 0회, SITL 재시작 시 1회.
+>   push됨(`85fd467db`). 리뷰 35 `/code-review high dae459ca6..HEAD` = 발견 0 → 재부팅 판단(S83) 영역 리뷰 끝.
 
 > **다시 시작할 때 (2026-12-09 밤 정리)**
 > - 브랜치 `feature/simple-ui-v1.2`, 작업 트리 깨끗함(미추적 `.claude/`, `controller_stop_*.png`만), 모두 push됨.
 > - 리뷰 상태: `/code-review high` 8회 반복, 마지막(리뷰 8, `0fc8c0614..d92627366`) important 0 → 전송 결과 처리 영역 끝.
 >   그 뒤 P8 core 수정(`6001a5044`)은 아직 리뷰 안 받음(한 줄; 다음 리뷰 때 `d92627366..HEAD`로 함께).
-> - **2026-12-10 (최신): 변경분 리뷰 `/code-review high 30e484195..HEAD`(리뷰 14) = important 3, nit 7 → 수정 커밋 1개(로컬, push 전).**
+> - **2026-12-10 (최신): 변경분 리뷰 `/code-review high 30e484195..HEAD`(리뷰 14) = important 3, nit 7 → 수정 커밋 1개 `949a2e450`(push됨).**
 >   - 결정(2026-12-10): 테더 잠금 중에도 **복귀(RTL·Smart RTL·스테이션으로)는 허용**(탈출 경로, 리뷰 13에서 넣은 RTL 거부 제거) /
 >     스테이션 무응답이면 진행 중 Go here는 **3초 뒤** 정지(케이블 잠금은 즉시) / **Follow는 잠금 중 거부**.
 >   - #1 저장한 길이 경보가 다시 읽기를 막던 버그 수정(스테이션이 값을 줄 때까지 읽음, 저장 값은 그때까지만). 0 = 모름.
 >   - nit: 탭 메뉴 도달 90 %, 무전원·링크 끊김이면 읽지 않음, 고도 상한이 하강을 따라감, 시험이 저장 값을 지움.
 >   - 확인: tests.bat 405/405, 정적 검사 0, Release 빌드 OK, 앱 시작 경고 0. SITL·SAFE-T 실물 확인 안 함.
+>   - 다음(2026-12-10 합의): 테더 수정(리뷰 10–14) SITL 확인(`fakesafet.py`) → 변경분 리뷰 `/code-review high d142c92d9..HEAD` →
+>     결정 대기 항목(게임패드 Auto 우회, 리뷰 9 nit 2–6, #41574 / B19 / D8, 다음 백로그) 중 사용자 선택.
+>   - **SITL 확인 (2026-12-10, `aqgc-build/runs/tether_20261210/results.md`, `tethertest.ps1`): 7개 통과, 1개 실행 못 함.**
+>     지상에서 경보 읽기·저장, 저장값 50 → 스테이션 30 다시 읽기(#1) / 비행 중 케이블 28/30 m → Go here 즉시 Brake, "계속" 거부 /
+>     스테이션 무응답 → 높이 + 즉시 잠금, Go here는 3.4 s에 아직 이동, 5.1 s에 Brake / 잠금 중 S79 귀환 → RTL·착륙 / 비행 중 S79 미션 거부.
+>     Follow 거부는 S79 시트를 UI 드라이버로 스크롤하지 못해 SITL 미확인(단위 시험만). 관찰(nit): 잠금 중에도 Go here 카드 "계속"이 초록으로 보임(누르면 거부).
+>     `fakesafet.py`는 이제 Config Read에 "lengthAlarm" / "tetherLength"를 줌.
+>   - **리뷰 15 `/code-review high d142c92d9..HEAD` (2026-12-10) = important 5, pre_existing 1, nit 3 → 수정 전, 사용자 결정 대기.**
+>     I1 스테이션이 경보 0을 주면 저장된 옛 값(예: 150 m)을 계속 씀(`SimpleTetherCard.qml:30`, `SimpleVehicleState.qml:138`) /
+>     I2 경보 0이면 지상에서 10 s마다 설정 읽기 반복, 그동안 S54 저장 버튼이 꺼짐(`SimpleTetherCard.qml:47`) /
+>     I3 스테이션 미확인(silent) 중 케이블 90 % 도달 시 Go here 정지가 3 s 늦음(`SimpleFlyOverlay.qml:106`) /
+>     I4 잠금 중 Circle·ZigZag 허용(`SimpleModeSheet.qml:53`, 결정 필요) / I5 잠금 전에 시작한 Follow는 멈추지 않음(`SimpleFlyOverlay.qml:107`, 전환 모드 결정 필요) /
+>     P 정지 명령이 유실되면 다시 보내지 않음 / nit: S38 고도 상한이 순간 하강 한 번에 내려감, 탭 메뉴 90 % 거절 문구, tst_modesheet 옛 주석.
+>   - **리뷰 15 수정 (2026-12-10, 사용자 결정): 커밋 2개 `d7dad19d8`, `20ed20af7`(로컬, push 전).**
+>     I1·I2: 스테이션이 이 연결에서 답했으면 그 값을 씀, 0 = 한계 모름(주황, 케이블 잠금 없음) + 저장값 삭제, 답한 뒤에는 다시 읽지 않음.
+>     I4: 잠금 중 거부는 Follow만(Circle·ZigZag 허용, 사용자). I5: 진행 중인 Follow는 잠금 시 Position Hold로(케이블 즉시, 무응답 3 s), 알림 7개 언어.
+>     확인: tests.bat 406/406(새 시험 실패 먼저 확인), 정적 검사 0, Release 빌드 OK, SITL G1(경보 0 → 한계 모름, 읽기 1회)·G2(Follow → Position Hold) 통과, 앱 경고 0.
+>     **관찰:** SITL 스로틀이 최저(RC3 1000)라 Position Hold로 바뀐 뒤 하강·착륙·시동 꺼짐. 실제 조종기 스로틀이 가운데면 높이 유지.
+>     Go here 정지는 Brake(스틱 무관). Position Hold 유지 여부는 사용자 확인 필요.
+>     남은 리뷰 15 항목(고치지 않음, 사용자 지시 범위 밖): I3 무응답 중 케이블 90 % 정지 3 s 지연, P 정지 명령 재전송 없음, nit 3.
+>   - **게임패드 Auto 우회 해결 (2026-12-10, 사용자: A + B + C, Brake): 커밋 4개 `9db8ebe2a`..`e6ce85e6e`(로컬, push 전).**
+>     A core `Joystick.blockedFlightModes`(기본 빈 목록 = 동작 변화 없음) → 비행 화면이 미션 금지 중 Auto·AutoRTL·미션 모드, 상승 잠금 중 Follow를 넣음, 거부 시 알림.
+>     B 테더 비행 중 미션 모드에 들어가면(RC·다른 GCS) 바로 Brake + 알림. I5(진행 중 Follow)도 Position Hold → **Brake**로 변경.
+>     C S95 테더 프로필에서 해당 버튼에 경고 문구 + 주황 테두리. Brake는 `vehicle.flightMode`로 한 번만 보냄(pauseVehicle 재시도 루프가 클래식 "Waiting on previous response" 창을 띄움).
+>     확인: tests.bat 407/407, 정적 검사 0(새 규칙: QtQuick import보다 새 속성 = 실패), Release 빌드, SITL + 가상 패드(A1·B1·B2·C 통과, `results.md`), 앱 경고 0.
+>     **사고 기록:** 첫 빌드는 `Binding.restoreMode`(QtQuick 2.14)를 2.12 파일에 써서 비행 화면 전체가 로드되지 않았음 → SITL 앱 시작 로그에서 발견, 수정, 정적 검사 추가.
+>     관찰: Follow·Brake는 APM 플러그인에서 "설정 불가" 모드라 게임패드 Follow 버튼은 원래 아무것도 보내지 않음. Brake 뒤 "미션 재개"·"재개" 버튼이 초록으로 남음(누르면 거부, nit).
+>   - **리뷰 16 `/code-review high 89ecd0ef3..HEAD` = important 2, nit 6 → 모두 수정(사용자 2026-12-10), 커밋 2개 + 문서(로컬, push 전).**
+>     I1 고장 대응 AutoRTL을 Brake로 멈추던 것 → 비행 중 정지는 Auto·미션 모드만(조종자의 AutoRTL은 S79·게임패드에서 계속 거부).
+>     I2 H 버튼 RTL 해제(FLTMODEn) 경로도 막을 모드 확인 → 막히면 RTL 유지. nit: Brake 1.5 s마다 재전송, 미션 금지 중 재개 버튼 숨김,
+>     거부 알림 1초에 한 번, S95는 테더(프로필 + 스테이션)일 때만 표시, 게임패드 제거 시 TypeError 없음, CLAUDE.md 규칙 2 예외(blockedFlightModes) 기록.
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL(외부 AutoRTL 유지, 외부 Auto → Brake + 재개 버튼 없음, H 재해제 → "RTL exit refused"), 앱 qrc:/simple 경고 0.
+>   - **리뷰 17 `/code-review high fb3de8be1..HEAD` = important 3, nit 2, pre_existing 1 → 모두 수정(사용자 2026-12-10), 커밋 3개 + 문서(로컬, push 전).**
+>     거부 알림 시간은 뮤텍스 안에서 모드별로 / Brake 재전송은 이전 모드 명령이 대기 중이면 건너뜀(core `Vehicle.flightModeCommandPending()`, 읽기 전용) /
+>     링크 끊김 중에는 멈춤·재전송 없음 / Brake는 ArduPilot 멀티콥터만(그 밖은 pauseVehicle) / RC 스위치·다른 GCS의 AutoRTL은 허용(사용자, CLAUDE.md).
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL 외부 Auto 3회 → Brake, 메시지 상자 0, 앱 경고 0. 링크 끊김 중 동작은 SITL 미재현(코드 확인).
+>   - **리뷰 18 `/code-review high 1192c9ffe..HEAD` = important 2, pre_existing 2, nit 1 → 모두 수정(사용자 2026-12-10), 커밋 1개 + 문서(로컬, push 전).**
+>     링크 복구 뒤 2 s(하트비트 2회) 동안 멈춤 판정 보류 + 보내기 직전 재확인(Go here 정지 포함) / 1.5 s 재전송은 ArduPilot 멀티콥터만, 그 밖은 pauseVehicle 1회 / 알림은 모드 진입마다 1회.
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL 외부 Auto 2회 → Brake·알림 진입마다, SITL 8 s 정지 후 재개 → 잘못된 Brake·메시지 상자 없음, 앱 경고 0.
+>   - **리뷰 19 `/code-review high 73dc6393a..HEAD` = important 1, pre_existing 1, nit 3 → 수정(사용자), 커밋 1개(로컬, push 전).**
+>     2 s 대기 → 링크 복구 뒤 하트비트 수신(`Vehicle.heartbeatSerial`) 기준, 재개·웨이포인트 지정도 같은 조건, 알림은 모드 + 이유별 1회.
+>     안 고침(제품 범위): 멀티콥터가 아닌 기체·PX4의 멈춤은 1회만 보냄(재전송 없음).
+>     확인: tests.bat 407/407, 정적 검사 0, Release 빌드, SITL(외부 Auto → Brake, 8 s 정지·재개 뒤 Auto → Brake, 메시지 상자 0), 앱 경고 0.
+>   - **리뷰 20 `/code-review high c1b3dde9b..HEAD` = important 1, nit 3 → 모두 수정(사용자), 커밋 1개(로컬, push 전).**
+>     링크 복구 뒤 하트비트 2개 + 1.5 s(큐에 남은 옛 하트비트 대비) / 잠금 이유 바뀌면 Follow 알림 재판단 / 알림 키는 vehicle.flightMode /
+>     상태 대기 중 "링크가 다시 연결된 뒤 드론 상태를 기다리는 중"(7개 언어). 확인: tests.bat 407/407, 정적 검사 0, SITL(정지·재개 직후 대기 문구, 이후 Auto → Brake), 앱 경고 0.
+>   - **리뷰 21 = important 1, nit 3 → 모두 수정(사용자), 이 경합의 리뷰는 여기서 종료(사용자 2026-12-10).**
+>     규칙: 링크 복구 뒤 1.5 s가 지난 다음 새 하트비트가 와야 모드를 믿음. 한계: 하트비트에 시각이 없어 1.5 s를 넘는 무선 큐 적체는 구분 불가(CLAUDE.md).
+>     Follow 알림은 바인딩 정리 뒤 판단·잠금 없으면 없음, 대기 문구는 링크 끊김 중 표시 안 함. 확인: tests.bat 407/407, SITL 정지·재개 뒤 Auto → Brake, 앱 경고 0.
+>   - **리뷰 22 `/code-review high a28a5562b..HEAD` = important 0 (Pass), pre_existing 1, nit 3 → nit 수정, push, 태그 `simple_ui_v1_2026121001`.**
+>     링크 끊김 중 "Link lost" 문구, 기체 변경 시 대기 타이머 정지, CLAUDE.md 문장 위치. 남김(pre_existing): 비행 중 Vehicle이 새로 만들어지면
+>     첫 하트비트를 바로 믿음(지상 무선기 USB 재연결 등) — 실기에서 생기는지 확인 후 결정.
+>   - **EasyGripper 실기 시험 (2026-12-10, 태그 `simple_ui_v1_2026121001`, `aqgc-build/runs/eg_20261210/results.md`): adb reverse로 이 PC의 SITL + 가짜 스테이션.**
+>     통과: Android 시작(경고 0), 스테이션 연결, S95 경고(C1 = Auto), 비행 중 C1 → "Missions are off while a tethered drone flies."(Guided 유지), H 2 s → RTL.
+>     참고: 새 설치 앱은 게임패드 꺼짐·미보정(먼저 S95 보정), EasyGripper 스로틀은 "Centre = zero throttle".
+>     버그 수정: S95 보정 창이 마지막 Next 뒤 닫히지 않던 것 → 보정 저장 시 자동으로 닫힘(Windows + 가상 패드로 확인, 기기 재확인은 다음 태그 빌드).
+>     **다음에 할 일:** 태그 `simple_ui_v1_2026121002`(`5dfcc3b3b`) CI APK를 EasyGripper에 설치(시험용 패키지 org.mavlink.qgroundcontrolbeta, 설정 유지) →
+>     S95 스틱 보정 후 마지막 Next에서 창이 닫히는지 확인. 재현 환경: `adb reverse tcp:5763 tcp:5763` + `tcp:23232`, `sitl.sh run`, `fakesafet.py`
+>     (앱: 수동 TCP 127.0.0.1:5763, 스테이션 127.0.0.1:23232). 기존 문제(별건): 보정 단계 문구가 core 영어 그대로(번역 없음).
+>   - **다음 (사용자 질문 2026-12-10): EasyGripper adb 연동 시험.** push → `simple_ui_v1_20261210NN` 태그 → CI APK → USB 연결 후 설치·logcat, 버튼은 사람이 누름
+>     (adb root 불가라 게임패드 입력 주입은 미확인). 시험: 테더 미션 금지 중 M·H·Auto 버튼 거부 알림, S95 경고.
+>   - **EasyGripper 재시험 (2026-12-10 저녁, 태그 `simple_ui_v1_2026121002`, `aqgc-build/runs/eg_wifi_20261210/results.md`): S95 보정 창이
+>     마지막 Next 뒤 저절로 닫힘 = 기기에서 B1 해결 확인.** 쉬는 점 가운데(#40942), SITL·스테이션 연결, 시작 경고 0도 통과.
+>     기기의 옛 시험 앱은 서명이 달라 지우고 설치(설정 초기화). 관찰: 보정 저장 때 조이스틱 파일을 0.3 s에 ~10번 씀(무해, 확인 거리).
+>     **Wi-Fi 연결 불가(앱 문제 아님):** EG CE ROM이 PMF(802.11w)를 요구해 PMF 없는 공유기(호텔 망, 이 PC의 WPA2 핫스팟)는 건너뜀
+>     (`MFP Required but network not MFP Capable`). Wi-Fi 시험은 WPA3 또는 PMF를 켠 WPA2 공유기에서. 그 밖에는 adb reverse.
+>     Wi-Fi 시험용 도구: `aqgc-build/wifirelay.py`(Wi-Fi 주소 → 127.0.0.1 TCP 중계), `fakesafet.py`의 세 번째 인자(바인드 주소).
 > - **2026-12-09 (밤 12): 변경분 리뷰 `/code-review high 14f5db8f4..HEAD`(리뷰 13) = important 5, pre_existing 2, nit 3 → 사용자 결정 4개로 수정, 커밋 1개(로컬, push 전).**
 >   - 결정(2026-12-09): 테더 잠금 중 **Go here 전체 금지**(진행 중 Go here는 자동 정지, 카드 계속·우회 거부) / **길이 경보는 스테이션별로 저장**, 모르면 "한계 모름"(주황) /
 >     **테더 드론이 비행 중이면 미션 항상 금지**(0 W여도). 같은 클래스: 모드 시트 AutoRTL·missionFlightMode 차단, 상승 잠금 중 RTL / Smart RTL / AutoRTL 거부.
@@ -760,3 +928,178 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
 ```
 새 PC라면 그 전에: `git fetch && git checkout feature/simple-ui-v1.2 && git pull`, 도구 묶음
 `aqgc-claude-code-handoff_2026-12-05b.zip`을 `C:\Users\<사용자>\`에 풀기, WSL에 `~/APM-Z01.08` 빌드(`build_z0108.sh`).
+
+## 2026-12-11 evening: round-10 group 4 (signing and drone identity), stopped here
+
+- Done and committed: #27 (ab82c11f8 .tlog without SETUP_SIGNING; 76d1bc937 pairing only over the FC's own USB port,
+  localhost only in debug builds / Developer tools). #7 #8 #9 #23 were already fixed in b69d06159.
+- #26 per-drone keys (user option 나): implemented, committed 2026-12-11 night (aa20acd08 + 6ecff7d51: src/comm/MAVLinkSigning.*,
+  LinkManager.cc comment, custom/src/LinkSecurity.*, SimpleLinkSecurity.qml, 7 .ts files, tests; docs class 21 in
+  REVIEW-defect-classes.md, TASK-security step 1). Tests 419/419. SITL: the old single key is migrated to a shared
+  key, the drone is protected and its board is recorded; the app signs with that key (tlog checked).
+  **Resolved 2026-12-11 night:** the keyed-SITL "no GPS / battery" was two things, neither the SITL:
+  (1) pymavlink 2.4.50 drops the signing setup when it switches a connection to MAVLink 2, so the first connection
+  of a new process sends unsigned (cmdtest.py failed, signtest.py's later steps worked): run helpers with
+  `MAVLINK20=1`. (2) Core bug: `Vehicle::sendMessageMultiple` sent copies packed earlier, ArduPilot dropped them as
+  replays, so no data stream request arrived. Fixed in 34db5e603 (class 22); relay capture (`aqgc-build/sigproxy.py`)
+  0 replays, fly screen with battery / GPS / Position Hold.
+- Committed 2026-12-11 night (local, not pushed): 34db5e603 (Core, class 22), aa20acd08 (Core #26), 6ecff7d51
+  (Simple UI #26), plus this docs commit. tests.bat 419/419 before the Vehicle fix (the test build does not compile
+  Vehicle.cc); Release build with all of it.
+- #10 replay protection done 2026-12-11 night: 533805981 (per-stream check, per-drone key keeps its newest
+  timestamp per drone link id, shared key per-stream only; test runner now has its own temporary ini). tests 426/426,
+  SITL app start / restart / SITL reboot OK. #22 done (drone lost 10 s on the ground is closed, class 23), SITL A / B OK. (user: close a lost vehicle after 10 s, **only if its last state was disarmed**; later drones connect
+  like the first one; this replaces the CLAUDE.md "Known issue" about another system id after a link loss).
+- The ini (hash C11DF91E…) and security.log are restored.
+- The patch backup `aqgc-build/patches/group4-26-wip-2026-12-11.patch` is no longer needed (#26 is committed).
+- rbuild (Release) holds all of it. Keyed-SITL app test: `aqgc-build/signini.py` (test ini from
+  `ini_keys26_after.ini`: scratch save folder, no UDP auto-connect; back up the ini and security.log first) and
+  `sigproxy.py` (relay that logs and checks every signed frame; point the ini link to its port).
+- `/code-review high d8f844676..HEAD` (2026-12-11 night): 8 important + 1 pre_existing + 1 nit, all fixed except #6
+  (user: keep). Decisions: no close above 3 m, USB allow list. Tests 433/433, SITL A'/C + keyed fly screen OK; key
+  removal (#9) unit-tested only (no SITL UI run).
+- 2nd `/code-review high f45edec8e..HEAD` (2026-12-12): 6 important, all fixed (user: ±3 m of home height; a once-
+  refused key is taken as a key mismatch until its board is checked).
+- 2026-12-12: pushed (2b76c4469), tag `simple_ui_v1_2026121201` = test build, CI Windows + Android green.
+- **Restart order:** the other round-10 backlog groups by class (or another `/code-review high` if the user asks).
+
+## 2026-12-12 morning: round-10 backlog, remaining groups (stopped 10:20)
+
+- Pushed earlier today: 2b76c4469 + tag `simple_ui_v1_2026121201` (CI Windows + Android green).
+- Backlog status (1-based item numbers of `aqgc-build/reviews/code-review-max-2026-12-08-round10/backlog.txt`; the
+  2026-12-10 commits that say "backlog #N" are 0-based = item N+1): fixed before today 1, 2, 7-10, 12-17, 19-27,
+  29-35, 37-39. User 2026-12-12: item 11 rest (tether Set home, S11 −/+ during Go here, S38 3-D cable check) = not
+  defects; item 18 tap-to-aim = option B (off on ArduPilot).
+- Done today (local, **not pushed**): 37527b3a4 item 18 (class 20 rows 4-7, static check `check_mount_control_yaw`);
+  bd88c5b71 + b3f24f61a + 1b943ee0f group A1 = items 3-6 (class 4 rows 1-13: `SimpleFlyRules.js`, `SimpleAlerts`
+  singleton, SBanner `show` / `appeared`, `mainWindow.closeMessageDialogs()`), tests tst_flyrules / tst_alertsheets /
+  tst_modesheet (failed before), tests 447/447, static 0, Release build OK. Docs commit after these.
+- **Not checked yet (do first next time):** app start log (`qrc:/simple` warnings, TypeError), SITL: RTL sheet open
+  then failsafe Land, link loss with mode / More / waypoint sheets, a settings SSheet open when the link is lost in
+  flight, full screen + battery / link banner. Then `/code-review high 2b76c4469..HEAD`.
+- **Next groups (user order A1 → A2 → A3 → A5 → A6 → B):** A2 item 28 (MAVLinkProtocol.cc ~250: gap >= 128 not counted,
+  lastIndex moved back by a late packet; S123 under-reports); A3 items 45 (GeoFenceManager clears lists on a failed
+  send), 49 (fence / rally sent after a refused mission), 48 (S39 no check against the plan's own fence); A5 item 36
+  (FC WARNING / NOTICE only in the bell list); A6 items 40 (EasyGripper default buttons without `layout.identified`),
+  41 (JoystickHelpers adjustThrottleRange); B items 42-47, 50-54 (non flight-safety). Nits 55-65 only with their files.
+  Evidence per item: the subagent table in this session (summary above is enough to restart).
+
+## 2026-12-12 midday: checks of items 3-6 (A1) on SITL
+
+- App start log (Release build of 10:00 = HEAD code): `qrc:/simple` warnings 0; the only other warnings are the old core
+  ones (GeoFenceMapVisuals:111, GuidedActionsController:151, GeoCage "Unsupported path type"), same as runs r22a / r23a.
+- SITL (Z01.08, link = SITL paused with SIGSTOP, screenshots `runs/a1_*.png`):
+  - Return home sheet open, then LAND from outside (sitl.py mode LAND, stands in for a failsafe Land): sheet closed,
+    Return home button gone while landing. Pass.
+  - Mode sheet open, link lost in flight: sheet closed; tapping the mode block while lost opens nothing. Pass.
+  - Advanced Settings › Data & logs › Save folder sheet open, link lost in flight: sheet closed, back on the fly screen
+    with the link-lost banner. Pass.
+  - Advanced More sheet open, link lost: closed; reopening while lost refused with the "링크 끊김" toast. Pass.
+  - **Not checked:** full screen + banner (the local build has no GStreamer, so the video view never shows a frame and
+    its double-tap area is not active; unit tests only), the waypoint sheet (same rule list as the mode sheet; unit test).
+- **Found (not fixed, user to decide):** after the More sheet was open when the link was lost, the core modal
+  "파라미터 읽기 실패: veh:1 comp:1 param:CHUTE_ENABLED" appeared over the fly screen in flight once the link came back.
+  Cause: the S118 / S78 parachute card re-read (round 10 #29) was waiting when the link went; ParameterManager retries
+  ran out during the loss and the failure popup was held back until the link returned. Any link loss longer than the
+  retries with S118 / More open gives this popup. Options: no failure popup for this background re-read (silent read),
+  or no retries counted while the link is lost.
+  **Fixed 2026-12-12 (user: both options), class 24:** core `ParameterRetryRules.h` + ParameterManager: while the link is
+  lost no read is resent or counted (named reads, initial-load index reads, request list; writes keep counting: a late
+  write could reach a restarted drone), `refreshParameterQuiet` (a failure is logged, no popup), used by SParachuteCard.
+  Tests 454/454 (tst_paramretry failed 4/7 with the old rule, tst_parachute failed before), static 0, Release build OK,
+  SITL: read waited 45 s, answered after the link came back, no popup. Not tested in the app: a quiet read that fails
+  with the link up (the drone ignores it; unit test only). Next: `/code-review high 2b76c4469..HEAD`.
+- ini and security.log restored (byte-compare), SITL stopped.
+- `/code-review high 2b76c4469..HEAD` (2026-12-12): 2 important. **#1 fixed** (class 4 rows 14-16): a dismissed
+  message dialog is destroyed, the list kept it and `closeMessageDialogs()` threw a TypeError, so a critical alert /
+  e-stop combo did not bring the pilot to the fly screen (reproduced: tst_messagedialogs 3/3 failed before). Now
+  `src/ui/MessageDialogList.js` (live dialogs only, guarded close, removed on closed) and SimpleRoot calls `showFly()`
+  before closing the covers. **#2 not changed (user 2026-12-12):** the S50 tether no-power sheet stays as decided in
+  class 4 row 7 (also its Return to station during a no-power Land, and Smart RTL in the mode sheet while landing).
+- `/code-review high 0323f2774..HEAD` (2026-12-12): 0 findings = Pass. 12 commits local, not pushed.
+  Next: push / tag (user), then group A2 item 28 (MAVLinkProtocol.cc loss count, S123).
+- Pushed 2026-12-12 (7b6c1c441..f7c95f718), tag `simple_ui_v1_2026121202` (CI was running at the time of writing).
+- User 2026-12-12 asked about "화면 가림과 상태 규칙": items 3, 4, 5, 6, 37 were already fixed (6 needs a device: no
+  GStreamer here), item 11 rest = not defects (user 2026-12-12). **Item 36 fixed (user option A), class 25** (c186c955e):
+  FC WARNING = toast "Drone: <text> · details in Messages" (autopilot only, no PreArm, not the app's fence / C2 texts,
+  one per text in 30 s), NOTICE stays in the bell, ERROR+ keep the core popup; a refused tether action shows its reason
+  as a toast; showToast keeps the drone-restarted notice. Tests 461/461 (test_fc_warning_toast failed before), static 0,
+  SITL: mode FOLLOW refused -> toast; same again within 30 s -> bell only. Release link of the last QML-only change was
+  blocked by a running app instance (QML compiled). Not pushed.
+  Next: `/code-review high f7c95f718..HEAD`, then group A2 item 28.
+- `/code-review high f7c95f718..HEAD` (2026-12-12): 2 important + 1 nit, all fixed (class 25 row 10): toasts take
+  turns of 3 s (`SimpleToastQueue.js`, every SimpleRoot toast writer), toast text is plain text. Tests 467/467, static 0,
+  Release build OK, SITL: three FC warnings 1 s apart shown in turn. ini / security.log restored, SITL stopped.
+  Next: `/code-review high fee4095a6..HEAD`, push on approval, then group A2 item 28.
+- 2026-12-13: new app icon (b74785fcb: Windows exe / window / installer .ico 16-256 px, Android drawable 36-192 px, Linux
+  512 px png from `playstore_icon_512.png`; macOS .icns unchanged). `/code-review high fee4095a6..HEAD`: 2 important,
+  both fixed (class 25 rows 11-13): urgent toasts (tether refusal, ESC propeller warnings) go ahead, replace a shown
+  ordinary text and are never dropped; an FC warning counts as shown (30 s repeat filter) only when it is on screen.
+  Tests 473/473 (new tests failed before), static 0, Release build OK, app start `qrc:/simple` warnings 0, ini /
+  security.log restored. Not run: SITL / station (no SAFE-T here) for the urgent path. Local, not pushed.
+  `/code-review high 140ceceb2..HEAD`: 2 important in that fix, both fixed (class 25 row 14): an FC warning counts as read
+  only after a full 3 s turn; a text an urgent one replaced is dropped last in a burst. Tests 476/476, static 0, Release
+  build OK, app start warnings 0, ini / security.log restored. Local, not pushed.
+  `/code-review high 3c406c092..HEAD`: 1 important (read mark vs. timer clock), fixed (class 25 row 15): a turn timer end
+  counts as read. Tests 477/477, static 0, Release build OK, app start warnings 0, ini / security.log restored.
+  `/code-review high 37625bc4e..HEAD`: 0 findings = Pass (toast work closed). Local, not pushed.
+  Icon gotcha: the local exe kept the old icon: `rbuild\AlesQGroundControl_resource.res` is not rebuilt when only the
+  .ico changes (delete it, then build). CI builds are clean.
+  Next: push on approval, then group A2 item 28.
+- 2026-12-13: pushed (f7c95f718..ab4030048), tag `simple_ui_v1_2026121301` (new icon + toast fixes; CI was running).
+  **Group A2 item 28 fixed (class 26, local, not pushed):** core `src/comm/MAVLinkLossRules.h` counts a burst loss
+  (gap >= 128, more than 256 by the stream rate, at most 5 s of packets), never moves the newest number back. tst_linkloss
+  (6 failed with the old rule), tests 489/489, static 0, Release build OK; SITL through the new `aqgc-build/lossrelay.py`
+  (2.5 s blackout in flight -> S123 critical 49 %; 15 % random -> warning 16 %; both recover). ini / security.log restored.
+  `/code-review high ab4030048..HEAD`: 1 important (a main-thread stall counted as ~250 lost) -> fixed with a 100 ms
+  main-thread stall tick (class 26 row 1b). SITL (`runs/loss28c_*.png`): 1.5 s -> 29 %, 2.5 s -> 43 % critical, 15 % ->
+  14 % warning, all recover. Tests 494 (parachute hold flaky once, passes alone), static 0, app warnings 0, ini restored.
+- 2026-12-13 icons: user's set in `docs/icons` (G1 "Wing Check") used everywhere (4544d672d): Windows .ico, Android
+  adaptive mipmap icons (manifest @mipmap/ic_launcher + roundIcon, <monochrome> left out for android-30), status strip
+  logo, map GCS marker, Linux png, macOS icns, installer header. Exe icon checked (delete the .res first); Android not
+  checked yet (needs a tag CI build). Unused old logos left: AgosLogoBlack / White, custom/res/Images/argosdyneLogo.ico,
+  resources/icons/android_512x512.png; company wordmark CustomAppIcon*.png kept (brand, not shown in Simple).
+  `/code-review high d47c108f5..HEAD`: 2 important (stall inside a blackout = no loss; duplicate window 16) -> fixed
+  with a main-thread running-time clock (`StallClock`, class 26 row 1c). Tests 495/495, SITL (`runs/loss28d_*.png`):
+  1.5 s -> 31 %, 2.5 s -> 49 %, 15 % -> 15 %, all recover; app warnings 0, ini / security.log restored.
+  `/code-review high 445a700fb..HEAD`: 1 important (blackout mostly inside a stall = duplicate) -> fixed (row 1d,
+  narrow window after a stall). Tests 496/496, Release build, app warnings 0.
+  `/code-review high 90c07a3af..HEAD`: 2 important (stall cases again). User 2026-12-13: stop patching, use the
+  receive-thread time -> row 1e: links stamp bytes where they read them; UDP (own thread) needs no stall rule;
+  Serial / TCP (main thread) keep a conservative stall rule, known limit documented. Tests 498/498, SITL TCP and UDP
+  (`runs/loss28f`): 26 / 49 / 14-16 %, all recover. SITL helper: `AQGC_SITL_UDP=14599` moves SITL's own UDP output away
+  so only `lossrelay.py udp` feeds the app (two sources with their own sequence numbers on one UDP link count as heavy
+  loss: pre-existing, seen in this test setup only).
+  `/code-review high 0df85facf..HEAD`: 1 important (whole-app pause: UDP thread stalls too) -> fixed (row 1f: stall
+  tick on each link's reading thread). SITL with `aqgc-build/pauseproc.py <pid> 3000` (suspends the app): false 34 %
+  before, none after; blackouts still counted (UDP 49 %, TCP 42 %).
+  `/code-review high 465346f5a..HEAD`: Pass (0 findings). Pushed 2026-12-13 (7f5a291b6, user); no tag yet.
+- 2026-12-13 A3 item 45 (class 27, core): a failed fence / rally upload, clear or read no longer empties the app's copy;
+  the list is read again when the transfers are idle (3 s, retries). SITL `runs/fence45` (relay "dropfence 1"):
+  before 1/1 -> 0/0 while the drone kept its fence, after kept 1/1 and re-read 1/1. Seen, not from this change:
+  `SimpleMissionEditor.qml:299` TypeError (circle `radius` of undefined) when a plan with a fence circle opens.
+  S24 open after a connect shows a "replace the plan" slide (drone's mission not saved): ui.ps1 `slide 380 423 540`.
+  `/code-review high 7f5a291b6..HEAD`: 2 important in the re-read (fills an empty Plan editor; reads / toasts while the
+  link is lost) -> fixed as a background read (class 27 row 1b).
+- 2026-12-13 A3 item 49 (class 28): a refused mission ends the plan chain (fence / rally not sent, S39 says so).
+  SITL f49 (DO_SET_ROI_LOCATION refused): before fence 5 / rally 1 reached the drone, after 0 / 0. Tests 499/499.
+  Its review (`7f5a291b6..HEAD`): 4 important. #3 fixed (a busy-manager skip stays "not known"). #1 (the background
+  re-read keeps Send / Clear busy, S39 shows "Sending 0 %"), #2 (ArduPilot rally upload is not atomic: a broken one
+  leaves a mix) and #4 (retries run out: old copy kept, no warning): user 2026-12-13 chose "not confirmed + manual
+  read": the automatic re-read is gone; a failed fence / rally upload or clear marks the copy not confirmed
+  (`PlanManager::copyNotConfirmed`), S121 chip "Check" with "Read again from the drone" (SITL f45n_*.png).
+- 2026-12-13 A3 item 48 (class 29): S39 route / rally legs against the plan's own fence; Go here / Set home way
+  against the drone's fence areas. SITL f45: red with the fence on, orange when off. Tests 509/509.
+  Review `7f5a291b6..HEAD` (third run): 1 important (fenceBreach ignored height bands / inclusion groups) -> fixed
+  (class 29 row 1b); core isCoordinateOutsideFence has the same gap, too strict (class 29 row 7, backlog).
+  SimpleMissionEditor.qml:299 TypeError fixed (a circle row ran once without its object after a reload).
+  Fourth run: 2 important -> fixed: ArduPilot ignores inclusion groups (inside every inclusion area again, class 29
+  row 1b) and S121 Read again is a Fly-view-only read (class 27 row 1c).
+  Fifth run: 1 important -> fixed: a failed mission upload kept the old route confirmed (Start mission flew a mission
+  the drone may not hold); core vehicleMissionConfirmed now needs copyNotConfirmed false (class 28 row 7).
+  The old route stays drawn on the Fly view until a good send / read (display only).
+  Sixth run: 3 important -> fixed: Go here guided-item timeout no longer marks the mission (class 28 row 8), S92
+  Resume may retry after a failed upload (row 9, core resumeSourceConfirmed), the Fly view fence / rally follow the
+  manager's copy after a failed send (class 27 row 1d). Rows 8, 9, 1d are code-only checks.
+  Seventh run (2026-12-13 evening): 0 findings = Pass. Commits after 7f5a291b6 are local, not pushed.
+  Next: push on approval, then A6 (items 40, 41); A5 item 36 was already done and pushed (c186c955e).

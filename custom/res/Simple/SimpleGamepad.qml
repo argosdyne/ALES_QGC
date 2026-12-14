@@ -23,6 +23,20 @@ Column {
     // Settings › Devices opens this page in flight too: gamepad choice, use switch, throttle mode and button actions
     // are locked while the motors run, as in Vehicle setup (code review round 4 #2, Figma S95 note 653:97)
     readonly property bool _armed: !!_veh && _veh.armed
+    // tether profile: mission modes and Follow are refused on the tether (SimpleFlyOverlay sets the gamepad's
+    // blockedFlightModes): such buttons are marked here (user 2026-12-10)
+    // the same "tethered" as SimpleVehicleState: profile Tether and the SAFE-T station on (review (16))
+    readonly property var  _station: QGroundControl.corePlugin.elistairStationManager
+    readonly property bool _tetherProfile: Number(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue) === 2
+                                           && !!_station && _station.enabled
+    function _tetherRefused(a) { return a === "Auto" || a === "AutoRTL" || a === "Follow" || (!!_veh && a === _veh.missionFlightMode) }
+    readonly property var _tetherButtons: {
+        var r = []
+        if (!_tetherProfile || !_joy) return r
+        var acts = _joy.buttonActions
+        for (var i = 0; i < acts.length && i < 32; i++) if (_tetherRefused(acts[i])) r.push(i + 1)
+        return r
+    }
     property var  axes: []             // raw axis values, -32768..32767
     property var  pressed: ({})        // button index → true
     property int  rev: 0
@@ -237,6 +251,11 @@ Column {
             SText { text: qsTr("Buttons"); size: 30; medium: true }
             SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
                     text: qsTr("Press a button to find it in the list. Actions are sent only while the gamepad is in use.") }
+            SNotice {
+                visible: gp._tetherButtons.length > 0
+                level: "warn"
+                text: qsTr("Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).").arg(gp._tetherButtons.join(", "))
+            }
             Flow {
                 width: parent.width
                 spacing: SimpleTheme.px(14)
@@ -247,6 +266,8 @@ Column {
                         readonly property bool down: (gp.rev, !!gp.pressed[btn])
                         width: SimpleTheme.px(600); height: SimpleTheme.px(76); radius: SimpleTheme.px(12)
                         color: down ? SimpleTheme.tint(SimpleTheme.ok) : SimpleTheme.bgBase
+                        border.width: gp._tetherProfile && !!gp._joy && gp._tetherRefused(gp._joy.buttonActions[btn]) ? SimpleTheme.px(2) : 0
+                        border.color: SimpleTheme.warn
                         Rectangle {
                             x: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
                             width: SimpleTheme.px(52); height: SimpleTheme.px(44); radius: SimpleTheme.px(8)
@@ -275,7 +296,26 @@ Column {
         designWidth: 1000
         title: qsTr("Calibrate gamepad sticks")
         subtitle: qsTr("Choose the stick layout, press Start and move the sticks as shown. Keep the gamepad still between steps.")
-        onClosed: { if (calLoader.item && calLoader.item.calibrating) calLoader.item.cancelButtonClicked() }
+        onClosed: { _ran = false; if (calLoader.item && calLoader.item.calibrating) calLoader.item.cancelButtonClicked() }
+        // the last Next saves the calibration and ends it: close the sheet then (it went back to "Press Start" and looked
+        // stuck; EasyGripper test 2026-12-10). A cancel ends it too and keeps the sheet open.
+        property bool _ran: false
+        property bool _cancelled: false
+        // the gamepad was unplugged while the sheet is open: close it (round 10 backlog #30; the core controller ends
+        // the calibration itself and saves nothing)
+        Connections {
+            target: gp
+            function on_JoyChanged() { if (!gp._joy && calSheet.visible) calSheet.close() }
+        }
+        Connections {
+            target: calSheet.ctl
+            ignoreUnknownSignals: true
+            function onCalibratingChanged() {
+                if (calSheet.ctl.calibrating) { calSheet._ran = true; calSheet._cancelled = false; return }
+                if (calSheet._ran && !calSheet._cancelled && calSheet.visible) calSheet.close()
+                calSheet._ran = false
+            }
+        }
         Loader {
             id: calLoader
             active: calSheet.visible
@@ -331,7 +371,7 @@ Column {
         Item {
             width: parent.width; height: SimpleTheme.px(72)
             SButton { designHeight: 72; textSize: 24; text: calSheet.ctl && calSheet.ctl.calibrating ? qsTr("Cancel") : qsTr("Close")
-                      onClicked: { if (calSheet.ctl && calSheet.ctl.calibrating) calSheet.ctl.cancelButtonClicked(); else calSheet.close() } }
+                      onClicked: { if (calSheet.ctl && calSheet.ctl.calibrating) { calSheet._cancelled = true; calSheet.ctl.cancelButtonClicked() } else calSheet.close() } }
             Row {
                 anchors.right: parent.right
                 spacing: SimpleTheme.px(14)

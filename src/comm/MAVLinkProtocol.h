@@ -15,10 +15,13 @@
 #include <QTimer>
 #include <QFile>
 #include <QMap>
+#include <QHash>
+#include <QElapsedTimer>
 #include <QByteArray>
 #include <QLoggingCategory>
 
 #include "LinkInterface.h"
+#include "MAVLinkLossRules.h"
 #include "QGCMAVLink.h"
 #include "QGC.h"
 #include "QGCTemporaryFile.h"
@@ -83,7 +86,7 @@ public:
 
 public slots:
     /** @brief Receive bytes from a communication interface */
-    void receiveBytes(LinkInterface* link, QByteArray b);
+    void receiveBytes(LinkInterface* link, QByteArray b, qint64 receivedMs, qint64 stallMs);
 
     /** @brief Log bytes sent from a communication interface */
     void logSentBytes(LinkInterface* link, QByteArray b);
@@ -108,9 +111,8 @@ public slots:
 protected:
     bool        m_enable_version_check;                         ///< Enable checking of version match of MAV and QGC
     // Per channel: the same system / component on two links (RF + LTE, a camera bridge) must not count the other
-    // link's packets as lost (code review 7 #10)
-    uint8_t     lastIndex[MAVLINK_COMM_NUM_BUFFERS][256][256];      ///< Store the last received sequence ID for each system/componenet pair
-    uint8_t     firstMessage[MAVLINK_COMM_NUM_BUFFERS][256][256];   ///< First message flag
+    // link's packets as lost (code review 7 #10). Key: channel << 16 | sysid << 8 | compid (MAVLinkLossRules.h)
+    QHash<quint32, MAVLinkLossRules::Stream> _lossStreams;
     uint64_t    totalReceiveCounter[MAVLINK_COMM_NUM_BUFFERS];  ///< The total number of successfully received messages
     uint64_t    totalLossCounter[MAVLINK_COMM_NUM_BUFFERS];     ///< Total messages lost during transmission.
     float       runningLossPercent[MAVLINK_COMM_NUM_BUFFERS];   ///< Loss rate

@@ -110,7 +110,7 @@ GeoFenceManager::GeoFenceManager(Vehicle* vehicle)
 {
     connect(this, &PlanManager::inProgressChanged,          this, &GeoFenceManager::inProgressChanged);
     connect(this, &PlanManager::error,                      this, &GeoFenceManager::error);
-    connect(this, &PlanManager::removeAllComplete,          this, &GeoFenceManager::removeAllComplete);
+    connect(this, &PlanManager::removeAllComplete,          this, &GeoFenceManager::_removeAllComplete);
     connect(this, &PlanManager::sendComplete,               this, &GeoFenceManager::_sendComplete);
     connect(this, &PlanManager::newMissionItemsAvailable,   this, &GeoFenceManager::_planManagerLoadComplete);
 }
@@ -141,7 +141,8 @@ void GeoFenceManager::sendToVehicle(const QGeoCoordinate&   breachReturn,
     for (int i=0; i<circles.count(); i++) {
         _sendCircles.append(*circles.value<QGCFenceCircle*>(i));
     }
-    _breachReturnPoint = breachReturn;
+    // AQGC: the app's copy (_polygons, _circles, _breachReturnPoint) changes only when the vehicle took the upload
+    _sendBreachReturn = breachReturn;
 
     const auto rejectSend = [this](const QString& message) {
         qgcApp()->showAppMessage(message);
@@ -232,7 +233,7 @@ void GeoFenceManager::sendToVehicle(const QGeoCoordinate&   breachReturn,
         fenceItems.append(item);
     }
 
-    if (_breachReturnPoint.isValid()) {
+    if (_sendBreachReturn.isValid()) {
         MissionItem* item = new MissionItem(0,
                                             MAV_CMD_NAV_FENCE_RETURN_POINT,
                                             MAV_FRAME_GLOBAL_RELATIVE_ALT,
@@ -282,25 +283,35 @@ void GeoFenceManager::sendToVehicle(const QGeoCoordinate&   breachReturn,
 
 void GeoFenceManager::removeAll(void)
 {
-    _polygons.clear();
-    _circles.clear();
-    _breachReturnPoint = QGeoCoordinate();
-
+    // AQGC: the app's copy is cleared when the vehicle confirms (_removeAllComplete), not before
     PlanManager::removeAll();
+}
+
+void GeoFenceManager::_removeAllComplete(bool error)
+{
+    // a failed clear keeps the copy, marked not confirmed (PlanManager::copyNotConfirmed)
+    if (!error) {
+        _polygons.clear();
+        _circles.clear();
+        _breachReturnPoint = QGeoCoordinate();
+    }
+    emit removeAllComplete(error);
 }
 
 void GeoFenceManager::_sendComplete(bool error)
 {
-    if (error) {
-        _polygons.clear();
-        _circles.clear();
-        _breachReturnPoint = QGeoCoordinate();
-    } else {
+    // AQGC (round 10 item 45): a failed upload cleared the app's copy, while ArduPilot keeps its stored fence (it writes
+    // an upload only when it completes): Go here / Set home refusals and the fence warnings then passed silently. Keep
+    // the copy, marked not confirmed (a lost final ACK means the vehicle may hold the new fence): the Fly view says so
+    // and offers a read (user 2026-12-13: no automatic re-read)
+    if (!error) {
         _polygons = _sendPolygons;
         _circles = _sendCircles;
+        _breachReturnPoint = _sendBreachReturn;
     }
     _sendPolygons.clear();
     _sendCircles.clear();
+    qCDebug(GeoFenceManagerLog) << "send complete, error" << error << "app fence: polygons" << _polygons.count() << "circles" << _circles.count();
     emit sendComplete(error);
 }
 
@@ -310,6 +321,13 @@ void GeoFenceManager::_planManagerLoadComplete(bool removeAllRequested)
     bool loadFailed = false;
 
     Q_UNUSED(removeAllRequested);
+
+    // AQGC (item 45): a failed read is not an empty fence: keep the last known copy
+    if (!lastReadSucceeded()) {
+        qCDebug(GeoFenceManagerLog) << "load failed, keeping the app fence: polygons" << _polygons.count() << "circles" << _circles.count();
+        emit loadComplete();
+        return;
+    }
 
     _polygons.clear();
     _circles.clear();
@@ -430,6 +448,7 @@ void GeoFenceManager::_planManagerLoadComplete(bool removeAllRequested)
         _breachReturnPoint = QGeoCoordinate();
     }
 
+    qCDebug(GeoFenceManagerLog) << "load complete: polygons" << _polygons.count() << "circles" << _circles.count();
     emit loadComplete();
 }
 

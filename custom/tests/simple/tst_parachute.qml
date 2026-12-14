@@ -15,20 +15,27 @@ Item {
         property bool parachuteEnabled:   false
         property int  deploys: 0
         // SFactLoader (CHUTE_ALT_MIN) needs the parameters ready, as on a real drone with parachuteAvailable
-        property QtObject parameterManager: QtObject { property bool parametersReady: true }
+        property QtObject parameterManager: QtObject {
+            property bool parametersReady: true; property bool pendingWrites: false
+            property var  writing: []                               // names with a write waiting
+            function parameterWritePending(compId, name) { return writing.indexOf(name) >= 0 }
+            property var  quietRec: null                            // records refreshParameterQuiet names
+            function refreshParameterQuiet(compId, name) { if (quietRec) quietRec.names.push(name) }
+        }
         function deployParachute() { deploys++ }
     }
     QtObject { id: minAlt; property var rawValue: 10; property string valueString: "10.0"; property string units: "m" }
 
     Component { id: cardComp; SParachuteCard { width: 900; vehicle: veh } }
     SignalSpy { id: spy; signalName: "deployed" }
+    Component { id: recComp; QtObject { property var names: [] } }
 
 TestCase {
     name: "SParachuteCard"
     when: windowShown
 
     function init() {
-        veh.parachuteAvailable = false; veh.parachuteEnabled = false; veh.deploys = 0
+        veh.parachuteAvailable = false; veh.parachuteEnabled = false; veh.deploys = 0; veh.parameterManager.pendingWrites = false; veh.parameterManager.writing = []; veh.parameterManager.quietRec = null
         globals.mockParams = undefined
         spy.clear()
     }
@@ -59,6 +66,49 @@ TestCase {
         verify(c.implicitHeight > 0)
         verify(_texts(c, []).join("|").indexOf("CHUTE_ENABLED 0") >= 0)
         verify(!_find(c, "parachuteHold").visible, "no deploy button while off")
+    }
+    // round 10 backlog #29: an RC switch (RCx_OPTION 21) turns the parachute on in the drone's memory only, so the
+    // cached CHUTE_ENABLED stays 0. The card reads it again from the drone while it is shown, and the deploy control
+    // appears as soon as the drone says it is on.
+    function test_rereads_enable_while_shown() {
+        veh.parachuteAvailable = true
+        // the card's reads are quiet (SITL check 2026-12-12, user (가)): a failed read during a link loss must not
+        // pop "Parameter read failed" over the fly screen. FactPanelController.refreshParameter (loud) is not used.
+        var rec = recComp.createObject(root)
+        var loud = recComp.createObject(root)
+        veh.parameterManager.quietRec = rec
+        globals.mockParams = { __refresh: loud }
+        var c = createTemporaryObject(cardComp, root)
+        tryVerify(function() { return rec.names.indexOf("CHUTE_ENABLED") >= 0 }, 2000, "quiet read again when shown")
+        var n = rec.names.length
+        wait(3500)
+        compare(rec.names.length, n, "not every 2 s: the shared 3 s parameter timeout must run out between reads (review 2026-12-10)")
+        tryVerify(function() { return rec.names.length > n }, 3000, "read again while shown")
+        // a parameter write waits for its answer: reads go on every 5 s (review 2026-12-10 (24): skipping them held
+        // the deploy control back up to ~18 s while one write retried; the 3 s timeout still runs out between reads)
+        veh.parameterManager.pendingWrites = true
+        wait(50); n = rec.names.length
+        tryVerify(function() { return rec.names.length > n }, 6000, "reads go on while a write waits")
+        // the write ends: one read at once (not up to 5 s later)
+        wait(1000); n = rec.names.length
+        veh.parameterManager.pendingWrites = false
+        tryVerify(function() { return rec.names.length > n }, 500, "read at once when the write ends")
+        // CHUTE_ENABLED itself is being written: no read (its answer would end that write as confirmed, review 2026-12-11 #3)
+        veh.parameterManager.writing = ["CHUTE_ENABLED"]; veh.parameterManager.pendingWrites = true
+        wait(50); n = rec.names.length
+        wait(5500)
+        compare(rec.names.length, n, "no read while CHUTE_ENABLED waits for its write")
+        veh.parameterManager.writing = []; veh.parameterManager.pendingWrites = false
+        tryVerify(function() { return rec.names.length > n }, 500, "read at once when it is confirmed")
+        veh.parachuteEnabled = true                                  // the drone's answer: on (switch)
+        verify(_find(c, "parachuteHold").visible, "deploy control once the drone says on")
+        c.visible = false                                            // hidden (sheet closed): no more reads
+        wait(50); n = rec.names.length
+        wait(3500)
+        compare(rec.names.length, n, "no reads while hidden")
+        compare(loud.names.length, 0, "no loud read (it would show a popup when it fails)")
+        veh.parameterManager.quietRec = null
+        rec.destroy(); loud.destroy()
     }
     function test_card_shows_min_height() {
         veh.parachuteAvailable = true; veh.parachuteEnabled = true

@@ -108,6 +108,7 @@ public:
     Q_PROPERTY(bool                 isROIBeginCurrentItem           MEMBER _isROIBeginCurrentItem       NOTIFY isROIBeginCurrentItemChanged)
     Q_PROPERTY(bool                 flyThroughCommandsAllowed       MEMBER _flyThroughCommandsAllowed   NOTIFY flyThroughCommandsAllowedChanged)
     Q_PROPERTY(bool                 vehicleMissionConfirmed         READ vehicleMissionConfirmed        NOTIFY vehicleMissionConfirmedChanged)
+    Q_PROPERTY(bool                 resumeSourceConfirmed           READ resumeSourceConfirmed          NOTIFY vehicleMissionConfirmedChanged)
     Q_PROPERTY(double               minAMSLAltitude                 MEMBER _minAMSLAltitude             NOTIFY minAMSLAltitudeChanged)          ///< Minimum altitude associated with this mission. Used to calculate percentages for terrain status.
     Q_PROPERTY(double               maxAMSLAltitude                 MEMBER _maxAMSLAltitude             NOTIFY maxAMSLAltitudeChanged)          ///< Maximum altitude associated with this mission. Used to calculate percentages for terrain status.
 
@@ -254,6 +255,7 @@ public:
     void setDirty                   (bool dirty) final;
     bool containsItems              (void) const final;
     bool vehicleMissionConfirmed    (void) const;
+    bool resumeSourceConfirmed      (void) const;
     bool showPlanFromManagerVehicle (void) final;
 
     // Create KML file

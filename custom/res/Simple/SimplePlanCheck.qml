@@ -152,6 +152,27 @@ SPanel {
     readonly property bool _fenceOn:  !_fenceEn || ((Number(_fenceEn.rawValue) !== 0 || _fenceCanTurnOn())
                                                     && (!_fenceType || (Number(_fenceType.rawValue) & 2) !== 0))
 
+    // Round 10 item 48: the route (with the ways from and back home) and the ways to the rally points against this
+    // plan's own fence (what Send puts on the drone, or the drone's own when it stays): ArduPilot keeps the drone inside
+    // every inclusion area and outside every exclusion area (polygons and circles = FENCE_TYPE bit 4)
+    readonly property var  _fenceShapes: {
+        var g = plan && plan.geoFenceController, P = [], C = [], i
+        if (!g) return { polys: P, circles: C }
+        for (i = 0; i < g.polygons.count; i++) { var q = g.polygons.get(i); if (q) P.push({ inclusion: q.inclusion, altitudeBandEnabled: q.altitudeBandEnabled, path: q.path }) }
+        for (i = 0; i < g.circles.count; i++) { var c = g.circles.get(i); if (c) C.push({ inclusion: c.inclusion, altitudeBandEnabled: c.altitudeBandEnabled, center: c.center, radius: c.radius }) }
+        return { polys: P, circles: C }
+    }
+    // "route" / "rally" = a leg certainly breaks the fence; "heights" = only an area with a height band is touched (its
+    // heights are not checked here: a caution, review of item 48); null = clear
+    readonly property var  _fenceBreach: {
+        if (!visible) return null
+        var r = MissionInfo.fenceBreach(_zonePath, _fenceShapes.polys, _fenceShapes.circles)
+        var q = MissionInfo.fenceBreach(_rallyPath, _fenceShapes.polys, _fenceShapes.circles)
+        return r && !r.uncertain ? "route" : q && !q.uncertain ? "rally" : r || q ? "heights" : null
+    }
+    readonly property bool _polyFenceOn: !_fenceEn || ((Number(_fenceEn.rawValue) !== 0 || _fenceCanTurnOn())
+                                                       && (!_fenceType || (Number(_fenceType.rawValue) & 4) !== 0))
+
     // Sending replaces the mission, fence and rally points on the drone: never while it flies a mission (the classic
     // PlanView sendToVehiclePreCheck rule; code review max finding 6)
     // the My zones file cannot be read: the fence would go out without the "do not enter" polygons (code review 10 #12)
@@ -266,7 +287,8 @@ SPanel {
            : _zone.zoneClass === 3 ? qsTr("Information zone on the route (%1)").arg(_zone.zoneName)
            : qsTr("The route touches %1. Check that you may fly there.").arg(_zone.zoneName) },
         { lvl: _myZonesUnread || (vs.connected && (geoState === "failed" || geoState === "reading")) ? 2
-             : _geoReplaced || (vs.connected && ((geoState === "file" && !droneGeo) || geoState === "edited" || geoState === "unsent")) ? 1 : 0,
+             : _fenceBreach && _fenceBreach !== "heights" && _polyFenceOn ? 2
+             : _fenceBreach || _geoReplaced || (vs.connected && ((geoState === "file" && !droneGeo) || geoState === "edited" || geoState === "unsent")) ? 1 : 0,
           // "edited" / "unsent": a read again gives back the drone's own; it drops the plan's, so the first tap asks
           // (review of the H12 fix)
           t: qsTr("Fence and rally points"), act: !_myZonesUnread && vs.connected && (geoState === "failed" || geoState === "reading" || geoState === "edited" || geoState === "unsent") ? "reread" : "",
@@ -279,6 +301,10 @@ SPanel {
            : vs.connected && geoState === "failed" && geoFailedPart === "fence" ? qsTr("The drone's fence could not be read: Send would replace it with an empty fence. Tap the row to read the fence again; this plan's rally points stay as they are.")
            : vs.connected && geoState === "failed" && geoFailedPart === "rally" ? qsTr("The drone's rally points could not be read: Send would replace them with an empty list. Tap the row to read them again; this plan's fence stays as it is.")
            : vs.connected && geoState === "failed" ? qsTr("The drone's fence and rally points could not be read: Send would replace them with an empty list. Tap the row to read them again.")
+           : _fenceBreach === "route" && _polyFenceOn ? qsTr("The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.")
+           : _fenceBreach === "rally" && _polyFenceOn ? qsTr("A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.")
+           : _fenceBreach === "heights" && _polyFenceOn ? qsTr("The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.")
+           : _fenceBreach ? qsTr("The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.")
            : _geoReplaced ? qsTr("Send replaces the drone's fence (%1 areas) and rally points (%2) with this plan's (%3 areas, %4 rally points). My zones are added back.")
                             .arg(droneGeo.areas).arg(droneGeo.rally).arg(_planGeo.areas).arg(_planGeo.rally)
            : vs.connected && geoState === "file" && !droneGeo ? qsTr("Send replaces the drone's fence and rally points with this plan's (%1 areas, %2 rally points). My zones are added back.").arg(_planGeo.areas).arg(_planGeo.rally)
@@ -417,7 +443,7 @@ SPanel {
             Rectangle { width: parent.width * (chk._mission ? chk._mission.progressPct : 0); height: parent.height; radius: height / 2; color: SimpleTheme.brandGreen }
         }
         SText { visible: chk._sendFailed; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
-                text: qsTr("The drone did not accept the mission. Check the message, change the mission and send again.") }
+                text: qsTr("The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.") }
         SText { visible: chk._partFailed !== "" && !chk._sent; width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textDanger
                 text: chk._partFailed === "fence" ? qsTr("The mission was sent, but the drone did not accept the geofence (with the “do not enter” zones). Send again.")
                     : chk._partFailed === "rally" ? qsTr("The mission and geofence were sent, but the drone did not accept the rally points. Send again.")

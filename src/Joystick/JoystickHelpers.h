@@ -4,6 +4,7 @@
 // No QGC dependencies: keep it that way so the test runner can include it.
 
 #include <QString>
+#include <QVariantMap>
 #include <algorithm>
 
 namespace JoystickHelpers {
@@ -75,6 +76,13 @@ inline bool calibrationUnusable(int min, int max, int center, int deadband)
 inline bool heldModeActionFires(qint64 elapsedMs, int holdMs, const QString& modeAtPress, const QString& modeNow)
 {
     return elapsedMs >= holdMs && modeAtPress == modeNow;
+}
+
+/// Flight-mode button guard (tether lock, user 2026-12-10): the reason a button press may not request this mode now,
+/// empty = send it. Only a press is checked (a release sends nothing anyway); an empty map never refuses.
+inline QString refusedFlightModeReason(const QVariantMap& blocked, const QString& mode, bool buttonDown)
+{
+    return buttonDown ? blocked.value(mode).toString() : QString();
 }
 
 /// EasyGripper Picture / Record keys (adb tuning T1, 2026-12-07): builds before the fix gave the Picture key (SYSRQ)

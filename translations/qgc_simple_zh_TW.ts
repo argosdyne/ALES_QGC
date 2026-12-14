@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>封包遺失（最近 5 秒）</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>無人機上</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>未確認：上次傳送失敗</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>地圖與「飛往此處」使用 App 最後保留的地理圍欄與集結點。無人機上可能是舊的、新的，或（集結點）兩者混合。</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>從無人機重新讀取</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -790,10 +806,6 @@
         <translation>請刪除遙控器上的照片或影片。</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>已送出緊急停止——馬達將停止</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>緊急停槳</translation>
     </message>
@@ -944,6 +956,34 @@
     <message>
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>無法使用「飛往此處」：繫留纜線接近上限。</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>已停止「跟隨」：繫留站無回應。無人機保持定點懸停。</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>已停止「跟隨」：繫留纜線接近上限。無人機保持定點懸停。</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>連線恢復後，正在等待無人機狀態</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>鏈路中斷</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>長按 3 s 再試一次</translation>
+    </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>無人機正在降落：未傳送返航</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>顯示危險警示時無法使用全螢幕</translation>
     </message>
 </context>
 <context>
@@ -1306,6 +1346,10 @@
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>只有無人機支援時才會顯示低速。其他飛行模式在進階模式中。</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>鏈路中斷</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanCheck</name>
@@ -1396,10 +1440,6 @@
     <message>
         <source>The route touches %1. Check that you may fly there.</source>
         <translation>航線經過 %1。請確認您可在該處飛行。</translation>
-    </message>
-    <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>無人機未接受任務。請檢查訊息、修改任務後再傳送。</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
@@ -1580,6 +1620,26 @@
     <message>
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>任務已傳送，但 App 正在處理無人機的圍欄與集結點，因此未傳送這些項目。請再傳送一次。</translation>
+    </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>航線或往返起飛點的路徑超出地理圍欄（在允許區域外或進入禁入區域）：無人機會在該處停止並執行圍欄動作。請變更航線或圍欄。</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>集結點或前往該處的路徑超出地理圍欄：返航會在該處停止。請移動集結點或變更圍欄。</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>航線或集結點超出地理圍欄區域，但無人機的多邊形圍欄已關閉（不會執行）。請檢查航線。</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>航線或集結點經過設有高度範圍的地理圍欄區域：請確認在該處飛行的高度是否允許。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>無人機未確認任務，因此未傳送地理圍欄與集結點（無人機保留原有設定）。無人機上的任務不明：傳送成功前「開始任務」維持關閉。請檢查訊息後再次傳送。</translation>
     </message>
 </context>
 <context>
@@ -3327,6 +3387,22 @@
         <source>Missions are off while a tethered drone flies.</source>
         <translation>繫留無人機飛行時無法執行任務。</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>已送出緊急停槳 — 正在等待無人機回應…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>馬達已停止</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>無人機拒絕緊急停槳。馬達可能仍在運轉 — 請再試一次。</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>緊急停槳沒有回應。馬達可能仍在運轉 — 請再試一次。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -5002,6 +5078,18 @@
         <source>Lower the drone or land until it clears.</source>
         <translation>請降低無人機或降落，直到恢復。</translation>
     </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>路徑超出地理圍欄或穿越排除區域</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>請選擇無人機能在圍欄內直線抵達的地點。</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>返航路徑超出地理圍欄或穿越排除區域</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6023,10 +6111,6 @@
         <translation>正在等待無人機以新金鑰回應…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>新金鑰會傳送至此無人機並從現在起使用。以舊金鑰配對的其他無人機必須重新配對。</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>此平板會產生新金鑰並傳送至無人機。之後無人機只會聽從此應用程式（及持有相同金鑰的其他應用程式）。</translation>
     </message>
@@ -6077,6 +6161,14 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>相機影像未加密 · 相機登入資訊以未加密方式存放在此 App 的儲存空間（影像 › 相機登入）</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>新金鑰會傳送至此無人機並從現在起使用。其他已配對的無人機保留各自的金鑰。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>無人機未確認刪除金鑰，仍在使用金鑰，因此 App 保留了金鑰。請透過 USB 再試一次。</translation>
     </message>
 </context>
 <context>
@@ -9841,6 +9933,10 @@
         <translation>最下方 = 油門 0</translation>
     </message>
     <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>繫留設定檔：按鈕 %1 會選擇任務或「跟隨」。繫留時 App 會拒絕（飛行中一律拒絕任務，爬升鎖定時拒絕「跟隨」）。</translation>
+    </message>
+    <message>
         <source>No action</source>
         <translation>無動作</translation>
     </message>
@@ -10244,6 +10340,14 @@
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>另一架無人機（ID %1）未連線：一次只能連一架</translation>
+    </message>
+    <message>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>還有無人機訊息：完成這裡的操作後，會在飛行畫面開啟。</translation>
+    </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>無人機：%1 · 詳情請見訊息</translation>
     </message>
 </context>
 <context>

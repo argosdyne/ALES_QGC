@@ -82,6 +82,9 @@ void JoystickConfigController::setDeadbandValue(int axis, int value)
 {
     _axisDeadbandChanged(axis,value);
     Joystick* joystick = _joystickManager->activeJoystick();
+    if (!joystick) {
+        return;     // the gamepad was unplugged (round 10 backlog #30)
+    }
     Joystick::Calibration_t calibration = joystick->getCalibration(axis);
     calibration.deadband = value;
     joystick->setCalibration(axis,calibration);
@@ -191,6 +194,9 @@ void JoystickConfigController::_axisValueChanged(int axis, int value)
 
 void JoystickConfigController::nextButtonClicked()
 {
+    if (!_activeJoystick) {
+        return;     // the gamepad was unplugged: nothing to calibrate (round 10 backlog #30)
+    }
     if (_currentStep == -1) {
         // Need to have enough channels
         if (_axisCount < _axisMinimum) {
@@ -208,7 +214,9 @@ void JoystickConfigController::nextButtonClicked()
 
 void JoystickConfigController::skipButtonClicked()
 {
-    Q_ASSERT(_currentStep != -1);
+    if (!_activeJoystick || _currentStep == -1) {
+        return;
+    }
     const stateMachineEntry* state = _getStateMachineEntry(_currentStep);
     Q_ASSERT(state);
     Q_ASSERT(state->skipFn);
@@ -221,10 +229,13 @@ void JoystickConfigController::cancelButtonClicked(void)
 }
 
 bool JoystickConfigController::getDeadbandToggle() {
-    return _activeJoystick->deadband();
+    return _activeJoystick && _activeJoystick->deadband();
 }
 
 void JoystickConfigController::setDeadbandToggle(bool deadband) {
+    if (!_activeJoystick) {
+        return;
+    }
     _activeJoystick->setDeadband(deadband);
     _signalAllAttitudeValueChanges();
     emit deadbandToggled(deadband);
@@ -256,7 +267,7 @@ void JoystickConfigController::_inputCenterWaitBegin(Joystick::AxisFunction_t fu
 {
     Q_UNUSED(function);
     //sensing deadband
-    if ((abs(value) * 1.1f > _rgAxisInfo[axis].deadband) && (_activeJoystick->deadband())) {   //add 10% on top of existing deadband
+    if (_activeJoystick && (abs(value) * 1.1f > _rgAxisInfo[axis].deadband) && (_activeJoystick->deadband())) {   //add 10% on top of existing deadband
         _axisDeadbandChanged(axis, static_cast<int>(abs(value) * 1.1f));
     }
     // FIXME: Doesn't wait for center
@@ -450,6 +461,10 @@ void JoystickConfigController::_setInternalCalibrationValuesFromSettings()
         _rgFunctionAxisMapping[i] = _axisNoAxis;
     }
     
+    if (!joystick) {
+        return;     // no gamepad: everything stays "not set"
+    }
+
     for (int axis = 0; axis < _axisCount; axis++) {
         struct AxisInfo* info = &_rgAxisInfo[axis];
         Joystick::Calibration_t calibration = joystick->getCalibration(axis);
@@ -514,6 +529,10 @@ void JoystickConfigController::_validateCalibration()
 void JoystickConfigController::_writeCalibration()
 {
     Joystick* joystick = _joystickManager->activeJoystick();
+    if (!joystick) {
+        _stopCalibration();     // unplugged before the last Next: nothing to save to
+        return;
+    }
     _validateCalibration();
     
     for (int axis = 0; axis < _axisCount; axis++) {
@@ -545,6 +564,9 @@ void JoystickConfigController::_writeCalibration()
 /// @brief Starts the calibration process
 void JoystickConfigController::_startCalibration()
 {
+    if (!_activeJoystick) {
+        return;
+    }
     _activeJoystick->setCalibrationMode(true);
     _resetInternalCalibrationValues();
     _currentStep = 0;
@@ -556,7 +578,9 @@ void JoystickConfigController::_startCalibration()
 void JoystickConfigController::_stopCalibration()
 {
     _currentStep = -1;
-    _activeJoystick->setCalibrationMode(false);
+    if (_activeJoystick) {
+        _activeJoystick->setCalibrationMode(false);
+    }
     _setInternalCalibrationValuesFromSettings();
     _setStatusText("");
     emit calibratingChanged();
@@ -665,7 +689,9 @@ void JoystickConfigController::setTransmitterMode(int mode)
     if (mode > 0 && mode <= 4 && _currentStep == -1) {
         _transmitterMode = mode;
         _setStickPositions();
-        _activeJoystick->setTXMode(mode);
+        if (_activeJoystick) {
+            _activeJoystick->setTXMode(mode);
+        }
         _setInternalCalibrationValuesFromSettings();
     }
 }
@@ -698,6 +724,13 @@ void JoystickConfigController::_activeJoystickChanged(Joystick* joystick)
         delete[] _axisRawValue;
         _axisCount = 0;
         _activeJoystick = nullptr;
+        // Unplugged during a calibration (no other gamepad takes its place): the calibration ends here, so Next /
+        // Cancel / Skip no longer reach a removed joystick and the page sees calibrating = false (round 10 backlog #30)
+        if (!joystick && _currentStep != -1) {
+            _currentStep = -1;
+            _setStatusText("");
+            emit calibratingChanged();
+        }
     }
     
     if (joystick) {

@@ -29,6 +29,14 @@ Reply to the user in Korean unless they write in English.
    Exception (user 2026-12-08): existing core plan functions the Simple UI needs may be made callable from QML
    (Q_INVOKABLE), unguarded, in their own "Core:" commit: `PlanElementController.removeAll` / `loadFromVehicle`
    (mission, fence or rally alone) and `GeoFenceController` / `RallyPointController.lastLoadSucceeded` / `lastLoadSerial`.
+   Exception (user 2026-12-10, review (16)): `Joystick.blockedFlightModes` (core, unguarded, own "Core:" commit): empty by
+   default = no behaviour change; only the Simple UI fills it (tether mission / climb lock).
+   Exception (user 2026-12-11, round 10 backlog #0): an emergency stop (21196 or ArduPilot aux 31 high) is the one
+   arm / disarm command core resends: own 1 s timer, sent at 0-4 s, "no answer" at 5 s; late ACKs of its sends are taken
+   silently for 3 s; only that path, not on a high-latency link; a newer stop replaces another kind still waiting
+   (`Vehicle._sendEmergencyStop`, own "Core:" commits); its
+   result is `Vehicle.emergencyStopState`, shown by S118 / S78 / S119 / gamepad. Stopped = ACK accepted or a disarm
+   (aux 31 keeps the drone armed; Z01.08 auto-disarms it after DISARM_DELAY / 2, in flight too).
 3. New QML or icon files must be added to `custom/custom.qrc` (prefix `/simple`) **and** `custom/res/Simple/qmldir`.
 4. Do not duplicate flight logic: call `GuidedActionsController.executeAction()`, `PlanMasterController`,
    and FC parameters via `FactPanelController`.
@@ -134,13 +142,39 @@ Reply to the user in Korean unless they write in English.
   length alarm; **return home (RTL / Smart RTL / To station) stays allowed** as the escape path (user 2026-12-10)
   (`SimpleTetherCard.heightUpBlocked` / `heightUpBlockKind`; lowering and landing stay). The length alarm is kept per station
   address (`SimpleVehicleState.tetherLengthAlarm`, used until the station gives it again; the station refuses reads while
-  armed / flying / > 200 W); unknown or 0 = caution. A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
+  armed / flying / > 200 W); unknown or 0 = caution (a station that answers 0 drops the kept value; review 2026-12-10 (15)).
+  Under the lock Follow is refused and a running Follow changes to Brake (cable at once, silent station after 3 s; Brake,
+  not Position Hold, which sinks with the throttle stick down); Circle / ZigZag stay allowed (user 2026-12-10). A resumed mission may climb to its mission height, but no mission may start or resume while the drone is on
   the tether: always while a tethered drone flies; on the ground when power goes up the cable (W > 0) or the station does
   not answer (`SimpleVehicleState.tetherMissionBlock`: Start, Resume, S122, S92 Continue, S79 Auto / AutoRTL). The card
   shows station values only while it answers; the cable lock keeps the last known cable (hasMonitoring stays true until
-  a disconnect / stop, not 5 s). Open: a gamepad button mapped to Auto bypasses the mission block (core Joystick).
-- Known issue (user 2026-12-08, code review 10 high-4): after a link loss, a drone with another system id is refused
-  until the app restarts (drone swap / SYSID change). Kept as is; restart the app after a drone swap.
+  a disconnect / stop, not 5 s). Gamepad / outside entry (user 2026-12-10, done): core `Joystick.blockedFlightModes` (set by SimpleFlyOverlay) refuses
+  Auto / AutoRTL / mission-mode buttons (also the H-button RTL exit) while tetherMissionBlock and Follow under the climb
+  lock; a tethered drone in Auto / the mission mode in flight anyway (RC switch, other GCS) goes to Brake (Copter only, retried
+  every 1.5 s unless the last mode command still waits, not while the link is lost; not AutoRTL: a failsafe return, an
+  RC-switch or other-GCS AutoRTL stay allowed, reviews (16)-(17), user 2026-12-10) (sent once as vehicle.flightMode: pauseVehicle's
+  validate loop pops up "Waiting on previous response"); S95 marks such buttons.
+  After a link loss the stops (and Resume / set waypoint) wait until the link has been back 1.5 s and a HEARTBEAT came
+  after that (reviews (18)-(21)); known limit (user 2026-12-10): HEARTBEAT has no timestamp, so a radio backlog longer
+  than 1.5 s cannot be told apart. Review of this race closed here (2026-12-10). Brake / Follow are not in
+  vehicle.flightModes (APM plugin: not settable), but the plugin can send them.
+  Not defects (user 2026-12-12, round 10 backlog item 11 rest): Set home for a tethered drone, the S11 − / + buttons
+  during Go here, and no 3-D cable-length check of the S38 target height (the 90 % lock is the rule).
+- Round-10 group 4 decisions (user 2026-12-11): **#22** a drone that has been link-lost for 10 s is closed **only if its
+  last known state was disarmed** (never in flight); every drone after that connects like the first one (replaces the
+  known issue below once done). **#26** one MAVLink signing key per drone (option 나), kept per board id hash; S66 shows
+  the active drone's fingerprint / date; pairing only after AUTOPILOT_VERSION gave the board id; the old single key is
+  kept as a shared key and bound to drones that sign with it; "Delete my data" deletes every key. **#27** localhost
+  pairing only in a debug build or with Developer tools on; serial pairing only on the FC's own USB VID / PID or, when the FC
+  reports no USB ids, the company FC allow list (user 2026-12-11: ArduPilot 1209:5740 / 5741 for now; add the company FC ids after T20).
+  Review of group 4 (2026-12-11, user): #6 kept (an auto-closed id accepts an unsigned drone again, shown not protected).
+  State: `handoff.md` "2026-12-11 evening".
+- Drone swap (done 2026-12-11, #22): a drone lost on every link for 10 s whose last known state is disarmed (not
+  flying, within 3 m of home's height above or below: user 2026-12-11 / 12, a drone disarmed in the air keeps its last position) is closed, its links stay connected (`QGCOptions::closeLostVehicleMSecs`, CustomOptions 10000; core default 0); the next drone, also with
+  another system id or the same id unpaired / with another tablet's key, connects like the first one (`forgetSystem`
+  clears the per-link signing state of that id). A drone lost while armed or flying is never closed. Simple mode keeps
+  an unsent plan without the classic "vehicle changed" popup. (Replaces the 2026-12-08 known issue "restart the app
+  after a drone swap".)
 - S39 rally point height (user 2026-12-08, code review 10 high #2, option A): a rally point above the height limit
   that is the drone's own is an orange caution and Send stays allowed (Send gives it back unchanged). "The drone's own"
   = `SimpleGeoSource.rallyFromDrone`, decided for the rally part alone: rally read "ok", not edited (S80 Rally tab), not
@@ -245,8 +279,10 @@ Reply to the user in Korean unless they write in English.
   company firmware on SITL accepts an unsigned SETUP_SIGNING only while it has no key (any port; it then applies to
   all links); changing or removing a key needs SETUP_SIGNING signed with the old key; unsigned commands are then
   ignored on the TCP ports. The SITL signing clock falls behind real time (155-290 s seen): the library receive
-  check drops a new stream more than 60 s old, so our receive path checks only the key (signature hash) and drops
-  unsigned / wrong-key packets itself once protected (accept_unsigned_callback always true). Library gotchas: it
+  check drops a new stream more than 60 s old, so our receive path checks the key (signature hash) and drops
+  unsigned / wrong-key packets itself once protected (accept_unsigned_callback always true); since 2026-12-11 (code
+  review 10 #10) it also drops replays per stream (key, sysid, compid, drone link id) and, for a per-drone key, a new
+  stream > 60 s older than the saved newest timestamp of that drone link id (never against our own clock). Library gotchas: it
   checks a signature only when the callback refuses the packet; packing does not fill msg.ck (the parser does);
   outgoing timestamps only grow by 1 per packet unless updated (we follow the wall clock). Pairing only over a
   serial (USB) link or TCP to 127.0.0.1 (SITL); a UDP link is refused (keys never over the radio). For SITL tests
@@ -361,6 +397,8 @@ Reply to the user in Korean unless they write in English.
   the FC streams its own target (RC ch9/10 by default) and overrides commands sent straight to the gimbal. The R3 SDK says
   the R3 sends its heartbeat as MAV_COMP_ID_CAMERA (100) on UDP 192.168.2.119:14551: check on an R3 drone whether the
   FC finds it before changing the app's gimbal command path. The company reference file has MNT1_TYPE 0 (S60 flags 6).
+- Tap-to-aim (long press on the video, desktop only, `CodevCameraControl::gimbalControlInImage`) is off on ArduPilot
+  (user 2026-12-12, round 10 backlog item 18, option B): the FC turned the vehicle to the image x as a heading.
 - `guidedMaximumAltitude` default 120 m. "EasyGripper" is the smart-controller name, not a payload (use "Winch").
 - App version shown in the menu / About is a fixed string in `src/QmlControls/QGroundControlQmlGlobal.cc` qgcVersion()
   (not APP_VERSION_STR): **V02.00.00BT03** since 2026-12-05 (BT02 = 2026-11-29, Tuleap Image Release #37569 under SW Milestone #28591).
@@ -439,6 +477,8 @@ Reply to the user in Korean unless they write in English.
 - Qt 5.15 QML: an inline `component X:` with a `default property alias` inside an SPanel-based file overflowed the stack
   on creation (0xC00000FD). Put such components in their own .qml file (`SPayloadCard.qml`).
 - `vehicle.hasGripper` is CONSTANT but reads GRIP_ENABLE: bind it together with `paramsReady`, or it stays false.
+- After changing an app icon (`resources/icons/qgroundcontrol.ico`), delete `AlesQGroundControl_resource.res` in the
+  build dir before a local build: the .res is rebuilt only when the .rc changes, so the exe keeps the old icon.
 - After changing `CustomPlugin.h` (members), delete `QGCToolbox.obj` in the build dir before a local build: the toolbox
   creates the plugin through `#include CUSTOMHEADER` (a macro), which qmake's dependency scan does not follow, so the
   old object keeps the old class size → heap corruption at start (0xC0000374). CI builds are clean, not affected.
@@ -490,6 +530,10 @@ Reply to the user in Korean unless they write in English.
 - SITL helpers: the app's GCS heartbeat (system 255) is forwarded on TCP 5762 — a pymavlink script must lock onto the
   vehicle heartbeat, or it uses ArduPlane mode numbers (RTL 11 = Copter DRIFT, GUIDED 15 = AUTOTUNE). `sitl.py` does now.
   ArduPilot battery failsafe stays latched until reboot (blocks every later arm in a test run).
+  Signed pymavlink helpers: run them with `MAVLINK20=1` (pymavlink 2.4.50 drops the signing setup when it switches a
+  connection to MAVLink 2, so the first connection of a process sends unsigned). A drone keyed with SETUP_SIGNING sets
+  its signing clock to initial_timestamp + 60 s. Relay that logs / checks signed frames app <-> SITL:
+  `aqgc-build/sigproxy.py` (found 2026-12-11: queued copies signed at queue time = replays, class 22).
 
 ## Next steps (agreed order)
 

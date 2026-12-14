@@ -419,4 +419,75 @@ TestCase {
         compare(MissionInfo.sendPartFailed(true, true, false, true), "fence")     // fence refused, rally skipped
         compare(MissionInfo.sendPartFailed(true, true, true, false), "skipped")   // fence skipped: not sent first
     }
+
+    // round 10 item 48: every leg against the plan's own fence (ArduPilot: inside every inclusion area, outside every
+    // exclusion area; polygons and circles)
+    function sq(lat, lon, d) {      // a square polygon around lat / lon, half side d degrees
+        return [coord(lat - d, lon - d), coord(lat - d, lon + d), coord(lat + d, lon + d), coord(lat + d, lon - d)]
+    }
+    function test_fenceInsideInclusionPolygon() {
+        var path = [coord(37.5660, 126.9780), coord(37.5665, 126.9785), coord(37.5660, 126.9780)]
+        compare(MissionInfo.fenceBreach(path, [{ inclusion: true, path: sq(37.5662, 126.9782, 0.001) }], []), null)
+    }
+    function test_fenceLegLeavesInclusionPolygon() {
+        var path = [coord(37.5660, 126.9780), coord(37.5700, 126.9780)]
+        var b = MissionInfo.fenceBreach(path, [{ inclusion: true, path: sq(37.5662, 126.9782, 0.001) }], [])
+        verify(b !== null); compare(b.leg, 0); compare(b.inclusion, true)
+    }
+    // both ends inside a U-shaped inclusion polygon, the leg crosses the gap: a breach (not only the points)
+    function test_fenceLegCrossesConcaveGap() {
+        var u = [coord(37.560, 126.970), coord(37.560, 126.980), coord(37.570, 126.980), coord(37.570, 126.978),
+                 coord(37.562, 126.978), coord(37.562, 126.972), coord(37.570, 126.972), coord(37.570, 126.970)]
+        var path = [coord(37.568, 126.971), coord(37.568, 126.979)]
+        var b = MissionInfo.fenceBreach(path, [{ inclusion: true, path: u }], [])
+        verify(b !== null); compare(b.leg, 0)
+    }
+    function test_fenceLegCrossesExclusionPolygon() {
+        var path = [coord(37.5650, 126.9780), coord(37.5680, 126.9780)]      // both ends outside, the leg goes through
+        var b = MissionInfo.fenceBreach(path, [{ inclusion: false, path: sq(37.5665, 126.9780, 0.0003) }], [])
+        verify(b !== null); compare(b.inclusion, false)
+    }
+    function test_fenceExclusionCircleNearLeg() {
+        var c = { inclusion: false, center: coord(37.5665, 126.9780), radius: { rawValue: 20 } }
+        var path = [coord(37.5650, 126.9779), coord(37.5680, 126.9779)]      // passes ~9 m from the centre
+        verify(MissionInfo.fenceBreach(path, [], [c]) !== null)
+        var far = [coord(37.5650, 126.9790), coord(37.5680, 126.9790)]       // ~88 m away
+        compare(MissionInfo.fenceBreach(far, [], [c]), null)
+    }
+    function test_fenceInclusionCircle() {
+        var c = { inclusion: true, center: coord(37.5665, 126.9780), radius: { rawValue: 100 } }
+        compare(MissionInfo.fenceBreach([coord(37.5665, 126.9780), coord(37.5670, 126.9780)], [], [c]), null)
+        verify(MissionInfo.fenceBreach([coord(37.5665, 126.9780), coord(37.5680, 126.9780)], [], [c]) !== null)  // 167 m
+    }
+    // two inclusion areas: the drone must stay inside both (ArduPilot), not inside either
+    function test_fenceTwoInclusionAreas() {
+        var a = { inclusion: true, path: sq(37.5660, 126.9780, 0.001) }, b = { inclusion: true, path: sq(37.5680, 126.9780, 0.001) }
+        verify(MissionInfo.fenceBreach([coord(37.5660, 126.9780)], [a, b], []) !== null)
+    }
+    function test_fenceNoShapesNoPath() {
+        compare(MissionInfo.fenceBreach([coord(37.5660, 126.9780)], [], []), null)
+        compare(MissionInfo.fenceBreach([], [{ inclusion: true, path: sq(37.5662, 126.9782, 0.001) }], []), null)
+    }
+
+    // review of item 48: an area with a height band is judged only as a caution (uncertain), and inclusion areas
+    // follow the MAVLink group rule (inside every area of at least one group)
+    function test_fenceBandedExclusionIsUncertain() {
+        var path = [coord(37.5650, 126.9780), coord(37.5680, 126.9780)]
+        var b = MissionInfo.fenceBreach(path, [{ inclusion: false, altitudeBandEnabled: true, path: sq(37.5665, 126.9780, 0.0003) }], [])
+        verify(b !== null); verify(b.uncertain)
+        var c = MissionInfo.fenceBreach(path, [{ inclusion: false, path: sq(37.5665, 126.9780, 0.0003) }], [])
+        verify(c !== null); verify(!c.uncertain)
+    }
+    // second review of item 48: ArduPilot ignores the MAVLink inclusion group: inside every inclusion area
+    function test_fenceInclusionGroupsIgnored() {
+        var a = { inclusion: true, inclusionGroup: 0, path: sq(37.5660, 126.9780, 0.001) }
+        var b = { inclusion: true, inclusionGroup: 1, path: sq(37.5662, 126.9782, 0.001) }       // overlapping areas
+        verify(MissionInfo.fenceBreach([coord(37.5651, 126.9771)], [a, b], []) !== null, "inside group 0 only: a breach")
+        compare(MissionInfo.fenceBreach([coord(37.5661, 126.9781)], [a, b], []), null, "inside both")
+    }
+    function test_fenceBandedInclusionOnlyIsUncertain() {
+        var a = { inclusion: true, altitudeBandEnabled: true, path: sq(37.5660, 126.9780, 0.001) }
+        var r = MissionInfo.fenceBreach([coord(37.5700, 126.9780)], [a], [])
+        verify(r !== null); verify(r.uncertain)
+    }
 }

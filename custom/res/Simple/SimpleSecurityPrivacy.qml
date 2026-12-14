@@ -238,6 +238,11 @@ Item {
         modal: true
         closePolicy: Popup.CloseOnEscape
         onClosed: sp.showDelete = false
+        // a critical alert / the emergency-stop combo: the fly screen must not lie under this modal dialog (round 10 #5)
+        property Connections _alertConn: Connections {
+            target: SimpleAlerts
+            function onCloseSheets() { sp.showDelete = false }
+        }
         x: parent ? (parent.width - width) / 2 : 0
         y: parent ? (parent.height - height) / 2 : 0
         width: SimpleTheme.px(820)

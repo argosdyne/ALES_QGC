@@ -201,6 +201,8 @@ void GeoFenceController::_managerVehicleChanged(Vehicle* managerVehicle)
     connect(_geoFenceManager, &GeoFenceManager::sendComplete,                   this, &GeoFenceController::_managerSendComplete);
     connect(_geoFenceManager, &GeoFenceManager::removeAllComplete,              this, &GeoFenceController::_managerRemoveAllComplete);
     connect(_geoFenceManager, &GeoFenceManager::inProgressChanged,              this, &GeoFenceController::syncInProgressChanged);
+    connect(_geoFenceManager, &GeoFenceManager::copyNotConfirmedChanged,        this, &GeoFenceController::copyNotConfirmedChanged);
+    emit copyNotConfirmedChanged(copyNotConfirmed());
 
     //-- GeoFenceController::supported() tests both the capability bit AND the protocol version.
     connect(_managerVehicle,  &Vehicle::capabilityBitsChanged,                  this, &GeoFenceController::supportedChanged);
@@ -440,8 +442,9 @@ void GeoFenceController::_managerLoadComplete(void)
     // Fly view always reloads on _loadComplete
     // Plan view only reloads if:
     //  - Load was specifically requested
-    //  - There is no current Plan
-    if (_flyView || _itemsRequested || isEmpty()) {
+    //  - There is no current Plan (AQGC: not on a Fly-view-only read, S121 "Read again": an empty Plan view list may be
+    //    a file's or the pilot's deletion)
+    if (_flyView || _itemsRequested || (isEmpty() && !_geoFenceManager->flyViewOnlyRead())) {
         _setReturnPointFromManager(_geoFenceManager->breachReturnPoint());
         _setFenceFromManager(_geoFenceManager->polygons(), _geoFenceManager->circles());
         setDirty(false);
@@ -462,7 +465,9 @@ void GeoFenceController::_managerSendComplete(bool error)
     }
     emit fenceSendComplete(error);
     // Fly view always reloads on manager sendComplete
-    if (!error && _flyView) {
+    // AQGC (change review 2026-12-13): after a failed send too: the manager keeps the last confirmed copy, and the Fly
+    // view (map, Go here way check) must show it, not the list that was refused (S32 edits the Fly view list)
+    if (_flyView) {
         showPlanFromManagerVehicle();
     }
 }
@@ -1015,6 +1020,18 @@ bool GeoFenceController::isEmpty(void) const
 bool GeoFenceController::lastLoadSucceeded(void) const
 {
     return _geoFenceManager && _geoFenceManager->lastReadSucceeded();
+}
+
+void GeoFenceController::readVehicleCopy(void)
+{
+    if (_geoFenceManager) {
+        _geoFenceManager->loadFromVehicleFlyViewOnly();
+    }
+}
+
+bool GeoFenceController::copyNotConfirmed(void) const
+{
+    return _geoFenceManager && _geoFenceManager->copyNotConfirmed();
 }
 
 int GeoFenceController::lastLoadSerial(void) const

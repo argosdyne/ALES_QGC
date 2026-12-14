@@ -10,6 +10,7 @@ import QGroundControl.FactSystem 1.0
 import QGroundControl.Controllers 1.0
 import Qt.labs.settings 1.0
 import "."
+import "SimpleToastQueue.js" as ToastQueue
 
 Item {
     id: simpleRoot
@@ -27,9 +28,7 @@ Item {
     SimpleAutoPosHold {
         vs: vs
         onSwitched: {
-            restartToast.text = qsTr("Flight mode changed to Position hold (the drone started in Stabilize).")
-            restartToast.visible = true
-            restartToastTimer.restart()
+            simpleRoot.showToast(qsTr("Flight mode changed to Position hold (the drone started in Stabilize)."))
         }
     }
 
@@ -65,7 +64,7 @@ Item {
                 function turnOff() {
                     simpleRoot.escCalWrittenVehicle = vs.vehicle
                     fact.rawValue = 0       // stays pending until the drone answers with 0
-                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."))
+                    simpleRoot.showToast(qsTr("ESC calibration was still on in the drone: turned off."), { urgent: true })
                 }
                 function check() {
                     if (simpleRoot.escCalSheetRunning) return      // the S83 sheet owns the value while it runs
@@ -130,10 +129,53 @@ Item {
             else                                 { ar.restartDevice(); stop(); simpleRoot._bandAr = null }
         }
     }
-    function showToast(t) {
-        restartToast.text = t
+    // One toast line for every short notice. Texts take turns (SimpleToastQueue.js): a new one waits until the shown one
+    // has been up 3 s, so nothing is replaced before it can be read (review 2026-12-12 of backlog #36).
+    // showToast(text, { urgent, key }): urgent = a refused flight command or a propeller warning, shown ahead of the
+    // others (an ordinary text on screen gives way at once and gets the next turn), never dropped (review 2026-12-13 #1);
+    // key = an FC warning text, reported to SimpleVehicleState only after a full turn on screen (review 2026-12-13 #2;
+    // 2nd run #1: one replaced by an urgent text after 50 ms was not read).
+    property var  _toastQueue: []
+    property real _toastSince: 0
+    property var  _toastShown: null                       // the queue item on screen
+    function showToast(t, opts) {
+        var it = ToastQueue.item({ t: t, urgent: !!opts && !!opts.urgent, key: opts && opts.key ? opts.key : "" })
+        if (!restartToast.visible) { _showToastNow(it); return }
+        if (ToastQueue.preempts(!!_toastShown && _toastShown.urgent, it) && it.t !== restartToast.text) {
+            if (_toastShown && restartToast.text !== _rebootText && Date.now() - _toastSince < ToastQueue.minMs)
+                _toastQueue = ToastQueue.requeue(_toastQueue, _toastShown)
+            _toastQueue = _toastQueue.filter(function (o) { return o.t !== it.t })
+            _showToastNow(it)
+            return
+        }
+        _toastQueue = ToastQueue.add(_toastQueue, restartToast.text, it)
+        if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.waitMs(_toastSince, Date.now()); toastTurnTimer.restart() }
+    }
+    // the shown text leaves the line: an FC warning that had its full turn counts as read (turnEnded = a turn timer
+    // ended it; only the urgent replacement in showToast measures the time)
+    function _toastLeaves(turnEnded) {
+        if (_toastShown && _toastShown.key !== "" && restartToast.visible && ToastQueue.readAtLeave(turnEnded, _toastSince, Date.now()))
+            vs.fcToastShown(_toastShown.key)
+    }
+    function _showToastNow(x, turnEnded) {
+        var it = ToastQueue.item(x)
+        _toastLeaves(!!turnEnded)
+        // the drone-restarted notice is replaced: show it again when the line is free (MainRootWindow banner rule)
+        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText && it.t !== _rebootText) { _rebootShown = false; _rebootPending = true }
+        restartToast.text = it.t
         restartToast.visible = true
+        _toastShown = it
+        _toastSince = Date.now()
+        restartToastTimer.interval = ToastQueue.fullMs
         restartToastTimer.restart()
+        if (_toastQueue.length > 0) { toastTurnTimer.interval = ToastQueue.minMs; toastTurnTimer.restart() }
+    }
+    // called by the two turn timers only
+    function _nextToast() {
+        if (_toastQueue.length === 0) { _toastLeaves(true); restartToast.visible = false; _toastShown = null; return }
+        var t = _toastQueue[0]
+        _toastQueue = _toastQueue.slice(1)
+        _showToastNow(t, true)
     }
 
     //------------------------------------------------------------------ Navigation
@@ -170,11 +212,8 @@ Item {
     function showRestartNotice(vehicle, name) {
         if (SimpleTheme.quietRestart || SimpleTheme.ownRestartHints > 0) return true
         // the drone-restarted notice is showing: show it again after this one
-        if (restartToast.visible && _rebootShown && restartToast.text === _rebootText) { _rebootShown = false; _rebootPending = true }
-        restartToast.text = vehicle ? qsTr("%1 saved. Restart the drone to use the new value.").arg(name)
-                                    : qsTr("“%1” changes after the app restarts.").arg(name)
-        restartToast.visible = true
-        restartToastTimer.restart()
+        showToast(vehicle ? qsTr("%1 saved. Restart the drone to use the new value.").arg(name)
+                          : qsTr("“%1” changes after the app restarts.").arg(name))
         return true
     }
 
@@ -182,9 +221,36 @@ Item {
     // a toast instead of the classic message box. The top-bar chip and the link-lost banner already show the state.
     // MainRootWindow critical message popup closed with "Additional errors received": show the message list (the
     // classic message indicator it opened is gone; code review 8, cut T3). Returns true = handled.
+    // Round 10 backlog #36: it replaced an open fly sheet (RTL / Land slide, tether power-off, emergency stop) and left a
+    // running calibration (the page is destroyed with it). While one of those is open the list waits; a short note says
+    // that messages are waiting. It opens only on the fly screen, once nothing holds it back there: the app never
+    // changes the page for it (review 2026-12-10: leaving the page, or a calibration ending, jumped to the fly screen
+    // and closed the calibration result).
+    property bool radioCalRunning:  false      // S81 stick calibration sheet open (SimpleRadioCal)
+    property bool motorTestRunning: false      // S74 motor test spinning or "test all" running (SimpleSetupMotors)
+    readonly property bool _calBusy: (!!setupLoader.item && setupLoader.item.calRunning) || escCalSheetRunning
+                                     || radioCalRunning || motorTestRunning
+    readonly property bool _flySheetBusy: flyOverlay.sheet !== "" && flyOverlay.sheet !== "chip" && flyOverlay.sheet !== "messages"
+    readonly property bool _messagesBlocked: _calBusy || (page === "fly" && _flySheetBusy)
+    property bool _messagesPending: false
+    readonly property bool _canOpenPending: _messagesPending && page === "fly" && !_calBusy && !_flySheetBusy
+    on_CanOpenPendingChanged: if (_canOpenPending) Qt.callLater(_openPendingMessages)
+    function _openPendingMessages() {
+        if (!_canOpenPending) return
+        _messagesPending = false
+        var v = QGroundControl.multiVehicleManager.activeVehicle
+        if (!v) return
+        v.resetAllMessages()
+        flyOverlay.openSheet("messages")
+    }
     function showMessages() {
         var v = QGroundControl.multiVehicleManager.activeVehicle
-        if (!v) return false
+        if (!v) { _messagesPending = false; return false }
+        if (_messagesBlocked) {
+            if (!_messagesPending) showToast(qsTr("More drone messages: they open on the fly screen when you are done here."))
+            _messagesPending = true
+            return true
+        }
         showFly()
         v.resetAllMessages()
         flyOverlay.openSheet("messages")
@@ -230,9 +296,7 @@ Item {
         if (!on || _rebootShown || page === "fly") return
         if (restartToast.visible) { _rebootPending = true; return }
         _rebootShown = true
-        restartToast.text = _rebootText
-        restartToast.visible = true
-        restartToastTimer.restart()
+        _showToastNow(_rebootText)
     }
     Connections {
         target: vs.present && vs.vehicle.missionResetMonitor ? vs.vehicle.missionResetMonitor : null
@@ -257,6 +321,28 @@ Item {
         }
     }
 
+    // Modal popups lie above every page (Overlay.overlay): SSheets of Settings / Vehicle setup and the core message
+    // dialogs (showAppMessage) are closed when an alert brings the pilot to the fly screen (round 10 backlog item 5)
+    function _closeAlertCovers() {
+        try { SimpleAlerts.closeSheets() } catch (e) { console.warn("closeSheets", e) }
+        try {
+            if (typeof mainWindow !== "undefined" && mainWindow && typeof mainWindow.closeMessageDialogs === "function") mainWindow.closeMessageDialogs()
+        } catch (e2) { console.warn("closeMessageDialogs", e2) }
+    }
+
+    // Round 10 backlog #36 (user option A): an FC WARNING as a toast (it was only counted on the bell)
+    Connections {
+        target: vs
+        function onFcWarningToast(text) { simpleRoot.showToast(qsTr("Drone: %1 · details in Messages").arg(text), { key: text }) }
+    }
+    // Same class: a refused tether action (power off, no-power Land / To station, drone association) gave its reason only
+    // to the classic message list; the Simple sheets and banners showed nothing
+    Connections {
+        target: QGroundControl.corePlugin.elistairStationManager
+        ignoreUnknownSignals: true
+        function onActionRefused(reason) { simpleRoot.showToast(reason, { urgent: true }) }
+    }
+
     // Layer rule 1: critical alerts bring the user back to the fly screen
     Connections {
         target: vs
@@ -266,6 +352,9 @@ Item {
             simpleRoot.closeMenu()                             // nor behind the menu (code review round 5 #2)
             if (simpleRoot.page === "plan") planWizard.interrupted = true
             if (simpleRoot.page !== "fly") simpleRoot.showFly()
+            // nor behind a modal sheet of another page (round 10 #5); after showFly: closing them can never keep the
+            // pilot off the fly screen (review 2026-12-12 high #1)
+            simpleRoot._closeAlertCovers()
         }
     }
 
@@ -281,6 +370,7 @@ Item {
             simpleRoot.closeMenu()
             if (simpleRoot.page === "plan") planWizard.interrupted = true
             if (simpleRoot.page !== "fly") simpleRoot.showFly()
+            simpleRoot._closeAlertCovers()                     // the S119 countdown lies under modal sheets (round 10 #5); after showFly (review 2026-12-12 high #1)
         }
     }
 
@@ -288,9 +378,7 @@ Item {
     Timer {
         interval: 3000; running: !!QGroundControl.corePlugin.privacyData && QGroundControl.corePlugin.privacyData.settingsRestored
         onTriggered: {
-            restartToast.text = qsTr("App settings were restored from the backup.")
-            restartToast.visible = true
-            restartToastTimer.restart()
+            simpleRoot.showToast(qsTr("App settings were restored from the backup."))
         }
     }
 
@@ -338,6 +426,7 @@ Item {
         sourceComponent: Component { SimpleAnalyze { } }
     }
     Loader {
+        id: setupLoader
         anchors.fill: parent
         active: simpleRoot.page === "setup"
         sourceComponent: Component { SimpleVehicleSetup { category: simpleRoot.vehicleSetupCategory } }
@@ -371,8 +460,10 @@ Item {
         color: SimpleTheme.surfaceGlass
         border.width: 1; border.color: SimpleTheme.lineSoft
         SText { id: restartToastText; anchors.centerIn: parent; width: Math.min(implicitWidth, restartToast.width - SimpleTheme.px(48))
-                elide: Text.ElideRight; text: restartToast.text; size: 22; medium: true }
-        Timer { id: restartToastTimer; interval: 6000; onTriggered: restartToast.visible = false }
+                elide: Text.ElideRight; text: restartToast.text; size: 22; medium: true
+                textFormat: Text.PlainText }        // drone texts (FC warnings) are shown as they are, never as rich text
+        Timer { id: restartToastTimer; interval: 6000; onTriggered: simpleRoot._nextToast() }
+        Timer { id: toastTurnTimer; onTriggered: if (simpleRoot._toastQueue.length > 0) simpleRoot._nextToast() }
         onVisibleChanged: if (!visible && simpleRoot._rebootPending) simpleRoot._rebootToast()
     }
 

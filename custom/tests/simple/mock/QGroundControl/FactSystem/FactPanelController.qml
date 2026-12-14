@@ -9,4 +9,6 @@ QtObject {
     function _params() { return typeof globals !== "undefined" && globals.mockParams ? globals.mockParams : null }
     function parameterExists(component, name) { var p = _params(); return !!p && p[name] !== undefined && p[name] !== null }
     function getParameterFact(component, name, report) { var p = _params(); return p && p[name] !== undefined ? p[name] : null }
+    // a test that wants to see re-reads puts a recorder in mockParams: { __refresh: QtObject { property var names: [] } }
+    function refreshParameter(component, name) { var p = _params(); if (p && p.__refresh) p.__refresh.names.push(name) }
 }

@@ -188,7 +188,7 @@ Item {
     property string changeSpeedMessage: _fixedWing ? changeAirspeedMessage : changeCruiseSpeedMessage
 
     // Note: The '_missionItemCount - 2' is a hack to not trigger resume mission when a mission ends with an RTL item
-    property bool showResumeMission:    _activeVehicle && !_vehicleArmed && _vehicleWasFlying && _missionAvailable && _vehicleMissionConfirmed && !_missionSyncInProgress && _resumeMissionIndex > 0 && (_resumeMissionIndex < _missionItemCount - 2)
+    property bool showResumeMission:    _activeVehicle && !_vehicleArmed && _vehicleWasFlying && _missionAvailable && _resumeSourceConfirmed && !_missionSyncInProgress && _resumeMissionIndex > 0 && (_resumeMissionIndex < _missionItemCount - 2)
 
     property bool guidedUIVisible:      confirmDialog.visible || actionList.visible
 
@@ -198,6 +198,8 @@ Item {
     property string _flightMode:            _activeVehicle ? _activeVehicle.flightMode : ""
     property bool   _missionAvailable:      missionController.containsItems
     property bool   _vehicleMissionConfirmed: missionController.vehicleMissionConfirmed
+    // Resume uploads a new mission: a failed upload before it does not block a retry (change review 2026-12-13)
+    property bool   _resumeSourceConfirmed: missionController.resumeSourceConfirmed
     property bool   _missionSyncInProgress: missionController.syncInProgress
     property bool   _missionActive:         _activeVehicle ? _vehicleArmed && (_vehicleInLandMode || _vehicleInRTLMode || _vehicleInMissionMode) : false
     property bool   _vehicleArmed:          _activeVehicle ? _activeVehicle.armed  : false

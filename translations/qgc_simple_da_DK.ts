@@ -256,6 +256,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>Pakketab (sidste 5 s)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>På dronen</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>Ikke bekræftet: sidste afsendelse mislykkedes</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>Kortet og Flyv hertil bruger appens sidste kopi af geofence og samlepunkter. Dronen kan have de gamle, de nye eller (samlepunkter) en blanding.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>Læs igen fra dronen</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -791,10 +807,6 @@
         <translation>Slet fotos eller videoer på fjernbetjeningen.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Nødstop sendt — motorerne stopper</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Nødstop</translation>
     </message>
@@ -945,6 +957,34 @@
     <message>
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>»Flyv hertil« er slået fra: tether-kablet er nær sin grænse.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>»Følg« er stoppet: tether-stationen svarer ikke. Dronen holder sin position.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>»Følg« er stoppet: tether-kablet er nær sin grænse. Dronen holder sin position.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>Venter på dronens tilstand, efter at forbindelsen er tilbage</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Forbindelse tabt</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>Hold 3 s for at prøve igen</translation>
+    </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>Dronen lander: Returner hjem er ikke sendt</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>Fuld skærm er slået fra, mens en fareadvarsel vises</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1347,10 @@
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>Lav fart vises kun, når dronen har det. Andre flyvetilstande findes i Avanceret tilstand.</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Forbindelse tabt</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanCheck</name>
@@ -1397,10 +1441,6 @@
     <message>
         <source>The route touches %1. Check that you may fly there.</source>
         <translation>Ruten berører %1. Kontrollér, at du må flyve der.</translation>
-    </message>
-    <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>Dronen accepterede ikke missionen. Kontrollér beskeden, ret missionen, og send igen.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
@@ -1581,6 +1621,26 @@
     <message>
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>Missionen blev sendt, men appen var optaget af dronens hegn eller samlepunkter, så de blev ikke sendt. Send igen.</translation>
+    </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>Ruten eller vejen til eller fra hjem forlader geofencen (uden for et tilladt område eller ind i et adgang forbudt-område): dronen vil stoppe der og udføre fence-handlingen. Ret ruten eller fencen.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>Et samlepunkt eller vejen dertil forlader geofencen: en hjemflyvning vil stoppe der. Flyt samlepunktet eller ret fencen.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>Ruten eller et samlepunkt forlader geofence-områderne, men dronens polygon-fence er slået fra (håndhæves ikke). Kontrollér ruten.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>Ruten eller et samlepunkt passerer et geofence-område med et højdebånd: kontrollér, at højderne der er tilladt.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>Dronen bekræftede ikke missionen, så dens geofence og samlepunkter blev ikke sendt (dronen beholder sine egne). Dens mission er ukendt: Start mission er slået fra, indtil en afsendelse lykkes. Tjek meddelelsen, og send igen.</translation>
     </message>
 </context>
 <context>
@@ -3328,6 +3388,22 @@
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Missioner er slået fra, mens en tethered drone flyver.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Nødstop sendt — venter på dronen…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Motorerne er stoppet</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>Dronen afviste nødstoppet. Motorerne kører måske stadig — prøv igen.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Intet svar på nødstoppet. Motorerne kører måske stadig — prøv igen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -5004,6 +5080,18 @@
         <source>Lower the drone or land until it clears.</source>
         <translation>Sænk dronen, eller land, indtil det er løst.</translation>
     </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>Vejen forlader geofencen eller krydser et udelukket område</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>Vælg et punkt, dronen kan nå i en lige linje inden for fencen.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>Vejen hjem forlader geofencen eller krydser et udelukket område</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6025,10 +6113,6 @@
         <translation>Venter på, at dronen svarer med den nye nøgle…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>En ny nøgle sendes til denne drone og bruges fra nu af. Andre droner parret med den gamle nøgle skal parres igen.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>En ny nøgle oprettes på denne tablet og sendes til dronen. Derefter adlyder dronen kun denne app (og andre med samme nøgle).</translation>
     </message>
@@ -6079,6 +6163,14 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>Kameravideo er ikke krypteret · kameralogin gemmes ukrypteret i appens lager (Video › Kameralogin)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>En ny nøgle sendes til denne drone og bruges fra nu af. Andre parrede droner beholder deres egne nøgler.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>Dronen bekræftede ikke fjernelsen og bruger stadig sin nøgle, så appen beholdt den. Prøv igen via USB.</translation>
     </message>
 </context>
 <context>
@@ -9851,6 +9943,10 @@
         <translation>Helt nede = intet gas</translation>
     </message>
     <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>Tether-profil: Knap %1 vælger en mission eller »Følg«. På tether afviser appen den (missioner altid under flyvning, »Følg« mens stigning er låst).</translation>
+    </message>
+    <message>
         <source>No action</source>
         <translation>Ingen handling</translation>
     </message>
@@ -10254,6 +10350,14 @@
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>Anden drone (ID %1) ikke forbundet: kun én drone ad gangen</translation>
+    </message>
+    <message>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Flere dronebeskeder: De åbnes på flyveskærmen, når du er færdig her.</translation>
+    </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>Drone: %1 · detaljer under Meddelelser</translation>
     </message>
 </context>
 <context>

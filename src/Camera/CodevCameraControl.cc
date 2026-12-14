@@ -966,10 +966,17 @@ void CodevCameraControl::gimbalControlInImage(QPointF point)
         | GIMBAL_MANAGER_FLAGS_PITCH_LOCK
         | GIMBAL_MANAGER_FLAGS_YAW_IN_VEHICLE_FRAME;
 
-    // point is a position in the image (0..1), not angles. ArduPilot keeps the legacy DO_MOUNT_CONTROL to the gimbal
-    // component (custom offset), which ArduCopter does not turn into a vehicle yaw; only Align uses the gimbal manager there.
-    if (_vehicle->px4Firmware()
-            && _sendGimbalManagerPitchYaw(static_cast<float>(point.y()), static_cast<float>(point.x()), gimbalManagerFlags, "gimbalControlInImage")) {
+    // ArduPilot: tap-to-aim is off (round 10 backlog item 18, user 2026-12-12 option B). point is a position in the
+    // image (0..1), not angles; when the FC has no route to the gimbal component it handles the DO_MOUNT_CONTROL
+    // itself (MAVLink_routing: not forwarded = processed locally) and, for a mount without a yaw axis, turns the whole
+    // vehicle to param3 (~north) in Guided / Auto / RTL (#17595, company SITL: 135 -> 0 deg in RTL).
+    if (!_vehicle->px4Firmware()) {
+        qCInfo(CodevCameraLog) << "[CameraFlow]" << "gimbalControlInImage" << "ignored on ArduPilot" << "point" << point;
+        return;
+    }
+
+    // point is a position in the image (0..1), not angles
+    if (_sendGimbalManagerPitchYaw(static_cast<float>(point.y()), static_cast<float>(point.x()), gimbalManagerFlags, "gimbalControlInImage")) {
         return;
     }
 

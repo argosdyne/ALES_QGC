@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>パケットロス（直近5秒）</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>機体</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>未確認:前回の送信に失敗</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>地図と「ここへ飛行」はアプリに残るジオフェンスとラリーポイントを使います。機体には古いもの、新しいもの、または(ラリーポイントは)両方が混ざったものがある可能性があります。</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>機体から再読み込み</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -790,10 +806,6 @@
         <translation>送信機の写真や動画を削除してください。</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>緊急停止を送信しました — モーターが停止します</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>緊急停止</translation>
     </message>
@@ -944,6 +956,34 @@
     <message>
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>「ここへ飛行」はオフです：テザーケーブルが上限に近づいています。</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>「追従」を停止しました：テザーステーションが応答しません。ドローンは位置を保持します。</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>「追従」を停止しました：テザーケーブルが上限に近づいています。ドローンは位置を保持します。</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>リンク復帰後、ドローンの状態を待っています</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>リンクロスト</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>3 秒長押しで再試行</translation>
+    </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>機体は着陸中です：帰還は送信しません</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>危険警告の表示中は全画面にできません</translation>
     </message>
 </context>
 <context>
@@ -1306,6 +1346,10 @@
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>低速はドローンが対応している場合のみ表示されます。その他の飛行モードは詳細モードにあります。</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>リンクロスト</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanCheck</name>
@@ -1396,10 +1440,6 @@
     <message>
         <source>The route touches %1. Check that you may fly there.</source>
         <translation>経路が %1 にかかります。飛行してよいか確認してください。</translation>
-    </message>
-    <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>機体がミッションを受け付けませんでした。メッセージを確認し、ミッションを修正して再送信してください。</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
@@ -1580,6 +1620,26 @@
     <message>
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>ミッションは送信しましたが、アプリが機体のフェンス・ラリーポイントの処理中だったため、それらは送信されませんでした。再送信してください。</translation>
+    </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>ルートまたはホームとの往復経路がジオフェンスを外れます(許可エリアの外、または進入禁止エリアの中):機体はそこで停止しフェンス動作を行います。ルートかフェンスを変更してください。</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>ラリーポイントまたはそこへの経路がジオフェンスを外れます:帰還がそこで停止します。ラリーポイントを移動するかフェンスを変更してください。</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>ルートまたはラリーポイントがジオフェンスエリアを外れますが、機体のポリゴンフェンスはオフです(適用されません)。ルートを確認してください。</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>ルートまたはラリーポイントが高度帯のあるジオフェンスエリアを通ります:そこで飛行する高度が許可されているか確認してください。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>ドローンがミッションを確認しなかったため、ジオフェンスとラリーポイントは送信していません(ドローンは既存のものを保持)。ドローンのミッションが不明なため、送信が成功するまでミッション開始はオフです。メッセージを確認して再送信してください。</translation>
     </message>
 </context>
 <context>
@@ -3327,6 +3387,22 @@
         <source>Missions are off while a tethered drone flies.</source>
         <translation>テザー機の飛行中はミッションはオフです。</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>緊急停止を送信しました — ドローンの応答を待っています…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>モーターが停止しました</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>ドローンが緊急停止を拒否しました。モーターがまだ回っている可能性があります — もう一度試してください。</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>緊急停止に応答がありません。モーターがまだ回っている可能性があります — もう一度試してください。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -5002,6 +5078,18 @@
         <source>Lower the drone or land until it clears.</source>
         <translation>解消するまで機体を下げるか着陸してください。</translation>
     </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>経路がジオフェンスを外れるか除外エリアを通ります</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>フェンス内を直線で到達できる地点を選んでください。</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>ホームへの経路がジオフェンスを外れるか除外エリアを通ります</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6023,10 +6111,6 @@
         <translation>機体が新しいキーで応答するのを待っています…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>新しいキーをこの機体に送信し、以後はそのキーを使用します。古いキーでペアリングした他の機体は再度ペアリングが必要です。</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>このタブレットで新しいキーを作成し、機体に送信します。以後、機体はこのアプリ（と同じキーを持つアプリ）の指示にのみ従います。</translation>
     </message>
@@ -6077,6 +6161,14 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>カメラ映像は暗号化されません · カメラのサインインはこのアプリの保存領域に暗号化なしで保存 (映像 › カメラのサインイン)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>新しいキーをこの機体に送信し、以後はそのキーを使用します。ペアリング済みの他の機体はそれぞれのキーをそのまま使用します。</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>ドローンがキーの削除を確認せず、キーを使い続けているため、アプリにもキーを残しました。USBで再度お試しください。</translation>
     </message>
 </context>
 <context>
@@ -9841,6 +9933,10 @@
         <translation>一番下 = スロットル 0</translation>
     </message>
     <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>テザープロファイル：ボタン %1 はミッションまたは「追従」を選択します。テザー中はアプリが拒否します（ミッションは飛行中は常に、「追従」は上昇ロック中）。</translation>
+    </message>
+    <message>
         <source>No action</source>
         <translation>動作なし</translation>
     </message>
@@ -10244,6 +10340,14 @@
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>別のドローン（ID %1）は未接続：一度に1機のみ</translation>
+    </message>
+    <message>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>ドローンからのメッセージがあります。ここでの作業が終わると飛行画面で表示されます。</translation>
+    </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>ドローン: %1 · 詳細はメッセージで</translation>
     </message>
 </context>
 <context>

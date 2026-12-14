@@ -282,6 +282,23 @@ TestCase {
         compare(c.heightUpBlockKind, "silent")
         resetStation()
     }
+    // review 2026-12-10 (15) I1 / I2: once the station answered, its 0 = unknown (not the kept value of this address),
+    // and an answer of 0 ends the reads (no read every 10 s)
+    function test_tether_card_live_zero_is_unknown() {
+        resetStation(); station.stationSettings = null; station.powerWatts = 100; station.cableLength = 95
+        cardVs.tetherLengthAlarm = 100                  // kept from an earlier read at this address
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        compare(c.lengthAlarm, 100); compare(c.heightUpBlockKind, "cable")
+        station.stationSettings = { lengthAlarm: 0 }    // the station has no alarm set now
+        verify(isNaN(c.lengthAlarm), "live 0 = unknown, not the kept 100")
+        compare(c.rows[0].v, "95 m / limit unknown"); compare(c.rows[0].c, "warn")
+        compare(c.heightUpBlockKind, "")
+        var r0 = station.reads
+        station.connected = false; station.connected = true
+        c._ask()
+        compare(station.reads, r0, "answered: no more reads")
+        resetStation()
+    }
     // review 2026-12-10 (14) #1: a kept value never stops the card asking the station (another station at the same
     // address, or a changed alarm); the live value wins. 0 = unknown. No reads the station refuses (no power, link lost).
     function test_tether_card_live_alarm_wins_over_kept() {

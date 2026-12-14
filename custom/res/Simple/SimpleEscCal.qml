@@ -31,7 +31,7 @@ SSheet {
     readonly property var fact: factLoader.item ? factLoader.item.fact : null
 
     step: phase <= 0 ? 0 : phase <= 2 ? 1 : 2
-    onAboutToShow: { phase = 0; propsOff = false; _startConfirmed = false }
+    onAboutToShow: { phase = 0; propsOff = false; _startConfirmed = false; _startLost = false; _awaitBoot = false; _awaitResend = false }
     // the drone sent ESC_CALIBRATION = 3 back after Start: only then can a 0 after the restart mean "done"
     // (a lost write also reads 0; code review 8 #13)
     property bool _startConfirmed: false
@@ -43,7 +43,7 @@ SSheet {
                 simpleRoot.escCalWrittenVehicle = esc._veh
                 fact.rawValue = 0
             }
-            simpleRoot.showToast(qsTr("ESC calibration may still be on: keep the propellers off at the next start."))
+            simpleRoot.showToast(qsTr("ESC calibration may still be on: keep the propellers off at the next start."), { urgent: true })
         }
         if (phase === 4) simpleRoot.escCalMarkPending(false)
         phase = 0
@@ -63,23 +63,71 @@ SSheet {
     }
     readonly property bool _linkLost: !!_veh && _veh.vehicleLinkManager.communicationLost
     property bool _awaitRead: false     // phase 3: asked the drone for the value, waiting for its answer
+    // Reviews 2026-12-11 (29)-(31): a Start write (3) still waiting when the link goes is cancelled at once, so its retries
+    // can neither reach a restarted drone (it would store 3 again: calibration at the next start, phase 3 reads 3) nor end
+    // in "Parameter write failed" while the drone is unplugged. When the link is back, the drone's boot clock tells a
+    // restart from a radio gap: no restart = the drone never got the Start, so it is asked for the value and sent again.
+    property bool   _startLost: false   // a waiting Start was cancelled at a link loss
+    property int    _restartsAtLoss: -1 // Vehicle.onboardRestartCount when the link went (-1: no boot clock then, unknown)
+    property bool   _awaitBoot: false   // link back: waiting for the drone's boot clock
+    property bool   _awaitResend: false // no restart: waiting for the value before sending the Start again
+    function _dropStaleStart() {
+        if (esc._veh && esc._veh.parameterManager.parameterWritePending(-1, "ESC_CALIBRATION")) {
+            esc._veh.parameterManager.cancelPendingWrite(-1, "ESC_CALIBRATION")
+            return true
+        }
+        return false
+    }
     Connections {
         target: esc
         function on_VehChanged() {
             if (!esc._veh && esc.phase === 1) esc.phase = 2
+            esc._startLost = false; esc._awaitBoot = false; esc._awaitResend = false
         }
         function on_LinkLostChanged() {
-            if (esc._linkLost && esc.phase === 1) esc.phase = 2        // UDP: the Vehicle stays, the link goes quiet
-            else if (!esc._linkLost && esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
+            if (esc._linkLost) {
+                // a second loss while the Start is still lost (resend not yet confirmed) keeps the first loss's clocks (review (32) #2)
+                if (esc.phase >= 1 && esc.phase <= 3 && esc._dropStaleStart() && !esc._startLost) {
+                    esc._startLost = true
+                    esc._restartsAtLoss = esc._veh.onboardBootTimeMs > 0 ? esc._veh.onboardRestartCount : -1
+                }
+                esc._awaitBoot = false; esc._awaitResend = false
+                if (esc.phase === 1) esc.phase = 2        // UDP: the Vehicle stays, the link goes quiet
+            } else {
+                if (esc._startLost) esc._awaitBoot = true
+                if (esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
+            }
         }
         function on_ReadyChanged() {
             if (esc._ready && esc.phase === 3) Qt.callLater(esc.checkDone)
         }
     }
     Connections {
+        target: esc._awaitBoot ? esc._veh : null
+        function onOnboardBootTimeMsChanged(bootMs) {
+            esc._awaitBoot = false
+            // Not restarted only if the drone's boot clock ran on for the whole gap (reviews (32) #1, (33)): the core counts a
+            // restart when the clock is behind the last one plus the time passed, measured on a monotonic clock.
+            // (The first ATTITUDE after the gap has just updated the count: Vehicle emits the count before the boot clock.)
+            const notRestarted = esc._restartsAtLoss >= 0 && esc._veh.onboardRestartCount === esc._restartsAtLoss
+            if (!notRestarted || esc._startConfirmed || esc.phase !== 2) esc._startLost = false
+            if (notRestarted && !esc._startConfirmed && esc.phase === 2 && esc.fact) {
+                // the drone did not restart: back to "unplug", ask for its value, send the Start again if it is not 3
+                esc.phase = 1
+                esc._awaitResend = true
+                factLoader.item.refresh()
+            }
+        }
+    }
+    Connections {
         target: esc.fact
         function onVehicleUpdated(value) {
-            if (esc.phase >= 1 && esc.phase <= 2 && Number(value) === 3) esc._startConfirmed = true
+            if (esc.phase >= 1 && esc.phase <= 2 && Number(value) === 3) { esc._startConfirmed = true; esc._startLost = false }
+            if (esc._awaitResend) {
+                esc._awaitResend = false
+                if (esc.phase === 1 && Number(value) !== 3) { simpleRoot.escCalWrittenVehicle = esc._veh; esc.fact.rawValue = 3 }
+                return
+            }
             if (!esc._awaitRead || esc.phase !== 3) return
             esc._awaitRead = false
             esc._decide(Number(value))
@@ -90,6 +138,7 @@ SSheet {
         if (_veh === simpleRoot.escCalWrittenVehicle) {
             // same Vehicle as the Start write: its cached 3 is ours, ask the drone (answer → onVehicleUpdated)
             _awaitRead = true
+            _dropStaleStart()               // a Start write still waiting is not the drone's value
             factLoader.item.refresh()
             return
         }

@@ -60,6 +60,8 @@ public:
 
     virtual bool isConnected    (void) const = 0;
     virtual bool isLogReplay    (void) { return false; }
+    /// AQGC: monotonic clock of the receive times in bytesReceived (thread-safe), ms
+    static qint64 receiveClockMs(void);
 
     uint8_t mavlinkChannel              (void) const;
     bool    mavlinkChannelIsSet         (void) const;
@@ -68,10 +70,11 @@ public:
     bool    setDecodedFirstMavlinkPacket(bool decodedFirstMavlinkPacket) { return _decodedFirstMavlinkPacket = decodedFirstMavlinkPacket; }
     void    writeBytesThreadSafe        (const char *bytes, int length);
     void    addVehicleReference         (void);
-    void    removeVehicleReference      (void);
+    void    removeVehicleReference      (bool keepConnected = false);  ///< keepConnected: the last vehicle went away, the link waits for the next
 
 signals:
-    void bytesReceived      (LinkInterface* link, QByteArray data);
+    /// receivedMs: receiveClockMs() at the read; stallMs: last stall of the thread that reads (-1 = none), MAVLinkLossRules.h
+    void bytesReceived      (LinkInterface* link, QByteArray data, qint64 receivedMs, qint64 stallMs);
     void bytesSent          (LinkInterface* link, QByteArray data);
     void connected          (void);
     void disconnected       (void);
@@ -83,6 +86,8 @@ protected:
     LinkInterface(SharedLinkConfigurationPtr& config, bool isPX4Flow = false);
 
     void _connectionRemoved(void);
+    /// AQGC: emit bytesReceived with the receive time and the reading thread's stall time; call on the thread that reads
+    void _emitBytesReceived(const QByteArray& data);
 
     SharedLinkConfigurationPtr _config;
 
@@ -110,6 +115,13 @@ private:
     int     _vehicleReferenceCount      = 0;
 
     QMap<int /* vehicle id */, MavlinkMessagesTimer*> _mavlinkMessagesTimers;
+
+    // AQGC: 100 ms tick on the thread that reads (created there by the first _emitBytesReceived): a late tick means that
+    // thread did not run (main-thread stall; the whole app paused, e.g. Android in the background), so bytes read then
+    // were held in the OS buffer and their receive time is not their arrival time (round 10 item 28)
+    QTimer* _readTick           = nullptr;
+    qint64  _readLastTickMs     = 0;
+    qint64  _readLastStallMs    = -1;
 };
 
 typedef std::shared_ptr<LinkInterface>  SharedLinkInterfacePtr;

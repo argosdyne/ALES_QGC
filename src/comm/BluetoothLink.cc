@@ -65,7 +65,7 @@ void BluetoothLink::readBytes()
             QByteArray datagram;
             datagram.resize(_targetSocket->bytesAvailable());
             _targetSocket->read(datagram.data(), datagram.size());
-            emit bytesReceived(this, datagram);
+            _emitBytesReceived(datagram);
         }
     }
 }

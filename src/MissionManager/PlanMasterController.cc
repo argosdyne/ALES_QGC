@@ -291,6 +291,16 @@ void PlanMasterController::_sendMissionComplete(bool error)
         // before the next step: a step that cannot start now ends the whole chain in this call, and a failed chain
         // sets the plan dirty again (Simple mode) that must not be cleared after it
         setDirty(false);
+        if (error) {
+            // AQGC (round 10 item 49): the drone refused the mission: the fence and rally points of this plan must not
+            // replace the drone's own (a plan that is not on the drone half-sent). The chain ends here; both parts are
+            // "not sent" (skipped: the drone keeps its lists).
+            qCWarning(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle mission refused: fence and rally not sent";
+            _sendFenceSkipped = true;
+            _sendRallySkipped = true;
+            _sendGeoFenceComplete(true);
+            return;
+        }
         if (_geoFenceController.supported()) {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start GeoFence sendToVehicle";
             // The manager is shared with other controllers of this vehicle (e.g. the Fly view's fence): while it is busy
@@ -318,6 +328,11 @@ void PlanMasterController::_sendGeoFenceComplete(bool error)
         _sendRallyPoints = false;
         _sendFenceError = error;
         _sendPlanRally = true;
+        if (_sendMissionError) {
+            // the chain was stopped by a refused mission (_sendMissionComplete): no rally upload either
+            _sendRallyPointsComplete(true);
+            return;
+        }
         if (_rallyPointController.supported()) {
             qCDebug(PlanMasterControllerLog) << "PlanMasterController::sendToVehicle start rally sendToVehicle";
             // as for the fence step: a step that cannot start ends at once as failed

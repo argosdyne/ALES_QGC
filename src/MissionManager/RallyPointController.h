@@ -32,12 +32,17 @@ public:
     Q_PROPERTY(QmlObjectListModel*  points                  READ points                                             CONSTANT)
     Q_PROPERTY(QString              editorQml               READ editorQml                                          CONSTANT)
     Q_PROPERTY(QObject*             currentRallyPoint       READ currentRallyPoint      WRITE setCurrentRallyPoint  NOTIFY currentRallyPointChanged)
+    /// AQGC: the last rally upload / clear to the vehicle failed: the app's copy is not confirmed (PlanManager)
+    Q_PROPERTY(bool                 copyNotConfirmed        READ copyNotConfirmed                                   NOTIFY copyNotConfirmedChanged)
 
     Q_INVOKABLE void addPoint       (QGeoCoordinate point);
     /// AQGC Simple UI: the last rally read from the drone ended without an error (a failed read loads no points)
     Q_INVOKABLE bool lastLoadSucceeded(void) const;
     /// AQGC Simple UI: number of drone reads that ended (PlanManager::readSerial)
     Q_INVOKABLE int lastLoadSerial(void) const;
+    bool copyNotConfirmed(void) const;
+    /// AQGC: S121 "Read again": read the vehicle's list for the Fly view only (PlanManager::loadFromVehicleFlyViewOnly)
+    Q_INVOKABLE void readVehicleCopy(void);
     Q_INVOKABLE void removePoint    (QObject* rallyPoint);
 
     void start                      (bool flyView) final;
@@ -63,6 +68,7 @@ public:
 
 signals:
     void currentRallyPointChanged(QObject* rallyPoint);
+    void copyNotConfirmedChanged(bool notConfirmed);
     void loadComplete(void);
 
 private slots:

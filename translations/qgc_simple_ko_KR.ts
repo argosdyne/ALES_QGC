@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>패킷 손실 (최근 5초)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>드론에 저장된 값</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>확인 안 됨: 마지막 전송 실패</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>지도와 '여기로 이동'은 앱에 남은 지오펜스와 집결점을 씁니다. 드론에는 이전 것, 새 것 또는 (집결점은) 둘이 섞인 것이 있을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>드론에서 다시 읽기</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -790,10 +806,6 @@
         <translation>조종기의 사진이나 영상을 지우세요.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>비상 정지를 보냈습니다 — 모터가 멈춥니다</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>비상 정지</translation>
     </message>
@@ -944,6 +956,34 @@
     <message>
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>‘여기로 이동’ 불가: 테더 케이블이 한계에 가깝습니다.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>‘따라가기’ 중지: 테더 스테이션이 응답하지 않습니다. 드론이 위치를 유지합니다.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>‘따라가기’ 중지: 테더 케이블이 한계에 가깝습니다. 드론이 위치를 유지합니다.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>링크가 다시 연결된 뒤 드론 상태를 기다리는 중</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>링크 끊김</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>3초 눌러 다시 시도</translation>
+    </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>드론이 착륙 중입니다: 귀환을 보내지 않았습니다</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>위험 경보가 있는 동안에는 전체 화면을 쓸 수 없습니다</translation>
     </message>
 </context>
 <context>
@@ -1306,6 +1346,10 @@
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>저속은 드론이 지원할 때만 나타납니다. 다른 비행 모드는 고급 모드에 있습니다.</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>링크 끊김</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanCheck</name>
@@ -1396,10 +1440,6 @@
     <message>
         <source>The route touches %1. Check that you may fly there.</source>
         <translation>경로가 %1에 걸칩니다. 비행해도 되는지 확인하세요.</translation>
-    </message>
-    <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>드론이 미션을 받지 않았습니다. 메시지를 확인하고 미션을 고친 뒤 다시 보내세요.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
@@ -1580,6 +1620,26 @@
     <message>
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>미션은 보냈지만 앱이 드론의 펜스·집결점 작업 중이어서 펜스·집결점은 보내지 못했습니다. 다시 보내세요.</translation>
+    </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>경로 또는 홈에서 오가는 길이 지오펜스를 벗어납니다(허용 구역 밖이나 진입 금지 구역 안): 드론이 그곳에서 멈추고 펜스 동작을 합니다. 경로나 펜스를 바꾸세요.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>집결점 또는 그곳으로 가는 길이 지오펜스를 벗어납니다: 귀환이 그곳에서 멈춥니다. 집결점을 옮기거나 펜스를 바꾸세요.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>경로나 집결점이 지오펜스 구역을 벗어나지만 드론의 다각형 펜스가 꺼져 있습니다(적용 안 됨). 경로를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>경로나 집결점이 높이 범위가 있는 지오펜스 구역을 지납니다: 그곳에서 비행하는 높이가 허용되는지 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>드론이 미션을 확인하지 않아 지오펜스와 집결점은 보내지 않았습니다(드론은 기존 것을 유지). 드론의 미션을 알 수 없으므로 전송이 성공할 때까지 미션 시작이 꺼집니다. 메시지를 확인하고 다시 보내세요.</translation>
     </message>
 </context>
 <context>
@@ -3327,6 +3387,22 @@
         <source>Missions are off while a tethered drone flies.</source>
         <translation>테더 드론이 비행하는 동안은 미션을 할 수 없습니다.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>비상 정지 보냄 — 드론 응답을 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>모터 정지됨</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>드론이 비상 정지를 거부했습니다. 모터가 아직 돌 수 있습니다 — 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>비상 정지에 응답이 없습니다. 모터가 아직 돌 수 있습니다 — 다시 시도하세요.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -3998,7 +4074,7 @@
     </message>
     <message>
         <source>Set on the drone (parameter GRIP_ENABLE) · Advanced › Parameters</source>
-        <translation>드론에서 설정(파라미터 GRIP_ENABLE) · 고급 모드 › 파라미터</translation>
+        <translation>드론에서 설정(파라미터 GRIP_ENABLE) · Advanced › Parameters</translation>
     </message>
     <message>
         <source>Shows the megaphone card on the flight screen</source>
@@ -5001,6 +5077,18 @@
     <message>
         <source>Lower the drone or land until it clears.</source>
         <translation>해결될 때까지 드론을 낮추거나 착륙하세요.</translation>
+    </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>가는 길이 지오펜스를 벗어나거나 제외 구역을 지납니다</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>드론이 펜스 안에서 직선으로 갈 수 있는 지점을 고르세요.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>홈으로 가는 길이 지오펜스를 벗어나거나 제외 구역을 지납니다</translation>
     </message>
 </context>
 <context>
@@ -6023,10 +6111,6 @@
         <translation>드론이 새 키로 응답하기를 기다리는 중…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>새 키를 이 드론에 보내고 앞으로 그 키를 씁니다. 이전 키로 연결했던 다른 드론은 다시 키를 설정해야 합니다.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>이 태블릿에서 새 키를 만들어 드론에 보냅니다. 그 뒤로 드론은 이 앱(과 같은 키를 가진 앱)의 명령만 따릅니다.</translation>
     </message>
@@ -6077,6 +6161,14 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>카메라 영상은 암호화되지 않음 · 카메라 로그인은 이 앱 저장소에 암호화 없이 보관 (영상 › 카메라 로그인)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>새 키를 이 드론에 보내고 앞으로 그 키를 씁니다. 키를 설정한 다른 드론은 각자의 키를 그대로 씁니다.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>드론이 키 삭제를 확인하지 않고 키를 계속 쓰고 있어 앱에도 키를 남겨 두었습니다. USB로 다시 시도하세요.</translation>
     </message>
 </context>
 <context>
@@ -9841,6 +9933,10 @@
         <translation>아래 끝 = 스로틀 0</translation>
     </message>
     <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>테더 프로필: %1번 버튼은 미션 또는 따라가기를 선택합니다. 테더 비행 중에는 앱이 거부합니다(미션은 비행 중 항상, 따라가기는 상승 잠금 중).</translation>
+    </message>
+    <message>
         <source>No action</source>
         <translation>동작 없음</translation>
     </message>
@@ -10244,6 +10340,14 @@
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>다른 드론(ID %1)은 연결하지 않음: 한 번에 한 대만</translation>
+    </message>
+    <message>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>드론 메시지가 더 있습니다: 여기서 작업을 마치면 비행 화면에서 열립니다.</translation>
+    </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>드론: %1 · 자세한 내용은 메시지에서</translation>
     </message>
 </context>
 <context>

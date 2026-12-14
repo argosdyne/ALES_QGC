@@ -255,6 +255,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>Mất gói (5 giây gần nhất)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>Trên drone</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>Chưa xác nhận: lần gửi trước thất bại</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>Bản đồ và Bay tới đây dùng bản sao cuối của ứng dụng cho geofence và điểm tập kết. Drone có thể giữ bản cũ, bản mới hoặc (điểm tập kết) lẫn cả hai.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>Đọc lại từ drone</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -790,10 +806,6 @@
         <translation>Hãy xóa ảnh hoặc video trên bộ điều khiển.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Đã gửi dừng khẩn cấp — động cơ dừng</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Dừng khẩn cấp</translation>
     </message>
@@ -944,6 +956,34 @@
     <message>
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>Không thể dùng “Bay tới đây”: cáp tether gần giới hạn.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>Đã dừng “Theo sau”: trạm tether không phản hồi. Drone giữ vị trí.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>Đã dừng “Theo sau”: cáp tether gần giới hạn. Drone giữ vị trí.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>Đang chờ trạng thái drone sau khi liên kết được khôi phục</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Mất liên kết</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>Giữ 3 s để thử lại</translation>
+    </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>Drone đang hạ cánh: chưa gửi Quay về</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>Toàn màn hình bị tắt khi đang có cảnh báo nguy hiểm</translation>
     </message>
 </context>
 <context>
@@ -1306,6 +1346,10 @@
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>Tốc độ thấp chỉ hiện khi drone hỗ trợ. Các chế độ bay khác có trong Chế độ nâng cao.</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Mất liên kết</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanCheck</name>
@@ -1396,10 +1440,6 @@
     <message>
         <source>The route touches %1. Check that you may fly there.</source>
         <translation>Tuyến bay chạm vào %1. Kiểm tra xem bạn có được phép bay ở đó không.</translation>
-    </message>
-    <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>Drone không nhận nhiệm vụ. Kiểm tra thông báo, sửa nhiệm vụ và gửi lại.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
@@ -1580,6 +1620,26 @@
     <message>
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>Đã gửi nhiệm vụ, nhưng ứng dụng đang bận với hàng rào hoặc điểm tập kết của drone nên chúng chưa được gửi. Hãy gửi lại.</translation>
+    </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>Lộ trình hoặc đường đi/về điểm xuất phát ra khỏi geofence (ngoài vùng cho phép hoặc vào vùng cấm vào): drone sẽ dừng ở đó và thực hiện hành động fence. Đổi lộ trình hoặc fence.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>Một điểm tập kết hoặc đường đến đó ra khỏi geofence: chuyến bay về sẽ dừng ở đó. Di chuyển điểm tập kết hoặc đổi fence.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>Lộ trình hoặc một điểm tập kết ra khỏi vùng geofence, nhưng fence đa giác của drone đang tắt (không áp dụng). Kiểm tra lộ trình.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>Lộ trình hoặc một điểm tập kết đi qua vùng geofence có dải độ cao: kiểm tra độ cao bay ở đó có được phép không.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>Drone không xác nhận nhiệm vụ nên geofence và điểm tập kết không được gửi (drone giữ dữ liệu của nó). Nhiệm vụ trên drone chưa rõ: Bắt đầu nhiệm vụ bị tắt cho đến khi gửi thành công. Kiểm tra thông báo và gửi lại.</translation>
     </message>
 </context>
 <context>
@@ -3327,6 +3387,22 @@
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Không thể chạy nhiệm vụ khi drone tether đang bay.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Đã gửi dừng khẩn cấp — đang chờ drone…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Động cơ đã dừng</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>Drone đã từ chối dừng khẩn cấp. Động cơ có thể vẫn đang chạy — hãy thử lại.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Không có phản hồi cho lệnh dừng khẩn cấp. Động cơ có thể vẫn đang chạy — hãy thử lại.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -5002,6 +5078,18 @@
         <source>Lower the drone or land until it clears.</source>
         <translation>Hạ thấp drone hoặc hạ cánh cho đến khi khắc phục.</translation>
     </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>Đường đi ra khỏi geofence hoặc đi qua vùng loại trừ</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>Chọn điểm drone có thể đến theo đường thẳng bên trong fence.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>Đường về ra khỏi geofence hoặc đi qua vùng loại trừ</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6023,10 +6111,6 @@
         <translation>Đang chờ drone trả lời bằng khóa mới…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>Khóa mới được gửi tới drone này và được dùng từ bây giờ. Các drone khác đã ghép đôi bằng khóa cũ phải ghép đôi lại.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>Khóa mới được tạo trên máy tính bảng này và gửi tới drone. Từ đó drone chỉ tuân theo ứng dụng này (và các ứng dụng có cùng khóa).</translation>
     </message>
@@ -6077,6 +6161,14 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>Video camera không mã hóa · đăng nhập camera được lưu trong bộ nhớ của ứng dụng, không mã hóa (Video › Đăng nhập camera)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>Khóa mới được gửi tới drone này và được dùng từ bây giờ. Các drone khác đã ghép đôi vẫn giữ khóa riêng của chúng.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>Drone chưa xác nhận việc xóa và vẫn dùng khóa, nên ứng dụng đã giữ lại khóa. Hãy thử lại qua USB.</translation>
     </message>
 </context>
 <context>
@@ -9841,6 +9933,10 @@
         <translation>Dưới cùng = ga bằng 0</translation>
     </message>
     <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>Hồ sơ tether: nút %1 chọn nhiệm vụ hoặc “Theo sau”. Khi bay tether, ứng dụng từ chối (nhiệm vụ luôn bị từ chối khi bay, “Theo sau” khi khóa leo cao).</translation>
+    </message>
+    <message>
         <source>No action</source>
         <translation>Không thao tác</translation>
     </message>
@@ -10244,6 +10340,14 @@
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>Drone khác (ID %1) không được kết nối: mỗi lần một drone</translation>
+    </message>
+    <message>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Còn thông báo từ drone: sẽ mở trên màn hình bay khi bạn hoàn tất ở đây.</translation>
+    </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>Drone: %1 · xem chi tiết trong Tin nhắn</translation>
     </message>
 </context>
 <context>

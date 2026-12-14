@@ -54,6 +54,15 @@ public:
     /// AQGC Simple UI: counts the reads of this plan type that ended (success or not); tells a read that really
     /// ended from a loadComplete sent without a read (e.g. when a drone becomes active)
     int readSerial(void) const { return _readSerial; }
+    /// AQGC (round 10 item 45, user 2026-12-13): the last upload or clear of this plan type failed, so the app's copy is
+    /// not confirmed: the vehicle may hold the old list, the new one (final ACK lost) or, for rally points, a mix
+    /// (ArduPilot writes them one by one). False again after a successful read, upload or clear.
+    bool copyNotConfirmed(void) const { return _copyNotConfirmed; }
+    /// AQGC: read the vehicle's list for the Fly view only (S121 "Read again" after copyNotConfirmed): a Plan view
+    /// editor does not take it, also when its list is empty (a file's or a deleted list), and it is not counted in
+    /// readSerial (no plan asked for it). A plan's own read during it makes it an ordinary read.
+    void loadFromVehicleFlyViewOnly(void);
+    bool flyViewOnlyRead(void) const { return _flyViewOnlyRead; }
 
     /// Writes the specified set of mission items to the vehicle
     /// IMPORTANT NOTE: PlanManager will take control of the MissionItem objects with the missionItems list. It will free them when done.
@@ -94,6 +103,7 @@ signals:
     void progressPct                (double progressPercentPct);
     void removeAllComplete          (bool error);
     void sendComplete               (bool error);
+    void copyNotConfirmedChanged    (bool notConfirmed);
     void resumeMissionReady         (void);
     void resumeMissionUploadFail    (void);
 
@@ -172,6 +182,8 @@ private:
     bool                _lastMissionReadSucceeded = false;
     bool                _lastReadSucceeded = false;
     int                 _readSerial = 0;
+    bool                _copyNotConfirmed = false;
+    bool                _flyViewOnlyRead = false;
     bool                _haveMissionSnapshot = false;
     QList<MissionItem*> _missionSnapshot;
 };

@@ -13,6 +13,8 @@
 #include "LinkManager.h"
 #include "QGCApplication.h"
 #include "UDPLink.h"
+#include "QGCCorePlugin.h"
+#include "QGCOptions.h"
 
 QGC_LOGGING_CATEGORY(VehicleLinkManagerLog, "VehicleLinkManagerLog")
 
@@ -79,6 +81,7 @@ void VehicleLinkManager::mavlinkMessageReceived(LinkInterface* link, mavlink_mes
 
         if (_communicationLost && linkIndex != -1 && !_rgLinkInfo[linkIndex].commLost) {
             _communicationLost = false;
+            _communicationLostElapsed.invalidate();
             _totalCommLossElapsedTimer.invalidate();
             qCWarning(VehicleLinkManagerLog) << "Total vehicle communication regained on active link"
                                              << _vehicleLinkLogName(link)
@@ -140,6 +143,7 @@ void VehicleLinkManager::_commRegainedOnLink(LinkInterface* link)
         }
         if (activeCommunicationAvailable) {
             _communicationLost = false;
+            _communicationLostElapsed.invalidate();
             _totalCommLossElapsedTimer.invalidate();
             qCWarning(VehicleLinkManagerLog) << "Total vehicle communication regained"
                                              << "allLinks:" << _logLinkSummary(_primaryLink.lock().get());
@@ -237,9 +241,29 @@ void VehicleLinkManager::_commLostCheck(void)
             _vehicle->_say(tr("%1Communication lost").arg(_vehicle->_vehicleIdSpeech()));
 
             _communicationLost = true;
+            _communicationLostElapsed.start();
             emit communicationLostChanged(true);
         } else {
             _totalCommLossElapsedTimer.invalidate();
+        }
+    } else if (_communicationLostElapsed.isValid()) {
+        // A drone lost on the ground (powered off, swapped) is closed after a while when the plugin says so, so that
+        // the next drone connects like the first one: with one drone at a time a lost Vehicle that is never removed
+        // refused every other drone, and its signing state hid one with the same id, until the app restarted (code
+        // review 10 #22). Never one whose last known state is armed or flying, or more than 3 m above or below home (a
+        // drone disarmed in the air by an emergency stop or a crash, also below a rooftop home: its last position stays
+        // on the map; user 2026-12-11 / 2026-12-12; a drone landed 3 m lower than home is not closed either):
+        // it keeps its Vehicle, its failsafe display and its link-lost warnings. The links stay connected (a manual
+        // TCP / UDP link is not made again by itself; code review of #22).
+        const int closeAfterMSecs = qgcApp()->toolbox()->corePlugin()->options()->closeLostVehicleMSecs();
+        const double relAlt = _vehicle->altitudeRelative()->rawValue().toDouble();
+        const bool high = !qIsNaN(relAlt) && qAbs(relAlt) > 3.0;
+        if (closeAfterMSecs > 0 && _communicationLostElapsed.elapsed() >= closeAfterMSecs && !_vehicle->armed() && !_vehicle->flying() && !high) {
+            qCWarning(VehicleLinkManagerLog) << "Closing vehicle lost on the ground" << _vehicle->id()
+                                             << "elapsedMs" << _communicationLostElapsed.elapsed()
+                                             << "allLinks:" << _logLinkSummary(_primaryLink.lock().get());
+            _communicationLostElapsed.invalidate();
+            closeVehicle(true);
         }
     }
 }
@@ -295,7 +319,7 @@ void VehicleLinkManager::_addLink(LinkInterface* link, bool fromAutopilot)
     }
 }
 
-void VehicleLinkManager::_removeLink(LinkInterface* link)
+void VehicleLinkManager::_removeLink(LinkInterface* link, bool keepConnected)
 {
     int linkIndex = _containsLinkIndex(link);
 
@@ -311,7 +335,7 @@ void VehicleLinkManager::_removeLink(LinkInterface* link)
         }
 
         disconnect(link, &LinkInterface::disconnected, this, &VehicleLinkManager::_linkDisconnected);
-        link->removeVehicleReference();
+        link->removeVehicleReference(keepConnected);
         emit linkNamesChanged();
         _rgLinkInfo.removeAt(linkIndex); // Remove the link last since it may cause the link itself to be deleted
 
@@ -432,13 +456,13 @@ bool VehicleLinkManager::_updatePrimaryLink(void)
     }
 }
 
-void VehicleLinkManager::closeVehicle(void)
+void VehicleLinkManager::closeVehicle(bool keepLinks)
 {
     // Vehicle is no longer communicating with us. Remove all link references
 
     QList<LinkInfo_t> rgLinkInfoCopy = _rgLinkInfo;
     for (const LinkInfo_t& linkInfo: rgLinkInfoCopy) {
-        _removeLink(linkInfo.link.get());
+        _removeLink(linkInfo.link.get(), keepLinks);
     }
 
     _rgLinkInfo.clear();

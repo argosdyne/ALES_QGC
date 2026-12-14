@@ -296,7 +296,8 @@ Item {
                     Rectangle {
                         width: pcol.width; height: SimpleTheme.px(80); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceRaised
                         SText { x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; size: 22; width: pcol.width - SimpleTheme.px(360); elide: Text.ElideRight
-                                text: qsTr("Circle %1 · %2").arg(index + 1).arg(SimpleTheme.hText(Number(object.radius.rawValue))) }
+                                // the circle list is replaced on a plan load / read: a row may run once more without its object
+                                text: object ? qsTr("Circle %1 · %2").arg(index + 1).arg(SimpleTheme.hText(Number(object.radius.rawValue))) : "" }
                         Row {
                             anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(12); anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(8)

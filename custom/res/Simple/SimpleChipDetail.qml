@@ -59,6 +59,8 @@ SPanel {
         var st = !vs.present ? "—" : vs.fenceBreach ? qsTr("Breach") : vs.fenceMissing ? qsTr("No fence settings on the drone") : vs.fenceOn ? qsTr("On (drone)") : qsTr("Off")
         var stc = !vs.present ? SimpleTheme.textPrimary : vs.fenceBreach ? SimpleTheme.textDanger : (vs.fenceMissing || !vs.fenceOn) ? SimpleTheme.warn : SimpleTheme.ok
         var r = [[qsTr("Status"), st, stc]]
+        if (vs.fenceNotConfirmed)
+            r.push([qsTr("On the drone"), qsTr("Not confirmed: the last send failed"), SimpleTheme.warn])
         if (!isNaN(type)) {
             r.push([qsTr("Max altitude"), (type & 1) ? Math.round(_num("FENCE_ALT_MAX")) + unit : qsTr("Off")])
             r.push([qsTr("Max distance"), (type & 2) ? Math.round(_num("FENCE_RADIUS")) + unit : qsTr("Off")])
@@ -81,6 +83,22 @@ SPanel {
                 SText { id: cdKey; text: modelData[0]; size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                 SText { id: cdVal; text: modelData[1]; size: 26; bold: true; color: modelData[2] !== undefined ? modelData[2] : SimpleTheme.textPrimary; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, col.width - cdKey.implicitWidth - SimpleTheme.px(24)); wrapMode: Text.WordWrap; horizontalAlignment: Text.AlignRight }
+            }
+        }
+        // round 10 item 45: the last fence / rally send failed: read what the drone holds (fence and rally points)
+        SText { visible: panel.kind === "fence" && vs.fenceNotConfirmed; width: col.width; wrapMode: Text.WordWrap; size: 22
+                color: SimpleTheme.textSecondary
+                text: qsTr("The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.") }
+        SButton {
+            visible: panel.kind === "fence" && vs.fenceNotConfirmed
+            designHeight: 72; textSize: 24; text: qsTr("Read again from the drone")
+            readonly property var _p: globals.planMasterControllerFlyView
+            enabled_: vs.connected && !!_p && !_p.geoFenceController.syncInProgress && !_p.rallyPointController.syncInProgress
+            // one part per tap (fence first): the drone takes one plan transfer at a time
+            onClicked: {
+                // a read for the Fly view only: an empty Plan editor list (a file's or a deletion) does not take it
+                if (_p.geoFenceController.copyNotConfirmed) _p.geoFenceController.readVehicleCopy()
+                else if (_p.rallyPointController.copyNotConfirmed) _p.rallyPointController.readVehicleCopy()
             }
         }
     }

@@ -7,6 +7,7 @@
 #include "AppSettings.h"
 #include "FlyViewSettings.h"
 #include "LinkSecurity.h"
+#include "MAVLinkSigning.h"
 #include "QGCApplication.h"
 #include "SecureStore.h"
 #include "SecurityLog.h"
@@ -211,7 +212,7 @@ void PrivacyData::_updateAccounts()
             || has(QStringLiteral("fpvUser")) || has(QStringLiteral("fpvPassword"))) {
         accounts << QStringLiteral("Camera");      // camera sign-in (S64b), round 4 #15
     }
-    if (_linkSecurity && _linkSecurity->hasKey())   accounts << QStringLiteral("Link key");
+    if (MAVLinkSigning::instance()->hasStoredKeys()) accounts << QStringLiteral("Link key");   // also keys this PC cannot read
     if (accounts != _accounts) {
         _accounts = accounts;
         emit accountsChanged();

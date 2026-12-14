@@ -31,7 +31,7 @@ SSheet {
     readonly property bool rcFailed:  !!rcLink && rcLink.want && rcLink.failed
     property var  _openedFor: null
     onClosed: { if (rcLink) rcLink.end(); _openedFor = null }
-    Component.onDestruction: if (rcLink && _openedFor) rcLink.end()
+    Component.onDestruction: { if (rcLink && _openedFor) rcLink.end(); _tellRoot(false) }
     onVehicleChanged: if (_openedFor && vehicle !== _openedFor) close()
     property int  throttleCh: 2       // 0-based
 
@@ -44,6 +44,10 @@ SSheet {
             : step === 1 ? qsTr("Step 2 of 3 · Move both sticks to every corner and all switches to every position. The bars grow while you move.")
             : qsTr("Step 3 of 3 · Check the values. Channels you did not move keep their old values.")
 
+    // the root holds the "Additional errors" message list back while the sheet is open (it would leave the page and
+    // lose the recorded values; review 2026-12-10)
+    function _tellRoot(on) { if (typeof simpleRoot !== "undefined" && simpleRoot) simpleRoot.radioCalRunning = on }
+    onVisibleChanged: _tellRoot(visible)
     onAboutToShow: { step = 0; trims = []; mins = []; maxs = []; saved = ""; _openedFor = vehicle; if (rcLink) rcLink.start() }
 
     onValuesChanged: {

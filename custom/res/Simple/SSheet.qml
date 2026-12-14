@@ -26,6 +26,12 @@ Popup {
     parent: Overlay.overlay
     modal: true
     focus: true
+    // a critical alert / the emergency-stop combo brings the pilot to the fly screen: an open sheet must not cover it
+    // (round 10 backlog item 5); a locked sheet (a running ground step) stays
+    property Connections _alertConn: Connections {
+        target: SimpleAlerts
+        function onCloseSheets() { if (sh.visible && !sh.locked) sh.close() }
+    }
     // Tuleap #9614: no close on a tap outside while the on-screen keyboard is up (taps while it opens or closes)
     closePolicy: locked ? Popup.NoAutoClose
                : closeOnOutside && !Qt.inputMethod.visible ? (Popup.CloseOnEscape | Popup.CloseOnPressOutside) : Popup.CloseOnEscape

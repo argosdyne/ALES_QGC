@@ -23,6 +23,20 @@ QtObject {
     readonly property bool   paused:        present && flying && mode === vehicle.pauseFlightMode
     readonly property bool   hasMission:    present && globals.planMasterControllerFlyView && globals.planMasterControllerFlyView.missionController.visualItems.count > 1
 
+    // Round 10 backlog #0 (user 2026-12-11): the last emergency stop of any path (S118, S78 More, S119 controller combo,
+    // gamepad button). Core Vehicle.emergencyStopState: 0 none, 1 sent (resent every second, at most 5 s), 2 stopped,
+    // 3 refused, 4 no answer. "Stopped" only on the drone's answer or a disarm, never when it is only sent.
+    readonly property int    estopState:    present ? (vehicle.emergencyStopState || 0) : 0
+    function estopText(state) {
+        switch (state) {
+        case 1: return qsTr("Emergency stop sent — waiting for the drone…")
+        case 2: return qsTr("Motors stopped")
+        case 3: return qsTr("The drone refused the emergency stop. The motors may still run — try again.")
+        case 4: return qsTr("No answer to the emergency stop. The motors may still run — try again.")
+        }
+        return ""
+    }
+
     // Battery
     readonly property var    battery:       present && vehicle.batteries.count > 0 ? vehicle.batteries.get(0) : null
     readonly property real   batteryPct:    battery ? Number(battery.percentRemaining.rawValue) : NaN
@@ -64,8 +78,13 @@ QtObject {
         void vehicle.fcFenceBreachCount; void vehicle.geoFenceAlertTier       // re-read on every FC fence report
         return vehicle.geoFenceBreached || (typeof vehicle.fenceStatusBreached === "function" && vehicle.fenceStatusBreached())
     }
-    readonly property string fenceLevel:    !present ? "off" : fenceBreach ? "danger" : fenceMissing || !fenceOn ? "warn" : "ok"
-    readonly property string fenceText:     !present ? "—" : fenceBreach ? qsTr("Breach") : fenceMissing ? qsTr("Check") : fenceOn ? qsTr("On") : qsTr("Off")
+    // round 10 item 45 (user 2026-12-13): the last fence / rally upload or clear failed, so what the drone holds is not
+    // confirmed (the app keeps its last copy for Go here / Set home); S121 offers "Read again"
+    readonly property var    _flyPlan:      globals.planMasterControllerFlyView
+    readonly property bool   fenceNotConfirmed: present && !!_flyPlan && ((!!_flyPlan.geoFenceController && _flyPlan.geoFenceController.copyNotConfirmed)
+                                                                       || (!!_flyPlan.rallyPointController && _flyPlan.rallyPointController.copyNotConfirmed))
+    readonly property string fenceLevel:    !present ? "off" : fenceBreach ? "danger" : fenceMissing || !fenceOn || fenceNotConfirmed ? "warn" : "ok"
+    readonly property string fenceText:     !present ? "—" : fenceBreach ? qsTr("Breach") : fenceMissing || fenceNotConfirmed ? qsTr("Check") : fenceOn ? qsTr("On") : qsTr("Off")
     function fenceParam(n) { return _fenceParam(n) }
 
     // Pre-flight readiness (S02)
@@ -127,15 +146,24 @@ QtObject {
     function _storedLengthAlarm(key, json) {
         try { var m = JSON.parse(json); return key !== "" && m[key] > 0 ? Number(m[key]) : NaN } catch (e) { return NaN }
     }
+    // the station answered a settings read in this connection (cleared on a disconnect): its value counts, 0 = no alarm
+    // set = unknown, and the value kept for this address is dropped (review 2026-12-10 (15) I1)
+    readonly property bool   _liveLengthRead: !isNaN(_liveLengthAlarm)
     on_LiveLengthAlarmChanged: {
-        if (!(_liveLengthAlarm > 0) || _tetherKey === "") return
+        if (isNaN(_liveLengthAlarm) || _tetherKey === "") return       // not _liveLengthRead: it may not be updated yet here
         var m = {}
         try { m = JSON.parse(_tetherMem.lengthAlarms) } catch (e) { m = {} }
-        if (m[_tetherKey] === _liveLengthAlarm) return
-        m[_tetherKey] = _liveLengthAlarm
+        if (_liveLengthAlarm > 0) {
+            if (m[_tetherKey] === _liveLengthAlarm) return
+            m[_tetherKey] = _liveLengthAlarm
+        } else {
+            if (m[_tetherKey] === undefined) return
+            delete m[_tetherKey]
+        }
         _tetherMem.lengthAlarms = JSON.stringify(m)
     }
-    readonly property real   tetherLengthAlarm: _liveLengthAlarm > 0 ? _liveLengthAlarm : _storedLengthAlarm(_tetherKey, _tetherMem.lengthAlarms)
+    readonly property real   tetherLengthAlarm: _liveLengthRead ? (_liveLengthAlarm > 0 ? _liveLengthAlarm : NaN)
+                                                                : _storedLengthAlarm(_tetherKey, _tetherMem.lengthAlarms)
     readonly property bool   _tetherAnswers: tethered && tetherStation.connected && tetherStation.hasMonitoring
     // review 2026-12-09 (13), user: always off while a tethered drone flies (0 W = ground power lost or e-stop, the drone is
     // still on the cable)
@@ -367,6 +395,33 @@ QtObject {
         n[kind] = { rank: rank, cause: cause, text: text, t: now, st: _inStartWindow(now) }
         _setCauses(n)
     }
+    // Round 10 backlog #36 (user option A 2026-12-12): an FC WARNING (severity 4) was only counted on the bell; it is
+    // now also a toast (SimpleRoot) so the pilot sees it in flight. ERROR and worse already open the core popup, NOTICE
+    // stays in the bell (S29). Same filters as the causes: autopilot only, no PreArm (S02 shows them), not the app's own
+    // geofence / C2 texts (S121 / S123 banners). One toast per text within 30 s (the FC repeats some lines).
+    // The 30 s count from the time SimpleRoot really shows it (fcToastShown): a warning dropped from a long toast queue
+    // is asked for again when it repeats (review 2026-12-13 #2).
+    signal fcWarningToast(string text)
+    readonly property int _toastRepeatMs: 30000
+    property var _toastShownAt: ({})                      // text -> time shown on screen
+    function fcToastShown(text) {
+        var now = _now()
+        var n = {}
+        for (var k in _toastShownAt) if (now - _toastShownAt[k] < _toastRepeatMs) n[k] = _toastShownAt[k]
+        n[text] = now
+        _toastShownAt = n
+    }
+    function _unescape(t) {
+        return t.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+    }
+    function _warnToast(severity, text) {
+        if (severity !== 4) return                         // MAV_SEVERITY_WARNING
+        var plain = _unescape(text)
+        var now = _now()
+        var last = _toastShownAt[plain]
+        if (last !== undefined && now - last < _toastRepeatMs) return
+        fcWarningToast(plain)
+    }
     function _onFcWarning(componentid, severity, text) {
         var tier = _appTier
         _appTier = -1
@@ -383,6 +438,7 @@ QtObject {
         if (tier >= 0 || _isC2Message(text)) return
         var fc = present && vehicle.defaultComponentId !== undefined ? vehicle.defaultComponentId : _autopilotComponent
         if (componentid !== fc || text === "" || text.indexOf("PreArm") === 0) return
+        _warnToast(severity, text)
         // a problem reported gone (any severity): forget that kind ("GPS Glitch cleared", "Radio failsafe cleared")
         if (/\bclear(ed)?\b|\brestored\b|\brecovered\b|\bresolved\b/i.test(text)) {
             var gone = _causeOf(text.replace(/\bclear(ed)?\b|\brestored\b|\brecovered\b|\bresolved\b/ig, ""))

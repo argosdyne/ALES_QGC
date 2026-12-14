@@ -48,7 +48,7 @@ Rectangle {
     property string search: ""
     property bool   _previewUsed: false      // the preview controller exists from the first selection on
     readonly property var  _units:  QGroundControl.unitsConversion
-    readonly property bool _metric: _units.appSettingsHorizontalDistanceUnitsString === "m"
+    readonly property bool _metric: SimpleTheme.hMetric      // follows the unit setting (round 10 backlog, units)
     readonly property string ioFolder: Qt.platform.os === "android" ? "/storage/emulated/0/Download" : dir
 
     // translated words and unit formatting for MissionInfo.text()

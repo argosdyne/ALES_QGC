@@ -185,6 +185,13 @@ public:
     Q_PROPERTY(QGeoCoordinate       homePosition                READ homePosition                                                   NOTIFY homePositionChanged)
     Q_PROPERTY(QGeoCoordinate       armedPosition               READ armedPosition                                                  NOTIFY armedPositionChanged)
     Q_PROPERTY(bool                 armed                       READ armed                      WRITE setArmedShowError             NOTIFY armedChanged)
+    /// AQGC (round 10 backlog #0): progress of the last emergency stop (EmergencyStopState), for the Simple UI
+    Q_PROPERTY(int                  emergencyStopState          READ emergencyStopState                                             NOTIFY emergencyStopStateChanged)
+    /// AQGC: the flight controller's time since boot (ms) from its last ATTITUDE; 0 = none yet. Smaller than before = the drone restarted.
+    Q_PROPERTY(double               onboardBootTimeMs           READ onboardBootTimeMs                                              NOTIFY onboardBootTimeMsChanged)
+    /// AQGC: restarts of the flight controller seen in this connection: its boot clock is more than 10 s behind the last one
+    /// plus the time passed since (a monotonic app clock, so a wall-clock change cannot fake or hide one).
+    Q_PROPERTY(int                  onboardRestartCount         READ onboardRestartCount                                            NOTIFY onboardRestartCountChanged)
     Q_PROPERTY(bool                 autoDisarm                  READ autoDisarm                                                     NOTIFY autoDisarmChanged)
     Q_PROPERTY(bool                 flightModeSetAvailable      READ flightModeSetAvailable                                         CONSTANT)
     Q_PROPERTY(QStringList          flightModes                 READ flightModes                                                    NOTIFY flightModesChanged)
@@ -836,9 +843,26 @@ public:
     /// \return
     ///
     bool isMavCommandPending(int targetCompId, MAV_CMD command);
+    /// Read-only, for QML (Simple UI tether stop, 2026-12-10): a flight mode change (MAV_CMD_DO_SET_MODE to the
+    /// autopilot) still waits for its answer, so setting flightMode again now would only fail as a duplicate.
+    Q_INVOKABLE bool flightModeCommandPending() { return isMavCommandPending(defaultComponentId(), MAV_CMD_DO_SET_MODE); }
 
     /// Same as sendMavCommand but available from Qml.
     Q_INVOKABLE void sendCommand(int compId, int command, bool showError, double param1 = 0.0, double param2 = 0.0, double param3 = 0.0, double param4 = 0.0, double param5 = 0.0, double param6 = 0.0, double param7 = 0.0);
+
+    /// AQGC (round 10 backlog #0, user 2026-12-11): an emergency stop (force disarm 21196 or ArduPilot aux 31 high) is
+    /// sent again every second until the drone answers or disarms, for at most 5 s; the result is reported here.
+    enum EmergencyStopState {
+        EmergencyStopIdle = 0,      ///< none sent on this Vehicle yet
+        EmergencyStopSending,       ///< sent, no answer yet (resent every second)
+        EmergencyStopStopped,       ///< accepted, or the drone shows disarmed
+        EmergencyStopRefused,       ///< the drone refused it: the motors may still run
+        EmergencyStopNoAnswer,      ///< no answer in 5 s (or no link to send it on): the motors may still run
+    };
+    Q_ENUM(EmergencyStopState)
+    int emergencyStopState() const { return _emergencyStopState; }
+    double onboardBootTimeMs() const { return _onboardBootTimeMs; }
+    int onboardRestartCount() const { return _onboardRestartCount; }
 
     typedef enum {
         MavCmdResultCommandResultOnly,          ///< commandResult specifies full success/fail info
@@ -1020,8 +1044,9 @@ public slots:
     void _offlineVehicleTypeSettingChanged  (QVariant varVehicleType);  // Should only be used by MissionController to set vehicle type from Plan file
 
 signals:
-    /// AQGC (Tuleap #25426): the joystick emergency stop sent its command (for an on-screen notice)
-    void motorEmergencyStopSent         ();
+    void emergencyStopStateChanged      (int state);
+    void onboardBootTimeMsChanged       (double bootTimeMs);
+    void onboardRestartCountChanged     (int count);
     void coordinateChanged              (QGeoCoordinate coordinate);
     void joystickEnabledChanged         (bool enabled);
     //void mavlinkMessageReceived         (const mavlink_message_t& message);
@@ -1268,6 +1293,10 @@ private:
     void _releaseMotorEmergencyStop     ();
     void _clearPendingMavCommand        (int targetCompId, MAV_CMD command);
     static void _motorEmergencyStopReleaseResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
+    static void _emergencyStopResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
+    void _setEmergencyStopState         (int state);
+    void _sendEmergencyStop             (MAV_CMD command, float param1, float param2);
+    void _emergencyStopResend           ();
     static void _setHomeResultHandler(void* resultHandlerData, int compId, const mavlink_command_ack_t& ack, MavCmdResultFailureCode_t failureCode);
     QString _motorEmergencyStopSettingsKey() const { return QStringLiteral("Vehicle/motorEmergencyStopSet/%1").arg(_id); }
     bool _apmArmingNotRequired          ();
@@ -1403,6 +1432,14 @@ private:
     bool    _motorEmergencyStopSet = false; ///< true: motorEmergencyStop() set ArduPilot aux 31 high; released on explicit QGC arm only
     bool    _motorEmergencyStopReleasePending = false; ///< this Vehicle sent aux 31 low and has no accepted ACK yet (link recovery retries only then)
     QString _motorEmergencyStopUnit;        ///< unit id saved with the flag (empty: unknown or older build)
+    int     _emergencyStopState = EmergencyStopIdle;
+    QElapsedTimer _emergencyStopTimer;      ///< since the last emergency stop was sent
+    QTimer        _emergencyStopResendTimer;///< resends the waiting emergency stop every second (review 2026-12-11 #1)
+    double        _onboardBootTimeMs = 0;   ///< AQGC: ATTITUDE time_boot_ms of the flight controller
+    QElapsedTimer _onboardBootClock;        ///< AQGC: app time since _onboardBootTimeMs arrived
+    int           _onboardRestartCount = 0;
+    static const qint64 _onboardRestartMarginMs = 10000;
+    QHash<int, int> _emergencyStopCarryAcks;///< per command: late ACKs of removed silent entries, still to be taken (review (27) #4)
     uint8_t _base_mode = 0;     ///< base_mode from HEARTBEAT
     uint32_t _custom_mode = 0;  ///< custom_mode from HEARTBEAT
     uint32_t _custom_mode_user_intention = 0;  ///< custom_mode_user_intention from CURRENT_MODE
@@ -1563,8 +1600,8 @@ private:
         int                     tryCount            = 0;
         QElapsedTimer           elapsedTimer;
         int                     ackTimeoutMSecs     = _mavCommandAckTimeoutMSecs;
-        bool                    superseded          = false;    ///< replaced by an emergency stop: kept only to take its own late ACK
-        int                     borrowedAckResult   = -1;       ///< an ACK a superseded entry took while this one waited (code review 8 F5)
+        bool                    superseded          = false;    ///< replaced (emergency stop, newer Go here): kept only to take its own late ACK
+        int                     absorbAcks          = 1;        ///< superseded: late ACKs it still takes (an emergency stop sent n times: n)
     } MavCommandListEntry_t;
 
     QList<MavCommandListEntry_t>    _mavCommandList;
@@ -1573,6 +1610,10 @@ private:
     static const int                _mavCommandResponseCheckTimeoutMSecs    = 500;
     static const int                _mavCommandAckTimeoutMSecs              = 5000;
     static const int                _mavCommandAckTimeoutMSecsHighLatency   = 120000;
+    static const int                _emergencyStopResendMSecs               = 1000; ///< own timer: the 500 ms check does not restart an entry's clock
+    static const int                _emergencyStopAbsorbMSecs               = 3000; ///< late ACKs of the resends are taken this long
+    static const int                _emergencyStopMaxTries                  = 5;    ///< sent at 0..4 s, "no answer" at ~5 s
+    static const int                _emergencyStopLateDisarmMSecs           = 10000;///< a disarm this soon after "refused / no answer" still counts
 
     void _sendMavCommandWorker  (
             bool commandInt, bool showError, 
@@ -1582,6 +1623,7 @@ private:
     void _sendMavCommandFromList(int index);
     int  _findMavCommandListEntryIndex(int targetCompId, MAV_CMD command, bool includeSuperseded = false);
     bool _isEmergencyStopEntry(const MavCommandListEntry_t& entry) const;
+    void _keepEmergencyStopAckAbsorber(MavCommandListEntry_t entry, int acks);
     void _sampleLinkLoss(void);
     bool _sendMavCommandShouldRetry(MAV_CMD command);
     bool _commandCanBeDuplicated(MAV_CMD command);

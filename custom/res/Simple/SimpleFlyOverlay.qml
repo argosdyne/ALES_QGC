@@ -9,6 +9,7 @@ import QGroundControl 1.0
 import "."
 import "SimpleLidarQueue.js" as LidarQueue
 import "SimpleMissionInfo.js" as MissionInfo
+import "SimpleFlyRules.js" as FlyRules
 
 Item {
     id: fly
@@ -27,8 +28,9 @@ Item {
     // failsafe return.
     // not while the link is lost: the retried command could still arrive late and pull the drone out of a failsafe
     // return (code review 8 #5)
-    readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused
-                                       && !!_guided && _guided.showContinueMission && !vs.lost
+    // no Resume while missions are off on the tether: a tether Brake looks like a pause (review 2026-12-10 (16))
+    readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused && !vs.tetherMissionBlock
+                                       && !!_guided && _guided.showContinueMission && !vs.lost && _droneModeKnown
     readonly property real _W:      width
     readonly property real _H:      height
 
@@ -57,7 +59,7 @@ Item {
             fly.openWaypointSheet(seq)
         }
     }
-    readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost
+    readonly property bool _canSetWaypoint: vs.state === "flying" && (vs.missionActive || fly._canResume) && !vs.lost && fly._droneModeKnown
     property int waypointSeq: -1
     // a map waypoint (own position, on the flight line): not an ROI or a command without position
     function _isWaypointSeq(seq) {
@@ -71,7 +73,9 @@ Item {
     function openWaypointSheet(seq) {
         if (!fly._isWaypointSeq(seq)) return
         if (!fly._canSetWaypoint) {
-            fly.toast(vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
+            fly.toast(fly._droneLinkLost && vs.flying ? qsTr("Link lost")
+                      : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
+                      : vs.flying ? qsTr("Choose a waypoint while the mission flies or is paused")
                                 : qsTr("A mission starts with its take-off: use Start mission"))
             return
         }
@@ -84,13 +88,12 @@ Item {
 
     // short message at the bottom centre (S36: arrived, Go here not sent, choose a new target)
     function setHomeText(result, heightAboveHome, ceiling) {
-        var u = QGroundControl.unitsConversion
         if (result === 1)  return qsTr("Home point set")
         if (result === 0)  return qsTr("The drone refused the home point")
         if (result === -1) return qsTr("No answer from the drone · the home point may not have changed")
         if (result === -2) return qsTr("Home point not set: no ground height for this point")
-        var t = MissionInfo.overLimitTexts(u.metersToAppSettingsVerticalDistanceUnits(heightAboveHome), u.metersToAppSettingsVerticalDistanceUnits(ceiling))
-        var unit = " " + u.appSettingsVerticalDistanceUnitsString
+        var t = MissionInfo.overLimitTexts(SimpleTheme.toV(heightAboveHome), SimpleTheme.toV(ceiling))
+        var unit = " " + SimpleTheme.vUnit()
         return qsTr("Home point not set: the drone would be %1 above it, over its altitude fence (%2)").arg(t[0] + unit).arg(t[1] + unit)
     }
     // tether profile: every climb (Height +, S38, Go here) is off while the station does not answer or the cable is at
@@ -104,7 +107,96 @@ Item {
     // the cable lock stops it at once; a silent station only after 3 s, as the banner (1-2 s gaps are normal; user
     // 2026-12-10, review (14)); a new Go here / Continue stays refused at once
     readonly property bool _goHereStopNow: _tetherLockKind === "cable" || (_tetherLockKind === "silent" && _stationSilentLong)
-    on_GoHereStopNowChanged: if (_goHereStopNow && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
+    // the drone's mode after a link loss: the core clears "lost" on the first packet, before a heartbeat updates the mode,
+    // and a stop sent on a mode from before the outage could replace a failsafe return the drone chose meanwhile
+    // (reviews 2026-12-10 (18)-(21)). Rule: the link has been back 1.5 s AND a HEARTBEAT arrived after those 1.5 s
+    // (Vehicle.heartbeatSerial counts after the mode update), so heartbeats that waited in a radio queue and arrive
+    // together at reconnect do not count. Known limit: HEARTBEAT has no timestamp, so a radio backlog longer than 1.5 s
+    // still cannot be told apart. Also for Resume / set waypoint (paused = a mode from the heartbeat).
+    readonly property bool _droneLinkLost: !!vs && vs.lost
+    readonly property var  _hbVehicle: vs ? vs.vehicle : null
+    readonly property int  _hbSerial: _hbVehicle ? _hbVehicle.heartbeatSerial : 0
+    property int  _hbSerialAtSettle: -1             // -1 = no outage on this vehicle; else the serial when the link had
+                                                    // been back 1.5 s (a heartbeat after it is needed)
+    property bool _linkSettled: true
+    on_DroneLinkLostChanged: { _linkSettled = false; _hbSerialAtSettle = 0x7fffffff; if (!_droneLinkLost) linkSettleTimer.restart() }
+    Timer {
+        id: linkSettleTimer; interval: 1500
+        onTriggered: if (!fly._droneLinkLost) { fly._hbSerialAtSettle = fly._hbSerial; fly._linkSettled = true }
+    }
+    on_HbVehicleChanged: { linkSettleTimer.stop(); _hbSerialAtSettle = -1; _linkSettled = true }   // (review (22))
+    readonly property bool _droneModeKnown: !_droneLinkLost && (_hbSerialAtSettle < 0 || (_linkSettled && _hbSerial > _hbSerialAtSettle))
+    // flying, link back, mode not known yet: Resume / set waypoint say so instead of a wrong reason (review (20));
+    // not while the link is still lost (review (21))
+    readonly property bool _waitingDroneState: !!vs && vs.flying && !_droneLinkLost && !_droneModeKnown
+    readonly property bool _goHereStopApply: _goHereStopNow && _droneModeKnown
+    on_GoHereStopApplyChanged: if (_goHereStopApply && goCard.active && !goCard.paused) { goCard.stop(); toast(_goHereBlockText, "danger") }
+    // stops the drone where it is: Brake on ArduPilot (no stick input needed; Position Hold sinks with the throttle
+    // stick down, user 2026-12-10). Sent once as the mode sheet does: Brake is not in vehicle.flightModes but the APM
+    // plugin knows it; pauseVehicle() would retry inside a blocking loop and pop up "Waiting on previous response"
+    // (SITL 2026-12-10). Other firmware: pauseVehicle().
+    readonly property bool _tetherHoldRetries: !!vs && !!vs.vehicle && vs.vehicle.apmFirmware && vs.vehicle.multiRotor
+    function _tetherHold() {
+        var v = vs ? vs.vehicle : null
+        if (!v || !(_missionStopNow || _followStopNow)) return     // checked again just before sending
+        if (_tetherHoldRetries) {
+            // a Brake still waiting for its answer is not sent again (it would only fail as a duplicate with the
+            // classic "Waiting on previous response" box; review (17))
+            if (!v.flightModeCommandPending()) v.flightMode = "Brake"
+        } else {
+            v.pauseVehicle()        // no Brake on Plane / Rover (review (17)); sent once, no retry (review (18))
+        }
+    }
+    // a Follow already running when the lock comes on (or switched on by RC / gamepad under the lock) ends the same
+    // way as a Go here: at once for the cable lock, after 3 s for a silent station (user 2026-12-10, review (15) I5)
+    // not while the link is lost: the mode is the last one known, and a late Brake could replace a failsafe return the
+    // drone chose meanwhile (review (17), as _canResume)
+    readonly property bool _followStopNow: _goHereStopNow && _droneModeKnown && !!vs && !!vs.vehicle && vs.armed && vs.vehicle.flightMode === "Follow"
+    function _followStopText() {
+        return _tetherLockKind === "silent" ? qsTr("Follow stopped: the tether station does not answer. The drone holds its position.")
+             : _tetherLockKind === "cable"  ? qsTr("Follow stopped: the tether cable is near its limit. The drone holds its position.") : ""
+    }
+    on_FollowStopNowChanged: if (_followStopNow) { _tetherHold(); if (_followStopText() !== "") _announceStop(_followStopText()) }
+    // the reason can change while the stop stays on (silent station -> cable limit, review (20))
+    // decided after the bindings settle (_followStopNow depends on the kind too; review (21)); no toast without a lock
+    on_TetherLockKindChanged: Qt.callLater(function() { if (fly._followStopNow && fly._followStopText() !== "") fly._announceStop(fly._followStopText()) })
+    // one toast per entry into the mode and reason: a link that drops and comes back while the drone stays in it does
+    // not repeat it (review (18)); another reason (silent station -> cable limit) is shown (review (19)); a real mode
+    // change clears it
+    property string _announcedStop: ""
+    readonly property string _droneMode: vs && vs.vehicle ? vs.vehicle.flightMode : ""
+    // cleared only for another mode: a stop handler may have run before this binding updated (review (20))
+    on_DroneModeChanged: if (_announcedStop.split("|")[0] !== _droneMode) _announcedStop = ""
+    function _announceStop(text) {
+        var key = (vs && vs.vehicle ? vs.vehicle.flightMode : "") + "|" + text
+        if (_announcedStop === key) return
+        _announcedStop = key
+        toast(text, "danger")
+    }
+    // no mission on the tether (SimpleVehicleState.tetherMissionBlock): a tethered drone that gets into a mission mode in
+    // flight anyway (RC switch, another GCS, a gamepad without the guard below) is stopped at once (user 2026-12-10).
+    // Not AutoRTL: the drone enters it by itself for a failsafe return, and return home stays allowed (review (16), user);
+    // the app's own AutoRTL paths (S79, gamepad, H-button exit) are refused before sending; an AutoRTL chosen on the RC
+    // flight-mode switch or by another GCS is allowed (user 2026-12-10, review (17); company FLTMODEs have no AutoRTL).
+    function _isMissionModeName(n) { return n === "Auto" || (!!vs && !!vs.vehicle && n === vs.vehicle.missionFlightMode) }
+    readonly property bool _missionStopNow: !!vs && !!vs.vehicle && vs.flying && _droneModeKnown && !!vs.tetherMissionBlock && _isMissionModeName(vs.vehicle.flightMode)
+    on_MissionStopNowChanged: if (_missionStopNow) { _tetherHold(); _announceStop(vs.tetherMissionBlock) }
+    // a refused or lost Brake is sent again while the drone stays in the mission / Follow (review (16)); ArduPilot
+    // multirotors only (Brake once, pending-checked); other firmware gets one pauseVehicle() (review (18))
+    Timer { interval: 1500; repeat: true; running: (fly._missionStopNow || fly._followStopNow) && fly._tetherHoldRetries; onTriggered: fly._tetherHold() }
+    // gamepad buttons are refused before anything is sent (core Joystick.blockedFlightModes; user 2026-12-10)
+    readonly property var _joystick: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
+    readonly property var _joystickBlockedModes: {
+        var m = {}
+        if (vs && vs.tetherMissionBlock) {
+            m["Auto"] = vs.tetherMissionBlock; m["AutoRTL"] = vs.tetherMissionBlock
+            if (vs.vehicle && vs.vehicle.missionFlightMode) m[vs.vehicle.missionFlightMode] = vs.tetherMissionBlock
+        }
+        if (_climbBlockText) m["Follow"] = _climbBlockText
+        return m
+    }
+    // (no restoreMode: not in QtQuick 2.12, the whole overlay then fails to load)
+    Binding { target: fly._joystick; property: "blockedFlightModes"; value: fly._joystickBlockedModes }
     // the "station not answering" banner only after 3 s of silence (a 1-2 s gap on a lossy link must not flash it);
     // the climb lock itself is at once
     readonly property bool _stationSilent: !!vs && vs.tethered && vs.flying && !tetherCard.stationAnswering
@@ -133,9 +225,24 @@ Item {
     }
     // The menu drawer lies above the fly overlay: close it first, or the sheet's hold / slide goes to the drawer's dim
     // and the knob sits under the menu panel (code review round 5 #2)
+    // Nothing that sends to the drone opens while the link is lost, and no Return home over a landing (SimpleFlyRules;
+    // round 10 backlog items 3 / 4: banners and rail buttons could open such sheets)
     function openSheet(name) {
+        if (_sheetRefused(name)) return
         if (typeof simpleRoot !== "undefined" && simpleRoot && simpleRoot.menuOpen) simpleRoot.closeMenu()
         sheet = name
+    }
+    function _ruleState() {
+        return { lost: !!vs && vs.lost, critical: !!vs && vs.critical, landing: !!vs && vs.landing, state: vs ? vs.state : "",
+                 readyToTakeOff: !!vs && vs.readyToTakeOff,
+                 showChangeAlt: !!_guided && _guided.showChangeAlt, showGotoLocation: !!_guided && _guided.showGotoLocation }
+    }
+    // true = refused (the reason is shown); used when a sheet opens and again when it is confirmed
+    function _sheetRefused(name) {
+        var why = FlyRules.refusal(name, _ruleState())
+        if (why === "") return false
+        toast(why === "lost" ? qsTr("Link lost") : qsTr("The drone is landing: Return home not sent"), "warn")
+        return true
     }
 
     // S10 Payloads panel (not a dimmed sheet, like the S35 menu)
@@ -178,30 +285,17 @@ Item {
     function clearLidarCritical()       { _setLidarQueue(LidarQueue.empty()) }
     Timer { id: lidarRefusalTimer; interval: 10000; onTriggered: fly.lidarRefusal = "" }
 
-    // Layer rule 1: a critical alert closes confirm sheets; so does a lost link on the ground (nothing can be sent)
+    // Layer rule 1: a critical alert, a lost link (nothing can be sent) or a state change closes the sheets it makes
+    // wrong (rules: SimpleFlyRules.js)
     function _closeConfirmSheet() {
-        if ((vs.critical || vs.lost) && (fly.sheet === "takeoff" || fly.sheet === "mission" || fly.sheet === "rtl" || fly.sheet === "land"
-                                         || fly.sheet === "gohere" || fly.sheet === "sethome" || fly.sheet === "altitude"
-                                         || fly.sheet === "more")) fly.closeSheet()     // S78 More: hold-to-stop, speed, home (round 8 #5)
-        // Go here / change altitude only while flying (not returning, landing or on the ground)
-        if (vs.state !== "flying" && (fly.sheet === "gohere" || fly.sheet === "altitude")) fly.closeSheet()
-        // ... and only while the classic rules allow them: a mission started from the RC or another GCS keeps the
-        // state "flying", and a change of altitude / Go here would switch to Guided and break it (code review round 3 #11)
-        if (fly.sheet === "altitude" && !(fly._guided && fly._guided.showChangeAlt)) fly.closeSheet()
-        if (fly.sheet === "gohere" && !(fly._guided && fly._guided.showGotoLocation)) fly.closeSheet()
-        // Return home / Land only while up; Take off / Start mission only on the ground (a sheet left open across
-        // landing still sent RTL to the landed drone: payload test 2026-11-20 #58)
-        if (vs.state === "ground" && (fly.sheet === "rtl" || fly.sheet === "land")) fly.closeSheet()
-        if (vs.state !== "ground" && (fly.sheet === "takeoff" || fly.sheet === "mission")) fly.closeSheet()
-        // a blocker that appears after the sheet opened (Remote ID, zone, tether power, battery ...) closes it too
-        // (code review max finding 7); the slide also checks again
-        if (!vs.readyToTakeOff && (fly.sheet === "takeoff" || fly.sheet === "mission")) fly.closeSheet()
+        if (FlyRules.closes(fly.sheet, fly._ruleState())) fly.closeSheet()
     }
     Connections {
         target: vs
         function onCriticalChanged() { fly._closeConfirmSheet() }
         function onLostChanged()     { fly._closeConfirmSheet() }
         function onStateChanged()    { fly._closeConfirmSheet() }
+        function onLandingChanged()  { fly._closeConfirmSheet() }     // RTL -> landing keeps the state "returning"
         function onReadyToTakeOffChanged() { fly._closeConfirmSheet() }
         function onPresentChanged()  { if (!vs.present) fly.closeTapMenu() }
     }
@@ -210,6 +304,32 @@ Item {
         ignoreUnknownSignals: true
         function onShowChangeAltChanged()    { fly._closeConfirmSheet() }
         function onShowGotoLocationChanged() { fly._closeConfirmSheet() }
+    }
+
+    // Full-screen video hides this overlay with its banners (round 10 backlog item 6): a warning / danger banner that
+    // appears ends full screen, and full screen is refused while a danger banner is shown (SimpleFlyRules)
+    function _banners() {
+        var out = []
+        for (var i = 0; i < bannerCol.children.length; i++) {
+            var c = bannerCol.children[i]
+            if (c && typeof c.appeared === "function") out.push(c)
+        }
+        return out
+    }
+    readonly property bool _dangerBannerShown: FlyRules.fullScreenRefused(_banners())
+    function _watchBanner(b) { b.appeared.connect(function() { fly._bannerAppeared(b.level) }) }
+    function _bannerAppeared(level) {
+        if (FlyRules.bannerEndsFullScreen(level) && QGroundControl.videoManager.fullScreen) QGroundControl.videoManager.fullScreen = false
+    }
+    Component.onCompleted: { var list = _banners(); for (var i = 0; i < list.length; i++) _watchBanner(list[i]) }
+    Connections {
+        target: QGroundControl.videoManager
+        function onFullScreenChanged() {
+            if (QGroundControl.videoManager.fullScreen && fly._dangerBannerShown) {
+                QGroundControl.videoManager.fullScreen = false
+                fly.toast(qsTr("Full screen is off while a danger alert is shown"), "warn")
+            }
+        }
     }
 
     function _act(code, data, value, option) {
@@ -578,7 +698,15 @@ Item {
     Connections {
         target: fly._veh
         ignoreUnknownSignals: true
-        function onMotorEmergencyStopSent() { fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+        // round 10 backlog #0: every emergency stop path reports what the drone did (S118 shows it in the sheet)
+        function onEmergencyStopStateChanged(state) {
+            if (state === 2) {
+                if (fly.sheet === "estop") fly.closeSheet()
+                fly.toast(vs.estopText(2), "info")
+            } else if (state !== 0 && !(estopSheet.visible && estopSheet.attempted)) {
+                fly.toast(vs.estopText(state), "danger")
+            }
+        }
         // S35 / S78 set home: the drone's answer, or why the core did not send it (code review round 6 #7)
         function onSetHomeResult(result, heightAboveHome, ceiling) { fly.toast(fly.setHomeText(result, heightAboveHome, ceiling), result === 1 ? "ok" : result === -1 ? "warn" : "danger") }
         function onArmedChanged(armed) { if (!armed && fly.sheet === "estop") fly.closeSheet() }
@@ -588,13 +716,14 @@ Item {
     Connections {
         target: typeof joystickManager !== "undefined" ? joystickManager.activeJoystick : null
         ignoreUnknownSignals: true
+        function onFlightModeRefused(flightMode, reason) { fly.toast(reason, "danger") }
         function onEmergencyStopComboProgress(secondsLeft) {
             if (secondsLeft > 0) {
                 fly.estopComboLeft = secondsLeft
             } else {
                 fly.estopComboLeft = -1
-                if (secondsLeft === 0) fly.toast(qsTr("Emergency stop sent — motors stop"), "danger")
-                else                   fly.toast(qsTr("Emergency stop cancelled"), "info")
+                // 0 = sent: the drone's answer comes as Vehicle.emergencyStopState (round 10 backlog #0)
+                if (secondsLeft !== 0) fly.toast(qsTr("Emergency stop cancelled"), "info")
             }
         }
     }
@@ -744,12 +873,12 @@ Item {
         // S19 mission progress (Auto, not paused)
         SimpleMissionCard {
             vs: fly.vs
-            onPauseRequested: fly._act(fly._guided.actionPause)
+            onPauseRequested: if (!vs.lost) fly._act(fly._guided.actionPause)     // nothing is sent while lost (item 4)
             onSkipRequested: fly.openWaypointSheet(seq)
         }
         SBanner {
             // in flight only (02 Flows D): on the ground the red status chip is enough and nothing is flying a failsafe
-            visible: vs.lostInFlight
+            show: vs.lostInFlight
             level: "danger"; icon: "signal"
             title: qsTr("Radio signal lost — the drone follows its failsafe (usually Return home)")
             detail: qsTr("Move closer or raise the controller antenna. Controls return when the signal is back.")
@@ -757,7 +886,7 @@ Item {
         // S123 / S123b: C2 link weak (in flight only; on the ground the status strip item is enough)
         SBanner {
             objectName: "linkQualityBanner"
-            visible: (vs.linkWeak || vs.linkVeryWeak) && (vs.armed || vs.flying)
+            show: (vs.linkWeak || vs.linkVeryWeak) && (vs.armed || vs.flying)
             level: vs.linkVeryWeak ? "danger" : "warn"; icon: "signal"
             // the cause: packet loss when it is part of it (from 6 %), else the controller signal (RC RSSI)
             readonly property string _loss: vs.linkLossPct >= 6 ? qsTr("Packet loss in the last 5 s: %1 %.").arg(Math.round(vs.linkLossPct))
@@ -774,7 +903,7 @@ Item {
         SBanner {
             readonly property var  _m: fly._veh && fly._veh.missionResetMonitor ? fly._veh.missionResetMonitor : null
             readonly property bool _reboot: !!_m && _m.rebootBannerVisible
-            visible: !!_m && (_m.rebootBannerVisible || _m.bannerVisible)
+            show: !!_m && (_m.rebootBannerVisible || _m.bannerVisible)
             level: _reboot || (!!_m && _m.bannerIsWarning) ? "warn" : "info"; icon: "warn"
             title: _reboot ? qsTr("The drone restarted — check the mission") : qsTr("Mission on the drone")
             // the title already says the drone restarted: the detail is the mission sentence (kept / cleared), so it is
@@ -805,7 +934,7 @@ Item {
             readonly property bool _confirm: !!fly._st && fly._st.noPowerPrompt && fly._st.noPowerVehicleNeedsConfirmation
                                              && !!fly._veh && !fly._veh.vehicleLinkManager.communicationLost
             // only while the drone is up (armed or flying): on the ground S02 / the tether chip already block take-off
-            visible: !!fly._st && fly._st.noPower && (vs.armed || vs.flying)
+            show: !!fly._st && fly._st.noPower && (vs.armed || vs.flying)
             level: "danger"; icon: "tether"
             title: qsTr("Tether power lost — the drone is on its onboard battery")
             detail: !fly._st ? "" : fly._st.noPowerVehicleNeedsConfirmation
@@ -833,7 +962,7 @@ Item {
         // LiDAR has answered in this connection: a LiDAR that is not fitted today shows "No response" on its card only.
         SBanner {
             readonly property var _a: fly._lidarAlerts
-            visible: !!_a && _a.noResponse && _a.lastStatusTime !== ""
+            show: !!_a && _a.noResponse && _a.lastStatusTime !== ""
             level: "danger"; icon: "lidar"
             title: qsTr("LiDAR not responding — no status for %1 s").arg(_a ? _a.noResponseMs / 1000 : 5)
             detail: !_a || _a.lastKnownState === "" ? qsTr("Acquisition state unknown. Check the LiDAR power and cable.")
@@ -842,7 +971,7 @@ Item {
         }
         // S102 LiDAR critical / auto Start-Stop messages, one at a time (queued); hold to stop while recording
         SBanner {
-            visible: fly.lidarCriticalQueue.length > 0
+            show: fly.lidarCriticalQueue.length > 0
             level: "danger"; icon: "lidar"
             title: (fly.lidarCriticalQueue.length > 1 ? qsTr("LiDAR — check now (%1 more)").arg(fly.lidarCriticalQueue.length - 1)
                                                       : qsTr("LiDAR — check now"))
@@ -859,7 +988,7 @@ Item {
         // S102 LiDAR warnings (10 s, recording continues)
         SBanner {
             readonly property var _a: fly._lidarAlerts
-            visible: !!_a && !_a.noResponse && _a.bannerText !== ""
+            show: !!_a && !_a.noResponse && _a.bannerText !== ""
             level: "warn"; icon: "lidar"
             title: qsTr("LiDAR warning")
             detail: _a ? _a.bannerText : ""
@@ -868,7 +997,7 @@ Item {
         }
         // S51 LiDAR start refused
         SBanner {
-            visible: fly.lidarRefusal !== ""
+            show: fly.lidarRefusal !== ""
             level: "warn"; icon: "lidar"
             title: qsTr("LiDAR can't start recording")
             detail: fly.lidarRefusal
@@ -877,7 +1006,7 @@ Item {
         }
         // S11 tether alarms in flight: SAFE-T alarm (tension / station) and cable near the station's length alarm
         SBanner {
-            visible: vs.tethered && vs.flying && !!fly._st && fly._st.hasMonitoring && fly._st.alarmActive && !fly._st.noPower   // not an alarm left from the last session
+            show: vs.tethered && vs.flying && !!fly._st && fly._st.hasMonitoring && fly._st.alarmActive && !fly._st.noPower   // not an alarm left from the last session
             level: "danger"; icon: "tether"
             title: qsTr("Tether alarm — %1").arg(fly._st ? fly._st.alarmSummary : "")
             detail: qsTr("Check the cable and the station. Land if the alarm stays.")
@@ -885,7 +1014,7 @@ Item {
             onAction: fly.openSheet("land")
         }
         SBanner {
-            visible: vs.tethered && vs.flying && isFinite(tetherCard.cableRatio) && tetherCard.cableRatio >= 0.9
+            show: vs.tethered && vs.flying && isFinite(tetherCard.cableRatio) && tetherCard.cableRatio >= 0.9
             level: "warn"; icon: "tether"
             // while the station is silent the length is the last one received: say so (review 2026-12-09 (12))
             title: tetherCard.stationAnswering
@@ -895,14 +1024,14 @@ Item {
         }
         // Height + is also off while the station does not answer (user 2026-12-09): say why
         SBanner {
-            visible: vs.tethered && vs.flying && !tetherCard.stationAnswering && fly._stationSilentLong
+            show: vs.tethered && vs.flying && !tetherCard.stationAnswering && fly._stationSilentLong
             level: "warn"; icon: "tether"
             title: qsTr("Tether station not answering")
             detail: qsTr("Height + is off until the station answers. Lower the drone or land if it does not come back.")
         }
         // S36 obstacle during Go here (classic G-05 stopped / G-06 going around)
         SBanner {
-            visible: goCard.obstacleStopped && vs.state === "flying"
+            show: goCard.obstacleStopped && vs.state === "flying"
             level: "warn"; icon: "warn"
             title: qsTr("Obstacle %1 ahead — drone stopped").arg(goCard.hDist(goCard.obstacleM))
             detail: qsTr("Choose what to do. The drone keeps holding until you choose.")
@@ -916,7 +1045,7 @@ Item {
             }
         }
         SBanner {
-            visible: goCard.obstacleAvoiding && vs.state === "flying"
+            show: goCard.obstacleAvoiding && vs.state === "flying"
             level: "info"; icon: "warn"
             title: qsTr("Obstacle %1 ahead — going around it").arg(goCard.hDist(goCard.obstacleM))
             detail: qsTr("The drone finds its own way to the point. Stop on the card holds it in place.")
@@ -929,9 +1058,9 @@ Item {
                                             : _z.zoneStatusNoEntry ? qsTr("No-entry zone")
                                             : _z.zoneStatusClass === 2 ? qsTr("Authorisation zone")
                                             : _z.zoneStatusClass === 4 ? qsTr("My zone") : qsTr("Flight zone")
-            readonly property string _dist: _z ? Math.round(QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnits(_z.zoneDistance))
-                                                 + " " + QGroundControl.unitsConversion.appSettingsHorizontalDistanceUnitsString : ""
-            visible: _lvl > 0
+            readonly property string _dist: _z ? Math.round(SimpleTheme.toH(_z.zoneDistance))
+                                                 + " " + SimpleTheme.hUnit() : ""
+            show: _lvl > 0
             level: _lvl === 2 ? "danger" : "warn"; icon: "warn"
             title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead").arg(_kind).arg(_dist)
             detail: (_z && _z.zoneStatusName !== "" ? _z.zoneStatusName + " · " : "")
@@ -947,7 +1076,7 @@ Item {
         // downloaded area (the app asks for the drone's area; the banner stays until it is in)
         SBanner {
             readonly property var _z: typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
-            visible: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne
+            show: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne
                      && (_z.zoneError !== "" || _z.onlineZonesExpected)
             level: "warn"; icon: "warn"
             title: qsTr("No flight zone data here")
@@ -959,7 +1088,7 @@ Item {
         // At 20 % or less while the drone is not yet returning, it turns red. Returning has its own banner below.
         SBanner {
             // paused included: a hovering drone still drains the battery (payload test 2026-11-20 #57)
-            visible: vs.state === "flying" && !isNaN(vs.batteryPct) && vs.batteryPct <= 30
+            show: vs.state === "flying" && !isNaN(vs.batteryPct) && vs.batteryPct <= 30
             readonly property real _red: vs.tethered ? 15 : 20
             level: vs.batteryPct <= _red ? "danger" : "warn"; icon: "battery"
             title: vs.tethered ? (vs.batteryPct <= _red ? qsTr("Backup battery very low (%1 %) — land now").arg(Math.round(vs.batteryPct))
@@ -976,14 +1105,14 @@ Item {
         // is not started. Camera recording goes to the camera's own card and is not affected.
         SBanner {
             readonly property var _pd: QGroundControl.corePlugin.privacyData
-            visible: !!_pd && _pd.storageLow
+            show: !!_pd && _pd.storageLow
             level: "warn"; icon: "warn"
             title: qsTr("Controller storage almost full · %1 MB left").arg(_pd ? Math.max(0, _pd.storageFreeMB) : 0)
             detail: _pd && _pd.storageCritical ? qsTr("The flight log is paused. Delete photos or videos on the controller.")
                                                : qsTr("Delete photos or videos on the controller.")
         }
         SBanner {
-            visible: vs.state === "returning"
+            show: vs.state === "returning"
             level: "warn"; icon: vs.landing ? "land" : "home"
             title: vs.landing ? qsTr("Landing") : (!isNaN(vs.batteryPct) && vs.batteryPct <= 20 ? qsTr("Battery low — returning home") : qsTr("Returning home"))
             detail: [vs.recentReason !== "" ? qsTr("Drone: %1").arg(vs.recentReason) : "",          // QA F5: why it returns / lands
@@ -993,11 +1122,13 @@ Item {
         }
         // Figma v1.2 S34: dark banner, orange border and pause icon, one line, green "Resume mission" (the run button)
         SBanner {
-            visible: vs.paused
+            show: vs.paused
             level: "warn"; icon: "pause"; tinted: false; runAction: true
             title: qsTr("Paused — holding position")
             detail: fly._canResume ? ""
                   : goCard.paused ? qsTr("Go here stopped. Continue or Cancel on the card below.")
+                  : fly._droneLinkLost ? qsTr("Link lost")
+                  : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back")
                   : qsTr("Use Return home or Land, or change the flight mode.")
             actionText: fly._canResume ? qsTr("Resume mission") : ""
             onAction: if (!fly._tetherMissionRefused()) fly._act(fly._guided.actionContinueMission)
@@ -1057,6 +1188,7 @@ Item {
         slideText: fly.sheet === "rtl" ? qsTr("Slide to return home") : fly.sheet === "land" ? qsTr("Slide to land") : qsTr("Slide to start")
         onCloseRequested: fly.closeSheet()
         onConfirmed: {
+            if (fly._sheetRefused(fly.sheet)) { fly.closeSheet(); return }     // lost / landing since it opened
             if (fly.sheet === "rtl") {
                 fly._act(fly._guided.actionRTL, null, 0, false)    // allowed during the tether lock (user 2026-12-10)
             }
@@ -1082,6 +1214,7 @@ Item {
         vehicle: fly._veh
         autoBlockedText: fly.vs ? fly.vs.tetherMissionBlock : ""
         climbBlockedText: fly._climbBlockText
+        linkLost: !!fly.vs && fly.vs.lost
         onBlocked: fly.toast(reason, "danger")
         onCloseRequested: fly.closeSheet()
         onRtlRequested:   fly.openSheet("rtl")       // S79: same slide-to-confirm as Simple
@@ -1094,6 +1227,10 @@ Item {
         id: estopSheet
         visible: fly.sheet === "estop"
         readonly property bool chute: chuteCard.on
+        // round 10 backlog #0: held here; the sheet stays open and shows the drone's answer until the motors stop
+        property bool attempted: false
+        readonly property bool waiting: attempted && vs.estopState === 1
+        onVisibleChanged: attempted = false
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(68)
         width: SimpleTheme.px(980); height: estopCol.height + SimpleTheme.px(136)
@@ -1132,12 +1269,17 @@ Item {
                         SText { width: stopCol.width - SimpleTheme.px(40); wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textSecondary
                                 text: qsTr("Controller: holding Thermal (‖) and Zoom In (+) together for 5 s does the same.") }
                     }
+                    SText { objectName: "emergencyStopStatus"
+                            visible: estopSheet.attempted && (vs.estopState === 1 || vs.estopState === 3 || vs.estopState === 4)
+                            width: parent.width; wrapMode: Text.WordWrap; size: 24; medium: true
+                            color: vs.estopState === 1 ? SimpleTheme.warn : SimpleTheme.textDanger
+                            text: vs.estopText(vs.estopState) }
                     SHoldButton {
                         objectName: "emergencyStopHold"
                         width: parent.width; designHeight: 88; holdMs: 3000
-                        text: qsTr("Hold 3 s to stop the motors")
-                        enabled_: !!fly._veh && fly._veh.armed && !vs.lost
-                        onActivated: { fly._act(fly._guided.actionEmergencyStop); fly.closeSheet(); fly.toast(qsTr("Emergency stop sent — motors stop"), "danger") }
+                        text: estopSheet.attempted ? qsTr("Hold 3 s to try again") : qsTr("Hold 3 s to stop the motors")
+                        enabled_: !!fly._veh && fly._veh.armed && !vs.lost && !estopSheet.waiting
+                        onActivated: { estopSheet.attempted = true; fly._act(fly._guided.actionEmergencyStop) }
                     }
                 }
             }
@@ -1155,7 +1297,7 @@ Item {
         onConfirmed: {
             fly.closeSheet()
             // checked again: the mission may have ended or paused into a return while the sheet was open
-            if (!fly._canSetWaypoint) { fly.toast(qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
+            if (!fly._canSetWaypoint) { fly.toast(fly._droneLinkLost ? qsTr("Link lost") : fly._waitingDroneState ? qsTr("Waiting for the drone's state after the link came back") : qsTr("Not sent: the mission is no longer flying or paused"), "warn"); return }
             if (fly._tetherMissionRefused()) return
             fly._act(fly._guided.actionSetWaypoint, seq)
         }

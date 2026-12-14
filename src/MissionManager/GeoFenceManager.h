@@ -72,6 +72,7 @@ signals:
 
 private slots:
     void _sendComplete              (bool error);
+    void _removeAllComplete         (bool error);
     void _planManagerLoadComplete   (bool removeAllRequested);
 
 private:
@@ -83,4 +84,5 @@ private:
     bool                    _firstParamLoadComplete = false;
     QList<QGCFencePolygon>  _sendPolygons;
     QList<QGCFenceCircle>   _sendCircles;
+    QGeoCoordinate          _sendBreachReturn;
 };

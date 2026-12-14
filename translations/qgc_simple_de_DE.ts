@@ -256,6 +256,22 @@
         <source>Packet loss (last 5 s)</source>
         <translation>Paketverlust (letzte 5 s)</translation>
     </message>
+    <message>
+        <source>On the drone</source>
+        <translation>Auf der Drohne</translation>
+    </message>
+    <message>
+        <source>Not confirmed: the last send failed</source>
+        <translation>Nicht bestätigt: letztes Senden fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>The map and Go here use the app's last copy of the fence and rally points. The drone may hold the old ones, the new ones or (rally points) a mix.</source>
+        <translation>Karte und „Hierhin fliegen“ nutzen die letzte Kopie der App von Geofence und Sammelpunkten. Die Drohne kann die alten, die neuen oder (Sammelpunkte) eine Mischung haben.</translation>
+    </message>
+    <message>
+        <source>Read again from the drone</source>
+        <translation>Erneut von der Drohne lesen</translation>
+    </message>
 </context>
 <context>
     <name>SimpleConnectCard</name>
@@ -791,10 +807,6 @@
         <translation>Fotos oder Videos auf der Fernsteuerung löschen.</translation>
     </message>
     <message>
-        <source>Emergency stop sent — motors stop</source>
-        <translation>Not-Aus gesendet — Motoren stoppen</translation>
-    </message>
-    <message>
         <source>Emergency stop</source>
         <translation>Not-Aus</translation>
     </message>
@@ -945,6 +957,34 @@
     <message>
         <source>Go here is off: the tether cable is near its limit.</source>
         <translation>„Hierhin fliegen“ ist aus: Das Tether-Kabel ist nahe am Limit.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether station does not answer. The drone holds its position.</source>
+        <translation>„Folgen“ beendet: Die Tether-Station antwortet nicht. Die Drohne hält ihre Position.</translation>
+    </message>
+    <message>
+        <source>Follow stopped: the tether cable is near its limit. The drone holds its position.</source>
+        <translation>„Folgen“ beendet: Das Tether-Kabel ist nahe am Limit. Die Drohne hält ihre Position.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone's state after the link came back</source>
+        <translation>Warte nach der Wiederverbindung auf den Zustand der Drohne</translation>
+    </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Verbindung verloren</translation>
+    </message>
+    <message>
+        <source>Hold 3 s to try again</source>
+        <translation>3 s halten, um es erneut zu versuchen</translation>
+    </message>
+    <message>
+        <source>The drone is landing: Return home not sent</source>
+        <translation>Die Drohne landet: Rückkehr nicht gesendet</translation>
+    </message>
+    <message>
+        <source>Full screen is off while a danger alert is shown</source>
+        <translation>Vollbild ist aus, solange eine Gefahrenwarnung angezeigt wird</translation>
     </message>
 </context>
 <context>
@@ -1307,6 +1347,10 @@
         <source>Low speed appears only when the drone has it. Other flight modes are available in Advanced mode.</source>
         <translation>Langsam erscheint nur, wenn die Drohne es kann. Weitere Flugmodi gibt es im erweiterten Modus.</translation>
     </message>
+    <message>
+        <source>Link lost</source>
+        <translation>Verbindung verloren</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanCheck</name>
@@ -1397,10 +1441,6 @@
     <message>
         <source>The route touches %1. Check that you may fly there.</source>
         <translation>Die Route berührt %1. Prüfen, ob Sie dort fliegen dürfen.</translation>
-    </message>
-    <message>
-        <source>The drone did not accept the mission. Check the message, change the mission and send again.</source>
-        <translation>Die Drohne hat die Mission nicht angenommen. Meldung prüfen, Mission ändern und erneut senden.</translation>
     </message>
     <message>
         <source>Over the limit: %1 (limit %2). Make the area smaller or raise Maximum distance in Settings › Safety.</source>
@@ -1581,6 +1621,26 @@
     <message>
         <source>The mission was sent, but the app was busy with the drone's fence or rally points, so they were not sent. Send again.</source>
         <translation>Die Mission wurde gesendet, aber die App war mit Geofence oder Sammelpunkten der Drohne beschäftigt, daher wurden diese nicht gesendet. Erneut senden.</translation>
+    </message>
+    <message>
+        <source>The route or the way to or from home leaves the geofence (outside an allowed area or into a no-entry area): the drone would stop there and run the fence action. Change the route or the fence.</source>
+        <translation>Die Route oder der Weg vom oder zum Startpunkt verlässt den Geofence (außerhalb eines erlaubten Bereichs oder in einen Kein-Zutritt-Bereich): Die Drohne würde dort anhalten und die Fence-Aktion ausführen. Route oder Fence ändern.</translation>
+    </message>
+    <message>
+        <source>A rally point or the way to it leaves the geofence: a return home would stop there. Move the rally point or change the fence.</source>
+        <translation>Ein Sammelpunkt oder der Weg dorthin verlässt den Geofence: Eine Rückkehr würde dort anhalten. Sammelpunkt verschieben oder Fence ändern.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point leaves the geofence areas, but the drone's polygon fence is off (not enforced). Check the route.</source>
+        <translation>Die Route oder ein Sammelpunkt verlässt die Geofence-Bereiche, aber der Polygon-Fence der Drohne ist aus (nicht durchgesetzt). Route prüfen.</translation>
+    </message>
+    <message>
+        <source>The route or a rally point passes a geofence area with a height band: check that the heights flown there are allowed.</source>
+        <translation>Die Route oder ein Sammelpunkt führt durch einen Geofence-Bereich mit Höhenband: prüfen, ob die dort geflogenen Höhen erlaubt sind.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
+        <translation>Die Drohne hat die Mission nicht bestätigt, daher wurden Geofence und Sammelpunkte nicht gesendet (die Drohne behält ihre eigenen). Ihre Mission ist unbekannt: „Mission starten“ bleibt aus, bis ein Senden gelingt. Meldung prüfen und erneut senden.</translation>
     </message>
 </context>
 <context>
@@ -3328,6 +3388,22 @@
         <source>Missions are off while a tethered drone flies.</source>
         <translation>Missionen sind aus, solange eine Drohne am Tether fliegt.</translation>
     </message>
+    <message>
+        <source>Emergency stop sent — waiting for the drone…</source>
+        <translation>Not-Aus gesendet — warte auf die Drohne…</translation>
+    </message>
+    <message>
+        <source>Motors stopped</source>
+        <translation>Motoren gestoppt</translation>
+    </message>
+    <message>
+        <source>The drone refused the emergency stop. The motors may still run — try again.</source>
+        <translation>Die Drohne hat den Not-Aus abgelehnt. Die Motoren laufen möglicherweise noch — erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>No answer to the emergency stop. The motors may still run — try again.</source>
+        <translation>Keine Antwort auf den Not-Aus. Die Motoren laufen möglicherweise noch — erneut versuchen.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -5004,6 +5080,18 @@
         <source>Lower the drone or land until it clears.</source>
         <translation>Drohne absenken oder landen, bis es behoben ist.</translation>
     </message>
+    <message>
+        <source>The way leaves the geofence or crosses an excluded area</source>
+        <translation>Der Weg verlässt den Geofence oder kreuzt einen ausgeschlossenen Bereich</translation>
+    </message>
+    <message>
+        <source>Choose a point the drone can reach in a straight line inside the fence.</source>
+        <translation>Einen Punkt wählen, den die Drohne in gerader Linie innerhalb des Fence erreicht.</translation>
+    </message>
+    <message>
+        <source>The way home leaves the geofence or crosses an excluded area</source>
+        <translation>Der Heimweg verlässt den Geofence oder kreuzt einen ausgeschlossenen Bereich</translation>
+    </message>
 </context>
 <context>
     <name>SimplePayloadPanel</name>
@@ -6025,10 +6113,6 @@
         <translation>Warte, bis die Drohne mit dem neuen Schlüssel antwortet…</translation>
     </message>
     <message>
-        <source>A new key is sent to this drone and used from now on. Other drones paired with the old key must be paired again.</source>
-        <translation>Ein neuer Schlüssel wird an diese Drohne gesendet und ab jetzt verwendet. Andere mit dem alten Schlüssel gekoppelte Drohnen müssen neu gekoppelt werden.</translation>
-    </message>
-    <message>
         <source>A new key is made on this tablet and sent to the drone. From then on the drone only obeys this app (and others with the same key).</source>
         <translation>Ein neuer Schlüssel wird auf diesem Tablet erzeugt und an die Drohne gesendet. Danach gehorcht die Drohne nur dieser App (und anderen mit demselben Schlüssel).</translation>
     </message>
@@ -6079,6 +6163,14 @@
     <message>
         <source>Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)</source>
         <translation>Kameravideo nicht verschlüsselt · die Kamera-Anmeldung liegt unverschlüsselt im Speicher dieser App (Video › Kamera-Anmeldung)</translation>
+    </message>
+    <message>
+        <source>A new key is sent to this drone and used from now on. Other paired drones keep their own keys.</source>
+        <translation>Ein neuer Schlüssel wird an diese Drohne gesendet und ab jetzt verwendet. Andere gekoppelte Drohnen behalten ihre eigenen Schlüssel.</translation>
+    </message>
+    <message>
+        <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
+        <translation>Die Drohne hat das Entfernen nicht bestätigt und nutzt den Schlüssel weiter, daher behält die App ihn. Versuchen Sie es erneut über USB.</translation>
     </message>
 </context>
 <context>
@@ -9851,6 +9943,10 @@
         <translation>Ganz unten = kein Schub</translation>
     </message>
     <message>
+        <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
+        <translation>Tether-Profil: Taste %1 wählt eine Mission oder „Folgen“. Am Tether lehnt die App sie ab (Missionen im Flug immer, „Folgen“ bei gesperrtem Steigen).</translation>
+    </message>
+    <message>
         <source>No action</source>
         <translation>Keine Aktion</translation>
     </message>
@@ -10254,6 +10350,14 @@
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
         <translation>Weitere Drohne (ID %1) nicht verbunden: nur eine Drohne gleichzeitig</translation>
+    </message>
+    <message>
+        <source>More drone messages: they open on the fly screen when you are done here.</source>
+        <translation>Weitere Drohnenmeldungen: Sie werden im Flugbildschirm geöffnet, wenn Sie hier fertig sind.</translation>
+    </message>
+    <message>
+        <source>Drone: %1 · details in Messages</source>
+        <translation>Drohne: %1 · Details unter Meldungen</translation>
     </message>
 </context>
 <context>

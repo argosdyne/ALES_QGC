@@ -2,6 +2,7 @@
 import QtQuick 2.12
 import QtPositioning 5.12
 import QtTest 1.12
+import QGroundControl 1.0
 import "../../res/Simple"
 
 Item {
@@ -61,7 +62,7 @@ TestCase {
         veh.altitudeRelative.rawValue = 47
         vsd.tethered = false; vsd.tetherLengthAlarm = NaN; veh.homePosition = QtPositioning.coordinate()
     }
-    function cleanup() { globals.guidedControllerFlyView = undefined; globals.planMasterControllerFlyView = undefined; spy.clear() }
+    function cleanup() { globals.guidedControllerFlyView = undefined; globals.planMasterControllerFlyView = undefined; spy.clear(); _feet(false) }
 
     function menuAt(dNorthM) {
         return createTemporaryObject(menuComp, root, { vs: vsd, coordinate: veh.coordinate.atDistanceAndAzimuth(dNorthM, 0) })
@@ -109,6 +110,41 @@ TestCase {
             property bool fenceLoaded: true
             function goToTargetBlockReason(c) { return "outside" }
         }
+    }
+    // round 10 item 48 (class 29): the straight way through an exclusion circle of the drone's fence, the target outside it
+    QtObject {
+        id: fenceWay
+        property QtObject geoFenceController: QtObject {
+            property bool fenceLoaded: true
+            function goToTargetBlockReason(c) { return "" }
+            property var polygons: ({ count: 0, get: function(i) { return null } })
+            property var circles: ({ count: 1, get: function(i) { return { inclusion: false, radius: { rawValue: 30 },
+                                     center: QtPositioning.coordinate(37.5665, 126.9780).atDistanceAndAzimuth(150, 0) } } })
+        }
+    }
+    // review of item 48: an exclusion area with a height band is left to the drone (not refused here)
+    QtObject {
+        id: fenceWayBanded
+        property QtObject geoFenceController: QtObject {
+            property bool fenceLoaded: true
+            function goToTargetBlockReason(c) { return "" }
+            property var polygons: ({ count: 0, get: function(i) { return null } })
+            property var circles: ({ count: 1, get: function(i) { return { inclusion: false, altitudeBandEnabled: true, radius: { rawValue: 30 },
+                                     center: QtPositioning.coordinate(37.5665, 126.9780).atDistanceAndAzimuth(150, 0) } } })
+        }
+    }
+    function test_go_here_banded_area_not_refused() {
+        globals.planMasterControllerFlyView = fenceWayBanded
+        compare(menuAt(300).goHereBlock.text, "")
+        globals.planMasterControllerFlyView = undefined
+    }
+    function test_go_here_way_through_excluded_area() {
+        globals.planMasterControllerFlyView = fenceWay
+        var north = menuAt(300)
+        compare(north.goHereBlock.text, "The way leaves the geofence or crosses an excluded area")
+        compare(north.homeBlockAt(north.coordinate).length, 1)
+        compare(menuAt(-300).goHereBlock.text, "", "the other way is clear")
+        globals.planMasterControllerFlyView = undefined
     }
     // round 6 #7: S78 "Set home here" runs the same home checks at the drone's position (homeBlockAt)
     function test_home_checks_at_any_point() {
@@ -306,6 +342,40 @@ TestCase {
         verify(!off._byFence); compare(off._maxD, 120)
         s._set(95); s.fenceCeilingM = 30          // lowered while open: the chosen height follows
         compare(s.targetD, 30)
+    }
+    // Round 10 backlog (units): the unit system changed at run time (Settings › General) while the sheets already
+    // existed. Unit text, steps and presets stayed metric while the conversion used feet: the "120 m" preset sent 36.6 m.
+    // Everything now follows the unit setting together, and a height chosen before the change keeps its metres.
+    function _feet(on) { QGroundControl.settingsManager.unitsSettings.verticalDistanceUnits.rawValue = on ? 0 : 1 }
+    function test_alt_unit_change_at_run_time() {
+        var s = createTemporaryObject(altComp, root, { vehicle: veh })
+        s._set(100)
+        compare(s.targetM, 100)
+        _feet(true)
+        compare(s._vu, "ft")
+        compare(s.targetM, 100, "the chosen height keeps its metres")
+        compare(s.targetD, 328)
+        compare(s._stepD, 15)
+        s._set(300)                                   // a feet preset
+        fuzzyCompare(s.targetM, 91.44, 0.01)
+        s._step(1)
+        fuzzyCompare(s.targetM, 315 * 0.3048, 0.01)
+        s._set(9999)
+        verify(s.targetM <= 120, "max is still 120 m in feet")
+        _feet(false)
+        compare(s._vu, "m")
+    }
+    function test_go_here_unit_change_at_run_time() {
+        veh.altitudeRelative.rawValue = 47
+        var sh = createTemporaryObject(goComp, root, { vehicle: veh, coordinate: veh.coordinate.atDistanceAndAzimuth(300, 0) })
+        sh._init()
+        var m = sh.heightM
+        _feet(true)
+        compare(sh._vu, "ft")
+        compare(sh.heightM, m, "the height keeps its metres")
+        sh.heightM = sh._toM(200)
+        fuzzyCompare(sh.heightM, 60.96, 0.01)
+        _feet(false)
     }
     function test_go_here_fence_ceiling() {
         veh.altitudeRelative.rawValue = 110

@@ -136,5 +136,14 @@ TestCase {
         s.climbBlockedText = ""
         s._setMode("Follow", "Follow"); compare(v.flightMode, "Follow")
     }
+    // round 10 backlog item 4: no mode is sent while the link is lost
+    function test_nothing_sent_while_lost() {
+        var sp = createTemporaryObject(spyComp, root, { target: s, signalName: "blocked" })
+        s.linkLost = true
+        s._setMode("Land", "Land")
+        compare(v.flightMode, "Loiter", "not sent"); compare(sp.count, 1)
+        s.linkLost = false
+        s._setMode("Land", "Land"); compare(v.flightMode, "Land")
+    }
 }
 }

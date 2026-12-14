@@ -83,6 +83,18 @@ TestCase {
         compare(s.batteryLevel, "off"); compare(s.gpsLevel, "off"); compare(s.linkLevel, "off")
         verify(!s.readyToTakeOff); verify(!s.hasMission)
     }
+    // round 10 backlog #0: the emergency stop state of any path and its text; "stopped" is never said for "sent"
+    function test_emergency_stop_state() {
+        compare(s.estopState, 0, "a vehicle without the property (older double): none")
+        var t = s.estopText(1)
+        verify(t.indexOf("waiting") >= 0 && t.indexOf("stopped") < 0, t)
+        compare(s.estopText(2), "Motors stopped")
+        verify(s.estopText(3).indexOf("may still run") >= 0)
+        verify(s.estopText(4).indexOf("No answer") >= 0 && s.estopText(4).indexOf("may still run") >= 0)
+        compare(s.estopText(0), "")
+        s.vehicle = null
+        compare(s.estopState, 0)
+    }
     function test_ground() { compare(s.state, "ground"); verify(s.readyToTakeOff) }
     function test_flying() { v.armed = true; v.flying = true; compare(s.state, "flying"); verify(!s.readyToTakeOff) }
     function test_mission() { v.armed = true; v.flying = true; v.flightMode = "Auto"; verify(s.missionActive); compare(s.state, "flying") }
@@ -251,6 +263,12 @@ TestCase {
         verify(isNaN(s.tetherLengthAlarm))
         st.stationSettings = { lengthAlarm: 0 }         // 0 is no value: not kept
         verify(isNaN(s.tetherLengthAlarm))
+        st.stationSettings = null; st.stationPort = st.stationPort - 1   // back to the first station (the manager clears its settings): kept 120
+        compare(s.tetherLengthAlarm, 120)
+        st.stationSettings = { lengthAlarm: 0 }         // it answers 0 now (review (15) I1): unknown, and the kept value is dropped
+        verify(isNaN(s.tetherLengthAlarm), "live 0 = unknown")
+        st.stationSettings = null
+        verify(isNaN(s.tetherLengthAlarm), "the old 120 is not used again")
         QGroundControl.corePlugin.elistairStationManager = null
         s._tetherMem.lengthAlarms = "{}"                // keep the test settings file clean (review (14) nit)
     }
@@ -275,6 +293,42 @@ TestCase {
         v.textMessageReceived(1, 1, 2, "Crash: Disarming", "")            // higher rank: shown
         compare(s.recentCause, "Crash detected")
         verify(s.recentReason.indexOf("Crash detected") === 0)
+    }
+    // round 10 backlog #36 (user option A 2026-12-12): an FC WARNING shows a toast on the screen (it was only in the bell
+    // list); ERROR and worse have the core popup, NOTICE stays in the bell; PreArm, other components, the app's own C2
+    // texts and a repeat of the same text within 30 s show nothing
+    SignalSpy { id: toastSpy; signalName: "fcWarningToast" }
+    function test_fc_warning_toast() {
+        toastSpy.target = s; toastSpy.clear()
+        v.textMessageReceived(1, 1, 4, "GPS Glitch", "")
+        compare(toastSpy.count, 1, "FC WARNING: toast")
+        compare(toastSpy.signalArguments[0][0], "GPS Glitch")
+        s.fcToastShown("GPS Glitch")                                     // SimpleRoot put it on screen
+        v.textMessageReceived(1, 1, 4, "GPS Glitch", "")
+        compare(toastSpy.count, 1, "same text again within 30 s: no new toast")
+        v.textMessageReceived(1, 1, 5, "Notice only", "")                 // NOTICE: bell only
+        v.textMessageReceived(1, 1, 3, "Error has its popup", "")         // ERROR: core popup
+        v.textMessageReceived(1, 1, 4, "PreArm: GPS 1: Bad fix", "")      // S02 shows pre-arm checks
+        v.textMessageReceived(1, 25, 4, "LiDAR warning", "")              // not the autopilot
+        v.textMessageReceived(1, 1, 4, qsTranslate("Vehicle", "C2 link quality degraded"), "")   // S123 banner
+        compare(toastSpy.count, 1, "nothing else")
+        v.textMessageReceived(1, 1, 4, "Vibe &amp; EKF &lt;high&gt;", "") // the core HTML-escapes the text
+        compare(toastSpy.count, 2)
+        compare(toastSpy.signalArguments[1][0], "Vibe & EKF <high>")
+        v.textMessageReceived(1, 1, 4, "GPS Glitch cleared", "")          // a "cleared" line is news too
+        compare(toastSpy.count, 3)
+    }
+    // review 2026-12-13 #2: a warning dropped from a long toast queue was marked shown when it was handed over, so its
+    // repeat within 30 s was held back although the pilot never saw it. Only a text really shown counts.
+    function test_fc_warning_not_shown_comes_again() {
+        toastSpy.target = s; toastSpy.clear()
+        v.textMessageReceived(1, 1, 4, "EKF variance", "")
+        compare(toastSpy.count, 1)
+        v.textMessageReceived(1, 1, 4, "EKF variance", "")              // dropped from the queue: never shown
+        compare(toastSpy.count, 2, "not on screen yet: asked again")
+        s.fcToastShown("EKF variance")
+        v.textMessageReceived(1, 1, 4, "EKF variance", "")
+        compare(toastSpy.count, 2, "shown: repeats within 30 s stay in the bell")
     }
     function test_cause_only_from_the_autopilot() {
         v.textMessageReceived(1, 25, 4, "GPS not fixed", "")              // YellowScan LiDAR (component 25)
@@ -717,6 +771,22 @@ TestCase {
         verify(s.fenceOn); compare(s.fenceLevel, "ok"); compare(s.fenceText, "On")
         v.sensorsEnabledBits = 0
         verify(!s.fenceOn); compare(s.fenceLevel, "warn"); compare(s.fenceText, "Off")
+    }
+    // round 10 item 45: a failed fence / rally send leaves the drone's lists not confirmed: the fence chip says Check
+    function test_fence_copy_not_confirmed() {
+        v.fcFenceBreach = false; v.geoFenceParamsMissing = false; v.geoFenceActive = true
+        v.sensorsPresentBits = 0; v.sensorsEnabledBits = 0
+        globals.planMasterControllerFlyView = { missionController: { visualItems: { count: 1 } },
+                                                geoFenceController: { copyNotConfirmed: false }, rallyPointController: { copyNotConfirmed: false } }
+        compare(s.fenceLevel, "ok"); verify(!s.fenceNotConfirmed)
+        globals.planMasterControllerFlyView = { missionController: { visualItems: { count: 1 } },
+                                                geoFenceController: { copyNotConfirmed: false }, rallyPointController: { copyNotConfirmed: true } }
+        verify(s.fenceNotConfirmed); compare(s.fenceLevel, "warn"); compare(s.fenceText, "Check")
+        v.fcFenceBreach = true; v.fcFenceBreachCountChanged()
+        compare(s.fenceLevel, "danger")
+        v.fcFenceBreach = false; v.fcFenceBreachCountChanged()
+        globals.planMasterControllerFlyView = null
+        verify(!s.fenceNotConfirmed)
     }
     function test_fence_param_fallback_missing_breach() {
         v.fcFenceBreach = false

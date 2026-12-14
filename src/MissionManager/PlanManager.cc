@@ -121,6 +121,17 @@ void PlanManager::_writeMissionCount(void)
     _startAckTimeout(AckMissionRequest);
 }
 
+void PlanManager::loadFromVehicleFlyViewOnly(void)
+{
+    if (inProgress()) {
+        return;
+    }
+    loadFromVehicle();
+    if (_transactionInProgress == TransactionRead) {
+        _flyViewOnlyRead = true;
+    }
+}
+
 void PlanManager::loadFromVehicle(void)
 {
     if (_vehicle->isOfflineEditingVehicle()) {
@@ -128,6 +139,11 @@ void PlanManager::loadFromVehicle(void)
     }
 
     qCDebug(PlanManagerLog) << QStringLiteral("loadFromVehicle %1 read sequence").arg(_planTypeString());
+
+    // AQGC: a plan's read while a Fly-view-only read runs: that read becomes this one
+    if (_transactionInProgress == TransactionRead) {
+        _flyViewOnlyRead = false;
+    }
 
     if (inProgress()) {
         qCDebug(PlanManagerLog) << QStringLiteral("loadFromVehicle %1 called while transaction in progress").arg(_planTypeString());
@@ -235,7 +251,12 @@ void PlanManager::_ackTimeout(void)
         }
         break;
     case AckGuidedItem:
-        // MISSION_REQUEST is expected, or MISSION_ACK to end sequence
+        // AQGC (change review 2026-12-13): a Go here item (ArduPilot guided write) does not change the vehicle's
+        // mission, so its timeout must not mark the mission copy not confirmed
+        _sendError(AckTimeoutError, tr("Vehicle did not respond to mission item communication: %1").arg(_ackTypeToString(_expectedAck)));
+        _expectedAck = AckNone;
+        _finishTransaction(false, true /* apmGuidedItemWrite */);
+        break;
     default:
         _sendError(AckTimeoutError, tr("Vehicle did not respond to mission item communication: %1").arg(_ackTypeToString(_expectedAck)));
         _expectedAck = AckNone;
@@ -846,10 +867,24 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     TransactionType_t currentTransactionType = _transactionInProgress;
     _setTransactionInProgress(TransactionNone);
 
+    // AQGC (round 10 item 45): set before the results below are signalled, so their handlers see it
+    bool notConfirmed = _copyNotConfirmed;
+    if (currentTransactionType == TransactionRead) {
+        notConfirmed = notConfirmed && !success;        // a failed read changes nothing on the vehicle
+    } else if (currentTransactionType == TransactionRemoveAll || (currentTransactionType == TransactionWrite && !apmGuidedItemWrite)) {
+        notConfirmed = !success;
+    }
+    if (notConfirmed != _copyNotConfirmed) {
+        _copyNotConfirmed = notConfirmed;
+        emit copyNotConfirmedChanged(_copyNotConfirmed);
+    }
+
     switch (currentTransactionType) {
     case TransactionRead:
         _lastReadSucceeded = success;
-        _readSerial++;
+        if (!_flyViewOnlyRead) {
+            _readSerial++;
+        }
         if (_planType == MAV_MISSION_TYPE_MISSION) {
             _lastMissionReadSucceeded = success;
             if (success) {
@@ -896,6 +931,7 @@ void PlanManager::_finishTransaction(bool success, bool apmGuidedItemWrite)
     default:
         break;
     }
+    _flyViewOnlyRead = false;   // after the loadComplete above: the controllers ask for it while they take the list
 
     if (_resumeMission) {
         _resumeMission = false;
