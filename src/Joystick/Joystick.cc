@@ -446,7 +446,9 @@ bool Joystick::EasyGripperLayout::complete() const
 
 void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
 {
-    if (!layout.complete()) {
+    // Only on a positively identified EasyGripper (PR #364 review): a generic USB / Bluetooth pad often reports the
+    // same key codes (BUTTON_3..10, AXIS_Z / AXIS_RZ). It must not get RTL / mode buttons or gimbal axis mappings.
+    if (!layout.complete() || !layout.identified) {
         return;
     }
     QSettings settings;
@@ -601,13 +603,6 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
                 qCInfo(JoystickLog) << "EasyGripper dial axis gimbal mapping removed" << _name << function << axis;
             }
         }
-    } else if (!_calibrated) {
-        // A pad with the EasyGripper key codes that is not identified as one: the dial axes stay the gimbal axes
-        _rgFunctionAxis[gimbalPitchFunction] = layout.axisPitchDial;
-        _rgFunctionAxis[gimbalYawFunction]   = layout.axisYawDial;
-        settings.setValue(_rgFunctionSettingsKey[gimbalPitchFunction], layout.axisPitchDial);
-        settings.setValue(_rgFunctionSettingsKey[gimbalYawFunction],   layout.axisYawDial);
-        qCInfo(JoystickLog) << "EasyGripper default gimbal dials applied" << _name << layout.axisPitchDial << layout.axisYawDial;
     }
 }
 

@@ -178,7 +178,7 @@ JoystickAndroid::JoystickAndroid(const QString& name, int axisCount, int buttonC
         clear_jni_exception();
         if (layout.complete()) {
             // EasyGripper identity: key codes alone also match a generic USB / Bluetooth pad (BUTTON_3..10 + Z / RZ).
-            // The one-time Picture / Record fix and the dial gimbal buttons need the controls built into the device
+            // All EasyGripper defaults and one-time fixes need the controls built into the device
             // (InputDevice.isExternal() false, Android 10+) or the EasyGripper system image (build "EGnn.nn...").
             bool external = true;
             if (QtAndroid::androidSdkVersion() >= 29) {
