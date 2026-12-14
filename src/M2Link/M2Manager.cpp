@@ -79,6 +79,7 @@ void M2Manager::scan()
     _skyScanedChannels.clearAndDeleteContents();
     QUrl url("http://" + _deviceIP + ":" + QString::number(_port) + "/scan");
     QNetworkRequest request(url);
+    request.setTransferTimeout(20000);  // a ground scan with no answer must end, or "scanning" never clears
     _networkManager->get(request);
     if(connected()) {
         QUrl url("http://" + _skyDeviceIP + ":" + QString::number(_port) + "/scan");
@@ -259,6 +260,12 @@ void M2Manager::_handleNetworkReply(QNetworkReply* reply)
         }
         qWarning() << "Network request failed:" << reply->errorString();
     }
-    
+
+    // Only a valid ground /scan reply clears "scanning" in _handle_scan. A failed, empty or invalid
+    // ground reply must end the search too, or every action that waits for it stays locked.
+    if (reply->url().path() == "/scan" && reply->url().host() == _deviceIP && scanning()) {
+        setScanning(false);
+    }
+
     reply->deleteLater();
 }
