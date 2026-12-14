@@ -680,4 +680,8 @@ Reply to the user in Korean unless they write in English.
    zones" caution row (no zone data) stays; the Android Back key exit prompt is not a bug. PR #349 merged 2026-12-09 (92459bb11);
    next fixes on `fix/ui-bugs-2026-12-c`: A5 #41521 S60 list / bitmask choices wait for Save (80cc46c38). B19, D8, #41574 need a user decision and are deferred (user 2026-12-09). A fixed New bug (user 2026-12-09): Close Date = fix date, then New → In Progress → In QA (no direct
    transition), a comment on each step, plus the Resolved comment. Never Fixed (QA only).
+23. (2026-12-14) Branch `fix/ui-bugs-2026-12-d` (worktree `D:\AlesQT\wt-ui-d`; the main repo folder is used by other work, do not switch
+   branches there). PR #363 → feature/simple-ui-v1.2 (do not merge): B5 #41529, B10 #41534, B12 #41536, #41002 (S22 M2 radio), drone arrow
+   factor 2.1. Next, in this order: B17 #41541, B6 #41530, B18 #41542, C16 #41560, B20 #41544, B13 #41537 (ask: top bar layout),
+   C7 #41551 (ask: keep screen on = new setting or Figma row only). Pull first: the main developer may commit to this branch.
 
