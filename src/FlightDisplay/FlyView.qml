@@ -272,6 +272,13 @@ Item {
         visible: mainWindow.tetherPanelVisible
         clip: true
 
+        // Consume clicks on the panel background so they cannot reach the map.
+        // The loaded panel is above this area and keeps its normal controls.
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.AllButtons
+        }
+
         Loader {
             anchors.fill: parent
             active: tetherPanelContainer.visible
