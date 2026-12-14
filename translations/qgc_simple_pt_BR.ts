@@ -2940,10 +2940,6 @@
         <translation> · altere em Modo avançado › Configuração do veículo › Segurança</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>Este app não altera as configurações do rádio M2.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>Correção RTK · porta serial</translation>
     </message>
@@ -3066,6 +3062,54 @@
     <message>
         <source>Zone files</source>
         <translation>Arquivos de zona</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>Canal desconhecido</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>Procurando canais…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Procurar canais</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>Nenhum canal encontrado. Procure novamente.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>qualidade %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>Mudar o canal de rádio para %1 MHz? O link cai até o rádio do drone acompanhar.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>Reiniciar o rádio do controle? O link cai até ele iniciar novamente.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>Mudar canal</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>Mudando o canal de rádio. O link volta quando o rádio do drone acompanhar.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>Reiniciando o rádio do controle. O link volta após a reinicialização.</translation>
     </message>
 </context>
 <context>
@@ -6829,6 +6873,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>Ainda não salvo. Toque em Salvar para enviar ao drone; escolher outro parâmetro descarta a escolha.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (fora da lista)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
@@ -7484,6 +7532,10 @@
     <message>
         <source>Company setting</source>
         <translation>Configuração da empresa</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Ligado</translation>
     </message>
 </context>
 <context>
@@ -8516,6 +8568,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Bloqueado enquanto os motores estão ligados</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>Nível do mar (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9885,6 +9945,154 @@
     <message>
         <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
         <translation>Perfil tether: o botão %1 seleciona uma missão ou “Seguir”. No tether o app recusa (missões sempre em voo, “Seguir” enquanto a subida está bloqueada).</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>Nenhuma ação</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>Ligar motores</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>Parar motores</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>Ligar / parar motores</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: asa fixa</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: multirrotor</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>Aproximar (segurar)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>Afastar (segurar)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>Aproximar (passo)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>Afastar (passo)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>Próximo vídeo</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>Vídeo anterior</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>Próxima câmera</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>Câmera anterior</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Tirar foto</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>Iniciar gravação</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Parar gravação</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>Iniciar / parar gravação</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>Vista térmica</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>Zoom térmico</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>Gimbal para baixo</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>Gimbal para cima</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>Gimbal para a esquerda</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>Gimbal para a direita</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>Centralizar gimbal</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>Centralizar / baixar gimbal (segurar 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>Manter posição / Guided (segurar 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>Travar yaw do gimbal</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>Yaw do gimbal segue</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Parada de emergência</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>Fechar garra</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>Abrir garra</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>Baixar trem de pouso</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>Recolher trem de pouso</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Aproximar</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Afastar</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>Parar zoom</translation>
     </message>
 </context>
 <context>

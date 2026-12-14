@@ -2940,10 +2940,6 @@
         <translation> · skift under Avanceret tilstand › Droneopsætning › Sikkerhed</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>Denne app ændrer ikke M2-radioens indstillinger.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK-korrektion · seriel port</translation>
     </message>
@@ -3066,6 +3062,54 @@
     <message>
         <source>Zone files</source>
         <translation>Zonefiler</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>Kanal ukendt</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Kanal</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>Søger kanaler…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Søg kanaler</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>Ingen kanaler fundet. Søg igen.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>kvalitet %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>Skift radiokanal til %1 MHz? Forbindelsen afbrydes, indtil dronens radio følger med.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>Genstart controllerens radio? Forbindelsen afbrydes, indtil den er startet igen.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>Skift kanal</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>Radiokanalen skiftes. Forbindelsen kommer tilbage, når dronens radio følger med.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>Controllerens radio genstartes. Forbindelsen kommer tilbage efter genstarten.</translation>
     </message>
 </context>
 <context>
@@ -6829,6 +6873,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>Ikke gemt endnu. Tryk på Gem for at sende den til dronen; vælger du en anden parameter, kasseres den.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (ikke på listen)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
@@ -7484,6 +7532,10 @@
     <message>
         <source>Company setting</source>
         <translation>Firmaindstilling</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Til</translation>
     </message>
 </context>
 <context>
@@ -8516,6 +8568,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Låst, mens motorerne er tændt</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Home</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>Havniveau (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9885,6 +9945,154 @@
     <message>
         <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
         <translation>Tether-profil: Knap %1 vælger en mission eller »Følg«. På tether afviser appen den (missioner altid under flyvning, »Følg« mens stigning er låst).</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>Ingen handling</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>Start motorer</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>Stop motorer</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>Start / stop motorer</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: fastvinge</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: multirotor</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>Zoom ind (hold)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>Zoom ud (hold)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>Zoom ind (trin)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>Zoom ud (trin)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>Næste video</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>Forrige video</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>Næste kamera</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>Forrige kamera</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Tag foto</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>Start optagelse</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Stop optagelse</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>Start / stop optagelse</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>Termisk visning</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>Termisk zoom</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>Gimbal ned</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>Gimbal op</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>Gimbal venstre</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>Gimbal højre</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>Gimbal centrer</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>Gimbal centrer / ned (hold 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>Hold position / Guided (hold 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>Lås gimbal-yaw</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>Gimbal-yaw følger</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Nødstop</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>Luk griber</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>Åbn griber</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>Landingsstel ned</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>Landingsstel op</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Zoom ind</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Zoom ud</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>Stop zoom</translation>
     </message>
 </context>
 <context>

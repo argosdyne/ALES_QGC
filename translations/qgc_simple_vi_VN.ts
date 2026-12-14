@@ -2939,10 +2939,6 @@
         <translation> · đổi trong Chế độ nâng cao › Thiết lập drone › An toàn</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>Ứng dụng này không thay đổi cài đặt của radio M2.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>Hiệu chỉnh RTK · Cổng serial</translation>
     </message>
@@ -3065,6 +3061,54 @@
     <message>
         <source>Zone files</source>
         <translation>Tệp vùng</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>Không rõ kênh</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Kênh</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>Đang tìm kênh…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Tìm kênh</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>Không tìm thấy kênh. Hãy tìm lại.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>chất lượng %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>Đổi kênh vô tuyến sang %1 MHz? Liên kết sẽ mất cho đến khi bộ vô tuyến của drone chuyển theo.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>Khởi động lại bộ vô tuyến của bộ điều khiển? Liên kết sẽ mất cho đến khi nó khởi động xong.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>Đổi kênh</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>Đang đổi kênh vô tuyến. Liên kết sẽ trở lại khi bộ vô tuyến của drone chuyển theo.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>Đang khởi động lại bộ vô tuyến của bộ điều khiển. Liên kết sẽ trở lại sau khi khởi động xong.</translation>
     </message>
 </context>
 <context>
@@ -6827,6 +6871,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>Chưa lưu. Nhấn Lưu để gửi tới drone; chọn tham số khác sẽ bỏ lựa chọn này.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (không có trong danh sách)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
@@ -7481,6 +7529,10 @@
     <message>
         <source>Company setting</source>
         <translation>Cài đặt của công ty</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Bật</translation>
     </message>
 </context>
 <context>
@@ -8512,6 +8564,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>Bị khóa khi động cơ đang bật</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>Điểm Home</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>Mực nước biển (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9875,6 +9935,154 @@
     <message>
         <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
         <translation>Hồ sơ tether: nút %1 chọn nhiệm vụ hoặc “Theo sau”. Khi bay tether, ứng dụng từ chối (nhiệm vụ luôn bị từ chối khi bay, “Theo sau” khi khóa leo cao).</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>Không thao tác</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>Khởi động động cơ</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>Tắt động cơ</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>Khởi động / tắt động cơ</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: cánh cố định</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: đa cánh quạt</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>Phóng to (giữ)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>Thu nhỏ (giữ)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>Phóng to (từng bước)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>Thu nhỏ (từng bước)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>Video tiếp theo</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>Video trước</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>Camera tiếp theo</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>Camera trước</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>Chụp ảnh</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>Bắt đầu quay</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>Dừng quay</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>Bắt đầu / dừng quay</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>Chế độ xem nhiệt</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>Thu phóng nhiệt</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>Gimbal xuống</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>Gimbal lên</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>Gimbal sang trái</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>Gimbal sang phải</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>Gimbal về giữa</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>Gimbal về giữa / xuống (giữ 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>Giữ vị trí / Guided (giữ 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>Khóa hướng gimbal</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>Gimbal theo hướng</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>Dừng khẩn cấp</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>Đóng kẹp</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>Mở kẹp</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>Hạ càng đáp</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>Thu càng đáp</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>Phóng to</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>Thu nhỏ</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>Dừng thu phóng</translation>
     </message>
 </context>
 <context>

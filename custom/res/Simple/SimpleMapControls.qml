@@ -279,12 +279,14 @@ Item {
                 property string sub: ""
                 property alias checked: tg.checked
                 signal toggled(bool on)
-                width: pcol.width; height: SimpleTheme.px(56)
+                // a long line (e.g. "No zone data (Settings › …)") wraps to two lines instead of "…" (bug #41536)
+                width: pcol.width; height: Math.max(SimpleTheme.px(56), lc.height + SimpleTheme.px(8))
                 Column {
+                    id: lc
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - tg.width - SimpleTheme.px(12)
                     SText { text: title; size: 24; width: parent.width; elide: Text.ElideRight }
-                    SText { text: sub; size: 22; color: SimpleTheme.textSecondary; width: parent.width; elide: Text.ElideRight }
+                    SText { text: sub; size: 22; color: SimpleTheme.textSecondary; width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
                 }
                 SToggle { id: tg; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; onToggled: parent.toggled(checked) }
             }

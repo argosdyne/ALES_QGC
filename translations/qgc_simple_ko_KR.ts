@@ -2939,10 +2939,6 @@
         <translation> · 고급 모드 › 기체 설정 › 안전에서 변경</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>이 앱에서는 M2 무선기 설정을 바꾸지 않습니다.</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK 보정 · 시리얼 포트</translation>
     </message>
@@ -3065,6 +3061,54 @@
     <message>
         <source>Zone files</source>
         <translation>구역 파일</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>채널 알 수 없음</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>채널</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>채널 검색 중…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>채널 검색</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>찾은 채널이 없습니다. 다시 검색하세요.</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>품질 %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>무선 채널을 %1 MHz로 바꿀까요? 드론 무선기가 따라올 때까지 링크가 끊깁니다.</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>조종기 무선기를 다시 시작할까요? 다시 켜질 때까지 링크가 끊깁니다.</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>채널 변경</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>무선 채널을 바꾸는 중입니다. 드론 무선기가 따라오면 링크가 다시 연결됩니다.</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>조종기 무선기를 다시 시작하는 중입니다. 다시 켜지면 링크가 연결됩니다.</translation>
     </message>
 </context>
 <context>
@@ -6827,6 +6871,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>아직 저장되지 않았습니다. 저장을 눌러 드론에 보내세요. 다른 파라미터를 고르면 선택이 취소됩니다.</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (목록에 없는 값)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
@@ -7481,6 +7529,10 @@
     <message>
         <source>Company setting</source>
         <translation>회사 설정</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>켜짐</translation>
     </message>
 </context>
 <context>
@@ -8512,6 +8564,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>모터가 켜져 있는 동안 잠금</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>홈 기준</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>해발 (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9875,6 +9935,154 @@
     <message>
         <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
         <translation>테더 프로필: %1번 버튼은 미션 또는 따라가기를 선택합니다. 테더 비행 중에는 앱이 거부합니다(미션은 비행 중 항상, 따라가기는 상승 잠금 중).</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>동작 없음</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>모터 시동</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>모터 정지</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>모터 시동 / 정지</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: 고정익</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: 멀티로터</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>줌 인 (누르는 동안)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>줌 아웃 (누르는 동안)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>줌 인 (한 단계)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>줌 아웃 (한 단계)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>다음 영상</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>이전 영상</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>다음 카메라</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>이전 카메라</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>사진 촬영</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>녹화 시작</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>녹화 중지</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>녹화 시작 / 중지</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>열화상 보기</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>열화상 줌</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>짐벌 아래</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>짐벌 위</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>짐벌 왼쪽</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>짐벌 오른쪽</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>짐벌 가운데</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>짐벌 가운데 / 아래 (3초 누름)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>위치 유지 / 앱 유도 (2초 누름)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>짐벌 방향 고정</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>짐벌 방향 따라가기</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>비상 정지</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>그리퍼 닫기</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>그리퍼 열기</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>랜딩기어 내리기</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>랜딩기어 올리기</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>줌 인</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>줌 아웃</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>줌 멈춤</translation>
     </message>
 </context>
 <context>

@@ -2939,10 +2939,6 @@
         <translation> · 請至進階模式 › 飛行器設定 › 安全變更</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>此 App 不會變更 M2 無線電的設定。</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK 修正 · 序列埠</translation>
     </message>
@@ -3065,6 +3061,54 @@
     <message>
         <source>Zone files</source>
         <translation>區域檔案</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>頻道不明</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>頻道</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>正在搜尋頻道…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>搜尋頻道</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>找不到頻道，請再搜尋一次。</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>品質 %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>要將無線頻道改為 %1 MHz 嗎？在無人機的無線電跟上之前，連結會中斷。</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>要重新啟動遙控器無線電嗎？在重新啟動完成之前，連結會中斷。</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>變更頻道</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>正在變更無線頻道。無人機的無線電跟上後，連結就會恢復。</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>正在重新啟動遙控器無線電。重新啟動後連結就會恢復。</translation>
     </message>
 </context>
 <context>
@@ -6827,6 +6871,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>尚未儲存。點選儲存即可傳送到無人機；選擇其他參數會取消此選擇。</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (不在清單中)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
@@ -7481,6 +7529,10 @@
     <message>
         <source>Company setting</source>
         <translation>公司設定</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>開啟</translation>
     </message>
 </context>
 <context>
@@ -8512,6 +8564,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>馬達開啟時鎖定</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>起飛點</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>海平面 (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9875,6 +9935,154 @@
     <message>
         <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
         <translation>繫留設定檔：按鈕 %1 會選擇任務或「跟隨」。繫留時 App 會拒絕（飛行中一律拒絕任務，爬升鎖定時拒絕「跟隨」）。</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>無動作</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>啟動馬達</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>停止馬達</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>啟動 / 停止馬達</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: 定翼</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: 多旋翼</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>放大 (按住)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>縮小 (按住)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>放大 (一段)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>縮小 (一段)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>下一個影像</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>上一個影像</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>下一個相機</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>上一個相機</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>拍照</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>開始錄影</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>停止錄影</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>開始 / 停止錄影</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>熱影像顯示</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>熱影像變焦</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>雲台向下</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>雲台向上</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>雲台向左</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>雲台向右</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>雲台回中</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>雲台回中 / 向下 (按住 3 s)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>定點懸停 / 導引 (按住 2 s)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>雲台航向鎖定</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>雲台航向跟隨</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>緊急停槳</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>關閉夾爪</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>打開夾爪</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>放下起落架</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>收起起落架</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>放大</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>縮小</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>停止變焦</translation>
     </message>
 </context>
 <context>

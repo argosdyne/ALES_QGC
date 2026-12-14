@@ -2939,10 +2939,6 @@
         <translation> · 詳細モード › 機体設定 › 安全 で変更</translation>
     </message>
     <message>
-        <source>This app does not change the settings of the M2 radio.</source>
-        <translation>このアプリでは M2 無線機の設定を変更しません。</translation>
-    </message>
-    <message>
         <source>RTK correction · Serial port</source>
         <translation>RTK 補正 · シリアルポート</translation>
     </message>
@@ -3065,6 +3061,54 @@
     <message>
         <source>Zone files</source>
         <translation>ゾーンファイル</translation>
+    </message>
+    <message>
+        <source>Channel unknown</source>
+        <translation>チャンネル不明</translation>
+    </message>
+    <message>
+        <source>%1 MHz</source>
+        <translation>%1 MHz</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>チャンネル</translation>
+    </message>
+    <message>
+        <source>Searching channels…</source>
+        <translation>チャンネルを検索中…</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>チャンネル検索</translation>
+    </message>
+    <message>
+        <source>No channels found. Search again.</source>
+        <translation>チャンネルが見つかりません。もう一度検索してください。</translation>
+    </message>
+    <message>
+        <source>quality %1 %</source>
+        <translation>品質 %1 %</translation>
+    </message>
+    <message>
+        <source>Change the radio channel to %1 MHz? The link drops until the drone's radio follows.</source>
+        <translation>無線チャンネルを %1 MHz に変更しますか？ドローンの無線機が追従するまでリンクが切れます。</translation>
+    </message>
+    <message>
+        <source>Restart the controller radio? The link is lost until it has started again.</source>
+        <translation>コントローラーの無線機を再起動しますか？再起動が終わるまでリンクが切れます。</translation>
+    </message>
+    <message>
+        <source>Change channel</source>
+        <translation>チャンネル変更</translation>
+    </message>
+    <message>
+        <source>Changing the radio channel. The link comes back when the drone's radio follows.</source>
+        <translation>無線チャンネルを変更しています。ドローンの無線機が追従するとリンクが戻ります。</translation>
+    </message>
+    <message>
+        <source>Restarting the controller radio. The link comes back after the restart.</source>
+        <translation>コントローラーの無線機を再起動しています。再起動後にリンクが戻ります。</translation>
     </message>
 </context>
 <context>
@@ -6827,6 +6871,10 @@
         <source>Not saved yet. Tap Save to send it to the drone; choosing another parameter drops it.</source>
         <translation>まだ保存されていません。保存をタップすると機体へ送信されます。別のパラメーターを選ぶと選択は取り消されます。</translation>
     </message>
+    <message>
+        <source>%1 (not in the list)</source>
+        <translation>%1 (一覧にない値)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleVehicleSetup</name>
@@ -7481,6 +7529,10 @@
     <message>
         <source>Company setting</source>
         <translation>会社設定</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
     </message>
 </context>
 <context>
@@ -8512,6 +8564,14 @@
     <message>
         <source>Locked while the motors are on</source>
         <translation>モーター回転中はロック</translation>
+    </message>
+    <message>
+        <source>Home</source>
+        <translation>ホーム基準</translation>
+    </message>
+    <message>
+        <source>Sea level (AMSL)</source>
+        <translation>海抜 (AMSL)</translation>
     </message>
 </context>
 <context>
@@ -9875,6 +9935,154 @@
     <message>
         <source>Tether profile: button %1 selects a mission or Follow. On the tether the app refuses it (missions always in flight, Follow while climbing is locked).</source>
         <translation>テザープロファイル：ボタン %1 はミッションまたは「追従」を選択します。テザー中はアプリが拒否します（ミッションは飛行中は常に、「追従」は上昇ロック中）。</translation>
+    </message>
+    <message>
+        <source>No action</source>
+        <translation>動作なし</translation>
+    </message>
+    <message>
+        <source>Start motors</source>
+        <translation>モーター始動</translation>
+    </message>
+    <message>
+        <source>Stop motors</source>
+        <translation>モーター停止</translation>
+    </message>
+    <message>
+        <source>Start / stop motors</source>
+        <translation>モーター始動 / 停止</translation>
+    </message>
+    <message>
+        <source>VTOL: fixed wing</source>
+        <translation>VTOL: 固定翼</translation>
+    </message>
+    <message>
+        <source>VTOL: multirotor</source>
+        <translation>VTOL: マルチローター</translation>
+    </message>
+    <message>
+        <source>Zoom in (hold)</source>
+        <translation>ズームイン (長押し)</translation>
+    </message>
+    <message>
+        <source>Zoom out (hold)</source>
+        <translation>ズームアウト (長押し)</translation>
+    </message>
+    <message>
+        <source>Zoom in (step)</source>
+        <translation>ズームイン (1 段)</translation>
+    </message>
+    <message>
+        <source>Zoom out (step)</source>
+        <translation>ズームアウト (1 段)</translation>
+    </message>
+    <message>
+        <source>Next video</source>
+        <translation>次の映像</translation>
+    </message>
+    <message>
+        <source>Previous video</source>
+        <translation>前の映像</translation>
+    </message>
+    <message>
+        <source>Next camera</source>
+        <translation>次のカメラ</translation>
+    </message>
+    <message>
+        <source>Previous camera</source>
+        <translation>前のカメラ</translation>
+    </message>
+    <message>
+        <source>Take photo</source>
+        <translation>写真を撮影</translation>
+    </message>
+    <message>
+        <source>Start recording</source>
+        <translation>録画開始</translation>
+    </message>
+    <message>
+        <source>Stop recording</source>
+        <translation>録画停止</translation>
+    </message>
+    <message>
+        <source>Start / stop recording</source>
+        <translation>録画開始 / 停止</translation>
+    </message>
+    <message>
+        <source>Thermal view</source>
+        <translation>サーマル表示</translation>
+    </message>
+    <message>
+        <source>Thermal zoom</source>
+        <translation>サーマルズーム</translation>
+    </message>
+    <message>
+        <source>Gimbal down</source>
+        <translation>ジンバル下</translation>
+    </message>
+    <message>
+        <source>Gimbal up</source>
+        <translation>ジンバル上</translation>
+    </message>
+    <message>
+        <source>Gimbal left</source>
+        <translation>ジンバル左</translation>
+    </message>
+    <message>
+        <source>Gimbal right</source>
+        <translation>ジンバル右</translation>
+    </message>
+    <message>
+        <source>Gimbal centre</source>
+        <translation>ジンバル中央</translation>
+    </message>
+    <message>
+        <source>Gimbal centre / down (hold 3 s)</source>
+        <translation>ジンバル中央 / 下 (3 秒長押し)</translation>
+    </message>
+    <message>
+        <source>Position hold / Guided (hold 2 s)</source>
+        <translation>位置保持 / Guided (2 秒長押し)</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw lock</source>
+        <translation>ジンバルヨー固定</translation>
+    </message>
+    <message>
+        <source>Gimbal yaw follow</source>
+        <translation>ジンバルヨー追従</translation>
+    </message>
+    <message>
+        <source>Emergency stop</source>
+        <translation>緊急停止</translation>
+    </message>
+    <message>
+        <source>Gripper close</source>
+        <translation>グリッパーを閉じる</translation>
+    </message>
+    <message>
+        <source>Gripper open</source>
+        <translation>グリッパーを開く</translation>
+    </message>
+    <message>
+        <source>Landing gear down</source>
+        <translation>ランディングギアを下げる</translation>
+    </message>
+    <message>
+        <source>Landing gear up</source>
+        <translation>ランディングギアを上げる</translation>
+    </message>
+    <message>
+        <source>Zoom in</source>
+        <translation>ズームイン</translation>
+    </message>
+    <message>
+        <source>Zoom out</source>
+        <translation>ズームアウト</translation>
+    </message>
+    <message>
+        <source>Stop zoom</source>
+        <translation>ズーム停止</translation>
     </message>
 </context>
 <context>
