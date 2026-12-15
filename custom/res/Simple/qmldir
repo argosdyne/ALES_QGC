@@ -47,6 +47,7 @@ SimpleMapTapMenu 1.0 SimpleMapTapMenu.qml
 SimpleMenuDrawer 1.0 SimpleMenuDrawer.qml
 SimpleMessages 1.0 SimpleMessages.qml
 SimpleModeSheet 1.0 SimpleModeSheet.qml
+SModeColumn 1.0 SModeColumn.qml
 SimpleMoreSheet 1.0 SimpleMoreSheet.qml
 SimpleMissionEditor 1.0 SimpleMissionEditor.qml
 SimplePayloadSettings 1.0 SimplePayloadSettings.qml
