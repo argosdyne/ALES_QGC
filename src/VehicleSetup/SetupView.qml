@@ -39,10 +39,13 @@ Rectangle {
     property bool   _fullParameterVehicleAvailable: QGroundControl.multiVehicleManager.parameterReadyVehicleAvailable && !QGroundControl.multiVehicleManager.activeVehicle.parameterManager.missingParameters
     property var    _corePlugin:                    QGroundControl.corePlugin
 
+    property bool   _joystickConnected:             _fullParameterVehicleAvailable && joystickManager.joysticks.length !== 0
+
     // A joystick (e.g. the EasyGripper controls) flies the drone in place of an RC radio: the Radio and
     // Flight Modes pages are not used then. They are hidden in the menu and in the summary, and any other
-    // way to open them shows the Joystick page instead (bug #36763).
-    property bool   hideRadioAndFlightModes:        _fullParameterVehicleAvailable && joystickManager.joysticks.length !== 0
+    // way to open them shows the Joystick page instead (bug #36763). Only while joystick input is on for
+    // this vehicle: a gamepad that is merely plugged in must not hide RC setup from an RC pilot.
+    property bool   hideRadioAndFlightModes:        _joystickConnected && QGroundControl.multiVehicleManager.activeVehicle.joystickEnabled
 
     function showSummaryPanel() {
         if (mainWindow.preventViewSwitch()) {
@@ -278,7 +281,7 @@ Rectangle {
                 setupIndicator:     true
                 setupComplete:      _activeJoystick ? _activeJoystick.calibrated || _buttonsOnly : false
                 exclusiveGroup:     setupButtonGroup
-                visible:            hideRadioAndFlightModes
+                visible:            _joystickConnected
                 text:               _forcedToButtonsOnly ? qsTr("Buttons") : qsTr("Joystick")
                 Layout.fillWidth:   true
                 onClicked:          showPanel(this, "JoystickConfig.qml")

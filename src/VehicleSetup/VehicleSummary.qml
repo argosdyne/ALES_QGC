@@ -87,7 +87,25 @@ Rectangle {
                     qsTr("Below you will find a summary of the settings for your vehicle. To the left are the setup menus for each component.") :
                     qsTr("WARNING: Your vehicle requires setup prior to flight. Please resolve the items marked in red using the menu on the left.")
 
-                property bool setupComplete: QGroundControl.multiVehicleManager.activeVehicle ? QGroundControl.multiVehicleManager.activeVehicle.autopilot.setupComplete : false
+                property bool setupComplete: {
+                    var vehicle = QGroundControl.multiVehicleManager.activeVehicle
+                    if (!vehicle) {
+                        return false
+                    }
+                    var allComplete = vehicle.autopilot.setupComplete
+                    if (!setupView.hideRadioAndFlightModes) {
+                        return allComplete
+                    }
+                    // Radio and Flight Modes are hidden (bug #36763): do not warn about items the user cannot see.
+                    var components = vehicle.autopilot.vehicleComponents
+                    for (var i = 0; i < components.length; i++) {
+                        var component = components[i]
+                        if (!component.setupComplete && !setupView.isRadioOrFlightModesComponent(component)) {
+                            return false
+                        }
+                    }
+                    return true
+                }
             }
 
             Flow {
