@@ -201,7 +201,15 @@
 
 **0-0. 현재 상태 (2026-12-10 기준) — 여기부터 시작**
 
-> **2026-12-14 (최신): UI 버그 1차 PR #363 (`fix/ui-bugs-2026-12-d` → `feature/simple-ui-v1.2`, merge 안 함).**
+> **2026-12-15 (최신): UI 버그 2차 PR #365 (`fix/ui-bugs-2026-12-e` → `feature/simple-ui-v1.2`, merge 안 함). PR #363은 2026-12-14 merge됨.**
+> - B13 #41537 상단 바 뒤로·모드 버튼 고정(드론 이름 200 px, 상태 블록 = 언어별 가장 긴 문구, 최대 180 px; 모드 버튼은 남은 폭까지, 고급 모드에서 배터리 값을 덮던 문제도 해결),
+>   C7 #41551 S45 "화면 켜 두기" 실제 설정(사용자 (a)안, `simpleKeepScreenOn` 기본 켜짐; Android `QGCActivity.setKeepScreenOn` Core 커밋, Windows SetThreadExecutionState),
+>   B17 #41541, B6 #41530 (S79 두 열, `SModeColumn.qml`), B18 #41542 (Figma S94 66 px 행), C16 #41560, B20 #41544. 7건 모두 Tuleap In QA.
+> - 기기(ZT45GS1400QH, SITL)에서 화면 확인. B20은 SITL 영상이 없어 코드로만 확인. 비행 중 상태 변화에서 버튼 위치는 기기로 못 봄. Windows 시험 안 함.
+> - 로컬 Android 증분 빌드는 바뀐 Java 파일을 복사하지 않음: 빌드 폴더의 `ANDROID_PACKAGE_SOURCE_DIR`를 지우고 빌드.
+> - 남은 질문: PPT에서 #27680을 뺄지.
+
+> **2026-12-14 (이전): UI 버그 1차 PR #363 (`fix/ui-bugs-2026-12-d` → `feature/simple-ui-v1.2`, merge 안 함).**
 > - 수정·push: B5 #41529 (3d5da5be8), B10 #41534 (fed364e46), B12 #41536 (b5bd14013), #41002 S22 M2 무선기 채널 검색·변경·페어링·재시작
 >   (a4ddbc9a2, 사용자 추가 요청), 드론 화살표 크기 배율 2.1(~94 px, ae8babfa2·be6d1bb92, 사용자가 눈으로 확인).
 >   4건 모두 Tuleap In QA, Notion 완료. #41002는 실제 M2 무선기로 채널 검색만 확인(변경·페어링·재시작 실행 안 함, 사용자 선택).
