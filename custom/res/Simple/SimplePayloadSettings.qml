@@ -796,8 +796,10 @@ Column {
                 SText { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Cleaning device"); size: 40; bold: true }
                 Pill { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Not detected"); level: "off" }
             }
+            // Not detected: the whole card is off (bug #41541: dimmed alike and not editable, as Figma S56)
             Card {
                 opacity: 0.45
+                enabled: false
                 CardRow {
                     title: qsTr("Spray pressure *")
                     SSegmented { designWidth: 300; model: [qsTr("Low"), qsTr("Mid"), qsTr("High")]; currentIndex: SimplePayloadPrefs.cleanPressure
@@ -805,7 +807,7 @@ Column {
                 }
                 CardRow {
                     title: qsTr("Distance to wall *")
-                    SStepper { value: SimplePayloadPrefs.cleanWallDistance; from: 2.0; to: 5.0; step: 0.5; decimals: 1; unit: "m"
+                    SStepper { value: SimplePayloadPrefs.cleanWallDistance; from: 2.0; to: 5.0; step: 0.5; decimals: 1; unit: "m"; enabled_: false
                                onEdited: SimplePayloadPrefs.cleanWallDistance = value }
                 }
                 CardRow {
