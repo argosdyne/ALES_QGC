@@ -44,8 +44,15 @@
 #include "AudioOutput.h"
 #include "AppSettings.h"
 #include <QtConcurrent>
+#if defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 
 #if defined(Q_OS_ANDROID)
+#include <QtAndroidExtras/QAndroidJniObject>
 #include <sys/socket.h>
 #include <linux/netlink.h>
 #include <linux/rtnetlink.h>
@@ -204,6 +211,11 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
     _linkSecurity = new LinkSecurity(this);
     static_cast<LinkSecurity*>(_linkSecurity)->setDeveloperToolsFact(_settings->simpleDeveloperTools());
     _privacyData = new PrivacyData(static_cast<LinkSecurity*>(_linkSecurity), this);
+    // S45 "Keep screen on" (bug #41551): applied now, on every change and when a drone connects / goes away
+    _applyKeepScreenOn();
+    connect(_settings->simpleKeepScreenOn(), &Fact::rawValueChanged, this, &CustomPlugin::_applyKeepScreenOn);
+    connect(toolbox->multiVehicleManager(), &MultiVehicleManager::vehicleAdded,   this, &CustomPlugin::_applyKeepScreenOn);
+    connect(toolbox->multiVehicleManager(), &MultiVehicleManager::vehicleRemoved, this, &CustomPlugin::_applyKeepScreenOn);
 
     // Allows us to be notified when the user goes in/out out advanced mode
     connect(qgcApp()->toolbox()->corePlugin(), &QGCCorePlugin::showAdvancedUIChanged, this, &CustomPlugin::_advancedChanged);
@@ -222,6 +234,26 @@ void CustomPlugin::_handleRCChannelValues(const quint16* channels, int count)
     static quint16 inlChannels[18];
     memcpy(inlChannels, channels, 18 * 2);
     emit rcChannelValuesChanged(inlChannels, count);
+}
+
+void CustomPlugin::_applyKeepScreenOn()
+{
+    // PR #365 review: the screen always stays on while a drone is connected. On Android a screen that times out stops
+    // the app (no background running): GCS heartbeat, telemetry and RC from the controller would stop in flight.
+    // The setting applies only with no drone connected.
+    MultiVehicleManager* mvm = qgcApp()->toolbox()->multiVehicleManager();
+    const bool droneConnected = mvm && mvm->vehicles()->count() > 0;
+    const bool on = droneConnected || _settings->simpleKeepScreenOn()->rawValue().toBool();
+#if defined(Q_OS_ANDROID)
+    // QGCActivity.onCreate keeps the screen on; this follows the setting (window flag + wake lock)
+    QAndroidJniObject::callStaticMethod<void>("org/mavlink/qgroundcontrol/QGCActivity", "setKeepScreenOn", "(Z)V",
+                                              static_cast<jboolean>(on));
+#elif defined(Q_OS_WIN)
+    // Called on the main thread, which lives as long as the app: the display stays on while the app runs
+    SetThreadExecutionState(on ? (ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED) : ES_CONTINUOUS);
+#else
+    Q_UNUSED(on);
+#endif
 }
 
 void CustomPlugin::_advancedChanged(bool changed)

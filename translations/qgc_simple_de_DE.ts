@@ -1328,10 +1328,6 @@
         <translation>ANDERE</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>Keine GPS-Haltung. Zum Ändern erneut tippen.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Langsam · max. 3 m/s</translation>
     </message>
@@ -3110,6 +3106,18 @@
     <message>
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>Funkgerät der Fernsteuerung wird neu gestartet. Die Verbindung kommt nach dem Neustart zurück.</translation>
+    </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>Bildschirm anlassen</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>Der Bildschirm bleibt an, solange alesQGC geöffnet ist</translation>
+    </message>
+    <message>
+        <source>Off: the screen can turn off only while no drone is connected</source>
+        <translation>Aus: Der Bildschirm kann sich nur ausschalten, wenn keine Drohne verbunden ist</translation>
     </message>
 </context>
 <context>
@@ -9795,6 +9803,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>„%1“ trennen? Eine Drohne auf dieser Verbindung ist sofort offline.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: Empfangsport (z. B. 14560) + optionale Zieladressen (host : port, hinzufügen / entfernen).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: Serveradresse + Port (z. B. 127.0.0.1 : 5763 für SITL).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10542,6 +10558,13 @@
     <message>
         <source>Hold</source>
         <translation>Halten</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>Keine GPS-Haltung. Zum Ändern erneut tippen.</translation>
     </message>
 </context>
 </TS>

@@ -17,8 +17,9 @@ SPanel {
     signal modeRefused(string title)
     readonly property bool _adv: QGroundControl.corePlugin.advancedMode
     title: _adv ? qsTr("Flight mode · all modes") : qsTr("Flight mode")
-    width:  SimpleTheme.px(_adv ? 980 : 660)
-    height: _adv ? Math.min(SimpleTheme.px(900), advFlick.contentHeight + SimpleTheme.px(130))
+    // S79 v1.2 (bug #41530): wide sheet, two columns of full-width rows, so every description is shown whole
+    width:  SimpleTheme.px(_adv ? 1100 : 660)
+    height: _adv ? Math.min(SimpleTheme.px(900), advFlick.contentHeight + SimpleTheme.px(160))
                  : simpleCol.implicitHeight + SimpleTheme.px(118)
     property string confirmMode: ""
 
@@ -120,6 +121,13 @@ SPanel {
             { n: "AutoRTL", t: qsTr("Return after mission"), d: qsTr("Goes to the mission's landing") },
             { n: "Land", t: qsTr("Land"), d: qsTr("Lands where it is"), land: true } ] }
     ]
+    // Slow (mode 30): plain name and description as in Simple S28 (bug #41530; it showed "Slow / Slow")
+    readonly property var _slow: ({ "n": "Slow", "t": qsTr("Low speed · max 3 m/s"),
+                                    "d": qsTr("Only in this mode. Return home, missions and Go here fly at normal speed.") })
+    // S79 columns: left = GPS hold, height only, expert, other; right = automatic, return and land
+    readonly property var _otherGroup: ({ t: qsTr("OTHER"), modes: [_slow].concat(_others) })
+    readonly property var _leftGroups:  [_groups[0], _groups[1], _groups[2], _otherGroup]
+    readonly property var _rightGroups: [_groups[3], _groups[4]]
     // modes the drone offers that are not in a group (shown last)
     // Slow (mode 30) stays in OTHER until the firmware has SLOW_ON (Figma S79 note 2026-11-28, user option 1): EU C2
     // needs a low-speed mode the pilot can choose. With SLOW_ON (plan A, S104 / S105 switch) the row goes. Older
@@ -127,7 +135,7 @@ SPanel {
     readonly property var _hidden: ({})
     readonly property var _others: {
         if (!vehicle) return []
-        var known = {}
+        var known = { "Slow": true }
         for (var h in _hidden) known[h] = true
         for (var g = 0; g < _groups.length; g++) for (var m = 0; m < _groups[g].modes.length; m++) known[_groups[g].modes[m].n] = true
         var out = []
@@ -205,47 +213,10 @@ SPanel {
         visible: sheet._adv
         anchors.fill: parent
         clip: true
-        contentHeight: advCol.height
-        Column {
-            id: advCol
-            width: advFlick.width
-            spacing: SimpleTheme.px(10)
-            Repeater {
-                model: sheet._adv ? sheet._groups.concat(sheet._others.length ? [{ t: qsTr("OTHER"), modes: sheet._others }] : []) : []
-                Column {
-                    readonly property var avail: modelData.modes.filter(function(m) { return sheet.vehicle && sheet.vehicle.flightModes.indexOf(m.n) !== -1 && !sheet._refused[m.n] })
-                    visible: avail.length > 0
-                    width: advCol.width
-                    spacing: SimpleTheme.px(8)
-                    SText { text: modelData.t; size: 20; medium: true; color: SimpleTheme.textSecondary }
-                    Flow {
-                        width: parent.width
-                        spacing: SimpleTheme.px(10)
-                        Repeater {
-                            model: parent.parent.avail
-                            Rectangle {
-                                readonly property bool cur: sheet.vehicle && sheet.vehicle.flightMode === modelData.n
-                                readonly property bool asking: sheet.confirmMode === modelData.n
-                                width: (advCol.width - SimpleTheme.px(20)) / 3; height: SimpleTheme.px(122); radius: SimpleTheme.px(16)
-                                color: asking ? SimpleTheme.tint(SimpleTheme.warn) : cur ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
-                                border.width: cur || asking ? SimpleTheme.px(2) : 0; border.color: asking ? SimpleTheme.warn : SimpleTheme.brandGreen
-                                Column {
-                                    x: SimpleTheme.px(18); y: SimpleTheme.px(12); width: parent.width - SimpleTheme.px(36)
-                                    Row {
-                                        spacing: SimpleTheme.px(8)
-                                        SIcon { visible: !!modelData.warn; name: "warn"; size: 26; color: SimpleTheme.warn; anchors.verticalCenter: parent.verticalCenter }
-                                        SText { text: modelData.t; size: 26; bold: true }
-                                    }
-                                    SText { text: modelData.n; size: 18; color: SimpleTheme.textTertiary }
-                                    SText { width: parent.width; size: 20; color: asking ? SimpleTheme.warn : SimpleTheme.textSecondary; elide: Text.ElideRight
-                                            text: asking ? qsTr("No GPS hold. Tap again to change.") : modelData.d }
-                                }
-                                MouseArea { anchors.fill: parent; onClicked: sheet._pick(modelData) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        contentHeight: Math.max(leftCol.height, rightCol.height)
+        SModeColumn { id: leftCol;  sheet: sheet; groups: sheet._adv ? sheet._leftGroups : []
+                      width: (advFlick.width - SimpleTheme.px(20)) / 2 }
+        SModeColumn { id: rightCol; sheet: sheet; groups: sheet._adv ? sheet._rightGroups : []
+                      x: leftCol.width + SimpleTheme.px(20); width: leftCol.width }
     }
 }

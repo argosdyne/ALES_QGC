@@ -1328,10 +1328,6 @@
         <translation>ANDRE</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Lav fart · maks. 3 m/s</translation>
     </message>
@@ -3110,6 +3106,18 @@
     <message>
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>Controllerens radio genstartes. Forbindelsen kommer tilbage efter genstarten.</translation>
+    </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>Hold skærmen tændt</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>Skærmen slukker ikke, mens alesQGC er åben</translation>
+    </message>
+    <message>
+        <source>Off: the screen can turn off only while no drone is connected</source>
+        <translation>Fra: Skærmen kan kun slukke, når ingen drone er forbundet</translation>
     </message>
 </context>
 <context>
@@ -9795,6 +9803,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>Afbryd „%1“? En drone på denne forbindelse går straks offline.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: lytteport (f.eks. 14560) + valgfri adresser at sende til (host : port, tilføj / fjern).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: serveradresse + port (f.eks. 127.0.0.1 : 5763 til SITL).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10542,6 +10558,13 @@
     <message>
         <source>Hold</source>
         <translation>Hold</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
     </message>
 </context>
 </TS>

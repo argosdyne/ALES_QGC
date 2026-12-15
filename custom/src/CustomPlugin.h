@@ -170,6 +170,7 @@ public slots:
 private slots:
     void _advancedChanged(bool advanced);
     void _handleRCChannelValues(const quint16* channels, int count);
+    void _applyKeepScreenOn();          // S45 "Keep screen on" (bug #41551)
 
 
 private:

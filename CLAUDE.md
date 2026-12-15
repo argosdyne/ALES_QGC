@@ -684,4 +684,8 @@ Reply to the user in Korean unless they write in English.
    branches there). PR #363 → feature/simple-ui-v1.2 (do not merge): B5 #41529, B10 #41534, B12 #41536, #41002 (S22 M2 radio), drone arrow
    factor 2.1. Next, in this order: B17 #41541, B6 #41530, B18 #41542, C16 #41560, B20 #41544, B13 #41537 (ask: top bar layout),
    C7 #41551 (ask: keep screen on = new setting or Figma row only). Pull first: the main developer may commit to this branch.
+24. (2026-12-15) PR #363 merged. Branch `fix/ui-bugs-2026-12-e` (same worktree) → PR #365 → feature/simple-ui-v1.2 (do not merge):
+   B13 #41537, C7 #41551 (user: a real setting, `simpleKeepScreenOn`, default on), B17 #41541, B6 #41530, B18 #41542, C16 #41560,
+   B20 #41544; all In QA. Open question: drop #27680 from the PPT? Local Android incremental builds do not copy changed Java files:
+   delete `ANDROID_PACKAGE_SOURCE_DIR` in the build folder first.
 

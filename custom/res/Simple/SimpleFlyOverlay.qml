@@ -491,11 +491,13 @@ Item {
         onSettingsClicked: { fly.closeTapMenu(); fly.payloadsOpen = false; fly.cameraOpen = !fly.cameraOpen }
     }
 
-    // S04-1: the expanded camera panel reaches the bottom; the video PiP moves to its left (FlyView)
+    // S04-1: the video PiP moves left of the camera panel only when the expanded panel reaches down to it; a short
+    // panel leaves the PiP at right / bottom 16 (bug #41544: it moved and left an empty strip on the right)
     Binding {
         target: typeof flightView !== "undefined" ? flightView : null
         property: "simplePipRightInset"
-        value: rail.visible && rail.expanded && fly.visible ? fly.width - rail.x : 0
+        value: rail.visible && rail.expanded && fly.visible && rail.y + rail.height > fly._pipTop - SimpleTheme.px(16)
+               ? fly.width - rail.x : 0
     }
 
     // S10: the Payloads button is in the status strip (v1.2); the panel opens left of the camera panel

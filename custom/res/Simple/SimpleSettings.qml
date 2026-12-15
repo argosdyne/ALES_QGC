@@ -58,6 +58,8 @@ Rectangle {
             Column {
                 id: catsCol
                 width: catsFlick.width
+                // Advanced mode: 12 rows fit a 1080 px screen as in Figma S94 (66 px rows, 8 px spacing, caption 44 px,
+                // no divider; bug #41542)
                 spacing: SimpleTheme.px(8)
                 Repeater {
                     model: [
@@ -70,7 +72,7 @@ Rectangle {
                         { key: "about",      icon: "help",    title: qsTr("About & support") }
                     ]
                     Rectangle {
-                        width: parent.width; height: SimpleTheme.px(page._adv ? 72 : 88); radius: SimpleTheme.px(16)
+                        width: parent.width; height: SimpleTheme.px(page._adv ? 66 : 88); radius: SimpleTheme.px(16)
                         readonly property bool _cur: (page.category === modelData.key || (modelData.key === "about" && (page.category === "licenses" || page.category === "privacy")) || (modelData.key === "connection" && page.category === "linksec"))   // v1.2: current place = tint + green text
                         color: _cur ? SimpleTheme.accentTint : "transparent"
                         Row {
@@ -82,7 +84,7 @@ Rectangle {
                         MouseArea { anchors.fill: parent; onClicked: page.category = modelData.key }
                     }
                 }
-                Rectangle { width: parent.width; height: 1; color: SimpleTheme.line }
+                Rectangle { visible: !page._adv; width: parent.width; height: 1; color: SimpleTheme.line }
                 Rectangle {
                     visible: !QGroundControl.corePlugin.advancedMode
                     width: parent.width; height: SimpleTheme.px(88); radius: SimpleTheme.px(16); color: "transparent"
@@ -97,7 +99,7 @@ Rectangle {
                 // Advanced mode: five more categories in the same frame (Figma S64 / S69, option A)
                 Row {
                     visible: QGroundControl.corePlugin.advancedMode
-                    x: SimpleTheme.px(20); height: SimpleTheme.px(52); spacing: SimpleTheme.px(12)
+                    x: SimpleTheme.px(20); height: SimpleTheme.px(44); spacing: SimpleTheme.px(12)
                     SIcon { name: "layers"; size: 28; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                     SText { text: qsTr("ADVANCED MODE"); size: 20; medium: true; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                 }
@@ -110,7 +112,7 @@ Rectangle {
                         { key: "devices",   icon: "gps",      title: qsTr("Devices") }
                     ] : []
                     Rectangle {
-                        width: parent.width; height: SimpleTheme.px(72); radius: SimpleTheme.px(16)
+                        width: parent.width; height: SimpleTheme.px(66); radius: SimpleTheme.px(16)
                         readonly property bool _cur: page.category === modelData.key || (modelData.key === "devices" && page.category === "gamepad")   // v1.2: current place = tint + green text
                         color: _cur ? SimpleTheme.accentTint : "transparent"
                         Row {
@@ -123,6 +125,18 @@ Rectangle {
                     }
                 }
             }
+        }
+        // More rows below (smaller screens, large text): fade + arrow at the bottom (bug #41542: no scroll hint)
+        Rectangle {
+            visible: catsFlick.contentHeight > catsFlick.height && !catsFlick.atYEnd
+            anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+            height: SimpleTheme.px(72)
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "transparent" }
+                GradientStop { position: 1.0; color: SimpleTheme.surfaceGlass }
+            }
+            SIcon { anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(6)
+                    name: "chevron"; rotation: 90; size: 32; color: SimpleTheme.textSecondary }
         }
     }
 
@@ -189,6 +203,17 @@ Rectangle {
             SSettingRow {
                 title: qsTr("Voice alerts"); sub: qsTr("Speaks warnings like low battery or signal lost")
                 SToggle { checked: !page._app.audioMuted.rawValue; onToggled: page._app.audioMuted.rawValue = !checked }
+            }
+            // Figma S45 (bug #41551): on = the screen does not dim or lock while the app runs (the old fixed behaviour)
+            // Shown where the app can apply it (Android, Windows). With a drone connected the screen always stays on (PR #365
+            // review: a screen that times out stops the Android app in flight); "off" applies only with no drone connected.
+            SSettingRow {
+                objectName: "keepScreenOnRow"
+                visible: Qt.platform.os === "android" || Qt.platform.os === "windows"
+                title: qsTr("Keep screen on")
+                sub: page._custom.simpleKeepScreenOn.rawValue ? qsTr("The screen does not turn off while alesQGC is open")
+                                                              : qsTr("Off: the screen can turn off only while no drone is connected")
+                SToggle { checked: page._custom.simpleKeepScreenOn.rawValue; onToggled: page._custom.simpleKeepScreenOn.rawValue = checked }
             }
             SSettingRow {
                 title: qsTr("Start screen"); sub: qsTr("What you see when the app opens")

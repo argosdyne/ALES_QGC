@@ -274,6 +274,23 @@ Rectangle {
                          text: editor.cfg && editor.cfg.port !== undefined ? String(editor.cfg.port) : "" }
         }
 
+        // Figma S94 "Type notes" (bug #41560): what UDP and TCP need, shown for every type
+        Rectangle {
+            width: parent.width
+            height: typeNotes.implicitHeight + SimpleTheme.px(28)
+            radius: SimpleTheme.px(12)
+            color: SimpleTheme.surfaceGlass   // darker than the sheet, as Figma
+            Column {
+                id: typeNotes
+                x: SimpleTheme.px(20); y: SimpleTheme.px(14); width: parent.width - SimpleTheme.px(40)
+                spacing: SimpleTheme.px(6)
+                SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
+                        text: qsTr("UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).") }
+                SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
+                        text: qsTr("TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).") }
+            }
+        }
+
         Row {
             spacing: SimpleTheme.px(16)
             SToggle { id: autoToggle; anchors.verticalCenter: parent.verticalCenter; onToggled: { autoToggle.checked = checked; if (editor.cfg) editor.cfg.autoConnect = checked } }

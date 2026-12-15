@@ -207,6 +207,35 @@ public class QGCActivity extends QtActivity
         }
     }
 
+    // AQGC Simple UI S45 "Keep screen on" (bug #41551). onCreate keeps the screen on (window flag + wake lock), as
+    // before; this turns it off or on again. Posted to the UI thread, so it also runs after onCreate has finished.
+    public static void setKeepScreenOn(final boolean on) {
+        final QGCActivity activity = _instance;
+        if (activity == null) {
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (on) {
+                        activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                        if (_wakeLock != null && !_wakeLock.isHeld()) {
+                            _wakeLock.acquire();
+                        }
+                    } else {
+                        activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                        if (_wakeLock != null && _wakeLock.isHeld()) {
+                            _wakeLock.release();
+                        }
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "setKeepScreenOn failed", e);
+                }
+            }
+        });
+    }
+
     public native void nativeInit();
 
     @Override

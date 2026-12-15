@@ -40,7 +40,8 @@ TestCase {
 
     function _availNames() {
         var out = []
-        var all = s._groups.concat(s._others.length ? [{ modes: s._others }] : [])
+        // the groups the S79 columns show (SModeColumn): Slow is in the left column's OTHER group (bug #41530)
+        var all = s._leftGroups.concat(s._rightGroups)
         for (var g = 0; g < all.length; g++)
             for (var m = 0; m < all[g].modes.length; m++) {
                 var n = all[g].modes[m].n

@@ -1327,10 +1327,6 @@
         <translation>기타</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>저속 · 최대 3 m/s</translation>
     </message>
@@ -3109,6 +3105,18 @@
     <message>
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>조종기 무선기를 다시 시작하는 중입니다. 다시 켜지면 링크가 연결됩니다.</translation>
+    </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>화면 켜 두기</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>alesQGC가 열려 있는 동안 화면이 꺼지지 않습니다</translation>
+    </message>
+    <message>
+        <source>Off: the screen can turn off only while no drone is connected</source>
+        <translation>꺼짐: 드론이 연결되지 않았을 때만 화면이 꺼질 수 있습니다</translation>
     </message>
 </context>
 <context>
@@ -9785,6 +9793,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>“%1” 연결을 끊을까요? 이 연결의 드론은 바로 연결이 끊깁니다.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: 수신 포트(예: 14560) + 선택 송신 주소(호스트 : 포트, 추가 / 삭제).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: 서버 주소 + 포트(예: SITL은 127.0.0.1 : 5763).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10531,6 +10547,13 @@
     <message>
         <source>Hold</source>
         <translation>유지</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
     </message>
 </context>
 </TS>
