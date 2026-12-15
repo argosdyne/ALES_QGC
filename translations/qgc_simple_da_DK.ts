@@ -3111,6 +3111,14 @@
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>Controllerens radio genstartes. Forbindelsen kommer tilbage efter genstarten.</translation>
     </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>Hold skærmen tændt</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>Skærmen slukker ikke, mens alesQGC er åben</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

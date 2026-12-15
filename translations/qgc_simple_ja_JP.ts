@@ -3110,6 +3110,14 @@
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>コントローラーの無線機を再起動しています。再起動後にリンクが戻ります。</translation>
     </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>画面をオンのままにする</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>alesQGC を開いている間、画面は消えません</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

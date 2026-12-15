@@ -3111,6 +3111,14 @@
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>Funkgerät der Fernsteuerung wird neu gestartet. Die Verbindung kommt nach dem Neustart zurück.</translation>
     </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>Bildschirm anlassen</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>Der Bildschirm bleibt an, solange alesQGC geöffnet ist</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

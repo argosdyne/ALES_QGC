@@ -190,6 +190,12 @@ Rectangle {
                 title: qsTr("Voice alerts"); sub: qsTr("Speaks warnings like low battery or signal lost")
                 SToggle { checked: !page._app.audioMuted.rawValue; onToggled: page._app.audioMuted.rawValue = !checked }
             }
+            // Figma S45 (bug #41551): on = the screen does not dim or lock while the app runs (the old fixed behaviour)
+            SSettingRow {
+                objectName: "keepScreenOnRow"
+                title: qsTr("Keep screen on"); sub: qsTr("The screen does not turn off while alesQGC is open")
+                SToggle { checked: page._custom.simpleKeepScreenOn.rawValue; onToggled: page._custom.simpleKeepScreenOn.rawValue = checked }
+            }
             SSettingRow {
                 title: qsTr("Start screen"); sub: qsTr("What you see when the app opens")
                 SSegmented {

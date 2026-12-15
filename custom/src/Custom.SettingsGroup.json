@@ -110,6 +110,12 @@
     "default":          0
 },
 {
+    "name":             "simpleKeepScreenOn",
+    "shortDesc":        "Simple UI: keep the screen on while the app runs (S45)",
+    "type":             "bool",
+    "default":          true
+},
+{
     "name":             "simpleGimbalSpeed",
     "shortDesc":        "Simple UI: gimbal speed (applied to the Gremsy / NextVision payload controller)",
     "type":             "uint32",

@@ -3110,6 +3110,14 @@
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>Đang khởi động lại bộ vô tuyến của bộ điều khiển. Liên kết sẽ trở lại sau khi khởi động xong.</translation>
     </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>Giữ màn hình sáng</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>Màn hình không tắt khi alesQGC đang mở</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

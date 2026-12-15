@@ -3110,6 +3110,14 @@
         <source>Restarting the controller radio. The link comes back after the restart.</source>
         <translation>조종기 무선기를 다시 시작하는 중입니다. 다시 켜지면 링크가 연결됩니다.</translation>
     </message>
+    <message>
+        <source>Keep screen on</source>
+        <translation>화면 켜 두기</translation>
+    </message>
+    <message>
+        <source>The screen does not turn off while alesQGC is open</source>
+        <translation>alesQGC가 열려 있는 동안 화면이 꺼지지 않습니다</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
