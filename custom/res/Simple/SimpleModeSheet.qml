@@ -122,8 +122,8 @@ SPanel {
             { n: "Land", t: qsTr("Land"), d: qsTr("Lands where it is"), land: true } ] }
     ]
     // Slow (mode 30): plain name and description as in Simple S28 (bug #41530; it showed "Slow / Slow")
-    readonly property var _slow: { "n": "Slow", "t": qsTr("Low speed · max 3 m/s"),
-                                   "d": qsTr("Only in this mode. Return home, missions and Go here fly at normal speed.") }
+    readonly property var _slow: ({ "n": "Slow", "t": qsTr("Low speed · max 3 m/s"),
+                                    "d": qsTr("Only in this mode. Return home, missions and Go here fly at normal speed.") })
     // S79 columns: left = GPS hold, height only, expert, other; right = automatic, return and land
     readonly property var _otherGroup: ({ t: qsTr("OTHER"), modes: [_slow].concat(_others) })
     readonly property var _leftGroups:  [_groups[0], _groups[1], _groups[2], _otherGroup]
