@@ -151,8 +151,13 @@ Item {
             for (var index=0; index<_arbitrarilyLargeMaxMagIndex; index++) {
                 var magIdParam = _calMagIdParamFormat.replace("#", index)
                 if (controller.parameterExists(-1, magIdParam)) {
+                    var magRotParam = _calMagRotParamFormat.replace("#", index)
+                    if (!controller.parameterExists(-1, magRotParam)) {
+                        // Some firmware exposes CAL_MAGn_ID without CAL_MAGn_ROT
+                        continue
+                    }
                     var calMagIdFact = controller.getParameterFact(-1, magIdParam)
-                    var calMagRotFact = controller.getParameterFact(-1, _calMagRotParamFormat.replace("#", index))
+                    var calMagRotFact = controller.getParameterFact(-1, magRotParam)
                     if (calMagIdFact.value > 0 && calMagRotFact.value >= 0) {
                         externalMagCount++
                     }
@@ -174,8 +179,13 @@ Item {
             for (var index=0; index<_arbitrarilyLargeMaxMagIndex; index++) {
                 var magIdParam = _calMagIdParamFormat.replace("#", index)
                 if (controller.parameterExists(-1, magIdParam)) {
-                    var calMagIdFact = controller.parameterExists(-1, magIdParam)
-                    var calMagRotFact = controller.parameterExists(-1, _calMagRotParamFormat.replace("#", index))
+                    var magRotParam = _calMagRotParamFormat.replace("#", index)
+                    if (!controller.parameterExists(-1, magRotParam)) {
+                        // Some firmware exposes CAL_MAGn_ID without CAL_MAGn_ROT
+                        continue
+                    }
+                    var calMagIdFact = controller.getParameterFact(-1, magIdParam)
+                    var calMagRotFact = controller.getParameterFact(-1, magRotParam)
                     if (calMagIdFact.value > 0 && calMagRotFact.value >= 0) {
                         // Only external compasses can set orientation
                         return true
@@ -357,10 +367,11 @@ Item {
 
                     Column {
                         // id > = signals compass available, rot < 0 signals internal compass
-                        visible: calMagIdFact.value > 0 && calMagRotFact.value >= 0
+                        // CAL_MAGn_ROT may be missing even when CAL_MAGn_ID exists: hide that mag instead of reporting a missing param
+                        visible: calMagIdFact && calMagRotFact && calMagIdFact.value > 0 && calMagRotFact.value >= 0
 
                         property Fact calMagIdFact:     controller.getParameterFact(-1, _calMagIdParamFormat.replace("#", index))
-                        property Fact calMagRotFact:    controller.getParameterFact(-1, _calMagRotParamFormat.replace("#", index))
+                        property Fact calMagRotFact:    controller.getParameterFact(-1, _calMagRotParamFormat.replace("#", index), false /* reportMissing */)
 
                         QGCLabel {
                             text: qsTr("Mag %1 Orientation").arg(index)
