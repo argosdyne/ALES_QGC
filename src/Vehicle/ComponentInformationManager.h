@@ -35,6 +35,7 @@ public:
     void        request     (CompInfo* compInfo);
     QString     typeToString(void);
     CompInfo*   compInfo    (void) { return _compInfo; }
+    bool        retryCompInfoDeprecated(void);
 
     // Overrides from StateMachine
     int             stateCount      (void) const final;
@@ -73,6 +74,13 @@ private:
     bool                            _currentFileValidCrc        = false;
 
     QElapsedTimer                   _downloadStartTime;
+
+    bool                            _compInfoDeprecatedRetried  = false;
+
+    // Delay before re-requesting COMPONENT_INFORMATION after a command error. When the same MAVLink stream reaches QGC over
+    // two links (e.g. radio 14520 + LTE 14530) the late duplicate of the COMPONENT_METADATA ack (DENIED on PX4 1.12) can
+    // complete the COMPONENT_INFORMATION request sent right after it. Waiting lets that stale copy arrive while nothing is pending.
+    static const int      _compInfoDeprecatedRetryDelayMSecs = 1000;
 
     static const StateFn  _rgStates[];
     static const int      _cStates;

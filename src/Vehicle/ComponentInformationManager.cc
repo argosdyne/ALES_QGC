@@ -18,6 +18,7 @@
 #include "QGCApplication.h"
 
 #include <QStandardPaths>
+#include <QTimer>
 
 QGC_LOGGING_CATEGORY(ComponentInformationManagerLog, "ComponentInformationManagerLog")
 
@@ -196,8 +197,24 @@ void RequestMetaDataTypeStateMachine::request(CompInfo* compInfo)
     _stateIndex = -1;
     _jsonMetadataFileName.clear();
     _jsonTranslationFileName.clear();
+    _compInfoDeprecatedRetried = false;
 
     start();
+}
+
+/// Re-requests COMPONENT_INFORMATION once after a delay. Returns false if the retry was already used.
+bool RequestMetaDataTypeStateMachine::retryCompInfoDeprecated(void)
+{
+    if (_compInfoDeprecatedRetried) {
+        return false;
+    }
+    _compInfoDeprecatedRetried = true;
+
+    qCDebug(ComponentInformationManagerLog) << "Retrying COMPONENT_INFORMATION request in" << _compInfoDeprecatedRetryDelayMSecs << "ms" << typeToString();
+    QTimer::singleShot(_compInfoDeprecatedRetryDelayMSecs, this, [this]() {
+        _stateRequestCompInfoDeprecated(this);
+    });
+    return true;
 }
 
 int RequestMetaDataTypeStateMachine::stateCount(void) const
@@ -263,6 +280,11 @@ static void _requestMessageResultHandlerDeprecated(void* resultHandlerData, MAV_
             break;
         default:
             break;
+        }
+
+        // Retry once: the error may be a stale duplicate ack of the previous request received over a second link
+        if (failureCode == Vehicle::RequestMessageFailureCommandError && requestMachine->retryCompInfoDeprecated()) {
+            return;
         }
     }
     requestMachine->advance();
