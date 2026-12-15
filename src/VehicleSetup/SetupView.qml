@@ -39,6 +39,11 @@ Rectangle {
     property bool   _fullParameterVehicleAvailable: QGroundControl.multiVehicleManager.parameterReadyVehicleAvailable && !QGroundControl.multiVehicleManager.activeVehicle.parameterManager.missingParameters
     property var    _corePlugin:                    QGroundControl.corePlugin
 
+    // A joystick (e.g. the EasyGripper controls) flies the drone in place of an RC radio: the Radio and
+    // Flight Modes pages are not used then. They are hidden in the menu and in the summary, and any other
+    // way to open them shows the Joystick page instead (bug #36763).
+    property bool   hideRadioAndFlightModes:        _fullParameterVehicleAvailable && joystickManager.joysticks.length !== 0
+
     function showSummaryPanel() {
         if (mainWindow.preventViewSwitch()) {
             return
@@ -72,6 +77,11 @@ Rectangle {
     function showVehicleComponentPanel(vehicleComponent)
     {
         if (mainWindow.preventViewSwitch()) {
+            return
+        }
+        if (hideRadioAndFlightModes && isRadioOrFlightModesComponent(vehicleComponent)) {
+            joystickButton.checked = true
+            panelLoader.setSource("JoystickConfig.qml")
             return
         }
         var autopilotPlugin = QGroundControl.multiVehicleManager.activeVehicle.autopilot
@@ -268,7 +278,7 @@ Rectangle {
                 setupIndicator:     true
                 setupComplete:      _activeJoystick ? _activeJoystick.calibrated || _buttonsOnly : false
                 exclusiveGroup:     setupButtonGroup
-                visible:            _fullParameterVehicleAvailable && joystickManager.joysticks.length !== 0
+                visible:            hideRadioAndFlightModes
                 text:               _forcedToButtonsOnly ? qsTr("Buttons") : qsTr("Joystick")
                 Layout.fillWidth:   true
                 onClicked:          showPanel(this, "JoystickConfig.qml")
@@ -289,7 +299,7 @@ Rectangle {
                     exclusiveGroup:     setupButtonGroup
                     text:               modelData.name
                     visible:            modelData.setupSource.toString() !== "" &&
-                                        (!joystickButton.visible || !isRadioOrFlightModesComponent(modelData))
+                                        (!hideRadioAndFlightModes || !isRadioOrFlightModesComponent(modelData))
                     Layout.fillWidth:   true
                     onClicked:          showVehicleComponentPanel(modelData)
                 }

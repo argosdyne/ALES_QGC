@@ -103,7 +103,8 @@ Rectangle {
                         width:      _summaryBoxWidth
                         height:     ScreenTools.defaultFontPixelHeight * 13
                         color:      qgcPal.windowShade
-                        visible:    modelData.summaryQmlSource.toString() !== ""
+                        visible:    modelData.summaryQmlSource.toString() !== "" &&
+                                    !(setupView.hideRadioAndFlightModes && setupView.isRadioOrFlightModesComponent(modelData))
                         border.width: 1
                         border.color: qgcPal.text
                         Component.onCompleted: {
