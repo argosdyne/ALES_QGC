@@ -211,7 +211,9 @@ bool RequestMetaDataTypeStateMachine::retryCompInfoDeprecated(void)
     _compInfoDeprecatedRetried = true;
 
     qCDebug(ComponentInformationManagerLog) << "Retrying COMPONENT_INFORMATION request in" << _compInfoDeprecatedRetryDelayMSecs << "ms" << typeToString();
-    QTimer::singleShot(_compInfoDeprecatedRetryDelayMSecs, this, [this]() {
+    // Use the Vehicle as timer context: this state machine's owner (ComponentInformationManager) is not parented to the
+    // Vehicle and outlives it, so the pending retry must be dropped when the vehicle is removed (e.g. disconnect within the delay).
+    QTimer::singleShot(_compInfoDeprecatedRetryDelayMSecs, _compMgr->vehicle(), [this]() {
         _stateRequestCompInfoDeprecated(this);
     });
     return true;
