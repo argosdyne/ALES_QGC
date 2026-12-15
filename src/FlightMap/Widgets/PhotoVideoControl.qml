@@ -35,7 +35,11 @@ Item {
 
     property bool displayAllowed: true
     property bool gotoEditorVisible: false
-    visible:   displayAllowed && !gotoEditorVisible && (_mavlinkCamera || _videoStreamAvailable || _simpleCameraAvailable) && multiVehiclePanelSelector.showSingleVehiclePanel
+    // "Show simple camera controls" in Application Settings toggles the whole
+    // on-screen camera panel, not only the DIGICAM_CONTROL trigger.
+    visible:   displayAllowed && !gotoEditorVisible
+               && _flyViewSettings.showSimpleCameraControl.rawValue
+               && (_mavlinkCamera || _videoStreamAvailable || _simpleCameraAvailable) && multiVehiclePanelSelector.showSingleVehiclePanel
 
     property real   _margins:                                   ScreenTools.defaultFontPixelHeight / 2
     property var    _activeVehicle:                             QGroundControl.multiVehicleManager.activeVehicle
