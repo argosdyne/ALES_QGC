@@ -1328,10 +1328,6 @@
         <translation>ANDRE</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Lav fart · maks. 3 m/s</translation>
     </message>
@@ -9803,6 +9799,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>Afbryd „%1“? En drone på denne forbindelse går straks offline.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: lytteport (f.eks. 14560) + valgfri adresser at sende til (host : port, tilføj / fjern).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: serveradresse + port (f.eks. 127.0.0.1 : 5763 til SITL).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10550,6 +10554,13 @@
     <message>
         <source>Hold</source>
         <translation>Hold</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
     </message>
 </context>
 </TS>

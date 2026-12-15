@@ -1328,10 +1328,6 @@
         <translation>OUTROS</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>Sem fixação por GPS. Toque de novo para mudar.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Baixa velocidade · máx. 3 m/s</translation>
     </message>
@@ -9803,6 +9799,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>Desconectar “%1”? Um drone nesta conexão fica offline na hora.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: porta de escuta (ex.: 14560) + endereços opcionais de envio (host : porta, adicionar / remover).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: endereço do servidor + porta (ex.: 127.0.0.1 : 5763 para SITL).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10550,6 +10554,13 @@
     <message>
         <source>Hold</source>
         <translation>Segure</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>Sem fixação por GPS. Toque de novo para mudar.</translation>
     </message>
 </context>
 </TS>

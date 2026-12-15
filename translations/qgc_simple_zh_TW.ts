@@ -1327,10 +1327,6 @@
         <translation>其他</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>沒有 GPS 保持。再點一下即可變更。</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>低速 · 最高 3 m/s</translation>
     </message>
@@ -9793,6 +9789,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>要中斷「%1」嗎？此連線上的無人機會立即離線。</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP：接收連接埠（例：14560）+ 選用的傳送位址（主機 : 連接埠，新增 / 移除）。</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP：伺服器位址 + 連接埠（例：SITL 為 127.0.0.1 : 5763）。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10539,6 +10543,13 @@
     <message>
         <source>Hold</source>
         <translation>按住</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>沒有 GPS 保持。再點一下即可變更。</translation>
     </message>
 </context>
 </TS>

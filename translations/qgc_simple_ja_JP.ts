@@ -1327,10 +1327,6 @@
         <translation>その他</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>GPS による保持なし。もう一度タップして変更。</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>低速 · 最大 3 m/s</translation>
     </message>
@@ -9793,6 +9789,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>「%1」を切断しますか？この接続のドローンはすぐにオフラインになります。</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP：受信ポート（例：14560）+ 任意の送信先アドレス（ホスト : ポート、追加 / 削除）。</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP：サーバーアドレス + ポート（例：SITL は 127.0.0.1 : 5763）。</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10539,6 +10543,13 @@
     <message>
         <source>Hold</source>
         <translation>長押し</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>GPS による保持なし。もう一度タップして変更。</translation>
     </message>
 </context>
 </TS>

@@ -1327,10 +1327,6 @@
         <translation>KHÁC</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>Không giữ bằng GPS. Chạm lần nữa để đổi.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Tốc độ thấp · tối đa 3 m/s</translation>
     </message>
@@ -9793,6 +9789,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>Ngắt kết nối “%1”? Drone trên kết nối này sẽ mất kết nối ngay.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: cổng nghe (ví dụ 14560) + địa chỉ gửi tùy chọn (host : port, thêm / bớt).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: địa chỉ máy chủ + cổng (ví dụ 127.0.0.1 : 5763 cho SITL).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10539,6 +10543,13 @@
     <message>
         <source>Hold</source>
         <translation>Giữ</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>Không giữ bằng GPS. Chạm lần nữa để đổi.</translation>
     </message>
 </context>
 </TS>

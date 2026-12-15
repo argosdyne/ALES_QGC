@@ -1327,10 +1327,6 @@
         <translation>기타</translation>
     </message>
     <message>
-        <source>No GPS hold. Tap again to change.</source>
-        <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
-    </message>
-    <message>
         <source>Low speed · max 3 m/s</source>
         <translation>저속 · 최대 3 m/s</translation>
     </message>
@@ -9793,6 +9789,14 @@
         <source>Disconnect “%1”? A drone on this link goes offline at once.</source>
         <translation>“%1” 연결을 끊을까요? 이 연결의 드론은 바로 연결이 끊깁니다.</translation>
     </message>
+    <message>
+        <source>UDP: listening port (e.g. 14560) + optional addresses to send to (host : port, add / remove).</source>
+        <translation>UDP: 수신 포트(예: 14560) + 선택 송신 주소(호스트 : 포트, 추가 / 삭제).</translation>
+    </message>
+    <message>
+        <source>TCP: server address + port (e.g. 127.0.0.1 : 5763 for SITL).</source>
+        <translation>TCP: 서버 주소 + 포트(예: SITL은 127.0.0.1 : 5763).</translation>
+    </message>
 </context>
 <context>
     <name>SimpleGamepad</name>
@@ -10539,6 +10543,13 @@
     <message>
         <source>Hold</source>
         <translation>유지</translation>
+    </message>
+</context>
+<context>
+    <name>SModeColumn</name>
+    <message>
+        <source>No GPS hold. Tap again to change.</source>
+        <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
     </message>
 </context>
 </TS>
