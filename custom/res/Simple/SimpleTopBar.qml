@@ -55,6 +55,27 @@ Rectangle {
                                       : _veh.vehicleLinkManager.primaryLinkName !== "" ? qsTr("Connected · %1").arg(_veh.vehicleLinkManager.primaryLinkName)
                                       : qsTr("Connected")
 
+    // Bug #41537 (B13): Back and the flight mode keep their place. The drone name column has a fixed width and the
+    // flight-state block is as wide as the longest state text of the current language (measured below), so a state
+    // change (link, ready, flying) no longer moves the buttons under the pilot's finger.
+    readonly property var _statusTexts: [
+        qsTr("Not connected"), qsTr("Signal lost"), qsTr("Landing"), qsTr("Returning home"),
+        qsTr("Paused · hovering"), qsTr("Flying · mission"), qsTr("Flying · tethered"), qsTr("Flying"),
+        qsTr("Ready to fly"), qsTr("%1 items to fix").arg(99), qsTr("1 item to fix")
+    ]
+    readonly property real _statusTextWidth: {
+        var w = 0
+        for (var i = 0; i < statusMeasure.count; i++) {
+            var it = statusMeasure.itemAt(i)
+            if (it) w = Math.max(w, it.implicitWidth)
+        }
+        return Math.min(w, SimpleTheme.px(180))
+    }
+    Item {
+        visible: false
+        Repeater { id: statusMeasure; model: bar._statusTexts; SText { text: modelData; size: 28; bold: true } }
+    }
+
     function _levelColor(level) {
         return level === "danger" ? SimpleTheme.danger : level === "warn" ? SimpleTheme.warn : level === "off" ? SimpleTheme.textTertiary : SimpleTheme.ok
     }
@@ -62,10 +83,11 @@ Rectangle {
     MouseArea { anchors.fill: parent }   // do not pass clicks to the map
 
     Row {
+        id: leftRow
         anchors.left: parent.left
         anchors.leftMargin: SimpleTheme.px(16)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: SimpleTheme.px(16)
+        spacing: SimpleTheme.px(12)
 
         Image {
             anchors.verticalCenter: parent.verticalCenter
@@ -76,9 +98,9 @@ Rectangle {
         }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(implicitWidth, SimpleTheme.px(240))
-            SText { text: bar._droneName; size: 28; bold: true; width: Math.min(implicitWidth, SimpleTheme.px(240)); elide: Text.ElideRight }
-            SText { text: bar._linkLine; size: 18; width: Math.min(implicitWidth, SimpleTheme.px(240)); elide: Text.ElideRight
+            width: SimpleTheme.px(200)      // fixed (bug #41537): the name and link line must not move Back
+            SText { text: bar._droneName; size: 28; bold: true; width: parent.width; elide: Text.ElideRight }
+            SText { text: bar._linkLine; size: 18; width: parent.width; elide: Text.ElideRight
                     color: vs.connected ? SimpleTheme.brandGreen : vs.lost ? SimpleTheme.textDanger : SimpleTheme.textSecondary }
         }
         // flight state (tap on the ground = pre-flight check)
@@ -86,16 +108,14 @@ Rectangle {
             objectName: "flightState"
             anchors.verticalCenter: parent.verticalCenter
             height: SimpleTheme.px(74)
-            width:  statusRow.implicitWidth + SimpleTheme.px(40)
+            width:  bar._statusTextWidth + SimpleTheme.px(64)    // 20 + dot 14 + 10 + text + 20; fixed per language (bug #41537)
             radius: SimpleTheme.px(8)
             color:  SimpleTheme.surfaceRaised
-            Row {
-                id: statusRow
-                anchors.centerIn: parent
-                spacing: SimpleTheme.px(10)
-                Rectangle { width: SimpleTheme.px(14); height: width; radius: width / 2; color: bar._statusColor; anchors.verticalCenter: parent.verticalCenter }
-                SText { text: bar._statusText; size: 28; bold: true; color: bar._statusColor }
-            }
+            Rectangle { id: statusDot; x: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
+                        width: SimpleTheme.px(14); height: width; radius: width / 2; color: bar._statusColor }
+            SText { anchors.left: statusDot.right; anchors.leftMargin: SimpleTheme.px(10); anchors.verticalCenter: parent.verticalCenter
+                    width: bar._statusTextWidth; fitMin: 0.8
+                    text: bar._statusText; size: 28; bold: true; color: bar._statusColor }
             MouseArea { anchors.fill: parent; onClicked: bar.statusClicked() }
         }
         // Back (v1.2): closes what is open on top of the fly screen; dimmed when there is nothing to go back from
@@ -116,12 +136,17 @@ Rectangle {
             }
             MouseArea { anchors.fill: parent; enabled: bar.canGoBack; onClicked: bar.backClicked() }
         }
-        // flight mode (+ S78 Advanced badge)
+        // flight mode (+ S78 Advanced badge). Last item on the left: it takes the room up to the status values and
+        // shrinks / elides its text there instead of covering the battery value (bug #41537)
         Rectangle {
+            id: modeBtn
             visible: vs.present
             anchors.verticalCenter: parent.verticalCenter
             height: SimpleTheme.px(74)
-            width:  modeRow.implicitWidth + SimpleTheme.px(36)
+            readonly property real _fixed: SimpleTheme.px(36 + 12 + 28) + (advBadgeBox.visible ? advBadgeBox.width + SimpleTheme.px(12) : 0)
+            readonly property real _room:  rightRow.x - leftRow.x - x - SimpleTheme.px(16)
+            readonly property real _textW: Math.max(SimpleTheme.px(60), Math.min(Math.max(modeLabel.implicitWidth, modeName.implicitWidth), _room - _fixed))
+            width:  _fixed + _textW
             radius: SimpleTheme.px(8)
             color:  bar.modeOpen ? SimpleTheme.accentTint : SimpleTheme.surfaceRaised
             border.width: bar.modeOpen ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.brandGreen
@@ -131,10 +156,12 @@ Rectangle {
                 spacing: SimpleTheme.px(12)
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    SText { text: qsTr("FLIGHT MODE"); size: 18; color: SimpleTheme.textTertiary }
-                    SText { text: vs.mode; size: 26; bold: true }
+                    width: modeBtn._textW
+                    SText { id: modeLabel; text: qsTr("FLIGHT MODE"); size: 18; color: SimpleTheme.textTertiary; width: parent.width; fitMin: 0.8 }
+                    SText { id: modeName; text: vs.mode; size: 26; bold: true; width: parent.width; fitMin: 0.7 }
                 }
                 Rectangle {
+                    id: advBadgeBox
                     visible: QGroundControl.corePlugin.advancedMode
                     anchors.verticalCenter: parent.verticalCenter
                     width: advBadge.width + SimpleTheme.px(20); height: SimpleTheme.px(34); radius: height / 2
@@ -148,6 +175,7 @@ Rectangle {
     }
 
     Row {
+        id: rightRow
         anchors.right: parent.right
         anchors.rightMargin: SimpleTheme.px(16)
         anchors.verticalCenter: parent.verticalCenter
