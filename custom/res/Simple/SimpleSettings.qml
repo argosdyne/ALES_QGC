@@ -205,9 +205,14 @@ Rectangle {
                 SToggle { checked: !page._app.audioMuted.rawValue; onToggled: page._app.audioMuted.rawValue = !checked }
             }
             // Figma S45 (bug #41551): on = the screen does not dim or lock while the app runs (the old fixed behaviour)
+            // Shown where the app can apply it (Android, Windows). With a drone connected the screen always stays on (PR #365
+            // review: a screen that times out stops the Android app in flight); "off" applies only with no drone connected.
             SSettingRow {
                 objectName: "keepScreenOnRow"
-                title: qsTr("Keep screen on"); sub: qsTr("The screen does not turn off while alesQGC is open")
+                visible: Qt.platform.os === "android" || Qt.platform.os === "windows"
+                title: qsTr("Keep screen on")
+                sub: page._custom.simpleKeepScreenOn.rawValue ? qsTr("The screen does not turn off while alesQGC is open")
+                                                              : qsTr("Off: the screen can turn off only while no drone is connected")
                 SToggle { checked: page._custom.simpleKeepScreenOn.rawValue; onToggled: page._custom.simpleKeepScreenOn.rawValue = checked }
             }
             SSettingRow {

@@ -3115,6 +3115,10 @@
         <source>The screen does not turn off while alesQGC is open</source>
         <translation>A tela não desliga enquanto o alesQGC estiver aberto</translation>
     </message>
+    <message>
+        <source>Off: the screen can turn off only while no drone is connected</source>
+        <translation>Desligado: a tela só pode desligar quando nenhum drone estiver conectado</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
