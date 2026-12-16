@@ -97,7 +97,9 @@ Item {
         for (var pass = 0; pass < 2; pass++) {
             var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
             for (var i = 0; i < coords.length; i++) {
-                if (!coords[i].isValid) continue
+                // same filter as the classic fit (MapFitFunctions): incomplete items sit at 0 / NaN
+                var lat = coords[i].latitude, lon = coords[i].longitude
+                if (!coords[i].isValid || isNaN(lat) || isNaN(lon) || lat == 0 || lon == 0) continue
                 var p = editorMap.fromCoordinate(coords[i], false)
                 minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x)
                 minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y)
