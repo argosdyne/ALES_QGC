@@ -60,6 +60,7 @@ Item {
         return out
     }
     readonly property var current: _mission ? _mission.currentPlanViewItem : null
+    readonly property real _listMin: SimpleTheme.px(5 * 54 + 16)      // five whole list rows (bug #41526)
     function indexOfItem(it) { var vi = _mission.visualItems; for (var i = 0; i < vi.count; i++) if (vi.get(i) === it) return i; return -1 }
     function select(it) { if (it) _mission.setCurrentPlanViewSeqNum(it.sequenceNumber, true) }
     Connections { target: me._mission; function onVisualItemsChanged() { me.rev++ } }
@@ -162,13 +163,17 @@ Item {
             // ======== Mission
             Rectangle {
                 visible: me.tab === "mission"
-                width: pcol.width; height: Math.max(SimpleTheme.px(200), panel.height - SimpleTheme.px(290) - (editor.visible ? editor.height : 0))
+                width: pcol.width; height: Math.max(me._listMin, panel.height - SimpleTheme.px(290) - (editor.visible ? editor.height : 0))
                 radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 ListView {
                     id: list
                     anchors.fill: parent; anchors.margins: SimpleTheme.px(8)
                     clip: true
                     model: me.items
+                    // the selected row is scrolled into view whole (bug #41526)
+                    function _showCurrent() { var i = me.items.indexOf(me.current); if (i >= 0) positionViewAtIndex(i, ListView.Contain) }
+                    onHeightChanged: Qt.callLater(_showCurrent)
+                    Connections { target: me; function onCurrentChanged() { Qt.callLater(list._showCurrent) } }
                     delegate: Rectangle {
                         width: ListView.view.width; height: SimpleTheme.px(54); radius: SimpleTheme.px(8)
                         color: modelData === me.current ? SimpleTheme.accentTint : "transparent"
@@ -191,7 +196,8 @@ Item {
             Rectangle {
                 id: editor
                 visible: me.tab === "mission" && !!me.current && me.indexOfItem(me.current) > 0
-                width: pcol.width; height: visible ? Math.min(edCol.height + SimpleTheme.px(32), panel.height * 0.56) : 0
+                // the list keeps at least five rows (it showed 4.5 with the selected row cut, bug #41526); the editor scrolls
+                width: pcol.width; height: visible ? Math.max(SimpleTheme.px(160), Math.min(edCol.height + SimpleTheme.px(32), panel.height - SimpleTheme.px(290) - me._listMin)) : 0
                 radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
                 readonly property var it: me.current
                 Flickable {

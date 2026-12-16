@@ -18,6 +18,8 @@ Item {
     signal changed(var oldValue, var newValue)
 
     readonly property bool _enum: !!fact && fact.enumStrings.length > 0 && fact.bitmaskStrings.length === 0
+    // short unit symbols: the mission command definitions say "secs" (shown in English and cut, bug #41526)
+    readonly property string _unit: !fact ? "" : ({ "secs": "s", "sec": "s", "seconds": "s", "deg": "°", "degrees": "°" })[fact.units] || fact.units
     readonly property real _step: step > 0 ? step : (fact && fact.increment > 0 && isFinite(fact.increment) ? fact.increment : Math.pow(10, -decimals))
 
     width: SimpleTheme.px(designWidth)
@@ -54,7 +56,8 @@ Item {
             STextField {
                 id: input
                 anchors.verticalCenter: parent.verticalCenter
-                designWidth: 170
+                // narrower when the unit would not fit inside designWidth (S80: "m" / "secs" ran past the panel; bug #41526)
+                designWidth: Math.max(90, Math.min(170, ff.designWidth - 84 * 2 - 8 * 3 - unitText.implicitWidth / SimpleTheme.scale))
                 decimal: true
                 enabled_: ff.enabled_ && !ff.stepsOnly
                 error: ff.error !== ""
@@ -63,7 +66,7 @@ Item {
             }
             SRoundIconButton { icon: "plus"; anchors.verticalCenter: parent.verticalCenter; enabled_: ff.enabled_
                                onClicked: ff.apply(Number((Number(ff.fact.value) + ff._step).toFixed(ff.decimals))) }
-            SText { anchors.verticalCenter: parent.verticalCenter; text: ff.fact ? ff.fact.units : ""; size: 22; color: SimpleTheme.textSecondary }
+            SText { id: unitText; anchors.verticalCenter: parent.verticalCenter; text: ff._unit; size: 22; color: SimpleTheme.textSecondary }
         }
         SText { visible: ff.error !== ""; width: parent.width; wrapMode: Text.WordWrap; size: 20; color: SimpleTheme.textDanger; text: ff.error }
     }
