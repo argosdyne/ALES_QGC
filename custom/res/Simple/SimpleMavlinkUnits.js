@@ -44,7 +44,8 @@ var _byMessage = {
     "GIMBAL_DEVICE_ATTITUDE_STATUS": { angular_velocity_x: "rad/s", angular_velocity_y: "rad/s", angular_velocity_z: "rad/s" },
     "ESC_TELEMETRY_1_TO_4":  { temperature: "degC", voltage: "cV", current: "cA", totalcurrent: "mAh", rpm: "rpm" },
     "MEMINFO":               { brkval: "", freemem: "bytes" },
-    "SYSTEM_TIME":           { time_unix_usec: "us", time_boot_ms: "ms" }
+    // the inspector shows both SYSTEM_TIME fields as clock / date text, not numbers: no unit (PR #372 review)
+    "SYSTEM_TIME":           { time_unix_usec: "", time_boot_ms: "" }
 }
 
 // RC / servo channel values are PWM microseconds
@@ -59,8 +60,10 @@ function unitOf(message, field) {
     return ""
 }
 
-// "0.042 rad" (no unit: just the text)
+// "0.042 rad" (no unit: just the text). Only a plain number gets a unit: the inspector formats some fields
+// as text (dates, clock times, flags), and "00:12:34 ms" would be wrong.
 function withUnit(text, message, field) {
     var u = unitOf(message, field)
-    return u === "" || text === "" || text === "\u2014" ? text : text + " " + u
+    var t = String(text).trim()
+    return u === "" || t === "" || !isFinite(Number(t)) ? text : text + " " + u
 }
