@@ -33,7 +33,6 @@ TestCase {
                 property int count: 1
                 property QtObject b0: QtObject {
                     property QtObject percentRemaining: QtObject { property var rawValue: v.pct }
-                    property QtObject timeRemainingStr: QtObject { property string valueString: "12:00" }
                     property QtObject timeRemaining:    QtObject { property var rawValue: v.tleft }
                 }
                 function get(i) { return b0 }
@@ -299,6 +298,7 @@ TestCase {
         s._tetherMem.lengthAlarms = "{}"                // keep the test settings file clean (review (14) nit)
     }
     function test_no_battery() {
+        v.tleft = 600       // a time is set, so the empty text must come from the missing battery
         v.batteries.count = 0
         compare(s.batteryLevel, "off"); compare(s.batteryLeftText, ""); verify(s.readyToTakeOff)
     }
