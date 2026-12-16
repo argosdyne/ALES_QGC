@@ -2064,6 +2064,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>Strømmen er tændt, men stationen leverer 0 W — kontrollér interlock, nødstop og kabel</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · nok til ca. %2 min</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3483,6 +3491,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Lav fart · maks. 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 min</translation>
     </message>
 </context>
 <context>
@@ -6689,6 +6701,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Vælg logkategorier</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>På jorden</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Hover for at måle: vibration kontrolleres under flyvning.</translation>
     </message>
 </context>
 <context>
@@ -10637,6 +10657,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Tabletlager</translation>
     </message>
 </context>
 </TS>

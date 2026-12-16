@@ -2064,6 +2064,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>Strom ist an, aber die Station liefert 0 W — Verriegelung, Not-Aus und Kabel prüfen</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · reicht für ca. %2 min</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3483,6 +3491,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Langsam · max. 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 min</translation>
     </message>
 </context>
 <context>
@@ -6689,6 +6701,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Log-Kategorien wählen</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>Am Boden</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Zum Messen schweben: Vibration wird im Flug geprüft.</translation>
     </message>
 </context>
 <context>
@@ -10637,6 +10657,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Keine GPS-Haltung. Zum Ändern erneut tippen.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Tablet-Speicher</translation>
     </message>
 </context>
 </TS>

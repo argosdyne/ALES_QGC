@@ -2064,6 +2064,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>A energia está ligada, mas a estação fornece 0 W — verifique o intertravamento, a parada de emergência e o cabo</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · suficiente para cerca de %2 min</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3483,6 +3491,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Baixa velocidade · máx. 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 min</translation>
     </message>
 </context>
 <context>
@@ -6689,6 +6701,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Escolher categorias de log</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>No solo</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Paire para medir: a vibração é verificada em voo.</translation>
     </message>
 </context>
 <context>
@@ -10637,6 +10657,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Sem fixação por GPS. Toque de novo para mudar.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Armazenamento do tablet</translation>
     </message>
 </context>
 </TS>

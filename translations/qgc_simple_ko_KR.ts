@@ -2063,6 +2063,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>전원은 켜져 있지만 스테이션이 0 W를 공급합니다 — 인터록, 비상 정지, 케이블을 확인하세요</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 약 %2분 비행 가능</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3482,6 +3490,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>저속 · 최대 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1분</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6699,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>로그 분류 고르기</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>지상에 있음</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>호버링하며 측정하세요: 진동은 비행 중에 확인합니다.</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10646,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>태블릿 저장소</translation>
     </message>
 </context>
 </TS>

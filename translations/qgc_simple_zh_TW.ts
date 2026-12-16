@@ -2063,6 +2063,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>電源已開啟，但地面站供電為 0 W — 請檢查互鎖、緊急停止與纜線</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 約可飛行 %2 分鐘</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3482,6 +3490,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>低速 · 最高 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 分鐘</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6699,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>選擇紀錄類別</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>在地面上</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>請懸停量測：振動需在飛行中檢查。</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10646,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>沒有 GPS 保持。再點一下即可變更。</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>平板儲存空間</translation>
     </message>
 </context>
 </TS>

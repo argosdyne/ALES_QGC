@@ -2063,6 +2063,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>Nguồn đang bật nhưng trạm cấp 0 W — kiểm tra khóa liên động, dừng khẩn cấp và cáp</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · đủ cho khoảng %2 phút</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3482,6 +3490,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Tốc độ thấp · tối đa 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 phút</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6699,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Chọn danh mục nhật ký</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>Đang ở mặt đất</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Hãy bay treo để đo: rung động được kiểm tra khi bay.</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10646,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Không giữ bằng GPS. Chạm lần nữa để đổi.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Bộ nhớ máy tính bảng</translation>
     </message>
 </context>
 </TS>

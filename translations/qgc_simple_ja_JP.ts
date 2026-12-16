@@ -2063,6 +2063,14 @@
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>電源はオンですが、ステーションの供給は 0 W です — インターロック、非常停止、ケーブルを確認してください</translation>
     </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 約 %2 分飛行可能</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSettings</name>
@@ -3482,6 +3490,10 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>低速 · 最大 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 分</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6699,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>ログカテゴリーを選択</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>地上にあります</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>ホバリングして測定してください。振動は飛行中に確認します。</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10646,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>GPS による保持なし。もう一度タップして変更。</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>タブレットのストレージ</translation>
     </message>
 </context>
 </TS>
