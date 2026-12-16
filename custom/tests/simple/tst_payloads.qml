@@ -71,6 +71,7 @@ TestCase {
     Component { id: panelComp; SimplePayloadPanel { visible: false } }
     Component { id: cardComp;  SimpleTetherCard { visible: false } }
     QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80; property string batteryTime: ""
+                property real batteryMinutes: NaN; property string batteryLeftText: ""
                 property bool tethered: true; property bool armed: false; property bool flying: false
                 property real tetherLengthAlarm: NaN }
     Component { id: barComp;   STelemetryBar { visible: false; tether: station } }
@@ -207,6 +208,15 @@ TestCase {
         station.powerWatts = 1200
         compare(c.rows[2].v, "On"); compare(c.statusLevel, "ok")
         resetStation()
+    }
+    // bug #41569 / PR #372 review: backup battery row = percent, plus the drone's time left only when reported
+    function test_tether_card_backup_battery() {
+        resetStation()
+        var c = createTemporaryObject(cardComp, root, { vs: cardVs })
+        compare(c.rows[3].v, "80 %", "no time reported: percent only, no \"undefined\"")
+        cardVs.batteryLeftText = "≈ 7 min"
+        compare(c.rows[3].v, "80 % · ≈ 7 min")
+        cardVs.batteryLeftText = ""
     }
     // review 2026-12-09 (11): the cable lock keeps the last known cable, Height + is locked while the station does not
     // answer, a known alarm is never hidden, "Not connected" vs "No reply" as the Payloads panel

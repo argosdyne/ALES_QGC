@@ -33,7 +33,7 @@ Rectangle {
         height: parent.height - SimpleTheme.px(12)
         radius: height / 2
         color:  slide.danger ? SimpleTheme.danger : SimpleTheme.brandGreen
-        SIcon { anchors.centerIn: parent; name: "chevron"; size: 40; color: slide.danger ? "white" : SimpleTheme.textOnAccent }
+        SIcon { anchors.centerIn: parent; name: "chevron"; size: 40; color: slide.danger ? SimpleTheme.textPrimary : SimpleTheme.textOnAccent }
         Behavior on x { enabled: !drag.drag.active; NumberAnimation { duration: 150 } }
         MouseArea {
             id: drag

@@ -58,23 +58,29 @@ SSheet {
         Row {
             anchors.verticalCenter: parent.verticalCenter
             spacing: SimpleTheme.px(12)
-            Repeater {
-                model: ch.fields
-                Rectangle {
-                    height: SimpleTheme.px(48); width: fr.width + SimpleTheme.px(32); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceControl
-                    Row {
-                        id: fr
-                        anchors.centerIn: parent; spacing: SimpleTheme.px(10)
-                        Rectangle { width: SimpleTheme.px(16); height: width; radius: width / 2; color: ch.colors[index]; anchors.verticalCenter: parent.verticalCenter }
-                        SText { text: modelData.name; size: 22; medium: true; anchors.verticalCenter: parent.verticalCenter }
-                        SIcon { name: "close"; size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter
-                                MouseArea { anchors.fill: parent; anchors.margins: -SimpleTheme.px(10); onClicked: ch.removeField(modelData.name) } }
+            Row {
+                id: chips
+                spacing: SimpleTheme.px(12)
+                Repeater {
+                    model: ch.fields
+                    Rectangle {
+                        height: SimpleTheme.px(48); width: fr.width + SimpleTheme.px(32); radius: SimpleTheme.px(12); color: SimpleTheme.surfaceControl
+                        Row {
+                            id: fr
+                            anchors.centerIn: parent; spacing: SimpleTheme.px(10)
+                            Rectangle { width: SimpleTheme.px(16); height: width; radius: width / 2; color: ch.colors[index]; anchors.verticalCenter: parent.verticalCenter }
+                            SText { text: modelData.name; size: 22; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                            SIcon { name: "close"; size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter
+                                    MouseArea { anchors.fill: parent; anchors.margins: -SimpleTheme.px(10); onClicked: ch.removeField(modelData.name) } }
+                        }
                     }
                 }
             }
-            // hint chip (Figma S88), shown also with two fields: it says how to change them
+            // hint chip (Figma S88), shown also with two fields when it fits left of the window selector
+            // (long field names or translations would run it under the 10 s / 30 s / 60 s buttons)
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
+                visible: (chips.width > 0 ? chips.width + SimpleTheme.px(12) : 0) + width <= ch.innerWidth - seg.width - SimpleTheme.px(24)
                 height: SimpleTheme.px(48); width: hint.implicitWidth + SimpleTheme.px(32); radius: SimpleTheme.px(12)
                 color: "transparent"; border.width: SimpleTheme.px(2); border.color: SimpleTheme.line
                 SText { id: hint; anchors.centerIn: parent; size: 22; color: SimpleTheme.textSecondary
@@ -82,6 +88,7 @@ SSheet {
             }
         }
         SSegmented {
+            id: seg
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             model: ["10 s", "30 s", "60 s"]; designWidth: 360
             currentIndex: [10, 30, 60].indexOf(ch.windowS)

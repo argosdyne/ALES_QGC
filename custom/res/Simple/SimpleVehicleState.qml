@@ -68,8 +68,9 @@ QtObject {
     readonly property real   batteryPct:    battery ? Number(battery.percentRemaining.rawValue) : NaN
     // minutes of flight left as the drone reports it (BATTERY_STATUS time_remaining); NaN when not reported
     readonly property real   batteryMinutes: battery && battery.timeRemaining && Number(battery.timeRemaining.rawValue) > 0 ? Math.floor(Number(battery.timeRemaining.rawValue) / 60) : NaN
-    // "≈ 21 min" (Figma S01); empty when the drone does not report it, not "≈ --:--:--" (bug #41569)
-    readonly property string batteryLeftText: isNaN(batteryMinutes) ? "" : qsTr("≈ %1 min").arg(batteryMinutes)
+    // "≈ 21 min" (Figma S01); "< 1 min" under a minute (not "≈ 0 min"); empty when the drone does not report it,
+    // not "≈ --:--:--" (bug #41569)
+    readonly property string batteryLeftText: isNaN(batteryMinutes) ? "" : batteryMinutes < 1 ? qsTr("< 1 min") : qsTr("≈ %1 min").arg(batteryMinutes)
     readonly property string batteryTime:   battery && battery.timeRemainingStr ? battery.timeRemainingStr.valueString : ""
     readonly property string batteryLevel:  isNaN(batteryPct) ? "off" : batteryPct <= 20 ? "danger" : batteryPct <= 30 ? "warn" : "ok"
 

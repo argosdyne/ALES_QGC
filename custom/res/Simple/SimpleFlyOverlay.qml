@@ -1147,9 +1147,11 @@ Item {
                                                         : qsTr("Backup battery low (%1 %)").arg(Math.round(vs.batteryPct)))
                  : vs.batteryPct <= _red ? qsTr("Battery very low (%1 %) — return home now").arg(Math.round(vs.batteryPct))
                                          : qsTr("Battery low (%1 %) — plan to return home").arg(Math.round(vs.batteryPct))
-            // batteryTime is "--:--:--" when the drone does not report it
+            // minutes as on the top bar (bug #41569); NaN when the drone does not report the time left
             detail: vs.tethered ? qsTr("Check the ground power. The backup battery keeps the drone up only for a short time.")
-                  : /[1-9]/.test(vs.batteryTime) ? qsTr("About %1 of flight left.").arg(vs.batteryTime) : qsTr("Bring the drone back while there is enough battery.")
+                  : vs.batteryMinutes >= 1 ? qsTr("About %1 min of flight left.").arg(vs.batteryMinutes)
+                  : vs.batteryMinutes >= 0 ? qsTr("Less than 1 min of flight left.")
+                  : qsTr("Bring the drone back while there is enough battery.")
             actionText: vs.tethered ? qsTr("Land") : qsTr("Return home")
             onAction: fly.openSheet(vs.tethered ? "land" : "rtl")
         }

@@ -28,11 +28,13 @@ TestCase {
             readonly property string missionFlightMode:  "Auto"
             readonly property string pauseFlightMode:    "Brake"
             property real   pct: 80
+            property real   tleft: NaN      // BATTERY_STATUS time_remaining (s); NaN = not reported
             property QtObject batteries: QtObject {
                 property int count: 1
                 property QtObject b0: QtObject {
                     property QtObject percentRemaining: QtObject { property var rawValue: v.pct }
                     property QtObject timeRemainingStr: QtObject { property string valueString: "12:00" }
+                    property QtObject timeRemaining:    QtObject { property var rawValue: v.tleft }
                 }
                 function get(i) { return b0 }
             }
@@ -130,6 +132,14 @@ TestCase {
     }
 
     // ---- boundaries
+    // bug #41569 / PR #372 review: minutes as the drone reports them; under a minute "< 1 min", never "≈ 0 min"
+    function test_battery_time_left() {
+        compare(s.batteryLeftText, "", "not reported: no text")
+        v.tleft = 0;    compare(s.batteryLeftText, "", "0 = not reported")
+        v.tleft = 45;   compare(s.batteryMinutes, 0); compare(s.batteryLeftText, "< 1 min")
+        v.tleft = 60;   compare(s.batteryLeftText, "≈ 1 min")
+        v.tleft = 1290; compare(s.batteryMinutes, 21); compare(s.batteryLeftText, "≈ 21 min")
+    }
     function test_battery_boundaries_data() {
         return [ { tag: "100", p: 100, lvl: "ok" }, { tag: "30.01", p: 30.01, lvl: "ok" },
                  { tag: "30", p: 30, lvl: "warn" }, { tag: "20.01", p: 20.01, lvl: "warn" },
