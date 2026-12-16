@@ -6,6 +6,7 @@
  ****************************************************************************/
 import QtQuick 2.12
 import "."
+import "SimpleMavlinkUnits.js" as Units
 
 SSheet {
     id: ch
@@ -29,6 +30,10 @@ SSheet {
 
     function latest(i) { var s = series[i]; return s && s.length ? s[s.length - 1].v : NaN }
     function fmt(v) { return isNaN(v) ? "—" : (Math.abs(v) >= 1000 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(2) : v.toFixed(4)) }
+    // unit of a field (MAVLink units, Figma S88 "+0.3 rad"); the axis shows a unit only when both fields share it (bug #41559)
+    function unitAt(i) { return i < fields.length ? Units.unitOf(messageName, fields[i].name) : "" }
+    readonly property string axisUnit: fields.length === 0 ? "" : fields.length === 1 || unitAt(0) === unitAt(1) ? unitAt(0) : ""
+    function axisLabel(v) { var t = (v > 0 && canvas.vmin < 0 ? "+" : "") + fmt(v); return axisUnit === "" ? t : t + " " + axisUnit }
 
     Timer {
         interval: 100; repeat: true; running: ch.visible
@@ -67,8 +72,14 @@ SSheet {
                     }
                 }
             }
-            SText { visible: ch.fields.length < 2; anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary
-                    text: qsTr("Tick “Chart” on a field to add it (max 2)") }
+            // hint chip (Figma S88), shown also with two fields: it says how to change them
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                height: SimpleTheme.px(48); width: hint.implicitWidth + SimpleTheme.px(32); radius: SimpleTheme.px(12)
+                color: "transparent"; border.width: SimpleTheme.px(2); border.color: SimpleTheme.line
+                SText { id: hint; anchors.centerIn: parent; size: 22; color: SimpleTheme.textSecondary
+                        text: qsTr("Tick “Chart” on a field to add it (max 2)") }
+            }
         }
         SSegmented {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -84,6 +95,7 @@ SSheet {
             anchors.fill: parent
             property real vmin: 0
             property real vmax: 1
+            property real zeroY: -1
             onPaint: {
                 var ctx = getContext("2d"), w = width, h = height, left = SimpleTheme.px(110), top = SimpleTheme.px(20), bot = SimpleTheme.px(20)
                 ctx.reset()
@@ -95,6 +107,13 @@ SSheet {
                 vmin = mn; vmax = mx
                 ctx.strokeStyle = SimpleTheme.line; ctx.lineWidth = 1
                 for (var g = 0; g <= 4; g++) { var y = top + (h - top - bot) * g / 4; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - SimpleTheme.px(20), y); ctx.stroke() }
+                // zero line (Figma S88) when 0 is inside the range
+                if (mn < 0 && mx > 0) {
+                    var y0 = top + (h - top - bot) * (1 - (0 - mn) / (mx - mn))
+                    ctx.strokeStyle = SimpleTheme.textSecondary; ctx.lineWidth = SimpleTheme.px(2)
+                    ctx.beginPath(); ctx.moveTo(left, y0); ctx.lineTo(w - SimpleTheme.px(20), y0); ctx.stroke()
+                }
+                zeroY = mn < 0 && mx > 0 ? top + (h - top - bot) * (1 - (0 - mn) / (mx - mn)) : -1
                 var now = Date.now(), span = ch.windowS * 1000
                 for (var j = 0; j < 2; j++) {
                     var d = ch.series[j] || []
@@ -110,20 +129,22 @@ SSheet {
                 }
             }
         }
-        SText { x: SimpleTheme.px(12); y: SimpleTheme.px(10); text: ch.fmt(canvas.vmax); size: 18; color: SimpleTheme.textSecondary }
-        SText { x: SimpleTheme.px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(10); text: ch.fmt(canvas.vmin); size: 18; color: SimpleTheme.textSecondary }
+        SText { x: SimpleTheme.px(12); y: SimpleTheme.px(10); text: ch.axisLabel(canvas.vmax); size: 18; color: SimpleTheme.textSecondary }
+        SText { x: SimpleTheme.px(12); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(10); text: ch.axisLabel(canvas.vmin); size: 18; color: SimpleTheme.textSecondary }
+        SText { x: SimpleTheme.px(12); visible: canvas.zeroY > SimpleTheme.px(40) && canvas.zeroY < parent.height - SimpleTheme.px(40)
+                y: canvas.zeroY - height / 2; text: "0"; size: 18; color: SimpleTheme.textSecondary }
         SText { anchors.centerIn: parent; visible: ch.fields.length === 0; text: qsTr("No field chosen"); size: 24; color: SimpleTheme.textSecondary }
     }
     Item {
         width: ch.innerWidth; height: SimpleTheme.px(48)
         SText { anchors.verticalCenter: parent.verticalCenter; size: 24; medium: true
-                text: ch.fields.map(function(f, i) { return f.name + "  " + ch.fmt(ch.latest(i)) }).join("   ·   ") }
+                text: ch.fields.map(function(f, i) { return f.name + "  " + Units.withUnit(ch.fmt(ch.latest(i)), ch.messageName, f.name) }).join("   ·   ") }
         SText { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary; text: qsTr("Scale: auto") }
     }
     Row {
         spacing: SimpleTheme.px(12)
         SButton { objectName: "chartPause"; width: (ch.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26
                   text: ch.paused ? qsTr("Resume") : qsTr("Pause"); onClicked: ch.paused = !ch.paused }
-        SButton { width: (ch.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; kind: "primary"; text: qsTr("Close"); onClicked: ch.close() }
+        SButton { width: (ch.innerWidth - parent.spacing) / 2; designHeight: 72; textSize: 26; kind: "outline"; text: qsTr("Close"); onClicked: ch.close() }   // not a run button (bug #41564)
     }
 }

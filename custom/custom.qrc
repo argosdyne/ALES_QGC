@@ -168,6 +168,7 @@
         <file alias="SimpleScanSettings.qml">res/Simple/SimpleScanSettings.qml</file>
         <file alias="SimpleSavedMissions.qml">res/Simple/SimpleSavedMissions.qml</file>
         <file alias="SimpleMissionInfo.js">res/Simple/SimpleMissionInfo.js</file>
+        <file alias="SimpleMavlinkUnits.js">res/Simple/SimpleMavlinkUnits.js</file>
         <file alias="SimpleLidarQueue.js">res/Simple/SimpleLidarQueue.js</file>
         <file alias="SimpleFlyRules.js">res/Simple/SimpleFlyRules.js</file>
         <file alias="SimpleToastQueue.js">res/Simple/SimpleToastQueue.js</file>
