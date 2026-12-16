@@ -82,7 +82,7 @@ Item {
 
     // AQGC Simple UI: fit the mission into the part of the map left of a right-side panel (S40 / S41 settings panel;
     // the default corridor ran under it, bug #41532). Only called by the Simple plan wizard.
-    // maxZoom: a small structure was fitted so close that its drag handles covered each other (S41, bug #41531)
+    // maxZoom: a small structure is not fitted closer than this (S41, bug #41531)
     function simpleFitItemsLeftOf(rightInset, maxZoom) {
         mapFitFunctions.fitMapViewportToMissionItems()
         var inset = rightInset > 0 && editorMap.width > rightInset ? rightInset : 0

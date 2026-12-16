@@ -263,7 +263,7 @@ Item {
     // corridor, structure and LiDAR plans have the settings panel on the right (620 px + margins): the plan is fitted
     // into the map left of it (the default corridor ran under the panel, bug #41532)
     function _fitForPanel() {
-        if (kind === "corridor" || kind === "structure" || kind === "lidar") planView.simpleFitItemsLeftOf(SimpleTheme.px(620 + 48), kind === "structure" ? 19 : 0)
+        if (kind === "corridor" || kind === "structure" || kind === "lidar") planView.simpleFitItemsLeftOf(SimpleTheme.px(620 + 48), kind === "structure" ? 20 : 0)
         else _plan.fitViewportToItems()
     }
     function _routeToEditor() {
@@ -494,8 +494,8 @@ Item {
             scanItem.corridorWidth.rawValue = 40
             if (scanItem.cameraCalc) scanItem.cameraCalc.distanceToSurface.rawValue = Math.min(80, _maxAlt)
         } else if (scanItem) {
-            // the default structure stands 60 m north of the take-off point, not on the drone (bug #41531)
-            setShape("rectangle", c.atDistanceAndAzimuth(60, 0))
+            // the default structure stands 40 m north of the take-off point, not on the drone (bug #41531)
+            setShape("rectangle", c.atDistanceAndAzimuth(40, 0))
             if (scanItem.cameraCalc) scanItem.cameraCalc.distanceToSurface.rawValue = 15
             scanItem.scanBottomAlt.rawValue = 5
             scanItem.structureHeight.rawValue = Math.min(45, _maxAlt)
