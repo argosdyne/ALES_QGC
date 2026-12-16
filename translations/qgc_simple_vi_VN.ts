@@ -482,10 +482,6 @@
         <translation>Pin yếu (%1 %) — chuẩn bị quay về</translation>
     </message>
     <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>Đưa drone về khi vẫn còn đủ pin.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>Vùng cấm</translation>
     </message>
@@ -980,14 +976,6 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Toàn màn hình bị tắt khi đang có cảnh báo nguy hiểm</translation>
-    </message>
-    <message>
-        <source>About %1 min of flight left.</source>
-        <translation>Còn khoảng %1 phút bay.</translation>
-    </message>
-    <message>
-        <source>Less than 1 min of flight left.</source>
-        <translation>Còn dưới 1 phút bay.</translation>
     </message>
 </context>
 <context>
@@ -1920,10 +1908,6 @@
         <translation>Pin</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — cần ít nhất 30 % để cất cánh</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>Cảm biến (la bàn, IMU)</translation>
     </message>
@@ -2060,20 +2044,8 @@
         <translation>Chưa tải dữ liệu vùng ở đây — hãy tự kiểm tra các vùng</translation>
     </message>
     <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>Drone không báo mức pin — hãy tự kiểm tra pin trước khi cất cánh</translation>
-    </message>
-    <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>Nguồn đang bật nhưng trạm cấp 0 W — kiểm tra khóa liên động, dừng khẩn cấp và cáp</translation>
-    </message>
-    <message>
-        <source>%1 % · enough for about %2 min</source>
-        <translation>%1 % · đủ cho khoảng %2 phút</translation>
-    </message>
-    <message>
-        <source>%1 %</source>
-        <translation>%1 %</translation>
     </message>
 </context>
 <context>
@@ -3502,6 +3474,38 @@
     <message>
         <source>&lt; 1 min</source>
         <translation>&lt; 1 phút</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Drone không báo mức pin — hãy tự kiểm tra pin trước khi cất cánh</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — cần ít nhất 30 % để cất cánh</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · đủ cho khoảng %2 phút</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · còn dưới 1 phút bay</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Còn khoảng %1 phút bay.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Còn dưới 1 phút bay.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>Đưa drone về khi vẫn còn đủ pin.</translation>
     </message>
 </context>
 <context>

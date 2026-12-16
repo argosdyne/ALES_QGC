@@ -483,10 +483,6 @@
         <translation>Lavt batteri (%1 %) — planlæg at returnere hjem</translation>
     </message>
     <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>Bring dronen tilbage, mens der er nok batteri.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>Forbudt zone</translation>
     </message>
@@ -981,14 +977,6 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Fuld skærm er slået fra, mens en fareadvarsel vises</translation>
-    </message>
-    <message>
-        <source>About %1 min of flight left.</source>
-        <translation>Ca. %1 min flyvetid tilbage.</translation>
-    </message>
-    <message>
-        <source>Less than 1 min of flight left.</source>
-        <translation>Under 1 min flyvetid tilbage.</translation>
     </message>
 </context>
 <context>
@@ -1921,10 +1909,6 @@
         <translation>Batteri</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — mindst 30 % kræves for at starte</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>Sensorer (kompas, IMU)</translation>
     </message>
@@ -2061,20 +2045,8 @@
         <translation>Ingen zonedata indlæst her — kontrollér selv zonerne</translation>
     </message>
     <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
-    </message>
-    <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>Strømmen er tændt, men stationen leverer 0 W — kontrollér interlock, nødstop og kabel</translation>
-    </message>
-    <message>
-        <source>%1 % · enough for about %2 min</source>
-        <translation>%1 % · nok til ca. %2 min</translation>
-    </message>
-    <message>
-        <source>%1 %</source>
-        <translation>%1 %</translation>
     </message>
 </context>
 <context>
@@ -3503,6 +3475,38 @@
     <message>
         <source>&lt; 1 min</source>
         <translation>&lt; 1 min</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — mindst 30 % kræves for at starte</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · nok til ca. %2 min</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · under 1 min flyvetid tilbage</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Ca. %1 min flyvetid tilbage.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Under 1 min flyvetid tilbage.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>Bring dronen tilbage, mens der er nok batteri.</translation>
     </message>
 </context>
 <context>

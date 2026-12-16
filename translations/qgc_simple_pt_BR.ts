@@ -483,10 +483,6 @@
         <translation>Bateria baixa (%1 %) — prepare o retorno à base</translation>
     </message>
     <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>Traga o drone de volta enquanto houver bateria suficiente.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>Zona proibida</translation>
     </message>
@@ -981,14 +977,6 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Tela cheia desativada enquanto um alerta de perigo é exibido</translation>
-    </message>
-    <message>
-        <source>About %1 min of flight left.</source>
-        <translation>Cerca de %1 min de voo restante.</translation>
-    </message>
-    <message>
-        <source>Less than 1 min of flight left.</source>
-        <translation>Menos de 1 min de voo restante.</translation>
     </message>
 </context>
 <context>
@@ -1921,10 +1909,6 @@
         <translation>Bateria</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — pelo menos 30 % para decolar</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>Sensores (bússola, IMU)</translation>
     </message>
@@ -2061,20 +2045,8 @@
         <translation>Sem dados de zonas carregados aqui — verifique você mesmo as zonas</translation>
     </message>
     <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>O drone não informa o nível da bateria — verifique você mesmo a bateria antes de decolar</translation>
-    </message>
-    <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>A energia está ligada, mas a estação fornece 0 W — verifique o intertravamento, a parada de emergência e o cabo</translation>
-    </message>
-    <message>
-        <source>%1 % · enough for about %2 min</source>
-        <translation>%1 % · suficiente para cerca de %2 min</translation>
-    </message>
-    <message>
-        <source>%1 %</source>
-        <translation>%1 %</translation>
     </message>
 </context>
 <context>
@@ -3503,6 +3475,38 @@
     <message>
         <source>&lt; 1 min</source>
         <translation>&lt; 1 min</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>O drone não informa o nível da bateria — verifique você mesmo a bateria antes de decolar</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — pelo menos 30 % para decolar</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · suficiente para cerca de %2 min</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · menos de 1 min de voo restante</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Cerca de %1 min de voo restante.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Menos de 1 min de voo restante.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>Traga o drone de volta enquanto houver bateria suficiente.</translation>
     </message>
 </context>
 <context>

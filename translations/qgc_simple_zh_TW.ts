@@ -482,10 +482,6 @@
         <translation>電量低（%1 %）——請準備返航</translation>
     </message>
     <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>請趁電量充足時讓無人機返回。</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>禁航區</translation>
     </message>
@@ -980,14 +976,6 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>顯示危險警示時無法使用全螢幕</translation>
-    </message>
-    <message>
-        <source>About %1 min of flight left.</source>
-        <translation>約可再飛 %1 分鐘。</translation>
-    </message>
-    <message>
-        <source>Less than 1 min of flight left.</source>
-        <translation>可再飛不到 1 分鐘。</translation>
     </message>
 </context>
 <context>
@@ -1920,10 +1908,6 @@
         <translation>電池</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 %——起飛至少需要 30 %</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>感測器（指南針、IMU）</translation>
     </message>
@@ -2060,20 +2044,8 @@
         <translation>此處未載入區域資料，請自行檢查區域</translation>
     </message>
     <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
-    </message>
-    <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>電源已開啟，但地面站供電為 0 W — 請檢查互鎖、緊急停止與纜線</translation>
-    </message>
-    <message>
-        <source>%1 % · enough for about %2 min</source>
-        <translation>%1 % · 約可飛行 %2 分鐘</translation>
-    </message>
-    <message>
-        <source>%1 %</source>
-        <translation>%1 %</translation>
     </message>
 </context>
 <context>
@@ -3502,6 +3474,38 @@
     <message>
         <source>&lt; 1 min</source>
         <translation>&lt; 1 分鐘</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 %——起飛至少需要 30 %</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 約可飛行 %2 分鐘</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · 可再飛不到 1 分鐘</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>約可再飛 %1 分鐘。</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>可再飛不到 1 分鐘。</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>請趁電量充足時讓無人機返回。</translation>
     </message>
 </context>
 <context>

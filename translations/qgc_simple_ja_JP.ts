@@ -482,10 +482,6 @@
         <translation>バッテリー低下（%1 %） — 帰還の準備をしてください</translation>
     </message>
     <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>バッテリーが十分なうちに機体を戻してください。</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>禁止ゾーン</translation>
     </message>
@@ -980,14 +976,6 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>危険警告の表示中は全画面にできません</translation>
-    </message>
-    <message>
-        <source>About %1 min of flight left.</source>
-        <translation>残り飛行時間は約 %1 分です。</translation>
-    </message>
-    <message>
-        <source>Less than 1 min of flight left.</source>
-        <translation>残り飛行時間は 1 分未満です。</translation>
     </message>
 </context>
 <context>
@@ -1920,10 +1908,6 @@
         <translation>バッテリー</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — 離陸には 30 % 以上が必要</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>センサー（コンパス、IMU）</translation>
     </message>
@@ -2060,20 +2044,8 @@
         <translation>ここのゾーンデータが読み込まれていません — ゾーンを自分で確認してください</translation>
     </message>
     <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
-    </message>
-    <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
         <translation>電源はオンですが、ステーションの供給は 0 W です — インターロック、非常停止、ケーブルを確認してください</translation>
-    </message>
-    <message>
-        <source>%1 % · enough for about %2 min</source>
-        <translation>%1 % · 約 %2 分飛行可能</translation>
-    </message>
-    <message>
-        <source>%1 %</source>
-        <translation>%1 %</translation>
     </message>
 </context>
 <context>
@@ -3502,6 +3474,38 @@
     <message>
         <source>&lt; 1 min</source>
         <translation>&lt; 1 分</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — 離陸には 30 % 以上が必要</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 約 %2 分飛行可能</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · 残り飛行時間 1 分未満</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>残り飛行時間は約 %1 分です。</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>残り飛行時間は 1 分未満です。</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>バッテリーが十分なうちに機体を戻してください。</translation>
     </message>
 </context>
 <context>
