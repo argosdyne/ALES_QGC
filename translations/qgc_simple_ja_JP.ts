@@ -3411,6 +3411,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>緊急停止に応答がありません。モーターがまだ回っている可能性があります — もう一度試してください。</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>位置保持</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>位置保持（操縦者）</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>ブレーキ</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>高度保持</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>Stabilize</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>Acro</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>スポーツ</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>ドリフト</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>ミッション</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>Guided</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>追従</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>旋回</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>ジグザグ</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>帰還</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>スマート帰還</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>ミッション後に帰還</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>着陸</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>低速 · 最大 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

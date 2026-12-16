@@ -80,6 +80,42 @@ Item {
         return coordinate
     }
 
+    // AQGC Simple UI: fit the mission into the part of the map left of a right-side panel (S40 / S41 settings panel;
+    // the default corridor ran under it, bug #41532). Only called by the Simple plan wizard.
+    // maxZoom: a small structure is not fitted closer than this (S41, bug #41531)
+    function simpleFitItemsLeftOf(rightInset, maxZoom) {
+        mapFitFunctions.fitMapViewportToMissionItems()
+        // The classic fit leaves ~200 m around the items, so a small structure ended up tiny: fit the item
+        // bounds directly into the free area (left of the panel, with a margin)
+        var coords = []
+        mapFitFunctions.addMissionItemCoordsForFit(coords)
+        var inset = rightInset > 0 && editorMap.width > rightInset ? rightInset : 0
+        var margin = Math.min(editorMap.width, editorMap.height) * 0.12
+        var availW = editorMap.width - inset - 2 * margin
+        var availH = editorMap.height - 2 * margin
+        if (coords.length === 0 || availW <= 0 || availH <= 0) return
+        for (var pass = 0; pass < 2; pass++) {
+            var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity
+            for (var i = 0; i < coords.length; i++) {
+                // same filter as the classic fit (MapFitFunctions): incomplete items sit at 0 / NaN
+                var lat = coords[i].latitude, lon = coords[i].longitude
+                if (!coords[i].isValid || isNaN(lat) || isNaN(lon) || lat == 0 || lon == 0) continue
+                var p = editorMap.fromCoordinate(coords[i], false)
+                minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x)
+                minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y)
+            }
+            if (!isFinite(minX)) return
+            var c = editorMap.toCoordinate(Qt.point((minX + maxX) / 2, (minY + maxY) / 2), false)
+            var w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1)
+            var z = editorMap.zoomLevel + Math.log(Math.min(availW / w, availH / h)) / Math.LN2
+            if (maxZoom > 0) z = Math.min(z, maxZoom)
+            editorMap.zoomLevel = Math.max(editorMap.minimumZoomLevel, Math.min(editorMap.maximumZoomLevel, z))
+            editorMap.center = c
+        }
+        // Shift so the items sit in the middle of the free area left of the panel
+        if (inset > 0) editorMap.center = editorMap.toCoordinate(Qt.point(editorMap.width / 2 + inset / 2, editorMap.height / 2), false)
+    }
+
     function _localizedComplexItemName(name) {
         switch (name) {
         case "Survey":

@@ -3412,6 +3412,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>Sem resposta à parada de emergência. Os motores podem ainda estar girando — tente de novo.</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>Manter posição</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>Manter posição (piloto)</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>Frear</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>Manter altitude</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>Stabilize</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>Acro</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>Sport</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>Drift</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Missão</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>Guided</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Seguir</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Círculo</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>ZigZag</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>Retornar à base</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>Retorno inteligente</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>Retornar após a missão</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Pousar</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Baixa velocidade · máx. 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

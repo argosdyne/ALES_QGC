@@ -39,4 +39,10 @@ ComboBox {
         contentItem: SText { text: modelData; size: 24; verticalAlignment: Text.AlignVCenter; leftPadding: SimpleTheme.px(8) }
     }
     popup.background: Rectangle { color: SimpleTheme.surfaceRaised; radius: SimpleTheme.px(12); border.color: SimpleTheme.line }
+    // a long list (S80 mission commands, 19 rows) opens under the box, at most 8 rows tall, and stays inside the window:
+    // it covered the editor header and ran off the bottom of the screen (bug #41526)
+    popup.y: box.height
+    popup.height: Math.min(popup.contentItem.implicitHeight + popup.topPadding + popup.bottomPadding, SimpleTheme.px(64 * 8 + 4))
+    popup.topMargin: SimpleTheme.px(16)
+    popup.bottomMargin: SimpleTheme.px(16)
 }

@@ -3411,6 +3411,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>비상 정지에 응답이 없습니다. 모터가 아직 돌 수 있습니다 — 다시 시도하세요.</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>위치 유지</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>위치 유지 (조종사)</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>정지</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>고도 유지</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>수동 (자동 수평)</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>곡예</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>스포츠</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>드리프트</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>미션</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>앱 유도</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>따라가기</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>선회</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>지그재그</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>귀환</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>온 길로 귀환</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>미션 후 귀환</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>착륙</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>저속 · 최대 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
@@ -10519,7 +10591,7 @@
     </message>
     <message>
         <source>The drone is already flying to waypoint %1.</source>
-        <translation>드론이 이미 웨이포인트 %1(으)로 비행 중입니다.</translation>
+        <translation>드론이 이미 웨이포인트 %1번으로 비행 중입니다.</translation>
     </message>
     <message>
         <source>Resume mission continues from waypoint %1.</source>
@@ -10527,15 +10599,15 @@
     </message>
     <message>
         <source>The drone flies to waypoint %1 now and continues the mission.</source>
-        <translation>드론이 지금 웨이포인트 %1(으)로 가서 미션을 이어 갑니다.</translation>
+        <translation>드론이 지금 웨이포인트 %1번으로 가서 미션을 이어 갑니다.</translation>
     </message>
     <message>
         <source>The drone flies back to waypoint %1 now and flies the mission again from there.</source>
-        <translation>드론이 지금 웨이포인트 %1(으)로 되돌아가 그곳부터 미션을 다시 비행합니다.</translation>
+        <translation>드론이 지금 웨이포인트 %1번으로 되돌아가 그곳부터 미션을 다시 비행합니다.</translation>
     </message>
     <message>
         <source>Slide to fly to waypoint %1</source>
-        <translation>밀어서 웨이포인트 %1(으)로 이동</translation>
+        <translation>밀어서 웨이포인트 %1번으로 이동</translation>
     </message>
     <message>
         <source>Slide to continue from waypoint %1</source>

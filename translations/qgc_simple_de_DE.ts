@@ -3412,6 +3412,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>Keine Antwort auf den Not-Aus. Die Motoren laufen möglicherweise noch — erneut versuchen.</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>Position halten</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>Position halten (Pilot)</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>Bremsen</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>Höhe halten</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>Stabilize</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>Acro</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>Sport</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>Drift</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>Guided</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Folgen</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Kreis</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>ZigZag</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>Rückkehr</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>Intelligente Rückkehr</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>Rückkehr nach Mission</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Landen</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Langsam · max. 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

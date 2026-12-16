@@ -82,7 +82,54 @@ Item {
         if (fly._tetherMissionRefused()) return
         closeTapMenu()
         waypointSeq = seq
+        waypointCoord = fly._waypointCoordOf(seq)
         openSheet("waypoint")
+        Qt.callLater(fly._showWaypointBelowSheet)
+    }
+    // the map follows the drone and keeps it near the middle, where the sheet is: pan once so the chosen waypoint shows
+    // between the sheet and the telemetry bar (Figma S122; the drone and the waypoint were under the sheet, bug #41528)
+    function _showWaypointBelowSheet() {
+        if (fly.sheet !== "waypoint" || fly.videoMain || !fly._map || !waypointCoord.isValid) return
+        var p = fly._map.fromCoordinate(waypointCoord, false)
+        var top = waypointSheet.y + waypointSheet.height + SimpleTheme.px(24)
+        var bottom = telemetryBar.y - SimpleTheme.px(24)
+        if (!(bottom > top) || (p.y >= top && p.y <= bottom && p.x >= SimpleTheme.px(160) && p.x <= rail.x - SimpleTheme.px(40))) return
+        var tx = Math.max(SimpleTheme.px(240), Math.min(rail.x - SimpleTheme.px(120), p.x))
+        var ty = (top + bottom) / 2
+        // the map would snap back to the drone at the next position update: pause the tracking while the sheet is open
+        if (fly._map._disableVehicleTracking !== undefined) {
+            fly._map._disableVehicleTracking = true
+            fly._waypointPausedTracking = true
+        }
+        fly._map.center = fly._map.toCoordinate(Qt.point(fly._map.width / 2 + (p.x - tx), fly._map.height / 2 + (p.y - ty)), false)
+    }
+    property bool _waypointPausedTracking: false
+    // a pan restarts the map's 10 s recenter timer, which turns tracking back on: keep it off until the sheet closes
+    Connections {
+        target: fly._waypointPausedTracking ? fly._map : null
+        ignoreUnknownSignals: true
+        function on_DisableVehicleTrackingChanged() {
+            if (fly._waypointPausedTracking && fly.sheet === "waypoint" && !fly._map._disableVehicleTracking)
+                fly._map._disableVehicleTracking = true
+        }
+    }
+    onSheetChanged: {
+        if (sheet !== "waypoint" && _waypointPausedTracking) {
+            _waypointPausedTracking = false
+            if (_map) _map._disableVehicleTracking = false
+        }
+    }
+    // S122: the chosen waypoint is ringed on the map while the sheet is open (Figma S122; bug #41528). A copy, not the
+    // item's live coordinate
+    property var waypointCoord: QtPositioning.coordinate()
+    function _waypointCoordOf(seq) {
+        var vi = globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
+        for (var i = 0; vi && i < vi.count; i++) {
+            var it = vi.get(i)
+            if (it && it.sequenceNumber === seq && it.coordinate && it.coordinate.isValid)
+                return QtPositioning.coordinate(it.coordinate.latitude, it.coordinate.longitude)
+        }
+        return QtPositioning.coordinate()
     }
     onVideoMainChanged: if (videoMain) { closeTapMenu(); payloadsOpen = false }
 
@@ -530,6 +577,7 @@ Item {
         width: SimpleTheme.px(408); height: SimpleTheme.px(148)
         radius: SimpleTheme.px(12); color: SimpleTheme.surfaceGlass
         border.width: 1; border.color: SimpleTheme.lineSoft
+        MouseArea { anchors.fill: parent }      // taps stay off the map (bug #41517)
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
@@ -597,6 +645,7 @@ Item {
         height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
         width: recRow.width + SimpleTheme.px(36)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
         Row {
             id: recRow; anchors.centerIn: parent; spacing: SimpleTheme.px(12)
             Rectangle { width: SimpleTheme.px(16); height: width; radius: width / 2; color: SimpleTheme.danger; anchors.verticalCenter: parent.verticalCenter }
@@ -647,6 +696,7 @@ Item {
         height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
         width: gimbalText.implicitWidth + SimpleTheme.px(32)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
         SText {
             id: gimbalText; anchors.centerIn: parent; size: 24; bold: true
             text: fly._veh ? qsTr("Pitch %1° · Yaw %2°").arg(Math.round(fly._veh.gimbalPitch)).arg(Math.round(fly._veh.gimbalYaw)) : ""
@@ -1287,10 +1337,29 @@ Item {
             }
         }
     }
-    // S122 fly from a waypoint
+    // S122 fly from a waypoint: ring on the chosen waypoint (Figma S122; bug #41528)
+    Item {
+        id: wpRing
+        anchors.fill: parent
+        visible: fly.sheet === "waypoint" && !fly.videoMain && !!fly._map && fly.waypointCoord.isValid
+        readonly property point _p: {
+            if (!visible) return Qt.point(-1000, -1000)
+            var dep = fly._map.center.latitude + fly._map.center.longitude + fly._map.zoomLevel + fly._map.bearing + fly._map.width + fly._map.height
+            return fly._map.fromCoordinate(fly.waypointCoord, false)
+        }
+        Rectangle {
+            width: SimpleTheme.px(64); height: width; radius: width / 2
+            x: wpRing._p.x - width / 2; y: wpRing._p.y - height / 2
+            color: "transparent"
+            border.width: SimpleTheme.px(5); border.color: SimpleTheme.brandGreen
+        }
+    }
+    // the sheet sits under the mission card (Figma S122), not over the middle of the map where the waypoints are
     SimpleWaypointSheet {
+        id: waypointSheet
         visible: fly.sheet === "waypoint"
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(topBar.height + SimpleTheme.px(16), Math.min(bannerCol.y + bannerCol.height + SimpleTheme.px(16), parent.height - height - SimpleTheme.px(16)))
         seq: fly.waypointSeq
         current: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.currentMissionIndex : -1
         items: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
@@ -1452,6 +1521,7 @@ Item {
         radius: SimpleTheme.px(16)
         color: SimpleTheme.surfaceGlass
         border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+        MouseArea { anchors.fill: parent }      // taps stay off the map (bug #41517)
         Row {
             id: comboRow
             anchors.centerIn: parent
