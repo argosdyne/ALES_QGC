@@ -694,6 +694,6 @@ Reply to the user in Korean unless they write in English.
    G1 #41574; then C (14) and D (8). Deferred: cherry-pick the 5 Argos_Stable4.4 camera / video fixes into the Simple branch.
 26. (2026-12-16) PR #371 merged. Branch `fix/ui-bugs-2026-12-g` (same worktree) → PR #372 → feature/simple-ui-v1.2 (do not merge):
    B19 #41543, D2 #41564 (`SButton` kind `outline`), C15 #41559 (`SimpleMavlinkUnits.js`), D3 #41565, D7 #41569 (S60 part left), C11 #41555;
-   all In QA with before / after images. D4 #41566: dim already works, In QA with evidence (user option b). User decision: C3 #41547 (modes limited on
-   purpose in ArduCopterFirmwarePlugin, 53c2263c0). Next needs a user decision: A2 #41518, A4 #41520, A7 #41523, D8 #41570, G1 #41574.
+   all In QA with before / after images. D4 #41566: dim already works, In QA with evidence (user option b). C3 #41547: user 2026-12-16 keeps the company mode limit (ArduCopterFirmwarePlugin, 53c2263c0; Figma S79 differs on purpose), QA asked to close Wont Fix.
+   Next needs a user decision: A2 #41518, A4 #41520, A7 #41523, D8 #41570, G1 #41574.
 
