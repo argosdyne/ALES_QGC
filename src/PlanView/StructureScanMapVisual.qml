@@ -74,7 +74,8 @@ Item {
 
             sourceItem: MissionItemIndexLabel {
                 index:      _missionItem.sequenceNumber
-                label:      "Entry"
+                // AQGC Simple UI: no English "Entry" / "Exit" text (S41, bug #41531)
+                label:      mainWindow.simpleUI ? "" : "Entry"
                 checked:    _missionItem.isCurrentItem
                 onClicked:  _root.clicked(_missionItem.sequenceNumber)
             }
@@ -90,11 +91,13 @@ Item {
             anchorPoint.y:  sourceItem.anchorPointY
             z:              QGroundControl.zOrderMapItems
             coordinate:     _missionItem.exitCoordinate
+            // AQGC Simple UI: entry and exit on the same point drew two labels over each other ("Exity", bug #41531)
             visible:        _missionItem.exitCoordinate.isValid && _root.interactive
+                            && !(mainWindow.simpleUI && _missionItem.coordinate.isValid && _missionItem.coordinate.distanceTo(_missionItem.exitCoordinate) < 1)
 
             sourceItem: MissionItemIndexLabel {
                 index:      _missionItem.lastSequenceNumber
-                label:      "Exit"
+                label:      mainWindow.simpleUI ? "" : "Exit"
                 checked:    _missionItem.isCurrentItem
                 onClicked:  _root.clicked(_missionItem.sequenceNumber)
             }

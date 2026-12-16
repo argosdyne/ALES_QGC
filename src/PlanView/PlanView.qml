@@ -82,8 +82,10 @@ Item {
 
     // AQGC Simple UI: fit the mission into the part of the map left of a right-side panel (S40 / S41 settings panel;
     // the default corridor ran under it, bug #41532). Only called by the Simple plan wizard.
-    function simpleFitItemsLeftOf(rightInset) {
+    // maxZoom: a small structure was fitted so close that its drag handles covered each other (S41, bug #41531)
+    function simpleFitItemsLeftOf(rightInset, maxZoom) {
         mapFitFunctions.fitMapViewportToMissionItems()
+        if (maxZoom > 0 && editorMap.zoomLevel > maxZoom) editorMap.zoomLevel = maxZoom
         if (!(rightInset > 0) || editorMap.width <= rightInset) return
         editorMap.zoomLevel = editorMap.zoomLevel - Math.log(editorMap.width / (editorMap.width - rightInset)) / Math.LN2
         editorMap.center = editorMap.toCoordinate(Qt.point(editorMap.width / 2 + rightInset / 2, editorMap.height / 2), false)

@@ -263,7 +263,7 @@ Item {
     // corridor, structure and LiDAR plans have the settings panel on the right (620 px + margins): the plan is fitted
     // into the map left of it (the default corridor ran under the panel, bug #41532)
     function _fitForPanel() {
-        if (kind === "corridor" || kind === "structure" || kind === "lidar") planView.simpleFitItemsLeftOf(SimpleTheme.px(620 + 48))
+        if (kind === "corridor" || kind === "structure" || kind === "lidar") planView.simpleFitItemsLeftOf(SimpleTheme.px(620 + 48), 18)
         else _plan.fitViewportToItems()
     }
     function _routeToEditor() {
@@ -494,7 +494,8 @@ Item {
             scanItem.corridorWidth.rawValue = 40
             if (scanItem.cameraCalc) scanItem.cameraCalc.distanceToSurface.rawValue = Math.min(80, _maxAlt)
         } else if (scanItem) {
-            setShape("rectangle")
+            // the default structure stands 60 m north of the take-off point, not on the drone (bug #41531)
+            setShape("rectangle", c.atDistanceAndAzimuth(60, 0))
             if (scanItem.cameraCalc) scanItem.cameraCalc.distanceToSurface.rawValue = 15
             scanItem.scanBottomAlt.rawValue = 5
             scanItem.structureHeight.rawValue = Math.min(45, _maxAlt)
@@ -526,14 +527,14 @@ Item {
     // the classic map shows the drag handles of the current item only
     function _editScan() { if (scanItem) _mission.setCurrentPlanViewSeqNum(scanItem.sequenceNumber, true) }
     property bool _drawFresh: false
-    function setShape(sh) {
+    function setShape(sh, center) {
         shape = sh
         if (!scanItem || kind !== "structure") return
         var poly = scanItem.structurePolygon
         if (sh === "draw") { _drawFresh = true; return }
         // copy: a QML value-type reference would read the (cleared) centre again
         var pc = poly.center
-        var c = poly.count >= 3 ? QtPositioning.coordinate(pc.latitude, pc.longitude) : planView.mapCenter()
+        var c = center ? center : poly.count >= 3 ? QtPositioning.coordinate(pc.latitude, pc.longitude) : planView.mapCenter()
         poly.clear()
         if (sh === "circle") {
             for (var a = 0; a < 360; a += 30) poly.appendVertex(c.atDistanceAndAzimuth(12, a))
