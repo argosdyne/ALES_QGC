@@ -340,6 +340,7 @@ Rectangle {
         detail: qsTr("The mission file is removed from this tablet. This cannot be undone.")
         note: qsTr("A mission already sent to the drone stays on the drone.")
         slideText: qsTr("Slide to delete")
+        danger: true
         onCloseRequested: visible = false
         onConfirmed: {
             fdc.deleteFile(sm.selected)

@@ -8,6 +8,7 @@ Rectangle {
     property int    currentIndex:   0
     property real   designWidth:    300
     property real   textSize:       24
+    property int    dangerIndex:    -1      // this choice, when selected, is red (e.g. S32 "Do not enter", bug #41565)
     property var    disabledItems:  []      // indexes shown at 40 % that cannot be picked (e.g. a map style the provider lacks)
     signal activated(int index)
 
@@ -29,9 +30,10 @@ Rectangle {
                 readonly property bool _off: seg.disabledItems.indexOf(index) >= 0
                 opacity: _off ? 0.4 : 1
                 // v1.2 selected choice: green tint + 2 px green border + white text
-                color:  index === seg.currentIndex ? SimpleTheme.accentTint : "transparent"
+                readonly property bool _red: index === seg.dangerIndex
+                color:  index === seg.currentIndex ? (_red ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.accentTint) : "transparent"
                 border.width: index === seg.currentIndex ? SimpleTheme.px(2) : 0
-                border.color: SimpleTheme.brandGreen
+                border.color: _red ? SimpleTheme.danger : SimpleTheme.brandGreen
                 SText {
                     anchors.centerIn: parent
                     width: parent.width - SimpleTheme.px(8)

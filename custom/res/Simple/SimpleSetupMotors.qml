@@ -69,9 +69,10 @@ Flickable {
                 text: qsTr("Spin one motor at a time to check the order and direction.") }
         Rectangle {
             width: parent.width; height: wRow.height + SimpleTheme.px(24); radius: SimpleTheme.px(12)
-            color: SimpleTheme.tint(SimpleTheme.warn); border.width: SimpleTheme.px(2); border.color: SimpleTheme.warn
+            // red (Figma S74, bug #41565): spinning propellers injure
+            color: SimpleTheme.tint(SimpleTheme.danger); border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
             Row { id: wRow; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter; spacing: SimpleTheme.px(14)
-                  SIcon { name: "warn"; size: 32; anchors.verticalCenter: parent.verticalCenter }
+                  SIcon { name: "warn"; size: 32; color: SimpleTheme.danger; anchors.verticalCenter: parent.verticalCenter }
                   SText { anchors.verticalCenter: parent.verticalCenter; size: 24; text: qsTr("Remove all propellers before testing. Motors spin at the throttle set below.") } }
         }
         Row {
