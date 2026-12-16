@@ -40,6 +40,9 @@ Rectangle {
     color:  SimpleTheme.surfaceGlass
     border.width: stale ? SimpleTheme.px(2) : 1
     border.color: stale ? SimpleTheme.danger : SimpleTheme.lineSoft
+    // keep taps and long presses off the map: a tap on DISTANCE / SPEED / FLIGHT TIME opened the S35 Go here menu at
+    // the point under the bar (Tuleap bug #41517)
+    MouseArea { anchors.fill: parent }
     Rectangle {
         visible: tb.stale
         anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)

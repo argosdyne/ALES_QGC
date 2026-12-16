@@ -530,6 +530,7 @@ Item {
         width: SimpleTheme.px(408); height: SimpleTheme.px(148)
         radius: SimpleTheme.px(12); color: SimpleTheme.surfaceGlass
         border.width: 1; border.color: SimpleTheme.lineSoft
+        MouseArea { anchors.fill: parent }      // taps stay off the map (bug #41517)
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
@@ -597,6 +598,7 @@ Item {
         height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
         width: recRow.width + SimpleTheme.px(36)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
         Row {
             id: recRow; anchors.centerIn: parent; spacing: SimpleTheme.px(12)
             Rectangle { width: SimpleTheme.px(16); height: width; radius: width / 2; color: SimpleTheme.danger; anchors.verticalCenter: parent.verticalCenter }
@@ -647,6 +649,7 @@ Item {
         height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
         width: gimbalText.implicitWidth + SimpleTheme.px(32)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
         SText {
             id: gimbalText; anchors.centerIn: parent; size: 24; bold: true
             text: fly._veh ? qsTr("Pitch %1° · Yaw %2°").arg(Math.round(fly._veh.gimbalPitch)).arg(Math.round(fly._veh.gimbalYaw)) : ""
@@ -1452,6 +1455,7 @@ Item {
         radius: SimpleTheme.px(16)
         color: SimpleTheme.surfaceGlass
         border.width: SimpleTheme.px(2); border.color: SimpleTheme.danger
+        MouseArea { anchors.fill: parent }      // taps stay off the map (bug #41517)
         Row {
             id: comboRow
             anchors.centerIn: parent
