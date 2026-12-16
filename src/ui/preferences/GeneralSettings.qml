@@ -235,9 +235,15 @@ Rectangle {
 
                                 // Display-only by design (see DESIGN NOTE above). Elided on the left so the
                                 // file name at the end of a long path stays visible.
+                                // maximumWidth is required: a label's implicit width is its full text width
+                                // and no parent layout here bounds it, so without a limit a long path would
+                                // widen the whole settings panel and the elide would never apply. A path
+                                // shorter than the limit is shown in full.
+                                // 0.6 of the page width leaves room for the Browse/Reload button and margins.
                                 QGCLabel {
-                                    Layout.fillWidth:   true
-                                    elide:              Text.ElideLeft
+                                    Layout.maximumWidth:    _root.width * 0.6
+                                    Layout.fillWidth:       true
+                                    elide:                  Text.ElideLeft
                                     text:               customActions.jsonFile.rawValue === "" ? qsTr("<not set>") : customActions.jsonFile.rawValue
                                 }
                                 QGCButton {
