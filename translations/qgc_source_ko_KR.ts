@@ -7180,6 +7180,7 @@ Click Ok to start the auto-tuning process.
     <message><source>Enter a valid target altitude.</source><translation>유효한 목표 고도를 입력하세요.</translation></message>
     <message><source>GoTo blocked: %1</source><translation>GoTo 차단됨: %1</translation></message>
     <message><source>Blocked</source><translation>차단됨</translation></message>
+    <message><source>Wait for position and altitude telemetry, then try again.</source><translation>위치·고도 텔레메트리를 수신한 후 다시 시도하세요.</translation></message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -7304,6 +7305,7 @@ Click Ok to start the auto-tuning process.
       <source>GoTo rejected: %1</source>
       <translation>GoTo가 거부되었습니다: %1</translation>
     </message>
+    <message><source>GoTo rejected: %1 reasons</source><translation>GoTo가 거부되었습니다: 사유 %1개</translation></message>
 </context>
   <context>
     <name>GPSIndicator</name>

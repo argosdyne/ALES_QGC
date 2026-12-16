@@ -94,6 +94,16 @@ Item {
     }
 
     function initializeAltitude() {
+        // Reopened after a blocked slide confirmation: put back the target altitude
+        // the operator chose (once), instead of the current altitude.
+        if (!altitudeEdited && mapControl && isFinite(mapControl.gotoDraftAltitudeMeters)) {
+            _updatingAltitude = true
+            altitudeField.text = Number(units.metersToAppSettingsVerticalDistanceUnits(mapControl.gotoDraftAltitudeMeters)).toFixed(1)
+            _updatingAltitude = false
+            altitudeEdited = true
+            mapControl.gotoDraftAltitudeMeters = NaN
+            return
+        }
         if (!altitudeEdited) {
             _updatingAltitude = true
             altitudeField.text = isFinite(currentAltitude) ? Number(units.metersToAppSettingsVerticalDistanceUnits(currentAltitude)).toFixed(1) : ""
@@ -134,6 +144,8 @@ Item {
             coordinate: QtPositioning.coordinate(target.latitude, target.longitude, targetAMSL),
             vehicle: vehicle,
             map: mapControl,
+            // Lets a blocked final check reopen this window (GuidedActionsController).
+            source: "coordinates",
             altitudeMode: altitudeMode,
             altitudeText: targetAltitude + " " + altitudeUnits,
             targetAltitudeMeters: targetAltitudeMeters,
@@ -150,12 +162,17 @@ Item {
         if (!_validationReady || !mapControl) {
             return
         }
-        if (canExecute || !coordinatesValid) {
-            mapControl.clearGotoRejection()
-        } else if (coordinatesValid && executionBlockReason.length) {
-            mapControl.showGotoRejection(executionBlockReason, mapControl.gotoBlockGuidance(executionBlockReason))
-        }
+        // This window shows every block reason itself (red text under the fields
+        // or below them) and disables Go, so it raises no GoTo critical message.
+        // Only clear one left over from the map.
+        mapControl.clearGotoRejection()
     }
+
+    // A block reason that no field shows (battery, GPS, link, ...), so the
+    // operator still sees why Go is disabled now that no critical message is raised.
+    readonly property string otherBlockReason: coordinatesValid && executionBlockReason.length &&
+                                               altitudeError === "" && distanceError === "" && geoFenceError === "" ?
+                                                   executionBlockReason : ""
 
     onCurrentAltitudeChanged: initializeAltitude()
     onMapControlChanged: {
@@ -393,6 +410,16 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: contentHeight
                 text: root.geoFenceError
+                color: qgcPal.warningText
+                wrapMode: Text.WordWrap
+                font.pointSize: ScreenTools.smallFontPointSize
+            }
+            QGCLabel {
+                visible: root.otherBlockReason.length > 0
+                Layout.fillWidth: true
+                Layout.preferredHeight: contentHeight
+                text: root.otherBlockReason.length ?
+                          root.otherBlockReason + " " + root.mapControl.gotoBlockGuidance(root.otherBlockReason) : ""
                 color: qgcPal.warningText
                 wrapMode: Text.WordWrap
                 font.pointSize: ScreenTools.smallFontPointSize

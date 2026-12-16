@@ -738,11 +738,18 @@ Item {
             break
         case actionGoto:
             if (actionData.coordinate) {
-                var gotoBlockReason = actionData.map ? actionData.map.gotoPreExecutionBlockReason(actionData.coordinate,
-                                                                                                       actionData.targetAltitudeMeters,
-                                                                                                       actionData.altitudeMode) : ""
-                if (gotoBlockReason.length) {
-                    actionData.map.showGotoBlockedTarget(actionData.coordinate, gotoBlockReason)
+                var gotoBlocks = actionData.map ? actionData.map.gotoPreExecutionBlocks(actionData.coordinate,
+                                                                                         actionData.targetAltitudeMeters,
+                                                                                         actionData.altitudeMode) : []
+                if (gotoBlocks.length) {
+                    if (actionData.source === "coordinates") {
+                        // Back to the Go to coordinates window, with the values entered
+                        // (and the altitude from the slider); it shows the reasons itself.
+                        actionData.map.reopenGotoCoordinates(actionData.coordinate, Number(actionData.targetAltitudeMeters), gotoBlocks)
+                    } else {
+                        // Every failed check is shown, not only the first (Tuleap bug #36984).
+                        actionData.map.showGotoBlockedTarget(actionData.coordinate, gotoBlocks)
+                    }
                     break
                 }
                 if (showGotoLocation && actionData.vehicle === _activeVehicle &&

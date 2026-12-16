@@ -102,20 +102,51 @@ Item {
             anchors.margins: ScreenTools.defaultFontPixelWidth
             spacing: ScreenTools.defaultFontPixelHeight / 6
 
+            readonly property int _reasonCount: mapControl.gotoRejectionBlocks ? mapControl.gotoRejectionBlocks.length : 0
+
+            // One reason: reason line + guidance line, as in the G-03 design.
+            // Several: a heading, then every reason with its own guidance (Tuleap bug #36984).
             QGCLabel {
                 Layout.fillWidth: true
-                text: qsTr("GoTo rejected: %1").arg(mapControl.gotoRejectionMessage)
+                text: rejectionContent._reasonCount > 1 ?
+                          qsTr("GoTo rejected: %1 reasons").arg(rejectionContent._reasonCount) :
+                          qsTr("GoTo rejected: %1").arg(mapControl.gotoRejectionMessage)
+                font.bold: rejectionContent._reasonCount > 1
                 color: "black"
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
             }
             QGCLabel {
                 Layout.fillWidth: true
-                visible: mapControl.gotoRejectionGuidance.length > 0
+                visible: rejectionContent._reasonCount <= 1 && mapControl.gotoRejectionGuidance.length > 0
                 text: mapControl.gotoRejectionGuidance
                 color: "black"
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
+            }
+            Repeater {
+                model: rejectionContent._reasonCount > 1 ? mapControl.gotoRejectionBlocks : []
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: "• " + modelData.reason
+                        color: "black"
+                        wrapMode: Text.WordWrap
+                    }
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: ScreenTools.defaultFontPixelWidth * 1.5
+                        visible: modelData.guidance.length > 0
+                        text: "→ " + modelData.guidance
+                        color: "black"
+                        wrapMode: Text.WordWrap
+                        font.pointSize: ScreenTools.smallFontPointSize
+                    }
+                }
             }
         }
         MouseArea {
