@@ -70,7 +70,7 @@ TestCase {
 
     Component { id: panelComp; SimplePayloadPanel { visible: false } }
     Component { id: cardComp;  SimpleTetherCard { visible: false } }
-    QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80; property string batteryTime: ""
+    QtObject  { id: cardVs; property var tetherStation: station; property real batteryPct: 80
                 property real batteryMinutes: NaN; property string batteryLeftText: ""
                 property bool tethered: true; property bool armed: false; property bool flying: false
                 property real tetherLengthAlarm: NaN }
@@ -93,6 +93,7 @@ TestCase {
         QGroundControl.corePlugin.elistairStationManager = null
         QGroundControl.corePlugin.ysManager = null
         resetStation()      // a failed test must not leave the station changed for the next one
+        cardVs.batteryLeftText = ""
         spy.clear()
     }
 
@@ -216,7 +217,6 @@ TestCase {
         compare(c.rows[3].v, "80 %", "no time reported: percent only, no \"undefined\"")
         cardVs.batteryLeftText = "≈ 7 min"
         compare(c.rows[3].v, "80 % · ≈ 7 min")
-        cardVs.batteryLeftText = ""
     }
     // review 2026-12-09 (11): the cable lock keeps the last known cable, Height + is locked while the station does not
     // answer, a known alarm is never hidden, "Not connected" vs "No reply" as the Payloads panel

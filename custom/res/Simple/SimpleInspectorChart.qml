@@ -21,6 +21,11 @@ SSheet {
     property bool   paused: false
     property var    series: [[], []]        // [[{t, v}]]
     readonly property var colors: [SimpleTheme.ok, SimpleTheme.textLink]
+    // header room left of the window selector, and the widest field name that keeps the chips inside it
+    // (per chip: 32 padding + 16 dot + 24 close + 2 x 10 spacing; 12 between chips)
+    readonly property real _availHdr: innerWidth - seg.width - SimpleTheme.px(24)
+    readonly property real _nameMax: Math.max(SimpleTheme.px(60), (_availHdr - fields.length * SimpleTheme.px(92)
+                                     - Math.max(0, fields.length - 1) * SimpleTheme.px(12)) / Math.max(1, fields.length))
     signal removeField(string name)
 
     subtitle: qsTr("%1 · from the drone, %2 values per second").arg(messageName).arg(rateHz.toFixed(0))
@@ -69,7 +74,9 @@ SSheet {
                             id: fr
                             anchors.centerIn: parent; spacing: SimpleTheme.px(10)
                             Rectangle { width: SimpleTheme.px(16); height: width; radius: width / 2; color: ch.colors[index]; anchors.verticalCenter: parent.verticalCenter }
-                            SText { text: modelData.name; size: 22; medium: true; anchors.verticalCenter: parent.verticalCenter }
+                            // long names elide so the chips end left of the window selector (review of PR #372)
+                        SText { text: modelData.name; size: 22; medium: true; anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth, ch._nameMax) }
                             SIcon { name: "close"; size: 24; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter
                                     MouseArea { anchors.fill: parent; anchors.margins: -SimpleTheme.px(10); onClicked: ch.removeField(modelData.name) } }
                         }
@@ -80,7 +87,7 @@ SSheet {
             // (long field names or translations would run it under the 10 s / 30 s / 60 s buttons)
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                visible: (chips.width > 0 ? chips.width + SimpleTheme.px(12) : 0) + width <= ch.innerWidth - seg.width - SimpleTheme.px(24)
+                visible: (chips.width > 0 ? chips.width + SimpleTheme.px(12) : 0) + width <= ch._availHdr
                 height: SimpleTheme.px(48); width: hint.implicitWidth + SimpleTheme.px(32); radius: SimpleTheme.px(12)
                 color: "transparent"; border.width: SimpleTheme.px(2); border.color: SimpleTheme.line
                 SText { id: hint; anchors.centerIn: parent; size: 22; color: SimpleTheme.textSecondary
