@@ -17,6 +17,32 @@ QtObject {
     readonly property bool   armed:         present && vehicle.armed
     readonly property bool   flying:        present && vehicle.flying
     readonly property string mode:          present ? vehicle.flightMode : ""
+    // plain mode name for the top bar (Figma S04 "Position hold", not the firmware name "Loiter"; bug #41524). Same
+    // words as the flight mode sheet (S28 / S79); a mode not listed keeps the firmware name.
+    readonly property string modeTitle: modeTitleOf(mode)
+    function modeTitleOf(n) {
+        switch (n) {
+        case "Loiter": case "Position":                   return qsTr("Position hold")
+        case "Position Hold":                             return qsTr("Position hold (pilot)")
+        case "Brake":                                     return qsTr("Brake")
+        case "Altitude Hold": case "AltHold": case "Altitude": return qsTr("Altitude hold")
+        case "Stabilize": case "Stabilized":              return qsTr("Stabilize")
+        case "Acro":                                      return qsTr("Acro")
+        case "Sport":                                     return qsTr("Sport")
+        case "Drift":                                     return qsTr("Drift")
+        case "Auto": case "Mission":                      return qsTr("Mission")
+        case "Guided":                                    return qsTr("Guided")
+        case "Follow": case "Follow Me":                  return qsTr("Follow")
+        case "Circle":                                    return qsTr("Circle")
+        case "ZigZag":                                    return qsTr("ZigZag")
+        case "RTL": case "Return":                        return qsTr("Return home")
+        case "Smart RTL":                                 return qsTr("Smart return")
+        case "AutoRTL":                                   return qsTr("Return after mission")
+        case "Land":                                      return qsTr("Land")
+        case "Slow":                                      return qsTr("Low speed · max 3 m/s")
+        }
+        return n
+    }
     readonly property bool   returning:     present && armed && (mode === vehicle.rtlFlightMode || mode === vehicle.smartRTLFlightMode)
     readonly property bool   landing:       present && armed && (vehicle.landing || mode === vehicle.landFlightMode)
     readonly property bool   missionActive: present && flying && mode === vehicle.missionFlightMode

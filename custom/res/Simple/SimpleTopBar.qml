@@ -158,7 +158,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     width: modeBtn._textW
                     SText { id: modeLabel; text: qsTr("FLIGHT MODE"); size: 18; color: SimpleTheme.textTertiary; width: parent.width; fitMin: 0.8 }
-                    SText { id: modeName; text: vs.mode; size: 26; bold: true; width: parent.width; fitMin: 0.7 }
+                    SText { id: modeName; text: vs.modeTitle; size: 26; bold: true; width: parent.width; fitMin: 0.7 }
                 }
                 Rectangle {
                     id: advBadgeBox
