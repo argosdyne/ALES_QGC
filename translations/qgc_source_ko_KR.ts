@@ -7181,6 +7181,8 @@ Click Ok to start the auto-tuning process.
     <message><source>GoTo blocked: %1</source><translation>GoTo 차단됨: %1</translation></message>
     <message><source>Blocked</source><translation>차단됨</translation></message>
     <message><source>Wait for position and altitude telemetry, then try again.</source><translation>위치·고도 텔레메트리를 수신한 후 다시 시도하세요.</translation></message>
+    <message><source>Communication lost.</source><translation>통신이 끊어졌습니다.</translation></message>
+    <message><source>The vehicle follows its failsafe setting.</source><translation>기체는 설정된 페일세이프에 따라 동작합니다.</translation></message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>

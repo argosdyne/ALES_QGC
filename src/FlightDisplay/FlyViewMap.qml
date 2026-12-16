@@ -484,6 +484,7 @@ FlightMap {
         case "target-altitude":    return qsTr("Enter an altitude within the allowed range.")
         case "distance":           return qsTr("Choose a closer target and try again.")
         case "link":               return qsTr("Restore the telemetry link and try again.")
+        case "link-lost":          return qsTr("The vehicle follows its failsafe setting.")
         case "flight-state":       return qsTr("Take off and hover before using GoTo.")
         case "gps":                return qsTr("Wait for a valid GPS 3D fix and try again.")
         case "goto-unavailable":   return qsTr("Switch to a supported hover mode and try again.")
@@ -528,7 +529,10 @@ FlightMap {
         gotoRejectionTimer.interval = 5000 + 2500 * (blocks.length - 1)
         gotoRejectionTimer.restart()
         if (!wasSameBlock && _activeVehicle) {
-            _activeVehicle.postGroundControlWarning(qsTr("GoTo blocked: %1").arg(reasons.join("; ")))
+            // A link lost during a GoTo is a notice, not a blocked GoTo.
+            _activeVehicle.postGroundControlWarning(blocks.length === 1 && blocks[0].code === "link-lost" ?
+                                                        "GoTo: " + blocks[0].reason + " " + blocks[0].guidance :
+                                                        qsTr("GoTo blocked: %1").arg(reasons.join("; ")))
         }
     }
 
@@ -568,6 +572,8 @@ FlightMap {
             // Taken before cancelling: was a GoTo target being chosen or confirmed
             // (map draft, Go to coordinates window or slide confirmation)?
             var wasSelecting = gotoSelectionEnabled
+            // Was a GoTo command sent and still followed (not handed to RTL/Land/pilot)?
+            var wasRunning = gotoProgressActive && !gotoProgressTermination.length
             cancelGotoSelection()
             // A lost data link disables GoTo input, but the in-progress panel must
             // retain its target and last known values until telemetry returns.
@@ -577,7 +583,11 @@ FlightMap {
             // G-03: the window or confirmation just closed by itself; say why.
             // After cancelGotoSelection, which clears the banner. Same "link" code
             // as a map tap, so a following tap is not recorded twice.
-            if (linkLost && wasSelecting) {
+            if (linkLost && wasRunning) {
+                // The link went down after the GoTo was sent (also right after the
+                // slide): say so, and that the flight controller's failsafe applies.
+                showGotoRejectionBlocks([ gotoBlock("link-lost", qsTr("Communication lost.")) ])
+            } else if (linkLost && wasSelecting) {
                 showGotoRejectionBlocks([ gotoBlock("link", qsTr("The drone is not connected.")) ])
             }
         } else if (gotoBlockActive && !gotoSelectionEnabled) {
@@ -1377,7 +1387,9 @@ FlightMap {
             visible: _root.gotoRemainingRouteVisible
             z: QGroundControl.zOrderTrajectoryLines
             line.width: 2
-            line.color: _root.gotoBlockActive ? "#e64b4b" : "white"
+            // Red only for a blocked target being chosen, not for a running GoTo
+            // whose banner is a link-loss notice.
+            line.color: _root.gotoBlockActive && _root.gotoSelectionEnabled ? "#e64b4b" : "white"
             path: _root.gotoRemainingDashPath(index)
         }
     }
