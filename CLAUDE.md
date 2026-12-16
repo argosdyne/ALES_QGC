@@ -688,4 +688,8 @@ Reply to the user in Korean unless they write in English.
    B13 #41537, C7 #41551 (user: a real setting, `simpleKeepScreenOn`, default on), B17 #41541, B6 #41530, B18 #41542, C16 #41560,
    B20 #41544; all In QA. Open question: drop #27680 from the PPT? Local Android incremental builds do not copy changed Java files:
    delete `ANDROID_PACKAGE_SOURCE_DIR` in the build folder first.
+25. (2026-12-16) PR #365 merged. Branch `fix/ui-bugs-2026-12-f` (same worktree) → PR #371 → feature/simple-ui-v1.2 (do not merge):
+   A1 #41517, A8 #41524, B4 #41528, B2 #41526, B8 #41532, B7 #41531; all In QA. Core (Simple-only): `PlanView.simpleFitItemsLeftOf`,
+   `StructureScanMapVisual` labels behind simpleUI. Next needs a user decision: A2 #41518, A4 #41520, A7 #41523, B19 #41543, D8 #41570,
+   G1 #41574; then C (14) and D (8). Deferred: cherry-pick the 5 Argos_Stable4.4 camera / video fixes into the Simple branch.
 

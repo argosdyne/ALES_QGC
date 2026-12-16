@@ -201,7 +201,17 @@
 
 **0-0. 현재 상태 (2026-12-10 기준) — 여기부터 시작**
 
-> **2026-12-15 (최신): UI 버그 2차 PR #365 (`fix/ui-bugs-2026-12-e` → `feature/simple-ui-v1.2`, merge 안 함). PR #363은 2026-12-14 merge됨.**
+> **2026-12-16 (최신): UI 버그 3차 1단계 PR #371 (`fix/ui-bugs-2026-12-f` → `feature/simple-ui-v1.2`, merge 안 함). PR #365는 merge됨(20bf5b4a0).**
+> - A1 #41517 HUD 상자가 터치를 막음(지도 S35 메뉴 안 열림), A8 #41524 상단 바 쉬운 모드 이름(`SimpleVehicleState.modeTitle`),
+>   B4 #41528 S122 시트는 미션 카드 아래·웨이포인트 초록 링·가려지면 지도 한 번 이동(시트가 열린 동안 드론 따라가기 멈춤),
+>   B2 #41526 S80 목록 최소 5행·단위 s/°·명령 팝업 8행, B8 #41532 회랑·구조물·LiDAR를 설정 패널 왼쪽에 항목 범위로 직접 맞춤
+>   (Core `PlanView.simpleFitItemsLeftOf`, Simple 마법사만 호출; 기존 맞춤은 약 200 m 여백), B7 #41531 기본 구조물 이륙점 북쪽 40 m·최대 줌 20,
+>   Entry/Exit 라벨 숨김(Core `StructureScanMapVisual`, simpleUI 가드). 6건 Tuleap In QA, Notion 완료(#41528 행은 새로 만듦).
+> - 기기(ZT45GS1400QH, SITL)에서 6건 모두 확인. Windows 시험 안 함. 알려진 차이: S41 궤도 원(Figma에 없음), S80 아래 공간이 없으면 명령 팝업이 위로 열림.
+> - 다음(사용자 결정 필요): 2단계 A2 #41518, A4 #41520, A7 #41523, B19 #41543, D8 #41570, G1 #41574. 그 뒤 C 14건, D 8건.
+>   보류(사용자): Argos_Stable4.4의 카메라·영상 수정 5건(179a00246, d5fe88c21, 62fcf6c3a, 824dbe869, db65e5a16)을 Simple 브랜치로 cherry-pick.
+
+> **2026-12-15 (이전): UI 버그 2차 PR #365 (`fix/ui-bugs-2026-12-e` → `feature/simple-ui-v1.2`, merge 안 함). PR #363은 2026-12-14 merge됨.**
 > - B13 #41537 상단 바 뒤로·모드 버튼 고정(드론 이름 200 px, 상태 블록 = 언어별 가장 긴 문구, 최대 180 px; 모드 버튼은 남은 폭까지, 고급 모드에서 배터리 값을 덮던 문제도 해결),
 >   C7 #41551 S45 "화면 켜 두기" 실제 설정(사용자 (a)안, `simpleKeepScreenOn` 기본 켜짐; Android `QGCActivity.setKeepScreenOn` Core 커밋, Windows SetThreadExecutionState),
 >   B17 #41541, B6 #41530 (S79 두 열, `SModeColumn.qml`), B18 #41542 (Figma S94 66 px 행), C16 #41560, B20 #41544. 7건 모두 Tuleap In QA.
