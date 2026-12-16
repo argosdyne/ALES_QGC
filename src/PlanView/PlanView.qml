@@ -85,10 +85,10 @@ Item {
     // maxZoom: a small structure was fitted so close that its drag handles covered each other (S41, bug #41531)
     function simpleFitItemsLeftOf(rightInset, maxZoom) {
         mapFitFunctions.fitMapViewportToMissionItems()
+        var inset = rightInset > 0 && editorMap.width > rightInset ? rightInset : 0
+        if (inset > 0) editorMap.zoomLevel = editorMap.zoomLevel - Math.log(editorMap.width / (editorMap.width - inset)) / Math.LN2
         if (maxZoom > 0 && editorMap.zoomLevel > maxZoom) editorMap.zoomLevel = maxZoom
-        if (!(rightInset > 0) || editorMap.width <= rightInset) return
-        editorMap.zoomLevel = editorMap.zoomLevel - Math.log(editorMap.width / (editorMap.width - rightInset)) / Math.LN2
-        editorMap.center = editorMap.toCoordinate(Qt.point(editorMap.width / 2 + rightInset / 2, editorMap.height / 2), false)
+        if (inset > 0) editorMap.center = editorMap.toCoordinate(Qt.point(editorMap.width / 2 + inset / 2, editorMap.height / 2), false)
     }
 
     function _localizedComplexItemName(name) {
