@@ -84,6 +84,19 @@ Item {
         waypointSeq = seq
         waypointCoord = fly._waypointCoordOf(seq)
         openSheet("waypoint")
+        Qt.callLater(fly._showWaypointBelowSheet)
+    }
+    // the map follows the drone and keeps it near the middle, where the sheet is: pan once so the chosen waypoint shows
+    // between the sheet and the telemetry bar (Figma S122; the drone and the waypoint were under the sheet, bug #41528)
+    function _showWaypointBelowSheet() {
+        if (fly.sheet !== "waypoint" || fly.videoMain || !fly._map || !waypointCoord.isValid) return
+        var p = fly._map.fromCoordinate(waypointCoord, false)
+        var top = waypointSheet.y + waypointSheet.height + SimpleTheme.px(24)
+        var bottom = telemetryBar.y - SimpleTheme.px(24)
+        if (!(bottom > top) || (p.y >= top && p.y <= bottom && p.x >= SimpleTheme.px(160) && p.x <= rail.x - SimpleTheme.px(40))) return
+        var tx = Math.max(SimpleTheme.px(240), Math.min(rail.x - SimpleTheme.px(120), p.x))
+        var ty = (top + bottom) / 2
+        fly._map.center = fly._map.toCoordinate(Qt.point(fly._map.width / 2 + (p.x - tx), fly._map.height / 2 + (p.y - ty)), false)
     }
     // S122: the chosen waypoint is ringed on the map while the sheet is open (Figma S122; bug #41528). A copy, not the
     // item's live coordinate
