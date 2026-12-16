@@ -201,7 +201,17 @@
 
 **0-0. 현재 상태 (2026-12-10 기준) — 여기부터 시작**
 
-> **2026-12-16 (최신): UI 버그 3차 1단계 PR #371 (`fix/ui-bugs-2026-12-f` → `feature/simple-ui-v1.2`, merge 안 함). PR #365는 merge됨(20bf5b4a0).**
+> **2026-12-16 (최신): UI 버그 3차 쉬운 항목 PR #372 (`fix/ui-bugs-2026-12-g` → `feature/simple-ui-v1.2`, merge 안 함). PR #371은 merge됨(ee6249497).**
+> - B19 #41543 S02 배터리 줄(30 % 이하에서만 제한 문구, 드론이 보내면 "≈ N분"; `SimpleVehicleState.batteryMinutes/batteryLeftText`),
+>   D2 #41564 `SButton` kind `outline`(보조 동작: 결과 카드, 키 설정, 마법사 다음, 전송 완료, 여기로 이동, 차트 닫기; 화면당 채움 초록 1개),
+>   C15 #41559 S88 차트 단위(`SimpleMavlinkUnits.js`)·0선·안내 칩, D3 #41565 위험 동작 빨강(`SSlideConfirm.danger`, `SSegmented.dangerIndex`, S74 배너),
+>   D7 #41569 숫자 형식(26.0 V, -0.0 없음, 1시간 미만 mm:ss, "—", "태블릿 저장소 › …", S63 단위, S62 지상 안내), C11 #41555 S23 대기 줄(번역된 "Hold" 라벨 때문에 숨겨짐).
+>   6건 Tuleap In QA(변경 전/후 이미지 첨부), Notion 완료(#41569 행은 새로 만듦). 기기(SITL)에서 확인, S24 삭제 슬라이드는 저장된 미션이 없어 못 봄.
+> - 코드 변경 없음(사용자 결정 필요): D4 #41566 시트 배경 어둡게(v1부터 동작 — QA "Works for me" 또는 근거와 함께 In QA),
+>   C3 #41547 S79 모드 부족(`ArduCopterFirmwarePlugin` 53c2263c0에서 일부러 제한, 열지는 제품 결정). D7의 S60 그룹 이름·영문 설명은 남음.
+> - 다음(사용자 결정 필요): 2단계 A2 #41518, A4 #41520, A7 #41523, D8 #41570, G1 #41574. 보류: Argos_Stable4.4 카메라 수정 5건 cherry-pick.
+
+> **2026-12-16 (이전): UI 버그 3차 1단계 PR #371 (`fix/ui-bugs-2026-12-f` → `feature/simple-ui-v1.2`, merge 안 함). PR #365는 merge됨(20bf5b4a0).**
 > - A1 #41517 HUD 상자가 터치를 막음(지도 S35 메뉴 안 열림), A8 #41524 상단 바 쉬운 모드 이름(`SimpleVehicleState.modeTitle`),
 >   B4 #41528 S122 시트는 미션 카드 아래·웨이포인트 초록 링·가려지면 지도 한 번 이동(시트가 열린 동안 드론 따라가기 멈춤),
 >   B2 #41526 S80 목록 최소 5행·단위 s/°·명령 팝업 8행, B8 #41532 회랑·구조물·LiDAR를 설정 패널 왼쪽에 항목 범위로 직접 맞춤
