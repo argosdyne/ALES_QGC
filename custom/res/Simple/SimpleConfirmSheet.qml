@@ -10,6 +10,7 @@ SPanel {
     property string detail:     ""
     property string note:       ""
     property string slideText:  ""
+    property bool   danger:     false       // red slide knob for a delete (bug #41565)
     signal confirmed()
 
     width:  SimpleTheme.px(980)
@@ -31,6 +32,7 @@ SPanel {
             id: slider
             width: parent.width
             text: sheet.slideText
+            danger: sheet.danger
             onConfirmed: sheet.confirmed()
         }
     }

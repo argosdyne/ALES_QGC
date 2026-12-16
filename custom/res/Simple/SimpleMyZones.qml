@@ -501,6 +501,7 @@ Rectangle {
                 SSegmented {
                     designWidth: 544
                     model: [qsTr("Do not enter"), qsTr("Warn only")]
+                    dangerIndex: 0
                     currentIndex: mz.zNoEntry ? 0 : 1
                     onActivated: { mz.zNoEntry = index === 0; currentIndex = Qt.binding(function() { return mz.zNoEntry ? 0 : 1 }) }
                 }

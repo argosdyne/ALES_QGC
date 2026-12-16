@@ -482,14 +482,6 @@
         <translation>バッテリー低下（%1 %） — 帰還の準備をしてください</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>残り飛行時間は約 %1 です。</translation>
-    </message>
-    <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>バッテリーが十分なうちに機体を戻してください。</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>禁止ゾーン</translation>
     </message>
@@ -1916,10 +1908,6 @@
         <translation>バッテリー</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — 離陸には 30 % 以上が必要</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>センサー（コンパス、IMU）</translation>
     </message>
@@ -2054,10 +2042,6 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>ここのゾーンデータが読み込まれていません — ゾーンを自分で確認してください</translation>
-    </message>
-    <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
     </message>
     <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
@@ -3482,6 +3466,46 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>低速 · 最大 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 分</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 分</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>ドローンがバッテリー残量を報告していません — 離陸前にバッテリーを自分で確認してください</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — 離陸には 30 % 以上が必要</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 約 %2 分飛行可能</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · 残り飛行時間 1 分未満</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>残り飛行時間は約 %1 分です。</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>残り飛行時間は 1 分未満です。</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>バッテリーが十分なうちに機体を戻してください。</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6711,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>ログカテゴリーを選択</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>地上にあります</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>ホバリングして測定してください。振動は飛行中に確認します。</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10658,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>GPS による保持なし。もう一度タップして変更。</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>タブレットのストレージ</translation>
     </message>
 </context>
 </TS>

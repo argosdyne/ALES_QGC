@@ -483,14 +483,6 @@
         <translation>Akku niedrig (%1 %) — Rückkehr planen</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Noch ca. %1 Flugzeit.</translation>
-    </message>
-    <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>Die Drohne zurückholen, solange der Akku reicht.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>Verbotszone</translation>
     </message>
@@ -1917,10 +1909,6 @@
         <translation>Akku</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — mindestens 30 % zum Starten nötig</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>Sensoren (Kompass, IMU)</translation>
     </message>
@@ -2055,10 +2043,6 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Hier keine Zonendaten geladen — Zonen selbst prüfen</translation>
-    </message>
-    <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>Die Drohne meldet keinen Akkustand — Akku vor dem Start selbst prüfen</translation>
     </message>
     <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
@@ -3483,6 +3467,46 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Langsam · max. 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 min</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 min</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Die Drohne meldet keinen Akkustand — Akku vor dem Start selbst prüfen</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — mindestens 30 % zum Starten nötig</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · reicht für ca. %2 min</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · weniger als 1 min Flugzeit</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Noch ca. %1 min Flugzeit.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Noch weniger als 1 min Flugzeit.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>Die Drohne zurückholen, solange der Akku reicht.</translation>
     </message>
 </context>
 <context>
@@ -6689,6 +6713,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Log-Kategorien wählen</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>Am Boden</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Zum Messen schweben: Vibration wird im Flug geprüft.</translation>
     </message>
 </context>
 <context>
@@ -10637,6 +10669,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Keine GPS-Haltung. Zum Ändern erneut tippen.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Tablet-Speicher</translation>
     </message>
 </context>
 </TS>

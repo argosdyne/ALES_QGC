@@ -66,7 +66,26 @@ QtObject {
     // Battery
     readonly property var    battery:       present && vehicle.batteries.count > 0 ? vehicle.batteries.get(0) : null
     readonly property real   batteryPct:    battery ? Number(battery.percentRemaining.rawValue) : NaN
-    readonly property string batteryTime:   battery && battery.timeRemainingStr ? battery.timeRemainingStr.valueString : ""
+    // minutes of flight left as the drone reports it (BATTERY_STATUS time_remaining); NaN when not reported
+    readonly property real   batteryMinutes: battery && battery.timeRemaining && Number(battery.timeRemaining.rawValue) > 0 ? Math.floor(Number(battery.timeRemaining.rawValue) / 60) : NaN
+    // "≈ 21 min" (Figma S01); "< 1 min" under a minute (not "≈ 0 min"); empty when the drone does not report it,
+    // not "≈ --:--:--" (bug #41569)
+    readonly property string batteryLeftText: isNaN(batteryMinutes) ? "" : batteryMinutes < 1 ? qsTr("< 1 min") : qsTr("≈ %1 min").arg(batteryMinutes)
+    // S02 battery row (bug #41543): the limit only when it blocks; the drone's time left when it reports one
+    function batteryCheckText() {
+        if (isNaN(batteryPct)) return qsTr("The drone does not report the battery level — check the battery yourself before take-off")
+        var p = Math.round(batteryPct)
+        if (batteryPct <= 30)   return qsTr("%1 % — at least 30 % needed to take off").arg(p)
+        if (batteryMinutes >= 1) return qsTr("%1 % · enough for about %2 min").arg(p).arg(batteryMinutes)
+        if (batteryMinutes >= 0) return qsTr("%1 % · less than 1 min of flight left").arg(p)
+        return qsTr("%1 %").arg(p)
+    }
+    // low battery banner detail, in minutes like the top bar (bug #41569)
+    function batteryLowDetail() {
+        return batteryMinutes >= 1 ? qsTr("About %1 min of flight left.").arg(batteryMinutes)
+             : batteryMinutes >= 0 ? qsTr("Less than 1 min of flight left.")
+             : qsTr("Bring the drone back while there is enough battery.")
+    }
     readonly property string batteryLevel:  isNaN(batteryPct) ? "off" : batteryPct <= 20 ? "danger" : batteryPct <= 30 ? "warn" : "ok"
 
     // GPS

@@ -28,11 +28,12 @@ TestCase {
             readonly property string missionFlightMode:  "Auto"
             readonly property string pauseFlightMode:    "Brake"
             property real   pct: 80
+            property real   tleft: NaN      // BATTERY_STATUS time_remaining (s); NaN = not reported
             property QtObject batteries: QtObject {
                 property int count: 1
                 property QtObject b0: QtObject {
                     property QtObject percentRemaining: QtObject { property var rawValue: v.pct }
-                    property QtObject timeRemainingStr: QtObject { property string valueString: "12:00" }
+                    property QtObject timeRemaining:    QtObject { property var rawValue: v.tleft }
                 }
                 function get(i) { return b0 }
             }
@@ -130,6 +131,30 @@ TestCase {
     }
 
     // ---- boundaries
+    // bug #41569 / PR #372 review: minutes as the drone reports them; under a minute "< 1 min", never "≈ 0 min"
+    function test_battery_time_left() {
+        compare(s.batteryLeftText, "", "not reported: no text")
+        v.tleft = 0;    compare(s.batteryLeftText, "", "0 = not reported")
+        v.tleft = 45;   compare(s.batteryMinutes, 0); compare(s.batteryLeftText, "< 1 min")
+        v.tleft = 60;   compare(s.batteryLeftText, "≈ 1 min")
+        v.tleft = 1290; compare(s.batteryMinutes, 21); compare(s.batteryLeftText, "≈ 21 min")
+    }
+    // S02 battery row and low battery banner detail use the same minutes (PR #372 review)
+    function test_battery_check_and_banner_text() {
+        v.pct = 80
+        compare(s.batteryCheckText(), "80 %", "no time reported: level only")
+        compare(s.batteryLowDetail(), "Bring the drone back while there is enough battery.")
+        v.tleft = 40
+        compare(s.batteryCheckText(), "80 % · less than 1 min of flight left")
+        compare(s.batteryLowDetail(), "Less than 1 min of flight left.")
+        v.tleft = 750
+        compare(s.batteryCheckText(), "80 % · enough for about 12 min")
+        compare(s.batteryLowDetail(), "About 12 min of flight left.")
+        v.pct = 30
+        compare(s.batteryCheckText(), "30 % — at least 30 % needed to take off", "the limit wins when it blocks")
+        v.pct = NaN
+        verify(s.batteryCheckText().indexOf("does not report") >= 0)
+    }
     function test_battery_boundaries_data() {
         return [ { tag: "100", p: 100, lvl: "ok" }, { tag: "30.01", p: 30.01, lvl: "ok" },
                  { tag: "30", p: 30, lvl: "warn" }, { tag: "20.01", p: 20.01, lvl: "warn" },
@@ -273,8 +298,9 @@ TestCase {
         s._tetherMem.lengthAlarms = "{}"                // keep the test settings file clean (review (14) nit)
     }
     function test_no_battery() {
+        v.tleft = 600       // a time is set, so the empty text must come from the missing battery
         v.batteries.count = 0
-        compare(s.batteryLevel, "off"); compare(s.batteryTime, ""); verify(s.readyToTakeOff)
+        compare(s.batteryLevel, "off"); compare(s.batteryLeftText, ""); verify(s.readyToTakeOff)
     }
 
     // ---- random: invariants over random vehicle states

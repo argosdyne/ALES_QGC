@@ -238,7 +238,7 @@ Rectangle {
             }
             SButton {
                 objectName: "missionDone"
-                width: parent._w; designHeight: 72; textSize: 24; fitMin: 0.8; kind: "primary"
+                width: parent._w; designHeight: 72; textSize: 24; fitMin: 0.8; kind: "outline"   // Figma S91 / S92: outlined (bug #41564)
                 readonly property bool _close: mr.finished || mr.resumed || !mr.canResume
                 icon: _close ? "" : "plan"
                 text: _close ? qsTr("Done") : qsTr("Continue from waypoint %1").arg(mr.resumeIndex)

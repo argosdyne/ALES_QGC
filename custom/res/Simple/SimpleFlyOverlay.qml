@@ -581,7 +581,7 @@ Item {
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
-        function num(x, d, unit) { var n = Number(x); return isFinite(n) ? n.toFixed(d) + unit : "—" }
+        function num(x, d, unit) { var n = Number(x); if (!isFinite(n)) return "—"; var t = n.toFixed(d); return (/^-0(\.0+)?$/.test(t) ? t.substring(1) : t) + unit }   // no "-0.0" (bug #41569)
         readonly property var items: !v ? [] : [
             { k: qsTr("V.SPEED"),     t: isFinite(Number(v.climbRate.value)) ? (Number(v.climbRate.value) >= 0 ? "+" : "") + num(v.climbRate.value, 1, " " + v.climbRate.units) : "—" },
             { k: qsTr("HEADING"),     t: num(v.heading.rawValue, 0, "°") },
@@ -1147,9 +1147,9 @@ Item {
                                                         : qsTr("Backup battery low (%1 %)").arg(Math.round(vs.batteryPct)))
                  : vs.batteryPct <= _red ? qsTr("Battery very low (%1 %) — return home now").arg(Math.round(vs.batteryPct))
                                          : qsTr("Battery low (%1 %) — plan to return home").arg(Math.round(vs.batteryPct))
-            // batteryTime is "--:--:--" when the drone does not report it
+            // minutes as on the top bar (bug #41569)
             detail: vs.tethered ? qsTr("Check the ground power. The backup battery keeps the drone up only for a short time.")
-                  : /[1-9]/.test(vs.batteryTime) ? qsTr("About %1 of flight left.").arg(vs.batteryTime) : qsTr("Bring the drone back while there is enough battery.")
+                  : vs.batteryLowDetail()
             actionText: vs.tethered ? qsTr("Land") : qsTr("Return home")
             onAction: fly.openSheet(vs.tethered ? "land" : "rtl")
         }

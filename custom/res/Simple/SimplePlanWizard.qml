@@ -745,7 +745,7 @@ Item {
         SButton {
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.margins: SimpleTheme.px(28)
-            kind: "primary"
+            kind: "outline"   // Figma S08 / S117 (bug #41564)
             text: qsTr("Next: check & send")
             onClicked: wiz.step = "check"
         }

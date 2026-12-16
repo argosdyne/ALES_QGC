@@ -96,6 +96,14 @@ QtObject {
     function _unitStep(s) { return s < 5 ? Math.max(1, Math.round(s)) : Math.round(s / 5) * 5 }
     // area and route length as on the saved-missions list (ha / km or ac / mi)
     function areaText(m2) { return !isFinite(m2) ? "—" : hUnit() === "m" ? (m2 / 10000).toFixed(1) + " ha" : (m2 / 4046.86).toFixed(1) + " ac" }
+    // a folder for people: Android "/storage/emulated/0/Ales QGC/Logs" → "Tablet storage › Ales QGC › Logs" (bug #41569)
+    function folderText(p) {
+        var s = String(p || "")
+        var m = s.match(/^\/storage\/emulated\/\d+\/?(.*)$/) || s.match(/^\/sdcard\/?(.*)$/)
+        if (!m) return s
+        var parts = m[1].split("/").filter(function(x) { return x !== "" })
+        return [qsTr("Tablet storage")].concat(parts).join(" › ")
+    }
     function longText(m)  { return !isFinite(m) ? "—" : hUnit() === "m" ? (m / 1000).toFixed(1) + " km" : (m / 1609.34).toFixed(1) + " mi" }
 
     // Unit system used by Settings › General and the first-start welcome (S57).

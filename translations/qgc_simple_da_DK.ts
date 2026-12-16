@@ -483,14 +483,6 @@
         <translation>Lavt batteri (%1 %) — planlæg at returnere hjem</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Ca. %1 flyvetid tilbage.</translation>
-    </message>
-    <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>Bring dronen tilbage, mens der er nok batteri.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>Forbudt zone</translation>
     </message>
@@ -1917,10 +1909,6 @@
         <translation>Batteri</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — mindst 30 % kræves for at starte</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>Sensorer (kompas, IMU)</translation>
     </message>
@@ -2055,10 +2043,6 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Ingen zonedata indlæst her — kontrollér selv zonerne</translation>
-    </message>
-    <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
     </message>
     <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
@@ -3483,6 +3467,46 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Lav fart · maks. 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 min</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 min</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>Dronen melder ikke batteriniveauet — kontrollér selv batteriet før start</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — mindst 30 % kræves for at starte</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · nok til ca. %2 min</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · under 1 min flyvetid tilbage</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Ca. %1 min flyvetid tilbage.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Under 1 min flyvetid tilbage.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>Bring dronen tilbage, mens der er nok batteri.</translation>
     </message>
 </context>
 <context>
@@ -6689,6 +6713,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Vælg logkategorier</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>På jorden</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Hover for at måle: vibration kontrolleres under flyvning.</translation>
     </message>
 </context>
 <context>
@@ -10637,6 +10669,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Intet GPS-hold. Tryk igen for at skifte.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Tabletlager</translation>
     </message>
 </context>
 </TS>

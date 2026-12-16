@@ -482,14 +482,6 @@
         <translation>배터리 부족 (%1 %) — 귀환을 준비하세요</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>비행 가능 시간 약 %1 남음.</translation>
-    </message>
-    <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>배터리가 충분할 때 드론을 돌아오게 하세요.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>금지 구역</translation>
     </message>
@@ -1916,10 +1908,6 @@
         <translation>배터리</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — 이륙하려면 30 % 이상 필요</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>센서 (나침반, IMU)</translation>
     </message>
@@ -2054,10 +2042,6 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>이곳의 구역 데이터가 없음 — 구역을 직접 확인하세요</translation>
-    </message>
-    <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>드론이 배터리 잔량을 보내지 않음 — 이륙 전에 배터리를 직접 확인하세요</translation>
     </message>
     <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
@@ -3482,6 +3466,46 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>저속 · 최대 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1분</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1분</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>드론이 배터리 잔량을 보내지 않음 — 이륙 전에 배터리를 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — 이륙하려면 30 % 이상 필요</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 약 %2분 비행 가능</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · 비행 가능 시간 1분 미만</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>비행 가능 시간 약 %1분 남음.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>비행 가능 시간 1분 미만 남음.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>배터리가 충분할 때 드론을 돌아오게 하세요.</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6711,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>로그 분류 고르기</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>지상에 있음</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>호버링하며 측정하세요: 진동은 비행 중에 확인합니다.</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10658,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>GPS 유지 없음. 바꾸려면 한 번 더 누르세요.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>태블릿 저장소</translation>
     </message>
 </context>
 </TS>

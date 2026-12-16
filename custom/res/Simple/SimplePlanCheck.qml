@@ -493,7 +493,7 @@ SPanel {
         }
         SButton {
             width: parent.width
-            kind: "primary"
+            kind: "outline"   // Figma S117: the run (Send) is done; going back is not a second run button (bug #41564)
             visible: chk._sent
             icon: "map"
             text: qsTr("Sent — go to Fly")

@@ -12,6 +12,7 @@ import QtQuick.Controls 2.4
 import QGroundControl 1.0
 import QGroundControl.Controllers 1.0
 import "."
+import "SimpleMavlinkUnits.js" as Units
 
 Rectangle {
     id: an
@@ -267,7 +268,7 @@ Rectangle {
             SText {
                 anchors.top: table.bottom; anchors.topMargin: SimpleTheme.px(16)
                 width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
-                text: qsTr("Saved to %1. To send a log to ARGOSDYNE support, use Help & support.").arg(QGroundControl.settingsManager.appSettings.logSavePath)
+                text: qsTr("Saved to %1. To send a log to ARGOSDYNE support, use Help & support.").arg(SimpleTheme.folderText(QGroundControl.settingsManager.appSettings.logSavePath))
             }
         }
     }
@@ -283,7 +284,9 @@ Rectangle {
             readonly property var  _clip: _vib ? [Number(_vib.clipCount1.rawValue), Number(_vib.clipCount2.rawValue), Number(_vib.clipCount3.rawValue)] : [0, 0, 0]
             readonly property real _max: Math.max(_vals[0], _vals[1], _vals[2])
             readonly property bool _clipping: _clip[0] > 0 || _clip[1] > 0 || _clip[2] > 0
-            readonly property string _level: !_vib ? "info" : _max >= 60 ? "danger" : (_max >= 30 || _clipping) ? "warn" : "ok"
+            // on the ground low values say nothing: "fly to measure", not "OK" (bug #41569); warnings stay (clip counts last)
+            readonly property bool _ground: !!an._veh && !an._veh.flying
+            readonly property string _level: !_vib ? "info" : _max >= 60 ? "danger" : (_max >= 30 || _clipping) ? "warn" : _ground ? "info" : "ok"
 
             SText { text: qsTr("Vibration"); size: 40; bold: true }
             SText { width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
@@ -296,10 +299,11 @@ Rectangle {
                     spacing: SimpleTheme.px(18)
                     SIcon { name: vb._level === "ok" ? "check" : vb._level === "info" ? "info" : "warn"; size: 40; anchors.verticalCenter: parent.verticalCenter }
                     SText { anchors.verticalCenter: parent.verticalCenter; size: 30; bold: true
-                            text: !vb._vib ? qsTr("Connect the drone") : vb._level === "ok" ? qsTr("Vibration is OK")
+                            text: !vb._vib ? qsTr("Connect the drone") : vb._level === "info" ? qsTr("On the ground") : vb._level === "ok" ? qsTr("Vibration is OK")
                                 : vb._level === "warn" ? qsTr("Check the vibration") : qsTr("Vibration too high") }
                     SText { anchors.verticalCenter: parent.verticalCenter; size: 24; color: SimpleTheme.textSecondary
                             text: !vb._vib ? qsTr("Values come from the flight controller.")
+                                : vb._level === "info" ? qsTr("Hover to measure: vibration is checked in flight.")
                                 : vb._level === "ok" ? qsTr("All axes below 30 m/s² · no clipping")
                                 : vb._max >= 60 ? qsTr("An axis is above 60 m/s²: do not fly; check propellers, motors and mounts.")
                                 : vb._clipping ? qsTr("The accelerometer clipped: check for loose parts.")
@@ -456,7 +460,8 @@ Rectangle {
                     delegate: Item {
                         width: ListView.view.width; height: SimpleTheme.px(60)
                         SText { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: object.name; size: 22; color: SimpleTheme.textSecondary }
-                        SText { anchors.right: pickBox.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter; text: object.value; size: 24; bold: true
+                        SText { anchors.right: pickBox.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter; size: 24; bold: true
+                                text: Units.withUnit(String(object.value), ins._msg ? ins._msg.name : "", object.name)   // S63 units (bug #41569)
                                 width: parent.width * 0.5; horizontalAlignment: Text.AlignRight; elide: Text.ElideLeft }
                         Row {
                             id: pickBox

@@ -5,6 +5,7 @@ import "."
 Rectangle {
     id: slide
     property string text: ""
+    property bool   danger: false           // deleting / irreversible: red knob (Design System §8, bug #41565)
     signal confirmed()
 
     height: SimpleTheme.px(96)
@@ -31,8 +32,8 @@ Rectangle {
         width:  SimpleTheme.px(156)
         height: parent.height - SimpleTheme.px(12)
         radius: height / 2
-        color:  SimpleTheme.brandGreen
-        SIcon { anchors.centerIn: parent; name: "chevron"; size: 40; color: SimpleTheme.textOnAccent }
+        color:  slide.danger ? SimpleTheme.danger : SimpleTheme.brandGreen
+        SIcon { anchors.centerIn: parent; name: "chevron"; size: 40; color: slide.danger ? SimpleTheme.textPrimary : SimpleTheme.textOnAccent }
         Behavior on x { enabled: !drag.drag.active; NumberAnimation { duration: 150 } }
         MouseArea {
             id: drag

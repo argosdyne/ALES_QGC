@@ -483,14 +483,6 @@
         <translation>Bateria baixa (%1 %) — prepare o retorno à base</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Cerca de %1 de voo restante.</translation>
-    </message>
-    <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>Traga o drone de volta enquanto houver bateria suficiente.</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>Zona proibida</translation>
     </message>
@@ -1917,10 +1909,6 @@
         <translation>Bateria</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 % — pelo menos 30 % para decolar</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>Sensores (bússola, IMU)</translation>
     </message>
@@ -2055,10 +2043,6 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>Sem dados de zonas carregados aqui — verifique você mesmo as zonas</translation>
-    </message>
-    <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>O drone não informa o nível da bateria — verifique você mesmo a bateria antes de decolar</translation>
     </message>
     <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
@@ -3483,6 +3467,46 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>Baixa velocidade · máx. 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 min</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 min</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>O drone não informa o nível da bateria — verifique você mesmo a bateria antes de decolar</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 % — pelo menos 30 % para decolar</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · suficiente para cerca de %2 min</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · menos de 1 min de voo restante</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Cerca de %1 min de voo restante.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Menos de 1 min de voo restante.</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>Traga o drone de volta enquanto houver bateria suficiente.</translation>
     </message>
 </context>
 <context>
@@ -6689,6 +6713,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>Escolher categorias de log</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>No solo</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>Paire para medir: a vibração é verificada em voo.</translation>
     </message>
 </context>
 <context>
@@ -10637,6 +10669,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>Sem fixação por GPS. Toque de novo para mudar.</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>Armazenamento do tablet</translation>
     </message>
 </context>
 </TS>

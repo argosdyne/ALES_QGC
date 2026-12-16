@@ -1,9 +1,10 @@
 import QtQuick 2.12
 import "."
 
-// Rounded button. kind: "primary" | "secondary" | "danger" | "ghost" | "selected"
+// Rounded button. kind: "primary" | "secondary" | "danger" | "ghost" | "selected" | "outline"
 // v1.2 (Design System §8): primary = the one run button of a screen (filled green, dark text); danger = light red,
-// red border, red text (filled red only for the emergency stop); selected = chosen option (green tint + 2 px border).
+// red border, red text (filled red only for the emergency stop); selected = chosen option (green tint + 2 px border);
+// outline = a green action that is not the run button (2 px green border, light green tint; one filled green per screen, bug #41564).
 Rectangle {
     id: control
     property string text:       ""
@@ -17,7 +18,8 @@ Rectangle {
     property color  fillColor:  kind === "primary" ? SimpleTheme.brandGreen
                               : kind === "danger"  ? SimpleTheme.tint(SimpleTheme.danger)
                               : kind === "selected" ? SimpleTheme.accentTint
-                              : kind === "ghost"   ? "transparent"
+                              : kind === "outline" ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, 0.12)
+                              : kind === "ghost" ? "transparent"
                               : SimpleTheme.surfaceControl
     property real   fitMin:     1          // < 1: a label wider than the button shrinks to this share before eliding
     signal clicked()
@@ -29,8 +31,8 @@ Rectangle {
     radius:         SimpleTheme.px(16)
     opacity:        enabled_ ? 1 : 0.4
     color:          mouse.pressed ? Qt.darker(fillColor, 1.25) : fillColor
-    border.width:   kind === "ghost" || kind === "danger" || kind === "selected" ? SimpleTheme.px(2) : 0
-    border.color:   kind === "danger" ? SimpleTheme.danger : kind === "selected" ? SimpleTheme.brandGreen : SimpleTheme.line
+    border.width:   kind === "ghost" || kind === "danger" || kind === "selected" || kind === "outline" ? SimpleTheme.px(2) : 0
+    border.color:   kind === "danger" ? SimpleTheme.danger : kind === "selected" || kind === "outline" ? SimpleTheme.brandGreen : SimpleTheme.line
 
     Row {
         id: row

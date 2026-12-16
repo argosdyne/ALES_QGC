@@ -240,7 +240,7 @@ SPanel {
         }
         SButton {
             width: parent.width
-            kind: "primary"
+            kind: "outline"   // Figma S08 / S117 (bug #41564)
             text: qsTr("Next: check & send")
             onClicked: sp.nextRequested()
         }

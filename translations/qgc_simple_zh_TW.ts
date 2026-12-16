@@ -482,14 +482,6 @@
         <translation>電量低（%1 %）——請準備返航</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>約可再飛 %1。</translation>
-    </message>
-    <message>
-        <source>Bring the drone back while there is enough battery.</source>
-        <translation>請趁電量充足時讓無人機返回。</translation>
-    </message>
-    <message>
         <source>Prohibited zone</source>
         <translation>禁航區</translation>
     </message>
@@ -1916,10 +1908,6 @@
         <translation>電池</translation>
     </message>
     <message>
-        <source>%1 % — at least 30 % needed to take off</source>
-        <translation>%1 %——起飛至少需要 30 %</translation>
-    </message>
-    <message>
         <source>Sensors (compass, IMU)</source>
         <translation>感測器（指南針、IMU）</translation>
     </message>
@@ -2054,10 +2042,6 @@
     <message>
         <source>No zone data loaded here — check the zones yourself</source>
         <translation>此處未載入區域資料，請自行檢查區域</translation>
-    </message>
-    <message>
-        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
-        <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
     </message>
     <message>
         <source>Power is on, but the station delivers 0 W — check its interlock, emergency stop and cable</source>
@@ -3482,6 +3466,46 @@
     <message>
         <source>Low speed · max 3 m/s</source>
         <translation>低速 · 最高 3 m/s</translation>
+    </message>
+    <message>
+        <source>≈ %1 min</source>
+        <translation>≈ %1 分鐘</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 分鐘</translation>
+    </message>
+    <message>
+        <source>The drone does not report the battery level — check the battery yourself before take-off</source>
+        <translation>無人機未回報電池電量，起飛前請自行檢查電池</translation>
+    </message>
+    <message>
+        <source>%1 % — at least 30 % needed to take off</source>
+        <translation>%1 %——起飛至少需要 30 %</translation>
+    </message>
+    <message>
+        <source>%1 % · enough for about %2 min</source>
+        <translation>%1 % · 約可飛行 %2 分鐘</translation>
+    </message>
+    <message>
+        <source>%1 % · less than 1 min of flight left</source>
+        <translation>%1 % · 可再飛不到 1 分鐘</translation>
+    </message>
+    <message>
+        <source>%1 %</source>
+        <translation>%1 %</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>約可再飛 %1 分鐘。</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>可再飛不到 1 分鐘。</translation>
+    </message>
+    <message>
+        <source>Bring the drone back while there is enough battery.</source>
+        <translation>請趁電量充足時讓無人機返回。</translation>
     </message>
 </context>
 <context>
@@ -6687,6 +6711,14 @@
     <message>
         <source>Choose log categories</source>
         <translation>選擇紀錄類別</translation>
+    </message>
+    <message>
+        <source>On the ground</source>
+        <translation>在地面上</translation>
+    </message>
+    <message>
+        <source>Hover to measure: vibration is checked in flight.</source>
+        <translation>請懸停量測：振動需在飛行中檢查。</translation>
     </message>
 </context>
 <context>
@@ -10626,6 +10658,13 @@
     <message>
         <source>No GPS hold. Tap again to change.</source>
         <translation>沒有 GPS 保持。再點一下即可變更。</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTheme</name>
+    <message>
+        <source>Tablet storage</source>
+        <translation>平板儲存空間</translation>
     </message>
 </context>
 </TS>
