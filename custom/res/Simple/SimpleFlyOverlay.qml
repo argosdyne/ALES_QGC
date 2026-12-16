@@ -96,7 +96,19 @@ Item {
         if (!(bottom > top) || (p.y >= top && p.y <= bottom && p.x >= SimpleTheme.px(160) && p.x <= rail.x - SimpleTheme.px(40))) return
         var tx = Math.max(SimpleTheme.px(240), Math.min(rail.x - SimpleTheme.px(120), p.x))
         var ty = (top + bottom) / 2
+        // the map would snap back to the drone at the next position update: pause the tracking while the sheet is open
+        if (fly._map._disableVehicleTracking !== undefined) {
+            fly._map._disableVehicleTracking = true
+            fly._waypointPausedTracking = true
+        }
         fly._map.center = fly._map.toCoordinate(Qt.point(fly._map.width / 2 + (p.x - tx), fly._map.height / 2 + (p.y - ty)), false)
+    }
+    property bool _waypointPausedTracking: false
+    onSheetChanged: {
+        if (sheet !== "waypoint" && _waypointPausedTracking) {
+            _waypointPausedTracking = false
+            if (_map) _map._disableVehicleTracking = false
+        }
     }
     // S122: the chosen waypoint is ringed on the map while the sheet is open (Figma S122; bug #41528). A copy, not the
     // item's live coordinate
