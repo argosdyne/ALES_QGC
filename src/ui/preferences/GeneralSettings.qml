@@ -198,6 +198,18 @@ Rectangle {
 
                             //-----------------------------------------------------------------
                             //-- CustomAction definition path
+                            //
+                            // DESIGN NOTE - the path is intentionally display-only (QGCLabel, not a text field).
+                            //  - Desktop: the path is changed only through the Browse file dialog.
+                            //  - Mobile/Android: the file dialog does not work, and savePath is fixed on mobile
+                            //    builds (see AppSettings.cc), so the path is hard-coded to
+                            //    <savePath>/CustomActions/CustomActions.json. The user replaces that file on the
+                            //    device and presses Reload to re-read it.
+                            // Do NOT turn this into an editable field: a typed path outside the app's storage
+                            // permission, or a mistyped one, would silently load no actions (errors only go to
+                            // the log in CustomActionManager::_loadFromJson).
+                            // A label is used instead of a readOnly text field because the input-box look was
+                            // reported by QA as "cannot modify path".
                             GridLayout {
                                 id: customActions
 
@@ -221,9 +233,11 @@ Rectangle {
                                     Layout.alignment:   Qt.AlignHCenter
                                 }
 
-                                QGCTextField {
+                                // Display-only by design (see DESIGN NOTE above). Elided on the left so the
+                                // file name at the end of a long path stays visible.
+                                QGCLabel {
                                     Layout.fillWidth:   true
-                                    readOnly:           true
+                                    elide:              Text.ElideLeft
                                     text:               customActions.jsonFile.rawValue === "" ? qsTr("<not set>") : customActions.jsonFile.rawValue
                                 }
                                 QGCButton {
@@ -240,9 +254,9 @@ Rectangle {
                                         nameFilters: ["JSON files (*.json)"]
                                     }
                                 }
-                                // The file loader on Android doesn't work, so we hard code the path to the
-                                // JSON file. However, we need a button to force a refresh if the JSON file
-                                // is changed.
+                                // Mobile: the path is fixed (see DESIGN NOTE above), so instead of Browse we
+                                // offer Reload, which re-emits valueChanged to make CustomActionManager
+                                // re-read the JSON file after the user has replaced it on the device.
                                 QGCButton {
                                     visible:    ScreenTools.isMobile
                                     text:       qsTr("Reload")
