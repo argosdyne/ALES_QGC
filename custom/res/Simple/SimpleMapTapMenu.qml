@@ -270,12 +270,14 @@ Item {
                 id: goRow
                 readonly property bool _ok: tm.goHereBlock.text === ""
                 width: parent.width; height: Math.max(SimpleTheme.px(104), goCol.height + SimpleTheme.px(36)); radius: SimpleTheme.px(16)
-                color: _ok ? (goMa.pressed ? SimpleTheme.brandGreenDark : SimpleTheme.brandGreen)
+                // outlined green (Figma S35, bug #41564): the filled green stays for the slide in the Go here sheet
+                color: _ok ? SimpleTheme.withAlpha(SimpleTheme.brandGreen, goMa.pressed ? 0.25 : 0.12)
                            : tm.goHereBlock.red ? SimpleTheme.tint(SimpleTheme.danger) : SimpleTheme.surfaceRaised
-                border.width: tm.goHereBlock.red ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
+                border.width: _ok || tm.goHereBlock.red ? SimpleTheme.px(2) : 0
+                border.color: _ok ? SimpleTheme.brandGreen : SimpleTheme.danger
                 SIcon { id: goIcon; x: SimpleTheme.px(22); y: tm.goHereBlock.red ? SimpleTheme.px(22) : (parent.height - height) / 2
                         name: tm.goHereBlock.red ? "warn" : "pin"; size: 36
-                        color: goRow._ok ? SimpleTheme.textOnAccent : tm.goHereBlock.red ? SimpleTheme.danger : SimpleTheme.textPrimary
+                        color: goRow._ok ? SimpleTheme.brandGreen : tm.goHereBlock.red ? SimpleTheme.danger : SimpleTheme.textPrimary
                         opacity: goRow._ok || tm.goHereBlock.red ? 1 : 0.45 }
                 Column {
                     id: goCol
@@ -284,12 +286,12 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: SimpleTheme.px(4)
                     SText { text: qsTr("Go here"); size: 28; bold: true; opacity: goRow._ok || tm.goHereBlock.red ? 1 : 0.45
-                            color: goRow._ok ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary }
+                            color: SimpleTheme.textPrimary }
                     SText {
                         visible: !tm.goHereBlock.red
                         width: parent.width; wrapMode: Text.WordWrap; maximumLineCount: 2
                         size: 21
-                        color: goRow._ok ? SimpleTheme.textOnAccent : SimpleTheme.textSecondary
+                        color: SimpleTheme.textSecondary
                         text: goRow._ok ? qsTr("Fly to this point at %1").arg(tm.vDist(Number(tm._veh.altitudeRelative.rawValue))) : tm.goHereBlock.text
                     }
                     // every refusal with what to do (Figma "S35 state · Go here refused")

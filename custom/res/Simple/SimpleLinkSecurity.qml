@@ -81,7 +81,7 @@ Column {
                 SButton {
                     id: mavBtn
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    kind: ls._key ? "secondary" : "primary"
+                    kind: ls._key ? "secondary" : "outline"   // "Send the key" below is the run button (bug #41564)
                     text: ls._key ? qsTr("Change key") : qsTr("Set key")
                     enabled_: !!ls._sec && !ls._sec.busy
                     onClicked: ls.confirm = ls.confirm === "" ? "set" : ""
