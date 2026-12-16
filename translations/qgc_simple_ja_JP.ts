@@ -482,10 +482,6 @@
         <translation>バッテリー低下（%1 %） — 帰還の準備をしてください</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>残り飛行時間は約 %1 です。</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>バッテリーが十分なうちに機体を戻してください。</translation>
     </message>
@@ -984,6 +980,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>危険警告の表示中は全画面にできません</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>残り飛行時間は約 %1 分です。</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>残り飛行時間は 1 分未満です。</translation>
     </message>
 </context>
 <context>
@@ -3494,6 +3498,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1 分</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 分</translation>
     </message>
 </context>
 <context>

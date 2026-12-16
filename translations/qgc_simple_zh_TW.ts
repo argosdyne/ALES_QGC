@@ -482,10 +482,6 @@
         <translation>電量低（%1 %）——請準備返航</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>約可再飛 %1。</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>請趁電量充足時讓無人機返回。</translation>
     </message>
@@ -984,6 +980,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>顯示危險警示時無法使用全螢幕</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>約可再飛 %1 分鐘。</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>可再飛不到 1 分鐘。</translation>
     </message>
 </context>
 <context>
@@ -3494,6 +3498,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1 分鐘</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 分鐘</translation>
     </message>
 </context>
 <context>

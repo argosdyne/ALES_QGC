@@ -483,10 +483,6 @@
         <translation>Lavt batteri (%1 %) — planlæg at returnere hjem</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Ca. %1 flyvetid tilbage.</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>Bring dronen tilbage, mens der er nok batteri.</translation>
     </message>
@@ -985,6 +981,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Fuld skærm er slået fra, mens en fareadvarsel vises</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Ca. %1 min flyvetid tilbage.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Under 1 min flyvetid tilbage.</translation>
     </message>
 </context>
 <context>
@@ -3495,6 +3499,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1 min</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 min</translation>
     </message>
 </context>
 <context>

@@ -483,10 +483,6 @@
         <translation>Akku niedrig (%1 %) — Rückkehr planen</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Noch ca. %1 Flugzeit.</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>Die Drohne zurückholen, solange der Akku reicht.</translation>
     </message>
@@ -985,6 +981,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Vollbild ist aus, solange eine Gefahrenwarnung angezeigt wird</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Noch ca. %1 min Flugzeit.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Noch weniger als 1 min Flugzeit.</translation>
     </message>
 </context>
 <context>
@@ -3495,6 +3499,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1 min</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 min</translation>
     </message>
 </context>
 <context>

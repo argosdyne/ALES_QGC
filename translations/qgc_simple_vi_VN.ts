@@ -482,10 +482,6 @@
         <translation>Pin yếu (%1 %) — chuẩn bị quay về</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Còn khoảng %1 thời gian bay.</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>Đưa drone về khi vẫn còn đủ pin.</translation>
     </message>
@@ -984,6 +980,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Toàn màn hình bị tắt khi đang có cảnh báo nguy hiểm</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Còn khoảng %1 phút bay.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Còn dưới 1 phút bay.</translation>
     </message>
 </context>
 <context>
@@ -3494,6 +3498,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1 phút</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 phút</translation>
     </message>
 </context>
 <context>

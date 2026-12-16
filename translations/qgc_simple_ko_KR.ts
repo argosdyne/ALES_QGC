@@ -482,10 +482,6 @@
         <translation>배터리 부족 (%1 %) — 귀환을 준비하세요</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>비행 가능 시간 약 %1 남음.</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>배터리가 충분할 때 드론을 돌아오게 하세요.</translation>
     </message>
@@ -984,6 +980,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>위험 경보가 있는 동안에는 전체 화면을 쓸 수 없습니다</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>비행 가능 시간 약 %1분 남음.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>비행 가능 시간 1분 미만 남음.</translation>
     </message>
 </context>
 <context>
@@ -3494,6 +3498,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1분</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1분</translation>
     </message>
 </context>
 <context>

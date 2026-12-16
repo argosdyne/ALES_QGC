@@ -483,10 +483,6 @@
         <translation>Bateria baixa (%1 %) — prepare o retorno à base</translation>
     </message>
     <message>
-        <source>About %1 of flight left.</source>
-        <translation>Cerca de %1 de voo restante.</translation>
-    </message>
-    <message>
         <source>Bring the drone back while there is enough battery.</source>
         <translation>Traga o drone de volta enquanto houver bateria suficiente.</translation>
     </message>
@@ -985,6 +981,14 @@
     <message>
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Tela cheia desativada enquanto um alerta de perigo é exibido</translation>
+    </message>
+    <message>
+        <source>About %1 min of flight left.</source>
+        <translation>Cerca de %1 min de voo restante.</translation>
+    </message>
+    <message>
+        <source>Less than 1 min of flight left.</source>
+        <translation>Menos de 1 min de voo restante.</translation>
     </message>
 </context>
 <context>
@@ -3495,6 +3499,10 @@
     <message>
         <source>≈ %1 min</source>
         <translation>≈ %1 min</translation>
+    </message>
+    <message>
+        <source>&lt; 1 min</source>
+        <translation>&lt; 1 min</translation>
     </message>
 </context>
 <context>
