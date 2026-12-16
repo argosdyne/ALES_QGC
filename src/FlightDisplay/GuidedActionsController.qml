@@ -754,7 +754,7 @@ Item {
                 }
                 if (showGotoLocation && actionData.vehicle === _activeVehicle &&
                         actionData.altitudeMode === Number(QGroundControl.settingsManager.flyViewSettings.gotoAltitudeReference.rawValue) &&
-                        _activeVehicle.guidedModeGotoLocation(actionData.coordinate, true)) {
+                        actionData.map.sendGotoCommand(actionData.coordinate)) {
                     actionData.map.completeGotoSelection(actionData.coordinate, actionData.altitudeMode)
                 }
             } else {
@@ -779,7 +779,7 @@ Item {
         case actionContinueGoTo:
             if (actionData && actionData.map === gotoProgressMap && gotoProgressActive && gotoPaused &&
                     actionData.vehicle === _activeVehicle && actionData.coordinate && actionData.coordinate.isValid &&
-                    _activeVehicle.guidedModeGotoLocation(actionData.coordinate, true)) {
+                    gotoProgressMap.sendGotoCommand(actionData.coordinate)) {
                 gotoProgressMap.resumeGotoProgress()
             }
             break

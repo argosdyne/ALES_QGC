@@ -96,6 +96,17 @@ FlightMap {
     // One display precision for every GoTo coordinate (editor, confirmation, progress panel).
     readonly property int  gotoCoordinateDecimals: 6
     property bool   gotoProgressPaused:         false
+    // G-04: state of the last GoTo command sent: "" (none), "pending" (waiting for
+    // the vehicle's ACK), "accepted" or "failed" (critical message, resend choice).
+    property string gotoCommandState:           ""
+    property string gotoCommandFailure:         ""
+    // A result that arrives while the command is being sent (a duplicate command
+    // or an early failure is answered at once), kept until the GoTo starts.
+    property bool   _gotoCommandSending:        false
+    property var    _gotoCommandEarlyResult:    null
+    // The GoTo command failed while the link was lost: "Communication lost" is
+    // already shown, so the failure is reported once, when the link is back.
+    property bool   _gotoCommandFailureDeferred: false
     property string gotoProgressTermination:    ""
     readonly property bool gotoTerminationModeConfirmed: {
         if (!gotoProgressActive || !_activeVehicle || !gotoProgressTermination.length) {
@@ -485,6 +496,7 @@ FlightMap {
         case "distance":           return qsTr("Choose a closer target and try again.")
         case "link":               return qsTr("Restore the telemetry link and try again.")
         case "link-lost":          return qsTr("The vehicle follows its failsafe setting.")
+        case "command-failed":     return qsTr("Use Resend in the GoTo panel, or Cancel.")
         case "flight-state":       return qsTr("Take off and hover before using GoTo.")
         case "gps":                return qsTr("Wait for a valid GPS 3D fix and try again.")
         case "goto-unavailable":   return qsTr("Switch to a supported hover mode and try again.")
@@ -493,6 +505,12 @@ FlightMap {
         case "altitude-reference": return qsTr("Wait for position and altitude telemetry, then try again.")
         }
         return qsTr("Choose another target and try again.")
+    }
+
+    // Notices about a GoTo already sent (not a blocked target): shown without
+    // "GoTo rejected" and recorded as "GoTo: ...".
+    function gotoNoticeCode(code) {
+        return code === "link-lost" || code === "command-failed"
     }
 
     function gotoBlock(code, reason) {
@@ -530,7 +548,7 @@ FlightMap {
         gotoRejectionTimer.restart()
         if (!wasSameBlock && _activeVehicle) {
             // A link lost during a GoTo is a notice, not a blocked GoTo.
-            _activeVehicle.postGroundControlWarning(blocks.length === 1 && blocks[0].code === "link-lost" ?
+            _activeVehicle.postGroundControlWarning(blocks.length === 1 && gotoNoticeCode(blocks[0].code) ?
                                                         "GoTo: " + blocks[0].reason + " " + blocks[0].guidance :
                                                         qsTr("GoTo blocked: %1").arg(reasons.join("; ")))
         }
@@ -590,11 +608,37 @@ FlightMap {
             } else if (linkLost && wasSelecting) {
                 showGotoRejectionBlocks([ gotoBlock("link", qsTr("The drone is not connected.")) ])
             }
-        } else if (gotoBlockActive && !gotoSelectionEnabled) {
-            // The link is back: drop the "not connected" message, so a later
-            // link loss is shown and recorded again.
-            clearGotoRejection()
+        } else {
+            if (gotoBlockActive && !gotoSelectionEnabled) {
+                // The link is back: drop the "not connected" message, so a later
+                // link loss is shown and recorded again.
+                clearGotoRejection()
+            }
+            if (_gotoCommandFailureDeferred) {
+                // Wait for the flight mode from the restored link: if the
+                // failsafe took over (RTL/Land), the GoTo ends and there is
+                // nothing to resend.
+                gotoCommandFailureNoticeTimer.restart()
+            }
         }
+    }
+
+    function showDeferredGotoCommandFailure() {
+        if (!_gotoCommandFailureDeferred) {
+            return
+        }
+        _gotoCommandFailureDeferred = false
+        if (gotoProgressActive && gotoCommandState === "failed" && !gotoProgressTermination.length &&
+                _activeVehicle && !_activeVehicle.vehicleLinkManager.communicationLost) {
+            showGotoRejectionBlocks([ gotoBlock("command-failed", gotoCommandFailure) ])
+        }
+    }
+
+    Timer {
+        id: gotoCommandFailureNoticeTimer
+        interval: 1500
+        repeat: false
+        onTriggered: _root.showDeferredGotoCommandFailure()
     }
 
     function updateGotoConfirmationTarget(coordinate) {
@@ -856,9 +900,108 @@ FlightMap {
         gotoArrivalConfirmed = false
         gotoProgressTermination = ""
         gotoTerminationTimer.stop()
+        gotoCommandState = ""
+        gotoCommandFailure = ""
+        gotoCommandTimer.stop()
+        _gotoCommandFailureDeferred = false
+        gotoCommandFailureNoticeTimer.stop()
         if (globals.guidedControllerFlyView) {
             globals.guidedControllerFlyView.clearGotoProgressMap(_root)
         }
+    }
+
+    // G-04: sends the GoTo command. A result given at once (duplicate command,
+    // early failure) is kept for beginGotoCommand.
+    function sendGotoCommand(coordinate) {
+        if (!_activeVehicle) {
+            return false
+        }
+        _gotoCommandEarlyResult = null
+        _gotoCommandSending = true
+        var sent = _activeVehicle.guidedModeGotoLocation(coordinate, true)
+        _gotoCommandSending = false
+        return sent
+    }
+
+    // After a GoTo command is sent: wait for the vehicle's ACK. Only the
+    // ArduPilot plugin reports it; for others the command counts as accepted.
+    function beginGotoCommand() {
+        gotoCommandFailure = ""
+        _gotoCommandFailureDeferred = false
+        gotoCommandFailureNoticeTimer.stop()
+        if (_activeVehicle && _activeVehicle.apmFirmware) {
+            gotoCommandState = "pending"
+            gotoCommandTimer.restart()
+            var early = _gotoCommandEarlyResult
+            _gotoCommandEarlyResult = null
+            if (early) {
+                finishGotoCommand(early.accepted, early.ackResult, early.failureCode)
+            }
+        } else {
+            gotoCommandState = "accepted"
+        }
+    }
+
+    // failureCode is Vehicle::MavCmdResultFailureCode_t: 1 = no response,
+    // 2 = the previous GoTo command is still waiting for its response.
+    function finishGotoCommand(accepted, ackResult, failureCode) {
+        if (!gotoProgressActive || gotoCommandState !== "pending") {
+            return
+        }
+        gotoCommandTimer.stop()
+        if (accepted) {
+            gotoCommandState = "accepted"
+            return
+        }
+        gotoCommandState = "failed"
+        gotoCommandFailure = failureCode === 1 ? qsTr("GoTo command was not received.") :
+                             failureCode === 2 ? qsTr("The previous GoTo command is still waiting for a response.") :
+                                                 qsTr("GoTo command was rejected by the vehicle.")
+        if (_activeVehicle && _activeVehicle.vehicleLinkManager.communicationLost) {
+            // "Communication lost" is already on screen; one message is enough.
+            _gotoCommandFailureDeferred = true
+            return
+        }
+        showGotoRejectionBlocks([ gotoBlock("command-failed", gotoCommandFailure) ])
+    }
+
+    // Resend choice (G-04): the same target and altitude, after the same checks
+    // as at slide time. Never sent automatically, and never once the GoTo is
+    // ending (RTL/Land from a failsafe or the operator, pilot takeover): a
+    // resend would take the vehicle out of that mode.
+    function resendGotoCommand() {
+        if (!gotoProgressActive || gotoCommandState !== "failed" || gotoProgressTermination.length ||
+                !_activeVehicle || !gotoProgressCoordinate.isValid) {
+            return
+        }
+        var target = gotoProgressCoordinate
+        var homeAltitudeAMSL = Number(_activeVehicle.altitudeAMSL.rawValue) - Number(_activeVehicle.altitudeRelative.rawValue)
+        var targetAltitudeMeters = gotoProgressAltitudeMode === QGroundControl.AltitudeModeAbsolute ?
+                    target.altitude : target.altitude - homeAltitudeAMSL
+        var blocks = gotoPreExecutionBlocks(target, targetAltitudeMeters, gotoProgressAltitudeMode)
+        if (blocks.length) {
+            showGotoRejectionBlocks(blocks)
+            return
+        }
+        if (sendGotoCommand(target)) {
+            clearGotoRejection()
+            gotoProgressPaused = false
+            beginGotoCommand()
+        }
+    }
+
+    // Cancel choice: drop this GoTo; the vehicle keeps its current mode.
+    function cancelGotoCommand() {
+        clearGotoRejection()
+        clearGotoProgress()
+    }
+
+    Timer {
+        id: gotoCommandTimer
+        // Longer than the command ACK timeout (5 s), in case no result comes back.
+        interval: 15000
+        repeat: false
+        onTriggered: _root.finishGotoCommand(false, 4 /* MAV_RESULT_FAILED */, 1 /* no response */)
     }
 
     function beginGotoTermination(termination) {
@@ -876,6 +1019,7 @@ FlightMap {
     function resumeGotoProgress() {
         if (gotoProgressActive) {
             gotoProgressPaused = false
+            beginGotoCommand()
         }
     }
 
@@ -906,6 +1050,7 @@ FlightMap {
         gotoProgressPaused = false
         gotoProgressTermination = ""
         gotoProgressActive = true
+        beginGotoCommand()
         if (globals.guidedControllerFlyView) {
             globals.guidedControllerFlyView.setGotoProgressMap(_root)
         }
@@ -943,6 +1088,13 @@ FlightMap {
 
     Connections {
         target: _activeVehicle
+        function onGotoCommandResult(accepted, ackResult, failureCode) {
+            if (_root._gotoCommandSending) {
+                _root._gotoCommandEarlyResult = { accepted: accepted, ackResult: ackResult, failureCode: failureCode }
+                return
+            }
+            _root.finishGotoCommand(accepted, ackResult, failureCode)
+        }
         function onFlightModeChanged() {
             if (!gotoProgressActive || gotoProgressTermination.length || !_activeVehicle) {
                 return

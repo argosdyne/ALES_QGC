@@ -44,13 +44,20 @@ Item {
     readonly property bool arrived: mapControl && mapControl.gotoArrivalConfirmed
     readonly property real nearestObstacleMeters: obstacleDistanceMeters()
     readonly property bool obstacleDetected: isFinite(nearestObstacleMeters) && nearestObstacleMeters <= 3
+    // G-04: "pending" until the vehicle's ACK, "failed" without it (resend choice).
+    readonly property string commandState: mapControl ? mapControl.gotoCommandState : ""
+    readonly property bool commandPending: commandState === "pending"
+    readonly property bool commandFailed: commandState === "failed"
     readonly property string status: termination === "rtl" ? qsTr("RTL command sent") :
+                                     commandPending ? qsTr("Sending") :
+                                     commandFailed ? qsTr("Not accepted") :
                                      termination === "land" ? qsTr("Landing command sent") :
                                      termination === "takeControl" ? qsTr("Control handed over") :
                                      arrived ? qsTr("Arrived") : paused ? qsTr("Paused") :
                                      (obstacleDetected && (!isFinite(groundSpeed) || groundSpeed <= 0.3) ? qsTr("Stopped by Obstacle") :
                                       (obstacleDetected && vehicle.objectAvoidance.enabled ? qsTr("Avoiding") : qsTr("Moving")))
-    readonly property color statusColor: status === qsTr("Arrived") ? qgcPal.colorGreen :
+    readonly property color statusColor: commandFailed && !terminating ? qgcPal.colorRed :
+                                         status === qsTr("Arrived") ? qgcPal.colorGreen :
                                          status === qsTr("Paused") || terminating ? qgcPal.colorOrange :
                                          status === qsTr("Moving") ? qgcPal.colorBlue : qgcPal.colorOrange
     readonly property string obstacleResponse: vehicle && vehicle.objectAvoidance &&
@@ -204,22 +211,59 @@ Item {
 
         Behavior on opacity { NumberAnimation { duration: 180 } }
 
-        RowLayout {
-            anchors.fill: parent
+        // Message on the first row; the Resend/Cancel choice gets its own row
+        // below it, so the buttons never squeeze the text or overflow the toast.
+        ColumnLayout {
+            id: toastContent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
             anchors.margins: root.margin
             spacing: root.margin
 
-            Rectangle {
-                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 1.5
-                Layout.preferredHeight: width
-                radius: width / 2
-                color: root.arrived ? qgcPal.colorGreen : qgcPal.colorBlue
-            }
-            QGCLabel {
+            RowLayout {
                 Layout.fillWidth: true
-                text: root.arrived ? qsTr("GoTo: arrived at target,\nhovering") : qsTr("GoTo command accepted")
-                color: qgcPal.primaryButtonText
-                wrapMode: Text.WordWrap
+                spacing: root.margin
+
+                Rectangle {
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 1.5
+                    Layout.preferredHeight: width
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: width / 2
+                    color: root.commandFailed ? qgcPal.colorRed :
+                           root.commandPending ? qgcPal.colorGrey :
+                           root.arrived ? qgcPal.colorGreen : qgcPal.colorBlue
+                }
+                // "GoTo command accepted" only once the vehicle ACKed it (G-04).
+                QGCLabel {
+                    Layout.fillWidth: true
+                    text: root.commandFailed ? root.mapControl.gotoCommandFailure :
+                          root.commandPending ? qsTr("Sending GoTo command...") :
+                          root.arrived ? qsTr("GoTo: arrived at target,\nhovering") : qsTr("GoTo command accepted")
+                    color: qgcPal.primaryButtonText
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            // Resend choice on failure; never resent automatically. Hidden once
+            // the GoTo is ending (RTL/Land/takeover), so a resend cannot
+            // override a failsafe.
+            RowLayout {
+                Layout.fillWidth: true
+                visible: root.commandFailed && !root.terminating
+                spacing: root.margin
+
+                QGCButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Resend")
+                    primary: true
+                    onClicked: root.mapControl.resendGotoCommand()
+                }
+                QGCButton {
+                    Layout.fillWidth: true
+                    text: qsTr("Cancel")
+                    onClicked: root.mapControl.cancelGotoCommand()
+                }
             }
         }
     }
@@ -228,7 +272,9 @@ Item {
         id: toastSlot
         anchors.left: parent.left
         anchors.right: parent.right
-        height: ScreenTools.defaultFontPixelHeight * 3
+        // At least three lines (kept while the toast is hidden for a lost link),
+        // taller when the Resend/Cancel row is shown.
+        height: Math.max(ScreenTools.defaultFontPixelHeight * 3, toastContent.implicitHeight + root.margin * 2)
     }
 
     Rectangle {
@@ -278,7 +324,8 @@ Item {
 
             QGCLabel {
                 Layout.fillWidth: true
-                text: vehicle ? qsTr("Guided") : qsTr("Vehicle unavailable")
+                // The vehicle's real flight mode (Guided once the GoTo is accepted).
+                text: vehicle ? vehicle.flightMode : qsTr("Vehicle unavailable")
                 color: qgcPal.buttonText
                 opacity: 0.65
                 font.pointSize: ScreenTools.smallFontPointSize
@@ -400,7 +447,7 @@ Item {
             }
             QGCLabel {
                 Layout.fillWidth: true
-                text: qsTr("Guided")
+                text: vehicle ? vehicle.flightMode : ""
                 color: qgcPal.buttonText
                 opacity: 0.65
                 font.pointSize: ScreenTools.smallFontPointSize

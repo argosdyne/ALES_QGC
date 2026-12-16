@@ -7183,6 +7183,10 @@ Click Ok to start the auto-tuning process.
     <message><source>Wait for position and altitude telemetry, then try again.</source><translation>위치·고도 텔레메트리를 수신한 후 다시 시도하세요.</translation></message>
     <message><source>Communication lost.</source><translation>통신이 끊어졌습니다.</translation></message>
     <message><source>The vehicle follows its failsafe setting.</source><translation>기체는 설정된 페일세이프에 따라 동작합니다.</translation></message>
+    <message><source>Use Resend in the GoTo panel, or Cancel.</source><translation>GoTo 패널에서 재전송 또는 취소를 선택하세요.</translation></message>
+    <message><source>GoTo command was not received.</source><translation>GoTo 명령이 수신되지 않았습니다.</translation></message>
+    <message><source>The previous GoTo command is still waiting for a response.</source><translation>이전 GoTo 명령의 응답을 기다리는 중입니다.</translation></message>
+    <message><source>GoTo command was rejected by the vehicle.</source><translation>기체가 GoTo 명령을 거부했습니다.</translation></message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -30966,7 +30970,12 @@ hovering</source><translation>GoTo: 목표점에 도착하여
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToProgressPanel.qml" line="522"/><source>The flight controller will apply its configured data-link-loss failsafe. GoTo commands are unavailable until the link is restored.</source><translation>비행 컨트롤러가 설정된 데이터 링크 손실 FailSafe를 적용합니다. 링크가 복구될 때까지 GoTo 명령을 사용할 수 없습니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToProgressPanel.qml" line="531"/><source>LAST RECEIVED · %1</source><translation>마지막 수신 · %1</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToProgressPanel.qml" line="553"/><source>Values update again when the link is restored.</source><translation>링크가 복구되면 값이 다시 업데이트됩니다.</translation></message>
-  </context>
+      <message><source>Sending</source><translation>전송 중</translation></message>
+    <message><source>Not accepted</source><translation>미수신</translation></message>
+    <message><source>Sending GoTo command...</source><translation>GoTo 명령 전송 중...</translation></message>
+    <message><source>Resend</source><translation>재전송</translation></message>
+    <message><source>Cancel</source><translation>취소</translation></message>
+</context>
   <context>
     <name>LiDARAcquisition</name>
     <message>

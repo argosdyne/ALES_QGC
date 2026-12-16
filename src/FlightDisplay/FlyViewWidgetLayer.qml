@@ -103,8 +103,8 @@ Item {
             spacing: ScreenTools.defaultFontPixelHeight / 6
 
             readonly property int _reasonCount: mapControl.gotoRejectionBlocks ? mapControl.gotoRejectionBlocks.length : 0
-            // Link lost during a running GoTo: a notice, shown without "GoTo rejected".
-            readonly property bool _notice: _reasonCount === 1 && mapControl.gotoRejectionBlocks[0].code === "link-lost"
+            // Link lost or GoTo command failed after sending: a notice, without "GoTo rejected".
+            readonly property bool _notice: _reasonCount === 1 && mapControl.gotoNoticeCode(mapControl.gotoRejectionBlocks[0].code)
 
             // One reason: reason line + guidance line, as in the G-03 design.
             // Several: a heading, then every reason with its own guidance (Tuleap bug #36984).

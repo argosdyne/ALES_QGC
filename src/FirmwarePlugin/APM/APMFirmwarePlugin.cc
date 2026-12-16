@@ -802,22 +802,25 @@ typedef struct {
     Vehicle*            vehicle;
 } MAV_CMD_DO_REPOSITION_HandlerData_t;
 
-static void _MAV_CMD_DO_REPOSITION_ResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, Vehicle::MavCmdResultFailureCode_t /*failureCode*/)
+static void _MAV_CMD_DO_REPOSITION_ResultHandler(void* resultHandlerData, int /*compId*/, const mavlink_command_ack_t& ack, Vehicle::MavCmdResultFailureCode_t failureCode)
 {
     auto* data = (MAV_CMD_DO_REPOSITION_HandlerData_t*)resultHandlerData;
     auto* vehicle = data->vehicle;
     auto* instanceData = qobject_cast<APMFirmwarePluginInstanceData*>(vehicle->firmwarePluginInstanceData());
 
-    if (instanceData->MAV_CMD_DO_REPOSITION_supported ||
-        instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
-        // we never change out minds once set
-        goto out;
+    // we never change out minds once set. Only a real answer from the vehicle
+    // sets them: no response (link lost) leaves both unknown.
+    if (instanceData && !instanceData->MAV_CMD_DO_REPOSITION_supported &&
+            !instanceData->MAV_CMD_DO_REPOSITION_unsupported &&
+            failureCode == Vehicle::MavCmdResultCommandResultOnly) {
+        instanceData->MAV_CMD_DO_REPOSITION_supported = (ack.result == MAV_RESULT_ACCEPTED);
+        instanceData->MAV_CMD_DO_REPOSITION_unsupported = (ack.result == MAV_RESULT_UNSUPPORTED);
     }
 
-    instanceData->MAV_CMD_DO_REPOSITION_supported = (ack.result == MAV_RESULT_ACCEPTED);
-    instanceData->MAV_CMD_DO_REPOSITION_unsupported = (ack.result == MAV_RESULT_UNSUPPORTED);
+    // G-04: the GoTo UI shows "GoTo command accepted" only on ACK, and a
+    // critical message with a resend choice otherwise.
+    emit vehicle->gotoCommandResult(ack.result == MAV_RESULT_ACCEPTED, ack.result, failureCode);
 
-out:
     delete data;
 }
 
@@ -826,6 +829,7 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
     if (qIsNaN(vehicle->altitudeRelative()->rawValue().toDouble()) ||
         (useTargetAltitude && qIsNaN(vehicle->altitudeAMSL()->rawValue().toDouble()))) {
         qgcApp()->showAppMessage(QStringLiteral("Unable to go to location, vehicle position not known."));
+        emit vehicle->gotoCommandResult(false, MAV_RESULT_FAILED, Vehicle::MavCmdResultCommandResultOnly);
         return;
     }
 
@@ -862,8 +866,12 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
                 targetAltitude
                 );
         }
-        if (instanceData->MAV_CMD_DO_REPOSITION_supported) {
-            // no need to fall back
+        // Fall back only when the vehicle said DO_REPOSITION is unsupported.
+        // While unknown (first GoTo, or no answer yet) the old path is not sent
+        // as well: it sent the GoTo a second time (SET_MODE up to 3 times, then a
+        // MISSION_ITEM) and, with the link lost, raised "Waiting on previous
+        // response" / "Mission transfer failed" (G-04, no automatic resend).
+        if (!instanceData->MAV_CMD_DO_REPOSITION_unsupported) {
             return;
         }
     }
@@ -874,6 +882,8 @@ void APMFirmwarePlugin::guidedModeGotoLocation(Vehicle* vehicle, const QGeoCoord
     const double relativeAltitude = vehicle->altitudeRelative()->rawValue().toDouble();
     coordWithAltitude.setAltitude(useTargetAltitude ? gotoCoord.altitude() - vehicle->altitudeAMSL()->rawValue().toDouble() + relativeAltitude : relativeAltitude);
     vehicle->missionManager()->writeArduPilotGuidedMissionItem(coordWithAltitude, false /* altChangeOnly */);
+    // The old path has no command ACK: report it as sent, as before.
+    emit vehicle->gotoCommandResult(true, MAV_RESULT_ACCEPTED, Vehicle::MavCmdResultCommandResultOnly);
 }
 
 void APMFirmwarePlugin::guidedModeRTL(Vehicle* vehicle, bool smartRTL)
