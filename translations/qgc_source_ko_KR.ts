@@ -7187,6 +7187,8 @@ Click Ok to start the auto-tuning process.
     <message><source>GoTo command was not received.</source><translation>GoTo 명령이 수신되지 않았습니다.</translation></message>
     <message><source>The previous GoTo command is still waiting for a response.</source><translation>이전 GoTo 명령의 응답을 기다리는 중입니다.</translation></message>
     <message><source>GoTo command was rejected by the vehicle.</source><translation>기체가 GoTo 명령을 거부했습니다.</translation></message>
+    <message><source>New target</source><translation>새 목표</translation></message>
+    <message><source>Current target</source><translation>현재 목표</translation></message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -20081,6 +20083,7 @@ Confirm change?</source>
       <source>Vehicle %1</source>
       <translation>기체 %1</translation>
     </message>
+    <message><source>Last known</source><translation>마지막 위치</translation></message>
   </context>
   <context>
     <name>VehicleRotationCal</name>
@@ -30975,6 +30978,20 @@ hovering</source><translation>GoTo: 목표점에 도착하여
     <message><source>Sending GoTo command...</source><translation>GoTo 명령 전송 중...</translation></message>
     <message><source>Resend</source><translation>재전송</translation></message>
     <message><source>Cancel</source><translation>취소</translation></message>
+    <message><source>GoTo cancelled – flight mode changed to %1</source><translation>GoTo 취소됨 – 비행 모드가 %1(으)로 변경되었습니다</translation></message>
+    <message><source>The flight mode was changed to %1 from the toolbar.</source><translation>툴바에서 비행 모드가 %1(으)로 변경되었습니다.</translation></message>
+    <message><source>GoTo was ended by the Return command.</source><translation>귀환 명령으로 GoTo가 종료되었습니다.</translation></message>
+    <message><source>GoTo was ended by the Land command.</source><translation>착륙 명령으로 GoTo가 종료되었습니다.</translation></message>
+    <message><source>The flight mode was changed to %1.</source><translation>비행 모드가 %1(으)로 변경되었습니다.</translation></message>
+    <message><source>The vehicle returns to launch.</source><translation>기체가 이륙 지점으로 귀환합니다.</translation></message>
+    <message><source>The vehicle lands.</source><translation>기체가 착륙합니다.</translation></message>
+    <message><source>The vehicle holds position.</source><translation>기체가 현재 위치를 유지합니다.</translation></message>
+    <message><source>The vehicle flies in %1 mode.</source><translation>기체가 %1 모드로 비행합니다.</translation></message>
+    <message><source>CANCELLED</source><translation>취소됨</translation></message>
+    <message><source>GoTo cancelled</source><translation>GoTo 취소됨</translation></message>
+    <message><source>Flown</source><translation>비행 거리</translation></message>
+    <message><source>Not reached</source><translation>남은 거리</translation></message>
+    <message><source>This panel closes automatically after 5 s.</source><translation>이 패널은 5초 후 자동으로 닫힙니다.</translation></message>
 </context>
   <context>
     <name>LiDARAcquisition</name>

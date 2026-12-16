@@ -108,6 +108,17 @@ FlightMap {
     // already shown, so the failure is reported once, when the link is back.
     property bool   _gotoCommandFailureDeferred: false
     property string gotoProgressTermination:    ""
+    // GoTo ended by a flight mode change (toolbar, RC, failsafe) or an RTL/Land
+    // command before arrival: the panel shows a CANCELLED result for 5 s, or
+    // until the operator closes it.
+    property bool   gotoCancelled:              false
+    property string gotoCancelSource:           ""      // "toolbar", "command", or "" (RC, failsafe, other)
+    property string gotoCancelMode:             ""
+    property real   gotoCancelFlownMeters:      NaN
+    property real   gotoCancelSeconds:          NaN
+    property real   gotoCancelRemainingMeters:  NaN
+    property string _gotoToolbarMode:           ""
+    property double _gotoToolbarModeAt:         0
     readonly property bool gotoTerminationModeConfirmed: {
         if (!gotoProgressActive || !_activeVehicle || !gotoProgressTermination.length) {
             return false
@@ -157,14 +168,27 @@ FlightMap {
     readonly property real gotoDraftDistance:   gotoSelectionEnabled && gotoDraftCoordinate.isValid && _activeVehicleCoordinate.isValid ?
                                                 _activeVehicleCoordinate.distanceTo(gotoDraftCoordinate) : NaN
     readonly property var gotoRemainingRouteTarget: gotoSelectionEnabled ? gotoDraftCoordinate : gotoProgressCoordinate
+    // The Go to coordinates window is open (not a blocked target): the map shows
+    // no GoTo target or route, neither the one being typed nor a running one.
+    readonly property bool gotoCoordinatesWindowOpen: gotoSelectionEnabled && gotoCoordinatesEntry && !gotoBlockActive
     readonly property bool gotoRemainingRouteVisible: _activeVehicleCoordinate.isValid && gotoRemainingRouteTarget.isValid &&
-                                                      ((gotoSelectionEnabled && (gotoBlockActive || !gotoCoordinatesEntry)) ||
-                                                       (gotoProgressActive && !gotoArrivalConfirmed))
+                                                      !gotoCoordinatesWindowOpen &&
+                                                      (gotoSelectionEnabled ||
+                                                       (gotoProgressActive && !gotoArrivalConfirmed && !gotoCancelled))
     readonly property real gotoRemainingRouteDistance: gotoRemainingRouteVisible ?
                                                         _activeVehicleCoordinate.distanceTo(gotoRemainingRouteTarget) : NaN
     readonly property int gotoRemainingDashCount: isFinite(gotoRemainingRouteDistance) && gotoRemainingRouteDistance > 0 ?
                                                 Math.min(48, Math.max(1, Math.ceil(gotoRemainingRouteDistance / 35))) : 0
-    readonly property bool gotoArrivalCircleVisible: gotoProgressActive && gotoArrivalConfirmed &&
+    // Choosing a new target while a GoTo runs: the current target and its route
+    // stay on the map, faded, next to the new target's route.
+    readonly property bool gotoRetargeting: gotoSelectionEnabled && gotoProgressActive && !gotoCancelled &&
+                                            (gotoBlockActive || !gotoCoordinatesEntry) &&
+                                            gotoProgressCoordinate.isValid && gotoDraftCoordinate.isValid
+    readonly property real gotoCurrentRouteDistance: gotoRetargeting && _activeVehicleCoordinate.isValid ?
+                                                     _activeVehicleCoordinate.distanceTo(gotoProgressCoordinate) : NaN
+    readonly property int gotoCurrentDashCount: isFinite(gotoCurrentRouteDistance) && gotoCurrentRouteDistance > 0 ?
+                                                Math.min(48, Math.max(1, Math.ceil(gotoCurrentRouteDistance / 35))) : 0
+    readonly property bool gotoArrivalCircleVisible: gotoProgressActive && gotoArrivalConfirmed && !gotoCoordinatesWindowOpen &&
                                                      gotoProgressCoordinate.isValid && gotoArrivalRadiusMeters > 0
 
     function gotoDraftDistanceText() {
@@ -338,13 +362,28 @@ FlightMap {
     }
 
     function gotoRemainingDashPath(index) {
-        if (!gotoRemainingRouteVisible || gotoRemainingDashCount === 0) {
+        if (!gotoRemainingRouteVisible) {
             return []
         }
-        var segmentLength = gotoRemainingRouteDistance / gotoRemainingDashCount
+        return _gotoDashPath(gotoRemainingRouteTarget, gotoRemainingRouteDistance, gotoRemainingDashCount, index)
+    }
+
+    function gotoCurrentDashPath(index) {
+        if (!gotoRetargeting) {
+            return []
+        }
+        return _gotoDashPath(gotoProgressCoordinate, gotoCurrentRouteDistance, gotoCurrentDashCount, index)
+    }
+
+    // One dash of a dashed line from the vehicle to target.
+    function _gotoDashPath(target, distance, count, index) {
+        if (count === 0 || !isFinite(distance) || !_activeVehicleCoordinate.isValid) {
+            return []
+        }
+        var segmentLength = distance / count
         var startDistance = index * segmentLength
-        var endDistance = Math.min(gotoRemainingRouteDistance, startDistance + segmentLength * 0.58)
-        var bearing = _activeVehicleCoordinate.azimuthTo(gotoRemainingRouteTarget)
+        var endDistance = Math.min(distance, startDistance + segmentLength * 0.58)
+        var bearing = _activeVehicleCoordinate.azimuthTo(target)
         return [
             _activeVehicleCoordinate.atDistanceAndAzimuth(startDistance, bearing),
             _activeVehicleCoordinate.atDistanceAndAzimuth(endDistance, bearing)
@@ -356,7 +395,7 @@ FlightMap {
     }
 
     function _appendGoToTrackPoint(coordinate) {
-        if (!gotoProgressActive || !coordinate || !coordinate.isValid) {
+        if (!gotoProgressActive || gotoCancelled || !coordinate || !coordinate.isValid) {
             return
         }
         var track = gotoFlownTrack.slice(0)
@@ -368,7 +407,7 @@ FlightMap {
     }
 
     function _updateGoToTrackPoint(coordinate) {
-        if (!gotoProgressActive || !coordinate || !coordinate.isValid) {
+        if (!gotoProgressActive || gotoCancelled || !coordinate || !coordinate.isValid) {
             return
         }
         var track = gotoFlownTrack.slice(0)
@@ -628,7 +667,7 @@ FlightMap {
             return
         }
         _gotoCommandFailureDeferred = false
-        if (gotoProgressActive && gotoCommandState === "failed" && !gotoProgressTermination.length &&
+        if (gotoProgressActive && !gotoCancelled && gotoCommandState === "failed" && !gotoProgressTermination.length &&
                 _activeVehicle && !_activeVehicle.vehicleLinkManager.communicationLost) {
             showGotoRejectionBlocks([ gotoBlock("command-failed", gotoCommandFailure) ])
         }
@@ -899,7 +938,10 @@ FlightMap {
         gotoArrivedAt = 0
         gotoArrivalConfirmed = false
         gotoProgressTermination = ""
-        gotoTerminationTimer.stop()
+        gotoCancelled = false
+        gotoCancelSource = ""
+        gotoCancelMode = ""
+        gotoCancelCloseTimer.stop()
         gotoCommandState = ""
         gotoCommandFailure = ""
         gotoCommandTimer.stop()
@@ -945,7 +987,7 @@ FlightMap {
     // failureCode is Vehicle::MavCmdResultFailureCode_t: 1 = no response,
     // 2 = the previous GoTo command is still waiting for its response.
     function finishGotoCommand(accepted, ackResult, failureCode) {
-        if (!gotoProgressActive || gotoCommandState !== "pending") {
+        if (!gotoProgressActive || gotoCancelled || gotoCommandState !== "pending") {
             return
         }
         gotoCommandTimer.stop()
@@ -970,7 +1012,7 @@ FlightMap {
     // ending (RTL/Land from a failsafe or the operator, pilot takeover): a
     // resend would take the vehicle out of that mode.
     function resendGotoCommand() {
-        if (!gotoProgressActive || gotoCommandState !== "failed" || gotoProgressTermination.length ||
+        if (!gotoProgressActive || gotoCancelled || gotoCommandState !== "failed" || gotoProgressTermination.length ||
                 !_activeVehicle || !gotoProgressCoordinate.isValid) {
             return
         }
@@ -1002,6 +1044,65 @@ FlightMap {
         interval: 15000
         repeat: false
         onTriggered: _root.finishGotoCommand(false, 4 /* MAV_RESULT_FAILED */, 1 /* no response */)
+    }
+
+    // The toolbar flight mode menu calls this just before it changes the mode,
+    // so a cancelled GoTo can say the change came from the toolbar.
+    function noteToolbarFlightMode(mode) {
+        _gotoToolbarMode = mode
+        _gotoToolbarModeAt = Date.now()
+    }
+
+    function _gotoFlownMeters() {
+        var total = 0
+        for (var i = 1; i < gotoFlownTrack.length; i++) {
+            total += gotoFlownTrack[i - 1].distanceTo(gotoFlownTrack[i])
+        }
+        return total
+    }
+
+    // GoTo ended before arrival by a flight mode change or an RTL/Land command:
+    // freeze the result and show it as CANCELLED. After arrival nothing was
+    // cancelled, so the panel just closes as before.
+    function showGotoCancelled(source) {
+        if (!gotoProgressActive || gotoCancelled) {
+            return
+        }
+        if (gotoArrivalConfirmed) {
+            clearGotoProgress()
+            return
+        }
+        var mode = _activeVehicle ? _activeVehicle.flightMode : ""
+        if (!source.length && mode === _gotoToolbarMode && Date.now() - _gotoToolbarModeAt < 5000) {
+            source = "toolbar"
+        }
+        _gotoToolbarMode = ""
+        gotoCancelSource = source
+        gotoCancelMode = mode
+        gotoCancelFlownMeters = _gotoFlownMeters()
+        gotoCancelSeconds = gotoTripStartedAt > 0 ? Math.max(0, (Date.now() - gotoTripStartedAt) / 1000) : NaN
+        gotoCancelRemainingMeters = _activeVehicle && _activeVehicle.coordinate.isValid && gotoProgressCoordinate.isValid ?
+                    _activeVehicle.coordinate.distanceTo(gotoProgressCoordinate) : NaN
+        gotoProgressPaused = false
+        gotoCommandTimer.stop()
+        _gotoCommandFailureDeferred = false
+        gotoCommandFailureNoticeTimer.stop()
+        gotoLocationItem.hide()
+        gotoCancelled = true
+        gotoCancelCloseTimer.restart()
+    }
+
+    function closeGotoCancelled() {
+        if (gotoCancelled) {
+            clearGotoProgress()
+        }
+    }
+
+    Timer {
+        id: gotoCancelCloseTimer
+        interval: 5000
+        repeat: false
+        onTriggered: _root.closeGotoCancelled()
     }
 
     function beginGotoTermination(termination) {
@@ -1049,6 +1150,8 @@ FlightMap {
         gotoArrivalConfirmed = false
         gotoProgressPaused = false
         gotoProgressTermination = ""
+        gotoCancelled = false
+        gotoCancelCloseTimer.stop()
         gotoProgressActive = true
         beginGotoCommand()
         if (globals.guidedControllerFlyView) {
@@ -1068,21 +1171,11 @@ FlightMap {
         // when the operator returns from the camera view to the map.
     }
 
+    // An RTL/Land command from the GoTo flow: once the vehicle is in that mode,
+    // show the CANCELLED result.
     onGotoTerminationModeConfirmedChanged: {
         if (gotoTerminationModeConfirmed) {
-            gotoTerminationTimer.restart()
-        }
-    }
-
-    Timer {
-        id: gotoTerminationTimer
-        interval: 1500
-        repeat: false
-        onTriggered: {
-            if (gotoTerminationModeConfirmed) {
-                gotoLocationItem.hide()
-                clearGotoProgress()
-            }
+            showGotoCancelled("command")
         }
     }
 
@@ -1096,20 +1189,15 @@ FlightMap {
             _root.finishGotoCommand(accepted, ackResult, failureCode)
         }
         function onFlightModeChanged() {
-            if (!gotoProgressActive || gotoProgressTermination.length || !_activeVehicle) {
+            if (!gotoProgressActive || gotoCancelled || gotoProgressTermination.length || !_activeVehicle) {
                 return
             }
-            if (_activeVehicle.flightMode === _activeVehicle.rtlFlightMode ||
-                    _activeVehicle.flightMode === _activeVehicle.smartRTLFlightMode) {
-                beginGotoTermination("rtl")
-            } else if (_activeVehicle.flightMode === _activeVehicle.landFlightMode) {
-                beginGotoTermination("land")
-            } else if (_activeVehicle.flightMode === _activeVehicle.takeControlFlightMode) {
-                beginGotoTermination("takeControl")
-            } else if (_activeVehicle.flightMode !== _activeVehicle.gotoFlightMode &&
-                       _activeVehicle.flightMode !== _activeVehicle.pauseFlightMode) {
-                // A mode selected outside the GoTo flow supersedes this target.
-                clearGotoProgress()
+            // Any mode other than GoTo (Guided) or its pause, selected outside the
+            // GoTo flow (toolbar, RC switch, failsafe RTL/Land, pilot takeover),
+            // ends this GoTo: show the CANCELLED result.
+            if (_activeVehicle.flightMode !== _activeVehicle.gotoFlightMode &&
+                    _activeVehicle.flightMode !== _activeVehicle.pauseFlightMode) {
+                showGotoCancelled("")
             }
         }
     }
@@ -1371,6 +1459,8 @@ FlightMap {
             map:            _root
             size:           pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight * 3
             z:              QGroundControl.zOrderVehicles
+            showLinkLostState:  true
+            showLastKnownLabel: !pipMode
         }
     }
     // Add distance sensor view
@@ -1524,11 +1614,24 @@ FlightMap {
 
     // Actual track travelled after the GoTo was confirmed.
     MapPolyline {
-        visible: _root.gotoProgressActive && _root.gotoFlownTrack.length > 1
+        visible: _root.gotoProgressActive && _root.gotoFlownTrack.length > 1 && !_root.gotoCoordinatesWindowOpen
         z: QGroundControl.zOrderTrajectoryLines
         line.width: 3
         line.color: "#e64b4b"
         path: visible ? _root.gotoFlownTrack : []
+    }
+
+    // Route to the current target while a new one is being chosen: faded.
+    MapItemView {
+        model: _root.gotoCurrentDashCount
+        delegate: MapPolyline {
+            visible: _root.gotoRetargeting
+            z: QGroundControl.zOrderTrajectoryLines
+            opacity: 0.4
+            line.width: 2
+            line.color: "white"
+            path: _root.gotoCurrentDashPath(index)
+        }
     }
 
     // QtLocation 5.15 MapPolyline has no dash-style property. Draw short
@@ -1538,7 +1641,8 @@ FlightMap {
         delegate: MapPolyline {
             visible: _root.gotoRemainingRouteVisible
             z: QGroundControl.zOrderTrajectoryLines
-            line.width: 2
+            // A new target chosen during a GoTo stands out from the faded current route.
+            line.width: _root.gotoRetargeting ? 3 : 2
             // Red only for a blocked target being chosen, not for a running GoTo
             // whose banner is a link-loss notice.
             line.color: _root.gotoBlockActive && _root.gotoSelectionEnabled ? "#e64b4b" : "white"
@@ -1604,7 +1708,8 @@ FlightMap {
         sourceItem: MissionItemIndexLabel {
             checked: true
             index: -1
-            label: _root.gotoBlockActive ? qsTr("Blocked") : qsTr("Go here", "Go to location waypoint")
+            label: _root.gotoBlockActive ? qsTr("Blocked") :
+                   _root.gotoRetargeting ? qsTr("New target") : qsTr("Go here", "Go to location waypoint")
         }
     }
 
@@ -1629,14 +1734,19 @@ FlightMap {
     // GoTo Location visuals
     MapQuickItem {
         id:             gotoLocationItem
-        visible:        false
+        // Set by show()/hide(); hidden as well while the Go to coordinates window is open.
+        property bool shown: false
+        visible:        shown && !_root.gotoCoordinatesWindowOpen
+        // Faded while a new target is being chosen.
+        opacity:        _root.gotoRetargeting ? 0.5 : 1.0
         z:              QGroundControl.zOrderMapItems
         anchorPoint.x:  sourceItem.anchorPointX
         anchorPoint.y:  sourceItem.anchorPointY
         sourceItem: MissionItemIndexLabel {
             checked:    true
             index:      -1
-            label:      gotoLocationItem.arrived ? qsTr("Arrived") : qsTr("Go here", "Go to location waypoint")
+            label:      _root.gotoRetargeting ? qsTr("Current target") :
+                        gotoLocationItem.arrived ? qsTr("Arrived") : qsTr("Go here", "Go to location waypoint")
         }
 
         property bool arrived: false
@@ -1644,7 +1754,7 @@ FlightMap {
             target: QGroundControl.multiVehicleManager
             function onActiveVehicleChanged(activeVehicle) {
                 if (!activeVehicle) {
-                    gotoLocationItem.visible = false
+                    gotoLocationItem.shown = false
                 }
             }
         }
@@ -1652,7 +1762,7 @@ FlightMap {
         function show(coord) {
             gotoLocationItem.coordinate = coord
             gotoLocationItem.arrived = false
-            gotoLocationItem.visible = true
+            gotoLocationItem.shown = true
         }
 
         function setArrived() {
@@ -1660,7 +1770,7 @@ FlightMap {
         }
 
         function hide() {
-            gotoLocationItem.visible = false
+            gotoLocationItem.shown = false
         }
 
         function actionConfirmed() {

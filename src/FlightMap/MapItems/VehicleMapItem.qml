@@ -28,6 +28,10 @@ MapQuickItem {
     property double heading:        vehicle ? vehicle.heading.value : Number.NaN    ///< Vehicle heading, NAN for none
     property real   size:           ScreenTools.defaultFontPixelHeight * 3          /// Default size for icon, most usage overrides this
     property bool   alert:          false                                           /// Collision alert
+    /// Fly view: when the link to this vehicle is lost, the icon is drawn at 45 % opacity
+    /// with a "Last known" label, since it only shows the last received position.
+    property bool   showLinkLostState:  false
+    property bool   showLastKnownLabel: true
 
     anchorPoint.x:  vehicleItem.width  / 2
     anchorPoint.y:  vehicleItem.height / 2
@@ -37,6 +41,7 @@ MapQuickItem {
     property bool   _adsbVehicle:   vehicle ? false : true
     property var    _map:           map
     property bool   _multiVehicle:  QGroundControl.multiVehicleManager.vehicles.count > 1
+    property bool   _lastKnown:     showLinkLostState && !_adsbVehicle && !!vehicle && vehicle.vehicleLinkManager.communicationLost
 
     sourceItem: Item {
         id:         vehicleItem
@@ -130,10 +135,32 @@ MapQuickItem {
             width:              _root.size
             sourceSize.width:   _root.size
             fillMode:           Image.PreserveAspectFit
+            opacity:            _lastKnown ? 0.45 : 1.0
             transform: Rotation {
                 origin.x:       vehicleIcon.width  / 2
                 origin.y:       vehicleIcon.height / 2
                 angle:          isNaN(heading) ? 0 : heading
+            }
+        }
+
+        // "Last known" tag beside the icon while the link is lost (kept fully opaque).
+        Rectangle {
+            id:                     lastKnownTag
+            anchors.left:           vehicleIcon.right
+            anchors.leftMargin:     ScreenTools.defaultFontPixelWidth * 0.5
+            anchors.bottom:         vehicleIcon.verticalCenter
+            visible:                _lastKnown && showLastKnownLabel
+            width:                  lastKnownText.contentWidth + ScreenTools.defaultFontPixelWidth * 1.2
+            height:                 lastKnownText.contentHeight + ScreenTools.defaultFontPixelHeight * 0.3
+            radius:                 ScreenTools.defaultFontPixelHeight * 0.25
+            color:                  "white"
+
+            QGCLabel {
+                id:                 lastKnownText
+                anchors.centerIn:   parent
+                text:               qsTr("Last known")
+                color:              "black"
+                font.pointSize:     ScreenTools.smallFontPointSize
             }
         }
 

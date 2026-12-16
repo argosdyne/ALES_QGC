@@ -57,6 +57,11 @@ Item {
                             text: _modeDisplay(modelData)
                             Layout.fillWidth: true
                             onClicked: {
+                                // Lets a running GoTo say it was cancelled from the toolbar.
+                                var gotoMap = globals.guidedControllerFlyView ? globals.guidedControllerFlyView.gotoProgressMap : null
+                                if (gotoMap) {
+                                    gotoMap.noteToolbarFlightMode(modelData)
+                                }
                                 activeVehicle.flightMode = modelData
                                 mainWindow.hideIndicatorPopup()
                             }

@@ -48,6 +48,31 @@ Item {
     readonly property string commandState: mapControl ? mapControl.gotoCommandState : ""
     readonly property bool commandPending: commandState === "pending"
     readonly property bool commandFailed: commandState === "failed"
+    // GoTo ended before arrival by a flight mode change (toolbar, RC, failsafe)
+    // or an RTL/Land command: CANCELLED result, closed after 5 s or with ✕.
+    readonly property bool cancelled: mapControl && mapControl.gotoCancelled
+    readonly property string cancelMode: mapControl ? mapControl.gotoCancelMode : ""
+    readonly property string cancelSource: mapControl ? mapControl.gotoCancelSource : ""
+    readonly property bool cancelModeIsRtl: vehicle && (cancelMode === vehicle.rtlFlightMode || cancelMode === vehicle.smartRTLFlightMode)
+    readonly property bool cancelModeIsLand: vehicle && cancelMode === vehicle.landFlightMode
+    readonly property bool cancelModeHolds: ["Loiter", "PosHold", "Position Hold", "Position", "Brake", "Hold"].indexOf(cancelMode) >= 0
+    // Which message the toast above the panel shows. "accepted" and "arrived"
+    // are shown for 5 s, then hidden; the others stay while they apply.
+    readonly property string toastKind: cancelled ? "cancelled" : commandFailed ? "failed" :
+                                        commandPending ? "pending" : arrived ? "arrived" : "accepted"
+    property bool toastExpired: false
+    readonly property string cancelToastText: qsTr("GoTo cancelled – flight mode changed to %1").arg(cancelMode)
+    readonly property string cancelDetailText: {
+        var how = cancelSource === "toolbar" ? qsTr("The flight mode was changed to %1 from the toolbar.").arg(cancelMode) :
+                  cancelSource === "command" && cancelModeIsRtl ? qsTr("GoTo was ended by the Return command.") :
+                  cancelSource === "command" && cancelModeIsLand ? qsTr("GoTo was ended by the Land command.") :
+                  qsTr("The flight mode was changed to %1.").arg(cancelMode)
+        var what = cancelModeIsRtl ? qsTr("The vehicle returns to launch.") :
+                   cancelModeIsLand ? qsTr("The vehicle lands.") :
+                   cancelModeHolds ? qsTr("The vehicle holds position.") :
+                   qsTr("The vehicle flies in %1 mode.").arg(cancelMode)
+        return how + " " + what
+    }
     readonly property string status: termination === "rtl" ? qsTr("RTL command sent") :
                                      commandPending ? qsTr("Sending") :
                                      commandFailed ? qsTr("Not accepted") :
@@ -106,6 +131,24 @@ Item {
 
     onHoverCandidateChanged: _hoverCandidateSince = hoverCandidate ? Date.now() : 0
 
+    function restartToastTimeout() {
+        toastExpired = false
+        if (toastKind === "accepted" || toastKind === "arrived") {
+            toastTimeout.restart()
+        } else {
+            toastTimeout.stop()
+        }
+    }
+
+    onToastKindChanged: restartToastTimeout()
+
+    Timer {
+        id: toastTimeout
+        interval: 5000
+        repeat: false
+        onTriggered: root.toastExpired = true
+    }
+
     Timer {
         interval: 1000
         repeat: true
@@ -115,6 +158,7 @@ Item {
     }
 
     Component.onCompleted: {
+        restartToastTimeout()
         _hoverCandidateSince = hoverCandidate ? Date.now() : 0
         if (linkLost) {
             captureLastKnownTelemetry()
@@ -205,8 +249,9 @@ Item {
         anchors.right: parent.right
         height: toastSlot.height
         color: qgcPal.missionItemEditor
-        // The GoTo status message stays up for the whole GoTo; it is hidden only while the link is lost.
-        visible: !root.linkLost
+        // "GoTo command accepted" and the arrival message hide after 5 s; the
+        // other messages stay while they apply. Hidden while the link is lost.
+        visible: !root.linkLost && !root.toastExpired
         opacity: visible ? 1 : 0
 
         Behavior on opacity { NumberAnimation { duration: 180 } }
@@ -230,14 +275,16 @@ Item {
                     Layout.preferredHeight: width
                     Layout.alignment: Qt.AlignVCenter
                     radius: width / 2
-                    color: root.commandFailed ? qgcPal.colorRed :
+                    color: root.cancelled ? qgcPal.colorGrey :
+                           root.commandFailed ? qgcPal.colorRed :
                            root.commandPending ? qgcPal.colorGrey :
                            root.arrived ? qgcPal.colorGreen : qgcPal.colorBlue
                 }
                 // "GoTo command accepted" only once the vehicle ACKed it (G-04).
                 QGCLabel {
                     Layout.fillWidth: true
-                    text: root.commandFailed ? root.mapControl.gotoCommandFailure :
+                    text: root.cancelled ? root.cancelToastText :
+                          root.commandFailed ? root.mapControl.gotoCommandFailure :
                           root.commandPending ? qsTr("Sending GoTo command...") :
                           root.arrived ? qsTr("GoTo: arrived at target,\nhovering") : qsTr("GoTo command accepted")
                     color: qgcPal.primaryButtonText
@@ -250,7 +297,7 @@ Item {
             // override a failsafe.
             RowLayout {
                 Layout.fillWidth: true
-                visible: root.commandFailed && !root.terminating
+                visible: root.commandFailed && !root.terminating && !root.cancelled
                 spacing: root.margin
 
                 QGCButton {
@@ -272,8 +319,9 @@ Item {
         id: toastSlot
         anchors.left: parent.left
         anchors.right: parent.right
-        // At least three lines (kept while the toast is hidden for a lost link),
-        // taller when the Resend/Cancel row is shown.
+        // At least three lines, taller when the Resend/Cancel row is shown. The
+        // space is kept while the toast is hidden (timed out or link lost), so
+        // the panel below never moves.
         height: Math.max(ScreenTools.defaultFontPixelHeight * 3, toastContent.implicitHeight + root.margin * 2)
     }
 
@@ -283,6 +331,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         implicitHeight: (root.linkLost ? linkLostContent.implicitHeight :
+                         root.cancelled ? cancelledContent.implicitHeight :
                          root.arrived ? arrivedContent.implicitHeight : panelContent.implicitHeight) + root.margin * 2
         color: qgcPal.windowShadeDark
         radius: ScreenTools.defaultFontPixelWidth / 3
@@ -295,7 +344,7 @@ Item {
             anchors.top: parent.top
             anchors.margins: root.margin
             spacing: root.margin
-            visible: !root.arrived && !root.linkLost
+            visible: !root.arrived && !root.linkLost && !root.cancelled
 
             RowLayout {
                 Layout.fillWidth: true
@@ -420,7 +469,7 @@ Item {
             anchors.top: parent.top
             anchors.margins: root.margin
             spacing: root.margin
-            visible: root.arrived && !root.linkLost
+            visible: root.arrived && !root.linkLost && !root.cancelled
 
             RowLayout {
                 Layout.fillWidth: true
@@ -442,6 +491,22 @@ Item {
                         color: qgcPal.primaryButtonText
                         font.bold: true
                         font.pointSize: ScreenTools.smallFontPointSize
+                    }
+                }
+                // Close the arrival result (the vehicle keeps hovering at the target).
+                QGCColoredImage {
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight
+                    Layout.preferredHeight: ScreenTools.defaultFontPixelHeight
+                    Layout.leftMargin: root.margin / 2
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceSize.height: height
+                    source: "/res/XDelete.svg"
+                    fillMode: Image.PreserveAspectFit
+                    color: qgcPal.primaryButtonText
+
+                    QGCMouseArea {
+                        fillItem: parent
+                        onClicked: root.mapControl.clearGotoProgress()
                     }
                 }
             }
@@ -506,6 +571,124 @@ Item {
                     text: qsTr("Land")
                     onClicked: globals.guidedControllerFlyView.confirmAction(globals.guidedControllerFlyView.actionLand)
                 }
+            }
+        }
+
+        ColumnLayout {
+            id: cancelledContent
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: root.margin
+            spacing: root.margin
+            visible: root.cancelled && !root.linkLost
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: root.margin
+
+                QGCLabel {
+                    text: qsTr("GoTo")
+                    font.pointSize: ScreenTools.mediumFontPointSize
+                    color: qgcPal.primaryButtonText
+                }
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    Layout.preferredWidth: cancelledPill.implicitWidth + root.margin * 2
+                    Layout.preferredHeight: cancelledPill.implicitHeight + root.margin / 2
+                    radius: height / 2
+                    color: qgcPal.window
+                    border.color: qgcPal.buttonText
+                    border.width: 1
+                    QGCLabel {
+                        id: cancelledPill
+                        anchors.centerIn: parent
+                        text: qsTr("CANCELLED")
+                        color: qgcPal.primaryButtonText
+                        font.bold: true
+                        font.pointSize: ScreenTools.smallFontPointSize
+                    }
+                }
+                // Close now instead of waiting for the 5 s timeout. Same close
+                // icon as the guided action confirmation (no font glyph needed).
+                QGCColoredImage {
+                    Layout.preferredWidth: ScreenTools.defaultFontPixelHeight
+                    Layout.preferredHeight: ScreenTools.defaultFontPixelHeight
+                    Layout.alignment: Qt.AlignVCenter
+                    sourceSize.height: height
+                    source: "/res/XDelete.svg"
+                    fillMode: Image.PreserveAspectFit
+                    color: qgcPal.primaryButtonText
+
+                    QGCMouseArea {
+                        fillItem: parent
+                        onClicked: root.mapControl.closeGotoCancelled()
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: cancelledInfo.implicitHeight + root.margin * 2
+                color: qgcPal.windowShadeDark
+                border.color: qgcPal.colorBlue
+                border.width: 1
+                radius: ScreenTools.defaultFontPixelWidth / 3
+
+                ColumnLayout {
+                    id: cancelledInfo
+                    anchors.fill: parent
+                    anchors.margins: root.margin
+                    spacing: root.margin / 3
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: qsTr("GoTo cancelled")
+                        color: qgcPal.colorBlue
+                        font.bold: true
+                    }
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: root.cancelDetailText
+                        color: qgcPal.primaryButtonText
+                        wrapMode: Text.WordWrap
+                        font.pointSize: ScreenTools.smallFontPointSize
+                    }
+                }
+            }
+
+            QGCLabel {
+                text: qsTr("RESULT")
+                color: qgcPal.buttonText
+                opacity: 0.65
+                font.bold: true
+                font.pointSize: ScreenTools.smallFontPointSize
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: root.margin
+                rowSpacing: root.margin / 3
+                QGCLabel { Layout.fillWidth: true; text: qsTr("Flown"); color: qgcPal.buttonText; opacity: 0.65 }
+                QGCLabel {
+                    horizontalAlignment: Text.AlignRight
+                    text: root.mapControl ? root.displayDistance(root.mapControl.gotoCancelFlownMeters) + " · " +
+                                            root.displayEta(root.mapControl.gotoCancelSeconds) : "--"
+                    font.bold: true
+                }
+                QGCLabel { Layout.fillWidth: true; text: qsTr("Not reached"); color: qgcPal.buttonText; opacity: 0.65 }
+                QGCLabel {
+                    horizontalAlignment: Text.AlignRight
+                    text: root.mapControl ? root.displayDistance(root.mapControl.gotoCancelRemainingMeters) : "--"
+                    font.bold: true
+                }
+            }
+            QGCLabel {
+                Layout.fillWidth: true
+                text: qsTr("This panel closes automatically after 5 s.")
+                color: qgcPal.buttonText
+                opacity: 0.65
+                wrapMode: Text.WordWrap
+                font.pointSize: ScreenTools.smallFontPointSize
             }
         }
 
