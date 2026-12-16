@@ -3412,6 +3412,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>Intet svar på nødstoppet. Motorerne kører måske stadig — prøv igen.</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>Hold position</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>Hold position (pilot)</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>Brems</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>Hold højde</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>Stabilize</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>Acro</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>Sport</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>Drift</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>Guided</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Følg</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Cirkel</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>ZigZag</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>Returner hjem</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>Smart retur</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>Retur efter mission</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Land</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Lav fart · maks. 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

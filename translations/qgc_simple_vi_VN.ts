@@ -3411,6 +3411,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>Không có phản hồi cho lệnh dừng khẩn cấp. Động cơ có thể vẫn đang chạy — hãy thử lại.</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>Giữ vị trí</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>Giữ vị trí (phi công)</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>Phanh</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>Giữ độ cao</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>Stabilize</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>Acro</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>Thể thao</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>Trôi</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>Guided</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>Theo sau</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>Bay vòng</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>ZigZag</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>Quay về</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>Quay về thông minh</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>Quay về sau nhiệm vụ</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>Hạ cánh</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>Tốc độ thấp · tối đa 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>

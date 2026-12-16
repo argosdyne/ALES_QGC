@@ -3411,6 +3411,78 @@
         <source>No answer to the emergency stop. The motors may still run — try again.</source>
         <translation>緊急停槳沒有回應。馬達可能仍在運轉 — 請再試一次。</translation>
     </message>
+    <message>
+        <source>Position hold</source>
+        <translation>定點懸停</translation>
+    </message>
+    <message>
+        <source>Position hold (pilot)</source>
+        <translation>定點懸停（手動）</translation>
+    </message>
+    <message>
+        <source>Brake</source>
+        <translation>煞停</translation>
+    </message>
+    <message>
+        <source>Altitude hold</source>
+        <translation>定高</translation>
+    </message>
+    <message>
+        <source>Stabilize</source>
+        <translation>自穩</translation>
+    </message>
+    <message>
+        <source>Acro</source>
+        <translation>特技</translation>
+    </message>
+    <message>
+        <source>Sport</source>
+        <translation>運動</translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation>漂移</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>任務</translation>
+    </message>
+    <message>
+        <source>Guided</source>
+        <translation>導引</translation>
+    </message>
+    <message>
+        <source>Follow</source>
+        <translation>跟隨</translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation>繞圈</translation>
+    </message>
+    <message>
+        <source>ZigZag</source>
+        <translation>之字形</translation>
+    </message>
+    <message>
+        <source>Return home</source>
+        <translation>返航</translation>
+    </message>
+    <message>
+        <source>Smart return</source>
+        <translation>智慧返航</translation>
+    </message>
+    <message>
+        <source>Return after mission</source>
+        <translation>任務後返航</translation>
+    </message>
+    <message>
+        <source>Land</source>
+        <translation>降落</translation>
+    </message>
+    <message>
+        <source>Low speed · max 3 m/s</source>
+        <translation>低速 · 最高 3 m/s</translation>
+    </message>
 </context>
 <context>
     <name>SimpleWelcome</name>
