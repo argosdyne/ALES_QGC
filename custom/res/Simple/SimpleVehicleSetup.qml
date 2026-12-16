@@ -200,7 +200,7 @@ Rectangle {
                               s: qsTr("6 modes on channel %1 · %2 first").arg(sm.p("FLTMODE_CH") ? sm.p("FLTMODE_CH").rawValue : "—").arg(sm.en("FLTMODE1")) },
                             { key: "power",    st: sm.stateOf("APMPowerComponent"),
                               s: sm.en("BATT_MONITOR") + (sm.p("BATT_CAPACITY") ? " · " + sm.p("BATT_CAPACITY").rawValue + " mAh" : "")
-                                 + (sm.batt ? " · " + sm.batt.voltage.valueString + " V " + qsTr("now") : "") },
+                                 + (sm.batt && isFinite(Number(sm.batt.voltage.rawValue)) ? " · " + Number(sm.batt.voltage.rawValue).toFixed(1) + " V " + qsTr("now") : "") },
                             { key: "motors",   st: "optional", s: qsTr("Test each motor after a repair") },
                             { key: "safety",   st: sm.stateOf("APMSafetyComponent"),
                               s: qsTr("Low battery: %1 · Link lost: %2").arg(sm.en("BATT_FS_LOW_ACT")).arg(sm.en("FS_GCS_ENABLE")) },

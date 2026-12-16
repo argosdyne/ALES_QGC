@@ -189,7 +189,7 @@ Rectangle {
                 model: [
                     { key: "battery", icon: vs.tethered ? "tether" : "battery", level: vs.tethered ? vs.tetherLevel : vs.batteryLevel,
                       value: vs.tethered ? vs.tetherText : isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + "%",
-                      label: vs.tethered ? qsTr("Ground unit") : vs.batteryTime !== "" ? "≈ " + vs.batteryTime : qsTr("Battery") },
+                      label: vs.tethered ? qsTr("Ground unit") : vs.batteryLeftText !== "" ? vs.batteryLeftText : qsTr("Battery") },
                     { key: "gps", icon: "gps", level: vs.gpsLevel, value: vs.present ? String(vs.gpsCount) : "—",
                       label: vs.present ? vs.gpsQuality : qsTr("GPS") },
                     { key: "link", icon: "signal", level: vs.linkLevel, value: vs.linkText, label: qsTr("Link") },

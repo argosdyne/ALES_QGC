@@ -581,7 +581,7 @@ Item {
         readonly property var v: fly._veh
         readonly property var b: v && v.batteries.count > 0 ? v.batteries.get(0) : null
         // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
-        function num(x, d, unit) { var n = Number(x); return isFinite(n) ? n.toFixed(d) + unit : "—" }
+        function num(x, d, unit) { var n = Number(x); if (!isFinite(n)) return "—"; var t = n.toFixed(d); return (/^-0(\.0+)?$/.test(t) ? t.substring(1) : t) + unit }   // no "-0.0" (bug #41569)
         readonly property var items: !v ? [] : [
             { k: qsTr("V.SPEED"),     t: isFinite(Number(v.climbRate.value)) ? (Number(v.climbRate.value) >= 0 ? "+" : "") + num(v.climbRate.value, 1, " " + v.climbRate.units) : "—" },
             { k: qsTr("HEADING"),     t: num(v.heading.rawValue, 0, "°") },

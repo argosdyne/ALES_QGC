@@ -14,7 +14,14 @@ Rectangle {
     function _fact(f, digits) {
         if (!vehicle || !f) return { v: "—", u: "" }
         var raw = Number(f.value)
-        return { v: isNaN(raw) ? "—" : raw.toFixed(digits), u: f.units }
+        var t = isNaN(raw) ? "—" : raw.toFixed(digits)
+        if (/^-0(\.0+)?$/.test(t)) t = t.substring(1)      // no "-0.0 m" on the ground (bug #41569)
+        return { v: t, u: f.units }
+    }
+    // mm:ss under an hour, h:mm:ss from an hour (Figma "14:05", bug #41569)
+    function _flightTime() {
+        var ft = vehicle ? String(vehicle.getFact("flightTime").valueString) : "00:00:00"
+        return /^00:\d\d:\d\d$/.test(ft) ? ft.substring(3) : ft
     }
     // S11 tether profile: CABLE OUT and TENSION (SAFE-T alarm state; the station reports no tension value) instead of
     // DISTANCE and SPEED
@@ -26,12 +33,12 @@ Rectangle {
         { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(vehicle ? vehicle.altitudeRelative : null, 1) },
         { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: _tetherLive ? Number(tether.cableLength).toFixed(0) : "—", u: "m" } },
         { icon: "tether",  label: qsTr("TENSION"),     val: { v: tether.hasMonitoring && tether.alarmActive ? qsTr("Alarm") : !_tetherLive ? "—" : qsTr("Normal"), u: "" } },
-        { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: vehicle ? vehicle.getFact("flightTime").valueString : "00:00:00", u: "" } }
+        { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: _flightTime(), u: "" } }
     ] : [
         { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(vehicle ? vehicle.altitudeRelative : null, 1) },
         { icon: "home",    label: qsTr("DISTANCE"),    val: _fact(vehicle ? vehicle.distanceToHome : null, 0) },
         { icon: "speed",   label: qsTr("SPEED"),       val: _fact(vehicle ? vehicle.groundSpeed : null, 1) },
-        { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: vehicle ? vehicle.getFact("flightTime").valueString : "00:00:00", u: "" } }
+        { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: _flightTime(), u: "" } }
     ]
 
     width:  SimpleTheme.px(725)

@@ -23,8 +23,8 @@ SPanel {
     readonly property var _rows: {
         if (kind === "battery") return [
             [qsTr("Remaining"), isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + " %"],
-            [qsTr("Flight time left"), vs.batteryTime !== "" ? "≈ " + vs.batteryTime : "—"],
-            [qsTr("Voltage"), _b ? _b.voltage.valueString + " " + _b.voltage.units : "—"],
+            [qsTr("Flight time left"), vs.batteryLeftText !== "" ? vs.batteryLeftText : "—"],
+            [qsTr("Voltage"), _b && isFinite(Number(_b.voltage.rawValue)) ? Number(_b.voltage.rawValue).toFixed(1) + " V" : "—"],   // "23.0 V" (bug #41569)
             [qsTr("Warning / return home"), qsTr("30 % / 20 %")]]
         if (kind === "gps") return [
             [qsTr("Quality"), vs.gpsQuality],
@@ -37,7 +37,8 @@ SPanel {
             // S123: the loss the link warning uses
             [qsTr("Packet loss (last 5 s)"), vs.linkLossPct >= 0 ? Math.round(vs.linkLossPct) + " %" : "—",
              vs.linkLossPct >= 25 ? SimpleTheme.textDanger : vs.linkLossPct >= 10 ? SimpleTheme.warn : SimpleTheme.textPrimary],
-            [qsTr("Distance to drone"), vs.present ? vs.vehicle.distanceToGCS.valueString + " " + vs.vehicle.distanceToGCS.units : "—"],
+            // "—" while the tablet has no position (the fact shows "--.--", bug #41569)
+            [qsTr("Distance to drone"), vs.present && isFinite(Number(vs.vehicle.distanceToGCS.value)) ? Number(vs.vehicle.distanceToGCS.value).toFixed(0) + " " + vs.vehicle.distanceToGCS.units : "—"],
             // S27: MAVLink 2 signing state of this link (S66)
             [qsTr("Link protection"), _protText(), _protColor()],
             [qsTr("If the link is lost"), qsTr("Drone follows its failsafe (Settings › Safety)")]]

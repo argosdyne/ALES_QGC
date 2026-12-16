@@ -67,7 +67,7 @@ Rectangle {
             _mon && _st.alarmActive ? "danger" : !_confirmed ? "" : "ok"),
         row(qsTr("Ground power"), _st.noPower ? qsTr("Lost") : !_st.powerOn ? qsTr("Off") : !_confirmed ? _unconfirmedText : _noWatts ? qsTr("On · 0 W delivered") : qsTr("On"),
             _st.noPower || _noWatts ? "danger" : _st.powerOn && _confirmed ? "ok" : "warn"),
-        row(qsTr("Backup battery"), isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + " %" + (/[1-9]/.test(vs.batteryTime) ? " · ≈ " + vs.batteryTime : ""),
+        row(qsTr("Backup battery"), isNaN(vs.batteryPct) ? "—" : Math.round(vs.batteryPct) + " %" + (vs.batteryLeftText !== "" ? " · " + vs.batteryLeftText : ""),
             !isNaN(vs.batteryPct) && vs.batteryPct <= 15 ? "danger" : !isNaN(vs.batteryPct) && vs.batteryPct <= 30 ? "warn" : "ok"),
         row(qsTr("Power"), !_confirmed ? "—" : Math.round(_st.powerWatts).toString() + " W", ""),
         row(qsTr("Spool temperature"), !_confirmed ? "—" : Math.round(_st.spoolTemperature) + " °C", "")
