@@ -92,7 +92,15 @@ Item {
         }
         return null
     }
-    readonly property var holdFact: fact(selected, "Hold")
+    // The app translates the parameter labels ("Hold" = "대기" in Korean), so the wait row was hidden there (bug #41555).
+    // A waypoint (16) lists its parameters in order 1..7: param1 "Hold" (seconds) comes first when shown.
+    function _holdFact(item) {
+        var f = fact(item, "Hold")
+        if (f || !item || item.command !== 16 || !item.textFieldFacts || item.textFieldFacts.count < 1) return f
+        var first = item.textFieldFacts.get(0)
+        return first && /^s/i.test(String(first.units)) ? first : null
+    }
+    readonly property var holdFact: _holdFact(selected)
     readonly property var yawFact:  fact(selected, "Yaw")
     readonly property var speedSec: selected ? selected.speedSection : null
     readonly property var camSec:   selected ? selected.cameraSection : null
