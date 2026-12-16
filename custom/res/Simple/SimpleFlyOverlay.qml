@@ -104,6 +104,15 @@ Item {
         fly._map.center = fly._map.toCoordinate(Qt.point(fly._map.width / 2 + (p.x - tx), fly._map.height / 2 + (p.y - ty)), false)
     }
     property bool _waypointPausedTracking: false
+    // a pan restarts the map's 10 s recenter timer, which turns tracking back on: keep it off until the sheet closes
+    Connections {
+        target: fly._waypointPausedTracking ? fly._map : null
+        ignoreUnknownSignals: true
+        function on_DisableVehicleTrackingChanged() {
+            if (fly._waypointPausedTracking && fly.sheet === "waypoint" && !fly._map._disableVehicleTracking)
+                fly._map._disableVehicleTracking = true
+        }
+    }
     onSheetChanged: {
         if (sheet !== "waypoint" && _waypointPausedTracking) {
             _waypointPausedTracking = false
