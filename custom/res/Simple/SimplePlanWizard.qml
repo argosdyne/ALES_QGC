@@ -257,8 +257,14 @@ Item {
         else if (geoState !== "file") droneGeo = null
         geoSource = "file"
         _plan.loadFromFile(path)
-        _plan.fitViewportToItems()
         _routeToEditor()
+        _fitForPanel()
+    }
+    // corridor, structure and LiDAR plans have the settings panel on the right (620 px + margins): the plan is fitted
+    // into the map left of it (the default corridor ran under the panel, bug #41532)
+    function _fitForPanel() {
+        if (kind === "corridor" || kind === "structure" || kind === "lidar") planView.simpleFitItemsLeftOf(SimpleTheme.px(620 + 48))
+        else _plan.fitViewportToItems()
     }
     function _routeToEditor() {
         var k = MissionInfo.kindOf(_mission)
@@ -351,7 +357,7 @@ Item {
         cc.yellowScanOverlapFact.rawValue = 50
         ysCalc()
         setInitPaths(true)
-        _plan.fitViewportToItems()
+        _fitForPanel()
     }
     // choose the YellowScan "camera" (the classic turns it into Manual and remembers YellowScan in CameraCalc.isYSLidar)
     function _ysSelect(cc) {
@@ -496,7 +502,7 @@ Item {
             _keepAboveStructure()
         }
         _editScan()
-        _plan.fitViewportToItems()
+        _fitForPanel()
         step = "edit"
     }
     // S41: the take-off height and the way in / out of a structure scan (entranceAlt) are straight legs: keep them at
