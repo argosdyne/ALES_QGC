@@ -82,7 +82,20 @@ Item {
         if (fly._tetherMissionRefused()) return
         closeTapMenu()
         waypointSeq = seq
+        waypointCoord = fly._waypointCoordOf(seq)
         openSheet("waypoint")
+    }
+    // S122: the chosen waypoint is ringed on the map while the sheet is open (Figma S122; bug #41528). A copy, not the
+    // item's live coordinate
+    property var waypointCoord: QtPositioning.coordinate()
+    function _waypointCoordOf(seq) {
+        var vi = globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
+        for (var i = 0; vi && i < vi.count; i++) {
+            var it = vi.get(i)
+            if (it && it.sequenceNumber === seq && it.coordinate && it.coordinate.isValid)
+                return QtPositioning.coordinate(it.coordinate.latitude, it.coordinate.longitude)
+        }
+        return QtPositioning.coordinate()
     }
     onVideoMainChanged: if (videoMain) { closeTapMenu(); payloadsOpen = false }
 
@@ -1290,10 +1303,29 @@ Item {
             }
         }
     }
-    // S122 fly from a waypoint
+    // S122 fly from a waypoint: ring on the chosen waypoint (Figma S122; bug #41528)
+    Item {
+        id: wpRing
+        anchors.fill: parent
+        visible: fly.sheet === "waypoint" && !fly.videoMain && !!fly._map && fly.waypointCoord.isValid
+        readonly property point _p: {
+            if (!visible) return Qt.point(-1000, -1000)
+            var dep = fly._map.center.latitude + fly._map.center.longitude + fly._map.zoomLevel + fly._map.bearing + fly._map.width + fly._map.height
+            return fly._map.fromCoordinate(fly.waypointCoord, false)
+        }
+        Rectangle {
+            width: SimpleTheme.px(64); height: width; radius: width / 2
+            x: wpRing._p.x - width / 2; y: wpRing._p.y - height / 2
+            color: "transparent"
+            border.width: SimpleTheme.px(5); border.color: SimpleTheme.brandGreen
+        }
+    }
+    // the sheet sits under the mission card (Figma S122), not over the middle of the map where the waypoints are
     SimpleWaypointSheet {
+        id: waypointSheet
         visible: fly.sheet === "waypoint"
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: Math.max(topBar.height + SimpleTheme.px(16), Math.min(bannerCol.y + bannerCol.height + SimpleTheme.px(16), parent.height - height - SimpleTheme.px(16)))
         seq: fly.waypointSeq
         current: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.currentMissionIndex : -1
         items: globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController.visualItems : null
