@@ -25,7 +25,10 @@ public:
     Q_PROPERTY(QStringList sensorNames  READ sensorNames    NOTIFY sensorInfoChanged)
     Q_PROPERTY(QStringList sensorStatus READ sensorStatus   NOTIFY sensorInfoChanged)
 
-    void        update      (const mavlink_sys_status_t& sysStatus);
+    /// @param presentImpliesEnabledMask Sensor bits for which the firmware does not maintain the
+    ///     "enabled" bit. For these, a present sensor is displayed as enabled, so its status comes
+    ///     from the health bit (Normal/Error) and is never shown as "Disabled". Display only.
+    void        update      (const mavlink_sys_status_t& sysStatus, uint32_t presentImpliesEnabledMask = 0);
     QStringList sensorNames (void) const;
     QStringList sensorStatus(void) const;
 
