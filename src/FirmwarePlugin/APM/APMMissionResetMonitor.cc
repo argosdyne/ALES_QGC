@@ -422,6 +422,7 @@ void APMMissionResetMonitor::_presentEmptyStart(int count, int purpose)
     emit startFailureChanged();
 }
 
+// True when the drone is armed and in the mission flight mode (Auto), i.e. MISSION_START worked.
 bool APMMissionResetMonitor::_missionRunning() const
 {
     return _vehicle && _vehicle->armed() && _vehicle->flightMode() == _vehicle->missionFlightMode();
@@ -429,7 +430,7 @@ bool APMMissionResetMonitor::_missionRunning() const
 
 void APMMissionResetMonitor::_presentOtherStartFailure()
 {
-    // the count check after a missing / refused answer takes a few seconds: the drone may be flying the mission by now
+    // Bug #8501: the mission count check after a missing or refused answer takes a few seconds; the drone may be flying the mission by now.
     if (_missionRunning()) {
         _startFailureStatusText.clear();
         return;
