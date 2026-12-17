@@ -214,7 +214,7 @@ Item {
                                     QGCLabel { text: object.voltage.valueString + " " + object.voltage.units }
                                     QGCLabel { text: object.mahConsumed.valueString + " " + object.mahConsumed.units; visible: true }
                                     QGCLabel { text: object.temperature.valueString + " " + object.temperature.units; visible: true }
-                                    QGCLabel { text: object.cycleCount.valueString + " " + object.cycleCount.units; visible: true }
+                                    QGCLabel { text: object.cycleCount.valueString + " " + qsTr("cycles"); visible: true }
                                     QGCLabel { text: object.function.enumStringValue;     visible: true }
                                 }
                             }

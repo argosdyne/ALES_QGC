@@ -15,6 +15,7 @@
 #include <QFontDatabase>
 #include <QScreen>
 #include <QFontMetrics>
+#include <QRegularExpression>
 
 #include "SettingsManager.h"
 
@@ -46,6 +47,28 @@ ScreenToolsController::iOSDevice() const
     return QString(systemInfo.machine);
 #else
     return QString();
+#endif
+}
+
+bool
+ScreenToolsController::isEasyGripper() const
+{
+#if defined(Q_OS_ANDROID)
+    // EasyGripper: Build.MODEL = "Lahaina for arm64", Build.MANUFACTURER = "QUALCOMM" (Qualcomm BSP
+    // defaults, shared with other Lahaina reference builds) and Build.ID = "EG01.12.01-CE" (EasyGripper
+    // firmware build id, "EG<nn>..."). All three must match.
+    static const bool easyGripper = [] {
+        auto buildField = [](const char* name) {
+            return QAndroidJniObject::getStaticObjectField("android/os/Build", name, "Ljava/lang/String;").toString();
+        };
+        static const QRegularExpression easyGripperBuildId(QStringLiteral("^EG\\d{2}\\."));
+        return buildField("MODEL").compare(QStringLiteral("Lahaina for arm64"), Qt::CaseInsensitive) == 0 &&
+               buildField("MANUFACTURER").compare(QStringLiteral("QUALCOMM"), Qt::CaseInsensitive) == 0 &&
+               easyGripperBuildId.match(buildField("ID")).hasMatch();
+    }();
+    return easyGripper;
+#else
+    return false;
 #endif
 }
 

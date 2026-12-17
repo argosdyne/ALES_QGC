@@ -14826,12 +14826,14 @@ sudo apt-get 移除调制解调器管理器</translation>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation>按照图中所示将油门摇杆移动到最低位置。
+      <translation>按照图中所示将所有摇杆置于中间位置。
+将发射机上的所有微调重置回中。
 
 系统设计为在校准过程中不会解锁，但为了保证安全性，建议将所有电机断开。
 
@@ -14839,13 +14841,13 @@ Click Next to continue</source>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation>按照图中所示将油门摇杆移动到最低位置。
+      <translation>按照图中所示将所有摇杆置于中间位置。
 将发射机上的所有微调重置回中。
 
 确保断开所有的电机电源并卸下飞机上的所有螺旋桨。

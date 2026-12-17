@@ -31,6 +31,7 @@ Item {
     property var mapControl
     // Keep all system warnings visible below the persistent SAFE-T banner.
     property real tetherCriticalBannerOffset: 0
+    property real lidarPanelInset: 0                    // Width taken by the LiDAR panel at the right (panel is in FlyView, bug #28122)
 
     readonly property string noGPS:         qsTr("NO GPS")
     readonly property real   indicatorValueWidth:   ScreenTools.defaultFontPixelWidth * 7
@@ -247,15 +248,7 @@ Item {
             }
 
             QGCLabel {
-                id: dumyPrefix
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.leftMargin: ScreenTools.defaultFontPixelWidth
-                text: qsTr("CRITICAL:")
-                visible: false
-            }
-
-            QGCLabel {
+                id: systemMessagePrefix
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.leftMargin: ScreenTools.defaultFontPixelWidth
@@ -271,10 +264,10 @@ Item {
 
             TextEdit {
                 id:             systemMessageText
-                anchors.left:   parent.left
-                anchors.right:  parent.right
-                anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 3 + dumyPrefix.width
-                anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 2
+                anchors.left:   systemMessagePrefix.right
+                anchors.right:  systemMessageClose.left
+                anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 2
+                anchors.rightMargin: ScreenTools.defaultFontPixelWidth
                 anchors.verticalCenter: systemMessageArea.verticalCenter
                 readOnly:       true
                 textFormat:     TextEdit.RichText
@@ -677,21 +670,6 @@ Item {
 //    }
 
     //-----------------------------------------------------------
-    // YellowScan LiDAR panel (YS-03, right side). Opened by toolstrip [LiDAR] / toolbar LiDAR indicator.
-    Loader {
-        id:                 lidarPanelLoader
-        anchors.right:      parent.right
-        anchors.top:        parent.top
-        anchors.margins:    _toolsMargin
-        z:                  QGroundControl.zOrderWidgets + 1
-        active:             mainWindow.lidarPanelVisible &&
-                            (QGroundControl.corePlugin.settings ? QGroundControl.corePlugin.settings.ysEnable.rawValue : false)
-        source:             "qrc:/qml/LiDARPanel.qml"
-
-        onLoaded: item.maxHeight = Qt.binding(function() { return _flyViewOverlay.height - (_toolsMargin * 2) })
-    }
-
-    //-----------------------------------------------------------
     // YellowScan LiDAR status message (YS-05 ⑨): warnings and no response, from LiDARAlerts. Tap to close a warning.
     Rectangle {
         id:                     lidarBanner
@@ -700,7 +678,7 @@ Item {
         anchors.top:            parent.top
         anchors.topMargin:      (parentToolInsets ? parentToolInsets.topEdgeCenterInset : 0) + _toolsMargin
         width:                  Math.min(lidarBannerLabel.implicitWidth + lidarBannerDot.width + ScreenTools.defaultFontPixelWidth * 4,
-                                         parent.width - anchors.leftMargin - _toolsMargin - (lidarPanelLoader.item ? lidarPanelLoader.width + _toolsMargin : 0))
+                                         parent.width - anchors.leftMargin - _toolsMargin - _flyViewOverlay.lidarPanelInset)
         height:                 lidarBannerLabel.height + ScreenTools.defaultFontPixelHeight
         color:                  qgcPal.window
         border.color:           qgcPal.windowShade

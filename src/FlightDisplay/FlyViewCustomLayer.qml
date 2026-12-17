@@ -36,6 +36,7 @@ Item {
     property var totalToolInsets:   _toolInsets // These are the insets for your custom overlay additions
     property var mapControl
     property real tetherCriticalBannerOffset: 0
+    property real lidarPanelInset: 0
 
     // since this file is a placeholder for the custom layer in a standard build, we will just pass through the parent insets
     QGCToolInsets {

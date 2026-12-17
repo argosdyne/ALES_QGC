@@ -605,22 +605,34 @@ Item {
                     Row {
                         spacing:    ScreenTools.defaultFontPixelWidth
                         anchors.horizontalCenter: parent.horizontalCenter
+                        // Tuleap bug #22471: after Cancel / Resume Download both buttons are disabled for a moment, so
+                        // fast repeated taps cannot start and stop the download over and over.
+                        Timer {
+                            id:         downloadButtonLock
+                            interval:   1500
+                        }
                         QGCButton {
                             text:       qsTr("Resume Download")
                             visible:    offlineMapView._currentSelection && offlineMapView._currentSelection && !_defaultSet && (!offlineMapView._currentSelection.complete && !offlineMapView._currentSelection.downloading)
+                            enabled:    !downloadButtonLock.running
                             width:      ScreenTools.defaultFontPixelWidth * 16
                             onClicked: {
-                                if(offlineMapView._currentSelection)
+                                if(offlineMapView._currentSelection) {
+                                    downloadButtonLock.restart()
                                     offlineMapView._currentSelection.resumeDownloadTask()
+                                }
                             }
                         }
                         QGCButton {
                             text:       qsTr("Cancel Download")
                             visible:    offlineMapView._currentSelection && offlineMapView._currentSelection && !_defaultSet && (!offlineMapView._currentSelection.complete && offlineMapView._currentSelection.downloading)
+                            enabled:    !downloadButtonLock.running
                             width:      ScreenTools.defaultFontPixelWidth * 16
                             onClicked: {
-                                if(offlineMapView._currentSelection)
+                                if(offlineMapView._currentSelection) {
+                                    downloadButtonLock.restart()
                                     offlineMapView._currentSelection.cancelDownloadTask()
+                                }
                             }
                         }
                         QGCButton {

@@ -159,6 +159,8 @@ protected:
     void _forceRestartVideo         (unsigned id);
     void _startReceiver             (unsigned id);
     void _stopReceiver              (unsigned id);
+    void _restartAfterStop          (unsigned id, bool viaRestartVideo);
+    void _resetRestartBackoff       (unsigned id);
     void _restartFPV                ();
 
 protected:
@@ -186,5 +188,15 @@ protected:
     Vehicle*                _activeVehicle          = nullptr;
     bool                    _deferPrimaryStartUntilSinkReady = false;
     bool                    _restartPrimaryOnSinkReady = false;
+
+    // Back-off for restarts of the main (0) and thermal (1) receivers when the stream keeps
+    // failing without delivering a frame. Each failed restart retains native memory, so an
+    // immediate restart loop on a dead stream grows the heap without limit.
+    static constexpr int    kRestartBackoffReceivers = 2;
+    static constexpr int    kRestartBackoffMaxMs     = 20000;
+    int                     _restartAttempts[kRestartBackoffReceivers]      = { 0, 0 };
+    bool                    _frameSinceStart[kRestartBackoffReceivers]      = { false, false };
+    bool                    _restartViaRestartVideo[kRestartBackoffReceivers] = { false, false };
+    QTimer                  _restartBackoffTimer[kRestartBackoffReceivers];
 };
 #endif

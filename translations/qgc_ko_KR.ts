@@ -14906,12 +14906,14 @@ Click &apos;Ok&apos; to upload the Plan anyway.</translation>
     <name>RadioComponentController</name>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="118"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
 Click Next to continue</source>
-      <translation type="unfinished">Lower the Throttle stick all the way down as shown in diagram.
+      <translation type="unfinished">Center all sticks as shown in diagram.
+Reset all transmitter trims to center.
 
 It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.
 
@@ -14919,13 +14921,13 @@ Click Next to continue</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/RadioComponentController.cc" line="121"/>
-      <source>Lower the Throttle stick all the way down as shown in diagram.
+      <source>Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
 
 Click Next to continue</source>
-      <translation type="unfinished">Lower the Throttle stick all the way down as shown in diagram.
+      <translation type="unfinished">Center all sticks as shown in diagram.
 Reset all transmitter trims to center.
 
 Please ensure all motor power is disconnected AND all props are removed from the vehicle.
@@ -18167,6 +18169,12 @@ Confirm change?</translation>
   </context>
 <context>
   <name>ElistairStationManager</name>
+  <message><source>Power alarm</source><translation>전력 알람</translation></message>
+  <message><source>Length alarm</source><translation>길이 알람</translation></message>
+  <message><source>Spool temperature alarm</source><translation>스풀 온도 알람</translation></message>
+  <message><source>Cable integrity</source><translation>케이블 상태</translation></message>
+  <message><source>Winch alarm</source><translation>윈치 알람</translation></message>
+  <message><source>Alarm status unavailable</source><translation>알람 상태 확인 불가</translation></message>
   <message>
     <source>Vehicle association rejected: incident or vehicle changed, or links are unavailable. Check the tethered vehicle and try again.</source>
     <translation>기체 연결 확인 거부: 상황 또는 기체가 변경되었거나 통신을 사용할 수 없습니다. 테더에 연결된 기체를 확인하고 다시 시도하세요.</translation>
@@ -18391,8 +18399,8 @@ Confirm change?</translation>
     <translation>연결 중</translation>
   </message>
   <message>
-    <source>Cable speed %1 m/s - Spool %2 C</source>
-    <translation>케이블 속도 %1 m/s - 스풀 %2 C</translation>
+    <source>Cable speed %1 m/s - Spool %2 °C</source>
+    <translation>케이블 속도 %1 m/s - 스풀 %2 °C</translation>
   </message>
   <message>
     <source>Continue</source>

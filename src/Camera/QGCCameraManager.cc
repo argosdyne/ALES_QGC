@@ -48,7 +48,12 @@ static bool _populateCodevFallbackCameraInfo(int compID, const QByteArray& defin
     }
 
     const QByteArray vendor = QByteArrayLiteral("Codev");
-    const QByteArray modelName = QByteArrayLiteral("R3");
+    // The local proxy URL is always caminfo.xml; select the model using the
+    // same RTSP path that selects the upstream camera definition.
+    const QUrl videoUrl(qgcApp()->toolbox()->settingsManager()->videoSettings()->rtspUrl()->rawValue().toString());
+    const QString stream = videoUrl.path().section('/', -1);
+    const bool useRlr1 = !videoUrl.host().isEmpty() && stream.compare(QStringLiteral("eo"), Qt::CaseInsensitive) != 0;
+    const QByteArray modelName = useRlr1 ? QByteArrayLiteral("RLR1") : QByteArrayLiteral("R3");
 
     memset(&info, 0, sizeof(info));
     memcpy(info.vendor_name, vendor.constData(), qMin(static_cast<int>(sizeof(info.vendor_name)) - 1, vendor.size()));
@@ -744,20 +749,26 @@ QGCCameraManager::_handleCameraInfo(const mavlink_message_t& message, LinkInterf
                 << "firmwareVersion" << info.firmware_version
                 << "link" << link;
         QGCCameraControl* pCamera = nullptr;
-        const QString incomingVendor = QString(reinterpret_cast<const char*>(info.vendor_name));
-        const QString incomingModel  = QString(reinterpret_cast<const char*>(info.model_name));
+        // Fixed 32-byte fields, not necessarily NUL-terminated.
+        auto fixedString = [](const uint8_t* raw, size_t size) {
+            const char* s = reinterpret_cast<const char*>(raw);
+            return QString::fromUtf8(s, static_cast<int>(qstrnlen(s, size)));
+        };
+        const QString incomingVendor = fixedString(info.vendor_name, sizeof(info.vendor_name));
+        const QString incomingModel  = fixedString(info.model_name,  sizeof(info.model_name));
         if (QGCCameraControl* existingCamera = _findCamera(message.compid)) {
-
-            const bool sameCamera = !_cameraInfoRequest[sCompID]->fallbackCreated &&
-                                    existingCamera->vendor().compare(incomingVendor, Qt::CaseInsensitive) == 0 &&
-                                    existingCamera->modelName().compare(incomingModel, Qt::CaseInsensitive) == 0;
-            if (sameCamera) {
-                _cameraInfoRequest[sCompID]->infoReceived = true;
+            CameraStruct* pRequest = _cameraInfoRequest[sCompID];
+            // R3 re-broadcasts CAMERA_INFORMATION every 10 s: match it against the
+            // MAVLink-reported identity, not the XML-overwritten vendor()/modelName().
+            if (pRequest->isSameReported(incomingVendor, incomingModel)) {
+                pRequest->infoReceived = true;
                 return;
             }
             qCInfo(CameraManagerLog) << "[CameraManager]"
                     << "camera replaced on component, rebuilding"
                     << "compId" << message.compid
+                    << "previousReportedVendor" << pRequest->reportedVendor
+                    << "previousReportedModel" << pRequest->reportedModel
                     << "previousVendor" << existingCamera->vendor()
                     << "previousModel" << existingCamera->modelName()
                     << "incomingVendor" << incomingVendor
@@ -769,7 +780,7 @@ QGCCameraManager::_handleCameraInfo(const mavlink_message_t& message, LinkInterf
             return;
         }
         QString vendor = incomingVendor;
-        if (vendor.toUpper().compare("CODEV") == 0) {
+        if (vendor.toUpper().compare("CODEV") == 0 || vendor.toUpper().compare("NURLMCH") == 0) {
             qCInfo(CameraManagerLog) << "[CameraFlow]"
                     << "creating CodevCameraControl from CAMERA_INFORMATION"
                     << "compId" << message.compid;
@@ -785,6 +796,7 @@ QGCCameraManager::_handleCameraInfo(const mavlink_message_t& message, LinkInterf
             _cameraInfoRequest[sCompID]->infoReceived = true;
             _cameraInfoRequest[sCompID]->cameraCreated = true;
             _cameraInfoRequest[sCompID]->fallbackCreated = false;
+            _cameraInfoRequest[sCompID]->setReported(incomingVendor, incomingModel);
             _addCameraControlToLists(pCamera);
         } else {
             qCWarning(CameraManagerLog) << "[CameraManager]"
@@ -1117,6 +1129,7 @@ QGCCameraManager::_activeJoystickChanged(Joystick* joystick)
         disconnect(_activeJoystick, &Joystick::gimbalPitchStep,     this, &QGCCameraManager::_joystickGimbalPitchStep);
         disconnect(_activeJoystick, &Joystick::gimbalYawStep,       this, &QGCCameraManager::_joystickGimbalYawStep);
         disconnect(_activeJoystick, &Joystick::centerGimbal,        this, &QGCCameraManager::_joystickCenterGimbal);
+        disconnect(_activeJoystick, &Joystick::pointGimbalDown,     this, &QGCCameraManager::_joystickPointGimbalDown);
     }
     _activeJoystick = joystick;
     if(_activeJoystick) {
@@ -1131,6 +1144,7 @@ QGCCameraManager::_activeJoystickChanged(Joystick* joystick)
         connect(_activeJoystick, &Joystick::gimbalPitchStep,        this, &QGCCameraManager::_joystickGimbalPitchStep);
         connect(_activeJoystick, &Joystick::gimbalYawStep,          this, &QGCCameraManager::_joystickGimbalYawStep);
         connect(_activeJoystick, &Joystick::centerGimbal,           this, &QGCCameraManager::_joystickCenterGimbal);
+        connect(_activeJoystick, &Joystick::pointGimbalDown,        this, &QGCCameraManager::_joystickPointGimbalDown);
     }
 }
 
@@ -1220,10 +1234,37 @@ QGCCameraManager::_joystickCenterGimbal()
     }
 }
 
+// Gimbal straight down (EasyGripper C3 held 3 s, user 2026-12-04): same targets as the centre button.
+void
+QGCCameraManager::_joystickPointGimbalDown()
+{
+    _gimbalHoldPitchDir = 0;
+    _gimbalHoldYawDir   = 0;
+    _gimbalHoldTimer.stop();
+
+    if (CodevCameraControl* codev = _codevCameraInstance()) {
+        codev->joystickGimbalPointDown();
+        return;
+    }
+
+    if (GimbalController* gimbal = _vehicle ? _vehicle->gimbalController() : nullptr) {
+        if (gimbal->activeGimbal()) {
+            gimbal->sendPitchBodyYaw(-90.0f, 0.0f);
+        }
+    }
+}
+
 //-----------------------------------------------------------------------------
 void
 QGCCameraManager::_triggerCamera()
 {
+    // R3 / Codev (EasyGripper Picture key, 2026-12-07): same rule as the AVIATOR photo key. A camera in video mode is
+    // switched to photo mode (the camera panel follows) and then takes the photo; while it records, the key does
+    // nothing (the recording has to be stopped first).
+    if (CodevCameraControl* codev = _codevCameraInstance()) {
+        codev->buttonTakePhoto();
+        return;
+    }
     QGCCameraControl* pCamera = currentCameraInstance();
     if(pCamera) {
         pCamera->takePhoto();

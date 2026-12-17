@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QDateTime>
+#include <QTimeZone>
 #include <algorithm>
 #include <cmath>
 #include <algorithm>
@@ -108,6 +109,12 @@ static bool _isR3CameraModel(const QString& modelName)
             || modelName.contains(QStringLiteral("RHYTHM"), Qt::CaseInsensitive);
 }
 
+static bool _isSonyRlr1CameraModel(const QString& modelName)
+{
+    const QString model = modelName.trimmed();
+    return model.contains(QStringLiteral("LR1"), Qt::CaseInsensitive);
+}
+
 // Sony R1 / LR1 / IR1 (and similar) ride CodevCameraControl but have no optical zoom.
 // CAMERA_INFORMATION may still advertise HAS_BASIC_ZOOM; optimistic R3 zoom UI would
 // then raise displayZoomLevel with no real lens motion.
@@ -136,11 +143,11 @@ static constexpr uint16_t kRcZoomJoystickStepOffset = 75;
 static constexpr qint64 kZoomStepDebounceMs = 150;
 static constexpr int kHoldZoomStepIntervalMs = 150;
 static constexpr qint64 kZoomSettingsSyncSuppressMs = 800;
+static constexpr qint64 kZoomTargetProtectMs = 3000;
 static constexpr int kPostZoomSettingsSyncDelayMs = 1000;
 static constexpr int kZoomResetTravelTimeoutMs = 10000;
 static constexpr qint64 kFreshCameraReportMaxAgeMs = 5000;
 static constexpr int kMaxZoomStepsInFlight = 2;
-static constexpr int kMaxZoomCatchUpAttempts = 3;
 static constexpr int kZoomSettleResendDelayMs = 400;
 
 static bool _isStaleZoomDropToMin(float reported, float beforeRange)
@@ -436,9 +443,12 @@ void CodevCameraControl::_sendR3TimeZone()
     }
 
     mavlink_param_ext_set_t param{};
-    // R3 already converts SYSTEM_TIME to its local time. Keep this parameter at
-    // UTC to prevent the local offset from being applied a second time.
-    const QByteArray timeZone = QByteArrayLiteral("UTC");
+    // SYSTEM_TIME is a UTC Unix timestamp; R3 uses TIME_ZONE for display.
+    const QByteArray timeZone = QTimeZone::systemTimeZoneId();
+    if (timeZone.isEmpty() || timeZone.size() > MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN) {
+        qWarning() << "Cannot send R3 system time zone:" << timeZone;
+        return;
+    }
     memcpy(param.param_value,
            timeZone.constData(),
            static_cast<size_t>(qMin(timeZone.size(), MAVLINK_MSG_PARAM_EXT_SET_FIELD_PARAM_VALUE_LEN)));
@@ -567,7 +577,9 @@ void CodevCameraControl::_sendR3TimeSync()
 
     mavlink_system_time_t systemTime{};
     systemTime.time_unix_usec = static_cast<uint64_t>(QDateTime::currentMSecsSinceEpoch()) * 1000ULL;
-    systemTime.time_boot_ms = static_cast<uint32_t>(QGC::groundTimeMilliseconds() & 0xFFFFFFFF);
+    // This message uses the FC identity for R3 compatibility, but QGC does not
+    // know the FC's boot time. Do not advertise the Unix clock as its uptime.
+    systemTime.time_boot_ms = 0;
 
     mavlink_message_t timeMsg;
     mavlink_msg_system_time_encode_chan(kR3TimeSyncSourceSystem,
@@ -635,6 +647,35 @@ void CodevCameraControl::centerGimbal()
         0,0,0,0,0,0,1);
 }
 
+// Gimbal straight down (pitch -90, body yaw 0). Same command paths as centerGimbal: the ArduPilot gimbal manager for a
+// mount without a pan axis (#17595: no DO_MOUNT_CONTROL yaw that would turn the vehicle), else the gimbal component.
+void CodevCameraControl::pointGimbalDown()
+{
+    _logControlState("pointGimbalDown");
+    const uint32_t gimbalManagerFlags = GIMBAL_MANAGER_FLAGS_ROLL_LOCK
+        | GIMBAL_MANAGER_FLAGS_PITCH_LOCK
+        | GIMBAL_MANAGER_FLAGS_YAW_IN_VEHICLE_FRAME;
+
+    if (_sendGimbalManagerPitchYaw(-90.0f, 0.0f, gimbalManagerFlags, "pointGimbalDown")) {
+        return;
+    }
+
+    qCInfo(CodevCameraLog) << "[CameraFlow]"
+            << "pointGimbalDown"
+            << "using legacy mount control"
+            << "cameraCompId" << _compID
+            << "targetCompId" << MAV_COMP_ID_GIMBAL
+            << "command" << MAV_CMD_DO_MOUNT_CONTROL;
+    sendMavCommandWithTarget(
+        MAV_CMD_DO_MOUNT_CONTROL,           // Command id
+        MAV_COMP_ID_GIMBAL,                 // Target id
+        -90,                                // pitch (deg)
+        0,                                  // roll
+        0,                                  // yaw (body)
+        0, 0, 0,
+        MAV_MOUNT_MODE_MAVLINK_TARGETING);
+}
+
 void CodevCameraControl::resetGimbalAndZoom()
 {
     if (!_vehicle) {
@@ -672,6 +713,7 @@ void CodevCameraControl::_cancelZoomReset()
     }
     _zoomResetPending = false;
     _zoomResetAcked = false;
+    _zoomTargetProtectUntilMs = 0;
     _zoomResetTimeoutTimer.stop();
     _postZoomSettingsSyncTimer.stop();
     _zoomSettingsSyncSuppressUntilMs = 0;
@@ -1064,7 +1106,7 @@ bool CodevCameraControl::takePhoto()
                 0,                                                                          // Reserved (Set to 0)
                 static_cast<float>(_photoMode == PHOTO_CAPTURE_SINGLE ? 0 : _photoLapse),   // Duration between two consecutive pictures (in seconds--ignored if single image)
                 _photoMode == PHOTO_CAPTURE_SINGLE ? 1 : _photoLapseCount,                  // Number of images to capture total - 0 for unlimited capture
-                static_cast<float>(_photoIndex+1));
+                NAN);                                                                      // Codev requires NaN for capture param4
             _setPhotoStatus(PHOTO_CAPTURE_IN_PROGRESS);
             _captureInfoRetries = 0;
             //-- Capture local image as well
@@ -1252,6 +1294,7 @@ void CodevCameraControl::_schedulePostZoomSettingsSync()
 
 void CodevCameraControl::_adoptCameraReportedOptical(float reported, const char* reason)
 {
+    _zoomTargetProtectUntilMs = 0;
     const float before = _opticalRange;
     _setTrustedOpticalRange(reported);
     _lastAckedOpticalRange = _opticalRange;
@@ -1536,6 +1579,8 @@ void CodevCameraControl::_parametersReady()
     if(fact) {
         if (_isR3CameraModel(modelName())) {
             QTimer::singleShot(1000, this, &CodevCameraControl::_startR3TimeSync);
+        } else if (_isSonyRlr1CameraModel(modelName())) {
+            fact->forceSetRawValue(QVariant(QByteArrayLiteral("UTC")));
         } else {
             fact->forceSetRawValue(QVariant(QTimeZone::systemTimeZoneId()));
         }
@@ -1647,7 +1692,8 @@ void CodevCameraControl::_parametersReady()
         connect(fact, &Fact::rawValueChanged, this, &CodevCameraControl::_paramSlefChanged);
     }
 
-    for (const QString& factName : activeSettings()) {
+    // Dynamic plugin choices are populated after the definition is loaded.
+    for (const QString& factName : _settings) {
         _localizeFactMetaData(getFact(factName));
     }
     // Translate option range lists and original option names so dynamic enum updates stay localized.
@@ -1768,6 +1814,7 @@ void CodevCameraControl::_onZoomRangeFailed(float value)
                            << "failed" << value
                            << "confirmed" << _opticalRange
                            << "commandedBefore" << _commandedRange;
+    _zoomTargetProtectUntilMs = 0;
     _commandedRange = _opticalRange;
     _schedulePostZoomSettingsSync();
 }
@@ -1775,6 +1822,10 @@ void CodevCameraControl::_onZoomRangeFailed(float value)
 void CodevCameraControl::_queueZoomRange(float value, const char* sourceTag)
 {
     _lastZoomCommandMs = QDateTime::currentMSecsSinceEpoch();
+    // Automatic settle resends must not extend ownership of the zoom target.
+    if (qstrcmp(sourceTag, "settle") != 0) {
+        _zoomTargetProtectUntilMs = _lastZoomCommandMs + kZoomTargetProtectMs;
+    }
     _pendingDownwardReport = -1;
 
     for (int i = 1; i < _mavCommandQueue.count(); ++i) {
@@ -1796,6 +1847,9 @@ void CodevCameraControl::_rebaseOnFreshCameraReport(const char* sourceTag)
         return;
     }
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (nowMs < _zoomTargetProtectUntilMs) {
+        return;
+    }
     if (nowMs - _lastCameraReportMs > kFreshCameraReportMaxAgeMs) {
         return;
     }
@@ -1852,7 +1906,24 @@ void CodevCameraControl::_localizeFactMetaData(Fact* fact)
 
     const QStringList enumStrings = meta->enumStrings();
     if (!enumStrings.isEmpty()) {
-        meta->setEnumInfo(_translateCameraSettingList(enumStrings), meta->enumValues());
+        fact->setEnumInfo(_translateCameraSettingList(enumStrings), meta->enumValues());
+    }
+}
+
+void CodevCameraControl::_cameraDefinitionLoaded()
+{
+    // Fact descriptions are constant in QML, so translate before publishing
+    // activeSettings. Otherwise an already-open dialog keeps its first text.
+    for (const QString& factName : _settings) {
+        _localizeFactMetaData(getFact(factName));
+    }
+    for (auto it = _originalOptNames.begin(); it != _originalOptNames.end(); ++it) {
+        it.value() = _translateCameraSettingList(it.value());
+    }
+    for (QGCCameraOptionRange* range : _optionRanges) {
+        if (range) {
+            range->optNames = _translateCameraSettingList(range->optNames);
+        }
     }
 }
 
@@ -2021,12 +2092,26 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
 {
     mavlink_camera_tracking_image_status_t tracking_image_status;
     memcpy(&tracking_image_status, tis, sizeof(tracking_image_status));
+    // Codev firmware reports mode 3 with rectangle coordinates. Normalize it
+    // before both the Codev coordinate handling and the base-class overlay.
+    if (tracking_image_status.tracking_mode == 3) {
+        tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
+    }
     // qInfo() << "Tracking image status:"
     //         << "status" << tracking_image_status.tracking_status
     //         << "mode" << tracking_image_status.tracking_mode
     //         << "point" << tracking_image_status.point_x << tracking_image_status.point_y
     //         << "rect" << tracking_image_status.rec_top_x << tracking_image_status.rec_top_y
     //         << tracking_image_status.rec_bottom_x << tracking_image_status.rec_bottom_y;
+
+    // Newer R3 firmware (V3.0.4) reports a rectangle with mode 3 or another
+    // non-2 mode; normalize up front so zoom compensation and the base-class
+    // rectangle drawing apply. NaN fails the comparisons, so no isfinite needed.
+    if (tracking_image_status.tracking_mode == 3 ||
+        (tracking_image_status.rec_bottom_x > tracking_image_status.rec_top_x &&
+         tracking_image_status.rec_bottom_y > tracking_image_status.rec_top_y)) {
+        tracking_image_status.tracking_mode = CAMERA_TRACKING_MODE_RECTANGLE;
+    }
 
     const bool wasTrackingActive = (_trackingImageStatus.tracking_status == CAMERA_TRACKING_STATUS_FLAGS_ACTIVE);
     bool changed = false;
@@ -2049,7 +2134,7 @@ void CodevCameraControl::handleTrackingImageStatus(const mavlink_camera_tracking
             changed = true;
         }
     } else if(tracking_image_status.tracking_status == 1) {
-        if(_trackingImageStatus.tracking_mode == 2) {
+        if(tracking_image_status.tracking_mode == CAMERA_TRACKING_MODE_RECTANGLE) {
             float offset_x = 0.0f;
             float offset_y = 0.0f;
             if(_dZoomFact) {
@@ -2201,15 +2286,24 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
     qreal f = static_cast<qreal>(settings.focusLevel);
     if (std::isfinite(z)) {
         const float reported = _snapOpticalZoomLevel(static_cast<float>(z), _maxOpticalX);
+        if (_pendingDownwardReport != qRound(reported)) {
+            _pendingDownwardReport = -1;
+        }
         _lastCameraReportedOptical = reported;
         const float trustedRange = _opticalRange;
         const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
         _lastCameraReportMs = nowMs;
         const bool suppressSync = _zoomSettingsSyncSuppressUntilMs > 0
                                   && nowMs < _zoomSettingsSyncSuppressUntilMs;
+        if (!_hasPendingZoomCommand() && qAbs(reported - _commandedRange) <= 0.1f) {
+            _zoomTargetProtectUntilMs = 0;
+        }
 
         if (_handleZoomResetReport(reported)) {
             // Reset owns zoom synchronization until the lens reaches 1x.
+        } else if (nowMs < _zoomTargetProtectUntilMs) {
+            // ACK accepts a target, not lens completion. Only poll; never fight Argos.
+            _schedulePostZoomSettingsSync();
         } else if (!_opticalRangeBootstrapped) {
             _setTrustedOpticalRange(reported);
             _lastAckedOpticalRange = _opticalRange;
@@ -2222,7 +2316,8 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
             qCDebug(CodevCameraLog) << "handleSettings bootstrap optical range"
                                     << "reported" << reported;
         } else if (!suppressSync) {
-            if (_isStaleZoomDropToMin(reported, trustedRange)) {
+            if (_isStaleZoomDropToMin(reported, trustedRange)
+                    && (_isZoomHoldActive() || _hasPendingZoomCommand())) {
                 qCDebug(CodevCameraLog) << "handleSettings ignore stale drop to min"
                                         << "reported" << reported
                                         << "trustedRange" << trustedRange;
@@ -2231,33 +2326,16 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
                                         << "reported" << reported
                                         << "trustedRange" << trustedRange;
             } else if (!_isZoomHoldActive() && !_hasPendingZoomCommand()) {
-                const int reportedStep = qRound(reported);
-                const int confirmedStep = qRound(trustedRange);
-                if (reportedStep >= confirmedStep) {
+                // Idle reports may come from another controller, such as Argos.
+                if (_isStaleZoomDropToMin(reported, trustedRange)
+                        && _pendingDownwardReport != qRound(reported)) {
+                    // Confirm a suspicious drop by reading again, never by zooming back.
+                    _pendingDownwardReport = qRound(reported);
+                    _schedulePostZoomSettingsSync();
+                } else {
                     _pendingDownwardReport = -1;
                     _zoomCatchUpAttempts = 0;
                     _adoptCameraReportedOptical(reported, "idle");
-                } else if (_zoomCatchUpAttempts < kMaxZoomCatchUpAttempts) {
-                    ++_zoomCatchUpAttempts;
-                    _pendingDownwardReport = -1;
-                    qCInfo(CodevCameraLog) << "handleSettings lens short of confirmed, catch-up"
-                                           << "reported" << reported
-                                           << "confirmed" << trustedRange
-                                           << "attempt" << _zoomCatchUpAttempts;
-                    _commandedRange = _opticalRange;
-                    _zoomSettingsSyncSuppressUntilMs = nowMs + kZoomSettingsSyncSuppressMs;
-                    _queueZoomRange(_opticalRange, "catchUp");
-                    _schedulePostZoomSettingsSync();
-                } else if (_pendingDownwardReport == reportedStep) {
-                    _pendingDownwardReport = -1;
-                    _zoomCatchUpAttempts = 0;
-                    _adoptCameraReportedOptical(reported, "idle-stable");
-                } else {
-                    qCInfo(CodevCameraLog) << "handleSettings camera below confirmed after catch-up, re-check"
-                                           << "reported" << reported
-                                           << "confirmed" << trustedRange;
-                    _pendingDownwardReport = reportedStep;
-                    _schedulePostZoomSettingsSync();
                 }
             } else if (reported > trustedRange + 0.01f) {
                 _reconcileCameraAheadReport();
@@ -2531,6 +2609,18 @@ void CodevCameraControl::joystickGimbalCenter()
     QTimer::singleShot(150, this, [this]() {
         _sendJoystickRcChannels(kRcGimbalCenter, kRcGimbalCenter, _joystickRcZoomPwm, kRcGimbalCenter);
     });
+}
+
+void CodevCameraControl::joystickGimbalPointDown()
+{
+    // End a gimbal slew from the hold buttons first (keep a zoom in progress), then send the angle. No RC override
+    // is sent when nothing was slewing (RC overrides can mask the radio failsafe on the company firmware).
+    if (_joystickRcPitchPwm != kRcGimbalCenter || _joystickRcYawPwm != kRcGimbalCenter) {
+        _joystickRcPitchPwm = kRcGimbalCenter;
+        _joystickRcYawPwm = kRcGimbalCenter;
+        _updateJoystickRcStream();
+    }
+    pointGimbalDown();
 }
 
 bool CodevCameraControl::_joystickRcActive() const

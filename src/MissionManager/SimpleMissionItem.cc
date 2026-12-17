@@ -49,7 +49,8 @@ static const struct EnumInfo_s _rgMavFrameInfo[] = {
 { "MAV_FRAME_BODY_NED",                 MAV_FRAME_BODY_NED },
 { "MAV_FRAME_BODY_OFFSET_NED",          MAV_FRAME_BODY_OFFSET_NED },
 { "MAV_FRAME_GLOBAL_TERRAIN_ALT",       MAV_FRAME_GLOBAL_TERRAIN_ALT },
-{ "MAV_FRAME_GLOBAL_TERRAIN_ALT_INT",   MAV_FRAME_GLOBAL_TERRAIN_ALT_INT },
+// MAV_FRAME_GLOBAL_TERRAIN_ALT_INT is left out (Tuleap bug #24154): it is the same frame as TERRAIN_ALT, and items
+// read from the vehicle are changed to TERRAIN_ALT (PlanManager).
 };
 
 SimpleMissionItem::SimpleMissionItem(PlanMasterController* masterController, bool flyView, bool forLoad)
@@ -224,7 +225,7 @@ void SimpleMissionItem::_setupMetaData(void)
 
     if (!_altitudeMetaData) {
         _altitudeMetaData = new FactMetaData(FactMetaData::valueTypeDouble);
-        _altitudeMetaData->setRawUnits("m");
+        _altitudeMetaData->setRawUnits("vertical m");
         _altitudeMetaData->setRawIncrement(1);
         _altitudeMetaData->setDecimalPlaces(2);
 

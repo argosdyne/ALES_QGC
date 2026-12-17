@@ -17,9 +17,14 @@ SysStatusSensorInfo::SysStatusSensorInfo(QObject* parent)
 
 }
 
-void SysStatusSensorInfo::update(const mavlink_sys_status_t& sysStatus)
+void SysStatusSensorInfo::update(const mavlink_sys_status_t& sysStatus, uint32_t presentImpliesEnabledMask)
 {
     bool dirty = false;
+
+    // Bits in presentImpliesEnabledMask are treated as enabled whenever they are present. Sensors
+    // which are not present are unaffected (they are removed from the list below as before).
+    const uint32_t enabledBits = sysStatus.onboard_control_sensors_enabled |
+                                 (sysStatus.onboard_control_sensors_present & presentImpliesEnabledMask);
 
     // Walk the bits
     for (int bitPosition=0; bitPosition<32; bitPosition++) {
@@ -28,7 +33,7 @@ void SysStatusSensorInfo::update(const mavlink_sys_status_t& sysStatus)
             if (_sensorInfoMap.contains(sensorBitMask)) {
                 SensorInfo_t& sensorInfo = _sensorInfoMap[sensorBitMask];
 
-                bool newEnabled = sysStatus.onboard_control_sensors_enabled & sensorBitMask;
+                bool newEnabled = enabledBits & sensorBitMask;
                 if (sensorInfo.enabled != newEnabled) {
                     dirty = true;
                     sensorInfo.enabled = newEnabled;
@@ -41,7 +46,7 @@ void SysStatusSensorInfo::update(const mavlink_sys_status_t& sysStatus)
                 }
             } else {
                 dirty = true;
-                SensorInfo_t sensorInfo = { !!(sysStatus.onboard_control_sensors_enabled & sensorBitMask), !!(sysStatus.onboard_control_sensors_health & sensorBitMask) };
+                SensorInfo_t sensorInfo = { !!(enabledBits & sensorBitMask), !!(sysStatus.onboard_control_sensors_health & sensorBitMask) };
                 _sensorInfoMap[sensorBitMask] = sensorInfo;
             }
         } else {

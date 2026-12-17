@@ -167,6 +167,13 @@ void MissionItem::save(QJsonObject& json) const
     json[_jsonParamsKey] = rgParams;
 }
 
+// TERRAIN_ALT_INT is not in the frame list (Tuleap bug #24154): a file that has it loads as TERRAIN_ALT, as items read
+// from the vehicle do (PlanManager).
+static MAV_FRAME _loadedFrame(int frame)
+{
+    return frame == MAV_FRAME_GLOBAL_TERRAIN_ALT_INT ? MAV_FRAME_GLOBAL_TERRAIN_ALT : static_cast<MAV_FRAME>(frame);
+}
+
 bool MissionItem::load(QTextStream &loadStream)
 {
     const QStringList &wpParams = loadStream.readLine().split("\t");
@@ -174,7 +181,7 @@ bool MissionItem::load(QTextStream &loadStream)
         setCommand((MAV_CMD)wpParams[3].toInt());   // Has to be first since it triggers defaults to be set, which are then override by below set calls
         setSequenceNumber(wpParams[0].toInt());
         setIsCurrentItem(wpParams[1].toInt() == 1 ? true : false);
-        setFrame((MAV_FRAME)wpParams[2].toInt());
+        setFrame(_loadedFrame(wpParams[2].toInt()));
         setParam1(wpParams[4].toDouble());
         setParam2(wpParams[5].toDouble());
         setParam3(wpParams[6].toDouble());
@@ -301,7 +308,7 @@ bool MissionItem::load(const QJsonObject& json, int sequenceNumber, QString& err
 
     // Make sure to set these first since they can signal other changes
     setCommand((MAV_CMD)convertedJson[_jsonCommandKey].toInt());
-    setFrame((MAV_FRAME)convertedJson[_jsonFrameKey].toInt());
+    setFrame(_loadedFrame(convertedJson[_jsonFrameKey].toInt()));
 
     _doJumpId = -1;
     if (convertedJson.contains(_jsonDoJumpIdKey)) {

@@ -135,7 +135,8 @@ static QString _cameraDefinitionFileNameFromUrl(const QString& url)
 static QString _cameraDefinitionCacheFileName(const QString& url, const QString& vendor, const QString& modelName, int version)
 {
     const QString urlFileName = _cameraDefinitionFileNameFromUrl(url);
-    const bool isCodevCamera = vendor.compare(QStringLiteral("Codev"), Qt::CaseInsensitive) == 0;
+    const bool isCodevCamera = vendor.compare(QStringLiteral("Codev"), Qt::CaseInsensitive) == 0 ||
+                              vendor.compare(QStringLiteral("NURLMCH"), Qt::CaseInsensitive) == 0;
     if (!urlFileName.isEmpty() && (!isCodevCamera || urlFileName.compare(QStringLiteral("caminfo.xml"), Qt::CaseInsensitive) != 0)) {
         return urlFileName;
     }
@@ -273,7 +274,8 @@ QGCCameraControl::QGCCameraControl(const mavlink_camera_information_t *info, Veh
                           _cameraDefinitionCacheFileName(definitionUri, _vendor, _modelName, ver));
     if(info->cam_definition_uri[0] != 0) {
 
-        const bool deferForStreamUri = _vendor.compare(QStringLiteral("Codev"), Qt::CaseInsensitive) == 0 &&
+        const bool deferForStreamUri = (_vendor.compare(QStringLiteral("Codev"), Qt::CaseInsensitive) == 0 ||
+                                        _vendor.compare(QStringLiteral("NURLMCH"), Qt::CaseInsensitive) == 0) &&
                                        QUrl(definitionUri).host() == QStringLiteral("127.0.0.1");
         if (deferForStreamUri) {
             _deferredDefinitionUri = definitionUri;
@@ -1508,6 +1510,8 @@ QGCCameraControl::_loadSettings(const QDomNodeList nodeList)
     if(_nameToFactMetaDataMap.size() > 0) {
         _addFactGroup(this, "camera");
         _processRanges();
+        // Allow camera-specific metadata to be prepared before QML sees the settings.
+        _cameraDefinitionLoaded();
         _activeSettings = _settings;
         qCDebug(CameraControlLog) << "[CameraControl]"
                 << "Camera definition loaded for compId" << _compID
@@ -1533,7 +1537,7 @@ QGCCameraControl::_handleLocalization(QByteArray& bytes)
         return false;
     }
     //-- Find out where we are
-    QLocale locale = QLocale::system();
+    QLocale locale = qgcApp()->getCurrentLanguage();
 #if defined (Q_OS_MAC)
     locale = QLocale(locale.name());
 #endif
@@ -1575,7 +1579,7 @@ QGCCameraControl::_handleLocalization(QByteArray& bytes)
         }
     }
     //-- Could not find a language to use
-    qCWarning(CameraControlLog) <<  "No match for" << QLocale::system().name() << "in camera definition file";
+    qCWarning(CameraControlLog) <<  "No match for" << locale.name() << "in camera definition file";
     //-- Just use default, en_US
     return true;
 }
@@ -2187,7 +2191,8 @@ void QGCCameraControl::_checkRtspChangeAndInvalidateCache(const QString& streamU
         return;
     }
 
-    if (_vendor.compare(QStringLiteral("Codev"), Qt::CaseInsensitive) == 0) {
+    if (_vendor.compare(QStringLiteral("Codev"), Qt::CaseInsensitive) == 0 ||
+        _vendor.compare(QStringLiteral("NURLMCH"), Qt::CaseInsensitive) == 0) {
         const QString codevFileName = _codevCameraDefinitionFileNameFromRtsp(streamUri);
         if (codevFileName.isEmpty()) {
             return;

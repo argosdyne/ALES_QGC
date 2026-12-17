@@ -2,7 +2,7 @@
  *
  * YS-03 Fly View toolbar LiDAR indicator (UI Y-01 ①)
  * Line 1: state (READY / CHECK / REC mm:ss / NO LINK ...), line 2: USB.
- * Tap opens the LiDAR panel. State comes from YSManager only.
+ * Tap opens the LiDAR panel, tap again closes it. State comes from YSManager only.
  *
  ****************************************************************************/
 
@@ -138,6 +138,8 @@ Item {
 
     MouseArea {
         anchors.fill:   parent
-        onClicked:      mainWindow.lidarPanelVisible = true
+        // Tuleap bug #28122: toggle, as the toolstrip [LiDAR] button does. With the camera video as main view
+        // the toolstrip is hidden, so this is the only way there to close the panel and get the camera controls back.
+        onClicked:      mainWindow.lidarPanelVisible = !mainWindow.lidarPanelVisible
     }
 }

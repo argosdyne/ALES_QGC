@@ -44,6 +44,7 @@
 #include "ADSBVehicleManager.h"
 #include "QGCCameraManager.h"
 #include "QGCCameraControl.h"
+#include "CodevCameraControl.h"
 #include "VideoReceiver.h"
 #include "VideoManager.h"
 #include "VideoSettings.h"
@@ -1799,7 +1800,17 @@ void Vehicle::_handleSysStatus(mavlink_message_t& message)
     mavlink_sys_status_t sysStatus;
     mavlink_msg_sys_status_decode(&message, &sysStatus);
 
-    _sysStatusSensorInfo.update(sysStatus);
+    // PX4 sets the GPS bit in onboard_control_sensors_present and reports GPS state through
+    // onboard_control_sensors_health, but leaves the GPS bit clear in onboard_control_sensors_enabled
+    // even while it is flying on a valid GPS fix. Displayed as-is, the Sensor Status popup shows
+    // "GPS: Disabled" on a working receiver (observed on PX4 SITL: present=0x9028802C,
+    // enabled=0x9028800C, health=0x802E802F, single sender compid 1).
+    // So for PX4 only, and for the GPS bit only, the popup derives GPS status from present + health:
+    // "Normal" with a healthy GPS, "Error" when PX4 clears the health bit.
+    // This is intentionally limited to the popup display. The raw enabled bits used below for
+    // readiness, allSensorsHealthy and sensorsUnhealthyBits are left exactly as the vehicle sent them.
+    const uint32_t presentImpliesEnabledMask = px4Firmware() ? static_cast<uint32_t>(MAV_SYS_STATUS_SENSOR_GPS) : 0;
+    _sysStatusSensorInfo.update(sysStatus, presentImpliesEnabledMask);
 
     if (sysStatus.onboard_control_sensors_enabled & MAV_SYS_STATUS_PREARM_CHECK) {
         if (!_readyToFlyAvailable) {
@@ -4421,7 +4432,15 @@ void Vehicle::toggleVideoCapture()
         if (nextVisionActive) {
             startVideoCapture();
         } else if (_cameraManager && _cameraManager->currentCameraInstance()) {
-            _cameraManager->currentCameraInstance()->toggleVideo();
+            QGCCameraControl* camera = _cameraManager->currentCameraInstance();
+            // R3 / Codev (EasyGripper Record key, 2026-12-07): same rule as the AVIATOR record key. A camera in photo
+            // mode is switched to video mode (the camera panel follows) and then starts recording; a running
+            // recording is stopped.
+            if (CodevCameraControl* codev = qobject_cast<CodevCameraControl*>(camera)) {
+                codev->buttonToggleVideo();
+            } else {
+                camera->toggleVideo();
+            }
         }
     }
 }

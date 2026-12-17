@@ -52,6 +52,7 @@ public:
     void                        testInternet        ();
     bool                        wasCacheReset       () const{ return _cacheWasReset; }
     bool                        isInternetActive    () const{ return _isInternetActive; }
+    bool                        isInternetStatusKnown() const{ return _internetStatusKnown; }
 
     UrlFactory*                 urlFactory          () { return _urlFactory; }
 
@@ -89,6 +90,7 @@ private:
     bool                    _prunning;
     bool                    _cacheWasReset;
     bool                    _isInternetActive;
+    bool                    _internetStatusKnown = false;
 };
 
 extern QGCMapEngine*    getQGCMapEngine();

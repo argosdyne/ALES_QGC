@@ -35,7 +35,11 @@ Item {
 
     property bool displayAllowed: true
     property bool gotoEditorVisible: false
-    visible:   displayAllowed && !gotoEditorVisible && (_mavlinkCamera || _videoStreamAvailable || _simpleCameraAvailable) && multiVehiclePanelSelector.showSingleVehiclePanel
+    // "Show simple camera controls" in Application Settings toggles the whole
+    // on-screen camera panel, not only the DIGICAM_CONTROL trigger.
+    visible:   displayAllowed && !gotoEditorVisible
+               && _flyViewSettings.showSimpleCameraControl.rawValue
+               && (_mavlinkCamera || _videoStreamAvailable || _simpleCameraAvailable) && multiVehiclePanelSelector.showSingleVehiclePanel
 
     property real   _margins:                                   ScreenTools.defaultFontPixelHeight / 2
     property var    _activeVehicle:                             QGroundControl.multiVehicleManager.activeVehicle
@@ -928,19 +932,29 @@ Item {
 
             QGCLabel {
                 text: qsTr("Gimbal Pitch")
-                //wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 1.2
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: ScreenTools.defaultFontPixelHeight
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.7)
+                elide: Text.ElideRight
                 font.bold: true
             }
 
             QGCLabel {
                 text: qsTr("Gimbal Yaw")
-                //wrapMode: Text.WordWrap
                 Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                Layout.preferredWidth: 1
+                Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 1.2
                 horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: ScreenTools.defaultFontPixelHeight
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.7)
+                elide: Text.ElideRight
                 font.bold: true
             }
 

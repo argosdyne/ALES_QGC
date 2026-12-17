@@ -30,6 +30,7 @@ Rectangle {
     property Fact   _mapboxFact:        QGroundControl.settingsManager.appSettings.mapboxToken
     property Fact   _mapboxAccountFact: QGroundControl.settingsManager.appSettings.mapboxAccount
     property Fact   _mapboxStyleFact:   QGroundControl.settingsManager.appSettings.mapboxStyle
+    property Fact   _linzFact:          QGroundControl.settingsManager.appSettings.linzToken
     property Fact   _esriFact:          QGroundControl.settingsManager.appSettings.esriToken
     property Fact   _vworldFact:        QGroundControl.settingsManager.appSettings.vworldToken
     property Fact   _customURLFact:     QGroundControl.settingsManager.appSettings.customURL
@@ -48,7 +49,7 @@ Rectangle {
     readonly property int  _vworldKeyStatus:    QGroundControl.mapEngineManager.vworldKeyStatus
     readonly property bool _showVworldTokenWarning: _vworldFact && _vworldFact.visible
                                                     && (_vworldTokenMissing ? _mapProvider === "VWorld" : true)
-    readonly property bool _showTokens:         (_mapboxFact && _mapboxFact.visible) || (_esriFact && _esriFact.visible) || (_vworldFact && _vworldFact.visible)
+    readonly property bool _showTokens:         (_mapboxFact && _mapboxFact.visible) || (_linzFact && _linzFact.visible) || (_esriFact && _esriFact.visible) || (_vworldFact && _vworldFact.visible)
     readonly property bool _showMapboxLogin:    (_mapboxAccountFact && _mapboxAccountFact.visible) || (_mapboxStyleFact && _mapboxStyleFact.visible)
     readonly property bool _showCustomUrl:      _customURLFact && _customURLFact.visible
 
@@ -141,19 +142,17 @@ Rectangle {
                             Layout.preferredWidth: _mapComboWidth
                             Layout.alignment:      Qt.AlignRight
                             model:                  QGroundControl.mapEngineManager.mapProviderList
+                            currentIndex:           model.indexOf(_mapProvider)
                             onActivated: {
                                 var provider = textAt(index)
                                 var types = QGroundControl.mapEngineManager.mapTypeList(provider)
-                                _mapProvider = provider
-                                _mapType = types.length ? types[0] : ""
+                                var preferredType = provider === "Mapbox" ? "Streets" :
+                                                    provider === "Japan-GSI" ? "Contour" :
+                                                    provider === "Copernicus" ? "Satellite 2016" :
+                                                    provider === "Statkart" ? "Topo" : ""
+                                var preferredIndex = types.indexOf(preferredType)
                                 QGroundControl.settingsManager.flightMapSettings.mapProvider.value = provider
-                                QGroundControl.settingsManager.flightMapSettings.mapType.value = _mapType
-                                mapTypeCombo.currentIndex = 0
-                            }
-                            Component.onCompleted: {
-                                var index = mapCombo.find(_mapProvider)
-                                if (index < 0) index = 0
-                                mapCombo.currentIndex = index
+                                QGroundControl.settingsManager.flightMapSettings.mapType.value = types.length ? types[preferredIndex >= 0 ? preferredIndex : 0] : ""
                             }
                         }
 
@@ -163,14 +162,9 @@ Rectangle {
                             Layout.preferredWidth: _mapComboWidth
                             Layout.alignment:      Qt.AlignRight
                             model:                  QGroundControl.mapEngineManager.mapTypeList(_mapProvider)
+                            currentIndex:           model.indexOf(_mapType)
                             onActivated: {
-                                _mapType = textAt(index)
                                 QGroundControl.settingsManager.flightMapSettings.mapType.value = textAt(index)
-                            }
-                            Component.onCompleted: {
-                                var index = mapTypeCombo.find(_mapType)
-                                if (index < 0) index = 0
-                                mapTypeCombo.currentIndex = index
                             }
                         }
 
@@ -185,6 +179,29 @@ Rectangle {
                                 if (index < 0) index = 0
                                 elevationCombo.currentIndex = index
                             }
+                        }
+                        QGCLabel {
+                            Layout.columnSpan: 2
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: qsTr("Copernicus elevation data is separate from the Sentinel-2 2016 satellite map.")
+                        }
+                        QGCLabel {
+                            Layout.columnSpan: 2
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            visible: _mapProvider === "Japan-GSI" || _mapProvider === "Statkart" || _mapProvider === "LINZ"
+                            text: qsTr("This provider primarily covers its own region. Move the map to Japan, Norway or New Zealand to view its tiles.")
+                        }
+                        QGCLabel {
+                            Layout.columnSpan: 2
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            color: qgcPal.warningText
+                            visible: (_mapProvider === "Mapbox" && _mapboxFact && String(_mapboxFact.rawValue).trim().length === 0) ||
+                                     (_mapProvider === "LINZ" && _linzFact && String(_linzFact.rawValue).trim().length === 0) ||
+                                     (_mapProvider === "CustomURL" && _customURLFact && String(_customURLFact.rawValue).trim().length === 0)
+                            text: _mapProvider === "CustomURL" ? qsTr("Enter a tile server URL below.") : qsTr("Enter an access key for the selected provider below.")
                         }
                     }
                 }
@@ -309,6 +326,14 @@ Rectangle {
                             visible:                _mapboxFact && _mapboxFact.visible
                             maximumLength:          256
                             selectAllOnFocus:       false   // Tuleap bug #22470: Backspace erased the whole token
+                            Layout.preferredWidth:  _comboFieldWidth
+                        }
+
+                        QGCLabel { text: qsTr("LINZ API key"); visible: _linzFact && _linzFact.visible }
+                        FactTextField {
+                            fact:                   _linzFact
+                            visible:                _linzFact && _linzFact.visible
+                            maximumLength:          256
                             Layout.preferredWidth:  _comboFieldWidth
                         }
 

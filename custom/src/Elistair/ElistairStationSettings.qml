@@ -188,9 +188,19 @@ Rectangle {
                 Repeater {
                     model: [qsTr("Connection"), qsTr("Settings"), qsTr("Device Info")]
                     delegate: Rectangle {
-                        Layout.fillWidth: true; Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 2.1
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: Math.max(ScreenTools.defaultFontPixelHeight * 2.1, navigationLabel.implicitHeight + ScreenTools.defaultFontPixelHeight * .6)
                         color: root.page === index ? root.teal : "#505861"
-                        QGCLabel { anchors.centerIn: parent; text: modelData; color: "white"; font.pointSize: ScreenTools.defaultFontPointSize }
+                        QGCLabel {
+                            id: navigationLabel
+                            anchors.centerIn: parent
+                            width: Math.max(0, parent.width - ScreenTools.defaultFontPixelWidth)
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            text: modelData
+                            color: "white"
+                            font.pointSize: ScreenTools.defaultFontPointSize
+                        }
                         MouseArea { anchors.fill: parent; onClicked: root.page = index }
                     }
                 }

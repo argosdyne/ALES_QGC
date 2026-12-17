@@ -174,6 +174,8 @@ public:
     void joystickGimbalPitchStep(int direction);
     void joystickGimbalYawStep(int direction);
     void joystickGimbalCenter();
+    void joystickGimbalPointDown();
+    Q_INVOKABLE void pointGimbalDown();
 
     // Override from QGCCameraControl
     void setVideoMode() final;
@@ -240,6 +242,7 @@ protected slots:
 
 protected:
     void _clearCameraDefinitionState() override;
+    void _cameraDefinitionLoaded() override;
     void _setCameraMode(CameraMode mode) override;
 
 private:
@@ -396,6 +399,7 @@ private:
     int _pendingDownwardReport{-1};
     int _zoomCatchUpAttempts{0};
     qint64 _lastZoomCommandMs{0};
+    qint64 _zoomTargetProtectUntilMs{0};
     qint64 _lastCameraReportMs{0};
     int _aviatorRcZoomState{0};
     qint64 _lastZoomStepMs{0};

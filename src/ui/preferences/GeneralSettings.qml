@@ -198,6 +198,18 @@ Rectangle {
 
                             //-----------------------------------------------------------------
                             //-- CustomAction definition path
+                            //
+                            // DESIGN NOTE - the path is intentionally display-only (QGCLabel, not a text field).
+                            //  - Desktop: the path is changed only through the Browse file dialog.
+                            //  - Mobile/Android: the file dialog does not work, and savePath is fixed on mobile
+                            //    builds (see AppSettings.cc), so the path is hard-coded to
+                            //    <savePath>/CustomActions/CustomActions.json. The user replaces that file on the
+                            //    device and presses Reload to re-read it.
+                            // Do NOT turn this into an editable field: a typed path outside the app's storage
+                            // permission, or a mistyped one, would silently load no actions (errors only go to
+                            // the log in CustomActionManager::_loadFromJson).
+                            // A label is used instead of a readOnly text field because the input-box look was
+                            // reported by QA as "cannot modify path".
                             GridLayout {
                                 id: customActions
 
@@ -221,9 +233,17 @@ Rectangle {
                                     Layout.alignment:   Qt.AlignHCenter
                                 }
 
-                                QGCTextField {
-                                    Layout.fillWidth:   true
-                                    readOnly:           true
+                                // Display-only by design (see DESIGN NOTE above). Elided on the left so the
+                                // file name at the end of a long path stays visible.
+                                // maximumWidth is required: a label's implicit width is its full text width
+                                // and no parent layout here bounds it, so without a limit a long path would
+                                // widen the whole settings panel and the elide would never apply. A path
+                                // shorter than the limit is shown in full.
+                                // 0.6 of the page width leaves room for the Browse/Reload button and margins.
+                                QGCLabel {
+                                    Layout.maximumWidth:    _root.width * 0.6
+                                    Layout.fillWidth:       true
+                                    elide:                  Text.ElideLeft
                                     text:               customActions.jsonFile.rawValue === "" ? qsTr("<not set>") : customActions.jsonFile.rawValue
                                 }
                                 QGCButton {
@@ -240,9 +260,9 @@ Rectangle {
                                         nameFilters: ["JSON files (*.json)"]
                                     }
                                 }
-                                // The file loader on Android doesn't work, so we hard code the path to the
-                                // JSON file. However, we need a button to force a refresh if the JSON file
-                                // is changed.
+                                // Mobile: the path is fixed (see DESIGN NOTE above), so instead of Browse we
+                                // offer Reload, which re-emits valueChanged to make CustomActionManager
+                                // re-read the JSON file after the user has replaced it on the device.
                                 QGCButton {
                                     visible:    ScreenTools.isMobile
                                     text:       qsTr("Reload")
@@ -270,6 +290,10 @@ Rectangle {
                                     Layout.preferredWidth:  _valueFieldWidth
                                     visible:                fact.visible
                                     fact:                   _flyViewSettings.guidedMinimumAltitude
+                                    additionalValidation: function(value) {
+                                        return Number(value) < Number(_flyViewSettings.guidedMaximumAltitude.value) ? "" :
+                                            qsTr("Minimum altitude must be less than maximum altitude.")
+                                    }
                                 }
 
                                 QGCLabel {
@@ -281,6 +305,10 @@ Rectangle {
                                     Layout.preferredWidth:  _valueFieldWidth
                                     visible:                fact.visible
                                     fact:                   _flyViewSettings.guidedMaximumAltitude
+                                    additionalValidation: function(value) {
+                                        return Number(value) > Number(_flyViewSettings.guidedMinimumAltitude.value) ? "" :
+                                            qsTr("Maximum altitude must be greater than minimum altitude.")
+                                    }
                                 }
 
                                 QGCLabel {
@@ -592,6 +620,7 @@ Rectangle {
                                     model:                  QGroundControl.settingsManager.appSettings.qLocaleLanguage.enumStrings
                                     currentIndex:           QGroundControl.settingsManager.appSettings.qLocaleLanguage.enumIndex
                                     visible:                QGroundControl.settingsManager.appSettings.qLocaleLanguage.visible
+                                    leftAligned:            true
 
                                     onActivated: {
                                         var selectedIndex = index
@@ -618,6 +647,32 @@ Rectangle {
                                     fact:                   QGroundControl.settingsManager.appSettings.indoorPalette
                                     indexModel:             false
                                     visible:                QGroundControl.settingsManager.appSettings.indoorPalette.visible
+                                }
+
+                                QGCLabel { text: qsTr("Map Provider") }
+                                QGCComboBox {
+                                    id: generalMapProvider
+                                    Layout.preferredWidth: _comboFieldWidth
+                                    model: QGroundControl.mapEngineManager.mapProviderList
+                                    currentIndex: model.indexOf(QGroundControl.settingsManager.flightMapSettings.mapProvider.value)
+                                    onActivated: {
+                                        var provider = textAt(index)
+                                        var types = QGroundControl.mapEngineManager.mapTypeList(provider)
+                                        var preferred = provider === "Mapbox" ? "Streets" :
+                                                        provider === "Japan-GSI" ? "Contour" :
+                                                        provider === "Copernicus" ? "Satellite 2016" :
+                                                        provider === "Statkart" ? "Topo" : ""
+                                        var preferredIndex = types.indexOf(preferred)
+                                        QGroundControl.settingsManager.flightMapSettings.mapProvider.value = provider
+                                        QGroundControl.settingsManager.flightMapSettings.mapType.value = types.length ? types[preferredIndex >= 0 ? preferredIndex : 0] : ""
+                                    }
+                                }
+                                QGCLabel { text: qsTr("Map Type") }
+                                QGCComboBox {
+                                    Layout.preferredWidth: _comboFieldWidth
+                                    model: QGroundControl.mapEngineManager.mapTypeList(QGroundControl.settingsManager.flightMapSettings.mapProvider.value)
+                                    currentIndex: model.indexOf(QGroundControl.settingsManager.flightMapSettings.mapType.value)
+                                    onActivated: QGroundControl.settingsManager.flightMapSettings.mapType.value = textAt(index)
                                 }
 
                                 QGCLabel {
@@ -902,7 +957,8 @@ Rectangle {
                                     FactCheckBox {
                                         text:       autoConnectRepeater.names[index]
                                         fact:       modelData
-                                        visible:    modelData.visible
+                                        // RTK GPS hidden with the RTK GPS section (Tuleap bug #9427)
+                                        visible:    modelData.visible && modelData !== QGroundControl.settingsManager.autoConnectSettings.autoConnectRTKGPS
                                     }
                                 }
                             }
@@ -983,7 +1039,9 @@ Rectangle {
                     QGCLabel {
                         id:         rtkSectionLabel
                         text:       qsTr("RTK GPS")
-                        visible:    QGroundControl.settingsManager.rtkSettings.visible
+                        // Hidden (Tuleap bug #9427): the USB RTK base survey-in settings are not used by the company
+                        // setup (its "Save Current Base Position" button always looked disabled). The code stays.
+                        visible:    false
                     }
                     Rectangle {
                         Layout.preferredHeight: rtkGrid.height + (_margins * 2)
