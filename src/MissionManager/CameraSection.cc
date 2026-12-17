@@ -274,7 +274,11 @@ void CameraSection::appendStopTakingVideo(QList<MissionItem*>& items, int& seqNu
 bool CameraSection::_useGimbalManagerItem() const
 {
     Vehicle* vehicle = _masterController ? _masterController->controllerVehicle() : nullptr;
-    return vehicle && vehicle->apmFirmware();
+    return vehicle && vehicle->apmFirmware() &&
+           vehicle->firmwareMajorVersion() != Vehicle::versionNotSetValue &&
+           vehicle->firmwareMinorVersion() != Vehicle::versionNotSetValue &&
+           vehicle->firmwarePatchVersion() != Vehicle::versionNotSetValue &&
+           vehicle->versionCompare(4, 3, 0) >= 0;
 }
 
 bool CameraSection::_scanGimbal(QmlObjectListModel* visualItems, int scanIndex)

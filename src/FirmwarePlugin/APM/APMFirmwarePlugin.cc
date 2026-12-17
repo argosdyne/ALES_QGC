@@ -85,11 +85,15 @@ AutoPilotPlugin* APMFirmwarePlugin::autopilotPlugin(Vehicle* vehicle)
 // DO_MOUNT_CONTROL, never turns a copter whose mount has no yaw axis (#17595).
 bool APMFirmwarePlugin::hasGimbal(Vehicle* vehicle, bool& rollSupported, bool& pitchSupported, bool& yawSupported)
 {
-    Q_UNUSED(vehicle)
     rollSupported = false;
-    pitchSupported = true;
-    yawSupported = true;
-    return true;
+    // Unknown versions (including offline planning) retain the previous behaviour.
+    const bool supported = vehicle && vehicle->firmwareMajorVersion() != Vehicle::versionNotSetValue &&
+                           vehicle->firmwareMinorVersion() != Vehicle::versionNotSetValue &&
+                           vehicle->firmwarePatchVersion() != Vehicle::versionNotSetValue &&
+                           vehicle->versionCompare(4, 3, 0) >= 0;
+    pitchSupported = supported;
+    yawSupported = supported;
+    return supported;
 }
 
 bool APMFirmwarePlugin::isCapable(const Vehicle* vehicle, FirmwareCapabilities capabilities)
