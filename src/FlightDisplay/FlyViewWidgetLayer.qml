@@ -430,7 +430,9 @@ Item {
         anchors.topMargin:      _toolsMargin + parentToolInsets.topEdgeLeftInset
         anchors.left:           parent.left
         anchors.top:            parent.top
-        z:                      QGroundControl.zOrderWidgets
+        // Kept above the G-01b dimming overlay so Pause, RTL and Land stay usable
+        // while the Go to coordinates window is open in flight.
+        z:                      QGroundControl.zOrderWidgets + (gotoCoordinatesOverlay.visible ? 2 : 0)
         maxHeight:              parent.height - y - parentToolInsets.bottomEdgeLeftInset - _toolsMargin
         visible:                _mainWindowIsMap //!QGroundControl.videoManager.fullScreen
 
@@ -444,6 +446,7 @@ Item {
     // G-01b is a modal coordinate-entry dialog: the map stays visible but
     // inactive and dimmed, while GoTo target/route preview remains hidden.
     Rectangle {
+        id: gotoCoordinatesOverlay
         anchors.fill: parent
         visible: _mainWindowIsMap && mapControl.gotoSelectionEnabled && mapControl.gotoCoordinatesEntry && mapControl.gotoTargetEditorVisible
         color: "#80000000"

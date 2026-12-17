@@ -1034,6 +1034,14 @@ FlightMap {
 
     // Cancel choice: drop this GoTo; the vehicle keeps its current mode.
     function cancelGotoCommand() {
+        // The vehicle may have taken the command without its ACK reaching us (lost ACK,
+        // previous command still pending, or a rejected retarget while the old GoTo
+        // still runs). If it is in the GoTo mode, stop it before clearing the panel.
+        if (_activeVehicle && _activeVehicle.pauseVehicleSupported &&
+                !_activeVehicle.vehicleLinkManager.communicationLost &&
+                _activeVehicle.flightMode === _activeVehicle.gotoFlightMode) {
+            _activeVehicle.pauseVehicle()
+        }
         clearGotoRejection()
         clearGotoProgress()
     }
