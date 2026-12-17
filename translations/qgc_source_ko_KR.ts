@@ -9006,6 +9006,16 @@ Click Ok to start the auto-tuning process.
       <translation>현재 경로지점에서 GoTo를 계속합니다.</translation>
     </message>
     <message>
+      <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="148"/>
+      <source>Change Flight Mode</source>
+      <translation>비행 모드 변경</translation>
+    </message>
+    <message>
+      <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="149"/>
+      <source>Change flight mode to %1 during GoTo?</source>
+      <translation>GoTo 중 비행 모드를 %1(으)로 변경하시겠습니까?</translation>
+    </message>
+    <message>
       <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="491"/>
       <source>GoTo %1, %2\nAltitude: %3 - %4</source>
       <translation>GoTo %1, %2\n고도: %3 - %4</translation>

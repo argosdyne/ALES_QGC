@@ -143,6 +143,10 @@ Item {
     readonly property int actionContinueGoTo:               31
     // YS-04 in-flight LiDAR Stop, opened from the LiDAR panel. Not in the Action menu or joystick assignments.
     readonly property int actionLidarStop:                  32
+    // GoTo: a toolbar flight mode change during a running GoTo goes through the confirm slider.
+    readonly property int actionGotoFlightMode:             33
+    readonly property string gotoFlightModeTitle:           qsTr("Change Flight Mode")
+    readonly property string gotoFlightModeMessage:         qsTr("Change flight mode to %1 during GoTo?")
     readonly property var lidarAcquisition:                 mainWindow.lidarAcquisition
 
     // The map owns the target and progress state. This reference only connects that state to
@@ -508,6 +512,15 @@ Item {
             confirmDialog.message = Qt.binding(function() { return _root.tetherPowerOffMessage() })
             confirmDialog.hideTrigger = Qt.binding(function() { return !_root.tetherStation.powerOffPending || !_root.tetherStation.hasMonitoring || _root.tetherStation.linkLost || !_root.tetherStation.powerRemote })
             break
+        case actionGotoFlightMode:
+            if (!gotoProgressActive || gotoProgressMap.gotoCancelled || !actionData || !actionData.flightMode) return
+            confirmDialog.title = gotoFlightModeTitle
+            confirmDialog.message = gotoFlightModeMessage.arg(qsTranslate("APMCopterMode", actionData.flightMode))
+            // Closes if the GoTo ends another way (RC switch, failsafe) or the link drops.
+            confirmDialog.hideTrigger = Qt.binding(function() {
+                return !_root.gotoProgressActive || _root.gotoProgressMap.gotoCancelled || _root._communicationLost
+            })
+            break
         case actionLidarStop:
             if (!lidarAcquisition || !lidarAcquisition.recording) return
             confirmDialog.title = qsTr("Stop LiDAR")
@@ -691,6 +704,15 @@ Item {
             break
         case actionLidarStop:
             if (lidarAcquisition) lidarAcquisition.stop()
+            break
+        case actionGotoFlightMode:
+            if (_activeVehicle && actionData && actionData.flightMode) {
+                // Lets the GoTo panel say it was cancelled from the toolbar.
+                if (gotoProgressMap) {
+                    gotoProgressMap.noteToolbarFlightMode(actionData.flightMode)
+                }
+                _activeVehicle.flightMode = actionData.flightMode
+            }
             break
         case actionRTL:
             if (gotoProgressActive) {

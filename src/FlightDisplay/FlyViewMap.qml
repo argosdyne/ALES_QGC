@@ -1940,7 +1940,10 @@ FlightMap {
                 if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry && !_root.gotoConfirmationPending) {
                     _root.beginGotoLocationConfirmation(targetCoordinate)
                 } else {
-                    _root.setGotoDraftCoordinate(targetCoordinate, false)
+                    // GT-04: during the slide confirmation a tap moves the target, as
+                    // dragging the marker does (re-checked; a blocked position is
+                    // reported and the previous target is kept).
+                    _root.setGotoDraftCoordinate(targetCoordinate, false, _root.gotoConfirmationPending)
                 }
                 return
             }
