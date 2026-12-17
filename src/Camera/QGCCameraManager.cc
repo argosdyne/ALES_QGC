@@ -1129,6 +1129,7 @@ QGCCameraManager::_activeJoystickChanged(Joystick* joystick)
         disconnect(_activeJoystick, &Joystick::gimbalPitchStep,     this, &QGCCameraManager::_joystickGimbalPitchStep);
         disconnect(_activeJoystick, &Joystick::gimbalYawStep,       this, &QGCCameraManager::_joystickGimbalYawStep);
         disconnect(_activeJoystick, &Joystick::centerGimbal,        this, &QGCCameraManager::_joystickCenterGimbal);
+        disconnect(_activeJoystick, &Joystick::pointGimbalDown,     this, &QGCCameraManager::_joystickPointGimbalDown);
     }
     _activeJoystick = joystick;
     if(_activeJoystick) {
@@ -1143,6 +1144,7 @@ QGCCameraManager::_activeJoystickChanged(Joystick* joystick)
         connect(_activeJoystick, &Joystick::gimbalPitchStep,        this, &QGCCameraManager::_joystickGimbalPitchStep);
         connect(_activeJoystick, &Joystick::gimbalYawStep,          this, &QGCCameraManager::_joystickGimbalYawStep);
         connect(_activeJoystick, &Joystick::centerGimbal,           this, &QGCCameraManager::_joystickCenterGimbal);
+        connect(_activeJoystick, &Joystick::pointGimbalDown,        this, &QGCCameraManager::_joystickPointGimbalDown);
     }
 }
 
@@ -1232,10 +1234,37 @@ QGCCameraManager::_joystickCenterGimbal()
     }
 }
 
+// Gimbal straight down (EasyGripper C3 held 3 s, user 2026-12-04): same targets as the centre button.
+void
+QGCCameraManager::_joystickPointGimbalDown()
+{
+    _gimbalHoldPitchDir = 0;
+    _gimbalHoldYawDir   = 0;
+    _gimbalHoldTimer.stop();
+
+    if (CodevCameraControl* codev = _codevCameraInstance()) {
+        codev->joystickGimbalPointDown();
+        return;
+    }
+
+    if (GimbalController* gimbal = _vehicle ? _vehicle->gimbalController() : nullptr) {
+        if (gimbal->activeGimbal()) {
+            gimbal->sendPitchBodyYaw(-90.0f, 0.0f);
+        }
+    }
+}
+
 //-----------------------------------------------------------------------------
 void
 QGCCameraManager::_triggerCamera()
 {
+    // R3 / Codev (EasyGripper Picture key, 2026-12-07): same rule as the AVIATOR photo key. A camera in video mode is
+    // switched to photo mode (the camera panel follows) and then takes the photo; while it records, the key does
+    // nothing (the recording has to be stopped first).
+    if (CodevCameraControl* codev = _codevCameraInstance()) {
+        codev->buttonTakePhoto();
+        return;
+    }
     QGCCameraControl* pCamera = currentCameraInstance();
     if(pCamera) {
         pCamera->takePhoto();
