@@ -200,8 +200,11 @@ Item {
 
     FPVOverlay {
         id: _fpvOverlay
-        x: parent.width - _toolsMargin - width
-        y: parent.height - _toolsMargin - height
+        // Tuleap bug #17446: bottom right, the FPV window covered the camera panel (SD card free space).
+        // Show it top left instead, right of the tool strip and below the map scale, with a margin, where
+        // no other fly view panel is. widgetLayer sits at (0, 0) of this view, so its insets match.
+        x: widgetLayer.totalToolInsets.leftEdgeTopInset + (_toolsMargin * 2)
+        y: widgetLayer.totalToolInsets.topEdgeCenterInset + (_toolsMargin * 2)
         z: _pipItemZorder + 1
         pipOverlay: _pipOverlay
         item1: fpvVideoControl
