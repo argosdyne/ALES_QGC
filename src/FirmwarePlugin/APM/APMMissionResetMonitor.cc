@@ -259,6 +259,8 @@ void APMMissionResetMonitor::noteMissionStartCommand()
 {
     _captureStartStatus = true;
     _startFailureStatusText.clear();
+    // Bug #8501: remember the mode at send time; Auto only proves the start worked if it was entered after this
+    _inMissionModeAtStartCommand = _vehicle && _vehicle->flightMode() == _vehicle->missionFlightMode();
 }
 
 void APMMissionResetMonitor::handleMissionStartResult(int mavResult, int failureCode)
@@ -274,7 +276,7 @@ void APMMissionResetMonitor::handleMissionStartResult(int mavResult, int failure
         return;
     }
     // Bug #8501: the MISSION_START answer was lost on the radio link, but the drone already flies the mission.
-    if (_missionRunning()) {
+    if (_missionStartedWithoutAnswer()) {
         _startFailureStatusText.clear();
         return;
     }
@@ -422,16 +424,21 @@ void APMMissionResetMonitor::_presentEmptyStart(int count, int purpose)
     emit startFailureChanged();
 }
 
-// True when the drone is armed and in the mission flight mode (Auto), i.e. MISSION_START worked.
-bool APMMissionResetMonitor::_missionRunning() const
+// True only when MISSION_START got no answer (a DENIED / FAILED answer is always shown) and the drone switched
+// into the mission flight mode (Auto) after the command was sent, while armed: the start worked, only the ACK was lost.
+bool APMMissionResetMonitor::_missionStartedWithoutAnswer() const
 {
-    return _vehicle && _vehicle->armed() && _vehicle->flightMode() == _vehicle->missionFlightMode();
+    return _vehicle
+        && _rejectedFailureCode == Vehicle::MavCmdResultFailureNoResponseToCommand
+        && !_inMissionModeAtStartCommand
+        && _vehicle->armed()
+        && _vehicle->flightMode() == _vehicle->missionFlightMode();
 }
 
 void APMMissionResetMonitor::_presentOtherStartFailure()
 {
-    // Bug #8501: the mission count check after a missing or refused answer takes a few seconds; the drone may be flying the mission by now.
-    if (_missionRunning()) {
+    // Bug #8501: the mission count check after a missing answer takes a few seconds; the drone may be flying the mission by now.
+    if (_missionStartedWithoutAnswer()) {
         _startFailureStatusText.clear();
         return;
     }
