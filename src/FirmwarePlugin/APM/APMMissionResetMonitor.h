@@ -101,6 +101,7 @@ private:
     void _finishProbe(int count);
     void _presentEmptyStart(int count, int purpose);
     void _presentOtherStartFailure();
+    bool _missionStartedWithoutAnswer() const;
 
     static const int        _clearMissionBit = 1;
     static const uint32_t   _rebootDropMs = 2000;
@@ -126,6 +127,7 @@ private:
     int         _probePurpose = ProbeNone;
     int         _probeRetries = 0;
     bool        _captureStartStatus = false;
+    bool        _inMissionModeAtStartCommand = false;
     QString     _startFailureStatusText;
     int         _rejectedMavResult = 0;
     int         _rejectedFailureCode = 0;

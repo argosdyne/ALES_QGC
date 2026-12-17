@@ -259,6 +259,8 @@ void APMMissionResetMonitor::noteMissionStartCommand()
 {
     _captureStartStatus = true;
     _startFailureStatusText.clear();
+    // Bug #8501: remember the mode at send time; Auto only proves the start worked if it was entered after this
+    _inMissionModeAtStartCommand = _vehicle && _vehicle->flightMode() == _vehicle->missionFlightMode();
 }
 
 void APMMissionResetMonitor::handleMissionStartResult(int mavResult, int failureCode)
@@ -271,6 +273,11 @@ void APMMissionResetMonitor::handleMissionStartResult(int mavResult, int failure
     _rejectedMavResult = mavResult;
     _rejectedFailureCode = failureCode;
     if (!_vehicle || _probeActive) {
+        return;
+    }
+    // Bug #8501: the MISSION_START answer was lost on the radio link, but the drone already flies the mission.
+    if (_missionStartedWithoutAnswer()) {
+        _startFailureStatusText.clear();
         return;
     }
     if (_vehicle->missionManager() && _vehicle->missionManager()->inProgress()) {
@@ -417,8 +424,24 @@ void APMMissionResetMonitor::_presentEmptyStart(int count, int purpose)
     emit startFailureChanged();
 }
 
+// True only when MISSION_START got no answer (a DENIED / FAILED answer is always shown) and the drone switched
+// into the mission flight mode (Auto) after the command was sent, while armed: the start worked, only the ACK was lost.
+bool APMMissionResetMonitor::_missionStartedWithoutAnswer() const
+{
+    return _vehicle
+        && _rejectedFailureCode == Vehicle::MavCmdResultFailureNoResponseToCommand
+        && !_inMissionModeAtStartCommand
+        && _vehicle->armed()
+        && _vehicle->flightMode() == _vehicle->missionFlightMode();
+}
+
 void APMMissionResetMonitor::_presentOtherStartFailure()
 {
+    // Bug #8501: the mission count check after a missing answer takes a few seconds; the drone may be flying the mission by now.
+    if (_missionStartedWithoutAnswer()) {
+        _startFailureStatusText.clear();
+        return;
+    }
     QString fcText = _startFailureStatusText;
     if (fcText.isEmpty()) {
         if (_rejectedFailureCode == Vehicle::MavCmdResultFailureNoResponseToCommand) {
