@@ -21,10 +21,15 @@ import QGroundControl.FactSystem    1.0
 import QGroundControl.FactControls  1.0
 
 Item {
-    width:  mainCol.width  + (ScreenTools.defaultFontPixelWidth  * 2)
+    width:  parent ? parent.width : mainCol.width + (ScreenTools.defaultFontPixelWidth * 2)
     height: mainCol.height + (ScreenTools.defaultFontPixelHeight * 2)
 
-    readonly property real axisMonitorWidth: ScreenTools.defaultFontPixelWidth * 32
+    // The axis and button monitor boxes sit side by side. With a large UI scale (e.g. the EasyGripper
+    // tablet) their fixed widths were wider than the page, so the centred column was cut off on both
+    // sides. Each box now takes at most half of the page width.
+    readonly property real _charWidth:          ScreenTools.defaultFontPixelWidth
+    readonly property real _monitorBoxWidth:    (width - (_charWidth * 3)) / 2
+    readonly property real axisMonitorWidth:    Math.max(_charWidth * 8, Math.min(_charWidth * 32, _monitorBoxWidth - (_charWidth * 15)))
 
     property bool _buttonsOnly:         _activeJoystick.axisCount == 0
     property bool _requiresCalibration: !_activeJoystick.calibrated && !_buttonsOnly
@@ -229,7 +234,7 @@ Item {
                 height:             axisRect.height
                 Flow {
                     id:                 buttonMonitorFlow
-                    width:              ScreenTools.defaultFontPixelWidth * 30
+                    width:              Math.min(ScreenTools.defaultFontPixelWidth * 30, parent.width - (ScreenTools.defaultFontPixelWidth * 2))
                     spacing:            -1
                     anchors.centerIn:   parent
                     property var hiddenButtonIndices: []
