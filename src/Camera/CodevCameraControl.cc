@@ -136,6 +136,7 @@ static constexpr uint16_t kRcZoomJoystickStepOffset = 75;
 static constexpr qint64 kZoomStepDebounceMs = 150;
 static constexpr int kHoldZoomStepIntervalMs = 150;
 static constexpr qint64 kZoomSettingsSyncSuppressMs = 800;
+static constexpr qint64 kZoomTargetProtectMs = 3000;
 static constexpr int kPostZoomSettingsSyncDelayMs = 1000;
 static constexpr int kZoomResetTravelTimeoutMs = 10000;
 static constexpr qint64 kFreshCameraReportMaxAgeMs = 5000;
@@ -671,6 +672,7 @@ void CodevCameraControl::_cancelZoomReset()
     }
     _zoomResetPending = false;
     _zoomResetAcked = false;
+    _zoomTargetProtectUntilMs = 0;
     _zoomResetTimeoutTimer.stop();
     _postZoomSettingsSyncTimer.stop();
     _zoomSettingsSyncSuppressUntilMs = 0;
@@ -1251,6 +1253,7 @@ void CodevCameraControl::_schedulePostZoomSettingsSync()
 
 void CodevCameraControl::_adoptCameraReportedOptical(float reported, const char* reason)
 {
+    _zoomTargetProtectUntilMs = 0;
     const float before = _opticalRange;
     _setTrustedOpticalRange(reported);
     _lastAckedOpticalRange = _opticalRange;
@@ -1767,6 +1770,7 @@ void CodevCameraControl::_onZoomRangeFailed(float value)
                            << "failed" << value
                            << "confirmed" << _opticalRange
                            << "commandedBefore" << _commandedRange;
+    _zoomTargetProtectUntilMs = 0;
     _commandedRange = _opticalRange;
     _schedulePostZoomSettingsSync();
 }
@@ -1774,6 +1778,10 @@ void CodevCameraControl::_onZoomRangeFailed(float value)
 void CodevCameraControl::_queueZoomRange(float value, const char* sourceTag)
 {
     _lastZoomCommandMs = QDateTime::currentMSecsSinceEpoch();
+    // Automatic settle resends must not extend ownership of the zoom target.
+    if (qstrcmp(sourceTag, "settle") != 0) {
+        _zoomTargetProtectUntilMs = _lastZoomCommandMs + kZoomTargetProtectMs;
+    }
     _pendingDownwardReport = -1;
 
     for (int i = 1; i < _mavCommandQueue.count(); ++i) {
@@ -1795,6 +1803,9 @@ void CodevCameraControl::_rebaseOnFreshCameraReport(const char* sourceTag)
         return;
     }
     const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
+    if (nowMs < _zoomTargetProtectUntilMs) {
+        return;
+    }
     if (nowMs - _lastCameraReportMs > kFreshCameraReportMaxAgeMs) {
         return;
     }
@@ -2200,15 +2211,24 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
     qreal f = static_cast<qreal>(settings.focusLevel);
     if (std::isfinite(z)) {
         const float reported = _snapOpticalZoomLevel(static_cast<float>(z), _maxOpticalX);
+        if (_pendingDownwardReport != qRound(reported)) {
+            _pendingDownwardReport = -1;
+        }
         _lastCameraReportedOptical = reported;
         const float trustedRange = _opticalRange;
         const qint64 nowMs = QDateTime::currentMSecsSinceEpoch();
         _lastCameraReportMs = nowMs;
         const bool suppressSync = _zoomSettingsSyncSuppressUntilMs > 0
                                   && nowMs < _zoomSettingsSyncSuppressUntilMs;
+        if (!_hasPendingZoomCommand() && qAbs(reported - _commandedRange) <= 0.1f) {
+            _zoomTargetProtectUntilMs = 0;
+        }
 
         if (_handleZoomResetReport(reported)) {
             // Reset owns zoom synchronization until the lens reaches 1x.
+        } else if (nowMs < _zoomTargetProtectUntilMs) {
+            // ACK accepts a target, not lens completion. Only poll; never fight Argos.
+            _schedulePostZoomSettingsSync();
         } else if (!_opticalRangeBootstrapped) {
             _setTrustedOpticalRange(reported);
             _lastAckedOpticalRange = _opticalRange;
@@ -2232,9 +2252,16 @@ void CodevCameraControl::handleSettings(const mavlink_camera_settings_t& setting
                                         << "trustedRange" << trustedRange;
             } else if (!_isZoomHoldActive() && !_hasPendingZoomCommand()) {
                 // Idle reports may come from another controller, such as Argos.
-                _pendingDownwardReport = -1;
-                _zoomCatchUpAttempts = 0;
-                _adoptCameraReportedOptical(reported, "idle");
+                if (_isStaleZoomDropToMin(reported, trustedRange)
+                        && _pendingDownwardReport != qRound(reported)) {
+                    // Confirm a suspicious drop by reading again, never by zooming back.
+                    _pendingDownwardReport = qRound(reported);
+                    _schedulePostZoomSettingsSync();
+                } else {
+                    _pendingDownwardReport = -1;
+                    _zoomCatchUpAttempts = 0;
+                    _adoptCameraReportedOptical(reported, "idle");
+                }
             } else if (reported > trustedRange + 0.01f) {
                 _reconcileCameraAheadReport();
             } else {
