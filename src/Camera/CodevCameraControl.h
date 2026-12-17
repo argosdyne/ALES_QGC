@@ -397,6 +397,7 @@ private:
     int _pendingDownwardReport{-1};
     int _zoomCatchUpAttempts{0};
     qint64 _lastZoomCommandMs{0};
+    qint64 _zoomTargetProtectUntilMs{0};
     qint64 _lastCameraReportMs{0};
     int _aviatorRcZoomState{0};
     qint64 _lastZoomStepMs{0};
