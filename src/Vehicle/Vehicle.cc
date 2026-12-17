@@ -3841,7 +3841,11 @@ void Vehicle::_sendMavCommandFromList(int index)
         }
         // Bug #8501: the DO_SET_MODE answer was lost on the radio link, but the heartbeat already shows the
         // requested mode, so the mode change worked: no error popup. The failed result above is still reported.
+        // Only the setFlightMode() form (custom mode, sent to the autopilot) is checked, so custom-action / joystick
+        // DO_SET_MODE commands with other params keep the popup.
         const bool setModeAlreadyApplied = commandEntry.command == MAV_CMD_DO_SET_MODE &&
+                                           commandEntry.targetCompId == defaultComponentId() &&
+                                           (static_cast<uint32_t>(commandEntry.rgParam1) & MAV_MODE_FLAG_CUSTOM_MODE_ENABLED) &&
                                            (_base_mode & MAV_MODE_FLAG_CUSTOM_MODE_ENABLED) &&
                                            _custom_mode == static_cast<uint32_t>(commandEntry.rgParam2);
         if (setModeAlreadyApplied) {
