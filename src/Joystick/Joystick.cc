@@ -451,6 +451,7 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
     if (!layout.complete() || !layout.identified) {
         return;
     }
+    _isEasyGripper = true;
     QSettings settings;
     settings.beginGroup(_settingsGroup);
     settings.beginGroup(_name);
@@ -1133,7 +1134,9 @@ void Joystick::_handleButtons()
                 }
                 // APM RTL (EasyGripper H, user 2026-12-03): runs only once the button has been held for
                 // _apmRtlHoldMs, both to enter RTL and to leave it again; a short press does nothing.
-                if (_isApmRtlAction(buttonAction)) {
+                // Only on an identified EasyGripper: on every other joystick a tap must start RTL at once, so it
+                // takes the normal press path below.
+                if (_isEasyGripper && _isApmRtlAction(buttonAction)) {
                     AssignedButtonAction* held = _buttonActionArray[buttonIndex];
                     if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
                         held->buttonTime.start();
