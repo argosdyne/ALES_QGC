@@ -79,6 +79,23 @@ AutoPilotPlugin* APMFirmwarePlugin::autopilotPlugin(Vehicle* vehicle)
     return new APMAutoPilotPlugin(vehicle, vehicle);
 }
 
+// Surveys point the gimbal down at the start (MissionController) only when the plugin reports a gimbal (Tuleap bug
+// #25427: ArduPilot surveys never did). CameraSection writes the gimbal item for ArduPilot as
+// DO_GIMBAL_MANAGER_PITCHYAW, which only moves an autopilot mount (does nothing without one) and, unlike
+// DO_MOUNT_CONTROL, never turns a copter whose mount has no yaw axis (#17595).
+bool APMFirmwarePlugin::hasGimbal(Vehicle* vehicle, bool& rollSupported, bool& pitchSupported, bool& yawSupported)
+{
+    rollSupported = false;
+    // Unknown versions (including offline planning) retain the previous behaviour.
+    const bool supported = vehicle && vehicle->firmwareMajorVersion() != Vehicle::versionNotSetValue &&
+                           vehicle->firmwareMinorVersion() != Vehicle::versionNotSetValue &&
+                           vehicle->firmwarePatchVersion() != Vehicle::versionNotSetValue &&
+                           vehicle->versionCompare(4, 3, 0) >= 0;
+    pitchSupported = supported;
+    yawSupported = supported;
+    return supported;
+}
+
 bool APMFirmwarePlugin::isCapable(const Vehicle* vehicle, FirmwareCapabilities capabilities)
 {
     uint32_t available = SetFlightModeCapability | PauseVehicleCapability | GuidedModeCapability | ROIModeCapability;
