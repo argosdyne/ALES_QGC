@@ -115,10 +115,12 @@ RadioComponentController::~RadioComponentController()
 /// @brief Returns the state machine entry for the specified state.
 const RadioComponentController::stateMachineEntry* RadioComponentController::_getStateMachineEntry(int step) const
 {
-    static const char* msgBeginPX4 =        QT_TR_NOOP("Lower the Throttle stick all the way down as shown in diagram.\n\n"
+    // Step 0 saves all trims (_saveAllTrims), so every stick must be centered. The throttle trim is
+    // replaced by the throttle minimum later (_inputStickMin). Tuleap bug #17590.
+    static const char* msgBeginPX4 =        QT_TR_NOOP("Center all sticks as shown in diagram.\nReset all transmitter trims to center.\n\n"
                                             "It is recommended to disconnect all motors for additional safety, however, the system is designed to not arm during the calibration.\n\n"
                                             "Click Next to continue");
-    static const char* msgBeginAPM =        QT_TR_NOOP("Lower the Throttle stick all the way down as shown in diagram.\nReset all transmitter trims to center.\n\n"
+    static const char* msgBeginAPM =        QT_TR_NOOP("Center all sticks as shown in diagram.\nReset all transmitter trims to center.\n\n"
                                             "Please ensure all motor power is disconnected AND all props are removed from the vehicle.\n\n"
                                             "Click Next to continue");
     static const char* msgThrottleUp =      QT_TR_NOOP("Move the Throttle stick all the way up and hold it there...");
@@ -135,7 +137,7 @@ const RadioComponentController::stateMachineEntry* RadioComponentController::_ge
 
     static const stateMachineEntry rgStateMachinePX4[] = {
         //Function
-        { rcCalFunctionMax,                 msgBeginPX4,        _imageHome,         &RadioComponentController::_inputCenterWaitBegin,   &RadioComponentController::_saveAllTrims,       nullptr },
+        { rcCalFunctionMax,                 msgBeginPX4,        _imageCenter,       &RadioComponentController::_inputCenterWaitBegin,   &RadioComponentController::_saveAllTrims,       nullptr },
         { rcCalFunctionThrottle,            msgThrottleUp,      _imageThrottleUp,   &RadioComponentController::_inputStickDetect,       nullptr,                                        nullptr },
         { rcCalFunctionThrottle,            msgThrottleDown,    _imageThrottleDown, &RadioComponentController::_inputStickMin,          nullptr,                                        nullptr },
         { rcCalFunctionYaw,                 msgYawRight,        _imageYawRight,     &RadioComponentController::_inputStickDetect,       nullptr,                                        nullptr },
@@ -144,9 +146,9 @@ const RadioComponentController::stateMachineEntry* RadioComponentController::_ge
         { rcCalFunctionRoll,                msgRollLeft,        _imageRollLeft,     &RadioComponentController::_inputStickMin,          nullptr,                                        nullptr },
         { rcCalFunctionPitch,               msgPitchUp,         _imagePitchUp,      &RadioComponentController::_inputStickDetect,       nullptr,                                        nullptr },
         { rcCalFunctionPitch,               msgPitchDown,       _imagePitchDown,    &RadioComponentController::_inputStickMin,          nullptr,                                        nullptr },
-        { rcCalFunctionPitch,               msgPitchCenter,     _imageHome,         &RadioComponentController::_inputCenterWait,        nullptr,                                        nullptr },
+        { rcCalFunctionPitch,               msgPitchCenter,     _imageCenter,       &RadioComponentController::_inputCenterWait,        nullptr,                                        nullptr },
         { rcCalFunctionMax,                 msgSwitchMinMax,    _imageSwitchMinMax, &RadioComponentController::_inputSwitchMinMax,      &RadioComponentController::_advanceState,       nullptr },
-        { rcCalFunctionMax,                 msgComplete,        _imageThrottleDown, nullptr,                                            &RadioComponentController::_writeCalibration,   nullptr },
+        { rcCalFunctionMax,                 msgComplete,        _imageCenter,       nullptr,                                            &RadioComponentController::_writeCalibration,   nullptr },
     };
 
     static const stateMachineEntry rgStateMachineAPM[] = {
