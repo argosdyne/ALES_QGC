@@ -72,6 +72,9 @@ FlightMap {
     property string _gotoRejectionKey:          ""
     // A dismissed banner must not discard the selected blocked target.
     property bool   gotoBlockActive:            false
+    // The marker is being dragged over a blocked position during the slide
+    // confirmation: drawn as blocked until it is dropped somewhere valid.
+    property bool   gotoDraftDragBlocked:       false
     readonly property bool gotoConfirmationPending: !!(globals.guidedControllerFlyView &&
         globals.guidedControllerFlyView.confirmDialog && globals.guidedControllerFlyView.confirmDialog.visible &&
         globals.guidedControllerFlyView.confirmDialog.actionData &&
@@ -432,6 +435,18 @@ FlightMap {
         var targetAltitudeMeters = Number((altitudeMode === QGroundControl.AltitudeModeAbsolute ?
                                                vehicle.altitudeAMSL : vehicle.altitudeRelative).rawValue)
         var validation = validateGotoTarget(coordinate, targetAltitudeMeters, altitudeMode)
+        // The default target altitude is the current altitude, kept within the GoTo
+        // altitude limits: a drone flying below the minimum (or above the maximum)
+        // still gets the slide confirmation and sets the altitude with the slider.
+        if (isFinite(targetAltitudeMeters) && isFinite(validation.minimumAltitudeMeters) &&
+                isFinite(validation.maximumAltitudeMeters)) {
+            var limitedAltitudeMeters = Math.max(validation.minimumAltitudeMeters,
+                                                 Math.min(validation.maximumAltitudeMeters, targetAltitudeMeters))
+            if (limitedAltitudeMeters !== targetAltitudeMeters) {
+                targetAltitudeMeters = limitedAltitudeMeters
+                validation = validateGotoTarget(coordinate, targetAltitudeMeters, altitudeMode)
+            }
+        }
         if (!validation.ok) {
             showGotoBlockedTarget(coordinate, validation.blocks)
             return
@@ -851,6 +866,27 @@ FlightMap {
         }
     }
 
+    // A map tap while the slide confirmation is open always moves the target there.
+    // A valid position updates the confirmation; a blocked one (out of range, outside
+    // the GeoFence...) closes it and shows the blocked target with its reasons, so the
+    // next tap can pick another point.
+    function moveGotoConfirmationTarget(coordinate) {
+        if (!gotoConfirmationPending || !coordinate || !coordinate.isValid) {
+            return
+        }
+        gotoDraftDragBlocked = false
+        var blocks = gotoConfirmationTargetBlocks(coordinate)
+        if (!blocks.length) {
+            setGotoDraftCoordinate(coordinate, false, true)
+            return
+        }
+        // Close only the confirmation; keep the selection so the blocked target stays.
+        gotoDirectConfirmationRequested = false
+        gotoEditorHiddenForConfirmation = false
+        globals.guidedControllerFlyView.confirmDialog.confirmCancelled()
+        showGotoBlockedTarget(coordinate, blocks)
+    }
+
     Timer {
         id: gotoGeoFenceRevalidationTimer
         interval: 0
@@ -870,19 +906,20 @@ FlightMap {
         if (!gotoAvailable || !gotoSelectionEnabled || (gotoConfirmationPending && !updatePendingConfirmation) || !coordinate.isValid) {
             return
         }
+        var draftBlocked = false
         if (gotoConfirmationPending) {
-            var blocks = gotoConfirmationTargetBlocks(coordinate)
-            if (blocks.length) {
-                showGotoRejectionBlocks(blocks)
-                return
-            }
-            if (gotoBlockActive) {
+            // The marker follows a drag anywhere. Over a blocked position it is drawn
+            // as blocked and the confirmation keeps its last valid target; the drop
+            // (or a tap) decides in moveGotoConfirmationTarget().
+            draftBlocked = gotoConfirmationTargetBlocks(coordinate).length > 0
+            gotoDraftDragBlocked = draftBlocked
+            if (!draftBlocked && gotoBlockActive) {
                 clearGotoRejection()
             }
         }
         if (!gotoDraftCoordinate.isValid || gotoDraftCoordinate.latitude !== coordinate.latitude || gotoDraftCoordinate.longitude !== coordinate.longitude) {
             gotoDraftCoordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude)
-            if (gotoConfirmationPending) {
+            if (gotoConfirmationPending && !draftBlocked) {
                 updateGotoConfirmationTarget(gotoDraftCoordinate)
             }
         }
@@ -903,6 +940,7 @@ FlightMap {
         gotoCoordinatesEntry = false
         gotoDraftCoordinate = QtPositioning.coordinate()
         gotoDraftAltitudeMeters = NaN
+        gotoDraftDragBlocked = false
         clearGotoRejection()
     }
 
@@ -917,6 +955,8 @@ FlightMap {
     }
 
     onGotoConfirmationPendingChanged: {
+        // A drag-over-blocked state belongs to the confirmation that just opened or closed.
+        gotoDraftDragBlocked = false
         // Closing the slide confirmation (X) returns to the map screen, whether it was
         // opened from a map tap or from the Go to coordinates window. A confirmed action
         // is unaffected: it uses actionData, not the draft. A GeoFence revalidation
@@ -1653,7 +1693,7 @@ FlightMap {
             line.width: _root.gotoRetargeting ? 3 : 2
             // Red only for a blocked target being chosen, not for a running GoTo
             // whose banner is a link-loss notice.
-            line.color: _root.gotoBlockActive && _root.gotoSelectionEnabled ? "#e64b4b" : "white"
+            line.color: (_root.gotoBlockActive || _root.gotoDraftDragBlocked) && _root.gotoSelectionEnabled ? "#e64b4b" : "white"
             path: _root.gotoRemainingDashPath(index)
         }
     }
@@ -1716,7 +1756,7 @@ FlightMap {
         sourceItem: MissionItemIndexLabel {
             checked: true
             index: -1
-            label: _root.gotoBlockActive ? qsTr("Blocked") :
+            label: _root.gotoBlockActive || _root.gotoDraftDragBlocked ? qsTr("Blocked") :
                    _root.gotoRetargeting ? qsTr("New target") : qsTr("Go here", "Go to location waypoint")
         }
     }
@@ -1732,7 +1772,10 @@ FlightMap {
             }
         }
         onDragStop: {
-            if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry && !_root.gotoConfirmationPending && itemCoordinate.isValid) {
+            if (_root.gotoConfirmationPending && itemCoordinate.isValid) {
+                // Dropped during the slide confirmation: same as a tap there.
+                _root.moveGotoConfirmationTarget(itemCoordinate)
+            } else if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry && itemCoordinate.isValid) {
                 _root.beginGotoLocationConfirmation(itemCoordinate)
             }
             itemCoordinate = Qt.binding(function() { return _root.gotoDraftCoordinate })
@@ -1945,13 +1988,14 @@ FlightMap {
         onClicked: {
             if (_root.gotoSelectionEnabled) {
                 var targetCoordinate = _root.toCoordinate(Qt.point(mouse.x, mouse.y), false)
-                if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry && !_root.gotoConfirmationPending) {
+                if (_root.gotoConfirmationPending) {
+                    // GT-04: during the slide confirmation a tap always moves the target;
+                    // a blocked position is shown as blocked.
+                    _root.moveGotoConfirmationTarget(targetCoordinate)
+                } else if (_root.gotoBlockActive && !_root.gotoCoordinatesEntry) {
                     _root.beginGotoLocationConfirmation(targetCoordinate)
                 } else {
-                    // GT-04: during the slide confirmation a tap moves the target, as
-                    // dragging the marker does (re-checked; a blocked position is
-                    // reported and the previous target is kept).
-                    _root.setGotoDraftCoordinate(targetCoordinate, false, _root.gotoConfirmationPending)
+                    _root.setGotoDraftCoordinate(targetCoordinate, false)
                 }
                 return
             }
