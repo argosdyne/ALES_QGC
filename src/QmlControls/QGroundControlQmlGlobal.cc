@@ -8,6 +8,7 @@
  ****************************************************************************/
 
 #include "QGroundControlQmlGlobal.h"
+#include "AudioOutput.h"
 #include "LinkManager.h"
 
 #include <QSettings>
@@ -90,6 +91,13 @@ void QGroundControlQmlGlobal::setToolbox(QGCToolbox* toolbox)
 #endif
     
 
+}
+
+void QGroundControlQmlGlobal::speak(const QString& text)
+{
+    if (_toolbox && !text.isEmpty()) {
+        _toolbox->audioOutput()->say(text);
+    }
 }
 
 void QGroundControlQmlGlobal::saveGlobalSetting (const QString& key, const QString& value)

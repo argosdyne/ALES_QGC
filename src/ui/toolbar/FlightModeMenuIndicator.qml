@@ -57,7 +57,22 @@ Item {
                             text: _modeDisplay(modelData)
                             Layout.fillWidth: true
                             onClicked: {
-                                activeVehicle.flightMode = modelData
+                                var guided = globals.guidedControllerFlyView
+                                var gotoMap = guided ? guided.gotoProgressMap : null
+                                // GoTo: during a running GoTo the mode change goes through the
+                                // confirm slider. Otherwise (no GoTo, link lost, same mode) it is
+                                // applied at once, as before.
+                                if (gotoMap && gotoMap.gotoProgressActive && !gotoMap.gotoCancelled &&
+                                        !activeVehicle.vehicleLinkManager.communicationLost &&
+                                        modelData !== activeVehicle.flightMode) {
+                                    guided.confirmAction(guided.actionGotoFlightMode, { flightMode: modelData })
+                                } else {
+                                    // Lets a running GoTo say it was cancelled from the toolbar.
+                                    if (gotoMap) {
+                                        gotoMap.noteToolbarFlightMode(modelData)
+                                    }
+                                    activeVehicle.flightMode = modelData
+                                }
                                 mainWindow.hideIndicatorPopup()
                             }
                         }

@@ -271,6 +271,24 @@ void UASMessageHandler::handleTextMessage(int, int compId, int severity, QString
     }
 }
 
+void UASMessageHandler::recordGroundControlWarning(int componentid, const QString& text)
+{
+    if (!_activeVehicle || text.isEmpty()) {
+        return;
+    }
+    _mutex.lock();
+    UASMessage* message = new UASMessage(componentid, MAV_SEVERITY_WARNING, text);
+    const QString timestamp = QDateTime::currentDateTime().toString("hh:mm:ss.zzz");
+    message->_setFormatedText(QString("<font style=\"<#I>\">[%1] %2 %3</font><br/>")
+                              .arg(timestamp, tr("Warning:"), text));
+    _warningCount++;
+    _messages.append(message);
+    _trimMessages();
+    const int count = _messages.count();
+    _mutex.unlock();
+    emit textMessageCountChanged(count);
+}
+
 bool UASMessageHandler::_shouldDropDuplicateMessage(int severity, const QString& text, qint64 now)
 {
     Q_UNUSED(severity);

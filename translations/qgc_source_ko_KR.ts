@@ -7167,6 +7167,38 @@ Click Ok to start the auto-tuning process.
       <source>Arrived</source>
       <translation>도착</translation>
     </message>
+    <message><source>Target is outside the allowed area.</source><translation>목표점이 허용 구역 밖에 있습니다.</translation></message>
+    <message><source>Choose a target inside the allowed area and try again.</source><translation>허용 구역 안의 목표점을 선택한 후 다시 시도하세요.</translation></message>
+    <message><source>Altitude is out of range.</source><translation>고도가 허용 범위를 벗어났습니다.</translation></message>
+    <message><source>Enter an altitude within the allowed range.</source><translation>허용 범위 내의 고도를 입력하세요.</translation></message>
+    <message><source>Max travel distance exceeded.</source><translation>최대 이동 거리를 초과했습니다.</translation></message>
+    <message><source>Choose a closer target and try again.</source><translation>더 가까운 목표점을 선택한 후 다시 시도하세요.</translation></message>
+    <message><source>The drone is not connected.</source><translation>기체와 통신이 연결되어 있지 않습니다.</translation></message>
+    <message><source>Restore the telemetry link and try again.</source><translation>텔레메트리 연결을 복구한 후 다시 시도하세요.</translation></message>
+    <message><source>Available after take-off.</source><translation>이륙 후 사용할 수 있습니다.</translation></message>
+    <message><source>Take off and hover before using GoTo.</source><translation>이륙 후 호버링 상태에서 GoTo를 사용하세요.</translation></message>
+    <message><source>Position quality is low.</source><translation>위치 정보 품질이 낮습니다.</translation></message>
+    <message><source>Battery level is too low.</source><translation>배터리 잔량이 너무 낮습니다.</translation></message>
+    <message><source>Land and recharge or replace the battery before using GoTo.</source><translation>착륙하여 배터리를 충전하거나 교체한 후 GoTo를 사용하세요.</translation></message>
+    <message><source>Wait for a valid GPS 3D fix and try again.</source><translation>유효한 GPS 3D Fix를 기다린 후 다시 시도하세요.</translation></message>
+    <message><source>GoTo is not available.</source><translation>GoTo를 사용할 수 없습니다.</translation></message>
+    <message><source>Switch to a supported hover mode and try again.</source><translation>지원되는 호버링 모드로 전환한 후 다시 시도하세요.</translation></message>
+    <message><source>Choose another target and try again.</source><translation>다른 목표점을 선택한 후 다시 시도하세요.</translation></message>
+    <message><source>Current altitude is unavailable.</source><translation>현재 고도를 사용할 수 없습니다.</translation></message>
+    <message><source>Current position is unavailable.</source><translation>현재 위치를 사용할 수 없습니다.</translation></message>
+    <message><source>Target coordinates are invalid.</source><translation>목표 좌표가 유효하지 않습니다.</translation></message>
+    <message><source>Enter a valid target altitude.</source><translation>유효한 목표 고도를 입력하세요.</translation></message>
+    <message><source>GoTo blocked: %1</source><translation>GoTo 차단됨: %1</translation></message>
+    <message><source>Blocked</source><translation>차단됨</translation></message>
+    <message><source>Wait for position and altitude telemetry, then try again.</source><translation>위치·고도 텔레메트리를 수신한 후 다시 시도하세요.</translation></message>
+    <message><source>Communication lost.</source><translation>통신이 끊어졌습니다.</translation></message>
+    <message><source>The vehicle follows its failsafe setting.</source><translation>기체는 설정된 페일세이프에 따라 동작합니다.</translation></message>
+    <message><source>Use Resend in the GoTo panel, or Cancel.</source><translation>GoTo 패널에서 재전송 또는 취소를 선택하세요.</translation></message>
+    <message><source>GoTo command was not received.</source><translation>GoTo 명령이 수신되지 않았습니다.</translation></message>
+    <message><source>The previous GoTo command is still waiting for a response.</source><translation>이전 GoTo 명령의 응답을 기다리는 중입니다.</translation></message>
+    <message><source>GoTo command was rejected by the vehicle.</source><translation>기체가 GoTo 명령을 거부했습니다.</translation></message>
+    <message><source>New target</source><translation>새 목표</translation></message>
+    <message><source>Current target</source><translation>현재 목표</translation></message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -7258,6 +7290,8 @@ Click Ok to start the auto-tuning process.
   </context>
   <context>
     <name>FlyViewWidgetLayer</name>
+    <message><source>GoTo</source><translation>GoTo</translation></message>
+    <message><source>GoTo blocked: %1</source><translation>GoTo 차단됨: %1</translation></message>
     <message>
       <location filename="../src/FlightDisplay/FlyViewWidgetLayer.qml" line="89"/>
       <source>Single</source>
@@ -7289,6 +7323,7 @@ Click Ok to start the auto-tuning process.
       <source>GoTo rejected: %1</source>
       <translation>GoTo가 거부되었습니다: %1</translation>
     </message>
+    <message><source>GoTo rejected: %1 reasons</source><translation>GoTo가 거부되었습니다: 사유 %1개</translation></message>
 </context>
   <context>
     <name>GPSIndicator</name>
@@ -8984,6 +9019,16 @@ Click Ok to start the auto-tuning process.
       <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="82"/>
       <source>Continue GoTo from current waypoint.</source>
       <translation>현재 경로지점에서 GoTo를 계속합니다.</translation>
+    </message>
+    <message>
+      <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="148"/>
+      <source>Change Flight Mode</source>
+      <translation>비행 모드 변경</translation>
+    </message>
+    <message>
+      <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="149"/>
+      <source>Change flight mode to %1 during GoTo?</source>
+      <translation>GoTo 중 비행 모드를 %1(으)로 변경하시겠습니까?</translation>
     </message>
     <message>
       <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="491"/>
@@ -20089,6 +20134,7 @@ Confirm change?</source>
       <source>Vehicle %1</source>
       <translation>기체 %1</translation>
     </message>
+    <message><source>Last known</source><translation>마지막 위치</translation></message>
   </context>
   <context>
     <name>VehicleRotationCal</name>
@@ -31032,6 +31078,7 @@ Only enable for the vehicle tethered to this station.</source>
   </context>
   <context>
     <name>GoToTargetEditor</name>
+    <message><source>Battery level is too low.</source><translation>배터리 잔량이 너무 낮습니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToTargetEditor.qml" line="23"/><source>Latitude must be between -90 and 90.</source><translation>위도는 -90에서 90 사이여야 합니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToTargetEditor.qml" line="25"/><source>Longitude must be between -180 and 180.</source><translation>경도는 -180에서 180 사이여야 합니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToTargetEditor.qml" line="46"/><source>Enter a valid target altitude.</source><translation>유효한 목표 고도를 입력하세요.</translation></message>
@@ -31102,7 +31149,26 @@ hovering</source><translation>GoTo: 목표점에 도착하여
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToProgressPanel.qml" line="522"/><source>The flight controller will apply its configured data-link-loss failsafe. GoTo commands are unavailable until the link is restored.</source><translation>비행 컨트롤러가 설정된 데이터 링크 손실 FailSafe를 적용합니다. 링크가 복구될 때까지 GoTo 명령을 사용할 수 없습니다.</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToProgressPanel.qml" line="531"/><source>LAST RECEIVED · %1</source><translation>마지막 수신 · %1</translation></message>
     <message><location filename="../custom/res/Custom/FlightDisplay/GoToProgressPanel.qml" line="553"/><source>Values update again when the link is restored.</source><translation>링크가 복구되면 값이 다시 업데이트됩니다.</translation></message>
-  </context>
+      <message><source>Sending</source><translation>전송 중</translation></message>
+    <message><source>Not accepted</source><translation>미수신</translation></message>
+    <message><source>Sending GoTo command...</source><translation>GoTo 명령 전송 중...</translation></message>
+    <message><source>Resend</source><translation>재전송</translation></message>
+    <message><source>Cancel</source><translation>취소</translation></message>
+    <message><source>GoTo cancelled – flight mode changed to %1</source><translation>GoTo 취소됨 – 비행 모드가 %1(으)로 변경되었습니다</translation></message>
+    <message><source>The flight mode was changed to %1 from the toolbar.</source><translation>툴바에서 비행 모드가 %1(으)로 변경되었습니다.</translation></message>
+    <message><source>GoTo was ended by the Return command.</source><translation>귀환 명령으로 GoTo가 종료되었습니다.</translation></message>
+    <message><source>GoTo was ended by the Land command.</source><translation>착륙 명령으로 GoTo가 종료되었습니다.</translation></message>
+    <message><source>The flight mode was changed to %1.</source><translation>비행 모드가 %1(으)로 변경되었습니다.</translation></message>
+    <message><source>The vehicle returns to launch.</source><translation>기체가 이륙 지점으로 귀환합니다.</translation></message>
+    <message><source>The vehicle lands.</source><translation>기체가 착륙합니다.</translation></message>
+    <message><source>The vehicle holds position.</source><translation>기체가 현재 위치를 유지합니다.</translation></message>
+    <message><source>The vehicle flies in %1 mode.</source><translation>기체가 %1 모드로 비행합니다.</translation></message>
+    <message><source>CANCELLED</source><translation>취소됨</translation></message>
+    <message><source>GoTo cancelled</source><translation>GoTo 취소됨</translation></message>
+    <message><source>Flown</source><translation>비행 거리</translation></message>
+    <message><source>Not reached</source><translation>남은 거리</translation></message>
+    <message><source>This panel closes automatically after 5 s.</source><translation>이 패널은 5초 후 자동으로 닫힙니다.</translation></message>
+</context>
   <context>
     <name>LiDARAcquisition</name>
     <message>

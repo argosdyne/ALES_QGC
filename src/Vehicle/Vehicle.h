@@ -466,6 +466,9 @@ public:
     /// Clear Messages
     Q_INVOKABLE void clearMessages();
 
+    /// Records a GCS-originated warning in the active vehicle message stream.
+    Q_INVOKABLE void postGroundControlWarning(const QString& message);
+
     Q_INVOKABLE void sendPlan(QString planFile);
 
     /// Used to check if running current version is equal or higher than the one being compared.
@@ -1108,6 +1111,12 @@ signals:
     ///     @param ackResult        MAV_RESULT returned in ack
     ///     @param failureCode      More detailed failure code Vehicle::MavCmdResultFailureCode_t
     void mavCommandResult               (int vehicleId, int targetComponent, int command, int ackResult, int failureCode);
+
+    /// Result of a GoTo command (G-04), from the firmware plugin.
+    ///     @param accepted         true when the vehicle accepted it
+    ///     @param ackResult        MAV_RESULT returned in ack (MAV_RESULT_FAILED without a response)
+    ///     @param failureCode      Vehicle::MavCmdResultFailureCode_t
+    void gotoCommandResult              (bool accepted, int ackResult, int failureCode);
 
     // MAVlink Serial Data
     void mavlinkSerialControl           (uint8_t device, uint8_t flags, uint16_t timeout, uint32_t baudrate, QByteArray data);

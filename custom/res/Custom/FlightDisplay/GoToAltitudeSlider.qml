@@ -52,6 +52,10 @@ Rectangle {
         actionData.altitudeText = Number(QGroundControl.unitsConversion.metersToAppSettingsVerticalDistanceUnits(targetAltitudeMeters)).toFixed(1) +
                 " " + QGroundControl.unitsConversion.appSettingsVerticalDistanceUnitsString
         actionData.coordinate = QtPositioning.coordinate(actionData.coordinate.latitude, actionData.coordinate.longitude, targetAMSL)
+        // The climb or descent changes the ETA shown in the confirmation.
+        if (mapControl) {
+            mapControl.updateGotoConfirmationTarget(actionData.coordinate)
+        }
     }
 
     onActionDataChanged: syncFromActionData()

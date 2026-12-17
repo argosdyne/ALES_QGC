@@ -80,19 +80,81 @@ Item {
         radius: ScreenTools.defaultFontPixelWidth / 2
         z: QGroundControl.zOrderWidgets + 2
 
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.top
+            width: gotoBadge.implicitWidth + ScreenTools.defaultFontPixelWidth
+            height: gotoBadge.implicitHeight
+            color: parent.color
+            radius: ScreenTools.defaultFontPixelWidth / 4
+            QGCLabel {
+                id: gotoBadge
+                anchors.centerIn: parent
+                text: qsTr("GoTo")
+                color: "black"
+                // font.pointSize: ScreenTools.smallFontPointSize
+            }
+        }
+
         ColumnLayout {
             id: rejectionContent
             anchors.fill: parent
             anchors.margins: ScreenTools.defaultFontPixelWidth
             spacing: ScreenTools.defaultFontPixelHeight / 6
 
+            readonly property int _reasonCount: mapControl.gotoRejectionBlocks ? mapControl.gotoRejectionBlocks.length : 0
+            // Link lost or GoTo command failed after sending: a notice, without "GoTo rejected".
+            readonly property bool _notice: _reasonCount === 1 && mapControl.gotoNoticeCode(mapControl.gotoRejectionBlocks[0].code)
+
+            // One reason: reason line + guidance line, as in the G-03 design.
+            // Several: a heading, then every reason with its own guidance (Tuleap bug #36984).
             QGCLabel {
                 Layout.fillWidth: true
-                text: qsTr("GoTo rejected: %1").arg(mapControl.gotoRejectionMessage)
+                text: rejectionContent._reasonCount > 1 ?
+                          qsTr("GoTo rejected: %1 reasons").arg(rejectionContent._reasonCount) :
+                          rejectionContent._notice ? mapControl.gotoRejectionMessage :
+                          qsTr("GoTo rejected: %1").arg(mapControl.gotoRejectionMessage)
+                font.bold: rejectionContent._reasonCount > 1 || rejectionContent._notice
                 color: "black"
                 wrapMode: Text.WordWrap
                 horizontalAlignment: Text.AlignHCenter
             }
+            QGCLabel {
+                Layout.fillWidth: true
+                visible: rejectionContent._reasonCount <= 1 && mapControl.gotoRejectionGuidance.length > 0
+                text: mapControl.gotoRejectionGuidance
+                color: "black"
+                wrapMode: Text.WordWrap
+                horizontalAlignment: Text.AlignHCenter
+            }
+            Repeater {
+                model: rejectionContent._reasonCount > 1 ? mapControl.gotoRejectionBlocks : []
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 0
+
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: "• " + modelData.reason
+                        color: "black"
+                        wrapMode: Text.WordWrap
+                    }
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: ScreenTools.defaultFontPixelWidth * 1.5
+                        visible: modelData.guidance.length > 0
+                        text: "→ " + modelData.guidance
+                        color: "black"
+                        wrapMode: Text.WordWrap
+                        font.pointSize: ScreenTools.smallFontPointSize
+                    }
+                }
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            onClicked: mapControl.dismissGotoRejection()
         }
     }
 
@@ -368,7 +430,9 @@ Item {
         anchors.topMargin:      _toolsMargin + parentToolInsets.topEdgeLeftInset
         anchors.left:           parent.left
         anchors.top:            parent.top
-        z:                      QGroundControl.zOrderWidgets
+        // Kept above the G-01b dimming overlay so Pause, RTL and Land stay usable
+        // while the Go to coordinates window is open in flight.
+        z:                      QGroundControl.zOrderWidgets + (gotoCoordinatesOverlay.visible ? 2 : 0)
         maxHeight:              parent.height - y - parentToolInsets.bottomEdgeLeftInset - _toolsMargin
         visible:                _mainWindowIsMap //!QGroundControl.videoManager.fullScreen
 
@@ -377,6 +441,20 @@ Item {
 
         property real topEdgeLeftInset: visible ? y + height : 0
         property real leftEdgeTopInset: visible ? x + width : 0
+    }
+
+    // G-01b is a modal coordinate-entry dialog: the map stays visible but
+    // inactive and dimmed, while GoTo target/route preview remains hidden.
+    Rectangle {
+        id: gotoCoordinatesOverlay
+        anchors.fill: parent
+        visible: _mainWindowIsMap && mapControl.gotoSelectionEnabled && mapControl.gotoCoordinatesEntry && mapControl.gotoTargetEditorVisible
+        color: "#80000000"
+        z: QGroundControl.zOrderWidgets
+
+        MouseArea {
+            anchors.fill: parent
+        }
     }
 
     Loader {
