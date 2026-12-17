@@ -20,6 +20,11 @@
 #include "QGCMapEngine.h"
 #include "QGCMapTileSet.h"
 
+#include <QPointer>
+
+class QNetworkAccessManager;
+class QNetworkReply;
+
 Q_DECLARE_LOGGING_CATEGORY(QGCMapEngineManagerLog)
 
 class QGCMapEngineManager : public QGCTool
@@ -36,6 +41,18 @@ public:
         ActionDone,
     };
     Q_ENUM(ImportAction)
+
+    // Tuleap bug #22470: result of the VWorld API key check shown in the map settings.
+    enum VworldKeyStatus {
+        VworldKeyEmpty,         ///< No key entered
+        VworldKeyBadFormat,     ///< Not a VWorld key (36 characters, XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX)
+        VworldKeyChecking,      ///< Test tile request running
+        VworldKeyValid,         ///< VWorld returned a map tile for the key
+        VworldKeyUnregistered,  ///< VWorld refused the key (not registered)
+        VworldKeyOverQuota,     ///< VWorld refused the key (usage limit exceeded)
+        VworldKeyUnchecked,     ///< No answer (no internet, timeout or unknown answer)
+    };
+    Q_ENUM(VworldKeyStatus)
 
     Q_PROPERTY(quint64              tileCount       READ    tileCount       NOTIFY tileCountChanged)
     Q_PROPERTY(QString              tileCountStr    READ    tileCountStr    NOTIFY tileCountChanged)
@@ -58,6 +75,13 @@ public:
     Q_PROPERTY(ImportAction         importAction    READ    importAction    WRITE  setImportAction   NOTIFY importActionChanged)
 
     Q_PROPERTY(bool                 importReplace   READ    importReplace   WRITE   setImportReplace   NOTIFY importReplaceChanged)
+    Q_PROPERTY(VworldKeyStatus      vworldKeyStatus READ    vworldKeyStatus NOTIFY vworldKeyStatusChanged)
+    Q_PROPERTY(QString              vworldKeyStatusText READ vworldKeyStatusText NOTIFY vworldKeyStatusChanged)
+
+    /// Checks a VWorld API key: format first, then one test tile request to VWorld.
+    /// The result of the last key is kept, so calling it again with the same key does not
+    /// send a new request (unless the last check got no answer).
+    Q_INVOKABLE void                checkVworldKey          (const QString& key);
 
     Q_INVOKABLE void                loadTileSets            ();
     Q_INVOKABLE void                updateForCurrentView    (double lon0, double lat0, double lon1, double lat1, int minZoom, int maxZoom, const QString& mapName);
@@ -93,6 +117,8 @@ public:
     int                             actionProgress          () const{ return _actionProgress; }
     ImportAction                    importAction            () { return _importAction; }
     bool                            importReplace           () const{ return _importReplace; }
+    VworldKeyStatus                 vworldKeyStatus         () const{ return _vworldKeyStatus; }
+    QString                         vworldKeyStatusText     () const;
 
     void                            setMaxMemCache          (quint32 size);
     void                            setMaxDiskCache         (quint32 size);
@@ -117,6 +143,7 @@ signals:
     void actionProgressChanged  ();
     void importActionChanged    ();
     void importReplaceChanged   ();
+    void vworldKeyStatusChanged ();
 
 public slots:
     void taskError              (QGCMapTask::TaskType type, QString error);
@@ -132,6 +159,8 @@ private slots:
 
 private:
     void _updateDiskFreeSpace   ();
+    void _setVworldKeyStatus    (VworldKeyStatus status);
+    void _vworldKeyCheckFinished(QNetworkReply* reply, const QString& key);
 
 private:
     QGCTileSet  _imageSet;
@@ -151,6 +180,11 @@ private:
     int         _actionProgress;
     ImportAction _importAction;
     bool        _importReplace;
+
+    VworldKeyStatus         _vworldKeyStatus    = VworldKeyEmpty;
+    QString                 _vworldCheckedKey;
+    QNetworkAccessManager*  _vworldNetworkManager = nullptr;
+    QPointer<QNetworkReply> _vworldReply;
 };
 
 #endif

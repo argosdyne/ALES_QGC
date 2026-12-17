@@ -56,6 +56,16 @@
 
 #include "QGCMapEngineData.h"
 
+// Why VWorld refused a request. VWorld answers HTTP 200 with an XML exception report.
+enum class VworldRejection {
+    None,           ///< Not a VWorld exception report we know
+    UnregisteredKey,///< <Exception locator="key">: the API key is not registered
+    OverQuota,      ///< Usage limit of the key exceeded
+};
+
+/// Reads a VWorld response body. Also used by the map settings key check (Tuleap bug #22470).
+VworldRejection vworldRejection(const QByteArray& body);
+
 class QGeoTiledMapReplyQGC : public QGeoTiledMapReply
 {
     Q_OBJECT
