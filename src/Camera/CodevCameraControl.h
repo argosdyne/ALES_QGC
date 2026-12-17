@@ -270,6 +270,7 @@ protected:
     void _requestThermometryData();
     bool _sendGimbalManagerPitchYaw(float pitch, float yaw, uint32_t flags, const char* sourceTag);
     bool _apmMountWithoutPan() const;
+    void _sendApmMountPitchKeepHeading(float pitch, const char* sourceTag);
     bool _sendGimbalManagerPitchYawRate(float pitchRate, float yawRate, uint32_t flags, const char* sourceTag);
     void _sendR3RcChannels(const mavlink_rc_channels_t& rc, const char* sourceTag);
     void _startR3TimeSync();
@@ -381,6 +382,9 @@ private:
     QTimer _zoomSettleTimer;
     QTimer _zoomResetTimeoutTimer;
     bool _zoomResetPending{false};
+    // Bug #17595 review: the autopilot rejected DO_GIMBAL_MANAGER_PITCHYAW (e.g. ArduPilot before 4.3).
+    bool _apmGimbalManagerRejected{false};
+    float _apmLastGimbalPitch{0.0f};
     bool _zoomResetAcked{false};
     void _cancelZoomReset();
     bool _handleZoomResetReport(float reported);

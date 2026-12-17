@@ -323,6 +323,29 @@ bool CodevCameraControl::_apmMountWithoutPan() const
     return true;
 }
 
+// Fallback for an ArduPilot mount without pan when the autopilot rejects DO_GIMBAL_MANAGER_PITCHYAW.
+// ArduCopter takes param3 of DO_MOUNT_CONTROL as an absolute vehicle heading on such a mount, so send the
+// current heading: the gimbal still pitches and the vehicle keeps its heading instead of turning north.
+// TODO(17595-apm-mount-yaw): relies on ArduCopter handle_command_mount using param3 as an absolute heading
+// (seen on company SITL Z01.07/Z01.08 and ArduCopter 4.4 SITL); re-check if the firmware changes that handler.
+void CodevCameraControl::_sendApmMountPitchKeepHeading(float pitch, const char* sourceTag)
+{
+    const float heading = _vehicle->heading()->rawValue().toFloat();
+    qCInfo(CodevCameraLog) << "[CameraFlow]"
+            << sourceTag
+            << "ArduPilot gimbal manager rejected: DO_MOUNT_CONTROL with current heading"
+            << "pitch" << pitch
+            << "heading" << heading;
+    sendMavCommandWithTarget(
+        MAV_CMD_DO_MOUNT_CONTROL,
+        _vehicle->defaultComponentId(),
+        pitch,                                      // pitch (deg)
+        0.0f,                                       // roll
+        heading,                                    // yaw: current heading, so the vehicle does not turn
+        0.0f, 0.0f, 0.0f,
+        MAV_MOUNT_MODE_MAVLINK_TARGETING);
+}
+
 bool CodevCameraControl::_sendGimbalManagerPitchYaw(float pitch, float yaw, uint32_t flags, const char* sourceTag)
 {
     if (!_vehicle->px4Firmware()) {
@@ -334,6 +357,12 @@ bool CodevCameraControl::_sendGimbalManagerPitchYaw(float pitch, float yaw, uint
         // DO_MOUNT_CONTROL to the gimbal component is kept: ArduCopter does not yaw the vehicle for it.
         if (!_apmMountWithoutPan()) {
             return false;
+        }
+        _apmLastGimbalPitch = pitch;
+        if (_apmGimbalManagerRejected) {
+            // This autopilot rejected the gimbal manager command before: use the heading-keeping legacy path.
+            _sendApmMountPitchKeepHeading(pitch, sourceTag);
+            return true;
         }
         const int autopilotCompId = _vehicle->defaultComponentId();
         qCInfo(CodevCameraLog) << "[CameraFlow]"
@@ -940,6 +969,18 @@ void CodevCameraControl::gimbalControlInImage(QPointF point)
     const uint32_t gimbalManagerFlags = GIMBAL_MANAGER_FLAGS_ROLL_LOCK
         | GIMBAL_MANAGER_FLAGS_PITCH_LOCK
         | GIMBAL_MANAGER_FLAGS_YAW_IN_VEHICLE_FRAME;
+
+    // ArduPilot servo mount without pan (bug #17595): point is a normalized image position (0..1), not degrees.
+    // The gimbal-manager path would read it as absolute angles (gimbal snaps level), and the legacy
+    // DO_MOUNT_CONTROL below would yaw the vehicle to that heading. No FOV is known for such a mount to turn
+    // the point into angles, so tap-to-aim is not supported there.
+    if (_apmMountWithoutPan()) {
+        qCInfo(CodevCameraLog) << "[CameraFlow]"
+                << "gimbalControlInImage"
+                << "skipped: ArduPilot servo mount without pan, no image-to-angle mapping"
+                << "point" << point;
+        return;
+    }
 
     if (_sendGimbalManagerPitchYaw(static_cast<float>(point.y()), static_cast<float>(point.x()), gimbalManagerFlags, "gimbalControlInImage")) {
         return;
@@ -3055,6 +3096,19 @@ void CodevCameraControl::_mavCommandResult(int vehicleId, int component, int com
             << "command" << command
             << "result" << result
             << "noResponse" << noReponseFromVehicle;
+    // Bug #17595 review: an ArduPilot autopilot that does not handle DO_GIMBAL_MANAGER_PITCHYAW (before 4.3).
+    // Remember it and resend the last request on the heading-keeping legacy path, so the gimbal still moves.
+    if (command == MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW && !noReponseFromVehicle && !_vehicle->px4Firmware()
+            && (result == MAV_RESULT_UNSUPPORTED || result == MAV_RESULT_DENIED || result == MAV_RESULT_FAILED)
+            && _apmMountWithoutPan()) {
+        qCWarning(CodevCameraLog) << "[CameraFlow]"
+                << "ArduPilot rejected DO_GIMBAL_MANAGER_PITCHYAW"
+                << "result" << result
+                << "- falling back to DO_MOUNT_CONTROL with current heading";
+        _apmGimbalManagerRejected = true;
+        _sendApmMountPitchKeepHeading(_apmLastGimbalPitch, "gimbalManagerRejected");
+        return;
+    }
     if(!noReponseFromVehicle && result == MAV_RESULT_IN_PROGRESS) {
         //-- Do Nothing
         qCDebug(CodevCameraLog) << "In progress response for" << command;
