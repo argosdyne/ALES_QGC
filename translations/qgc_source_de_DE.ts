@@ -7123,6 +7123,162 @@ Click Ok to start the auto-tuning process.
         <source>Edit Position</source>
         <translation>Position bearbeiten</translation>
     </message>
+    <message>
+      <source>Go to location: -- · ETA --</source>
+      <translation>Zum Standort: -- · Ankunft --</translation>
+    </message>
+    <message>
+      <source>Go to location: %1 · ETA %2</source>
+      <translation>Zum Standort: %1 · Ankunft %2</translation>
+    </message>
+    <message>
+      <source>GoTo blocked: %1</source>
+      <translation>GoTo blockiert: %1</translation>
+    </message>
+    <message>
+      <source>Battery level is too low.</source>
+      <translation>Der Akkustand ist zu niedrig.</translation>
+    </message>
+    <message>
+      <source>Land and recharge or replace the battery before using GoTo.</source>
+      <translation>Vor GoTo landen und den Akku laden oder austauschen.</translation>
+    </message>
+    <message>
+      <source>Target is outside the allowed area.</source>
+      <translation>Das Ziel liegt außerhalb des zulässigen Bereichs.</translation>
+    </message>
+    <message>
+      <source>Choose a target inside the allowed area and try again.</source>
+      <translation>Ein Ziel innerhalb des zulässigen Bereichs wählen und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>Altitude is out of range.</source>
+      <translation>Die Höhe liegt außerhalb des zulässigen Bereichs.</translation>
+    </message>
+    <message>
+      <source>Altitude must be between</source>
+      <translation>Die Höhe muss liegen zwischen</translation>
+    </message>
+    <message>
+      <source>Enter an altitude within the allowed range.</source>
+      <translation>Eine Höhe innerhalb des zulässigen Bereichs eingeben.</translation>
+    </message>
+    <message>
+      <source>Max travel distance exceeded.</source>
+      <translation>Maximale Reisedistanz überschritten.</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance</source>
+      <translation>Das Ziel überschreitet die maximale GoTo-Distanz</translation>
+    </message>
+    <message>
+      <source>Choose a closer target and try again.</source>
+      <translation>Ein näheres Ziel wählen und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>The drone is not connected.</source>
+      <translation>Das Fluggerät ist nicht verbunden.</translation>
+    </message>
+    <message>
+      <source>Restore the telemetry link and try again.</source>
+      <translation>Die Telemetrieverbindung wiederherstellen und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>Available after take-off.</source>
+      <translation>Nach dem Start verfügbar.</translation>
+    </message>
+    <message>
+      <source>Take off and hover before using GoTo.</source>
+      <translation>Vor GoTo starten und im Schwebeflug bleiben.</translation>
+    </message>
+    <message>
+      <source>Position quality is low.</source>
+      <translation>Die Positionsqualität ist zu gering.</translation>
+    </message>
+    <message>
+      <source>Wait for a valid GPS 3D fix and try again.</source>
+      <translation>Auf gültige GPS-3D-Ortung warten und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>GoTo is not available.</source>
+      <translation>GoTo ist nicht verfügbar.</translation>
+    </message>
+    <message>
+      <source>Switch to a supported hover mode and try again.</source>
+      <translation>In einen unterstützten Schwebeflugmodus wechseln und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>Choose another target and try again.</source>
+      <translation>Ein anderes Ziel wählen und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>The vehicle follows its failsafe setting.</source>
+      <translation>Das Fluggerät folgt seiner Failsafe-Einstellung.</translation>
+    </message>
+    <message>
+      <source>Use Resend in the GoTo panel, or Cancel.</source>
+      <translation>Im GoTo-Panel erneut senden oder abbrechen.</translation>
+    </message>
+    <message>
+      <source>Wait for position and altitude telemetry, then try again.</source>
+      <translation>Auf Positions- und Höhentelemetrie warten und erneut versuchen.</translation>
+    </message>
+    <message>
+      <source>Communication lost.</source>
+      <translation>Verbindung verloren.</translation>
+    </message>
+    <message>
+      <source>Target coordinates are invalid.</source>
+      <translation>Die Zielkoordinaten sind ungültig.</translation>
+    </message>
+    <message>
+      <source>Current position is unavailable.</source>
+      <translation>Die aktuelle Position ist nicht verfügbar.</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>Die aktuelle Höhe ist nicht verfügbar.</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>Eine gültige Zielhöhe eingeben.</translation>
+    </message>
+    <message>
+      <source>GoTo command was not received.</source>
+      <translation>Der GoTo-Befehl wurde nicht empfangen.</translation>
+    </message>
+    <message>
+      <source>The previous GoTo command is still waiting for a response.</source>
+      <translation>Der vorherige GoTo-Befehl wartet noch auf eine Antwort.</translation>
+    </message>
+    <message>
+      <source>GoTo command was rejected by the vehicle.</source>
+      <translation>Der GoTo-Befehl wurde vom Fluggerät abgelehnt.</translation>
+    </message>
+    <message>
+      <source>GoTo arrived at target, hovering</source>
+      <translation>GoTo-Ziel erreicht, Schwebeflug</translation>
+    </message>
+    <message>
+      <source>Blocked</source>
+      <translation>Blockiert</translation>
+    </message>
+    <message>
+      <source>New target</source>
+      <translation>Neues Ziel</translation>
+    </message>
+    <message>
+      <source>Current target</source>
+      <translation>Aktuelles Ziel</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>Angekommen</translation>
+    </message>
+    <message>
+      <source>Go to coordinates…</source>
+      <translation>Zu Koordinaten fliegen…</translation>
+    </message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -8614,6 +8770,16 @@ Click Ok to start the auto-tuning process.
         <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="85" />
         <source>Set vehicle home as the specified location. This will affect Return to Home position</source>
         <translation>Fluggerät-Home auf den angegebenen Ort setzen. Dies beeinflusst die Return-to-Home-Position</translation>
+    </message>
+    <message>
+      <source>Change flight mode to %1 during GoTo?</source>
+      <translation>Flugmodus während GoTo zu %1 ändern?</translation>
+    </message>
+    <message>
+      <source>GoTo %1, %2
+Altitude: %3 - %4</source>
+      <translation>GoTo %1, %2
+Höhe: %3 - %4</translation>
     </message>
 </context>
   <context>
@@ -31690,6 +31856,337 @@ AUS: Nach der Landung wird der Antrieb deaktiviert und die Mission beendet.</tra
     <message>
       <source>OK</source>
       <translation>OK</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToAltitudeSlider</name>
+    <message>
+      <source>Altitude</source>
+      <translation>Höhe</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToProgressPanel</name>
+    <message>
+      <source>GoTo cancelled – flight mode changed to %1</source>
+      <translation>GoTo abgebrochen – Flugmodus zu %1 geändert</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1 from the toolbar.</source>
+      <translation>Der Flugmodus wurde über die Symbolleiste zu %1 geändert.</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Return command.</source>
+      <translation>GoTo wurde durch den Rückkehrbefehl beendet.</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Land command.</source>
+      <translation>GoTo wurde durch den Landebefehl beendet.</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1.</source>
+      <translation>Der Flugmodus wurde zu %1 geändert.</translation>
+    </message>
+    <message>
+      <source>The vehicle returns to launch.</source>
+      <translation>Das Fluggerät kehrt zum Startpunkt zurück.</translation>
+    </message>
+    <message>
+      <source>The vehicle lands.</source>
+      <translation>Das Fluggerät landet.</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position.</source>
+      <translation>Das Fluggerät hält seine Position.</translation>
+    </message>
+    <message>
+      <source>The vehicle flies in %1 mode.</source>
+      <translation>Das Fluggerät fliegt im Modus %1.</translation>
+    </message>
+    <message>
+      <source>RTL command sent</source>
+      <translation>Rückkehrbefehl gesendet</translation>
+    </message>
+    <message>
+      <source>Sending</source>
+      <translation>Wird gesendet</translation>
+    </message>
+    <message>
+      <source>Not accepted</source>
+      <translation>Nicht akzeptiert</translation>
+    </message>
+    <message>
+      <source>Landing command sent</source>
+      <translation>Landebefehl gesendet</translation>
+    </message>
+    <message>
+      <source>Control handed over</source>
+      <translation>Steuerung übergeben</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>Angekommen</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>Pausiert</translation>
+    </message>
+    <message>
+      <source>Stopped by Obstacle</source>
+      <translation>Durch Hindernis gestoppt</translation>
+    </message>
+    <message>
+      <source>Avoiding</source>
+      <translation>Weicht aus</translation>
+    </message>
+    <message>
+      <source>Moving</source>
+      <translation>In Bewegung</translation>
+    </message>
+    <message>
+      <source>Level 1</source>
+      <translation>Stufe 1</translation>
+    </message>
+    <message>
+      <source>Unavailable</source>
+      <translation>Nicht verfügbar</translation>
+    </message>
+    <message>
+      <source>%1 s ago</source>
+      <translation>vor %1 s</translation>
+    </message>
+    <message>
+      <source>%1 min ago</source>
+      <translation>vor %1 Min.</translation>
+    </message>
+    <message>
+      <source>Sending GoTo command...</source>
+      <translation>GoTo-Befehl wird gesendet...</translation>
+    </message>
+    <message>
+      <source>GoTo: arrived at target,
+hovering</source>
+      <translation>GoTo: Ziel erreicht,
+Schwebeflug</translation>
+    </message>
+    <message>
+      <source>GoTo command accepted</source>
+      <translation>GoTo-Befehl akzeptiert</translation>
+    </message>
+    <message>
+      <source>Resend</source>
+      <translation>Erneut senden</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>GoTo</source>
+      <translation>GoTo</translation>
+    </message>
+    <message>
+      <source>Vehicle unavailable</source>
+      <translation>Fluggerät nicht verfügbar</translation>
+    </message>
+    <message>
+      <source>PROGRESS</source>
+      <translation>FORTSCHRITT</translation>
+    </message>
+    <message>
+      <source>Remaining</source>
+      <translation>Verbleibend</translation>
+    </message>
+    <message>
+      <source>ETA</source>
+      <translation>Ankunft</translation>
+    </message>
+    <message>
+      <source>Ground speed</source>
+      <translation>Bodengeschwindigkeit</translation>
+    </message>
+    <message>
+      <source>Altitude (%1)</source>
+      <translation>Höhe (%1)</translation>
+    </message>
+    <message>
+      <source>TARGET</source>
+      <translation>ZIEL</translation>
+    </message>
+    <message>
+      <source>Obstacle response</source>
+      <translation>Hindernisreaktion</translation>
+    </message>
+    <message>
+      <source>Arrival confirmed. The vehicle is hovering at the target.</source>
+      <translation>Ankunft bestätigt. Das Fluggerät schwebt am Ziel.</translation>
+    </message>
+    <message>
+      <source>Paused. Use Continue GoTo to resume from the current position.</source>
+      <translation>Pausiert. Mit GoTo fortsetzen wird ab der aktuellen Position fortgefahren.</translation>
+    </message>
+    <message>
+      <source>Tap the map to change the target (confirm again).</source>
+      <translation>Auf die Karte tippen, um das Ziel zu ändern (erneute Bestätigung nötig).</translation>
+    </message>
+    <message>
+      <source>ARRIVED</source>
+      <translation>ANGEKOMMEN</translation>
+    </message>
+    <message>
+      <source>RESULT</source>
+      <translation>ERGEBNIS</translation>
+    </message>
+    <message>
+      <source>Trip</source>
+      <translation>Strecke</translation>
+    </message>
+    <message>
+      <source>Obstacle events</source>
+      <translation>Hindernisereignisse</translation>
+    </message>
+    <message>
+      <source>%1 (avoided)</source>
+      <translation>%1 (umgangen)</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Keine</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position. Tap the map to choose the next target.</source>
+      <translation>Das Fluggerät hält seine Position. Auf die Karte tippen, um das nächste Ziel zu wählen.</translation>
+    </message>
+    <message>
+      <source>Return</source>
+      <translation>Rückkehr</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>Landen</translation>
+    </message>
+    <message>
+      <source>CANCELLED</source>
+      <translation>ABGEBROCHEN</translation>
+    </message>
+    <message>
+      <source>GoTo cancelled</source>
+      <translation>GoTo abgebrochen</translation>
+    </message>
+    <message>
+      <source>Flown</source>
+      <translation>Geflogen</translation>
+    </message>
+    <message>
+      <source>Not reached</source>
+      <translation>Nicht erreicht</translation>
+    </message>
+    <message>
+      <source>This panel closes automatically after 5 s.</source>
+      <translation>Dieses Panel schließt sich nach 5 s automatisch.</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>KEINE VERBINDUNG</translation>
+    </message>
+    <message>
+      <source>Last known mode: %1</source>
+      <translation>Letzter bekannter Modus: %1</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>Unbekannt</translation>
+    </message>
+    <message>
+      <source>Communication lost</source>
+      <translation>Verbindung verloren</translation>
+    </message>
+    <message>
+      <source>The flight controller will apply its configured data-link-loss failsafe. GoTo commands are unavailable until the link is restored.</source>
+      <translation>Der Flugcontroller wendet den konfigurierten Failsafe bei Datenverbindungsverlust an. GoTo-Befehle sind erst nach Wiederherstellung der Verbindung verfügbar.</translation>
+    </message>
+    <message>
+      <source>LAST RECEIVED · %1</source>
+      <translation>ZULETZT EMPFANGEN · %1</translation>
+    </message>
+    <message>
+      <source>Values update again when the link is restored.</source>
+      <translation>Die Werte werden nach Wiederherstellung der Verbindung wieder aktualisiert.</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToTargetEditor</name>
+    <message>
+      <source>Latitude must be between -90 and 90.</source>
+      <translation>Der Breitengrad muss zwischen -90 und 90 liegen.</translation>
+    </message>
+    <message>
+      <source>Longitude must be between -180 and 180.</source>
+      <translation>Der Längengrad muss zwischen -180 und 180 liegen.</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>Eine gültige Zielhöhe eingeben.</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>Die aktuelle Höhe ist nicht verfügbar.</translation>
+    </message>
+    <message>
+      <source>Altitude must be between %1 and %2 %3 - %4.</source>
+      <translation>Die Höhe muss zwischen %1 und %2 %3 liegen - %4.</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance (%1 %2).</source>
+      <translation>Das Ziel überschreitet die maximale GoTo-Distanz (%1 %2).</translation>
+    </message>
+    <message>
+      <source>Go to coordinates</source>
+      <translation>Zu Koordinaten fliegen</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Abbrechen</translation>
+    </message>
+    <message>
+      <source>Go</source>
+      <translation>Los</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Breitengrad</translation>
+    </message>
+    <message>
+      <source>-90 to 90</source>
+      <translation>-90 bis 90</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Längengrad</translation>
+    </message>
+    <message>
+      <source>-180 to 180</source>
+      <translation>-180 bis 180</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Höhe</translation>
+    </message>
+    <message>
+      <source>Altitude reference</source>
+      <translation>Höhenbezug</translation>
+    </message>
+    <message>
+      <source>%1 (Application Settings)</source>
+      <translation>%1 (Anwendungseinstellungen)</translation>
+    </message>
+    <message>
+      <source>Decimal degrees (WGS84). The altitude reference follows the GCS setting and cannot be changed here.</source>
+      <translation>Dezimalgrad (WGS84). Der Höhenbezug folgt der GCS-Einstellung und kann hier nicht geändert werden.</translation>
+    </message>
+    <message>
+      <source>Tip: the same values are prefilled when the dialog is opened from a map tap.</source>
+      <translation>Hinweis: Beim Öffnen durch Tippen auf die Karte werden dieselben Werte vorausgefüllt.</translation>
     </message>
   </context>
 </TS>

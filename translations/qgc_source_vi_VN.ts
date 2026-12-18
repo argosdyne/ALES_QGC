@@ -7146,6 +7146,162 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
         <source>Edit Position</source>
         <translation>Sửa vị trí</translation>
     </message>
+    <message>
+      <source>Go to location: -- · ETA --</source>
+      <translation>Đi tới vị trí: -- · Thời gian dự kiến --</translation>
+    </message>
+    <message>
+      <source>Go to location: %1 · ETA %2</source>
+      <translation>Đi tới vị trí: %1 · Thời gian dự kiến %2</translation>
+    </message>
+    <message>
+      <source>GoTo blocked: %1</source>
+      <translation>Không thể GoTo: %1</translation>
+    </message>
+    <message>
+      <source>Battery level is too low.</source>
+      <translation>Mức pin quá thấp.</translation>
+    </message>
+    <message>
+      <source>Land and recharge or replace the battery before using GoTo.</source>
+      <translation>Hãy hạ cánh và sạc hoặc thay pin trước khi dùng GoTo.</translation>
+    </message>
+    <message>
+      <source>Target is outside the allowed area.</source>
+      <translation>Điểm đích nằm ngoài khu vực cho phép.</translation>
+    </message>
+    <message>
+      <source>Choose a target inside the allowed area and try again.</source>
+      <translation>Chọn điểm đích trong khu vực cho phép và thử lại.</translation>
+    </message>
+    <message>
+      <source>Altitude is out of range.</source>
+      <translation>Độ cao nằm ngoài phạm vi cho phép.</translation>
+    </message>
+    <message>
+      <source>Altitude must be between</source>
+      <translation>Độ cao phải nằm trong khoảng</translation>
+    </message>
+    <message>
+      <source>Enter an altitude within the allowed range.</source>
+      <translation>Nhập độ cao trong phạm vi cho phép.</translation>
+    </message>
+    <message>
+      <source>Max travel distance exceeded.</source>
+      <translation>Vượt quá khoảng cách di chuyển tối đa.</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance</source>
+      <translation>Điểm đích vượt quá khoảng cách GoTo tối đa</translation>
+    </message>
+    <message>
+      <source>Choose a closer target and try again.</source>
+      <translation>Chọn điểm đích gần hơn và thử lại.</translation>
+    </message>
+    <message>
+      <source>The drone is not connected.</source>
+      <translation>Máy bay chưa kết nối.</translation>
+    </message>
+    <message>
+      <source>Restore the telemetry link and try again.</source>
+      <translation>Khôi phục kết nối telemetry và thử lại.</translation>
+    </message>
+    <message>
+      <source>Available after take-off.</source>
+      <translation>Khả dụng sau khi cất cánh.</translation>
+    </message>
+    <message>
+      <source>Take off and hover before using GoTo.</source>
+      <translation>Cất cánh và bay treo trước khi dùng GoTo.</translation>
+    </message>
+    <message>
+      <source>Position quality is low.</source>
+      <translation>Chất lượng định vị thấp.</translation>
+    </message>
+    <message>
+      <source>Wait for a valid GPS 3D fix and try again.</source>
+      <translation>Chờ GPS có định vị 3D hợp lệ và thử lại.</translation>
+    </message>
+    <message>
+      <source>GoTo is not available.</source>
+      <translation>GoTo không khả dụng.</translation>
+    </message>
+    <message>
+      <source>Switch to a supported hover mode and try again.</source>
+      <translation>Chuyển sang chế độ bay treo được hỗ trợ và thử lại.</translation>
+    </message>
+    <message>
+      <source>Choose another target and try again.</source>
+      <translation>Chọn điểm đích khác và thử lại.</translation>
+    </message>
+    <message>
+      <source>The vehicle follows its failsafe setting.</source>
+      <translation>Máy bay thực hiện theo cài đặt an toàn.</translation>
+    </message>
+    <message>
+      <source>Use Resend in the GoTo panel, or Cancel.</source>
+      <translation>Dùng Gửi lại hoặc Hủy trong bảng GoTo.</translation>
+    </message>
+    <message>
+      <source>Wait for position and altitude telemetry, then try again.</source>
+      <translation>Chờ dữ liệu vị trí và độ cao, sau đó thử lại.</translation>
+    </message>
+    <message>
+      <source>Communication lost.</source>
+      <translation>Mất liên lạc.</translation>
+    </message>
+    <message>
+      <source>Target coordinates are invalid.</source>
+      <translation>Tọa độ điểm đích không hợp lệ.</translation>
+    </message>
+    <message>
+      <source>Current position is unavailable.</source>
+      <translation>Không có vị trí hiện tại.</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>Không có độ cao hiện tại.</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>Nhập độ cao điểm đích hợp lệ.</translation>
+    </message>
+    <message>
+      <source>GoTo command was not received.</source>
+      <translation>Lệnh GoTo chưa được nhận.</translation>
+    </message>
+    <message>
+      <source>The previous GoTo command is still waiting for a response.</source>
+      <translation>Lệnh GoTo trước đó vẫn đang chờ phản hồi.</translation>
+    </message>
+    <message>
+      <source>GoTo command was rejected by the vehicle.</source>
+      <translation>Máy bay từ chối lệnh GoTo.</translation>
+    </message>
+    <message>
+      <source>GoTo arrived at target, hovering</source>
+      <translation>GoTo đã đến điểm đích, đang bay treo</translation>
+    </message>
+    <message>
+      <source>Blocked</source>
+      <translation>Bị chặn</translation>
+    </message>
+    <message>
+      <source>New target</source>
+      <translation>Điểm đích mới</translation>
+    </message>
+    <message>
+      <source>Current target</source>
+      <translation>Điểm đích hiện tại</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>Đã đến</translation>
+    </message>
+    <message>
+      <source>Go to coordinates…</source>
+      <translation>Đi tới tọa độ…</translation>
+    </message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -8618,6 +8774,16 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
         <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="85"/>
         <source>Set vehicle home as the specified location. This will affect Return to Home position</source>
         <translation>Đặt điểm Home của máy bay tại vị trí chỉ định. Điều này sẽ ảnh hưởng đến vị trí quay về điểm Home</translation>
+    </message>
+    <message>
+      <source>Change flight mode to %1 during GoTo?</source>
+      <translation>Chuyển chế độ bay sang %1 trong khi GoTo?</translation>
+    </message>
+    <message>
+      <source>GoTo %1, %2
+Altitude: %3 - %4</source>
+      <translation>GoTo %1, %2
+Độ cao: %3 - %4</translation>
     </message>
 </context>
   <context>
@@ -31557,6 +31723,337 @@ Chỉ bật cho máy bay được nối dây với trạm này.</translation>
     <message>
       <source>LiDAR: Auto Stop not sent after landing, %1. Stop acquisition manually</source>
       <translation>LiDAR: Chưa gửi lệnh tự động dừng sau khi hạ cánh, %1. Hãy dừng thu thập thủ công</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToAltitudeSlider</name>
+    <message>
+      <source>Altitude</source>
+      <translation>Độ cao</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToProgressPanel</name>
+    <message>
+      <source>GoTo cancelled – flight mode changed to %1</source>
+      <translation>Đã hủy GoTo – chế độ bay đã chuyển sang %1</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1 from the toolbar.</source>
+      <translation>Chế độ bay đã được chuyển sang %1 từ thanh công cụ.</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Return command.</source>
+      <translation>GoTo đã kết thúc bởi lệnh Quay về.</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Land command.</source>
+      <translation>GoTo đã kết thúc bởi lệnh Hạ cánh.</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1.</source>
+      <translation>Chế độ bay đã chuyển sang %1.</translation>
+    </message>
+    <message>
+      <source>The vehicle returns to launch.</source>
+      <translation>Máy bay quay về điểm xuất phát.</translation>
+    </message>
+    <message>
+      <source>The vehicle lands.</source>
+      <translation>Máy bay đang hạ cánh.</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position.</source>
+      <translation>Máy bay đang giữ vị trí.</translation>
+    </message>
+    <message>
+      <source>The vehicle flies in %1 mode.</source>
+      <translation>Máy bay đang bay ở chế độ %1.</translation>
+    </message>
+    <message>
+      <source>RTL command sent</source>
+      <translation>Đã gửi lệnh quay về</translation>
+    </message>
+    <message>
+      <source>Sending</source>
+      <translation>Đang gửi</translation>
+    </message>
+    <message>
+      <source>Not accepted</source>
+      <translation>Không được chấp nhận</translation>
+    </message>
+    <message>
+      <source>Landing command sent</source>
+      <translation>Đã gửi lệnh hạ cánh</translation>
+    </message>
+    <message>
+      <source>Control handed over</source>
+      <translation>Đã bàn giao điều khiển</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>Đã đến</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>Tạm dừng</translation>
+    </message>
+    <message>
+      <source>Stopped by Obstacle</source>
+      <translation>Đã dừng do chướng ngại vật</translation>
+    </message>
+    <message>
+      <source>Avoiding</source>
+      <translation>Đang tránh</translation>
+    </message>
+    <message>
+      <source>Moving</source>
+      <translation>Đang di chuyển</translation>
+    </message>
+    <message>
+      <source>Level 1</source>
+      <translation>Cấp 1</translation>
+    </message>
+    <message>
+      <source>Unavailable</source>
+      <translation>Không khả dụng</translation>
+    </message>
+    <message>
+      <source>%1 s ago</source>
+      <translation>%1 giây trước</translation>
+    </message>
+    <message>
+      <source>%1 min ago</source>
+      <translation>%1 phút trước</translation>
+    </message>
+    <message>
+      <source>Sending GoTo command...</source>
+      <translation>Đang gửi lệnh GoTo...</translation>
+    </message>
+    <message>
+      <source>GoTo: arrived at target,
+hovering</source>
+      <translation>GoTo: đã đến điểm đích,
+đang bay treo</translation>
+    </message>
+    <message>
+      <source>GoTo command accepted</source>
+      <translation>Lệnh GoTo đã được chấp nhận</translation>
+    </message>
+    <message>
+      <source>Resend</source>
+      <translation>Gửi lại</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Hủy</translation>
+    </message>
+    <message>
+      <source>GoTo</source>
+      <translation>GoTo</translation>
+    </message>
+    <message>
+      <source>Vehicle unavailable</source>
+      <translation>Máy bay không khả dụng</translation>
+    </message>
+    <message>
+      <source>PROGRESS</source>
+      <translation>TIẾN TRÌNH</translation>
+    </message>
+    <message>
+      <source>Remaining</source>
+      <translation>Còn lại</translation>
+    </message>
+    <message>
+      <source>ETA</source>
+      <translation>Thời gian dự kiến</translation>
+    </message>
+    <message>
+      <source>Ground speed</source>
+      <translation>Tốc độ so với mặt đất</translation>
+    </message>
+    <message>
+      <source>Altitude (%1)</source>
+      <translation>Độ cao (%1)</translation>
+    </message>
+    <message>
+      <source>TARGET</source>
+      <translation>ĐIỂM ĐÍCH</translation>
+    </message>
+    <message>
+      <source>Obstacle response</source>
+      <translation>Phản ứng với chướng ngại vật</translation>
+    </message>
+    <message>
+      <source>Arrival confirmed. The vehicle is hovering at the target.</source>
+      <translation>Đã xác nhận đến đích. Máy bay đang bay treo tại điểm đích.</translation>
+    </message>
+    <message>
+      <source>Paused. Use Continue GoTo to resume from the current position.</source>
+      <translation>Đã tạm dừng. Dùng Tiếp tục GoTo để tiếp tục từ vị trí hiện tại.</translation>
+    </message>
+    <message>
+      <source>Tap the map to change the target (confirm again).</source>
+      <translation>Chạm bản đồ để đổi điểm đích (cần xác nhận lại).</translation>
+    </message>
+    <message>
+      <source>ARRIVED</source>
+      <translation>ĐÃ ĐẾN</translation>
+    </message>
+    <message>
+      <source>RESULT</source>
+      <translation>KẾT QUẢ</translation>
+    </message>
+    <message>
+      <source>Trip</source>
+      <translation>Quãng đường</translation>
+    </message>
+    <message>
+      <source>Obstacle events</source>
+      <translation>Sự kiện chướng ngại vật</translation>
+    </message>
+    <message>
+      <source>%1 (avoided)</source>
+      <translation>%1 (đã tránh)</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Không có</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position. Tap the map to choose the next target.</source>
+      <translation>Máy bay đang giữ vị trí. Chạm bản đồ để chọn điểm đích tiếp theo.</translation>
+    </message>
+    <message>
+      <source>Return</source>
+      <translation>Quay về</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>Hạ cánh</translation>
+    </message>
+    <message>
+      <source>CANCELLED</source>
+      <translation>ĐÃ HỦY</translation>
+    </message>
+    <message>
+      <source>GoTo cancelled</source>
+      <translation>Đã hủy GoTo</translation>
+    </message>
+    <message>
+      <source>Flown</source>
+      <translation>Đã bay</translation>
+    </message>
+    <message>
+      <source>Not reached</source>
+      <translation>Chưa đến</translation>
+    </message>
+    <message>
+      <source>This panel closes automatically after 5 s.</source>
+      <translation>Bảng này tự đóng sau 5 giây.</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>MẤT KẾT NỐI</translation>
+    </message>
+    <message>
+      <source>Last known mode: %1</source>
+      <translation>Chế độ cuối cùng: %1</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>Không xác định</translation>
+    </message>
+    <message>
+      <source>Communication lost</source>
+      <translation>Mất liên lạc</translation>
+    </message>
+    <message>
+      <source>The flight controller will apply its configured data-link-loss failsafe. GoTo commands are unavailable until the link is restored.</source>
+      <translation>Bộ điều khiển bay sẽ áp dụng chế độ an toàn khi mất kết nối đã cấu hình. Không thể gửi lệnh GoTo cho đến khi kết nối được khôi phục.</translation>
+    </message>
+    <message>
+      <source>LAST RECEIVED · %1</source>
+      <translation>NHẬN LẦN CUỐI · %1</translation>
+    </message>
+    <message>
+      <source>Values update again when the link is restored.</source>
+      <translation>Các giá trị sẽ cập nhật lại khi kết nối được khôi phục.</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToTargetEditor</name>
+    <message>
+      <source>Latitude must be between -90 and 90.</source>
+      <translation>Vĩ độ phải nằm trong khoảng -90 đến 90.</translation>
+    </message>
+    <message>
+      <source>Longitude must be between -180 and 180.</source>
+      <translation>Kinh độ phải nằm trong khoảng -180 đến 180.</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>Nhập độ cao điểm đích hợp lệ.</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>Không có độ cao hiện tại.</translation>
+    </message>
+    <message>
+      <source>Altitude must be between %1 and %2 %3 - %4.</source>
+      <translation>Độ cao phải nằm trong khoảng %1 đến %2 %3 - %4.</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance (%1 %2).</source>
+      <translation>Điểm đích vượt quá khoảng cách GoTo tối đa (%1 %2).</translation>
+    </message>
+    <message>
+      <source>Go to coordinates</source>
+      <translation>Đi tới tọa độ</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Hủy</translation>
+    </message>
+    <message>
+      <source>Go</source>
+      <translation>Đi</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Vĩ độ</translation>
+    </message>
+    <message>
+      <source>-90 to 90</source>
+      <translation>-90 đến 90</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Kinh độ</translation>
+    </message>
+    <message>
+      <source>-180 to 180</source>
+      <translation>-180 đến 180</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Độ cao</translation>
+    </message>
+    <message>
+      <source>Altitude reference</source>
+      <translation>Mốc độ cao</translation>
+    </message>
+    <message>
+      <source>%1 (Application Settings)</source>
+      <translation>%1 (Cài đặt ứng dụng)</translation>
+    </message>
+    <message>
+      <source>Decimal degrees (WGS84). The altitude reference follows the GCS setting and cannot be changed here.</source>
+      <translation>Tọa độ độ thập phân (WGS84). Mốc độ cao theo cài đặt trạm điều khiển và không thể thay đổi tại đây.</translation>
+    </message>
+    <message>
+      <source>Tip: the same values are prefilled when the dialog is opened from a map tap.</source>
+      <translation>Gợi ý: các giá trị tương tự được điền sẵn khi mở hộp thoại bằng cách chạm bản đồ.</translation>
     </message>
   </context>
 </TS>
