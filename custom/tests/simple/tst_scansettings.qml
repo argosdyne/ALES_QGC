@@ -36,11 +36,14 @@ Item {
             property QtObject adjustedFootprintFrontal: factC.createObject(null, { rawValue: 40 })
             property string cameraBrand: "Sony"
             property string cameraModel: "a7r IV 35mm"
-            property var cameraBrandList: ["Manual (no camera specs)", "Canon", "Sony"]
-            property var cameraModelList: cameraBrand === "Sony" ? ["a6000 16mm", "a7r IV 35mm"] : ["S100 PowerShot"]
+            property bool isCustomCamera: false
+            property var cameraBrandList: ["Manual (no camera specs)", "Custom Camera", "Canon", "Sony", "Yellow Scan", "Green Valley"]
+            property var cameraModelList: cameraBrand === "Sony" ? ["a6000 16mm", "a7r IV 35mm"] : cameraBrand === "Canon" ? ["S100 PowerShot", "G9 X PowerShot"] : []
             property string xlatManualCameraName: "Manual (no camera specs)"
+            property string xlatCustomCameraName: "Custom Camera"
             onCameraBrandChanged: {
                 isManualCamera = cameraBrand === xlatManualCameraName
+                isCustomCamera = cameraBrand === xlatCustomCameraName
                 cameraModel = cameraBrand === "Sony" ? "a6000 16mm" : cameraBrand === "Canon" ? "S100 PowerShot" : ""   // the core picks the brand's first model
             }
         }
@@ -198,26 +201,30 @@ Item {
         }
         // ---- bugs #40949 / #41554: More options (folded), camera choice, battery line
         function test_more_options() {
+            SimpleMapCamera._store.photoBrand = ""; SimpleMapCamera._store.photoModel = ""
             var c = corridor()
             var p = panel("corridor", c)
-            var cam = find(p, "mapCamera")
+            var cam = find(p, "mapCamera"), mdl = find(p, "mapCameraModel")
             verify(!cam.parent.visible)                         // folded
             mouseClick(find(p, "moreOptions"))
             tryVerify(function() { return cam.parent.visible })
-            compare(cam.currentIndex, 0)                        // Sony a7r IV 35mm (QGC camera list)
-            compare(cam.model[0], "Sony a7r IV 35mm")
-            cam.activated(1)                                    // Manual: overlap hidden, distances shown
+            // brands: Manual first, the QGC list without Custom and the LiDAR brands
+            compare(cam.model.join("|"), "Manual (no camera specs)|Canon|Sony")
+            compare(cam.currentText, "Sony"); compare(mdl.currentText, "a7r IV 35mm"); verify(mdl.parent.visible)
+            cam.activated(1)                                    // Canon: the core picks its first model
+            compare(c.cameraCalc.cameraBrand, "Canon"); compare(c.cameraCalc.cameraModel, "S100 PowerShot")
+            compare(cam.currentIndex, 1); compare(mdl.currentIndex, 0)
+            mdl.activated(1)                                    // another model
+            compare(c.cameraCalc.cameraModel, "G9 X PowerShot"); compare(mdl.currentIndex, 1)
+            compare(SimpleMapCamera._store.photoBrand, "Canon"); compare(SimpleMapCamera._store.photoModel, "G9 X PowerShot")
+            cam.activated(0)                                    // Manual: overlap and model hidden, distances shown
             verify(c.cameraCalc.isManualCamera)
-            verify(!find(p, "overlap").visible)
-            compare(SimpleMapCamera.keyOf(c.cameraCalc), "manual")
-            compare(SimpleMapCamera.chosen, "manual")
-            SimpleMapCamera.choose(c.cameraCalc, "sony")
-            verify(!c.cameraCalc.isManualCamera); compare(c.cameraCalc.cameraModel, "a7r IV 35mm")   // not the first Sony model
-            c.cameraCalc.cameraBrand = "Canon"                  // a file's own camera: shown as an extra row, kept
-            compare(SimpleMapCamera.keyOf(c.cameraCalc), "")
-            compare(cam.currentIndex, 2)
-            compare(cam.model[2], "Canon S100 PowerShot")
-            compare(SimpleMapCamera.chosen, "sony")
+            verify(!find(p, "overlap").visible); verify(!mdl.parent.visible)
+            compare(SimpleMapCamera._store.photoBrand, "manual")
+            c.cameraCalc.cameraBrand = "Custom Camera"          // a file's Custom camera: shown, kept, not remembered
+            compare(cam.model.indexOf("Custom Camera"), 1); compare(cam.currentText, "Custom Camera")
+            verify(!mdl.parent.visible)
+            compare(SimpleMapCamera._store.photoBrand, "manual")
         }
         function test_overlap_follows_more_options() {    // code review #384: the segmented control after a click
             var c = corridor()
@@ -231,15 +238,25 @@ Item {
             compare(seg.currentIndex, 1)
         }
         function test_map_camera_default() {
+            SimpleMapCamera._store.photoBrand = ""; SimpleMapCamera._store.photoModel = ""
             var cc = createTemporaryObject(camC, root, { cameraBrand: "Manual (no camera specs)" })
             cc.sideOverlap.rawValue = 70
             verify(cc.isManualCamera)
             SimpleMapCamera.applyDefault(cc)                    // a LiDAR / Manual leftover becomes the photo camera
             compare(cc.cameraBrand, "Sony"); compare(cc.cameraModel, "a7r IV 35mm"); verify(!cc.isManualCamera)
             compare(cc.frontalOverlap.rawValue, 70); compare(cc.sideOverlap.rawValue, 60)   // "Standard"
-            cc.cameraBrand = "Yellow Scan"; cc.isYSLidar = true; cc.isManualCamera = true   // YellowScan is not "Manual" for More options
-            compare(SimpleMapCamera.keyOf(cc), "")
-            compare(SimpleMapCamera.keyOf(null), "")
+            SimpleMapCamera._store.photoBrand = "Canon"; SimpleMapCamera._store.photoModel = "G9 X PowerShot"
+            SimpleMapCamera.applyDefault(cc)                    // the remembered camera
+            compare(cc.cameraBrand, "Canon"); compare(cc.cameraModel, "G9 X PowerShot")
+            SimpleMapCamera._store.photoModel = "gone"          // model no longer in the list: default
+            SimpleMapCamera.applyDefault(cc)
+            compare(cc.cameraBrand, "Sony"); compare(cc.cameraModel, "a7r IV 35mm")
+            SimpleMapCamera._store.photoBrand = "manual"
+            SimpleMapCamera.applyDefault(cc); verify(cc.isManualCamera)
+            cc.cameraBrand = "Yellow Scan"; cc.isYSLidar = true; cc.isManualCamera = true   // a LiDAR plan: no brand row
+            compare(SimpleMapCamera.brandOf(cc), "")
+            compare(SimpleMapCamera.brandOf(null), ""); compare(SimpleMapCamera.brands(null).length, 0)
+            SimpleMapCamera._store.photoBrand = ""; SimpleMapCamera._store.photoModel = ""
         }
         function test_battery_line() {
             var m = createTemporaryObject(missionC, root)

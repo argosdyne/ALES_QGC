@@ -10735,12 +10735,9 @@
         <source>Start from the top</source>
         <translation>Oben beginnen</translation>
     </message>
-</context>
-<context>
-    <name>SimpleMapCamera</name>
     <message>
-        <source>Manual (no camera specs)</source>
-        <translation>Manuell (keine Kameradaten)</translation>
+        <source>Model</source>
+        <translation>Modell</translation>
     </message>
 </context>
 </TS>

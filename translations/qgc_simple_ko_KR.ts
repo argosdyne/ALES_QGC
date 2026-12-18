@@ -10724,12 +10724,9 @@
         <source>Start from the top</source>
         <translation>위에서부터 시작</translation>
     </message>
-</context>
-<context>
-    <name>SimpleMapCamera</name>
     <message>
-        <source>Manual (no camera specs)</source>
-        <translation>수동(카메라 사양 없음)</translation>
+        <source>Model</source>
+        <translation>모델</translation>
     </message>
 </context>
 </TS>

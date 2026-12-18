@@ -10724,12 +10724,9 @@
         <source>Start from the top</source>
         <translation>Bắt đầu từ trên xuống</translation>
     </message>
-</context>
-<context>
-    <name>SimpleMapCamera</name>
     <message>
-        <source>Manual (no camera specs)</source>
-        <translation>Thủ công (không có thông số camera)</translation>
+        <source>Model</source>
+        <translation>Kiểu</translation>
     </message>
 </context>
 </TS>

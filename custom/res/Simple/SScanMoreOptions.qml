@@ -1,7 +1,7 @@
 /****************************************************************************
  * AQGC Simple UI — "More options" of the photo mapping plans (Figma S08 / S40 / S41, bugs #40948, #40949, #41554).
  * Folded by default (Figma: blue "More options" link). The classic detail fields stay reachable here (S08 UX note):
- *   all kinds : camera (SimpleMapCamera: Sony a7r IV 35mm from the QGC list, Manual; another camera of a file is kept and shown),
+ *   all kinds : camera brand + model from the QGC camera list (SimpleMapCamera; default Sony a7r IV 35mm, Manual),
  *               exact front / side overlap (camera) or photo distance / line spacing (Manual)
  *   area      : line angle, turnaround distance, hover and capture
  *   corridor  : turnaround distance
@@ -16,8 +16,8 @@ Column {
     property string kind: "area"            // area | corridor | structure
     property bool   open: false
     readonly property var cam: item ? item.cameraCalc : null
-    readonly property string _camKey: SimpleMapCamera.keyOf(cam)
-    readonly property string _otherCam: cam && _camKey === "" ? ((cam.cameraBrand || "") + " " + (cam.cameraModel || "")).trim() : ""
+    readonly property var    _brands: SimpleMapCamera.brands(cam)
+    readonly property string _brand: SimpleMapCamera.brandOf(cam)
     width: parent ? parent.width : 0
     spacing: SimpleTheme.px(10)
 
@@ -32,7 +32,8 @@ Column {
         MouseArea { anchors.fill: parent; objectName: "moreOptions"; onClicked: mo.open = !mo.open }
     }
 
-    // camera
+    // camera: brand, then model (as the classic QGC survey editor; the camera changes the footprint, so the line
+    // spacing, photo interval, lines and photos follow it)
     Item {
         visible: mo.open && !!mo.cam
         width: parent.width; height: SimpleTheme.px(84)
@@ -41,9 +42,26 @@ Column {
             objectName: "mapCamera"
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             designWidth: 400
-            model: SimpleMapCamera.keys.map(function(k) { return SimpleMapCamera.label(k) }).concat(mo._otherCam !== "" ? [mo._otherCam] : [])
-            currentIndex: mo._camKey !== "" ? SimpleMapCamera.keys.indexOf(mo._camKey) : (mo._otherCam !== "" ? SimpleMapCamera.keys.length : -1)
-            onActivated: if (index < SimpleMapCamera.keys.length) SimpleMapCamera.choose(mo.cam, SimpleMapCamera.keys[index])
+            model: mo._brands
+            currentIndex: mo._brands.indexOf(mo._brand)
+            // a pick sets currentIndex and breaks the binding: bind again so it follows the plan's camera
+            onActivated: { SimpleMapCamera.chooseBrand(mo.cam, mo._brands[index]); currentIndex = Qt.binding(function() { return mo._brands.indexOf(mo._brand) }) }
+        }
+    }
+    Item {
+        visible: mo.open && !!mo.cam && !mo.cam.isManualCamera && !mo.cam.isCustomCamera && mo._brand !== ""
+        width: parent.width; height: SimpleTheme.px(84)
+        SText { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Model"); size: 24; color: SimpleTheme.textSecondary }
+        SComboBox {
+            objectName: "mapCameraModel"
+            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            designWidth: 400
+            model: mo.cam ? mo.cam.cameraModelList : []
+            currentIndex: mo.cam ? mo.cam.cameraModelList.indexOf(mo.cam.cameraModel) : -1
+            onActivated: {
+                SimpleMapCamera.chooseModel(mo.cam, mo.cam.cameraModelList[index])
+                currentIndex = Qt.binding(function() { return mo.cam ? mo.cam.cameraModelList.indexOf(mo.cam.cameraModel) : -1 })
+            }
         }
     }
     // camera: exact overlaps (the Standard / High choice sets 70 / 60 or 80 / 70)
