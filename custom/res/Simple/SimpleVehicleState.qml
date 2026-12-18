@@ -274,17 +274,31 @@ QtObject {
     readonly property var    _landHigh: _fenceFpc.item ? _fenceParam("LAND_SPEED_HIGH") : null
     readonly property var    _landLow:  _fenceFpc.item ? _fenceParam("LAND_ALT_LOW")    : null
     readonly property var    _landSpd:  _fenceFpc.item ? _fenceParam("LAND_SPEED")      : null
+    readonly property var    _rtlCone:  _fenceFpc.item ? _fenceParam("RTL_CONE_SLOPE")  : null
+    readonly property var    _rtlClimb: _fenceFpc.item ? _fenceParam("RTL_CLIMB_MIN")   : null
+    readonly property var    _rallyTot: _fenceFpc.item ? _fenceParam("RALLY_TOTAL")     : null
+    // with rally points on the drone ArduCopter returns to the nearest rally point (or home), not always home: the
+    // preview then shows nothing rather than a distance and time to home (PR #382 review)
+    readonly property bool   rtlToHome: !_rallyTot || !(Number(_rallyTot.rawValue) > 0)
     readonly property real   _relAltM:  present && vehicle.altitudeRelative ? Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property real   homeDistM: present && homeSet && vehicle.distanceToHome ? Number(vehicle.distanceToHome.rawValue) : NaN
+    // return height as ArduCopter's ModeRTL::compute_return_target (PR #382 review): at least the current height plus
+    // RTL_CLIMB_MIN (and 0.3 m), raised to RTL_ALT, lowered near home by the cone (distance x RTL_CONE_SLOPE, default 3;
+    // below 0.5 = no cone), capped by the altitude fence, and never below the current height
     readonly property real   rtlAltM: {
         if (!_rtlAlt || !isFinite(_relAltM)) return NaN
-        var cm = Number(_rtlAlt.rawValue)
-        return cm > 0 ? Math.max(cm / 100, _relAltM) : _relAltM
+        var cur  = _relAltM
+        var minA = Math.max(0.3, cur + _cm(_rtlClimb, 0))
+        var t    = Math.max(Math.max(0, Number(_rtlAlt.rawValue) / 100), minA)
+        var cone = _rtlCone ? Number(_rtlCone.rawValue) : 3
+        if (isFinite(cone) && cone >= 0.5 && isFinite(homeDistM)) t = Math.min(t, Math.max(Math.max(0, homeDistM) * cone, minA))
+        if (isFinite(fenceCeilingM)) t = Math.min(t, fenceCeilingM)
+        return Math.max(t, cur)
     }
     // a parameter in cm (or cm/s, ms) as m (m/s, s); 0, negative or missing = the default
     function _cm(f, dflt) { var v = f ? Number(f.rawValue) : 0; return isFinite(v) && v > 0 ? v / 100 : dflt }
     readonly property real   rtlSeconds: {
-        if (!isFinite(rtlAltM) || !isFinite(homeDistM)) return NaN
+        if (!rtlToHome || !isFinite(rtlAltM) || !isFinite(homeDistM)) return NaN
         var spd  = _cm(_rtlSpd, _cm(_wpSpd, 10))
         var acc  = _cm(_wpAcc, 2.5)
         var d    = Math.max(0, homeDistM)
@@ -422,7 +436,7 @@ QtObject {
     // another active drone: nothing of the previous one is kept (latch, hold times, app alert tier; bug #28594)
     onVehicleChanged: {
         _returnLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
-        fwVersion = ""; _scanFwText(vehicle && vehicle.formattedMessages ? String(vehicle.formattedMessages) : "")
+        fwVersion = ""
         _clearCause()
         _updateReturnLatch()
         // the new drone may already be returning: the hold then does not change and on_HoldCausesChanged does not
@@ -567,8 +581,6 @@ QtObject {
             if (componentid === s._fcComp && s.fwVersion === "") s._scanFwText(text)
             s._onFcWarning(componentid, severity, text)
         }
-        // the banner can come before this connection follows the drone: read the kept messages too (until found)
-        function onFormattedMessagesChanged() { if (s.fwVersion === "" && s.vehicle) s._scanFwText(String(s.vehicle.formattedMessages)) }
         // the app's own geofence alert text follows this signal at once (Vehicle._updateGeoFenceAlert)
         function onGeoFenceAlertTierChanged(tier) { s._appTier = tier; Qt.callLater(function() { s._appTier = -1 }) }
         // the FC reported a fence breach (FENCE_STATUS breach_status or a new breach_count; Vehicle.fcFenceBreachCount)

@@ -816,6 +816,28 @@ TestCase {
         v.distanceToHome.rawValue = 300
         globals.mockParams = null
     }
+    // ArduCopter compute_return_target: cone near home, RTL_CLIMB_MIN, altitude fence; rally points hide the preview
+    function test_rtl_preview_target_alt() {
+        v.altitudeRelative.rawValue = 5
+        v.distanceToHome.rawValue = 4
+        _setRtl(5000, 500, {})                                   // cone: 4 m x 3 = 12 m, not 50 m
+        tryCompare(s, "rtlAltM", 12)
+        _setRtl(5000, 500, { RTL_CONE_SLOPE: 0 })                // no cone (below 0.5)
+        tryCompare(s, "rtlAltM", 50)
+        _setRtl(1000, 500, { RTL_CLIMB_MIN: 1000, RTL_CONE_SLOPE: 0 })  // at least 5 + 10 m
+        tryCompare(s, "rtlAltM", 15)
+        v.distanceToHome.rawValue = 300
+        _setRtl(5000, 500, { FENCE_ENABLE: 1, FENCE_TYPE: 1, FENCE_ALT_MAX: 30, FENCE_MARGIN: 2 })   // fence top 28 m
+        tryCompare(s, "rtlAltM", 28)
+        v.altitudeRelative.rawValue = 40                         // never below the current height
+        _setRtl(5000, 500, { FENCE_ENABLE: 1, FENCE_TYPE: 1, FENCE_ALT_MAX: 30, FENCE_MARGIN: 2 })
+        tryCompare(s, "rtlAltM", 40)
+        _setRtl(5000, 500, {})
+        verify(s.rtlToHome); verify(isFinite(s.rtlSeconds))
+        _setRtl(5000, 500, { RALLY_TOTAL: 2 })                   // returns to a rally point: no preview
+        verify(!s.rtlToHome); verify(isNaN(s.rtlSeconds))
+        globals.mockParams = null
+    }
     function test_rtl_preview_unknown() {
         globals.mockParams = null
         s.vehicle = null
@@ -845,7 +867,7 @@ TestCase {
         v.textMessageReceived(1, 1, 6, "Frame: QUAD/PLUS", "")
         compare(s.fwVersion, "")
         s._scanFwText("[13:50:19.530] Info: AQ3F Z01.08.00EASA (4c9b3258)<br/>[13:50:19.531] Info: Frame: QUAD")
-        compare(s.fwVersion, "Z01.08.00EASA")                                 // from the kept messages
+        compare(s.fwVersion, "Z01.08.00EASA")                                 // parser: a banner inside other text
     }
 
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
