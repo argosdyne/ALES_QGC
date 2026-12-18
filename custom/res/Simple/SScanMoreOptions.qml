@@ -81,7 +81,7 @@ Column {
                      fact: mo.kind !== "structure" && mo.item ? mo.item.turnAroundDistance : null }
     }
     Item {
-        visible: mo.open && mo.kind === "area" && !!mo.item && !!mo.item.hoverAndCapture
+        visible: mo.open && mo.kind === "area" && !!mo.item && !!mo.item.hoverAndCapture && !!mo.item.hoverAndCaptureAllowed
         width: parent.width; height: SimpleTheme.px(72)
         SText { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Stop for each photo"); size: 24; color: SimpleTheme.textSecondary }
         SFactToggle { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

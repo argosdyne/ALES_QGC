@@ -302,6 +302,7 @@ Item {
         // the KML polygon is loaded before the item is put in wizard mode, so the core never clears it (round 4 #8)
         if (item.surveyAreaPolygon.isValid) item.wizardMode = false
         _mission.insertLandItem(c, 3, false)
+        if (item.cameraCalc) SimpleMapCamera.applyDefault(item.cameraCalc)   // as a new area plan (code review #384)
         if (item.cameraCalc) item.cameraCalc.distanceToSurface.rawValue = Math.min(80, _maxAlt)
         _plan.fitViewportToItems()
         survey = item; kind = "area"; step = "edit"
@@ -725,6 +726,7 @@ Item {
             }
             SText { visible: wiz._cam && !wiz._cam.isManualCamera; text: qsTr("Image overlap"); size: 26; medium: true; color: SimpleTheme.textSecondary }
             SSegmented {
+                id: areaOverlapSeg
                 visible: wiz._cam && !wiz._cam.isManualCamera
                 designWidth: 556
                 model: [qsTr("Standard · 2D map"), qsTr("High · 3D model")]
@@ -732,6 +734,12 @@ Item {
                 onActivated: {
                     wiz._cam.frontalOverlap.rawValue = index === 1 ? 80 : 70
                     wiz._cam.sideOverlap.rawValue    = index === 1 ? 70 : 60
+                }
+                // a click breaks the binding above: follow edits in More options too (code review #384)
+                Connections {
+                    target: wiz._cam ? wiz._cam.frontalOverlap : null
+                    ignoreUnknownSignals: true
+                    function onRawValueChanged() { areaOverlapSeg.currentIndex = wiz._cam.frontalOverlap.rawValue >= 80 ? 1 : 0 }
                 }
             }
             // camera, exact overlaps, line angle, turnaround, hover and capture (bugs #40948, #41554)
@@ -756,7 +764,7 @@ Item {
                     ]
                     Column {
                         width: parent.width / 4
-                        SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary }
+                        SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary; width: parent.width - SimpleTheme.px(8); fitMin: 0.7 }
                         SText { text: modelData.v; size: 30; bold: true }
                     }
                 }

@@ -220,6 +220,17 @@ Item {
             compare(cam.model[3], "Canon S100 PowerShot")
             compare(SimpleMapCamera.chosen, "share40")
         }
+        function test_overlap_follows_more_options() {    // code review #384: the segmented control after a click
+            var c = corridor()
+            var p = panel("corridor", c)
+            var seg = find(p, "overlap")
+            mouseClick(seg, seg.width * 0.75, seg.height / 2)   // High · 3D model
+            compare(c.cameraCalc.frontalOverlap.rawValue, 80); compare(seg.currentIndex, 1)
+            c.cameraCalc.frontalOverlap.rawValue = 70           // edited in More options
+            compare(seg.currentIndex, 0)
+            c.cameraCalc.frontalOverlap.rawValue = 85
+            compare(seg.currentIndex, 1)
+        }
         function test_map_camera_default() {
             var cc = createTemporaryObject(camC, root, { cameraBrand: "Manual (no camera specs)" })
             cc.sideOverlap.rawValue = 70

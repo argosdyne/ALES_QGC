@@ -93,12 +93,19 @@ SPanel {
             }
             SText { visible: !!sp._cam && !sp._cam.isManualCamera; text: qsTr("Image overlap"); size: 24; color: SimpleTheme.textSecondary }
             SSegmented {
+                id: overlapSeg
                 visible: !!sp._cam && !sp._cam.isManualCamera
                 designWidth: 544
                 model: [qsTr("Standard · 2D map"), qsTr("High · 3D model")]
                 currentIndex: sp._cam && sp._cam.frontalOverlap.rawValue >= 80 ? 1 : 0
                 objectName: "overlap"
                 onActivated: { sp._cam.frontalOverlap.rawValue = index === 1 ? 80 : 70; sp._cam.sideOverlap.rawValue = index === 1 ? 70 : 60 }
+                // a click breaks the binding above: follow edits in More options too (code review #384)
+                Connections {
+                    target: sp._cam ? sp._cam.frontalOverlap : null
+                    ignoreUnknownSignals: true
+                    function onRawValueChanged() { overlapSeg.currentIndex = sp._cam.frontalOverlap.rawValue >= 80 ? 1 : 0 }
+                }
             }
             SScanMoreOptions { kind: "corridor"; item: sp.item }
         }
@@ -240,7 +247,7 @@ SPanel {
                 ]
                 Column {
                     width: parent.width / 4
-                    SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary }
+                    SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary; width: parent.width - SimpleTheme.px(8); fitMin: 0.7 }
                     SText { text: modelData.v; size: 30; bold: true }
                 }
             }
