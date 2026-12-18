@@ -34,14 +34,14 @@ Item {
             property QtObject adjustedFootprintSide: factC.createObject(null, { rawValue: 60 })
             property QtObject yellowScanOverlapFact: QtObject { property var rawValue: 50 }
             property QtObject adjustedFootprintFrontal: factC.createObject(null, { rawValue: 40 })
-            property string cameraBrand: "Share"
-            property string cameraModel: "6100X 40mm"
-            property var cameraBrandList: ["Manual (no camera specs)", "Canon", "Share"]
-            property var cameraModelList: cameraBrand === "Share" ? ["6100X 40mm", "6100X 56mm"] : ["S100 PowerShot"]
+            property string cameraBrand: "Sony"
+            property string cameraModel: "a7r IV 35mm"
+            property var cameraBrandList: ["Manual (no camera specs)", "Canon", "Sony"]
+            property var cameraModelList: cameraBrand === "Sony" ? ["a6000 16mm", "a7r IV 35mm"] : ["S100 PowerShot"]
             property string xlatManualCameraName: "Manual (no camera specs)"
             onCameraBrandChanged: {
                 isManualCamera = cameraBrand === xlatManualCameraName
-                cameraModel = cameraBrand === "Share" ? "6100X 40mm" : cameraBrand === "Canon" ? "S100 PowerShot" : ""
+                cameraModel = cameraBrand === "Sony" ? "a6000 16mm" : cameraBrand === "Canon" ? "S100 PowerShot" : ""   // the core picks the brand's first model
             }
         }
     }
@@ -204,21 +204,20 @@ Item {
             verify(!cam.parent.visible)                         // folded
             mouseClick(find(p, "moreOptions"))
             tryVerify(function() { return cam.parent.visible })
-            compare(cam.currentIndex, 0)                        // Share 6100X 40 mm
-            cam.activated(1)                                    // 56 mm
-            compare(c.cameraCalc.cameraModel, "6100X 56mm")
-            compare(SimpleMapCamera.chosen, "share56")
-            cam.activated(2)                                    // Manual: overlap hidden, distances shown
+            compare(cam.currentIndex, 0)                        // Sony a7r IV 35mm (QGC camera list)
+            compare(cam.model[0], "Sony a7r IV 35mm")
+            cam.activated(1)                                    // Manual: overlap hidden, distances shown
             verify(c.cameraCalc.isManualCamera)
             verify(!find(p, "overlap").visible)
             compare(SimpleMapCamera.keyOf(c.cameraCalc), "manual")
-            SimpleMapCamera.choose(c.cameraCalc, "share40")
-            verify(!c.cameraCalc.isManualCamera); compare(c.cameraCalc.cameraModel, "6100X 40mm")
+            compare(SimpleMapCamera.chosen, "manual")
+            SimpleMapCamera.choose(c.cameraCalc, "sony")
+            verify(!c.cameraCalc.isManualCamera); compare(c.cameraCalc.cameraModel, "a7r IV 35mm")   // not the first Sony model
             c.cameraCalc.cameraBrand = "Canon"                  // a file's own camera: shown as an extra row, kept
             compare(SimpleMapCamera.keyOf(c.cameraCalc), "")
-            compare(cam.currentIndex, 3)
-            compare(cam.model[3], "Canon S100 PowerShot")
-            compare(SimpleMapCamera.chosen, "share40")
+            compare(cam.currentIndex, 2)
+            compare(cam.model[2], "Canon S100 PowerShot")
+            compare(SimpleMapCamera.chosen, "sony")
         }
         function test_overlap_follows_more_options() {    // code review #384: the segmented control after a click
             var c = corridor()
@@ -236,7 +235,7 @@ Item {
             cc.sideOverlap.rawValue = 70
             verify(cc.isManualCamera)
             SimpleMapCamera.applyDefault(cc)                    // a LiDAR / Manual leftover becomes the photo camera
-            compare(cc.cameraBrand, "Share"); compare(cc.cameraModel, "6100X 40mm"); verify(!cc.isManualCamera)
+            compare(cc.cameraBrand, "Sony"); compare(cc.cameraModel, "a7r IV 35mm"); verify(!cc.isManualCamera)
             compare(cc.frontalOverlap.rawValue, 70); compare(cc.sideOverlap.rawValue, 60)   // "Standard"
             cc.cameraBrand = "Yellow Scan"; cc.isYSLidar = true; cc.isManualCamera = true   // YellowScan is not "Manual" for More options
             compare(SimpleMapCamera.keyOf(cc), "")

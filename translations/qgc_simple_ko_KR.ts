@@ -10728,14 +10728,6 @@
 <context>
     <name>SimpleMapCamera</name>
     <message>
-        <source>Share 6100X · 40 mm</source>
-        <translation>Share 6100X · 40 mm</translation>
-    </message>
-    <message>
-        <source>Share 6100X · 56 mm</source>
-        <translation>Share 6100X · 56 mm</translation>
-    </message>
-    <message>
         <source>Manual (no camera specs)</source>
         <translation>수동(카메라 사양 없음)</translation>
     </message>

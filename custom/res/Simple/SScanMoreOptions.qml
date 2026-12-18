@@ -1,7 +1,7 @@
 /****************************************************************************
  * AQGC Simple UI — "More options" of the photo mapping plans (Figma S08 / S40 / S41, bugs #40948, #40949, #41554).
  * Folded by default (Figma: blue "More options" link). The classic detail fields stay reachable here (S08 UX note):
- *   all kinds : camera (SimpleMapCamera: Share 6100X 40 / 56 mm, Manual; another camera of a file is kept and shown),
+ *   all kinds : camera (SimpleMapCamera: Sony a7r IV 35mm from the QGC list, Manual; another camera of a file is kept and shown),
  *               exact front / side overlap (camera) or photo distance / line spacing (Manual)
  *   area      : line angle, turnaround distance, hover and capture
  *   corridor  : turnaround distance
