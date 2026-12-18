@@ -8124,6 +8124,86 @@ Click Ok to start the auto-tuning process.
       <source>Altitude</source>
       <translation>Höhe</translation>
     </message>
+    <message>
+      <source>Relative Home</source>
+      <translation>Relativ zum Startpunkt</translation>
+    </message>
+    <message>
+      <source>AMSL</source>
+      <translation>?ber dem Meeresspiegel (AMSL)</translation>
+    </message>
+    <message>
+      <source>Above Terrain</source>
+      <translation>?ber Grund</translation>
+    </message>
+    <message>
+      <source>Fill top/bottom faces</source>
+      <translation>Ober- und Unterseite f?llen</translation>
+    </message>
+    <message>
+      <source>Fill side faces</source>
+      <translation>Seitenfl?chen f?llen</translation>
+    </message>
+    <message>
+      <source>Hide occluded edges</source>
+      <translation>Verdeckte Kanten ausblenden</translation>
+    </message>
+    <message>
+      <source>Show occluded edges (dashed)</source>
+      <translation>Verdeckte Kanten anzeigen (gestrichelt)</translation>
+    </message>
+    <message>
+      <source>Show Min/Max Altitude</source>
+      <translation>Minimale/maximale H?he anzeigen</translation>
+    </message>
+    <message>
+      <source>Boundary Color</source>
+      <translation>Grenzfarbe</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>Gelb</translation>
+    </message>
+    <message>
+      <source>Orange</source>
+      <translation>Orange</translation>
+    </message>
+    <message>
+      <source>Red</source>
+      <translation>Rot</translation>
+    </message>
+    <message>
+      <source>Blue</source>
+      <translation>Blau</translation>
+    </message>
+    <message>
+      <source>Green</source>
+      <translation>Gr?n</translation>
+    </message>
+    <message>
+      <source>Circle segments</source>
+      <translation>Kreissegmente</translation>
+    </message>
+    <message>
+      <source>3D</source>
+      <translation>3D</translation>
+    </message>
+    <message>
+      <source>Min(m)</source>
+      <translation>Min. (m)</translation>
+    </message>
+    <message>
+      <source>Max(m)</source>
+      <translation>Max. (m)</translation>
+    </message>
+    <message>
+      <source>Altitude frame</source>
+      <translation>H?henbezug</translation>
+    </message>
+    <message>
+      <source>Radius(m)</source>
+      <translation>Radius (m)</translation>
+    </message>
   </context>
   <context>
     <name>GeoFenceManager</name>
@@ -8155,6 +8235,14 @@ Click Ok to start the auto-tuning process.
       <source>B</source>
       <comment>Breach Return Point item indicator</comment>
       <translation>B</translation>
+    </message>
+    <message>
+      <source>Min Altitude: %1</source>
+      <translation>Minimale H?he: %1</translation>
+    </message>
+    <message>
+      <source>Max Altitude: %1</source>
+      <translation>Maximale H?he: %1</translation>
     </message>
   </context>
   <context>
@@ -21749,6 +21837,10 @@ Confirm change?</source>
       <source>Reset Zoom</source>
       <translation>Zoom zur?cksetzen</translation>
     </message>
+    <message>
+      <source>Radio status unavailable. Vehicle link active.</source>
+      <translation>Funkstatus nicht verf?gbar. Verbindung zum Fahrzeug aktiv.</translation>
+    </message>
   </context>
   <context>
     <name>APMAirframeComponent</name>
@@ -31551,6 +31643,145 @@ AUS: Nach der Landung wird der Antrieb deaktiviert und die Mission beendet.</tra
     <message>
       <source>PreArm: Compass not calibrated</source>
       <translation>Vor dem Start: Kompass nicht kalibriert</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>Kein Fahrzeug verbunden</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>Warte auf Statusantwort...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>Unvollst?ndige Antwort (%1 fehlt)</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>Keine Antwort vom LiDAR (Komponenten-ID %1)</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>Status erfolgreich abgefragt</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS nicht eingerastet</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INS eingerastet</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Kein USB</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB voll</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>USB vorhanden</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>Scanner nicht bereit</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>Fehlerflags gesetzt</translation>
+    </message>
+    <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Scanner</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>Systemzeit</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB-Stick</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Nicht verwendet</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Temperatur</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>Fehler %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>Nicht eingerastet</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>Eingerastet</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Nicht bereit</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Bereit</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>Nicht gesetzt</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Gesetzt</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>Nicht vorhanden</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>Vorhanden</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>voll</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>Speicherplatz OK</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>Kein Fehler</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>?berhitzung</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>Warnung</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
     </message>
   </context>
 </TS>

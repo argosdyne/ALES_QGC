@@ -8128,6 +8128,86 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
       <source>Altitude</source>
       <translation>Độ cao</translation>
     </message>
+    <message>
+      <source>Relative Home</source>
+      <translation>T??ng ??i so v?i ?i?m Home</translation>
+    </message>
+    <message>
+      <source>AMSL</source>
+      <translation>Tr?n m?c n??c bi?n (AMSL)</translation>
+    </message>
+    <message>
+      <source>Above Terrain</source>
+      <translation>Tr?n ??a h?nh</translation>
+    </message>
+    <message>
+      <source>Fill top/bottom faces</source>
+      <translation>T? m?t tr?n/d??i</translation>
+    </message>
+    <message>
+      <source>Fill side faces</source>
+      <translation>T? c?c m?t b?n</translation>
+    </message>
+    <message>
+      <source>Hide occluded edges</source>
+      <translation>?n c?nh b? che khu?t</translation>
+    </message>
+    <message>
+      <source>Show occluded edges (dashed)</source>
+      <translation>Hi?n c?nh b? che khu?t (n?t ??t)</translation>
+    </message>
+    <message>
+      <source>Show Min/Max Altitude</source>
+      <translation>Hi?n ?? cao t?i thi?u/t?i ?a</translation>
+    </message>
+    <message>
+      <source>Boundary Color</source>
+      <translation>M?u ???ng bi?n</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>V?ng</translation>
+    </message>
+    <message>
+      <source>Orange</source>
+      <translation>Cam</translation>
+    </message>
+    <message>
+      <source>Red</source>
+      <translation>??</translation>
+    </message>
+    <message>
+      <source>Blue</source>
+      <translation>Xanh d??ng</translation>
+    </message>
+    <message>
+      <source>Green</source>
+      <translation>Xanh l?</translation>
+    </message>
+    <message>
+      <source>Circle segments</source>
+      <translation>S? ?o?n c?a ???ng tr?n</translation>
+    </message>
+    <message>
+      <source>3D</source>
+      <translation>3D</translation>
+    </message>
+    <message>
+      <source>Min(m)</source>
+      <translation>T?i thi?u (m)</translation>
+    </message>
+    <message>
+      <source>Max(m)</source>
+      <translation>T?i ?a (m)</translation>
+    </message>
+    <message>
+      <source>Altitude frame</source>
+      <translation>M?c ?? cao</translation>
+    </message>
+    <message>
+      <source>Radius(m)</source>
+      <translation>B?n k?nh (m)</translation>
+    </message>
   </context>
   <context>
     <name>GeoFenceManager</name>
@@ -8159,6 +8239,14 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
       <source>B</source>
       <comment>Breach Return Point item indicator</comment>
       <translation>B</translation>
+    </message>
+    <message>
+      <source>Min Altitude: %1</source>
+      <translation>?? cao t?i thi?u: %1</translation>
+    </message>
+    <message>
+      <source>Max Altitude: %1</source>
+      <translation>?? cao t?i ?a: %1</translation>
     </message>
   </context>
   <context>
@@ -21969,6 +22057,10 @@ Xác nhận thay đổi?</translation>
       <source>This configuration can only be modified through the Parameter Editor.\n\n</source>
       <translation>Cấu hình này chỉ có thể sửa trong Trình chỉnh sửa tham số.\n\n</translation>
     </message>
+    <message>
+      <source>Radio status unavailable. Vehicle link active.</source>
+      <translation>Kh?ng c? tr?ng th?i radio. K?t n?i v?i m?y bay ?ang ho?t ??ng.</translation>
+    </message>
   </context>
   <context>
     <name>APMAirframeComponent</name>
@@ -30331,6 +30423,526 @@ Chỉ bật cho máy bay được nối dây với trạm này.</translation>
     <message>
       <source> Landing recommended. Select an action in the Tether panel.</source>
       <translation> Khuyến nghị hạ cánh. Chọn hành động trong bảng Tether.</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>Ch?a k?t n?i m?y bay</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>?ang ch? ph?n h?i tr?ng th?i...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>Ph?n h?i ch?a ??y ?? (thi?u %1)</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>LiDAR kh?ng ph?n h?i (ID th?nh ph?n %1)</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>L?y tr?ng th?i th?nh c?ng</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS ch?a kh?a</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INS ?? kh?a</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Kh?ng c? USB</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB ??y</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>?? k?t n?i USB</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>M?y qu?t ch?a s?n s?ng</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>C? c? b?o l?i</translation>
+    </message>
+    <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>M?y qu?t</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>Gi? h? th?ng</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Kh?ng s? d?ng</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Nhi?t ??</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>L?i %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>Ch?a kh?a</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>?? kh?a</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Ch?a s?n s?ng</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>S?n s?ng</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>Ch?a c?i ??t</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>?? c?i ??t</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>Kh?ng c?</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>C?</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>??y</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>C?n dung l??ng</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>Kh?ng c? l?i</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>Qu? nhi?t</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>C?nh b?o</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAcquisition</name>
+    <message>
+      <source>Scanner initializing</source>
+      <translation>M?y qu?t ?ang kh?i t?o</translation>
+    </message>
+    <message>
+      <source>System time not set</source>
+      <translation>Ch?a c?i ??t gi? h? th?ng</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>M?y qu?t ch?a s?n s?ng</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS ch?a kh?a</translation>
+    </message>
+    <message>
+      <source>Scanner error</source>
+      <translation>L?i m?y qu?t</translation>
+    </message>
+    <message>
+      <source>INS error</source>
+      <translation>L?i INS</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB ??y</translation>
+    </message>
+    <message>
+      <source>Camera error</source>
+      <translation>L?i camera</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Kh?ng c? USB</translation>
+    </message>
+    <message>
+      <source>LiDAR: Start rejected</source>
+      <translation>LiDAR: L?nh b?t ??u b? t? ch?i</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? Remaining survey lines unknown.</source>
+      <translation>D?ng thu th?p LiDAR khi ?ang bay? Kh?ng x?c ??nh ???c s? tuy?n kh?o s?t c?n l?i.</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
+      <translation>D?ng thu th?p LiDAR khi ?ang bay? C?n %1 trong s? %2 tuy?n kh?o s?t.</translation>
+    </message>
+    <message>
+      <source>LiDAR: Data logging not reported %1 s after Start</source>
+      <translation>LiDAR: Ch?a b?o ghi d? li?u sau %1 gi?y k? t? khi b?t ??u</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAlerts</name>
+    <message>
+      <source>LiDAR not responding — no status for %1 s.</source>
+      <translation>LiDAR kh?ng ph?n h?i ? kh?ng c? tr?ng th?i trong %1 gi?y.</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown (last known: %1).</source>
+      <translation>Kh?ng x?c ??nh ???c tr?ng th?i thu th?p (tr?ng th?i cu?i: %1).</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown.</source>
+      <translation>Kh?ng x?c ??nh ???c tr?ng th?i thu th?p.</translation>
+    </message>
+    <message>
+      <source>USB stick full (≤ %1 GB)</source>
+      <translation>USB ??y (? %1 GB)</translation>
+    </message>
+    <message>
+      <source>USB stick space low (≤ %1 GB)</source>
+      <translation>USB s?p ??y (? %1 GB)</translation>
+    </message>
+    <message>
+      <source>Space low (≤ %1 GB)</source>
+      <translation>Dung l??ng th?p (? %1 GB)</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>M?t d? li?u (USB qu? ch?m)</translation>
+    </message>
+    <message>
+      <source>Scanner overheating</source>
+      <translation>M?y qu?t qu? nhi?t</translation>
+    </message>
+    <message>
+      <source>Scanner temperature warning</source>
+      <translation>C?nh b?o nhi?t ?? m?y qu?t</translation>
+    </message>
+    <message>
+      <source>Scanner temp. warning</source>
+      <translation>C?nh b?o nhi?t ?? m?y qu?t</translation>
+    </message>
+    <message>
+      <source>Computer overheating (≥ %1 °C)</source>
+      <translation>M?y t?nh qu? nhi?t (? %1 ?C)</translation>
+    </message>
+    <message>
+      <source>Computer ≥ %1 °C</source>
+      <translation>M?y t?nh ? %1 ?C</translation>
+    </message>
+    <message>
+      <source>Computer temperature &gt; %1 °C</source>
+      <translation>Nhi?t ?? m?y t?nh &gt; %1 ?C</translation>
+    </message>
+    <message>
+      <source>Computer &gt; %1 °C</source>
+      <translation>M?y t?nh &gt; %1 ?C</translation>
+    </message>
+    <message>
+      <source>Camera connection error</source>
+      <translation>L?i k?t n?i camera</translation>
+    </message>
+    <message>
+      <source>Camera settings error</source>
+      <translation>L?i c?i ??t camera</translation>
+    </message>
+    <message>
+      <source>Camera photo error</source>
+      <translation>L?i ch?p ?nh</translation>
+    </message>
+    <message>
+      <source>LiDAR: %1.</source>
+      <translation>LiDAR: %1.</translation>
+    </message>
+    <message>
+      <source>Recording continues.</source>
+      <translation>Qu? tr?nh ghi v?n ti?p t?c.</translation>
+    </message>
+    <message>
+      <source>LiDAR critical: %1.</source>
+      <translation>LiDAR nghi?m tr?ng: %1.</translation>
+    </message>
+    <message>
+      <source>Stop acquisition recommended.</source>
+      <translation>N?n d?ng thu th?p d? li?u.</translation>
+    </message>
+    <message>
+      <source>(last %1)</source>
+      <translation>(l?n cu?i %1)</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Ch?a s?n s?ng</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>S?n s?ng</translation>
+    </message>
+    <message>
+      <source>REC</source>
+      <translation>?ANG GHI</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>CH?</translation>
+    </message>
+    <message>
+      <source>acquisition stopped unexpectedly</source>
+      <translation>qu? tr?nh thu th?p ?? d?ng ??t ng?t</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARPanel</name>
+    <message>
+      <source>UNKNOWN</source>
+      <translation>KH?NG X?C ??NH</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>?ANG GHI %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>?ANG B?T ??U</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>?ANG D?NG</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>CH?</translation>
+    </message>
+    <message>
+      <source>✕ Start rejected by LiDAR</source>
+      <translation>? LiDAR t? ch?i b?t ??u</translation>
+    </message>
+    <message>
+      <source>Check LiDAR power / UART cable</source>
+      <translation>Ki?m tra ngu?n LiDAR / c?p UART</translation>
+    </message>
+    <message>
+      <source>data stays on USB</source>
+      <translation>d? li?u v?n n?m tr?n USB</translation>
+    </message>
+    <message>
+      <source>Stop recommended</source>
+      <translation>N?n d?ng</translation>
+    </message>
+    <message>
+      <source>! Data logging not reported by LiDAR</source>
+      <translation>! LiDAR ch?a b?o ?ang ghi d? li?u</translation>
+    </message>
+    <message>
+      <source>USB full (≤ %1 GB) → critical message, plan to stop</source>
+      <translation>USB ??y (? %1 GB) ? c?nh b?o nghi?m tr?ng, chu?n b? d?ng</translation>
+    </message>
+    <message>
+      <source>In flight: Stop → slide to confirm (on ground: immediate)</source>
+      <translation>?ang bay: D?ng ? tr??t ?? x?c nh?n (tr?n m?t ??t: d?ng ngay)</translation>
+    </message>
+    <message>
+      <source>Started %1</source>
+      <translation>B?t ??u l?c %1</translation>
+    </message>
+    <message>
+      <source>elapsed time counted by QGC</source>
+      <translation>th?i gian do QGC t?nh</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>KH?NG PH?N H?I</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>?? T?T NGU?N</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>S?N S?NG</translation>
+    </message>
+    <message>
+      <source>NOT READY</source>
+      <translation>CH?A S?N S?NG</translation>
+    </message>
+    <message>
+      <source>● REC</source>
+      <translation>? ?ANG GHI</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>KH?NG C? K?T N?I</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Kh?ng s? d?ng</translation>
+    </message>
+    <message>
+      <source>Disabled</source>
+      <translation>?? t?t</translation>
+    </message>
+    <message>
+      <source>Every %1 m</source>
+      <translation>M?i %1 m</translation>
+    </message>
+    <message>
+      <source>Every %1 s</source>
+      <translation>M?i %1 gi?y</translation>
+    </message>
+    <message>
+      <source>No camera set in LiDAR Setup</source>
+      <translation>Ch?a ch?n camera trong c?i ??t LiDAR</translation>
+    </message>
+    <message>
+      <source>Camera settings not read from LiDAR yet</source>
+      <translation>Ch?a ??c c?i ??t camera t? LiDAR</translation>
+    </message>
+    <message>
+      <source>Enable in LiDAR Setup › Settings</source>
+      <translation>B?t trong C?i ??t LiDAR ? Thi?t l?p</translation>
+    </message>
+    <message>
+      <source>Distance trigger</source>
+      <translation>K?ch ho?t theo kho?ng c?ch</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>K?ch ho?t theo th?i gian</translation>
+    </message>
+    <message>
+      <source>start immediately</source>
+      <translation>b?t ??u ngay</translation>
+    </message>
+    <message>
+      <source>start at %1 m</source>
+      <translation>b?t ??u t?i %1 m</translation>
+    </message>
+    <message>
+      <source>edit in LiDAR Setup › Settings</source>
+      <translation>ch?nh s?a trong C?i ??t LiDAR ? Thi?t l?p</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>STATUS</source>
+      <translation>TR?NG TH?I</translation>
+    </message>
+    <message>
+      <source>PRE-CHECK</source>
+      <translation>KI?M TRA TR??C</translation>
+    </message>
+    <message>
+      <source>Get Status %1 Hz</source>
+      <translation>L?y tr?ng th?i %1 Hz</translation>
+    </message>
+    <message>
+      <source>Logging</source>
+      <translation>Ghi d? li?u</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>Thu th?p</translation>
+    </message>
+    <message>
+      <source>Start (retry)</source>
+      <translation>B?t ??u (th? l?i)</translation>
+    </message>
+    <message>
+      <source>Start</source>
+      <translation>B?t ??u</translation>
+    </message>
+    <message>
+      <source>Stop (retry)</source>
+      <translation>D?ng (th? l?i)</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>D?ng</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>! No status from LiDAR (%1 s)</source>
+      <translation>! Kh?ng c? tr?ng th?i t? LiDAR (%1 gi?y)</translation>
+    </message>
+    <message>
+      <source>No status from LiDAR</source>
+      <translation>Kh?ng c? tr?ng th?i t? LiDAR</translation>
+    </message>
+    <message>
+      <source>! 1 warning</source>
+      <translation>! 1 c?nh b?o</translation>
+    </message>
+    <message>
+      <source>! %1 warnings</source>
+      <translation>! %1 c?nh b?o</translation>
+    </message>
+    <message>
+      <source>%1 critical</source>
+      <translation>%1 c?nh b?o nghi?m tr?ng</translation>
+    </message>
+    <message>
+      <source>! 1 pre-check not met</source>
+      <translation>! 1 ?i?u ki?n ki?m tra ch?a ??t</translation>
+    </message>
+    <message>
+      <source>! %1 pre-checks not met</source>
+      <translation>! %1 ?i?u ki?n ki?m tra ch?a ??t</translation>
+    </message>
+    <message>
+      <source>Internal error</source>
+      <translation>L?i n?i b?</translation>
+    </message>
+    <message>
+      <source>✓ No active alarms</source>
+      <translation>? Kh?ng c? c?nh b?o ?ang ho?t ??ng</translation>
+    </message>
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>C?i ??t LiDAR</translation>
     </message>
   </context>
 </TS>

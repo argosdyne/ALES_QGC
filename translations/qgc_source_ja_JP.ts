@@ -7994,6 +7994,14 @@ Click Ok to start the auto-tuning process.
       <comment>Breach Return Point item indicator</comment>
       <translation>B</translation>
     </message>
+    <message>
+      <source>Min Altitude: %1</source>
+      <translation>????: %1</translation>
+    </message>
+    <message>
+      <source>Max Altitude: %1</source>
+      <translation>????: %1</translation>
+    </message>
   </context>
   <context>
     <name>GeoTagController</name>
@@ -21852,6 +21860,145 @@ OFF: After landing, the vehicle disarms and the mission stops.</source>
     <message>
       <source>Altitude Hold</source>
       <translation>高度維持</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>????????????</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>??????????????...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>???????%1 ????</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>LiDAR??????????????????ID %1?</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>?????????</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS????</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INS?????</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>USB??</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB????</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>USB????</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>??????????</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>????????</translation>
+    </message>
+    <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>?????</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>??????</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB????</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>??</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>??? %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>????</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>?????</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>?????</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>????</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>????</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>????</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>????</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>??????</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>?????</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>??</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>??</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>??</translation>
     </message>
   </context>
 </TS>

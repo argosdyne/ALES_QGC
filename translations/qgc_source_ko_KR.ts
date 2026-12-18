@@ -8205,6 +8205,86 @@ Click Ok to start the auto-tuning process.
       <source>Altitude</source>
       <translation>고도</translation>
     </message>
+    <message>
+      <source>Relative Home</source>
+      <translation>? ?? ?? ??</translation>
+    </message>
+    <message>
+      <source>AMSL</source>
+      <translation>??? ?? ?? (AMSL)</translation>
+    </message>
+    <message>
+      <source>Above Terrain</source>
+      <translation>?? ?? ??</translation>
+    </message>
+    <message>
+      <source>Fill top/bottom faces</source>
+      <translation>??/?? ? ???</translation>
+    </message>
+    <message>
+      <source>Fill side faces</source>
+      <translation>?? ???</translation>
+    </message>
+    <message>
+      <source>Hide occluded edges</source>
+      <translation>??? ??? ???</translation>
+    </message>
+    <message>
+      <source>Show occluded edges (dashed)</source>
+      <translation>??? ??? ?? (??)</translation>
+    </message>
+    <message>
+      <source>Show Min/Max Altitude</source>
+      <translation>??/?? ?? ??</translation>
+    </message>
+    <message>
+      <source>Boundary Color</source>
+      <translation>?? ??</translation>
+    </message>
+    <message>
+      <source>Yellow</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Orange</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Red</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Blue</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Green</source>
+      <translation>???</translation>
+    </message>
+    <message>
+      <source>Circle segments</source>
+      <translation>? ?? ?</translation>
+    </message>
+    <message>
+      <source>3D</source>
+      <translation>3D</translation>
+    </message>
+    <message>
+      <source>Min(m)</source>
+      <translation>??(m)</translation>
+    </message>
+    <message>
+      <source>Max(m)</source>
+      <translation>??(m)</translation>
+    </message>
+    <message>
+      <source>Altitude frame</source>
+      <translation>?? ??</translation>
+    </message>
+    <message>
+      <source>Radius(m)</source>
+      <translation>??(m)</translation>
+    </message>
   </context>
   <context>
     <name>GeoFenceManager</name>
@@ -8236,6 +8316,14 @@ Click Ok to start the auto-tuning process.
       <source>B</source>
       <comment>Breach Return Point item indicator</comment>
       <translation>B</translation>
+    </message>
+    <message>
+      <source>Min Altitude: %1</source>
+      <translation>?? ??: %1</translation>
+    </message>
+    <message>
+      <source>Max Altitude: %1</source>
+      <translation>?? ??: %1</translation>
     </message>
   </context>
   <context>
@@ -22503,6 +22591,10 @@ Confirm change?</source>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="46"/>
       <source>This configuration can only be modified through the Parameter Editor.\n\n</source>
       <translation>이 구성은 파라미터 편집기에서만 수정할 수 있습니다.\n\n</translation>
+    </message>
+    <message>
+      <source>Radio status unavailable. Vehicle link active.</source>
+      <translation>?? ??? ??? ? ????. ?? ??? ????? ????.</translation>
     </message>
   </context>
   <context>
