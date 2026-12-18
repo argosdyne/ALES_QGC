@@ -1749,10 +1749,6 @@
         <translation>배터리</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>면적</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>다음: 확인 및 전송</translation>
     </message>
@@ -1871,6 +1867,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>드론의 펜스와 집결점을 읽는 중입니다. 잠시 후 미션을 다시 여세요.</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>거리</translation>
     </message>
 </context>
 <context>
@@ -6110,10 +6110,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>초기화 경로가 없으면 LiDAR 데이터 품질이 떨어질 수 있습니다.</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>배터리 %1개 필요 — 배터리 교체를 계획하세요.</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10669,6 +10665,68 @@
     <message>
         <source>Tablet storage</source>
         <translation>태블릿 저장소</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>배터리 %1개 필요 — 배터리 교체를 계획하세요.</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>배터리 1개로 충분, 착륙 시 약 %1 % 남음</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>배터리 1개로 충분</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>옵션 더보기</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>카메라</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>앞 중첩</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>옆 중첩</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>촬영 간격</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>라인 간격</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>라인 각도</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>선회 거리</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>사진마다 정지</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>위에서부터 시작</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>모델</translation>
     </message>
 </context>
 </TS>

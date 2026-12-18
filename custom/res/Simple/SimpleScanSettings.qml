@@ -8,7 +8,8 @@
  *               calculated, read-only), camera points (gimbalPitch 0 / -15)
  *   lidar     : height (line spacing from height, line overlap and the scanner FOV: ysEdited → wizard ysCalc), speed
  *               (mission settings item flight speed), line overlap 50 / 70 %, init path before and after (on / off)
- * More options stay in Advanced › Plan (classic editors).
+ * More options (SScanMoreOptions, folded): camera, exact overlaps, turnaround / start from the top (bugs #40949, #41554).
+ * The settings scroll when the options are open; the summary, battery line and Next stay at the bottom.
  ****************************************************************************/
 import QtQuick 2.12
 import QGroundControl 1.0
@@ -43,11 +44,19 @@ SPanel {
     }
 
     // the S* controls break their bindings when edited: rebuild them when the item changes
-    Loader {
-        id: body
-        width: parent.width
-        active: !!sp.item
-        sourceComponent: sp.kind === "structure" ? structureComp : sp.kind === "lidar" ? lidarComp : corridorComp
+    Flickable {
+        id: flick
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.bottom: summary.top; anchors.bottomMargin: SimpleTheme.px(14)
+        clip: true
+        contentHeight: body.height
+        boundsBehavior: Flickable.StopAtBounds
+        Loader {
+            id: body
+            width: flick.width
+            active: !!sp.item
+            sourceComponent: sp.kind === "structure" ? structureComp : sp.kind === "lidar" ? lidarComp : corridorComp
+        }
     }
     Connections { target: sp; function onItemChanged() { body.active = false; body.active = !!sp.item } }
 
@@ -84,13 +93,21 @@ SPanel {
             }
             SText { visible: !!sp._cam && !sp._cam.isManualCamera; text: qsTr("Image overlap"); size: 24; color: SimpleTheme.textSecondary }
             SSegmented {
+                id: overlapSeg
                 visible: !!sp._cam && !sp._cam.isManualCamera
                 designWidth: 544
                 model: [qsTr("Standard · 2D map"), qsTr("High · 3D model")]
                 currentIndex: sp._cam && sp._cam.frontalOverlap.rawValue >= 80 ? 1 : 0
                 objectName: "overlap"
                 onActivated: { sp._cam.frontalOverlap.rawValue = index === 1 ? 80 : 70; sp._cam.sideOverlap.rawValue = index === 1 ? 70 : 60 }
+                // a click breaks the binding above: follow edits in More options too (code review #384)
+                Connections {
+                    target: sp._cam ? sp._cam.frontalOverlap : null
+                    ignoreUnknownSignals: true
+                    function onRawValueChanged() { overlapSeg.currentIndex = sp._cam.frontalOverlap.rawValue >= 80 ? 1 : 0 }
+                }
             }
+            SScanMoreOptions { kind: "corridor"; item: sp.item }
         }
     }
 
@@ -143,11 +160,6 @@ SPanel {
                 visible: !sp.initPaths
                 width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
                 text: qsTr("Without the init path the LiDAR data may be poor.")
-            }
-            SText {
-                visible: SimpleReference.batteries(sp.mission) > 1
-                width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.warn
-                text: qsTr("Needs %1 batteries — plan a battery change.").arg(SimpleReference.batteries(sp.mission))
             }
         }
     }
@@ -211,11 +223,13 @@ SPanel {
                 objectName: "camera"
                 onActivated: sp.item.gimbalPitch.rawValue = index === 1 ? -15 : 0
             }
+            SScanMoreOptions { kind: "structure"; item: sp.item }
         }
     }
 
     // summary + next (bottom)
     Column {
+        id: summary
         anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
         spacing: SimpleTheme.px(14)
         Rectangle { width: parent.width; height: 1; color: SimpleTheme.line }
@@ -233,11 +247,12 @@ SPanel {
                 ]
                 Column {
                     width: parent.width / 4
-                    SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary }
+                    SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary; width: parent.width - SimpleTheme.px(8); fitMin: 0.7 }
                     SText { text: modelData.v; size: 30; bold: true }
                 }
             }
         }
+        SBatteryFit { objectName: "batteryFit"; mission: sp.mission; showLeft: sp.kind === "structure" }   // Figma S40 / S41 (bug #41554)
         SButton {
             width: parent.width
             kind: "outline"   // Figma S08 / S117 (bug #41564)

@@ -1749,10 +1749,6 @@
         <translation>電池</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>面積</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>下一步：檢查並傳送</translation>
     </message>
@@ -1871,6 +1867,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>正在讀取無人機的圍欄與集結點,請稍後再開啟任務。</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>距離</translation>
     </message>
 </context>
 <context>
@@ -6110,10 +6110,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>沒有初始化路徑，LiDAR 資料品質可能不佳。</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>需要 %1 顆電池，請安排更換電池。</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10669,6 +10665,68 @@
     <message>
         <source>Tablet storage</source>
         <translation>平板儲存空間</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>需要 %1 顆電池，請安排更換電池。</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>一顆電池即可完成，降落時約剩 %1 %</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>一顆電池即可完成</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>更多選項</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>相機</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>前向重疊率</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>側向重疊率</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>拍照間距</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>航線間距</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>航線角度</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>迴轉距離</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>每張照片停下拍攝</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>從頂部開始</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>型號</translation>
     </message>
 </context>
 </TS>

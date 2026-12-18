@@ -1750,10 +1750,6 @@
         <translation>AKKUS</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>FLÄCHE</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>Weiter: prüfen &amp; senden</translation>
     </message>
@@ -1872,6 +1868,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>Geofence und Sammelpunkte der Drohne werden gelesen. Mission gleich noch einmal öffnen.</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>DISTANZ</translation>
     </message>
 </context>
 <context>
@@ -6112,10 +6112,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>Ohne Init-Pfad können die LiDAR-Daten schlecht sein.</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>Braucht %1 Akkus — Akkuwechsel einplanen.</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10680,6 +10676,68 @@
     <message>
         <source>Tablet storage</source>
         <translation>Tablet-Speicher</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>Braucht %1 Akkus — Akkuwechsel einplanen.</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>Passt für einen Akku, bei der Landung etwa %1 % übrig</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>Passt für einen Akku</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>Weitere Optionen</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>Längsüberlappung</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>Querüberlappung</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>Foto alle</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Linienabstand</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>Linienwinkel</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>Wendestrecke</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>Für jedes Foto anhalten</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>Oben beginnen</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
     </message>
 </context>
 </TS>
