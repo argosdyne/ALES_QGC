@@ -1237,6 +1237,10 @@ Item {
               : fly.sheet === "land" ? qsTr("The drone descends and lands straight below its current position.")
               : qsTr("The drone takes off and flies the mission on the map. It returns home when the mission ends.")
         note:   fly.sheet === "land" ? qsTr("You can stop it any time with Pause.") : qsTr("You can stop it any time with Pause. Return-home altitude: Settings › Safety")
+        // S33 UX note: what the drone will do — climb height, distance, time (bug #41548); hidden while unknown
+        stats:  fly.sheet !== "rtl" || !isFinite(fly.vs.rtlSeconds) ? ""
+              : qsTr("Return altitude %1 · Distance %2 · About %3 min").arg(SimpleTheme.vText(fly.vs.rtlAltM))
+                    .arg(SimpleTheme.hText(fly.vs.homeDistM)).arg(Math.max(1, Math.ceil(fly.vs.rtlSeconds / 60)))
         slideText: fly.sheet === "rtl" ? qsTr("Slide to return home") : fly.sheet === "land" ? qsTr("Slide to land") : qsTr("Slide to start")
         onCloseRequested: fly.closeSheet()
         onConfirmed: {

@@ -978,6 +978,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Tela cheia desativada enquanto um alerta de perigo é exibido</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>Altitude de retorno %1 · Distância %2 · Cerca de %3 min</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

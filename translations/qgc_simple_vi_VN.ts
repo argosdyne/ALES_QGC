@@ -977,6 +977,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Toàn màn hình bị tắt khi đang có cảnh báo nguy hiểm</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>Độ cao quay về %1 · Khoảng cách %2 · Khoảng %3 phút</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

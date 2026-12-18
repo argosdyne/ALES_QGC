@@ -978,6 +978,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Vollbild ist aus, solange eine Gefahrenwarnung angezeigt wird</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>Rückkehrhöhe %1 · Distanz %2 · Etwa %3 Min.</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

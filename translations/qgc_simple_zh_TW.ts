@@ -977,6 +977,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>顯示危險警示時無法使用全螢幕</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>返航高度 %1 · 距離 %2 · 約 %3 分鐘</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

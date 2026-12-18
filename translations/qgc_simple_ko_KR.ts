@@ -977,6 +977,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>위험 경보가 있는 동안에는 전체 화면을 쓸 수 없습니다</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>귀환 고도 %1 · 거리 %2 · 약 %3분</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

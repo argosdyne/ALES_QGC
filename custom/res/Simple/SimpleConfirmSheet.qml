@@ -9,12 +9,13 @@ SPanel {
     property string icon:       "home"
     property string detail:     ""
     property string note:       ""
+    property string stats:      ""          // S33 values line, e.g. return altitude · distance · time (bug #41548)
     property string slideText:  ""
     property bool   danger:     false       // red slide knob for a delete (bug #41565)
     signal confirmed()
 
     width:  SimpleTheme.px(980)
-    height: SimpleTheme.px(400)
+    height: SimpleTheme.px(stats !== "" ? 448 : 400)
     titleIcon: icon
     onVisibleChanged: if (visible) slider.reset()
 
@@ -22,6 +23,7 @@ SPanel {
         anchors.fill: parent
         spacing: SimpleTheme.px(16)
         SText { width: parent.width; text: sheet.detail; size: 26; wrapMode: Text.WordWrap }
+        SText { visible: sheet.stats !== ""; width: parent.width; text: sheet.stats; size: 26; medium: true; elide: Text.ElideRight }
         Row {
             spacing: SimpleTheme.px(10)
             SIcon { name: "info"; size: 28; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }

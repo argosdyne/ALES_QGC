@@ -258,6 +258,32 @@ QtObject {
     // the take-off sheet shows and sends at least this height (code review round 5, cut V10). Other firmware: the
     // plugin's value once (not a parameter the app can follow).
     readonly property var    _pilotTkoff:   _fenceFpc.item ? _fenceParam("PILOT_TKOFF_ALT") : null
+    // S33 return-home preview (bug #41548, display only): ArduCopter RTL climbs to RTL_ALT (cm; 0 = stay at the
+    // current height) unless it is already higher, flies home at RTL_SPEED (cm/s; 0 = WPNAV_SPEED) and descends at
+    // WPNAV_SPEED_DN / LAND_SPEED. NaN when a value is unknown (not ArduPilot, no home, parameters not read).
+    readonly property var    _rtlAlt:   _fenceFpc.item ? _fenceParam("RTL_ALT")      : null
+    readonly property var    _rtlSpd:   _fenceFpc.item ? _fenceParam("RTL_SPEED")    : null
+    readonly property var    _wpSpd:    _fenceFpc.item ? _fenceParam("WPNAV_SPEED")  : null
+    readonly property var    _wpUp:     _fenceFpc.item ? _fenceParam("WPNAV_SPEED_UP") : null
+    readonly property var    _wpDn:     _fenceFpc.item ? _fenceParam("WPNAV_SPEED_DN") : null
+    readonly property var    _landSpd:  _fenceFpc.item ? _fenceParam("LAND_SPEED")   : null
+    readonly property real   _relAltM:  present && vehicle.altitudeRelative ? Number(vehicle.altitudeRelative.rawValue) : NaN
+    readonly property real   homeDistM: present && homeSet && vehicle.distanceToHome ? Number(vehicle.distanceToHome.rawValue) : NaN
+    readonly property real   rtlAltM: {
+        if (!_rtlAlt || !isFinite(_relAltM)) return NaN
+        var cm = Number(_rtlAlt.rawValue)
+        return cm > 0 ? Math.max(cm / 100, _relAltM) : _relAltM
+    }
+    function _cms(f, dflt) { var v = f ? Number(f.rawValue) : 0; return isFinite(v) && v > 0 ? v / 100 : dflt }
+    readonly property real   rtlSeconds: {
+        if (!isFinite(rtlAltM) || !isFinite(homeDistM)) return NaN
+        var spd  = _rtlSpd && Number(_rtlSpd.rawValue) > 0 ? _cms(_rtlSpd, 5) : _cms(_wpSpd, 5)
+        var up   = _cms(_wpUp, 2.5)
+        // landing: WPNAV_SPEED_DN down to 10 m (LAND_ALT_LOW default), LAND_SPEED for the last 10 m
+        var low  = Math.min(rtlAltM, 10)
+        return Math.max(0, rtlAltM - _relAltM) / up + homeDistM / spd
+             + (rtlAltM - low) / _cms(_wpDn, 1.5) + low / _cms(_landSpd, 0.5)
+    }
     readonly property real   minTakeoffM: {
         if (!connected || !vehicle) return 0
         if (vehicle.apmFirmware && !vehicle.vtol) {

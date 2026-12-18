@@ -63,6 +63,8 @@ TestCase {
             property bool   geoFenceActive: false
             property bool   geoFenceParamsMissing: false
             property bool   geoFenceBreached: false
+            property QtObject altitudeRelative: QtObject { property var rawValue: 40 }
+            property QtObject distanceToHome:   QtObject { property var rawValue: 300 }
         }
     }
     Component { id: stateComp; SimpleVehicleState { } }
@@ -776,6 +778,44 @@ TestCase {
         s.vehicle = v
         verify(isNaN(s.fenceCeilingM))
         compare(s.maxAltM, s.appMaxAltM)
+    }
+
+    // ---- bug #41548: S33 return-home preview (climb to RTL_ALT, fly home, descend; display only)
+    function _setRtl(rtlAlt, rtlSpeed) {
+        var p = {}
+        p.RTL_ALT        = createTemporaryObject(factComp, tc, { rawValue: rtlAlt })
+        p.RTL_SPEED      = createTemporaryObject(factComp, tc, { rawValue: rtlSpeed })
+        p.WPNAV_SPEED    = createTemporaryObject(factComp, tc, { rawValue: 1000 })
+        p.WPNAV_SPEED_UP = createTemporaryObject(factComp, tc, { rawValue: 250 })
+        p.WPNAV_SPEED_DN = createTemporaryObject(factComp, tc, { rawValue: 150 })
+        p.LAND_SPEED     = createTemporaryObject(factComp, tc, { rawValue: 50 })
+        globals.mockParams = p
+        s.vehicle = null
+        s.vehicle = v
+    }
+    function test_rtl_preview() {
+        _setRtl(5000, 500)                 // 50 m, 5 m/s; drone at 40 m, 300 m from home
+        tryCompare(s, "rtlAltM", 50)
+        compare(s.homeDistM, 300)
+        // 10 m up at 2.5 + 300 m at 5 + 40 m down at 1.5 + 10 m at 0.5 = 4 + 60 + 26.67 + 20
+        compare(Math.round(s.rtlSeconds), 111)
+        _setRtl(3000, 0)                   // already above RTL_ALT: keeps 40 m; RTL_SPEED 0 = WPNAV_SPEED 10 m/s
+        tryCompare(s, "rtlAltM", 40)
+        compare(Math.round(s.rtlSeconds), Math.round(300 / 10 + 30 / 1.5 + 10 / 0.5))
+        _setRtl(0, 500)                    // RTL_ALT 0 = return at the current height
+        tryCompare(s, "rtlAltM", 40)
+        globals.mockParams = null
+    }
+    function test_rtl_preview_unknown() {
+        globals.mockParams = null
+        s.vehicle = null
+        s.vehicle = v
+        verify(isNaN(s.rtlAltM)); verify(isNaN(s.rtlSeconds))
+        _setRtl(5000, 500)
+        v.homePosition.isValid = false     // no home: no distance, no time
+        verify(isNaN(s.homeDistM)); verify(isNaN(s.rtlSeconds))
+        v.homePosition.isValid = true
+        globals.mockParams = null
     }
 
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
