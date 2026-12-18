@@ -680,7 +680,10 @@ Rectangle {
                         SText { anchors.verticalCenter: parent.verticalCenter; size: 30; medium: true
                                 text: conn.srcChoice === 1 ? qsTr("RTK correction · Serial port") : qsTr("RTK correction · NTRIP") }
                         Rectangle {
-                            readonly property int _lock: vs.gpsLock
+                            // drone GPS fix counts only while our correction is on (NTRIP wanted / logged in, or the
+                            // serial source): with correction off a fix from elsewhere read as "NTRIP works" (bug #41570)
+                            readonly property bool _corrOn: conn.want || conn._loggedIn || conn._loggingIn || !!conn._ser
+                            readonly property int _lock: _corrOn ? vs.gpsLock : 0
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             height: SimpleTheme.px(48); radius: SimpleTheme.px(12)
                             width: rtkPill.implicitWidth + SimpleTheme.px(28)
@@ -1102,7 +1105,7 @@ Rectangle {
             SSettingRow { title: qsTr("alesQGC app"); sub: QGroundControl.qgcVersion }
             SSettingRow {
                 title: qsTr("Drone")
-                sub: vs.present ? (vs.vehicle.vehicleTypeString + " · " + vs.vehicle.firmwareTypeString + " " + vs.vehicle.firmwareMajorVersion + "." + vs.vehicle.firmwareMinorVersion + "." + vs.vehicle.firmwarePatchVersion) : qsTr("Not connected")
+                sub: vs.present ? (vs.vehicle.vehicleTypeString + " · " + vs.fwText) : qsTr("Not connected")
             }
             SSettingRow { title: qsTr("Contact support"); sub: qsTr("WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST") }
             // S48 last row → S65 (security, privacy, delete my data, security log, legal & licenses)

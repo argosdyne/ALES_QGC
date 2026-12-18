@@ -977,6 +977,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>危険警告の表示中は全画面にできません</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>帰還高度 %1 · 距離 %2 · 約 %3 分</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9544,8 +9548,8 @@
         <translation>ファームウェアは PC から USB ケーブルで更新します。</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>インストール済み · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>インストール済み · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

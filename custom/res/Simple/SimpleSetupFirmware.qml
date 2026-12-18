@@ -88,7 +88,7 @@ Flickable {
             Column {
                 anchors.left: i1.right; anchors.leftMargin: SimpleTheme.px(20); anchors.right: c1.left; anchors.rightMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
                 SText { width: parent.width; size: 28; medium: true
-                        text: fw._veh ? qsTr("Installed · %1 %2.%3.%4").arg(fw._veh.firmwareTypeString).arg(fw._veh.firmwareMajorVersion).arg(fw._veh.firmwareMinorVersion).arg(fw._veh.firmwarePatchVersion)
+                        text: fw._veh ? qsTr("Installed · %1").arg(vs.fwText)      // company version when the drone sent it (bug #41562)
                                       : qsTr("Installed · drone not connected") }
                 SText { width: parent.width; size: 22; color: SimpleTheme.textSecondary; text: qsTr("Signature check on the drone (secure boot): not set up yet") }
             }

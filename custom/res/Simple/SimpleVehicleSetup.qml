@@ -173,7 +173,10 @@ Rectangle {
             }
             readonly property var batt: vsp._veh && vsp._veh.batteries.count > 0 ? vsp._veh.batteries.get(0) : null
             readonly property bool levelDone: { var x = p("AHRS_TRIM_X"), y = p("AHRS_TRIM_Y"); return !!x && !!y && (Number(x.rawValue) !== 0 || Number(y.rawValue) !== 0) }
-            readonly property string fwText: vsp._veh ? vsp._veh.firmwareTypeString + " " + vsp._veh.firmwareMajorVersion + "." + vsp._veh.firmwareMinorVersion + "." + vsp._veh.firmwarePatchVersion : ""
+            // Frame card: the ArduPilot version (Figma S58 "ArduCopter 4.5"); Firmware card: the company version when the
+            // drone sent it (bug #41562)
+            readonly property string apText: vsp._veh ? vsp._veh.firmwareTypeString + " " + vsp._veh.firmwareMajorVersion + "." + vsp._veh.firmwareMinorVersion + "." + vsp._veh.firmwarePatchVersion : ""
+            readonly property string fwText: vsp._veh ? vs.fwText : ""
 
             Column {
                 id: smCol
@@ -189,7 +192,7 @@ Rectangle {
                     Repeater {
                         model: [
                             { key: "frame",    st: sm.stateOf("APMAirframeComponent"),
-                              s: sm.en("FRAME_CLASS") + " " + sm.en("FRAME_TYPE") + " · " + sm.fwText },
+                              s: sm.en("FRAME_CLASS") + " " + sm.en("FRAME_TYPE") + " · " + sm.apText },
                             { key: "sensors",  st: sm.stateOf("APMSensorsComponent") === "done" && !sm.levelDone ? "needs" : sm.stateOf("APMSensorsComponent"),
                               s: sm.stateOf("APMSensorsComponent") === "done" ? (sm.levelDone ? qsTr("Compass, accelerometer and level done") : qsTr("Compass and accelerometer done · level not done"))
                                                                               : qsTr("Compass or accelerometer needs calibration") },

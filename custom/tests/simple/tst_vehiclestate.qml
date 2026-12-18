@@ -63,6 +63,8 @@ TestCase {
             property bool   geoFenceActive: false
             property bool   geoFenceParamsMissing: false
             property bool   geoFenceBreached: false
+            property QtObject altitudeRelative: QtObject { property var rawValue: 40 }
+            property QtObject distanceToHome:   QtObject { property var rawValue: 300 }
         }
     }
     Component { id: stateComp; SimpleVehicleState { } }
@@ -776,6 +778,96 @@ TestCase {
         s.vehicle = v
         verify(isNaN(s.fenceCeilingM))
         compare(s.maxAltM, s.appMaxAltM)
+    }
+
+    // ---- bug #41548: S33 return-home preview (ArduCopter RTL: climb, fly home, wait, land; display only)
+    function _setRtl(rtlAlt, rtlSpeed, extra) {
+        var p = {}
+        var vals = { RTL_ALT: rtlAlt, RTL_SPEED: rtlSpeed, WPNAV_SPEED: 1000, WPNAV_ACCEL: 250, WPNAV_SPEED_UP: 250,
+                     WPNAV_SPEED_DN: 150, LAND_SPEED: 50, LAND_SPEED_HIGH: 0, LAND_ALT_LOW: 1000, RTL_LOIT_TIME: 5000,
+                     RTL_ALT_FINAL: 0 }
+        for (var k in extra) vals[k] = extra[k]
+        for (var n in vals) p[n] = createTemporaryObject(factComp, tc, { rawValue: vals[n] })
+        globals.mockParams = p
+        s.vehicle = null
+        s.vehicle = v
+    }
+    function test_rtl_preview() {
+        _setRtl(5000, 500, {})             // 50 m, 5 m/s; drone at 40 m, 300 m from home
+        tryCompare(s, "rtlAltM", 50)
+        compare(s.homeDistM, 300)
+        // 10 m up at 2.5 + 300 m at 5 (+ 5/2.5 s for speeding up and slowing down) + 5 s wait
+        // + 40 m down at 1.5 + 10 m at 0.5 = 4 + 62 + 5 + 26.67 + 20
+        compare(Math.round(s.rtlSeconds), 118)
+        _setRtl(3000, 0, {})               // already above RTL_ALT: keeps 40 m; RTL_SPEED 0 = WPNAV_SPEED 10 m/s
+        tryCompare(s, "rtlAltM", 40)
+        compare(Math.round(s.rtlSeconds), Math.round(300 / 10 + 10 / 2.5 + 5 + 30 / 1.5 + 10 / 0.5))
+        _setRtl(0, 500, {})                // RTL_ALT 0 = return at the current height
+        tryCompare(s, "rtlAltM", 40)
+        // short distance: never reaches full speed (2 * sqrt(d / a)); final altitude set: no landing
+        v.distanceToHome.rawValue = 10
+        _setRtl(4000, 500, { RTL_ALT_FINAL: 1000, RTL_LOIT_TIME: 0 })
+        tryCompare(s, "rtlAltM", 40)
+        compare(s.rtlSeconds, 2 * Math.sqrt(10 / 2.5) + 30 / 1.5)
+        // LAND_SPEED_HIGH and LAND_ALT_LOW follow the drone (SITL Z01.08: LAND_ALT_LOW 1368, LAND_SPEED 54)
+        _setRtl(4000, 500, { LAND_SPEED_HIGH: 300, LAND_ALT_LOW: 1368, LAND_SPEED: 54 })
+        tryCompare(s, "rtlAltM", 40)
+        compare(s.rtlSeconds, 2 * Math.sqrt(10 / 2.5) + 5 + (40 - 13.68) / 3 + 13.68 / 0.54)
+        v.distanceToHome.rawValue = 300
+        globals.mockParams = null
+    }
+    // ArduCopter compute_return_target: cone near home, RTL_CLIMB_MIN, altitude fence; rally points hide the preview
+    function test_rtl_preview_target_alt() {
+        v.altitudeRelative.rawValue = 5
+        v.distanceToHome.rawValue = 4
+        _setRtl(5000, 500, {})                                   // cone: 4 m x 3 = 12 m, not 50 m
+        tryCompare(s, "rtlAltM", 12)
+        _setRtl(5000, 500, { RTL_CONE_SLOPE: 0 })                // no cone (below 0.5)
+        tryCompare(s, "rtlAltM", 50)
+        _setRtl(1000, 500, { RTL_CLIMB_MIN: 1000, RTL_CONE_SLOPE: 0 })  // at least 5 + 10 m
+        tryCompare(s, "rtlAltM", 15)
+        v.distanceToHome.rawValue = 300
+        _setRtl(5000, 500, { FENCE_ENABLE: 1, FENCE_TYPE: 1, FENCE_ALT_MAX: 30, FENCE_MARGIN: 2 })   // fence top 28 m
+        tryCompare(s, "rtlAltM", 28)
+        v.altitudeRelative.rawValue = 40                         // never below the current height
+        _setRtl(5000, 500, { FENCE_ENABLE: 1, FENCE_TYPE: 1, FENCE_ALT_MAX: 30, FENCE_MARGIN: 2 })
+        tryCompare(s, "rtlAltM", 40)
+        _setRtl(5000, 500, {})
+        verify(s.rtlToHome); verify(isFinite(s.rtlSeconds))
+        _setRtl(5000, 500, { RALLY_TOTAL: 2 })                   // returns to a rally point: no preview
+        verify(!s.rtlToHome); verify(isNaN(s.rtlSeconds))
+        globals.mockParams = null
+    }
+    function test_rtl_preview_unknown() {
+        globals.mockParams = null
+        s.vehicle = null
+        s.vehicle = v
+        verify(isNaN(s.rtlAltM)); verify(isNaN(s.rtlSeconds))
+        _setRtl(5000, 500, {})
+        v.homePosition.isValid = false     // no home: no distance, no time
+        verify(isNaN(s.homeDistM)); verify(isNaN(s.rtlSeconds))
+        v.homePosition.isValid = true
+        globals.mockParams = null
+    }
+
+    // ---- bug #41562: company firmware version from the FC banner (S58 / S68 / About)
+    function test_company_fw_version() {
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 1, 6, "AQ3F Z01.03.00A (43f79452)", "")
+        compare(s.fwVersion, "Z01.03.00A")
+        compare(s.fwText, "Z01.03.00A")
+        v.textMessageReceived(1, 1, 6, "AQ3F Z01.08.00EASA (4c9b3258)", "")   // first one is kept
+        compare(s.fwVersion, "Z01.03.00A")
+        s.vehicle = null; s.vehicle = v                                       // another connection: read again
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 100, 6, "CAM Z01.08.00 (4c9b3258)", "")      // not the flight controller
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 1, 6, "ArduCopter V4.5.1 (4c9b3258)", "")    // stock ArduPilot: no company version
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 1, 6, "Frame: QUAD/PLUS", "")
+        compare(s.fwVersion, "")
+        s._scanFwText("[13:50:19.530] Info: AQ3F Z01.08.00EASA (4c9b3258)<br/>[13:50:19.531] Info: Frame: QUAD")
+        compare(s.fwVersion, "Z01.08.00EASA")                                 // parser: a banner inside other text
     }
 
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)

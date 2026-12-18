@@ -978,6 +978,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Fuld skærm er slået fra, mens en fareadvarsel vises</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>RTH-højde %1 · Afstand %2 · Ca. %3 min</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9554,8 +9558,8 @@
         <translation>Firmware opdateres fra en pc med et USB-kabel.</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>Installeret · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>Installeret · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

@@ -978,6 +978,10 @@
         <source>Full screen is off while a danger alert is shown</source>
         <translation>Tela cheia desativada enquanto um alerta de perigo é exibido</translation>
     </message>
+    <message>
+        <source>Return altitude %1 · Distance %2 · About %3 min</source>
+        <translation>Altitude de retorno %1 · Distância %2 · Cerca de %3 min</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -9554,8 +9558,8 @@
         <translation>O firmware é atualizado a partir de um PC com cabo USB.</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>Instalado · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>Instalado · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>
