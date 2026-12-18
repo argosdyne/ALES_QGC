@@ -3141,8 +3141,9 @@ void CodevCameraControl::_mavCommandResult(int vehicleId, int component, int com
             << "noResponse" << noReponseFromVehicle;
     // Bug #17595 review: an ArduPilot autopilot that does not handle DO_GIMBAL_MANAGER_PITCHYAW (before 4.3).
     // Remember it and resend the last request on the heading-keeping legacy path, so the gimbal still moves.
+    // Only UNSUPPORTED means "not handled"; FAILED/DENIED are transient and must not latch the fallback.
     if (command == MAV_CMD_DO_GIMBAL_MANAGER_PITCHYAW && !noReponseFromVehicle && !_vehicle->px4Firmware()
-            && (result == MAV_RESULT_UNSUPPORTED || result == MAV_RESULT_DENIED || result == MAV_RESULT_FAILED)
+            && result == MAV_RESULT_UNSUPPORTED
             && _apmMountWithoutPan()) {
         qCWarning(CodevCameraLog) << "[CameraFlow]"
                 << "ArduPilot rejected DO_GIMBAL_MANAGER_PITCHYAW"
