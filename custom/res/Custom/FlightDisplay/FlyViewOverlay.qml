@@ -226,7 +226,7 @@ Item {
         Rectangle {
             id:                 systemMessageArea
             width:              object.width
-            height:             object.height
+            height:             Math.max(object.height, systemMessageText.contentHeight + ScreenTools.defaultFontPixelHeight)
             focus:              true
             visible:            true
             color:              qgcPal.windowShade
@@ -673,13 +673,23 @@ Item {
     // YellowScan LiDAR status message (YS-05 ⑨): warnings and no response, from LiDARAlerts. Tap to close a warning.
     Rectangle {
         id:                     lidarBanner
+        function topMargin() {
+            var top = (parentToolInsets ? parentToolInsets.topEdgeCenterInset : 0) + _toolsMargin
+            for (var i = 0; i < systemMessageRepeater.count; ++i) {
+                var message = systemMessageRepeater.itemAt(i)
+                if (message && message.visible && message.opacity > 0) {
+                    top = Math.max(top, message.y + message.height + _toolsMargin)
+                }
+            }
+            return top
+        }
         anchors.left:           parent.left
         anchors.leftMargin:     (parentToolInsets ? parentToolInsets.leftEdgeTopInset : 0) + _toolsMargin
         anchors.top:            parent.top
-        anchors.topMargin:      (parentToolInsets ? parentToolInsets.topEdgeCenterInset : 0) + _toolsMargin
+        anchors.topMargin:      topMargin()
         width:                  Math.min(lidarBannerLabel.implicitWidth + lidarBannerDot.width + ScreenTools.defaultFontPixelWidth * 4,
                                          parent.width - anchors.leftMargin - _toolsMargin - _flyViewOverlay.lidarPanelInset)
-        height:                 lidarBannerLabel.height + ScreenTools.defaultFontPixelHeight
+        height:                 Math.max(lidarBannerLabel.height, lidarBannerDot.height) + ScreenTools.defaultFontPixelHeight
         color:                  qgcPal.window
         border.color:           qgcPal.windowShade
         border.width:           1
