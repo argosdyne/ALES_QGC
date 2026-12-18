@@ -362,8 +362,8 @@ private:
     // Lower threshold so short dial movement (without full-range travel) is still detected.
     static constexpr float _axisVirtualMotionOnThreshold = 0.006f;   ///< Additional delta-based trigger for dial-like axes
     static constexpr int   _axisVirtualButtonHoldMs = 120;   ///< Keep dial-derived button down long enough for UI/action reliability
-    // APM RTL button on an EasyGripper (H): enters or leaves RTL only after it is held this long; a short press does
-    // nothing. Other joysticks act on the press.
+    // APM RTL button: leaves RTL only after it is held this long, a short press does nothing. On an EasyGripper (H)
+    // entering RTL needs the hold too; other joysticks enter RTL on the press.
     static constexpr int   _apmRtlHoldMs = 2000;
     // Gimbal centre / down button (EasyGripper C3, user 2026-12-04): a press shorter than this centres the gimbal on
     // release, holding it this long points the gimbal straight down
