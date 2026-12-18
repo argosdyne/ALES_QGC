@@ -50,6 +50,7 @@ public:
     QString color(void) const;
     float width(void) const { return _width; }
     float height(void) const { return _height; }
+    float layoutHeight(void) const { return _renderedHeight > 0 ? _renderedHeight : _height; }
     float opacity(void) const { return _opacity; }
     float y(void) const { return _y; }
 
@@ -57,6 +58,7 @@ public:
     void setContext(const QString& context);
     void setType(const SystemMessageType& type);
     void setY(const float& y);
+    Q_INVOKABLE void setRenderedHeight(float height);
 
     QPropertyAnimation* createYAnimation(QVariant from, QVariant to);
 
@@ -101,6 +103,7 @@ private:
     QString _context;
     float _width;
     float _height;
+    float _renderedHeight;
     SystemMessageType _type;
     float _opacity;
     float _y;
@@ -192,7 +195,7 @@ private slots:
     void _slaveModeChanged(bool slaveMode);
 
 private:
-    void _refreshSystemMessageUI(bool from);
+    void _refreshSystemMessageUI(bool from, bool animate = true);
     QParallelAnimationGroup _group;
     QmlObjectListModel _systemMessages;
     QList<SystemMessage*> _normalSystemMessages;

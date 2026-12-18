@@ -33,6 +33,13 @@ Item {
     property var    _activeVehicle:                             QGroundControl.multiVehicleManager.activeVehicle
     property var    _opticalFlowController:                     _activeVehicle ? _activeVehicle.opticalFlowController : null
     property string _selectedMode:                              ""
+    readonly property real _modeButtonWidth: Math.max(ScreenTools.defaultFontPixelHeight * 4.5,
+                                                       gpsContent.implicitWidth + _margins * 2,
+                                                       opticalContent.implicitWidth + _margins * 2,
+                                                       autoContent.implicitWidth + _margins * 2)
+    readonly property real _calibButtonWidth: Math.max(ScreenTools.defaultFontPixelHeight * 4.5,
+                                                        calibStartLabel.implicitWidth + _margins * 2,
+                                                        calibStopLabel.implicitWidth + _margins * 2)
 
     implicitWidth:  root.implicitWidth
     implicitHeight: root.implicitHeight
@@ -79,10 +86,11 @@ Item {
                        ? qgcPal.buttonHighlight
                        : (gpsMouseArea.pressed ? qgcPal.buttonHighlight : qgcPal.button)
 
-                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 4.5
+                Layout.preferredWidth: _modeButtonWidth
                 Layout.minimumHeight: ScreenTools.defaultFontPixelHeight * 2
 
                 RowLayout {
+                    id: gpsContent
                     anchors.centerIn: parent
                     spacing: ScreenTools.defaultFontPixelHeight / 4
 
@@ -129,10 +137,11 @@ Item {
                        ? qgcPal.buttonHighlight
                        : (opticalMouseArea.pressed ? qgcPal.buttonHighlight : qgcPal.button)
 
-                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 4.5
+                Layout.preferredWidth: _modeButtonWidth
                 Layout.minimumHeight: ScreenTools.defaultFontPixelHeight * 2
 
                 RowLayout {
+                    id: opticalContent
                     anchors.centerIn: parent
                     spacing: ScreenTools.defaultFontPixelHeight / 4
 
@@ -179,10 +188,11 @@ Item {
                        ? qgcPal.buttonHighlight
                        : (autoMouseArea.pressed ? qgcPal.buttonHighlight : qgcPal.button)
 
-                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 4.5
+                Layout.preferredWidth: _modeButtonWidth
                 Layout.minimumHeight: ScreenTools.defaultFontPixelHeight * 2
 
                 RowLayout {
+                    id: autoContent
                     anchors.centerIn: parent
                     spacing: ScreenTools.defaultFontPixelHeight / 4
 
@@ -234,10 +244,11 @@ Item {
                        ? qgcPal.buttonHighlight
                        : qgcPal.button
 
-                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 4.5
+                Layout.preferredWidth: _calibButtonWidth
                 Layout.minimumHeight: ScreenTools.defaultFontPixelHeight * 2
 
                 Text {
+                    id: calibStartLabel
                     anchors.centerIn: parent
                     text: qsTr("Calib Start")
                     color: qgcPal.buttonText
@@ -263,10 +274,11 @@ Item {
                        ? qgcPal.buttonHighlight
                        : qgcPal.button
 
-                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 4.5
+                Layout.preferredWidth: _calibButtonWidth
                 Layout.minimumHeight: ScreenTools.defaultFontPixelHeight * 2
 
                 Text {
+                    id: calibStopLabel
                     anchors.centerIn: parent
                     text: qsTr("Calib Stop")
                     color: qgcPal.buttonText
