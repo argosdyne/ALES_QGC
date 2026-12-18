@@ -649,6 +649,13 @@ void CameraCalc::setCameraBrand(const QString& cameraBrand)
 
     if (cameraBrand != _cameraBrand) {
         QString newCameraName = cameraBrand;
+        // the camera name is stored in its canonical (English) form: the translated "Manual" / "Custom" name made
+        // isManualCamera / isCustomCamera false in a translated UI (e.g. Korean "수동(카메라 사양 없음)")
+        if (cameraBrand == xlatManualCameraName()) {
+            newCameraName = canonicalManualCameraName();
+        } else if (cameraBrand == xlatCustomCameraName()) {
+            newCameraName = canonicalCustomCameraName();
+        }
 
         _cameraBrand = cameraBrand;
         _cameraModel.clear();
