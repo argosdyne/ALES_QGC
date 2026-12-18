@@ -1067,37 +1067,6 @@ const QVariantList& FirmwarePlugin::cameraList(const Vehicle*)
             "",   // SHOULD BE BLANK FOR NEWLY ADDED CAMERAS. Deprecated translation from older builds.
             this);
         _cameraList.append(QVariant::fromValue(metaData));
-
-        // SHARE 6100X mapping camera (company product catalogue: Sony IMX455 full frame, 9552 x 6368, 3.76 um pixel,
-        // standard 40 mm lens). Sensor = pixels x pitch. Minimum shot interval is not in the catalogue (0 = not limited).
-        // Simple UI default photo camera for area / corridor / structure mapping (user 2026-12-18).
-        metaData = new CameraMetaData(
-            "Share 6100X 40mm",
-            "Share",                // brand: not translated (the Simple UI matches it)
-            tr("6100X 40mm"),
-            35.92,              // sensorWidth  (9552 x 3.76 um)
-            23.94,              // sensorHeight (6368 x 3.76 um)
-            9552,               // imageWidth
-            6368,               // imageHeight
-            40,                 // focalLength
-            true,               // true: landscape orientation
-            false,              // true: camera is fixed orientation
-            0,                  // minimum trigger interval (not in the catalogue)
-            "",   // SHOULD BE BLANK FOR NEWLY ADDED CAMERAS. Deprecated translation from older builds.
-            this);
-        _cameraList.append(QVariant::fromValue(metaData));
-
-        metaData = new CameraMetaData(
-            "Share 6100X 56mm",     // catalogue option lens
-            "Share",                // brand: not translated (the Simple UI matches it)
-            tr("6100X 56mm"),
-            35.92, 23.94, 9552, 6368,
-            56,                 // focalLength
-            true, false,
-            0,
-            "",
-            this);
-        _cameraList.append(QVariant::fromValue(metaData));
     }
 
     return _cameraList;
