@@ -9,16 +9,40 @@ Item {
     width: 1920; height: 1080
 
     Component {
+        id: factC
+        QtObject {
+            id: fact
+            property var rawValue: 0
+            property alias value: fact.rawValue
+            property var enumStrings: []
+            property var bitmaskStrings: []
+            property string units: "m"
+            property int decimalPlaces: 0
+            property real increment: 1
+            function validate(v, c) { return "" }
+        }
+    }
+    Component {
         id: camC
         QtObject {
             property bool isManualCamera: false
             property bool isYSLidar: false
             property QtObject distanceToSurface:     QtObject { property var rawValue: 80 }
             property QtObject imageDensity:          QtObject { property var rawValue: 2.1; property string valueString: "2.1"; property string units: "cm" }
-            property QtObject frontalOverlap:        QtObject { property var rawValue: 70 }
-            property QtObject sideOverlap:           QtObject { property var rawValue: 60 }
-            property QtObject adjustedFootprintSide: QtObject { property var rawValue: 60 }
+            property QtObject frontalOverlap: factC.createObject(null, { rawValue: 70 })
+            property QtObject sideOverlap: factC.createObject(null, { rawValue: 60 })
+            property QtObject adjustedFootprintSide: factC.createObject(null, { rawValue: 60 })
             property QtObject yellowScanOverlapFact: QtObject { property var rawValue: 50 }
+            property QtObject adjustedFootprintFrontal: factC.createObject(null, { rawValue: 40 })
+            property string cameraBrand: "Share"
+            property string cameraModel: "6100X 40mm"
+            property var cameraBrandList: ["Manual (no camera specs)", "Canon", "Share"]
+            property var cameraModelList: cameraBrand === "Share" ? ["6100X 40mm", "6100X 56mm"] : ["S100 PowerShot"]
+            property string xlatManualCameraName: "Manual (no camera specs)"
+            onCameraBrandChanged: {
+                isManualCamera = cameraBrand === xlatManualCameraName
+                cameraModel = cameraBrand === "Share" ? "6100X 40mm" : cameraBrand === "Canon" ? "S100 PowerShot" : ""
+            }
         }
     }
     Component {
@@ -171,6 +195,50 @@ Item {
             p.kind = "structure"; p.item = corridor()
             p.kind = "lidar"; p.item = structure()
             compare(p._v("corridorWidth"), 0); compare(p._v("nothing"), 0)
+        }
+        // ---- bugs #40949 / #41554: More options (folded), camera choice, battery line
+        function test_more_options() {
+            var c = corridor()
+            var p = panel("corridor", c)
+            var cam = find(p, "mapCamera")
+            verify(!cam.parent.visible)                         // folded
+            mouseClick(find(p, "moreOptions"))
+            tryVerify(function() { return cam.parent.visible })
+            compare(cam.currentIndex, 0)                        // Share 6100X 40 mm
+            cam.activated(1)                                    // 56 mm
+            compare(c.cameraCalc.cameraModel, "6100X 56mm")
+            compare(SimpleMapCamera.chosen, "share56")
+            cam.activated(2)                                    // Manual: overlap hidden, distances shown
+            verify(c.cameraCalc.isManualCamera)
+            verify(!find(p, "overlap").visible)
+            compare(SimpleMapCamera.keyOf(c.cameraCalc), "manual")
+            SimpleMapCamera.choose(c.cameraCalc, "share40")
+            verify(!c.cameraCalc.isManualCamera); compare(c.cameraCalc.cameraModel, "6100X 40mm")
+            c.cameraCalc.cameraBrand = "Canon"                  // a file's own camera: shown as an extra row, kept
+            compare(SimpleMapCamera.keyOf(c.cameraCalc), "")
+            compare(cam.currentIndex, 3)
+            compare(cam.model[3], "Canon S100 PowerShot")
+            compare(SimpleMapCamera.chosen, "share40")
+        }
+        function test_map_camera_default() {
+            var cc = createTemporaryObject(camC, root, { cameraBrand: "Manual (no camera specs)" })
+            cc.sideOverlap.rawValue = 70
+            verify(cc.isManualCamera)
+            SimpleMapCamera.applyDefault(cc)                    // a LiDAR / Manual leftover becomes the photo camera
+            compare(cc.cameraBrand, "Share"); compare(cc.cameraModel, "6100X 40mm"); verify(!cc.isManualCamera)
+            compare(cc.frontalOverlap.rawValue, 70); compare(cc.sideOverlap.rawValue, 60)   // "Standard"
+            cc.cameraBrand = "Yellow Scan"; cc.isYSLidar = true; cc.isManualCamera = true   // YellowScan is not "Manual" for More options
+            compare(SimpleMapCamera.keyOf(cc), "")
+            compare(SimpleMapCamera.keyOf(null), "")
+        }
+        function test_battery_line() {
+            var m = createTemporaryObject(missionC, root)
+            var p = panel("structure", structure()); p.mission = m
+            var bf = find(p, "batteryFit")
+            verify(bf && bf.visible); compare(bf.count, 1)
+            m.batteriesRequired = 3; compare(bf.count, 3)
+            m.batteriesRequired = 0                             // not estimated (no company drone in the test)
+            verify(!bf.visible)
         }
         function test_manual_camera_hides_overlap() {
             var c = corridor(); c.cameraCalc.isManualCamera = true

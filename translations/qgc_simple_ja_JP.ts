@@ -1749,10 +1749,6 @@
         <translation>バッテリー</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>面積</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>次へ：確認と送信</translation>
     </message>
@@ -1871,6 +1867,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>機体のフェンスとラリーポイントを読み込み中です。少し待ってからミッションを開き直してください。</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>距離</translation>
     </message>
 </context>
 <context>
@@ -6110,10 +6110,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>初期化経路がないと LiDAR データの品質が低下するおそれがあります。</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>バッテリー %1 本必要 — バッテリー交換を計画してください。</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10669,6 +10665,79 @@
     <message>
         <source>Tablet storage</source>
         <translation>タブレットのストレージ</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>バッテリー %1 本必要 — バッテリー交換を計画してください。</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>バッテリー1本で完了、着陸時 約 %1 % 残り</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>バッテリー1本で完了</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>その他のオプション</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>カメラ</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>前方オーバーラップ</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>側方オーバーラップ</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>撮影間隔</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>ライン間隔</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>ライン角度</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>旋回距離</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>撮影ごとに停止</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>上から開始</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMapCamera</name>
+    <message>
+        <source>Share 6100X · 40 mm</source>
+        <translation>Share 6100X · 40 mm</translation>
+    </message>
+    <message>
+        <source>Share 6100X · 56 mm</source>
+        <translation>Share 6100X · 56 mm</translation>
+    </message>
+    <message>
+        <source>Manual (no camera specs)</source>
+        <translation>手動（カメラ仕様なし）</translation>
     </message>
 </context>
 </TS>

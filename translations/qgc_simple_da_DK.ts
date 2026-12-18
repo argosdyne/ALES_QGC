@@ -1750,10 +1750,6 @@
         <translation>BATTERIER</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>AREAL</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>Næste: kontrollér &amp; send</translation>
     </message>
@@ -1872,6 +1868,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>Læser dronens geofence og samlingspunkter. Åbn missionen igen om lidt.</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>AFSTAND</translation>
     </message>
 </context>
 <context>
@@ -6112,10 +6112,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>Uden init-ruten kan LiDAR-dataene blive dårlige.</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>Kræver %1 batterier — planlæg et batteriskift.</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10680,6 +10676,79 @@
     <message>
         <source>Tablet storage</source>
         <translation>Tabletlager</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>Kræver %1 batterier — planlæg et batteriskift.</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>Passer til ét batteri, ca. %1 % tilbage ved landing</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>Passer til ét batteri</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>Flere muligheder</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>Overlap fremad</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>Sideoverlap</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>Foto for hver</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Linjeafstand</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>Linjevinkel</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>Vendeafstand</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>Stop ved hvert foto</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>Start fra toppen</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMapCamera</name>
+    <message>
+        <source>Share 6100X · 40 mm</source>
+        <translation>Share 6100X · 40 mm</translation>
+    </message>
+    <message>
+        <source>Share 6100X · 56 mm</source>
+        <translation>Share 6100X · 56 mm</translation>
+    </message>
+    <message>
+        <source>Manual (no camera specs)</source>
+        <translation>Manuel (ingen kameradata)</translation>
     </message>
 </context>
 </TS>

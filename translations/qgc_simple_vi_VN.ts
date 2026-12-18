@@ -1749,10 +1749,6 @@
         <translation>PIN</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>DIỆN TÍCH</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>Tiếp: kiểm tra &amp; gửi</translation>
     </message>
@@ -1871,6 +1867,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>Đang đọc hàng rào và điểm tập kết của drone. Hãy mở lại nhiệm vụ sau giây lát.</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>KHOẢNG CÁCH</translation>
     </message>
 </context>
 <context>
@@ -6110,10 +6110,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>Không có đường init, dữ liệu LiDAR có thể kém.</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>Cần %1 pin — hãy lên kế hoạch thay pin.</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10669,6 +10665,79 @@
     <message>
         <source>Tablet storage</source>
         <translation>Bộ nhớ máy tính bảng</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>Cần %1 pin — hãy lên kế hoạch thay pin.</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>Đủ một pin, còn khoảng %1 % khi hạ cánh</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>Đủ một pin</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>Tùy chọn khác</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Camera</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>Chồng phủ dọc</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>Chồng phủ ngang</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>Chụp mỗi</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Khoảng cách đường bay</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>Góc đường bay</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>Quãng quay đầu</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>Dừng khi chụp mỗi ảnh</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>Bắt đầu từ trên xuống</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMapCamera</name>
+    <message>
+        <source>Share 6100X · 40 mm</source>
+        <translation>Share 6100X · 40 mm</translation>
+    </message>
+    <message>
+        <source>Share 6100X · 56 mm</source>
+        <translation>Share 6100X · 56 mm</translation>
+    </message>
+    <message>
+        <source>Manual (no camera specs)</source>
+        <translation>Thủ công (không có thông số camera)</translation>
     </message>
 </context>
 </TS>

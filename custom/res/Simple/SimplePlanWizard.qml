@@ -179,6 +179,8 @@ Item {
             p.push(c.atDistanceAndAzimuth(hx, -90).atDistanceAndAzimuth(hy, 180))
             item.surveyAreaPolygon.appendVertices(p)
         }
+        // the photo camera of new mapping plans (not the core's last camera, which a LiDAR plan leaves at Manual; bug #41520)
+        if (item && item.cameraCalc) SimpleMapCamera.applyDefault(item.cameraCalc)
         if (item && item.cameraCalc) item.cameraCalc.distanceToSurface.rawValue = Math.min(80, _maxAlt)
         survey = item ? item : _findSurvey()
         _plan.fitViewportToItems()
@@ -483,6 +485,7 @@ Item {
         var rtl = _mission.insertSimpleMissionItem(c, 3, false)
         if (rtl) rtl.command = 20
         scanItem = item ? item : _findScan(k)
+        if (scanItem && scanItem.cameraCalc) SimpleMapCamera.applyDefault(scanItem.cameraCalc)   // bug #40949
         if (scanItem && k === "corridor") {
             if (scanItem.corridorPolyline.count < 2) {
                 scanItem.corridorPolyline.clear()
@@ -692,8 +695,17 @@ Item {
         width: SimpleTheme.px(620)
         height: parent.height - y - SimpleTheme.px(24)
 
+        // settings scroll when More options are open; summary, battery line and Next stay at the bottom (Figma S08)
+        Flickable {
+            id: areaFlick
+            anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+            anchors.bottom: areaSummary.top; anchors.bottomMargin: SimpleTheme.px(14)
+            clip: true
+            contentHeight: areaCol.height
+            boundsBehavior: Flickable.StopAtBounds
         Column {
-            anchors.fill: parent
+            id: areaCol
+            width: areaFlick.width
             spacing: SimpleTheme.px(14)
             Item {
                 width: parent.width; height: SimpleTheme.px(60)
@@ -722,27 +734,37 @@ Item {
                     wiz._cam.sideOverlap.rawValue    = index === 1 ? 70 : 60
                 }
             }
+            // camera, exact overlaps, line angle, turnaround, hover and capture (bugs #40948, #41554)
+            SScanMoreOptions { kind: "area"; item: wiz.survey }
+        }
+        }
+        Column {
+            id: areaSummary
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.bottom: areaNext.top; anchors.bottomMargin: SimpleTheme.px(14)
+            spacing: SimpleTheme.px(14)
             Rectangle { width: parent.width; height: 1; color: SimpleTheme.line }
-            Grid {
+            Row {
                 width: parent.width
-                columns: 2
-                rowSpacing: SimpleTheme.px(20)
                 Repeater {
+                    // Figma S08: flight time, photos, batteries, distance (bug #41554)
                     model: [
                         { l: qsTr("FLIGHT TIME"), v: wiz._fmtTime(wiz._mission ? wiz._mission.missionTime : 0) },
                         { l: qsTr("PHOTOS"),      v: wiz.survey ? String(wiz.survey.cameraShots) : "—" },
                         { l: qsTr("BATTERIES"),   v: SimpleReference.batteries(wiz._mission) > 0 ? String(SimpleReference.batteries(wiz._mission)) : "—" },
-                        { l: qsTr("AREA"),        v: wiz.survey ? SimpleTheme.areaText(wiz.survey.coveredArea) : "—" }
+                        { l: qsTr("DISTANCE"),    v: wiz._mission && wiz._mission.missionDistance > 0 ? SimpleTheme.longText(wiz._mission.missionDistance) : "—" }
                     ]
                     Column {
-                        width: parent.width / 2
-                        SText { text: modelData.l; size: 22; medium: true; color: SimpleTheme.textTertiary }
-                        SText { text: modelData.v; size: 32; bold: true }
+                        width: parent.width / 4
+                        SText { text: modelData.l; size: 20; medium: true; color: SimpleTheme.textTertiary }
+                        SText { text: modelData.v; size: 30; bold: true }
                     }
                 }
             }
+            SBatteryFit { mission: wiz._mission }
         }
         SButton {
+            id: areaNext
             anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
             anchors.margins: SimpleTheme.px(28)
             kind: "outline"   // Figma S08 / S117 (bug #41564)

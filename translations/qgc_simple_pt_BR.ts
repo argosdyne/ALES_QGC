@@ -1750,10 +1750,6 @@
         <translation>BATERIAS</translation>
     </message>
     <message>
-        <source>AREA</source>
-        <translation>ÁREA</translation>
-    </message>
-    <message>
         <source>Next: check &amp; send</source>
         <translation>Próximo: verificar e enviar</translation>
     </message>
@@ -1872,6 +1868,10 @@
     <message>
         <source>Reading the drone's fence and rally points. Open the mission again in a moment.</source>
         <translation>Lendo a cerca e os pontos de reunião do drone. Abra a missão de novo em instantes.</translation>
+    </message>
+    <message>
+        <source>DISTANCE</source>
+        <translation>DISTÂNCIA</translation>
     </message>
 </context>
 <context>
@@ -6112,10 +6112,6 @@
     <message>
         <source>Without the init path the LiDAR data may be poor.</source>
         <translation>Sem o caminho de init, os dados do LiDAR podem ficar ruins.</translation>
-    </message>
-    <message>
-        <source>Needs %1 batteries — plan a battery change.</source>
-        <translation>Precisa de %1 baterias — planeje uma troca de bateria.</translation>
     </message>
     <message>
         <source>AREA</source>
@@ -10680,6 +10676,79 @@
     <message>
         <source>Tablet storage</source>
         <translation>Armazenamento do tablet</translation>
+    </message>
+</context>
+<context>
+    <name>SBatteryFit</name>
+    <message>
+        <source>Needs %1 batteries — plan a battery change.</source>
+        <translation>Precisa de %1 baterias — planeje uma troca de bateria.</translation>
+    </message>
+    <message>
+        <source>Fits one battery, about %1 % left at landing</source>
+        <translation>Cabe em uma bateria, cerca de %1 % restante no pouso</translation>
+    </message>
+    <message>
+        <source>Fits one battery</source>
+        <translation>Cabe em uma bateria</translation>
+    </message>
+</context>
+<context>
+    <name>SScanMoreOptions</name>
+    <message>
+        <source>More options</source>
+        <translation>Mais opções</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Câmera</translation>
+    </message>
+    <message>
+        <source>Front overlap</source>
+        <translation>Sobreposição frontal</translation>
+    </message>
+    <message>
+        <source>Side overlap</source>
+        <translation>Sobreposição lateral</translation>
+    </message>
+    <message>
+        <source>Photo every</source>
+        <translation>Foto a cada</translation>
+    </message>
+    <message>
+        <source>Line spacing</source>
+        <translation>Espaçamento de linhas</translation>
+    </message>
+    <message>
+        <source>Line angle</source>
+        <translation>Ângulo das linhas</translation>
+    </message>
+    <message>
+        <source>Turnaround</source>
+        <translation>Distância de retorno</translation>
+    </message>
+    <message>
+        <source>Stop for each photo</source>
+        <translation>Parar a cada foto</translation>
+    </message>
+    <message>
+        <source>Start from the top</source>
+        <translation>Começar pelo topo</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleMapCamera</name>
+    <message>
+        <source>Share 6100X · 40 mm</source>
+        <translation>Share 6100X · 40 mm</translation>
+    </message>
+    <message>
+        <source>Share 6100X · 56 mm</source>
+        <translation>Share 6100X · 56 mm</translation>
+    </message>
+    <message>
+        <source>Manual (no camera specs)</source>
+        <translation>Manual (sem especificações da câmera)</translation>
     </message>
 </context>
 </TS>
