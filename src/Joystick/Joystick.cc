@@ -451,6 +451,7 @@ void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
     if (!layout.complete() || !layout.identified) {
         return;
     }
+    _isEasyGripper = true;
     QSettings settings;
     settings.beginGroup(_settingsGroup);
     settings.beginGroup(_name);
@@ -1133,6 +1134,9 @@ void Joystick::_handleButtons()
                 }
                 // APM RTL (EasyGripper H, user 2026-12-03): runs only once the button has been held for
                 // _apmRtlHoldMs, both to enter RTL and to leave it again; a short press does nothing.
+                // Other joysticks (PR #379 review, user 2026-12-18): a tap starts RTL at once, but leaving RTL still
+                // needs the same hold, so a tap or bump cannot cancel a return (also one a failsafe started).
+                // What a press does is decided when it goes down and kept until it is released.
                 if (_isApmRtlAction(buttonAction)) {
                     AssignedButtonAction* held = _buttonActionArray[buttonIndex];
                     if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
@@ -1140,6 +1144,28 @@ void Joystick::_handleButtons()
                         held->holdDone = false;
                         held->holdStartedInRtl = _apmInRtl();
                         held->holdStartMode = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        if (!_isEasyGripper && !held->holdStartedInRtl) {
+                            // Tap to enter RTL: act on the press (every button of a multi-button RTL down), and not
+                            // again for this press, so holding on after RTL starts never turns into leaving it.
+                            held->holdDone = true;
+                            QList<int> rgButtons = { buttonIndex };
+                            bool allDown = true;
+                            for (int multiIndex = 0; multiIndex < _totalButtonCount; multiIndex++) {
+                                if (multiIndex != buttonIndex && _buttonActionArray[multiIndex]
+                                        && _buttonActionArray[multiIndex]->action == buttonAction) {
+                                    if (_rgButtonValues[multiIndex] == BUTTON_DOWN || _rgButtonValues[multiIndex] == BUTTON_REPEAT) {
+                                        rgButtons.append(multiIndex);
+                                    } else {
+                                        allDown = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (allDown) {
+                                qCDebug(JoystickLog) << "Action triggered" << rgButtons << buttonAction;
+                                _executeButtonAction(buttonAction, true);
+                            }
+                        }
                     } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
                         held->holdDone = true;
                         // The hold means what it meant at the press: if the mode changed meanwhile at all (e.g. a
