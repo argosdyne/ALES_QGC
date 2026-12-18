@@ -828,6 +828,26 @@ TestCase {
         globals.mockParams = null
     }
 
+    // ---- bug #41562: company firmware version from the FC banner (S58 / S68 / About)
+    function test_company_fw_version() {
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 1, 6, "AQ3F Z01.03.00A (43f79452)", "")
+        compare(s.fwVersion, "Z01.03.00A")
+        compare(s.fwText, "Z01.03.00A")
+        v.textMessageReceived(1, 1, 6, "AQ3F Z01.08.00EASA (4c9b3258)", "")   // first one is kept
+        compare(s.fwVersion, "Z01.03.00A")
+        s.vehicle = null; s.vehicle = v                                       // another connection: read again
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 100, 6, "CAM Z01.08.00 (4c9b3258)", "")      // not the flight controller
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 1, 6, "ArduCopter V4.5.1 (4c9b3258)", "")    // stock ArduPilot: no company version
+        compare(s.fwVersion, "")
+        v.textMessageReceived(1, 1, 6, "Frame: QUAD/PLUS", "")
+        compare(s.fwVersion, "")
+        s._scanFwText("[13:50:19.530] Info: AQ3F Z01.08.00EASA (4c9b3258)<br/>[13:50:19.531] Info: Frame: QUAD")
+        compare(s.fwVersion, "Z01.08.00EASA")                                 // from the kept messages
+    }
+
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
     // S123: the C2 link state from the core decides the link item (lost stays first)
     function test_link_quality() {

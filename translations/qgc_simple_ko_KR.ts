@@ -9548,8 +9548,8 @@
         <translation>펌웨어는 PC에서 USB 케이블로 업데이트합니다.</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>설치됨 · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>설치됨 · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

@@ -9558,8 +9558,8 @@
         <translation>O firmware é atualizado a partir de um PC com cabo USB.</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>Instalado · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>Instalado · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

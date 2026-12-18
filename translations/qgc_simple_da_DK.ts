@@ -9558,8 +9558,8 @@
         <translation>Firmware opdateres fra en pc med et USB-kabel.</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>Installeret · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>Installeret · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

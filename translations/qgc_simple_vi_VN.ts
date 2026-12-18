@@ -9548,8 +9548,8 @@
         <translation>Firmware được cập nhật từ PC bằng cáp USB.</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>Đã cài · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>Đã cài · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

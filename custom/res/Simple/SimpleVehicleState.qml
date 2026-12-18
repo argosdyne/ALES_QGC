@@ -422,6 +422,7 @@ QtObject {
     // another active drone: nothing of the previous one is kept (latch, hold times, app alert tier; bug #28594)
     onVehicleChanged: {
         _returnLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
+        fwVersion = ""; _scanFwText(vehicle && vehicle.formattedMessages ? String(vehicle.formattedMessages) : "")
         _clearCause()
         _updateReturnLatch()
         // the new drone may already be returning: the hold then does not change and on_HoldCausesChanged does not
@@ -547,10 +548,27 @@ QtObject {
         if (c.rank === 0) c = { kind: "other", rank: 1, cause: qsTr("Warning — see the messages (bell)") }
         _addCause(c.kind, c.rank, c.cause, text)
     }
+    // Company firmware version (bug #41562, S58 / S68 / About): ARGOSDYNE ArduCopter sends its banner as
+    // "<model> Z01.03.00A (43f79452)" instead of "ArduCopter V4.5.1 (...)". Kept for this connection once seen
+    // (Clear in the messages sheet does not remove it); "" = not seen (other firmware: show the ArduPilot version).
+    property string fwVersion: ""
+    readonly property int _fcComp: present && vehicle.defaultComponentId ? vehicle.defaultComponentId : 1
+    function _scanFwText(t) {
+        var m = /(?:^|[\s>])[A-Za-z0-9-]{2,12} (Z\d{2}\.\d{2}\.\d{2}[A-Za-z0-9]*) \([0-9a-fA-F]{6,}\)/.exec(t || "")
+        if (m) fwVersion = m[1]
+    }
+    // ArduPilot version for screens without the company version: "ArduPilot 4.5.1"
+    readonly property string fwText: !present ? "" : fwVersion !== "" ? fwVersion
+        : vehicle.firmwareTypeString + " " + vehicle.firmwareMajorVersion + "." + vehicle.firmwareMinorVersion + "." + vehicle.firmwarePatchVersion
     property Connections _warnConn: Connections {
         target: present ? vehicle : null
         ignoreUnknownSignals: true
-        function onTextMessageReceived(uasid, componentid, severity, text, description) { s._onFcWarning(componentid, severity, text) }
+        function onTextMessageReceived(uasid, componentid, severity, text, description) {
+            if (componentid === s._fcComp && s.fwVersion === "") s._scanFwText(text)
+            s._onFcWarning(componentid, severity, text)
+        }
+        // the banner can come before this connection follows the drone: read the kept messages too (until found)
+        function onFormattedMessagesChanged() { if (s.fwVersion === "" && s.vehicle) s._scanFwText(String(s.vehicle.formattedMessages)) }
         // the app's own geofence alert text follows this signal at once (Vehicle._updateGeoFenceAlert)
         function onGeoFenceAlertTierChanged(tier) { s._appTier = tier; Qt.callLater(function() { s._appTier = -1 }) }
         // the FC reported a fence breach (FENCE_STATUS breach_status or a new breach_count; Vehicle.fcFenceBreachCount)

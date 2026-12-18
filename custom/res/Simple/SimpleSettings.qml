@@ -1105,7 +1105,7 @@ Rectangle {
             SSettingRow { title: qsTr("alesQGC app"); sub: QGroundControl.qgcVersion }
             SSettingRow {
                 title: qsTr("Drone")
-                sub: vs.present ? (vs.vehicle.vehicleTypeString + " · " + vs.vehicle.firmwareTypeString + " " + vs.vehicle.firmwareMajorVersion + "." + vs.vehicle.firmwareMinorVersion + "." + vs.vehicle.firmwarePatchVersion) : qsTr("Not connected")
+                sub: vs.present ? (vs.vehicle.vehicleTypeString + " · " + vs.fwText) : qsTr("Not connected")
             }
             SSettingRow { title: qsTr("Contact support"); sub: qsTr("WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST") }
             // S48 last row → S65 (security, privacy, delete my data, security log, legal & licenses)

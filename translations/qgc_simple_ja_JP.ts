@@ -9548,8 +9548,8 @@
         <translation>ファームウェアは PC から USB ケーブルで更新します。</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>インストール済み · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>インストール済み · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>

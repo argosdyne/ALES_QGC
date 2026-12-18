@@ -9548,8 +9548,8 @@
         <translation>韌體需從 PC 以 USB 線更新。</translation>
     </message>
     <message>
-        <source>Installed · %1 %2.%3.%4</source>
-        <translation>已安裝 · %1 %2.%3.%4</translation>
+        <source>Installed · %1</source>
+        <translation>已安裝 · %1</translation>
     </message>
     <message>
         <source>Installed · drone not connected</source>
