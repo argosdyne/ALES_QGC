@@ -780,30 +780,40 @@ TestCase {
         compare(s.maxAltM, s.appMaxAltM)
     }
 
-    // ---- bug #41548: S33 return-home preview (climb to RTL_ALT, fly home, descend; display only)
-    function _setRtl(rtlAlt, rtlSpeed) {
+    // ---- bug #41548: S33 return-home preview (ArduCopter RTL: climb, fly home, wait, land; display only)
+    function _setRtl(rtlAlt, rtlSpeed, extra) {
         var p = {}
-        p.RTL_ALT        = createTemporaryObject(factComp, tc, { rawValue: rtlAlt })
-        p.RTL_SPEED      = createTemporaryObject(factComp, tc, { rawValue: rtlSpeed })
-        p.WPNAV_SPEED    = createTemporaryObject(factComp, tc, { rawValue: 1000 })
-        p.WPNAV_SPEED_UP = createTemporaryObject(factComp, tc, { rawValue: 250 })
-        p.WPNAV_SPEED_DN = createTemporaryObject(factComp, tc, { rawValue: 150 })
-        p.LAND_SPEED     = createTemporaryObject(factComp, tc, { rawValue: 50 })
+        var vals = { RTL_ALT: rtlAlt, RTL_SPEED: rtlSpeed, WPNAV_SPEED: 1000, WPNAV_ACCEL: 250, WPNAV_SPEED_UP: 250,
+                     WPNAV_SPEED_DN: 150, LAND_SPEED: 50, LAND_SPEED_HIGH: 0, LAND_ALT_LOW: 1000, RTL_LOIT_TIME: 5000,
+                     RTL_ALT_FINAL: 0 }
+        for (var k in extra) vals[k] = extra[k]
+        for (var n in vals) p[n] = createTemporaryObject(factComp, tc, { rawValue: vals[n] })
         globals.mockParams = p
         s.vehicle = null
         s.vehicle = v
     }
     function test_rtl_preview() {
-        _setRtl(5000, 500)                 // 50 m, 5 m/s; drone at 40 m, 300 m from home
+        _setRtl(5000, 500, {})             // 50 m, 5 m/s; drone at 40 m, 300 m from home
         tryCompare(s, "rtlAltM", 50)
         compare(s.homeDistM, 300)
-        // 10 m up at 2.5 + 300 m at 5 + 40 m down at 1.5 + 10 m at 0.5 = 4 + 60 + 26.67 + 20
-        compare(Math.round(s.rtlSeconds), 111)
-        _setRtl(3000, 0)                   // already above RTL_ALT: keeps 40 m; RTL_SPEED 0 = WPNAV_SPEED 10 m/s
+        // 10 m up at 2.5 + 300 m at 5 (+ 5/2.5 s for speeding up and slowing down) + 5 s wait
+        // + 40 m down at 1.5 + 10 m at 0.5 = 4 + 62 + 5 + 26.67 + 20
+        compare(Math.round(s.rtlSeconds), 118)
+        _setRtl(3000, 0, {})               // already above RTL_ALT: keeps 40 m; RTL_SPEED 0 = WPNAV_SPEED 10 m/s
         tryCompare(s, "rtlAltM", 40)
-        compare(Math.round(s.rtlSeconds), Math.round(300 / 10 + 30 / 1.5 + 10 / 0.5))
-        _setRtl(0, 500)                    // RTL_ALT 0 = return at the current height
+        compare(Math.round(s.rtlSeconds), Math.round(300 / 10 + 10 / 2.5 + 5 + 30 / 1.5 + 10 / 0.5))
+        _setRtl(0, 500, {})                // RTL_ALT 0 = return at the current height
         tryCompare(s, "rtlAltM", 40)
+        // short distance: never reaches full speed (2 * sqrt(d / a)); final altitude set: no landing
+        v.distanceToHome.rawValue = 10
+        _setRtl(4000, 500, { RTL_ALT_FINAL: 1000, RTL_LOIT_TIME: 0 })
+        tryCompare(s, "rtlAltM", 40)
+        compare(s.rtlSeconds, 2 * Math.sqrt(10 / 2.5) + 30 / 1.5)
+        // LAND_SPEED_HIGH and LAND_ALT_LOW follow the drone (SITL Z01.08: LAND_ALT_LOW 1368, LAND_SPEED 54)
+        _setRtl(4000, 500, { LAND_SPEED_HIGH: 300, LAND_ALT_LOW: 1368, LAND_SPEED: 54 })
+        tryCompare(s, "rtlAltM", 40)
+        compare(s.rtlSeconds, 2 * Math.sqrt(10 / 2.5) + 5 + (40 - 13.68) / 3 + 13.68 / 0.54)
+        v.distanceToHome.rawValue = 300
         globals.mockParams = null
     }
     function test_rtl_preview_unknown() {
@@ -811,7 +821,7 @@ TestCase {
         s.vehicle = null
         s.vehicle = v
         verify(isNaN(s.rtlAltM)); verify(isNaN(s.rtlSeconds))
-        _setRtl(5000, 500)
+        _setRtl(5000, 500, {})
         v.homePosition.isValid = false     // no home: no distance, no time
         verify(isNaN(s.homeDistM)); verify(isNaN(s.rtlSeconds))
         v.homePosition.isValid = true

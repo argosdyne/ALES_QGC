@@ -258,15 +258,22 @@ QtObject {
     // the take-off sheet shows and sends at least this height (code review round 5, cut V10). Other firmware: the
     // plugin's value once (not a parameter the app can follow).
     readonly property var    _pilotTkoff:   _fenceFpc.item ? _fenceParam("PILOT_TKOFF_ALT") : null
-    // S33 return-home preview (bug #41548, display only): ArduCopter RTL climbs to RTL_ALT (cm; 0 = stay at the
-    // current height) unless it is already higher, flies home at RTL_SPEED (cm/s; 0 = WPNAV_SPEED) and descends at
-    // WPNAV_SPEED_DN / LAND_SPEED. NaN when a value is unknown (not ArduPilot, no home, parameters not read).
-    readonly property var    _rtlAlt:   _fenceFpc.item ? _fenceParam("RTL_ALT")      : null
-    readonly property var    _rtlSpd:   _fenceFpc.item ? _fenceParam("RTL_SPEED")    : null
-    readonly property var    _wpSpd:    _fenceFpc.item ? _fenceParam("WPNAV_SPEED")  : null
-    readonly property var    _wpUp:     _fenceFpc.item ? _fenceParam("WPNAV_SPEED_UP") : null
-    readonly property var    _wpDn:     _fenceFpc.item ? _fenceParam("WPNAV_SPEED_DN") : null
-    readonly property var    _landSpd:  _fenceFpc.item ? _fenceParam("LAND_SPEED")   : null
+    // S33 return-home preview (bug #41548, display only), following ArduCopter RTL: climb to RTL_ALT (cm; 0 = stay at
+    // the current height) unless already higher, fly home at RTL_SPEED (cm/s; 0 = WPNAV_SPEED) with WPNAV_ACCEL to
+    // speed up and slow down, wait RTL_LOIT_TIME (ms) above home, then descend: to RTL_ALT_FINAL (cm) if set, else land
+    // at LAND_SPEED_HIGH (0 = WPNAV_SPEED_DN) down to LAND_ALT_LOW (cm) and LAND_SPEED below it. Defaults = ArduPilot's.
+    // NaN when a value is unknown (not ArduPilot, no home, parameters not read).
+    readonly property var    _rtlAlt:   _fenceFpc.item ? _fenceParam("RTL_ALT")         : null
+    readonly property var    _rtlFinal: _fenceFpc.item ? _fenceParam("RTL_ALT_FINAL")   : null
+    readonly property var    _rtlLoit:  _fenceFpc.item ? _fenceParam("RTL_LOIT_TIME")   : null
+    readonly property var    _rtlSpd:   _fenceFpc.item ? _fenceParam("RTL_SPEED")       : null
+    readonly property var    _wpSpd:    _fenceFpc.item ? _fenceParam("WPNAV_SPEED")     : null
+    readonly property var    _wpAcc:    _fenceFpc.item ? _fenceParam("WPNAV_ACCEL")     : null
+    readonly property var    _wpUp:     _fenceFpc.item ? _fenceParam("WPNAV_SPEED_UP")  : null
+    readonly property var    _wpDn:     _fenceFpc.item ? _fenceParam("WPNAV_SPEED_DN")  : null
+    readonly property var    _landHigh: _fenceFpc.item ? _fenceParam("LAND_SPEED_HIGH") : null
+    readonly property var    _landLow:  _fenceFpc.item ? _fenceParam("LAND_ALT_LOW")    : null
+    readonly property var    _landSpd:  _fenceFpc.item ? _fenceParam("LAND_SPEED")      : null
     readonly property real   _relAltM:  present && vehicle.altitudeRelative ? Number(vehicle.altitudeRelative.rawValue) : NaN
     readonly property real   homeDistM: present && homeSet && vehicle.distanceToHome ? Number(vehicle.distanceToHome.rawValue) : NaN
     readonly property real   rtlAltM: {
@@ -274,15 +281,26 @@ QtObject {
         var cm = Number(_rtlAlt.rawValue)
         return cm > 0 ? Math.max(cm / 100, _relAltM) : _relAltM
     }
-    function _cms(f, dflt) { var v = f ? Number(f.rawValue) : 0; return isFinite(v) && v > 0 ? v / 100 : dflt }
+    // a parameter in cm (or cm/s, ms) as m (m/s, s); 0, negative or missing = the default
+    function _cm(f, dflt) { var v = f ? Number(f.rawValue) : 0; return isFinite(v) && v > 0 ? v / 100 : dflt }
     readonly property real   rtlSeconds: {
         if (!isFinite(rtlAltM) || !isFinite(homeDistM)) return NaN
-        var spd  = _rtlSpd && Number(_rtlSpd.rawValue) > 0 ? _cms(_rtlSpd, 5) : _cms(_wpSpd, 5)
-        var up   = _cms(_wpUp, 2.5)
-        // landing: WPNAV_SPEED_DN down to 10 m (LAND_ALT_LOW default), LAND_SPEED for the last 10 m
-        var low  = Math.min(rtlAltM, 10)
-        return Math.max(0, rtlAltM - _relAltM) / up + homeDistM / spd
-             + (rtlAltM - low) / _cms(_wpDn, 1.5) + low / _cms(_landSpd, 0.5)
+        var spd  = _cm(_rtlSpd, _cm(_wpSpd, 10))
+        var acc  = _cm(_wpAcc, 2.5)
+        var d    = Math.max(0, homeDistM)
+        // trapezoid speed profile: full speed only when the distance allows it
+        var tHor = d > spd * spd / acc ? d / spd + spd / acc : 2 * Math.sqrt(d / acc)
+        var tUp  = Math.max(0, rtlAltM - _relAltM) / _cm(_wpUp, 2.5)
+        var tLoit = _rtlLoit && Number(_rtlLoit.rawValue) >= 0 ? Number(_rtlLoit.rawValue) / 1000 : 5
+        var alt  = Math.max(0, rtlAltM)
+        var fin  = _cm(_rtlFinal, 0)
+        var tDn
+        if (fin > 0) tDn = Math.max(0, alt - fin) / _cm(_wpDn, 1.5)
+        else {
+            var low = Math.min(alt, _cm(_landLow, 10))
+            tDn = (alt - low) / _cm(_landHigh, _cm(_wpDn, 1.5)) + low / _cm(_landSpd, 0.5)
+        }
+        return tUp + tHor + tLoit + tDn
     }
     readonly property real   minTakeoffM: {
         if (!connected || !vehicle) return 0
