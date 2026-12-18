@@ -236,6 +236,10 @@ Item {
             opacity:            object.opacity
             x:                  Math.round((mainWindow.width - width) * 0.5)
             y:                  object.y + _flyViewOverlay.tetherCriticalBannerOffset
+            Component.onCompleted: object.setRenderedHeight(height)
+            onHeightChanged: {
+                if (object) object.setRenderedHeight(height)
+            }
 
             Image {
                 anchors.verticalCenter: parent.verticalCenter

@@ -410,25 +410,31 @@ void CustomQmlInterface::handleAviatorButton(int type, bool pressed)
     }
 }
 
-void CustomQmlInterface::_refreshSystemMessageUI(bool from)
+void CustomQmlInterface::_refreshSystemMessageUI(bool from, bool animate)
 {
     if(_group.state() == QAbstractAnimation::Running) _group.stop();
     _group.clear();
     float y = _defaultFontPixelHeight * 0.5;
     for(int i = _systemMessages.count() - 1; i >= 0; i--) {
         SystemMessage* m = _systemMessages.value<SystemMessage*>(i);
-        QPropertyAnimation* animation = from ? m->createYAnimation(y - m->height(), y) : m->createYAnimation(m->y(), y);
-        _group.addAnimation(animation);
-        y += m->height() + _defaultFontPixelHeight * 0.5;
+        if (animate) {
+            QPropertyAnimation* animation = from ? m->createYAnimation(y - m->layoutHeight(), y) : m->createYAnimation(m->y(), y);
+            _group.addAnimation(animation);
+        } else {
+            m->setY(y);
+        }
+        y += m->layoutHeight() + _defaultFontPixelHeight * 0.5;
     }
-    _group.start();
+    if (animate) _group.start();
 }
 
 SystemMessage::SystemMessage(CustomQmlInterface* parent)
     : QObject(parent)
     , _width(0)
     , _height(0)
+    , _renderedHeight(0)
     , _opacity(1)
+    , _y(0)
     , _customQmlInterface(parent)
     , _yAnimation(nullptr)
     , _geoAwarenessOpacity(1)
@@ -548,6 +554,17 @@ void SystemMessage::setY(const float &y)
 {
     _y = y;
     emit yChanged(_y);
+}
+
+void SystemMessage::setRenderedHeight(float height)
+{
+    if (height <= 0 || qFuzzyCompare(_renderedHeight, height)) return;
+    _renderedHeight = height;
+    // A delegate may report its size while the model is inserting it. Re-layout
+    // on the next event loop turn, after the model update has completed.
+    QTimer::singleShot(0, _customQmlInterface, [interface = _customQmlInterface]() {
+        interface->_refreshSystemMessageUI(false, false);
+    });
 }
 
 
