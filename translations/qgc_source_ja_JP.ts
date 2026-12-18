@@ -6965,7 +6965,179 @@ Click Ok to start the auto-tuning process.
       <source>ROI at location</source>
       <translation>位置を対象領域に</translation>
     </message>
-  </context>
+      <message>
+      <source>Go to location: -- · ETA --</source>
+      <translation>地点へ移動: -- · 到着予定 --</translation>
+    </message>
+    <message>
+      <source>Go to location: %1 · ETA %2</source>
+      <translation>地点へ移動: %1 · 到着予定 %2</translation>
+    </message>
+    <message>
+      <source>GoTo blocked: %1</source>
+      <translation>GoToを実行できません: %1</translation>
+    </message>
+    <message>
+      <source>Battery level is too low.</source>
+      <translation>バッテリー残量が低すぎます。</translation>
+    </message>
+    <message>
+      <source>Land and recharge or replace the battery before using GoTo.</source>
+      <translation>GoToを使用する前に着陸し、バッテリーを充電または交換してください。</translation>
+    </message>
+    <message>
+      <source>Target is outside the allowed area.</source>
+      <translation>目標は許可区域外です。</translation>
+    </message>
+    <message>
+      <source>Choose a target inside the allowed area and try again.</source>
+      <translation>許可区域内の目標を選択して再試行してください。</translation>
+    </message>
+    <message>
+      <source>Altitude is out of range.</source>
+      <translation>高度が許容範囲外です。</translation>
+    </message>
+    <message>
+      <source>Altitude must be between</source>
+      <translation>高度の許容範囲:</translation>
+    </message>
+    <message>
+      <source>Enter an altitude within the allowed range.</source>
+      <translation>許容範囲内の高度を入力してください。</translation>
+    </message>
+    <message>
+      <source>Max travel distance exceeded.</source>
+      <translation>最大移動距離を超えています。</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance</source>
+      <translation>目標がGoToの最大距離を超えています</translation>
+    </message>
+    <message>
+      <source>Choose a closer target and try again.</source>
+      <translation>より近い目標を選択して再試行してください。</translation>
+    </message>
+    <message>
+      <source>The drone is not connected.</source>
+      <translation>機体が接続されていません。</translation>
+    </message>
+    <message>
+      <source>Restore the telemetry link and try again.</source>
+      <translation>テレメトリー接続を復旧して再試行してください。</translation>
+    </message>
+    <message>
+      <source>Available after take-off.</source>
+      <translation>離陸後に使用できます。</translation>
+    </message>
+    <message>
+      <source>Take off and hover before using GoTo.</source>
+      <translation>GoToを使用する前に離陸してホバリングしてください。</translation>
+    </message>
+    <message>
+      <source>Position quality is low.</source>
+      <translation>位置情報の精度が低下しています。</translation>
+    </message>
+    <message>
+      <source>Wait for a valid GPS 3D fix and try again.</source>
+      <translation>有効なGPS 3D測位を待って再試行してください。</translation>
+    </message>
+    <message>
+      <source>GoTo is not available.</source>
+      <translation>GoToは使用できません。</translation>
+    </message>
+    <message>
+      <source>Switch to a supported hover mode and try again.</source>
+      <translation>対応するホバリングモードに切り替えて再試行してください。</translation>
+    </message>
+    <message>
+      <source>Choose another target and try again.</source>
+      <translation>別の目標を選択して再試行してください。</translation>
+    </message>
+    <message>
+      <source>The vehicle follows its failsafe setting.</source>
+      <translation>機体は設定されたフェイルセーフに従います。</translation>
+    </message>
+    <message>
+      <source>Use Resend in the GoTo panel, or Cancel.</source>
+      <translation>GoToパネルで再送またはキャンセルを選択してください。</translation>
+    </message>
+    <message>
+      <source>Wait for position and altitude telemetry, then try again.</source>
+      <translation>位置と高度のテレメトリーを待ってから再試行してください。</translation>
+    </message>
+    <message>
+      <source>Communication lost.</source>
+      <translation>通信が切断されました。</translation>
+    </message>
+    <message>
+      <source>Target coordinates are invalid.</source>
+      <translation>目標座標が無効です。</translation>
+    </message>
+    <message>
+      <source>Current position is unavailable.</source>
+      <translation>現在位置を取得できません。</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>現在高度を取得できません。</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>有効な目標高度を入力してください。</translation>
+    </message>
+    <message>
+      <source>GoTo command was not received.</source>
+      <translation>GoToコマンドが受信されませんでした。</translation>
+    </message>
+    <message>
+      <source>The previous GoTo command is still waiting for a response.</source>
+      <translation>前のGoToコマンドの応答を待っています。</translation>
+    </message>
+    <message>
+      <source>GoTo command was rejected by the vehicle.</source>
+      <translation>機体がGoToコマンドを拒否しました。</translation>
+    </message>
+    <message>
+      <source>GoTo arrived at target, hovering</source>
+      <translation>GoToの目標に到着し、ホバリング中</translation>
+    </message>
+    <message>
+      <source>Blocked</source>
+      <translation>実行不可</translation>
+    </message>
+    <message>
+      <source>New target</source>
+      <translation>新しい目標</translation>
+    </message>
+    <message>
+      <source>Current target</source>
+      <translation>現在の目標</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>到着</translation>
+    </message>
+    <message>
+      <source>Go to coordinates…</source>
+      <translation>座標へ移動…</translation>
+    </message>
+    <message>
+      <source>Set home here</source>
+      <translation>ここにホームを設定</translation>
+    </message>
+    <message>
+      <source>Edit ROI Position</source>
+      <translation>ROI位置を編集</translation>
+    </message>
+    <message>
+      <source>Cancel ROI</source>
+      <translation>ROIをキャンセル</translation>
+    </message>
+    <message>
+      <source>Edit Position</source>
+      <translation>位置を編集</translation>
+    </message>
+</context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
     <message>
@@ -8411,7 +8583,17 @@ Click Ok to start the auto-tuning process.
       <source>remaining time unavailable</source>
       <translation>残り時間を取得できません</translation>
     </message>
-  </context>
+      <message>
+      <source>Change flight mode to %1 during GoTo?</source>
+      <translation>GoTo中に飛行モードを%1に変更しますか？</translation>
+    </message>
+    <message>
+      <source>GoTo %1, %2
+Altitude: %3 - %4</source>
+      <translation>GoTo %1, %2
+高度: %3 - %4</translation>
+    </message>
+</context>
   <context>
     <name>GuidedAltitudeSlider</name>
     <message>
@@ -20171,7 +20353,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
-      <translation>飛行中のLiDAR取得を停止しますか? %2 個のアンケート ライン中 %1 個が残っています。</translation>
+      <translation>飛行中にLiDARのデータ取得を停止しますか？測線は%2本中%1本残っています。</translation>
     </message>
     <message>
       <source>LiDAR: Data logging not reported %1 s after Start</source>
@@ -20190,7 +20372,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Acquisition state unknown.</source>
-      <translation>入手状況は不明。</translation>
+      <translation>データ取得の状態は不明です。</translation>
     </message>
     <message>
       <source>USB stick full (≤ %1 GB)</source>
@@ -20543,7 +20725,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Acquisition</source>
-      <translation>買収</translation>
+      <translation>データ取得</translation>
     </message>
     <message>
       <source>Start (retry)</source>
@@ -20913,7 +21095,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Acquisition</source>
-      <translation>買収</translation>
+      <translation>データ取得</translation>
     </message>
     <message>
       <source>Data logging</source>
@@ -21852,6 +22034,476 @@ OFF: After landing, the vehicle disarms and the mission stops.</source>
     <message>
       <source>Altitude Hold</source>
       <translation>高度維持</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>機体が接続されていません</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>ステータス応答を待っています...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>一部のみ応答（%1 が不足）</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>LiDARから応答がありません（コンポーネントID %1）</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>ステータス取得成功</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS未ロック</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INSロック済み</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>USBなし</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB容量不足</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>USB接続済み</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>スキャナー準備未完了</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>エラーフラグあり</translation>
+    </message>
+    <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>スキャナー</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>システム時刻</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USBメモリー</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>未使用</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>温度</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>エラー %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>未ロック</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>ロック済み</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>準備未完了</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>準備完了</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>未設定</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>設定済み</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>未接続</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>接続済み</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>容量不足</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>空き容量正常</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>エラーなし</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>過熱</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>警告</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>正常</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToAltitudeSlider</name>
+    <message>
+      <source>Altitude</source>
+      <translation>高度</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToProgressPanel</name>
+    <message>
+      <source>GoTo cancelled – flight mode changed to %1</source>
+      <translation>GoToをキャンセルしました – 飛行モードが%1に変更されました</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1 from the toolbar.</source>
+      <translation>ツールバーから飛行モードが%1に変更されました。</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Return command.</source>
+      <translation>帰還コマンドによりGoToが終了しました。</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Land command.</source>
+      <translation>着陸コマンドによりGoToが終了しました。</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1.</source>
+      <translation>飛行モードが%1に変更されました。</translation>
+    </message>
+    <message>
+      <source>The vehicle returns to launch.</source>
+      <translation>機体は離陸地点に帰還します。</translation>
+    </message>
+    <message>
+      <source>The vehicle lands.</source>
+      <translation>機体は着陸します。</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position.</source>
+      <translation>機体は位置を保持します。</translation>
+    </message>
+    <message>
+      <source>The vehicle flies in %1 mode.</source>
+      <translation>機体は%1モードで飛行します。</translation>
+    </message>
+    <message>
+      <source>RTL command sent</source>
+      <translation>帰還コマンドを送信しました</translation>
+    </message>
+    <message>
+      <source>Sending</source>
+      <translation>送信中</translation>
+    </message>
+    <message>
+      <source>Not accepted</source>
+      <translation>受け付けられませんでした</translation>
+    </message>
+    <message>
+      <source>Landing command sent</source>
+      <translation>着陸コマンドを送信しました</translation>
+    </message>
+    <message>
+      <source>Control handed over</source>
+      <translation>操作を引き継ぎました</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>到着</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>一時停止</translation>
+    </message>
+    <message>
+      <source>Stopped by Obstacle</source>
+      <translation>障害物により停止</translation>
+    </message>
+    <message>
+      <source>Avoiding</source>
+      <translation>回避中</translation>
+    </message>
+    <message>
+      <source>Moving</source>
+      <translation>移動中</translation>
+    </message>
+    <message>
+      <source>Level 1</source>
+      <translation>レベル1</translation>
+    </message>
+    <message>
+      <source>Unavailable</source>
+      <translation>使用不可</translation>
+    </message>
+    <message>
+      <source>%1 s ago</source>
+      <translation>%1秒前</translation>
+    </message>
+    <message>
+      <source>%1 min ago</source>
+      <translation>%1分前</translation>
+    </message>
+    <message>
+      <source>Sending GoTo command...</source>
+      <translation>GoToコマンドを送信中...</translation>
+    </message>
+    <message>
+      <source>GoTo: arrived at target,
+hovering</source>
+      <translation>GoTo: 目標に到着、
+ホバリング中</translation>
+    </message>
+    <message>
+      <source>GoTo command accepted</source>
+      <translation>GoToコマンドが受け付けられました</translation>
+    </message>
+    <message>
+      <source>Resend</source>
+      <translation>再送</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>GoTo</source>
+      <translation>GoTo</translation>
+    </message>
+    <message>
+      <source>Vehicle unavailable</source>
+      <translation>機体を利用できません</translation>
+    </message>
+    <message>
+      <source>PROGRESS</source>
+      <translation>進行状況</translation>
+    </message>
+    <message>
+      <source>Remaining</source>
+      <translation>残り</translation>
+    </message>
+    <message>
+      <source>ETA</source>
+      <translation>到着予定</translation>
+    </message>
+    <message>
+      <source>Ground speed</source>
+      <translation>対地速度</translation>
+    </message>
+    <message>
+      <source>Altitude (%1)</source>
+      <translation>高度 (%1)</translation>
+    </message>
+    <message>
+      <source>TARGET</source>
+      <translation>目標</translation>
+    </message>
+    <message>
+      <source>Obstacle response</source>
+      <translation>障害物への対応</translation>
+    </message>
+    <message>
+      <source>Arrival confirmed. The vehicle is hovering at the target.</source>
+      <translation>到着を確認しました。機体は目標地点でホバリングしています。</translation>
+    </message>
+    <message>
+      <source>Paused. Use Continue GoTo to resume from the current position.</source>
+      <translation>一時停止中です。現在位置から再開するには「GoToを続行」を使用してください。</translation>
+    </message>
+    <message>
+      <source>Tap the map to change the target (confirm again).</source>
+      <translation>地図をタップして目標を変更します（再確認が必要です）。</translation>
+    </message>
+    <message>
+      <source>ARRIVED</source>
+      <translation>到着</translation>
+    </message>
+    <message>
+      <source>RESULT</source>
+      <translation>結果</translation>
+    </message>
+    <message>
+      <source>Trip</source>
+      <translation>移動距離</translation>
+    </message>
+    <message>
+      <source>Obstacle events</source>
+      <translation>障害物イベント</translation>
+    </message>
+    <message>
+      <source>%1 (avoided)</source>
+      <translation>%1（回避）</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>なし</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position. Tap the map to choose the next target.</source>
+      <translation>機体は位置を保持しています。地図をタップして次の目標を選択してください。</translation>
+    </message>
+    <message>
+      <source>Return</source>
+      <translation>帰還</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>着陸</translation>
+    </message>
+    <message>
+      <source>CANCELLED</source>
+      <translation>キャンセル済み</translation>
+    </message>
+    <message>
+      <source>GoTo cancelled</source>
+      <translation>GoToをキャンセルしました</translation>
+    </message>
+    <message>
+      <source>Flown</source>
+      <translation>飛行距離</translation>
+    </message>
+    <message>
+      <source>Not reached</source>
+      <translation>未到達</translation>
+    </message>
+    <message>
+      <source>This panel closes automatically after 5 s.</source>
+      <translation>このパネルは5秒後に自動的に閉じます。</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>接続なし</translation>
+    </message>
+    <message>
+      <source>Last known mode: %1</source>
+      <translation>最後のモード: %1</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>不明</translation>
+    </message>
+    <message>
+      <source>Communication lost</source>
+      <translation>通信切断</translation>
+    </message>
+    <message>
+      <source>The flight controller will apply its configured data-link-loss failsafe. GoTo commands are unavailable until the link is restored.</source>
+      <translation>フライトコントローラーは設定されたデータリンク切断時のフェイルセーフを適用します。接続が復旧するまでGoToコマンドは使用できません。</translation>
+    </message>
+    <message>
+      <source>LAST RECEIVED · %1</source>
+      <translation>最終受信 · %1</translation>
+    </message>
+    <message>
+      <source>Values update again when the link is restored.</source>
+      <translation>接続が復旧すると値が再び更新されます。</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToTargetEditor</name>
+    <message>
+      <source>Latitude must be between -90 and 90.</source>
+      <translation>緯度は-90から90の範囲で入力してください。</translation>
+    </message>
+    <message>
+      <source>Longitude must be between -180 and 180.</source>
+      <translation>経度は-180から180の範囲で入力してください。</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>有効な目標高度を入力してください。</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>現在高度を取得できません。</translation>
+    </message>
+    <message>
+      <source>Altitude must be between %1 and %2 %3 - %4.</source>
+      <translation>高度は%1から%2 %3の範囲にしてください - %4。</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance (%1 %2).</source>
+      <translation>目標がGoToの最大距離を超えています（%1 %2）。</translation>
+    </message>
+    <message>
+      <source>Go to coordinates</source>
+      <translation>座標へ移動</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>キャンセル</translation>
+    </message>
+    <message>
+      <source>Go</source>
+      <translation>移動</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>緯度</translation>
+    </message>
+    <message>
+      <source>-90 to 90</source>
+      <translation>-90から90</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>経度</translation>
+    </message>
+    <message>
+      <source>-180 to 180</source>
+      <translation>-180から180</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>高度</translation>
+    </message>
+    <message>
+      <source>Altitude reference</source>
+      <translation>高度基準</translation>
+    </message>
+    <message>
+      <source>%1 (Application Settings)</source>
+      <translation>%1（アプリケーション設定）</translation>
+    </message>
+    <message>
+      <source>Decimal degrees (WGS84). The altitude reference follows the GCS setting and cannot be changed here.</source>
+      <translation>10進度（WGS84）。高度基準はGCSの設定に従い、ここでは変更できません。</translation>
+    </message>
+    <message>
+      <source>Tip: the same values are prefilled when the dialog is opened from a map tap.</source>
+      <translation>ヒント: 地図のタップからダイアログを開いた場合も、同じ値が自動入力されます。</translation>
     </message>
   </context>
 </TS>

@@ -7146,6 +7146,162 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
         <source>Edit Position</source>
         <translation>Sửa vị trí</translation>
     </message>
+    <message>
+      <source>Go to location: -- · ETA --</source>
+      <translation>Đi tới vị trí: -- · Thời gian dự kiến --</translation>
+    </message>
+    <message>
+      <source>Go to location: %1 · ETA %2</source>
+      <translation>Đi tới vị trí: %1 · Thời gian dự kiến %2</translation>
+    </message>
+    <message>
+      <source>GoTo blocked: %1</source>
+      <translation>Không thể GoTo: %1</translation>
+    </message>
+    <message>
+      <source>Battery level is too low.</source>
+      <translation>Mức pin quá thấp.</translation>
+    </message>
+    <message>
+      <source>Land and recharge or replace the battery before using GoTo.</source>
+      <translation>Hãy hạ cánh và sạc hoặc thay pin trước khi dùng GoTo.</translation>
+    </message>
+    <message>
+      <source>Target is outside the allowed area.</source>
+      <translation>Điểm đích nằm ngoài khu vực cho phép.</translation>
+    </message>
+    <message>
+      <source>Choose a target inside the allowed area and try again.</source>
+      <translation>Chọn điểm đích trong khu vực cho phép và thử lại.</translation>
+    </message>
+    <message>
+      <source>Altitude is out of range.</source>
+      <translation>Độ cao nằm ngoài phạm vi cho phép.</translation>
+    </message>
+    <message>
+      <source>Altitude must be between</source>
+      <translation>Độ cao phải nằm trong khoảng</translation>
+    </message>
+    <message>
+      <source>Enter an altitude within the allowed range.</source>
+      <translation>Nhập độ cao trong phạm vi cho phép.</translation>
+    </message>
+    <message>
+      <source>Max travel distance exceeded.</source>
+      <translation>Vượt quá khoảng cách di chuyển tối đa.</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance</source>
+      <translation>Điểm đích vượt quá khoảng cách GoTo tối đa</translation>
+    </message>
+    <message>
+      <source>Choose a closer target and try again.</source>
+      <translation>Chọn điểm đích gần hơn và thử lại.</translation>
+    </message>
+    <message>
+      <source>The drone is not connected.</source>
+      <translation>Máy bay chưa kết nối.</translation>
+    </message>
+    <message>
+      <source>Restore the telemetry link and try again.</source>
+      <translation>Khôi phục kết nối telemetry và thử lại.</translation>
+    </message>
+    <message>
+      <source>Available after take-off.</source>
+      <translation>Khả dụng sau khi cất cánh.</translation>
+    </message>
+    <message>
+      <source>Take off and hover before using GoTo.</source>
+      <translation>Cất cánh và bay treo trước khi dùng GoTo.</translation>
+    </message>
+    <message>
+      <source>Position quality is low.</source>
+      <translation>Chất lượng định vị thấp.</translation>
+    </message>
+    <message>
+      <source>Wait for a valid GPS 3D fix and try again.</source>
+      <translation>Chờ GPS có định vị 3D hợp lệ và thử lại.</translation>
+    </message>
+    <message>
+      <source>GoTo is not available.</source>
+      <translation>GoTo không khả dụng.</translation>
+    </message>
+    <message>
+      <source>Switch to a supported hover mode and try again.</source>
+      <translation>Chuyển sang chế độ bay treo được hỗ trợ và thử lại.</translation>
+    </message>
+    <message>
+      <source>Choose another target and try again.</source>
+      <translation>Chọn điểm đích khác và thử lại.</translation>
+    </message>
+    <message>
+      <source>The vehicle follows its failsafe setting.</source>
+      <translation>Máy bay thực hiện theo cài đặt an toàn.</translation>
+    </message>
+    <message>
+      <source>Use Resend in the GoTo panel, or Cancel.</source>
+      <translation>Dùng Gửi lại hoặc Hủy trong bảng GoTo.</translation>
+    </message>
+    <message>
+      <source>Wait for position and altitude telemetry, then try again.</source>
+      <translation>Chờ dữ liệu vị trí và độ cao, sau đó thử lại.</translation>
+    </message>
+    <message>
+      <source>Communication lost.</source>
+      <translation>Mất liên lạc.</translation>
+    </message>
+    <message>
+      <source>Target coordinates are invalid.</source>
+      <translation>Tọa độ điểm đích không hợp lệ.</translation>
+    </message>
+    <message>
+      <source>Current position is unavailable.</source>
+      <translation>Không có vị trí hiện tại.</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>Không có độ cao hiện tại.</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>Nhập độ cao điểm đích hợp lệ.</translation>
+    </message>
+    <message>
+      <source>GoTo command was not received.</source>
+      <translation>Lệnh GoTo chưa được nhận.</translation>
+    </message>
+    <message>
+      <source>The previous GoTo command is still waiting for a response.</source>
+      <translation>Lệnh GoTo trước đó vẫn đang chờ phản hồi.</translation>
+    </message>
+    <message>
+      <source>GoTo command was rejected by the vehicle.</source>
+      <translation>Máy bay từ chối lệnh GoTo.</translation>
+    </message>
+    <message>
+      <source>GoTo arrived at target, hovering</source>
+      <translation>GoTo đã đến điểm đích, đang bay treo</translation>
+    </message>
+    <message>
+      <source>Blocked</source>
+      <translation>Bị chặn</translation>
+    </message>
+    <message>
+      <source>New target</source>
+      <translation>Điểm đích mới</translation>
+    </message>
+    <message>
+      <source>Current target</source>
+      <translation>Điểm đích hiện tại</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>Đã đến</translation>
+    </message>
+    <message>
+      <source>Go to coordinates…</source>
+      <translation>Đi tới tọa độ…</translation>
+    </message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -8618,6 +8774,16 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
         <location filename="../src/FlightDisplay/GuidedActionsController.qml" line="85"/>
         <source>Set vehicle home as the specified location. This will affect Return to Home position</source>
         <translation>Đặt điểm Home của máy bay tại vị trí chỉ định. Điều này sẽ ảnh hưởng đến vị trí quay về điểm Home</translation>
+    </message>
+    <message>
+      <source>Change flight mode to %1 during GoTo?</source>
+      <translation>Chuyển chế độ bay sang %1 trong khi GoTo?</translation>
+    </message>
+    <message>
+      <source>GoTo %1, %2
+Altitude: %3 - %4</source>
+      <translation>GoTo %1, %2
+Độ cao: %3 - %4</translation>
     </message>
 </context>
   <context>
@@ -10150,6 +10316,14 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
         <location filename="../src/ui/MainRootWindow.qml" line="657"/>
         <source>Additional errors received</source>
         <translation>Đã nhận thêm lỗi</translation>
+    </message>
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>Cài đặt LiDAR</translation>
+    </message>
+    <message>
+      <source>Station Setup</source>
+      <translation>Cài đặt trạm</translation>
     </message>
 </context>
   <context>
@@ -30331,6 +30505,1555 @@ Chỉ bật cho máy bay được nối dây với trạm này.</translation>
     <message>
       <source> Landing recommended. Select an action in the Tether panel.</source>
       <translation> Khuyến nghị hạ cánh. Chọn hành động trong bảng Tether.</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarConnectionPage</name>
+    <message>
+      <source>Connection</source>
+      <translation>Kết nối</translation>
+    </message>
+    <message>
+      <source>Enable YellowScan LiDAR</source>
+      <translation>Bật LiDAR YellowScan</translation>
+    </message>
+    <message>
+      <source>Open LiDAR panel on connect</source>
+      <translation>Mở bảng LiDAR khi kết nối</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Mẫu thiết bị</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>Kết nối</translation>
+    </message>
+    <message>
+      <source>MAVLink component</source>
+      <translation>Thành phần MAVLink</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>Test</source>
+      <translation>Kiểm tra</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Thành công</translation>
+    </message>
+    <message>
+      <source>FAIL</source>
+      <translation>Thất bại</translation>
+    </message>
+    <message>
+      <source>...</source>
+      <translation>...</translation>
+    </message>
+    <message>
+      <source>LiDAR is on the drone: QGC → MAVLink → Companion Board → UART 115200 → YellowScan. The serial protocol has no model / firmware query, so the model is chosen here; unsupported settings are disabled.</source>
+      <translation>LiDAR được lắp trên máy bay: QGC → MAVLink → máy tính đồng hành → UART 115200 → YellowScan. Giao thức nối tiếp không hỗ trợ truy vấn mẫu thiết bị hoặc phiên bản firmware, vì vậy mẫu được chọn tại đây; các cài đặt không được hỗ trợ sẽ bị vô hiệu hóa.</translation>
+    </message>
+    <message>
+      <source>GCS behavior</source>
+      <translation>Hoạt động của trạm điều khiển</translation>
+    </message>
+    <message>
+      <source>Status poll</source>
+      <translation>Tần suất kiểm tra trạng thái</translation>
+    </message>
+    <message>
+      <source>1 Hz</source>
+      <translation>1 Hz</translation>
+    </message>
+    <message>
+      <source>No reply / Lost</source>
+      <translation>Không phản hồi / Mất kết nối</translation>
+    </message>
+    <message>
+      <source>2 s / 5 s</source>
+      <translation>2 giây / 5 giây</translation>
+    </message>
+    <message>
+      <source>Mission start / stop</source>
+      <translation>Bắt đầu / dừng nhiệm vụ</translation>
+    </message>
+    <message>
+      <source>Options: Manual only · Auto (start at first survey WP, stop at last)</source>
+      <translation>Tùy chọn: Chỉ thủ công · Tự động (bắt đầu tại điểm khảo sát đầu tiên, dừng tại điểm cuối)</translation>
+    </message>
+    <message>
+      <source>Stop in flight</source>
+      <translation>Dừng khi đang bay</translation>
+    </message>
+    <message>
+      <source>Slide to confirm</source>
+      <translation>Trượt để xác nhận</translation>
+    </message>
+    <message>
+      <source>Values apply immediately and are kept after restart (QGC SettingsGroup, no Save button).</source>
+      <translation>Giá trị được áp dụng ngay và giữ lại sau khi khởi động lại (không có nút Lưu).</translation>
+    </message>
+    <message>
+      <source>fixed</source>
+      <translation>cố định</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarDevicePage</name>
+    <message>
+      <source>None</source>
+      <translation>Không có</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>ĐÃ TẮT NGUỒN</translation>
+    </message>
+    <message>
+      <source>Running</source>
+      <translation>Đang chạy</translation>
+    </message>
+    <message>
+      <source>Stopped</source>
+      <translation>Đã dừng</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>Có</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>Không</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>Không có</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>Đã kết nối</translation>
+    </message>
+    <message>
+      <source>full (≤ %1 GB)</source>
+      <translation>đầy (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>low (≤ %1 GB)</source>
+      <translation>sắp đầy (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>còn dung lượng</translation>
+    </message>
+    <message>
+      <source>Overheating (≥ %1 °C)</source>
+      <translation>Quá nhiệt (≥ %1 °C)</translation>
+    </message>
+    <message>
+      <source>Warning (&gt; %1 °C)</source>
+      <translation>Cảnh báo (&gt; %1 °C)</translation>
+    </message>
+    <message>
+      <source>OK (&lt; %1 °C)</source>
+      <translation>Bình thường (&lt; %1 °C)</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>Đã khóa</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>Chưa khóa</translation>
+    </message>
+    <message>
+      <source>DGNSS</source>
+      <translation>DGNSS</translation>
+    </message>
+    <message>
+      <source>no DGNSS</source>
+      <translation>không có DGNSS</translation>
+    </message>
+    <message>
+      <source>logging</source>
+      <translation>đang ghi</translation>
+    </message>
+    <message>
+      <source>not logging</source>
+      <translation>không ghi</translation>
+    </message>
+    <message>
+      <source>T04 download</source>
+      <translation>đang tải T04</translation>
+    </message>
+    <message>
+      <source>error</source>
+      <translation>lỗi</translation>
+    </message>
+    <message>
+      <source>Initializing</source>
+      <translation>Đang khởi tạo</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Sẵn sàng</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Chưa sẵn sàng</translation>
+    </message>
+    <message>
+      <source>spinning</source>
+      <translation>đang quay</translation>
+    </message>
+    <message>
+      <source>not spinning</source>
+      <translation>không quay</translation>
+    </message>
+    <message>
+      <source>Not pinged at boot</source>
+      <translation>Không nhận được phản hồi ping khi khởi động</translation>
+    </message>
+    <message>
+      <source>Connection error</source>
+      <translation>Lỗi kết nối</translation>
+    </message>
+    <message>
+      <source>No data</source>
+      <translation>Không có dữ liệu</translation>
+    </message>
+    <message>
+      <source>Command failed</source>
+      <translation>Lệnh thất bại</translation>
+    </message>
+    <message>
+      <source>File write error</source>
+      <translation>Lỗi ghi tệp</translation>
+    </message>
+    <message>
+      <source>Time not set</source>
+      <translation>Chưa cài đặt giờ</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>Mất dữ liệu (USB quá chậm)</translation>
+    </message>
+    <message>
+      <source>No time sync</source>
+      <translation>Chưa đồng bộ thời gian</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>Quá nhiệt</translation>
+    </message>
+    <message>
+      <source>Temperature warning</source>
+      <translation>Cảnh báo nhiệt độ</translation>
+    </message>
+    <message>
+      <source>Settings error</source>
+      <translation>Lỗi cài đặt</translation>
+    </message>
+    <message>
+      <source>Photo error</source>
+      <translation>Lỗi chụp ảnh</translation>
+    </message>
+    <message>
+      <source>Above %1 °C</source>
+      <translation>Trên %1 °C</translation>
+    </message>
+    <message>
+      <source>Power off sent — checking for %1 s that Get Status stops…</source>
+      <translation>Đã gửi lệnh tắt nguồn — đang kiểm tra trong %1 giây xem trạng thái có ngừng cập nhật hay không…</translation>
+    </message>
+    <message>
+      <source>POWERED OFF — restart the LiDAR at the drone (power button).</source>
+      <translation>ĐÃ TẮT NGUỒN — khởi động lại LiDAR trên máy bay bằng nút nguồn.</translation>
+    </message>
+    <message>
+      <source>No vehicle link.</source>
+      <translation>Không có kết nối với máy bay.</translation>
+    </message>
+    <message>
+      <source>Disabled while acquiring — stop acquisition first.</source>
+      <translation>Không khả dụng khi đang thu thập — hãy dừng thu thập trước.</translation>
+    </message>
+    <message>
+      <source>Disabled while the vehicle is armed.</source>
+      <translation>Không khả dụng khi máy bay đã arm.</translation>
+    </message>
+    <message>
+      <source>LiDAR power off failed</source>
+      <translation>Không thể tắt nguồn LiDAR</translation>
+    </message>
+    <message>
+      <source>Power Off reply: %1. </source>
+      <translation>Phản hồi lệnh tắt nguồn: %1. </translation>
+    </message>
+    <message>
+      <source>The LiDAR still answers Get Status, so it is still on.</source>
+      <translation>LiDAR vẫn phản hồi yêu cầu lấy trạng thái, vì vậy thiết bị vẫn đang bật.</translation>
+    </message>
+    <message>
+      <source>ⓘ Device status from Get Status (%1 Hz).</source>
+      <translation>ⓘ Trạng thái thiết bị từ lệnh Get Status (%1 Hz).</translation>
+    </message>
+    <message>
+      <source>Last status %1</source>
+      <translation>Trạng thái cuối lúc %1</translation>
+    </message>
+    <message>
+      <source>No status yet</source>
+      <translation>Chưa có trạng thái</translation>
+    </message>
+    <message>
+      <source>Power</source>
+      <translation>Nguồn</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>Thu thập dữ liệu</translation>
+    </message>
+    <message>
+      <source>Data logging</source>
+      <translation>Ghi dữ liệu</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB</translation>
+    </message>
+    <message>
+      <source>Computer temp.</source>
+      <translation>Nhiệt độ máy tính</translation>
+    </message>
+    <message>
+      <source>Power off LiDAR…</source>
+      <translation>Tắt nguồn LiDAR…</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Mẫu thiết bị</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>Chosen in Connection — the serial protocol has no model query, so unsupported items are disabled.</source>
+      <translation>Được chọn tại trang Kết nối — giao thức nối tiếp không hỗ trợ truy vấn mẫu thiết bị, vì vậy các mục không được hỗ trợ sẽ bị vô hiệu hóa.</translation>
+    </message>
+    <message>
+      <source>Status (Get Status bits)</source>
+      <translation>Trạng thái (các bit Get Status)</translation>
+    </message>
+    <message>
+      <source>INS</source>
+      <translation>INS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Máy quét</translation>
+    </message>
+    <message>
+      <source>INS errors</source>
+      <translation>Lỗi INS</translation>
+    </message>
+    <message>
+      <source>Camera errors</source>
+      <translation>Lỗi camera</translation>
+    </message>
+    <message>
+      <source>Scanner errors</source>
+      <translation>Lỗi máy quét</translation>
+    </message>
+    <message>
+      <source>Computer errors</source>
+      <translation>Lỗi máy tính</translation>
+    </message>
+    <message>
+      <source>Copy status</source>
+      <translation>Sao chép trạng thái</translation>
+    </message>
+    <message>
+      <source>Power off LiDAR?</source>
+      <translation>Tắt nguồn LiDAR?</translation>
+    </message>
+    <message>
+      <source>The LiDAR shuts down and must be restarted at the drone (power button) to record again.</source>
+      <translation>LiDAR sẽ tắt và phải được khởi động lại trên máy bay bằng nút nguồn trước khi ghi tiếp.</translation>
+    </message>
+    <message>
+      <source>Acquisition is stopped — data on the USB stick is closed safely.</source>
+      <translation>Quá trình thu thập đã dừng — dữ liệu trên USB đã được đóng an toàn.</translation>
+    </message>
+    <message>
+      <source>No reply on success — QGC shows "Powered off" when status stops (%1 s). Disabled while acquiring or armed.</source>
+      <translation>Không có phản hồi khi thành công — QGC hiển thị “Đã tắt nguồn” khi trạng thái ngừng cập nhật (%1 giây). Không khả dụng khi đang thu thập hoặc máy bay đã arm.</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Hủy</translation>
+    </message>
+    <message>
+      <source>Power off</source>
+      <translation>Tắt nguồn</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarSettingsPage</name>
+    <message>
+      <source>High sensitivity</source>
+      <translation>Độ nhạy cao</translation>
+    </message>
+    <message>
+      <source>Pattern</source>
+      <translation>Kiểu quét</translation>
+    </message>
+    <message>
+      <source>Enable camera</source>
+      <translation>Bật camera</translation>
+    </message>
+    <message>
+      <source>Start height</source>
+      <translation>Độ cao bắt đầu</translation>
+    </message>
+    <message>
+      <source>Trigger</source>
+      <translation>Kích hoạt</translation>
+    </message>
+    <message>
+      <source>Every</source>
+      <translation>Mỗi</translation>
+    </message>
+    <message>
+      <source>Immediately</source>
+      <translation>Ngay lập tức</translation>
+    </message>
+    <message>
+      <source>%1 m</source>
+      <translation>%1 m</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>Khoảng cách</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>Thời gian</translation>
+    </message>
+    <message>
+      <source>%1 s</source>
+      <translation>%1 giây</translation>
+    </message>
+    <message>
+      <source>ⓘ Stored in the LiDAR. Apply sends Set Parameter for each change, then reads it back (Get Parameter).</source>
+      <translation>ⓘ Được lưu trong LiDAR. Khi áp dụng, mỗi thay đổi được gửi bằng Set Parameter, sau đó đọc lại bằng Get Parameter.</translation>
+    </message>
+    <message>
+      <source>ⓘ Stored in the LiDAR. Read with Get Parameter.</source>
+      <translation>ⓘ Được lưu trong LiDAR. Đọc bằng Get Parameter.</translation>
+    </message>
+    <message>
+      <source>Last read %1</source>
+      <translation>Đọc lần cuối lúc %1</translation>
+    </message>
+    <message>
+      <source>Not read yet</source>
+      <translation>Chưa đọc</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Máy quét</translation>
+    </message>
+    <message>
+      <source>(Livox AVIA only)</source>
+      <translation>(chỉ Livox AVIA)</translation>
+    </message>
+    <message>
+      <source>Non-rep.</source>
+      <translation>Không lặp</translation>
+    </message>
+    <message>
+      <source>Repetitive</source>
+      <translation>Lặp lại</translation>
+    </message>
+    <message>
+      <source>Not available on %1 (Hesai XT32M2X) — shown disabled. Enabled for Mapper+ OEM.</source>
+      <translation>Không khả dụng trên %1 (Hesai XT32M2X) — được hiển thị ở trạng thái vô hiệu. Khả dụng cho Mapper+ OEM.</translation>
+    </message>
+    <message>
+      <source>Model</source>
+      <translation>Mẫu thiết bị</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>Chosen in Connection — the serial protocol has no model query, so unsupported items are disabled.</source>
+      <translation>Được chọn tại trang Kết nối — giao thức nối tiếp không hỗ trợ truy vấn mẫu thiết bị, vì vậy các mục không được hỗ trợ sẽ bị vô hiệu hóa.</translation>
+    </message>
+    <message>
+      <source>Embedded camera</source>
+      <translation>Camera tích hợp</translation>
+    </message>
+    <message>
+      <source>m</source>
+      <translation>m</translation>
+    </message>
+    <message>
+      <source>Start immediately (−1)</source>
+      <translation>Bắt đầu ngay (−1)</translation>
+    </message>
+    <message>
+      <source>s</source>
+      <translation>giây</translation>
+    </message>
+    <message>
+      <source>Start height is measured from the acquisition start. "Every" unit follows the trigger (s or m).</source>
+      <translation>Độ cao bắt đầu được tính từ lúc bắt đầu thu thập. Đơn vị của “Mỗi” theo chế độ kích hoạt (giây hoặc mét).</translation>
+    </message>
+    <message>
+      <source>Read-only — Set Parameter is not supported by the companion board yet. Values shown are read from the LiDAR.</source>
+      <translation>Chỉ đọc — máy tính đồng hành chưa hỗ trợ Set Parameter. Các giá trị hiển thị được đọc từ LiDAR.</translation>
+    </message>
+    <message>
+      <source>Read-only while acquisition is running — the LiDAR rejects Set Parameter (0x01). Stop acquisition first.</source>
+      <translation>Chỉ đọc khi đang thu thập — LiDAR từ chối Set Parameter (0x01). Hãy dừng thu thập trước.</translation>
+    </message>
+    <message>
+      <source>Set failed: %1</source>
+      <translation>Cài đặt thất bại: %1</translation>
+    </message>
+    <message>
+      <source>Applying…</source>
+      <translation>Đang áp dụng…</translation>
+    </message>
+    <message>
+      <source>1 change</source>
+      <translation>1 thay đổi</translation>
+    </message>
+    <message>
+      <source>%1 changes</source>
+      <translation>%1 thay đổi</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Hủy</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>Áp dụng</translation>
+    </message>
+    <message>
+      <source>Current values (read-back)</source>
+      <translation>Giá trị hiện tại (đọc lại)</translation>
+    </message>
+    <message>
+      <source>On</source>
+      <translation>Bật</translation>
+    </message>
+    <message>
+      <source>Off</source>
+      <translation>Tắt</translation>
+    </message>
+    <message>
+      <source>n/a</source>
+      <translation>Không áp dụng</translation>
+    </message>
+    <message>
+      <source>Non-repetitive</source>
+      <translation>Không lặp lại</translation>
+    </message>
+    <message>
+      <source>Read again</source>
+      <translation>Đọc lại</translation>
+    </message>
+    <message>
+      <source>Last sent: %1</source>
+      <translation>Lần gửi cuối: %1</translation>
+    </message>
+    <message>
+      <source>Last reply: %1</source>
+      <translation>Phản hồi cuối: %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>LidarSetupView</name>
+    <message>
+      <source>Connection</source>
+      <translation>Kết nối</translation>
+    </message>
+    <message>
+      <source>Settings</source>
+      <translation>Cài đặt</translation>
+    </message>
+    <message>
+      <source>Device</source>
+      <translation>Thiết bị</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>Chưa kết nối máy bay</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>Đang chờ phản hồi trạng thái...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>Phản hồi chưa đầy đủ (thiếu %1)</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>LiDAR không phản hồi (ID thành phần %1)</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>Đã lấy trạng thái thành công</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS chưa khóa</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INS đã khóa</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Không có USB</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB đầy</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>Đã kết nối USB</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>Máy quét chưa sẵn sàng</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>Có cờ báo lỗi</translation>
+    </message>
+      <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Máy quét</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>Giờ hệ thống</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Không sử dụng</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Nhiệt độ</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>Lỗi %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>Chưa khóa</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>Đã khóa</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Chưa sẵn sàng</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Sẵn sàng</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>Chưa cài đặt</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Đã cài đặt</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>Không có</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>Đã kết nối</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>đầy</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>còn dung lượng</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>Không có lỗi</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>Quá nhiệt</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>Cảnh báo</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>Bình thường</translation>
+    </message>
+</context>
+  <context>
+    <name>LiDARPanel</name>
+    <message>
+      <source>LiDAR Setup</source>
+      <translation>Cài đặt LiDAR</translation>
+    </message>
+      <message>
+      <source>UNKNOWN</source>
+      <translation>KHÔNG XÁC ĐỊNH</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>ĐANG GHI %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>ĐANG BẮT ĐẦU</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>ĐANG DỪNG</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>CHỜ</translation>
+    </message>
+    <message>
+      <source>✕ Start rejected by LiDAR</source>
+      <translation>✕ LiDAR từ chối bắt đầu</translation>
+    </message>
+    <message>
+      <source>Check LiDAR power / UART cable</source>
+      <translation>Kiểm tra nguồn LiDAR / cáp UART</translation>
+    </message>
+    <message>
+      <source>data stays on USB</source>
+      <translation>dữ liệu vẫn nằm trên USB</translation>
+    </message>
+    <message>
+      <source>Stop recommended</source>
+      <translation>Nên dừng</translation>
+    </message>
+    <message>
+      <source>! Data logging not reported by LiDAR</source>
+      <translation>! LiDAR chưa báo đang ghi dữ liệu</translation>
+    </message>
+    <message>
+      <source>USB full (≤ %1 GB) → critical message, plan to stop</source>
+      <translation>USB đầy (≤ %1 GB) → cảnh báo nghiêm trọng, chuẩn bị dừng</translation>
+    </message>
+    <message>
+      <source>In flight: Stop → slide to confirm (on ground: immediate)</source>
+      <translation>Đang bay: Dừng → trượt để xác nhận (trên mặt đất: dừng ngay)</translation>
+    </message>
+    <message>
+      <source>Started %1</source>
+      <translation>Bắt đầu lúc %1</translation>
+    </message>
+    <message>
+      <source>elapsed time counted by QGC</source>
+      <translation>thời gian do QGC tính</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>KHÔNG PHẢN HỒI</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>ĐÃ TẮT NGUỒN</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>SẴN SÀNG</translation>
+    </message>
+    <message>
+      <source>NOT READY</source>
+      <translation>CHƯA SẴN SÀNG</translation>
+    </message>
+    <message>
+      <source>● REC</source>
+      <translation>● ĐANG GHI</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>MẤT KẾT NỐI</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Không sử dụng</translation>
+    </message>
+    <message>
+      <source>Disabled</source>
+      <translation>Đã tắt</translation>
+    </message>
+    <message>
+      <source>Every %1 m</source>
+      <translation>Mỗi %1 m</translation>
+    </message>
+    <message>
+      <source>Every %1 s</source>
+      <translation>Mỗi %1 giây</translation>
+    </message>
+    <message>
+      <source>No camera set in LiDAR Setup</source>
+      <translation>Chưa chọn camera trong Cài đặt LiDAR</translation>
+    </message>
+    <message>
+      <source>Camera settings not read from LiDAR yet</source>
+      <translation>Chưa đọc cài đặt camera từ LiDAR</translation>
+    </message>
+    <message>
+      <source>Enable in LiDAR Setup › Settings</source>
+      <translation>Bật trong Cài đặt LiDAR › Cài đặt</translation>
+    </message>
+    <message>
+      <source>Distance trigger</source>
+      <translation>Kích hoạt theo khoảng cách</translation>
+    </message>
+    <message>
+      <source>Time trigger</source>
+      <translation>Kích hoạt theo thời gian</translation>
+    </message>
+    <message>
+      <source>start immediately</source>
+      <translation>bắt đầu ngay</translation>
+    </message>
+    <message>
+      <source>start at %1 m</source>
+      <translation>bắt đầu tại %1 m</translation>
+    </message>
+    <message>
+      <source>edit in LiDAR Setup › Settings</source>
+      <translation>chỉnh sửa trong Cài đặt LiDAR › Cài đặt</translation>
+    </message>
+    <message>
+      <source>LiDAR</source>
+      <translation>LiDAR</translation>
+    </message>
+    <message>
+      <source>STATUS</source>
+      <translation>TRẠNG THÁI</translation>
+    </message>
+    <message>
+      <source>PRE-CHECK</source>
+      <translation>KIỂM TRA TRƯỚC</translation>
+    </message>
+    <message>
+      <source>Get Status %1 Hz</source>
+      <translation>Lấy trạng thái %1 Hz</translation>
+    </message>
+    <message>
+      <source>Logging</source>
+      <translation>Ghi dữ liệu</translation>
+    </message>
+    <message>
+      <source>Acquisition</source>
+      <translation>Thu thập dữ liệu</translation>
+    </message>
+    <message>
+      <source>Start (retry)</source>
+      <translation>Bắt đầu (thử lại)</translation>
+    </message>
+    <message>
+      <source>Start</source>
+      <translation>Bắt đầu</translation>
+    </message>
+    <message>
+      <source>Stop (retry)</source>
+      <translation>Dừng (thử lại)</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>Dừng</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Camera</translation>
+    </message>
+    <message>
+      <source>! No status from LiDAR (%1 s)</source>
+      <translation>! Không có trạng thái từ LiDAR (%1 giây)</translation>
+    </message>
+    <message>
+      <source>No status from LiDAR</source>
+      <translation>Không có trạng thái từ LiDAR</translation>
+    </message>
+    <message>
+      <source>! 1 warning</source>
+      <translation>! 1 cảnh báo</translation>
+    </message>
+    <message>
+      <source>! %1 warnings</source>
+      <translation>! %1 cảnh báo</translation>
+    </message>
+    <message>
+      <source>%1 critical</source>
+      <translation>%1 cảnh báo nghiêm trọng</translation>
+    </message>
+    <message>
+      <source>! 1 pre-check not met</source>
+      <translation>! 1 điều kiện kiểm tra chưa đạt</translation>
+    </message>
+    <message>
+      <source>! %1 pre-checks not met</source>
+      <translation>! %1 điều kiện kiểm tra chưa đạt</translation>
+    </message>
+    <message>
+      <source>Internal error</source>
+      <translation>Lỗi nội bộ</translation>
+    </message>
+    <message>
+      <source>✓ No active alarms</source>
+      <translation>✓ Không có cảnh báo đang hoạt động</translation>
+    </message>
+</context>
+  <context>
+    <name>LiDARAcquisition</name>
+    <message>
+      <source>Scanner initializing</source>
+      <translation>Máy quét đang khởi tạo</translation>
+    </message>
+    <message>
+      <source>System time not set</source>
+      <translation>Chưa cài đặt giờ hệ thống</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>Máy quét chưa sẵn sàng</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS chưa khóa</translation>
+    </message>
+    <message>
+      <source>Scanner error</source>
+      <translation>Lỗi máy quét</translation>
+    </message>
+    <message>
+      <source>INS error</source>
+      <translation>Lỗi INS</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB đầy</translation>
+    </message>
+    <message>
+      <source>Camera error</source>
+      <translation>Lỗi camera</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Không có USB</translation>
+    </message>
+    <message>
+      <source>LiDAR: Start rejected</source>
+      <translation>LiDAR: Lệnh bắt đầu bị từ chối</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? Remaining survey lines unknown.</source>
+      <translation>Dừng thu thập dữ liệu LiDAR khi đang bay? Không xác định được số tuyến khảo sát còn lại.</translation>
+    </message>
+    <message>
+      <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
+      <translation>Dừng thu thập dữ liệu LiDAR khi đang bay? Còn %1 trong số %2 tuyến khảo sát.</translation>
+    </message>
+    <message>
+      <source>LiDAR: Data logging not reported %1 s after Start</source>
+      <translation>LiDAR: Chưa báo ghi dữ liệu sau %1 giây kể từ khi bắt đầu</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARAlerts</name>
+    <message>
+      <source>LiDAR not responding — no status for %1 s.</source>
+      <translation>LiDAR không phản hồi — không có trạng thái trong %1 giây.</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown (last known: %1).</source>
+      <translation>Không xác định được trạng thái thu thập (trạng thái cuối: %1).</translation>
+    </message>
+    <message>
+      <source>Acquisition state unknown.</source>
+      <translation>Không xác định được trạng thái thu thập.</translation>
+    </message>
+    <message>
+      <source>USB stick full (≤ %1 GB)</source>
+      <translation>USB đầy (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>USB stick space low (≤ %1 GB)</source>
+      <translation>USB sắp đầy (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>Space low (≤ %1 GB)</source>
+      <translation>Dung lượng thấp (≤ %1 GB)</translation>
+    </message>
+    <message>
+      <source>Data dropped (USB too slow)</source>
+      <translation>Mất dữ liệu (USB quá chậm)</translation>
+    </message>
+    <message>
+      <source>Scanner overheating</source>
+      <translation>Máy quét quá nhiệt</translation>
+    </message>
+    <message>
+      <source>Scanner temperature warning</source>
+      <translation>Cảnh báo nhiệt độ máy quét</translation>
+    </message>
+    <message>
+      <source>Scanner temp. warning</source>
+      <translation>Cảnh báo nhiệt độ máy quét</translation>
+    </message>
+    <message>
+      <source>Computer overheating (≥ %1 °C)</source>
+      <translation>Máy tính quá nhiệt (≥ %1 °C)</translation>
+    </message>
+    <message>
+      <source>Computer ≥ %1 °C</source>
+      <translation>Máy tính ≥ %1 °C</translation>
+    </message>
+    <message>
+      <source>Computer temperature &gt; %1 °C</source>
+      <translation>Nhiệt độ máy tính &gt; %1 °C</translation>
+    </message>
+    <message>
+      <source>Computer &gt; %1 °C</source>
+      <translation>Máy tính &gt; %1 °C</translation>
+    </message>
+    <message>
+      <source>Camera connection error</source>
+      <translation>Lỗi kết nối camera</translation>
+    </message>
+    <message>
+      <source>Camera settings error</source>
+      <translation>Lỗi cài đặt camera</translation>
+    </message>
+    <message>
+      <source>Camera photo error</source>
+      <translation>Lỗi chụp ảnh</translation>
+    </message>
+    <message>
+      <source>LiDAR: %1.</source>
+      <translation>LiDAR: %1.</translation>
+    </message>
+    <message>
+      <source>Recording continues.</source>
+      <translation>Quá trình ghi vẫn tiếp tục.</translation>
+    </message>
+    <message>
+      <source>LiDAR critical: %1.</source>
+      <translation>LiDAR nghiêm trọng: %1.</translation>
+    </message>
+    <message>
+      <source>Stop acquisition recommended.</source>
+      <translation>Nên dừng thu thập dữ liệu.</translation>
+    </message>
+    <message>
+      <source>(last %1)</source>
+      <translation>(lần cuối %1)</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Chưa sẵn sàng</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Sẵn sàng</translation>
+    </message>
+    <message>
+      <source>REC</source>
+      <translation>ĐANG GHI</translation>
+    </message>
+    <message>
+      <source>IDLE</source>
+      <translation>CHỜ</translation>
+    </message>
+    <message>
+      <source>acquisition stopped unexpectedly</source>
+      <translation>quá trình thu thập đã dừng đột ngột</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARIndicator</name>
+    <message>
+      <source>NO LINK</source>
+      <translation>MẤT KẾT NỐI</translation>
+    </message>
+    <message>
+      <source>POWERED OFF</source>
+      <translation>ĐÃ TẮT NGUỒN</translation>
+    </message>
+    <message>
+      <source>CHECK</source>
+      <translation>KIỂM TRA</translation>
+    </message>
+    <message>
+      <source>READY</source>
+      <translation>SẴN SÀNG</translation>
+    </message>
+    <message>
+      <source>REC %1</source>
+      <translation>ĐANG GHI %1</translation>
+    </message>
+    <message>
+      <source>STARTING</source>
+      <translation>ĐANG BẮT ĐẦU</translation>
+    </message>
+    <message>
+      <source>STOPPING</source>
+      <translation>ĐANG DỪNG</translation>
+    </message>
+    <message>
+      <source>NO RESPONSE</source>
+      <translation>KHÔNG PHẢN HỒI</translation>
+    </message>
+    <message>
+      <source>USB LOW</source>
+      <translation>USB SẮP ĐẦY</translation>
+    </message>
+    <message>
+      <source>USB OK</source>
+      <translation>USB BÌNH THƯỜNG</translation>
+    </message>
+    <message>
+      <source>USB FULL</source>
+      <translation>USB ĐẦY</translation>
+    </message>
+    <message>
+      <source>NO USB</source>
+      <translation>KHÔNG CÓ USB</translation>
+    </message>
+    <message>
+      <source>USB --</source>
+      <translation>USB --</translation>
+    </message>
+  </context>
+  <context>
+    <name>LiDARMissionAuto</name>
+    <message>
+      <source>no link</source>
+      <translation>mất kết nối</translation>
+    </message>
+    <message>
+      <source>no response</source>
+      <translation>không phản hồi</translation>
+    </message>
+    <message>
+      <source>powered off</source>
+      <translation>đã tắt nguồn</translation>
+    </message>
+    <message>
+      <source>pre-check not met: %1</source>
+      <translation>chưa đạt kiểm tra trước: %1</translation>
+    </message>
+    <message>
+      <source>not ready</source>
+      <translation>chưa sẵn sàng</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Start skipped at first survey waypoint, %1</source>
+      <translation>LiDAR: Bỏ qua tự động bắt đầu tại điểm khảo sát đầu tiên, %1</translation>
+    </message>
+    <message>
+      <source>Start waiting for ACK</source>
+      <translation>Lệnh bắt đầu đang chờ ACK</translation>
+    </message>
+    <message>
+      <source>Stop waiting for ACK</source>
+      <translation>Lệnh dừng đang chờ ACK</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Stop pending at last survey waypoint, %1</source>
+      <translation>LiDAR: Lệnh tự động dừng đang chờ tại điểm khảo sát cuối, %1</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Start / Stop off for this mission, survey waypoints unknown (open the uploaded plan in Plan view)</source>
+      <translation>LiDAR: Tự động bắt đầu / dừng bị tắt cho nhiệm vụ này vì không xác định được các điểm khảo sát (hãy mở kế hoạch đã tải lên trong màn hình Lập kế hoạch)</translation>
+    </message>
+    <message>
+      <source>LiDAR: Auto Stop not sent after landing, %1. Stop acquisition manually</source>
+      <translation>LiDAR: Chưa gửi lệnh tự động dừng sau khi hạ cánh, %1. Hãy dừng thu thập thủ công</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToAltitudeSlider</name>
+    <message>
+      <source>Altitude</source>
+      <translation>Độ cao</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToProgressPanel</name>
+    <message>
+      <source>GoTo cancelled – flight mode changed to %1</source>
+      <translation>Đã hủy GoTo – chế độ bay đã chuyển sang %1</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1 from the toolbar.</source>
+      <translation>Chế độ bay đã được chuyển sang %1 từ thanh công cụ.</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Return command.</source>
+      <translation>GoTo đã kết thúc bởi lệnh Quay về.</translation>
+    </message>
+    <message>
+      <source>GoTo was ended by the Land command.</source>
+      <translation>GoTo đã kết thúc bởi lệnh Hạ cánh.</translation>
+    </message>
+    <message>
+      <source>The flight mode was changed to %1.</source>
+      <translation>Chế độ bay đã chuyển sang %1.</translation>
+    </message>
+    <message>
+      <source>The vehicle returns to launch.</source>
+      <translation>Máy bay quay về điểm xuất phát.</translation>
+    </message>
+    <message>
+      <source>The vehicle lands.</source>
+      <translation>Máy bay đang hạ cánh.</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position.</source>
+      <translation>Máy bay đang giữ vị trí.</translation>
+    </message>
+    <message>
+      <source>The vehicle flies in %1 mode.</source>
+      <translation>Máy bay đang bay ở chế độ %1.</translation>
+    </message>
+    <message>
+      <source>RTL command sent</source>
+      <translation>Đã gửi lệnh quay về</translation>
+    </message>
+    <message>
+      <source>Sending</source>
+      <translation>Đang gửi</translation>
+    </message>
+    <message>
+      <source>Not accepted</source>
+      <translation>Không được chấp nhận</translation>
+    </message>
+    <message>
+      <source>Landing command sent</source>
+      <translation>Đã gửi lệnh hạ cánh</translation>
+    </message>
+    <message>
+      <source>Control handed over</source>
+      <translation>Đã bàn giao điều khiển</translation>
+    </message>
+    <message>
+      <source>Arrived</source>
+      <translation>Đã đến</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>Tạm dừng</translation>
+    </message>
+    <message>
+      <source>Stopped by Obstacle</source>
+      <translation>Đã dừng do chướng ngại vật</translation>
+    </message>
+    <message>
+      <source>Avoiding</source>
+      <translation>Đang tránh</translation>
+    </message>
+    <message>
+      <source>Moving</source>
+      <translation>Đang di chuyển</translation>
+    </message>
+    <message>
+      <source>Level 1</source>
+      <translation>Cấp 1</translation>
+    </message>
+    <message>
+      <source>Unavailable</source>
+      <translation>Không khả dụng</translation>
+    </message>
+    <message>
+      <source>%1 s ago</source>
+      <translation>%1 giây trước</translation>
+    </message>
+    <message>
+      <source>%1 min ago</source>
+      <translation>%1 phút trước</translation>
+    </message>
+    <message>
+      <source>Sending GoTo command...</source>
+      <translation>Đang gửi lệnh GoTo...</translation>
+    </message>
+    <message>
+      <source>GoTo: arrived at target,
+hovering</source>
+      <translation>GoTo: đã đến điểm đích,
+đang bay treo</translation>
+    </message>
+    <message>
+      <source>GoTo command accepted</source>
+      <translation>Lệnh GoTo đã được chấp nhận</translation>
+    </message>
+    <message>
+      <source>Resend</source>
+      <translation>Gửi lại</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Hủy</translation>
+    </message>
+    <message>
+      <source>GoTo</source>
+      <translation>GoTo</translation>
+    </message>
+    <message>
+      <source>Vehicle unavailable</source>
+      <translation>Máy bay không khả dụng</translation>
+    </message>
+    <message>
+      <source>PROGRESS</source>
+      <translation>TIẾN TRÌNH</translation>
+    </message>
+    <message>
+      <source>Remaining</source>
+      <translation>Còn lại</translation>
+    </message>
+    <message>
+      <source>ETA</source>
+      <translation>Thời gian dự kiến</translation>
+    </message>
+    <message>
+      <source>Ground speed</source>
+      <translation>Tốc độ so với mặt đất</translation>
+    </message>
+    <message>
+      <source>Altitude (%1)</source>
+      <translation>Độ cao (%1)</translation>
+    </message>
+    <message>
+      <source>TARGET</source>
+      <translation>ĐIỂM ĐÍCH</translation>
+    </message>
+    <message>
+      <source>Obstacle response</source>
+      <translation>Phản ứng với chướng ngại vật</translation>
+    </message>
+    <message>
+      <source>Arrival confirmed. The vehicle is hovering at the target.</source>
+      <translation>Đã xác nhận đến đích. Máy bay đang bay treo tại điểm đích.</translation>
+    </message>
+    <message>
+      <source>Paused. Use Continue GoTo to resume from the current position.</source>
+      <translation>Đã tạm dừng. Dùng Tiếp tục GoTo để tiếp tục từ vị trí hiện tại.</translation>
+    </message>
+    <message>
+      <source>Tap the map to change the target (confirm again).</source>
+      <translation>Chạm bản đồ để đổi điểm đích (cần xác nhận lại).</translation>
+    </message>
+    <message>
+      <source>ARRIVED</source>
+      <translation>ĐÃ ĐẾN</translation>
+    </message>
+    <message>
+      <source>RESULT</source>
+      <translation>KẾT QUẢ</translation>
+    </message>
+    <message>
+      <source>Trip</source>
+      <translation>Quãng đường</translation>
+    </message>
+    <message>
+      <source>Obstacle events</source>
+      <translation>Sự kiện chướng ngại vật</translation>
+    </message>
+    <message>
+      <source>%1 (avoided)</source>
+      <translation>%1 (đã tránh)</translation>
+    </message>
+    <message>
+      <source>None</source>
+      <translation>Không có</translation>
+    </message>
+    <message>
+      <source>The vehicle holds position. Tap the map to choose the next target.</source>
+      <translation>Máy bay đang giữ vị trí. Chạm bản đồ để chọn điểm đích tiếp theo.</translation>
+    </message>
+    <message>
+      <source>Return</source>
+      <translation>Quay về</translation>
+    </message>
+    <message>
+      <source>Land</source>
+      <translation>Hạ cánh</translation>
+    </message>
+    <message>
+      <source>CANCELLED</source>
+      <translation>ĐÃ HỦY</translation>
+    </message>
+    <message>
+      <source>GoTo cancelled</source>
+      <translation>Đã hủy GoTo</translation>
+    </message>
+    <message>
+      <source>Flown</source>
+      <translation>Đã bay</translation>
+    </message>
+    <message>
+      <source>Not reached</source>
+      <translation>Chưa đến</translation>
+    </message>
+    <message>
+      <source>This panel closes automatically after 5 s.</source>
+      <translation>Bảng này tự đóng sau 5 giây.</translation>
+    </message>
+    <message>
+      <source>NO LINK</source>
+      <translation>MẤT KẾT NỐI</translation>
+    </message>
+    <message>
+      <source>Last known mode: %1</source>
+      <translation>Chế độ cuối cùng: %1</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>Không xác định</translation>
+    </message>
+    <message>
+      <source>Communication lost</source>
+      <translation>Mất liên lạc</translation>
+    </message>
+    <message>
+      <source>The flight controller will apply its configured data-link-loss failsafe. GoTo commands are unavailable until the link is restored.</source>
+      <translation>Bộ điều khiển bay sẽ áp dụng chế độ an toàn khi mất kết nối đã cấu hình. Không thể gửi lệnh GoTo cho đến khi kết nối được khôi phục.</translation>
+    </message>
+    <message>
+      <source>LAST RECEIVED · %1</source>
+      <translation>NHẬN LẦN CUỐI · %1</translation>
+    </message>
+    <message>
+      <source>Values update again when the link is restored.</source>
+      <translation>Các giá trị sẽ cập nhật lại khi kết nối được khôi phục.</translation>
+    </message>
+  </context>
+  <context>
+    <name>GoToTargetEditor</name>
+    <message>
+      <source>Latitude must be between -90 and 90.</source>
+      <translation>Vĩ độ phải nằm trong khoảng -90 đến 90.</translation>
+    </message>
+    <message>
+      <source>Longitude must be between -180 and 180.</source>
+      <translation>Kinh độ phải nằm trong khoảng -180 đến 180.</translation>
+    </message>
+    <message>
+      <source>Enter a valid target altitude.</source>
+      <translation>Nhập độ cao điểm đích hợp lệ.</translation>
+    </message>
+    <message>
+      <source>Current altitude is unavailable.</source>
+      <translation>Không có độ cao hiện tại.</translation>
+    </message>
+    <message>
+      <source>Altitude must be between %1 and %2 %3 - %4.</source>
+      <translation>Độ cao phải nằm trong khoảng %1 đến %2 %3 - %4.</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance (%1 %2).</source>
+      <translation>Điểm đích vượt quá khoảng cách GoTo tối đa (%1 %2).</translation>
+    </message>
+    <message>
+      <source>Go to coordinates</source>
+      <translation>Đi tới tọa độ</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Hủy</translation>
+    </message>
+    <message>
+      <source>Go</source>
+      <translation>Đi</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>Vĩ độ</translation>
+    </message>
+    <message>
+      <source>-90 to 90</source>
+      <translation>-90 đến 90</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>Kinh độ</translation>
+    </message>
+    <message>
+      <source>-180 to 180</source>
+      <translation>-180 đến 180</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>Độ cao</translation>
+    </message>
+    <message>
+      <source>Altitude reference</source>
+      <translation>Mốc độ cao</translation>
+    </message>
+    <message>
+      <source>%1 (Application Settings)</source>
+      <translation>%1 (Cài đặt ứng dụng)</translation>
+    </message>
+    <message>
+      <source>Decimal degrees (WGS84). The altitude reference follows the GCS setting and cannot be changed here.</source>
+      <translation>Tọa độ độ thập phân (WGS84). Mốc độ cao theo cài đặt trạm điều khiển và không thể thay đổi tại đây.</translation>
+    </message>
+    <message>
+      <source>Tip: the same values are prefilled when the dialog is opened from a map tap.</source>
+      <translation>Gợi ý: các giá trị tương tự được điền sẵn khi mở hộp thoại bằng cách chạm bản đồ.</translation>
     </message>
   </context>
 </TS>

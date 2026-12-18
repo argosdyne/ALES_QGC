@@ -401,19 +401,24 @@ Rectangle {
                             text:               qsTr("Manual Start/Stop:")
                             anchors.verticalCenter: parent.verticalCenter
                         }
-                        QGCButton {
-                            text:               qsTr("Start Logging")
-                            width:              (_valueWidth * 0.5) - (ScreenTools.defaultFontPixelWidth * 0.5)
-                            enabled:            !QGroundControl.mavlinkLogManager.logRunning && !QGroundControl.mavlinkLogManager.logCommandPending && QGroundControl.mavlinkLogManager.canStartLog && !_disableDataPersistence
-                            onClicked:          QGroundControl.mavlinkLogManager.startLogging()
-                            anchors.verticalCenter: parent.verticalCenter
-                        }
-                        QGCButton {
-                            text:               qsTr("Stop Logging")
-                            width:              (_valueWidth * 0.5) - (ScreenTools.defaultFontPixelWidth * 0.5)
-                            enabled:            QGroundControl.mavlinkLogManager.logRunning && !QGroundControl.mavlinkLogManager.logCommandPending && !_disableDataPersistence
-                            onClicked:          QGroundControl.mavlinkLogManager.stopLogging()
-                            anchors.verticalCenter: parent.verticalCenter
+                        Flow {
+                            width:              Math.max(_valueWidth, startLogButton.implicitWidth, stopLogButton.implicitWidth)
+                            spacing:            ScreenTools.defaultFontPixelWidth
+
+                            QGCButton {
+                                id:                 startLogButton
+                                text:               qsTr("Start Logging")
+                                width:              Math.max((_valueWidth - parent.spacing) / 2, implicitWidth)
+                                enabled:            !QGroundControl.mavlinkLogManager.logRunning && !QGroundControl.mavlinkLogManager.logCommandPending && QGroundControl.mavlinkLogManager.canStartLog && !_disableDataPersistence
+                                onClicked:          QGroundControl.mavlinkLogManager.startLogging()
+                            }
+                            QGCButton {
+                                id:                 stopLogButton
+                                text:               qsTr("Stop Logging")
+                                width:              Math.max((_valueWidth - parent.spacing) / 2, implicitWidth)
+                                enabled:            QGroundControl.mavlinkLogManager.logRunning && !QGroundControl.mavlinkLogManager.logCommandPending && !_disableDataPersistence
+                                onClicked:          QGroundControl.mavlinkLogManager.stopLogging()
+                            }
                         }
                     }
                     //-----------------------------------------------------------------

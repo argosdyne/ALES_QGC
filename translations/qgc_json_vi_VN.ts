@@ -1950,6 +1950,24 @@
       <source>Disable,NTRIP,SerialPort</source>
       <translation>Tắt,NTRIP,Cổng nối tiếp</translation>
     </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[ysLink].enumStrings, </extracomment>
+      <location filename="../custom/src/Custom.SettingsGroup.json"/>
+      <source>Companion - UART 115200</source>
+      <translation>Máy tính đồng hành - UART 115200</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[ysCamera].enumStrings, </extracomment>
+      <location filename="../custom/src/Custom.SettingsGroup.json"/>
+      <source>None,RGB 8 MP (embedded)</source>
+      <translation>Không có,RGB 8 MP (tích hợp)</translation>
+    </message>
+    <message>
+      <extracomment>.QGC.MetaData.Facts[ysMissionStartStop].enumStrings, </extracomment>
+      <location filename="../custom/src/Custom.SettingsGroup.json"/>
+      <source>Manual only,Auto</source>
+      <translation>Chỉ thủ công,Tự động</translation>
+    </message>
   </context>
   <context>
     <name>Codev.SettingsGroup.json</name>

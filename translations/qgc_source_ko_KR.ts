@@ -7199,6 +7199,30 @@ Click Ok to start the auto-tuning process.
     <message><source>GoTo command was rejected by the vehicle.</source><translation>기체가 GoTo 명령을 거부했습니다.</translation></message>
     <message><source>New target</source><translation>새 목표</translation></message>
     <message><source>Current target</source><translation>현재 목표</translation></message>
+    <message>
+      <source>Go to location: -- · ETA --</source>
+      <translation>위치로 이동: -- · 예상 도착 --</translation>
+    </message>
+    <message>
+      <source>Go to location: %1 · ETA %2</source>
+      <translation>위치로 이동: %1 · 예상 도착 %2</translation>
+    </message>
+    <message>
+      <source>Altitude must be between</source>
+      <translation>고도의 허용 범위:</translation>
+    </message>
+    <message>
+      <source>Target exceeds the maximum GoTo distance</source>
+      <translation>목표가 최대 GoTo 거리를 초과합니다</translation>
+    </message>
+    <message>
+      <source>GoTo arrived at target, hovering</source>
+      <translation>GoTo 목표 도착, 제자리 비행 중</translation>
+    </message>
+    <message>
+      <source>Go to coordinates…</source>
+      <translation>좌표로 이동…</translation>
+    </message>
 </context>
   <context>
     <name>FlyViewMissionCompleteDialog</name>
@@ -9039,7 +9063,13 @@ Click Ok to start the auto-tuning process.
       <source>Stop LiDAR</source>
       <translation>LiDAR 중지</translation>
     </message>
-  </context>
+      <message>
+      <source>GoTo %1, %2
+Altitude: %3 - %4</source>
+      <translation>GoTo %1, %2
+고도: %3 - %4</translation>
+    </message>
+</context>
   <context>
     <name>GuidedAltitudeSlider</name>
     <message>
