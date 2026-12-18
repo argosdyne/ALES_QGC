@@ -680,7 +680,10 @@ Rectangle {
                         SText { anchors.verticalCenter: parent.verticalCenter; size: 30; medium: true
                                 text: conn.srcChoice === 1 ? qsTr("RTK correction · Serial port") : qsTr("RTK correction · NTRIP") }
                         Rectangle {
-                            readonly property int _lock: vs.gpsLock
+                            // drone GPS fix counts only while our correction is on (NTRIP wanted / logged in, or the
+                            // serial source): with correction off a fix from elsewhere read as "NTRIP works" (bug #41570)
+                            readonly property bool _corrOn: conn.want || conn._loggedIn || conn._loggingIn || !!conn._ser
+                            readonly property int _lock: _corrOn ? vs.gpsLock : 0
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             height: SimpleTheme.px(48); radius: SimpleTheme.px(12)
                             width: rtkPill.implicitWidth + SimpleTheme.px(28)
