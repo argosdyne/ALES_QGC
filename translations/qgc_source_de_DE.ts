@@ -10156,7 +10156,7 @@ Click Ok to start the auto-tuning process.
 
     <message>
       <source>Station Setup</source>
-      <translation>Stations-Setup</translation>
+      <translation>Stationseinstellungen</translation>
     </message>
 
     <message>
@@ -29540,7 +29540,7 @@ Confirm change?</source>
     </message>
     <message>
       <source>Station Setup  &gt;</source>
-      <translation>Stations-Setup  &gt;</translation>
+      <translation>Stationseinstellungen  &gt;</translation>
     </message>
     <message>
       <source>Station link lost</source>
@@ -30194,7 +30194,7 @@ Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation
     </message>
     <message>
       <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
-      <translation>LiDAR-Erfassung im Flug stoppen? %1 von %2 Umfragezeilen verbleiben.</translation>
+      <translation>LiDAR-Erfassung im Flug stoppen? %1 von %2 Vermessungslinien verbleiben.</translation>
     </message>
     <message>
       <source>LiDAR: Data logging not reported %1 s after Start</source>
@@ -30213,7 +30213,7 @@ Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation
     </message>
     <message>
       <source>Acquisition state unknown.</source>
-      <translation>Erwerbsstatus unbekannt.</translation>
+      <translation>Erfassungsstatus unbekannt.</translation>
     </message>
     <message>
       <source>USB stick full (≤ %1 GB)</source>
@@ -30309,7 +30309,7 @@ Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation
     </message>
     <message>
       <source>acquisition stopped unexpectedly</source>
-      <translation>Die Übernahme wurde unerwartet gestoppt</translation>
+      <translation>Die Datenerfassung wurde unerwartet gestoppt</translation>
     </message>
   </context>
   <context>
@@ -30566,7 +30566,7 @@ Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation
     </message>
     <message>
       <source>Acquisition</source>
-      <translation>Erwerb</translation>
+      <translation>Datenerfassung</translation>
     </message>
     <message>
       <source>Start (retry)</source>
@@ -30936,7 +30936,7 @@ Nur für das an diese Station angeschlossene Fluggerät aktivieren.</translation
     </message>
     <message>
       <source>Acquisition</source>
-      <translation>Erwerb</translation>
+      <translation>Datenerfassung</translation>
     </message>
     <message>
       <source>Data logging</source>
@@ -31551,6 +31551,145 @@ AUS: Nach der Landung wird der Antrieb deaktiviert und die Mission beendet.</tra
     <message>
       <source>PreArm: Compass not calibrated</source>
       <translation>Vor dem Start: Kompass nicht kalibriert</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>Kein Fahrzeug verbunden</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>Warte auf Statusantwort...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>Unvollständige Antwort (%1 fehlt)</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>Keine Antwort vom LiDAR (Komponenten-ID %1)</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>Status erfolgreich abgefragt</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS nicht eingerastet</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INS eingerastet</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>Kein USB</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB voll</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>USB vorhanden</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>Scanner nicht bereit</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>Fehlerflags gesetzt</translation>
+    </message>
+    <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>Scanner</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>Systemzeit</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USB-Stick</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>Kamera</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>Nicht verwendet</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>Temperatur</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>Fehler %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>Nicht eingerastet</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>Eingerastet</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>Nicht bereit</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>Bereit</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>Nicht gesetzt</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>Gesetzt</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>Nicht vorhanden</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>Vorhanden</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>voll</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>Speicherplatz OK</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>Kein Fehler</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>Überhitzung</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>Warnung</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>OK</translation>
     </message>
   </context>
 </TS>

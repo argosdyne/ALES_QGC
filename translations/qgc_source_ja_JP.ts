@@ -20171,7 +20171,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Stop LiDAR acquisition in flight? %1 of %2 survey lines remaining.</source>
-      <translation>飛行中のLiDAR取得を停止しますか? %2 個のアンケート ライン中 %1 個が残っています。</translation>
+      <translation>飛行中にLiDARのデータ取得を停止しますか？測線は%2本中%1本残っています。</translation>
     </message>
     <message>
       <source>LiDAR: Data logging not reported %1 s after Start</source>
@@ -20190,7 +20190,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Acquisition state unknown.</source>
-      <translation>入手状況は不明。</translation>
+      <translation>データ取得の状態は不明です。</translation>
     </message>
     <message>
       <source>USB stick full (≤ %1 GB)</source>
@@ -20543,7 +20543,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Acquisition</source>
-      <translation>買収</translation>
+      <translation>データ取得</translation>
     </message>
     <message>
       <source>Start (retry)</source>
@@ -20913,7 +20913,7 @@ Only enable for the vehicle tethered to this station.</source>
     </message>
     <message>
       <source>Acquisition</source>
-      <translation>買収</translation>
+      <translation>データ取得</translation>
     </message>
     <message>
       <source>Data logging</source>
@@ -21852,6 +21852,145 @@ OFF: After landing, the vehicle disarms and the mission stops.</source>
     <message>
       <source>Altitude Hold</source>
       <translation>高度維持</translation>
+    </message>
+  </context>
+  <context>
+    <name>YSManager</name>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>機体が接続されていません</translation>
+    </message>
+    <message>
+      <source>Waiting for Get Status reply...</source>
+      <translation>ステータス応答を待っています...</translation>
+    </message>
+    <message>
+      <source>Partial reply (%1 missing)</source>
+      <translation>一部のみ応答（%1 が不足）</translation>
+    </message>
+    <message>
+      <source>No reply from LiDAR (compid %1)</source>
+      <translation>LiDARから応答がありません（コンポーネントID %1）</translation>
+    </message>
+    <message>
+      <source>Get Status OK</source>
+      <translation>ステータス取得成功</translation>
+    </message>
+    <message>
+      <source>INS not locked</source>
+      <translation>INS未ロック</translation>
+    </message>
+    <message>
+      <source>INS locked</source>
+      <translation>INSロック済み</translation>
+    </message>
+    <message>
+      <source>No USB</source>
+      <translation>USBなし</translation>
+    </message>
+    <message>
+      <source>USB full</source>
+      <translation>USB容量不足</translation>
+    </message>
+    <message>
+      <source>USB present</source>
+      <translation>USB接続済み</translation>
+    </message>
+    <message>
+      <source>Scanner not ready</source>
+      <translation>スキャナー準備未完了</translation>
+    </message>
+    <message>
+      <source>Error flags set</source>
+      <translation>エラーフラグあり</translation>
+    </message>
+    <message>
+      <source>INS / GNSS</source>
+      <translation>INS / GNSS</translation>
+    </message>
+    <message>
+      <source>Scanner</source>
+      <translation>スキャナー</translation>
+    </message>
+    <message>
+      <source>System time</source>
+      <translation>システム時刻</translation>
+    </message>
+    <message>
+      <source>USB stick</source>
+      <translation>USBメモリー</translation>
+    </message>
+    <message>
+      <source>Camera</source>
+      <translation>カメラ</translation>
+    </message>
+    <message>
+      <source>Not used</source>
+      <translation>未使用</translation>
+    </message>
+    <message>
+      <source>Temperature</source>
+      <translation>温度</translation>
+    </message>
+    <message>
+      <source>Error %1</source>
+      <translation>エラー %1</translation>
+    </message>
+    <message>
+      <source>Not locked</source>
+      <translation>未ロック</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>ロック済み</translation>
+    </message>
+    <message>
+      <source>Not ready</source>
+      <translation>準備未完了</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>準備完了</translation>
+    </message>
+    <message>
+      <source>Not set</source>
+      <translation>未設定</translation>
+    </message>
+    <message>
+      <source>Set</source>
+      <translation>設定済み</translation>
+    </message>
+    <message>
+      <source>Not present</source>
+      <translation>未接続</translation>
+    </message>
+    <message>
+      <source>Present</source>
+      <translation>接続済み</translation>
+    </message>
+    <message>
+      <source>full</source>
+      <translation>容量不足</translation>
+    </message>
+    <message>
+      <source>space OK</source>
+      <translation>空き容量正常</translation>
+    </message>
+    <message>
+      <source>No error</source>
+      <translation>エラーなし</translation>
+    </message>
+    <message>
+      <source>Overheating</source>
+      <translation>過熱</translation>
+    </message>
+    <message>
+      <source>Warning</source>
+      <translation>警告</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>正常</translation>
     </message>
   </context>
 </TS>
