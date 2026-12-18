@@ -1073,7 +1073,7 @@ const QVariantList& FirmwarePlugin::cameraList(const Vehicle*)
         // Simple UI default photo camera for area / corridor / structure mapping (user 2026-12-18).
         metaData = new CameraMetaData(
             "Share 6100X 40mm",
-            tr("Share"),
+            "Share",                // brand: not translated (the Simple UI matches it)
             tr("6100X 40mm"),
             35.92,              // sensorWidth  (9552 x 3.76 um)
             23.94,              // sensorHeight (6368 x 3.76 um)
@@ -1089,7 +1089,7 @@ const QVariantList& FirmwarePlugin::cameraList(const Vehicle*)
 
         metaData = new CameraMetaData(
             "Share 6100X 56mm",     // catalogue option lens
-            tr("Share"),
+            "Share",                // brand: not translated (the Simple UI matches it)
             tr("6100X 56mm"),
             35.92, 23.94, 9552, 6368,
             56,                 // focalLength
