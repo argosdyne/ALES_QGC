@@ -278,14 +278,14 @@ ApplicationWindow {
     }
 
     function showSettingsTool() {
-        showTool(qsTr("Application Settings"), "AppSettings.qml", "/res/QGCLogoWhite")
+        showTool(qsTr("Application Settings"), "AppSettings.qml", "/res/QGCLogoFull")
     }
 
     function showStationSetupTool() {
         showTool(qsTr("Station Setup"), "ElistairStationSettings.qml", "/res/SafeTStation.svg")
     }
     function showLidarSetupTool() {
-        showTool(qsTr("LiDAR Setup"), "LidarSetupView.qml", "/res/QGCLogoWhite")
+        showTool(qsTr("LiDAR Setup"), "LidarSetupView.qml", "/res/QGCLogoFull")
     }
 
     function showAboutTool() {
@@ -823,7 +823,8 @@ ApplicationWindow {
                     height:                 ScreenTools.defaultFontPixelHeight * 2
                     fillMode:               Image.PreserveAspectFit
                     mipmap:                 true
-                    color:                  qgcPal.text
+                    // The app icon is shown in its own colors; other tool icons follow the text color
+                    color:                  toolIcon.source.toString().indexOf("QGCLogoFull") >= 0 ? "transparent" : qgcPal.text
                 }
 
                 QGCLabel {
