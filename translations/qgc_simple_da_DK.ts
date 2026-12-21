@@ -10740,4 +10740,103 @@
         <translation>Model</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Kalibrér kompas</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Ca. 1 minut. Gør det udendørs, væk fra biler, metal og elledninger.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Gå væk fra metal</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Hold dronen mindst 2 m fra biler og bygninger</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Drej dronen langsomt</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>Drej den i alle retninger — næsen ned, på siden, på hovedet — indtil ringen er fuld</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Genstart dronen</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Sluk og tænd, når appen siger Færdig</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Sluk først motorerne.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Venter på dronen…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Tryk på Start, når du er klar.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Intet svar fra dronen i 45 s.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Bliv ved med at dreje…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Kalibrering færdig. Genstart dronen for at bruge den.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Kalibrering annulleret. Intet blev ændret.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>Dronen svarede ikke. Genstart dronen, før du kalibrerer igen.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>Kalibrering mislykkedes. Prøv igen væk fra metal og vind.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Andre kalibreringer (accelerometer, radio, ESC) findes under Avanceret › Droneopsætning.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Stop med at vente</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annullér</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Prøv igen</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Luk</translation>
+    </message>
+</context>
 </TS>

@@ -12,6 +12,7 @@ SPanel {
     id: sheet
     property var vs
     signal takeoffRequested()
+    signal compassCalRequested()        // S20: the compass Fix opens the calibration guide (bug #41523)
 
     width:  SimpleTheme.px(640)
     // grows with wrapped item details; SPanel body margins: top 130, bottom 24. Kept above the video PiP: longer lists
@@ -25,6 +26,8 @@ SPanel {
     // ST-07 (payload test 2026-11-20 #54): the FC PreArm text in plain words, under the item it is about (GPS texts under
     // GPS, not under Sensors). Unknown texts are shown without the "PreArm: " prefix.
     readonly property string _pa: vs.vehicle && vs.vehicle.prearmError ? String(vs.vehicle.prearmError).replace(/^PreArm:\s*/, "") : ""
+    // the drone's PreArm text is about the compass: Fix opens S20 instead of Vehicle setup
+    readonly property bool   _paCompass: /Compass|mag field|magnet|mag.*calib/i.test(_pa)
     readonly property bool   _paGps: /GPS|GNSS|HDOP|Need Position|position estimate|waiting for home|EKF.*(origin|position)/i.test(_pa)
     function plainPrearm(t) {
         if (/Bad fix|GPS.*(no fix|not fixed)|waiting for 3D fix/i.test(t)) return qsTr("GPS has no good position yet. Wait in the open, away from buildings.")
@@ -52,7 +55,7 @@ SPanel {
         { ok: isNaN(vs.batteryPct) || vs.batteryPct > 30, warn: isNaN(vs.batteryPct) || vs.batteryPct <= 50 || vs.batteryMinutes < 1, title: qsTr("Battery"),
           detail: vs.batteryCheckText() },
         { ok: vs.sensorsOk || _paGps, warn: false, title: qsTr("Sensors (compass, IMU)"),
-          detail: vs.sensorsOk || _paGps ? qsTr("All sensors healthy") : (_pa !== "" ? plainPrearm(_pa) : qsTr("A sensor needs attention")), fix: !vs.sensorsOk && !_paGps },
+          detail: vs.sensorsOk || _paGps ? qsTr("All sensors healthy") : (_pa !== "" ? plainPrearm(_pa) : qsTr("A sensor needs attention")), fix: !vs.sensorsOk && !_paGps, compass: _paCompass },
         { ok: vs.homeSet, warn: false, title: qsTr("Home point"), detail: vs.homeSet ? qsTr("Set at the take-off position") : qsTr("Set automatically once GPS is good") },
         { ok: !vs.ridAvailable || vs.ridGood, warn: !vs.ridAvailable, title: qsTr("Remote ID"),
           detail: !vs.ridAvailable ? qsTr("Not enabled on this tablet") : vs.ridGood ? qsTr("Broadcasting")
@@ -108,7 +111,7 @@ SPanel {
                     designHeight: 64; textSize: 24
                     kind: "danger"
                     text: qsTr("Fix")
-                    onClicked: simpleRoot.requestAdvanced("setup")
+                    onClicked: modelData.compass ? sheet.compassCalRequested() : simpleRoot.requestAdvanced("setup")
                 }
             }
         }

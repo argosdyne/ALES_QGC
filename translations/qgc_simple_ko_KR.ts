@@ -10729,4 +10729,103 @@
         <translation>모델</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>컴퍼스 캘리브레이션</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>약 1분 걸립니다. 실외에서 자동차, 금속, 전선과 떨어진 곳에서 하세요.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>금속에서 떨어지세요</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>드론을 자동차와 건물에서 2 m 이상 떨어뜨려 드세요</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>드론을 천천히 돌리세요</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>링이 다 찰 때까지 모든 방향으로 돌리세요 — 기수를 아래로, 옆으로, 거꾸로</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>드론 다시 시작</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>앱에 완료가 표시되면 전원을 껐다 켜세요</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>먼저 모터를 끄세요.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>드론을 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>준비되면 시작을 누르세요.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>45초 동안 드론의 응답이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>계속 돌리세요…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>보정 완료. 적용하려면 드론을 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>보정을 취소했습니다. 바뀐 것은 없습니다.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>드론이 응답하지 않았습니다. 다시 보정하기 전에 드론을 재시작하세요.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>보정 실패. 금속과 바람을 피해 다시 하세요.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>다른 캘리브레이션(가속도계, 조종기, ESC)은 고급 › 기체 설정에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>기다리기 중지</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>시작</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>다시 시도</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+</context>
 </TS>

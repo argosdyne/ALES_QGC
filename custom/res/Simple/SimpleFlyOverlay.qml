@@ -1213,7 +1213,10 @@ Item {
         vs: fly.vs
         onCloseRequested: fly.closeSheet()
         onTakeoffRequested: fly.openSheet("takeoff")
+        onCompassCalRequested: { fly.closeSheet(); compassCal.open() }
     }
+    // S20 compass calibration (centred modal over the fly screen, bug #41523)
+    SimpleCompassCal { id: compassCal }
     SimpleTakeoffSheet {
         visible: fly.sheet === "takeoff"
         fenceCeilingM: fly.vs.fenceCeilingM

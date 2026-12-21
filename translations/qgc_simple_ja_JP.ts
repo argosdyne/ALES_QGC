@@ -10729,4 +10729,103 @@
         <translation>モデル</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>コンパスのキャリブレーション</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>約 1 分。屋外で、車・金属・電線から離れて行ってください。</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>金属から離れてください</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>機体を車や建物から 2 m 以上離して持つ</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>機体をゆっくり回転させてください</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>リングが埋まるまで、機首を下に、横向き、逆さまなどあらゆる方向に回してください</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>機体を再起動</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>アプリに「完了」と表示されたら電源を入れ直してください</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>先にモーターを停止してください。</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>機体を待っています…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>準備ができたら開始を押してください。</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>45 秒間、機体から応答がありません。</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>回転を続けてください…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>キャリブレーション完了。反映するには機体を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>キャリブレーションをキャンセルしました。何も変更されていません。</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>ドローンが応答しませんでした。再度キャリブレーションする前にドローンを再起動してください。</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>キャリブレーション失敗。金属や風を避けて再試行してください。</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>その他のキャリブレーション（加速度計、無線、ESC）は 詳細 › 機体設定 にあります。</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>待機を中止</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>開始</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+</context>
 </TS>

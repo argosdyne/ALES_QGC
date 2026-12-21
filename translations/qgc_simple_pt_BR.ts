@@ -10740,4 +10740,103 @@
         <translation>Modelo</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Calibrar bússola</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Cerca de 1 minuto. Faça ao ar livre, longe de carros, metal e linhas de energia.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Afaste-se de metais</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Segure o drone a pelo menos 2 m de carros e prédios</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Gire o drone devagar</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>Gire em todas as direções — nariz para baixo, de lado, de cabeça para baixo — até o anel completar</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Reiniciar o drone</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Desligue e ligue quando o app indicar Concluído</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Desligue os motores primeiro.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Aguardando o drone…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Toque em Iniciar quando estiver pronto.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Sem resposta do drone há 45 s.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Continue girando…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Calibração concluída. Reinicie o drone para usá-la.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Calibração cancelada. Nada foi alterado.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>O drone não respondeu. Reinicie o drone antes de calibrar novamente.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>A calibração falhou. Tente de novo longe de metal e do vento.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Outras calibrações (acelerômetro, rádio, ESC) ficam em Avançado › Configuração do veículo.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Parar de esperar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Tentar novamente</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Salvando no drone…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
 </TS>

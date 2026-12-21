@@ -10729,4 +10729,103 @@
         <translation>Kiểu</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Hiệu chỉnh la bàn</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Khoảng 1 phút. Thực hiện ngoài trời, tránh xa ô tô, kim loại và đường dây điện.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Tránh xa kim loại</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Cầm drone cách ô tô và tòa nhà ít nhất 2 m</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Xoay drone thật chậm</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>Xoay theo mọi hướng — mũi xuống, nằm nghiêng, lộn ngược — đến khi vòng tròn đầy</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Khởi động lại drone</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Tắt rồi bật nguồn khi ứng dụng báo Xong</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Hãy tắt động cơ trước.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Đang chờ drone…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Nhấn Bắt đầu khi bạn sẵn sàng.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Drone không phản hồi trong 45 giây.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Tiếp tục xoay…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Hiệu chỉnh xong. Khởi động lại drone để áp dụng.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Đã hủy hiệu chỉnh. Không có gì thay đổi.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>Drone không phản hồi. Hãy khởi động lại drone trước khi hiệu chuẩn lại.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>Hiệu chỉnh thất bại. Thử lại ở nơi xa kim loại và gió.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Các hiệu chỉnh khác (gia tốc kế, radio, ESC) nằm trong Nâng cao › Thiết lập drone.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Ngừng chờ</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Bắt đầu</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+</context>
 </TS>

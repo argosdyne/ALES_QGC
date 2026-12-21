@@ -10740,4 +10740,103 @@
         <translation>Modell</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Kompass kalibrieren</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Ca. 1 Minute. Im Freien durchführen, fern von Autos, Metall und Stromleitungen.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Von Metall entfernen</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Drohne mindestens 2 m von Autos und Gebäuden halten</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Drohne langsam drehen</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>In jede Richtung drehen — Nase nach unten, auf der Seite, kopfüber — bis der Ring voll ist</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Drohne neu starten</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Aus- und wieder einschalten, wenn die App Fertig meldet</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Zuerst die Motoren ausschalten.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Warte auf die Drohne…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Tippen Sie auf Start, wenn Sie bereit sind.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Seit 45 s keine Antwort von der Drohne.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Weiter drehen…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Kalibrierung fertig. Drohne neu starten, um sie zu verwenden.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Kalibrierung abgebrochen. Es wurde nichts geändert.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>Die Drohne hat nicht geantwortet. Starten Sie die Drohne neu, bevor Sie erneut kalibrieren.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>Kalibrierung fehlgeschlagen. Abseits von Metall und Wind erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Weitere Kalibrierungen (Beschleunigungssensor, Funk, ESC) unter Erweitert › Drohnen-Einrichtung.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Nicht mehr warten</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Erneut versuchen</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Wird auf der Drohne gespeichert…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+</context>
 </TS>

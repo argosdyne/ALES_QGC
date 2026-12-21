@@ -10729,4 +10729,103 @@
         <translation>型號</translation>
     </message>
 </context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>指南針校準</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>約需 1 分鐘。請在戶外、遠離汽車、金屬和電線的地方進行。</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>遠離金屬</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>讓無人機與汽車和建築物保持 2 m 以上距離</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>緩慢轉動無人機</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>朝各個方向轉動（機頭朝下、側放、倒置），直到圓環填滿</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>重新啟動無人機</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>App 顯示完成後，關閉再開啟電源</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>請先關閉馬達。</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>正在等待無人機…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>準備好後請按開始。</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>無人機已 45 秒沒有回應。</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>請繼續轉動…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>校正完成。請重新啟動無人機以套用。</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>已取消校正。未做任何變更。</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>無人機沒有回應。請先重新啟動無人機，再重新校準。</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>校正失敗。請遠離金屬並避開風再試一次。</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>其他校準（加速度計、遙控器、ESC）位於 進階 › 無人機設定。</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>停止等待</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>開始</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>再試一次</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+</context>
 </TS>

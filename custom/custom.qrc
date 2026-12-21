@@ -196,6 +196,7 @@
         <file alias="SimpleLinkSecurity.qml">res/Simple/SimpleLinkSecurity.qml</file>
         <file alias="SimpleSecurityPrivacy.qml">res/Simple/SimpleSecurityPrivacy.qml</file>
         <file alias="SimpleAnalyze.qml">res/Simple/SimpleAnalyze.qml</file>
+        <file alias="SimpleCompassCal.qml">res/Simple/SimpleCompassCal.qml</file>
         <file alias="SimpleParameters.qml">res/Simple/SimpleParameters.qml</file>
         <file alias="SimpleVehicleSetup.qml">res/Simple/SimpleVehicleSetup.qml</file>
         <file alias="SFactField.qml">res/Simple/SFactField.qml</file>
