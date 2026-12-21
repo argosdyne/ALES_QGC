@@ -33,6 +33,13 @@ QtObject {
         var u = usableMin(mission), t = mission.missionTime / 60
         return u > 0 && t > 0 ? Math.ceil(t / u) : -1
     }
+    // Battery left at landing of a one-battery mission, % of a full battery (product flight time); NaN = not estimated
+    // (S41 "about N % left at landing", bug #41554)
+    function leftAtLandingPct(mission) {
+        if (!mission || usableMin(mission) <= 0 || !(mission.missionTime > 0)) return NaN
+        var pct = 100 - mission.missionTime / 60 / flightTimeMin * 100
+        return pct > 0 ? pct : NaN
+    }
     property var  values: ({})                // NAME → number
     property int  count: 0
     property bool loaded: false
