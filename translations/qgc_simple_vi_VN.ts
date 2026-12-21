@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>LỰC CĂNG</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>Độ cao</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>Khoảng cách về điểm nhà</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Tốc độ</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>Tốc độ thẳng đứng</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>Thời gian bay</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>Thời gian pin còn lại</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Hướng mũi</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>Khoảng cách đến điểm kế tiếp</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>Gió (ước tính)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>Độ cao so với mực nước biển</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>Số ảnh đã chụp</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>Cáp đã nhả (dây cáp)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>Lực căng (dây cáp)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>TỐC ĐỘ ĐỨNG</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>THỜI GIAN PIN</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>phút</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>HƯỚNG</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>ĐẾN ĐIỂM KẾ</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>GIÓ</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>ĐỘ CAO (MSL)</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>ẢNH</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -10850,6 +10934,33 @@
     <message>
         <source>Close</source>
         <translation>Đóng</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>Giá trị trên màn hình</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>Chạm vào một ô, rồi chọn giá trị hiển thị. 4 ô.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Đặt lại</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>Chọn giá trị cho ô %1</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>Lưu theo từng hồ sơ sản phẩm. Giá trị cần tải trọng (ví dụ cáp đã nhả) chỉ hiện khi tải trọng được kết nối.</translation>
     </message>
 </context>
 </TS>

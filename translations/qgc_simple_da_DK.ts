@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>TRÆK</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>Højde</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>Afstand til hjem</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Hastighed</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>Lodret hastighed</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>Flyvetid</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>Resterende batteritid</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Kurs</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>Afstand til næste punkt</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>Vind (anslået)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>Højde over havet</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>Taget billeder</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>Kabel ude (tether)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>Træk (tether)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>LODRET HAST.</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>BATTERITID</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>KURS</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>TIL NÆSTE WP</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>VIND</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>HØJDE (MSL)</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>BILLEDER</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -10861,6 +10945,33 @@
     <message>
         <source>Close</source>
         <translation>Luk</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>Værdier på skærmen</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>Tryk på en plads, og vælg hvad den viser. 4 pladser.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Nulstil</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Færdig</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>Vælg hvad plads %1 viser</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>Gemmes pr. produktprofil. Værdier, der kræver en nyttelast (f.eks. kabel ude), vises kun, mens den er tilsluttet.</translation>
     </message>
 </context>
 </TS>

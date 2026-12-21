@@ -75,6 +75,7 @@ SimpleSetupPower 1.0 SimpleSetupPower.qml
 SimpleSetupRadio 1.0 SimpleSetupRadio.qml
 SimpleSetupGimbal 1.0 SimpleSetupGimbal.qml
 SimpleSetupTuning 1.0 SimpleSetupTuning.qml
+SimpleTelemetryEditor 1.0 SimpleTelemetryEditor.qml
 SimpleSetupFrame 1.0 SimpleSetupFrame.qml
 SimpleSetupMotors 1.0 SimpleSetupMotors.qml
 SCameraSignIn 1.0 SCameraSignIn.qml

@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>장력</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>고도</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>홈까지 거리</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>속도</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>수직 속도</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>비행 시간</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>배터리 남은 시간</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>기수 방향</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>다음 지점까지 거리</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>바람(추정)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>해발 고도</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>촬영한 사진</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>케이블 풀림(테더)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>장력(테더)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>수직 속도</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>배터리 시간</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>기수 방향</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>다음 지점</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>바람</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>해발 고도</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>사진</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -10850,6 +10934,33 @@
     <message>
         <source>Close</source>
         <translation>닫기</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>화면 표시 값</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>슬롯을 누른 뒤 표시할 항목을 고르세요. 슬롯 4개.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>완료</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>슬롯 %1에 표시할 항목 선택</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>제품 프로필별로 저장됩니다. 페이로드가 필요한 값(예: 케이블 풀림)은 연결됐을 때만 나타납니다.</translation>
     </message>
 </context>
 </TS>

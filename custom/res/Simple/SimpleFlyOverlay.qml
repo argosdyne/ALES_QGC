@@ -532,7 +532,7 @@ Item {
         vehicle: fly._veh
         // the battery / link details (S25) and messages (S29) open in the camera panel's place: its edges showed
         // around them (bug #41539)
-        visible: vs.present && fly.sheet !== "chip" && fly.sheet !== "messages"
+        visible: vs.present && fly.sheet !== "chip" && fly.sheet !== "messages" && fly.sheet !== "telemetry"
         blocked: fly.waitingVideo
         settingsOpen: fly.cameraOpen
         onSettingsClicked: { fly.closeTapMenu(); fly.payloadsOpen = false; fly.cameraOpen = !fly.cameraOpen }
@@ -610,7 +610,7 @@ Item {
         x: SimpleTheme.px(SimpleTheme.telemetryX)
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
         vehicle: fly._veh
-        visible: vs.present
+        visible: vs.present && fly.sheet !== "telemetry"
         stale: vs.lost
         tether: vs.tethered ? fly._st : null     // S11: CABLE OUT and TENSION instead of DISTANCE and SPEED
         // S38: tap ALTITUDE in flight (not during a mission, return or landing: classic showChangeAlt)
@@ -618,6 +618,9 @@ Item {
         // send the old target with its old height (code review 8 #4); cancel the Go here first
         altitudeTappable: vs.state === "flying" && !!fly._guided && fly._guided.showChangeAlt && !goCard.active
         onAltitudeClicked: { fly.closeTapMenu(); fly.openSheet("altitude") }
+        // S31: long press = choose the 4 values, kept per product profile (bug #41545)
+        profileKey: String(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue)
+        onCustomizeRequested: { fly.closeTapMenu(); fly.openSheet("telemetry") }
     }
 
     //------------------------------------------------------------------ Video main (S18) and waiting for video (S49)
@@ -721,7 +724,7 @@ Item {
         rightLimit: rail.visible ? rail.x - SimpleTheme.px(16) : parent.width - SimpleTheme.px(16)
         // Figma v1.2 S25 / S26 / S27 / S29: with a status detail or the messages open, the map buttons are hidden like the
         // camera panel (they showed below the panel; user 2026-12-09)
-        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && fly.sheet !== "chip" && fly.sheet !== "messages"
+        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && fly.sheet !== "chip" && fly.sheet !== "messages" && fly.sheet !== "telemetry"
                  && typeof flightView !== "undefined"
         map: typeof flightView !== "undefined" ? flightView.simpleMap : null
         vehicle: fly._veh
@@ -1200,6 +1203,15 @@ Item {
         visible: fly.sheet !== ""
         color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: fly.closeSheet() }   // tap outside = close top layer
+    }
+    // S31 (bug #41545): above the dim (a tap inside must not close it); the bar, camera panel and map buttons are hidden
+    // while it is open (Figma v1.2 S31), the slots show the live values
+    SimpleTelemetryEditor {
+        visible: fly.sheet === "telemetry"
+        bar: telemetryBar
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(100)
+        onDone: fly.closeSheet()
     }
 
     SimplePreflightSheet {

@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>ZUGKRAFT</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>Höhe</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>Entfernung zum Startpunkt</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Geschwindigkeit</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>Vertikalgeschwindigkeit</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>Flugzeit</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>Restliche Akkuzeit</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Kurs</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>Entfernung zum nächsten Punkt</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>Wind (geschätzt)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>Höhe über Meeresspiegel</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>Aufgenommene Fotos</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>Kabel ausgegeben (Tether)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>Zugkraft (Tether)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>V-GESCHW.</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>AKKUZEIT</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>KURS</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>ZUM NÄCHSTEN WP</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>WIND</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>HÖHE (MSL)</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>FOTOS</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -10861,6 +10945,33 @@
     <message>
         <source>Close</source>
         <translation>Schließen</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>Werte auf dem Bildschirm</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>Tippen Sie auf ein Feld und wählen Sie, was es zeigt. 4 Felder.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>Wählen, was Feld %1 zeigt</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>Pro Produktprofil gespeichert. Werte, die eine Nutzlast brauchen (z. B. Kabel ausgegeben), erscheinen nur, solange sie verbunden ist.</translation>
     </message>
 </context>
 </TS>

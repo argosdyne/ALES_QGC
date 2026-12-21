@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>張力</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>高度</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>距返航點距離</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>飛行時間</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>電池剩餘時間</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>機頭方向</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>距下一航點距離</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>風（估計）</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>海拔高度</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>已拍照片</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>纜線放出（繫留）</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>張力（繫留）</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>電池時間</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>機頭方向</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>至下一航點</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>海拔高度</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>照片</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -10850,6 +10934,33 @@
     <message>
         <source>Close</source>
         <translation>關閉</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>畫面顯示數值</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>點選欄位，再選擇要顯示的數值。共 4 欄。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重設</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>選擇第 %1 欄顯示的數值</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>依產品設定檔儲存。需要酬載的數值（例如纜線放出）僅在酬載連線時顯示。</translation>
     </message>
 </context>
 </TS>

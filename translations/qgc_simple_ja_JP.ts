@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>張力</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>高度</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>ホームまでの距離</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>飛行時間</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>バッテリー残り時間</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>機首方位</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>次の地点までの距離</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>風（推定）</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>海抜高度</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>撮影枚数</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>ケーブル繰出し（テザー）</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>張力（テザー）</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>バッテリー時間</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>機首方位</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>次の地点まで</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>海抜高度</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>写真</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -10850,6 +10934,33 @@
     <message>
         <source>Close</source>
         <translation>閉じる</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>画面の表示値</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>枠をタップして表示する値を選びます。4枠。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>枠 %1 に表示する値を選択</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>製品プロファイルごとに保存されます。ペイロードが必要な値（例：ケーブル繰出し）は接続中のみ表示されます。</translation>
     </message>
 </context>
 </TS>
