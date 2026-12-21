@@ -7842,6 +7842,10 @@ Click Ok to start the auto-tuning process.
       <source>Serial &lt;none available&gt;</source>
       <translation>シリアル &lt;なし&gt;</translation>
     </message>
+    <message>
+      <source>Enable Elistair Station</source>
+      <translation>Elistairステーションを有効化</translation>
+    </message>
 </context>
   <context>
     <name>GeoFenceController</name>
