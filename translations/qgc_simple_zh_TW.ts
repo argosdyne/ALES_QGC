@@ -9065,6 +9065,62 @@
         <source>Height</source>
         <translation>高度</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>航點 %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · 停留 %2</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 圈</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ 項目 %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>高度剖面</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>航線 %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>約 %1 分鐘</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>電池 1 顆</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>電池 %1 顆</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>最高 %1（以返航點為準）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>

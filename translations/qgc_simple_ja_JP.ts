@@ -9065,6 +9065,62 @@
         <source>Height</source>
         <translation>高度</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>ウェイポイント %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · %2 待機</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 周</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ 項目 %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>高度プロファイル</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>経路 %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>約 %1 分</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>バッテリー 1 個</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>バッテリー %1 個</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>最高 %1（ホーム基準）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>

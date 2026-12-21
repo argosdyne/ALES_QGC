@@ -9065,6 +9065,62 @@
         <source>Height</source>
         <translation>Độ cao</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>Điểm bay %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · giữ %2</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 vòng</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ mục %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Hoàn tác</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>Biểu đồ độ cao</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>Lộ trình %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>khoảng %1 phút</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>1 pin</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>%1 pin</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>tối đa %1 so với điểm nhà</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>

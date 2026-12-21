@@ -20,6 +20,7 @@ Item {
     property real topInset: 0
     property real maxAlt:   120             // rally heights are limited like the mission's (code review 10 #13)
     signal nextRequested()
+    signal saveRequested()                  // S80 rail "Save" (the wizard's save sheet, bug #41558)
 
     readonly property var _mission: plan ? plan.missionController : null
     readonly property var _fence:   plan ? plan.geoFenceController : null
@@ -50,6 +51,100 @@ Item {
         if (item.command === 205 || item.command === 1000) return qsTr("Gimbal angle")     // a plan from a file / older app
         return item.commandName
     }
+    // ---------------- S80 rows (Figma v1.2, bug #41558): icon, "Waypoint n", detail on the right
+    function cmdIcon(item) {
+        if (!item) return "info"
+        // same kinds as SimpleMissionInfo.kindOf (an Init Path is a corridor line with a turn radius)
+        if (!item.isSimpleItem) return MissionInfo.iconFor(item.corridorPolyline !== undefined && item.turnRadius !== undefined ? "lidar"
+                                                         : item.gridAngle !== undefined ? "area" : item.corridorPolyline !== undefined ? "corridor"
+                                                         : item.structureHeight !== undefined ? "structure" : "area")
+        switch (item.command) {
+        case 22: case 84: return "takeoff"
+        case 21: return "land"
+        case 20: return "home"
+        case 178: return "speed"
+        case 17: case 18: case 19: case 93: return "clock"
+        case 201: return "locate"
+        case 177: return "undo"
+        case 2000: case 206: return "camera"
+        case 2500: case 2501: return "video"
+        case 205: case 1000: return "gimbal"
+        case 211: return "hook"
+        case 183: return "sliders"
+        }
+        return "pin"
+    }
+    function _isWaypoint(it) { return !!it && it.isSimpleItem && it.command === 16 }
+    // "Waypoint 3": waypoints are numbered on their own, as on the map
+    function rowName(item) {
+        if (!_isWaypoint(item)) return cmdName(item)
+        var n = 0
+        for (var i = 0; i < items.length; i++) { if (_isWaypoint(items[i])) n++; if (items[i] === item) break }
+        return qsTr("Waypoint %1").arg(n)
+    }
+    function _p(item, i) { var v = Number(item.missionParam(i)); return isFinite(v) ? v : 0 }
+    function _sec(v) { return qsTr("%1 s").arg(Math.round(v * 10) / 10) }
+    function rowDetail(item) {
+        if (!item || !item.isSimpleItem) return ""
+        var alt = item.specifiesCoordinate && item.altitude ? SimpleTheme.vText(Number(item.altitude.rawValue)) : ""
+        switch (item.command) {
+        case 16: { var hold = _p(item, 1); return hold > 0 ? qsTr("%1 · %2 hold").arg(alt).arg(_sec(hold)) : alt }
+        case 22: case 84: return item.altitude ? SimpleTheme.vText(Number(item.altitude.rawValue)) : ""   // take-off height
+        case 19: case 93: return _sec(_p(item, 1))
+        case 18: return qsTr("%1 turns").arg(_p(item, 1))
+        case 178: { var uc = QGroundControl.unitsConversion
+                    return _p(item, 2) > 0 ? uc.metersSecondToAppSettingsSpeedUnits(_p(item, 2)).toFixed(1) + " " + uc.appSettingsSpeedUnitsString : "" }
+        case 206: return _p(item, 1) > 0 ? SimpleTheme.hText(_p(item, 1)) : qsTr("Off")
+        case 177: return qsTr("→ item %1").arg(Math.round(_p(item, 1)))
+        }
+        return alt
+    }
+
+    // ---------------- Undo (bug #41558): adding, deleting a point or command and changing a command, last 20 steps.
+    // Values typed in the editor and moves on the map are not undone (they are kept as typed / dragged).
+    property var undoStack: []
+    function _push(e) { var u = undoStack.slice(0); u.push(e); if (u.length > 20) u.shift(); undoStack = u }
+    function _factValues(item) {
+        var out = {}
+        if (!item || !item.isSimpleItem) return out
+        var lists = [item.textFieldFacts, item.comboboxFacts]
+        for (var l = 0; l < lists.length; l++) for (var i = 0; lists[l] && i < lists[l].count; i++) { var f = lists[l].get(i); out[f.name] = f.rawValue }
+        if (item.altitude) out["\u0001alt"] = item.altitude.rawValue
+        return out
+    }
+    function _restoreFacts(item, vals) {
+        if (!item || !item.isSimpleItem || !vals) return
+        var lists = [item.textFieldFacts, item.comboboxFacts]
+        for (var l = 0; l < lists.length; l++) for (var i = 0; lists[l] && i < lists[l].count; i++) { var f = lists[l].get(i); if (vals[f.name] !== undefined) f.rawValue = vals[f.name] }
+        if (item.altitude && vals["\u0001alt"] !== undefined) item.altitude.rawValue = vals["\u0001alt"]
+    }
+    function undo() {
+        if (undoStack.length === 0 || !_mission) return
+        var u = undoStack.slice(0), e = u.pop()
+        undoStack = u
+        var vi = _mission.visualItems
+        if (e.type === "add") {
+            var i = indexOfItem(e.item)
+            if (i > 0) _mission.removeVisualItem(i)
+        } else if (e.type === "delete") {
+            var at = Math.min(Math.max(1, e.at), vi.count)
+            var c = e.coord && MissionInfo.goodCoord(e.coord) ? e.coord : positionFor(at, null)
+            if (!c) return
+            _mission.insertSimpleMissionItem(c, at, true)
+            var it = vi.get(at)
+            if (it && it.isSimpleItem) { if (it.command !== e.command) setCommand(it, e.command); _restoreFacts(it, e.values) }
+        } else if (e.type === "command") {
+            if (indexOfItem(e.item) > 0) { setCommand(e.item, e.command); _restoreFacts(e.item, e.values); select(e.item) }
+        }
+        rev++
+    }
+    Connections {       // another plan (open, import, read from the drone) clears the steps
+        target: me.plan
+        ignoreUnknownSignals: true
+        function onCurrentPlanFileChanged() { me.undoStack = [] }
+    }
+    Connections { target: me._mission; ignoreUnknownSignals: true; function onNewItemsFromVehicle() { me.undoStack = [] } }
+
     // mission items (index 0 = the mission settings / home item, not listed)
     readonly property var items: {
         rev
@@ -79,7 +174,9 @@ Item {
     // map tap (forwarded by the wizard)
     function mapClicked(coord) {
         if (tab === "mission" && addMode && _mission) {
-            _mission.insertSimpleMissionItem(coord, insertIndex(), true)
+            var at = insertIndex()
+            _mission.insertSimpleMissionItem(coord, at, true)
+            _push({ type: "add", item: _mission.visualItems.get(at) })
             rev++
         } else if (tab === "rally" && _rally) {
             // a return home flies to the nearest rally point: never inside a no-fly or "do not enter" zone (round 4 #5)
@@ -107,9 +204,15 @@ Item {
         var c = cur ? QtPositioning.coordinate(cur.latitude, cur.longitude) : positionFor(at, null)
         if (!c) return
         _mission.insertSimpleMissionItem(c, at, true)
+        _push({ type: "add", item: _mission.visualItems.get(at) })
         rev++
     }
     // a command with a position gets one when it replaces a command without (the core takes the hint only then)
+    function setCommandByUser(item, cmd) {
+        if (!item || item.command === cmd) return
+        _push({ type: "command", item: item, command: item.command, values: _factValues(item) })
+        setCommand(item, cmd)
+    }
     function setCommand(item, cmd) {
         if (!item) return
         if (item.setMapCenterHintForCommandChange) {
@@ -121,22 +224,145 @@ Item {
     }
     function deleteCurrent() {
         var i = indexOfItem(current)
-        if (i > 0) { _mission.removeVisualItem(i); rev++ }
+        if (i <= 0) return
+        var it = current
+        // a pattern (survey, corridor, ...) is not kept for undo: it is made again with its wizard
+        if (it.isSimpleItem) {
+            var c = it.specifiesCoordinate && MissionInfo.goodCoord(it.coordinate) ? QtPositioning.coordinate(it.coordinate.latitude, it.coordinate.longitude, it.coordinate.altitude) : null
+            _push({ type: "delete", at: i, command: it.command, coord: c, values: _factValues(it) })
+        }
+        // steps that point at the removed item cannot be undone any more
+        undoStack = undoStack.filter(function(e) { return e.item !== it })
+        _mission.removeVisualItem(i); rev++
     }
     function mapRect() {
         if (!map) return null
         return { tl: map.toCoordinate(Qt.point(map.width * 0.35, map.height * 0.3), false), br: map.toCoordinate(Qt.point(map.width * 0.6, map.height * 0.6), false) }
     }
 
-    // ---------------- left tools
-    Column {
-        x: SimpleTheme.px(24); y: me.topInset + SimpleTheme.px(24)
-        spacing: SimpleTheme.px(12)
-        visible: me.tab !== "fence"
-        SActionButton {
-            text: me.tab === "rally" ? qsTr("Tap map to add") : me.addMode ? qsTr("Adding points") : qsTr("Add point"); icon: "plus"
-            fill: me.addMode || me.tab === "rally" ? SimpleTheme.brandGreen : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
-            onClicked: if (me.tab === "mission") me.addMode = !me.addMode
+    // ---------------- left tools (Figma v1.2 S80: add point, undo, save on one card; bug #41558)
+    Rectangle {
+        x: SimpleTheme.px(24); y: me.topInset + SimpleTheme.px(36)
+        width: tools.width + SimpleTheme.px(16); height: tools.height + SimpleTheme.px(24)
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceGlass
+        MouseArea { anchors.fill: parent }          // taps between the buttons stay off the map
+        Column {
+            id: tools
+            x: SimpleTheme.px(8); y: SimpleTheme.px(12)
+            spacing: SimpleTheme.px(4)
+            SActionButton {
+                visible: me.tab !== "fence"
+                text: me.tab === "rally" ? qsTr("Tap map to add") : me.addMode ? qsTr("Adding points") : qsTr("Add point"); icon: "plus"
+                fill: me.addMode || me.tab === "rally" ? SimpleTheme.brandGreen : SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+                onClicked: if (me.tab === "mission") me.addMode = !me.addMode
+            }
+            SActionButton {
+                objectName: "editorUndo"
+                visible: me.tab === "mission"
+                text: qsTr("Undo"); icon: "undo"
+                enabled_: me.undoStack.length > 0
+                onClicked: me.undo()
+            }
+            SActionButton {
+                objectName: "editorSave"
+                text: qsTr("Save"); icon: "folder"
+                onClicked: me.saveRequested()
+            }
+        }
+    }
+
+    // ---------------- altitude profile (Figma v1.2 S80): height above home along the route, selected item marked.
+    // The ground line of the design is not drawn: the app has no terrain heights (S35 shows none either).
+    readonly property var profile: {
+        rev
+        var out = { pts: [], dist: 0, maxAlt: 0, sel: -1 }
+        if (!_mission) return out
+        var vi = _mission.visualItems
+        var prev = null, d = 0
+        var home = vi.count > 0 ? vi.get(0).coordinate : null
+        if (home && MissionInfo.goodCoord(home)) { prev = home; out.pts.push({ d: 0, a: 0 }) }
+        for (var i = 1; i < vi.count; i++) {
+            var it = vi.get(i)
+            if (!it) continue
+            var c = null, a = NaN, c2 = null
+            if (it.isSimpleItem) {
+                if (it.command === 20) { c = home; a = 0 }                                   // return home
+                else if (it.command === 21) { c = prev; a = 0 }                              // land here
+                else if (it.command === 22 || it.command === 84) { c = prev; a = it.altitude ? Number(it.altitude.rawValue) : NaN }
+                else if (it.specifiesCoordinate && !it.isStandaloneCoordinate && MissionInfo.goodCoord(it.coordinate)) {
+                    c = it.coordinate; a = it.altitude ? Number(it.altitude.rawValue) : NaN
+                }
+            } else if (MissionInfo.goodCoord(it.coordinate)) {
+                c = it.coordinate; a = Number(it.coordinate.altitude)
+                if (MissionInfo.goodCoord(it.exitCoordinate)) c2 = it.exitCoordinate
+            }
+            if (!c || !isFinite(a)) continue
+            if (prev) d += prev.distanceTo(c)
+            prev = c
+            out.pts.push({ d: d, a: a })
+            if (it === current) out.sel = out.pts.length - 1
+            if (c2) { d += c.distanceTo(c2); prev = c2; out.pts.push({ d: d, a: Number(c2.altitude) }) }
+            out.maxAlt = Math.max(out.maxAlt, a)
+        }
+        out.dist = d
+        return out
+    }
+    Rectangle {
+        id: profileCard
+        objectName: "editorProfile"
+        visible: me.tab === "mission" && me.profile.pts.length > 1
+        x: SimpleTheme.px(150)
+        width: panel.x - x - SimpleTheme.px(24)
+        height: SimpleTheme.px(180)
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(24)
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceGlass
+        MouseArea { anchors.fill: parent }
+        readonly property int _batt: SimpleReference.batteries(me._mission)
+        Row {
+            x: SimpleTheme.px(20); y: SimpleTheme.px(14)
+            spacing: SimpleTheme.px(14)
+            SText { text: qsTr("Altitude profile"); size: 24; bold: true }
+            SText {
+                size: 22; color: SimpleTheme.textSecondary; anchors.baseline: parent.children[0].baseline
+                text: {
+                    var m = me._mission, parts = [qsTr("Route %1").arg(SimpleTheme.longText(m ? m.missionDistance : NaN))]
+                    if (m && m.missionTime > 0) parts.push(qsTr("about %1 min").arg(Math.max(1, Math.round(m.missionTime / 60))))
+                    if (profileCard._batt === 1) parts.push(qsTr("1 battery"))
+                    else if (profileCard._batt > 1) parts.push(qsTr("%1 batteries").arg(profileCard._batt))
+                    return parts.join(" · ")
+                }
+            }
+        }
+        SText { anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(20); y: SimpleTheme.px(18); size: 20; color: SimpleTheme.textTertiary
+                text: qsTr("max %1 above home").arg(SimpleTheme.vText(me.profile.maxAlt)) }
+        Canvas {
+            id: profCanvas
+            x: SimpleTheme.px(20); y: SimpleTheme.px(60)
+            width: parent.width - SimpleTheme.px(40); height: parent.height - y - SimpleTheme.px(16)
+            readonly property var prof: me.profile
+            onProfChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                var p = prof.pts
+                if (p.length < 2) return
+                var maxD = Math.max(1, prof.dist), maxA = Math.max(1, prof.maxAlt) * 1.15
+                function px(pt) { return { x: pt.d / maxD * width, y: height - Math.max(0, pt.a) / maxA * height } }
+                ctx.strokeStyle = SimpleTheme.withAlpha(SimpleTheme.textTertiary, 0.6)     // home height
+                ctx.lineWidth = SimpleTheme.px(2)
+                ctx.beginPath(); ctx.moveTo(0, height - 1); ctx.lineTo(width, height - 1); ctx.stroke()
+                ctx.strokeStyle = "#ff7a1a"                                                 // route (map line colour)
+                ctx.lineWidth = SimpleTheme.px(3)
+                ctx.beginPath()
+                for (var i = 0; i < p.length; i++) { var q = px(p[i]); if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y) }
+                ctx.stroke()
+                if (prof.sel >= 0) {
+                    var s = px(p[prof.sel])
+                    ctx.fillStyle = "#5b8cff"
+                    ctx.beginPath(); ctx.arc(s.x, s.y, SimpleTheme.px(8), 0, 2 * Math.PI); ctx.fill()
+                }
+            }
         }
     }
 
@@ -184,10 +410,12 @@ Item {
                                 fitMin: 0.7
                                 text: modelData.isSimpleItem || modelData.lastSequenceNumber === undefined || modelData.lastSequenceNumber <= modelData.sequenceNumber
                                       ? modelData.sequenceNumber : modelData.sequenceNumber + "–" + modelData.lastSequenceNumber }
-                        SText { x: SimpleTheme.px(92); anchors.verticalCenter: parent.verticalCenter; width: parent.width * 0.55; elide: Text.ElideRight
-                                text: me.cmdName(modelData); size: 24 }
-                        SText { anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary
-                                text: modelData.isSimpleItem && modelData.specifiesCoordinate && modelData.altitude ? SimpleTheme.vText(Number(modelData.altitude.rawValue)) : "" }
+                        SIcon { x: SimpleTheme.px(92); anchors.verticalCenter: parent.verticalCenter; name: me.cmdIcon(modelData); size: 30 }
+                        SText { x: SimpleTheme.px(136); anchors.verticalCenter: parent.verticalCenter; elide: Text.ElideRight
+                                width: parent.width - x - detailText.implicitWidth - SimpleTheme.px(28)
+                                text: me.rowName(modelData); size: 24; medium: modelData === me.current }
+                        SText { id: detailText; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter; size: 22; color: SimpleTheme.textSecondary
+                                text: (me.rev, me.rowDetail(modelData)) }
                         MouseArea { anchors.fill: parent; onClicked: me.select(modelData) }
                     }
                 }
@@ -211,7 +439,7 @@ Item {
                     Item {
                         width: parent.width; height: SimpleTheme.px(64)
                         SText { anchors.verticalCenter: parent.verticalCenter; size: 26; bold: true
-                                text: editor.it ? qsTr("Item %1 · %2").arg(editor.it.sequenceNumber).arg(me.cmdName(editor.it)) : "" }
+                                text: editor.it ? qsTr("Item %1 · %2").arg(editor.it.sequenceNumber).arg(me.rowName(editor.it)) : "" }
                         Row {
                             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
                             spacing: SimpleTheme.px(8)
@@ -230,7 +458,7 @@ Item {
                             model: me.commands.map(function(c) { return c.t })
                             currentIndex: { if (!editor.it) return -1; var c = editor.it.command === 205 ? me._gimbalCmd : editor.it.command; for (var i = 0; i < me.commands.length; i++) if (me.commands[i].c === c) return i; return -1 }
                             displayText: editor.it ? me.cmdName(editor.it) : ""
-                            onActivated: me.setCommand(editor.it, me.commands[index].c)
+                            onActivated: me.setCommandByUser(editor.it, me.commands[index].c)
                         }
                     }
                     // altitude (above home)

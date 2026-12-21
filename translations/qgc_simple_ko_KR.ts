@@ -9065,6 +9065,62 @@
         <source>Height</source>
         <translation>높이</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>웨이포인트 %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · %2 유지</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1바퀴</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ 항목 %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>되돌리기</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>고도 프로필</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>경로 %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>약 %1분</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>배터리 1개</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>배터리 %1개</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>최고 %1 (홈 기준)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>

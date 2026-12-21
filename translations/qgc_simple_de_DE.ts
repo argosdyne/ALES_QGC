@@ -9070,6 +9070,62 @@
         <source>Height</source>
         <translation>Höhe</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>Wegpunkt %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · %2 halten</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 Runden</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ Element %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Rückgängig</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Speichern</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>Höhenprofil</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>Route %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>ca. %1 min</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>1 Akku</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>%1 Akkus</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>max. %1 über Startpunkt</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>

@@ -558,6 +558,8 @@ Item {
         return m < 1 ? "<1 min" : m + " min"
     }
 
+    function openSaveSheet() { saveField.text = wiz._planName; saveField.reset(); saveSheet.visible = true }
+
     //------------------------------------------------------------------ Header with steps
     Rectangle {
         id: header
@@ -606,8 +608,9 @@ Item {
             spacing: SimpleTheme.px(10)
             // S24: save the mission being edited
             SButton {
+                visible: wiz.kind !== "editor"         // S80 has Save on its left tool card (Figma v1.2, bug #41558)
                 designHeight: 60; textSize: 24; icon: "folder"; text: qsTr("Save")
-                onClicked: { saveField.text = wiz._planName; saveField.reset(); saveSheet.visible = true }
+                onClicked: wiz.openSaveSheet()
             }
             Repeater {
                 model: [wiz.kind === "waypoint" || wiz.kind === "editor" ? qsTr("Add points") : wiz.kind === "corridor" ? qsTr("Draw line")
@@ -841,6 +844,7 @@ Item {
         topInset: header.height
         maxAlt: wiz._maxAlt
         onNextRequested: wiz.step = "check"
+        onSaveRequested: wiz.openSaveSheet()
         onVisibleChanged: if (!visible && typeof planView !== "undefined" && planView.simpleSetEditingLayer) planView.simpleSetEditingLayer("mission")
     }
 
