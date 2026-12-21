@@ -7951,6 +7951,10 @@ Click Ok to start the auto-tuning process.
       <source>GoTo Altitude Reference</source>
       <translation>GoTo 고도 참조</translation>
     </message>
+    <message>
+      <source>Enable Elistair Station</source>
+      <translation>Elistair 스테이션 사용</translation>
+    </message>
 </context>
   <context>
     <name>GeoFenceController</name>

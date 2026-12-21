@@ -8003,6 +8003,10 @@ Click Ok to start the auto-tuning process.
       <source>Enable Life Jacket</source>
       <translation>Aktivieren Sie die Rettungsweste</translation>
     </message>
+    <message>
+      <source>Enable Elistair Station</source>
+      <translation>Elistair-Station aktivieren</translation>
+    </message>
 </context>
   <context>
     <name>GeoFenceController</name>

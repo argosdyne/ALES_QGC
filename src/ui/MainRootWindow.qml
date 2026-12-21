@@ -607,7 +607,7 @@ ApplicationWindow {
                         text:               qsTr("Station Setup")
                         imageResource:      "/res/SafeTStation.svg"
                         imageColor:         qgcPal.text
-                        visible:            QGroundControl.corePlugin.elistairStationManager !== null
+                        visible:            QGroundControl.corePlugin.elistairStationManager && QGroundControl.corePlugin.elistairStationManager.enabled
                         onClicked: {
                             toolSelectDialog.close()
                             mainWindow.showStationSetupTool()

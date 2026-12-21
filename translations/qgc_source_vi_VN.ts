@@ -8006,6 +8006,10 @@ Nhấn Ok để bắt đầu tự động tinh chỉnh.
         <source>Serial &lt;none available&gt;</source>
         <translation>Serial &lt;không có cổng khả dụng&gt;</translation>
     </message>
+    <message>
+      <source>Enable Elistair Station</source>
+      <translation>Bật trạm Elistair</translation>
+    </message>
 </context>
   <context>
     <name>GeoFenceController</name>

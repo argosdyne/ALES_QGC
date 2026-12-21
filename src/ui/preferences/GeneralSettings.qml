@@ -834,6 +834,14 @@ Rectangle {
                                     fact: QGroundControl.corePlugin.settings.ysEnable
                                 }
 
+                                QGCCheckBox {
+                                    property var station: QGroundControl.corePlugin.elistairStationManager
+                                    text: qsTr("Enable Elistair Station")
+                                    visible: !!station
+                                    checked: station ? station.enabled : false
+                                    onClicked: if (station) station.enabled = checked
+                                }
+
                                 FactCheckBox {
                                     text: qsTr("Enable Life Jacket")
                                     fact: QGroundControl.corePlugin.settings.lifeJacketEnable
