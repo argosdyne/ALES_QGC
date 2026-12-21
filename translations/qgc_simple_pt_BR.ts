@@ -4553,6 +4553,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>Alarme quando esta quantidade de cabo estiver solta</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>Teste de vídeo</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>Aguardando imagens da câmera…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>Vídeo recebido · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>Vídeo recebido</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>Sem vídeo — verifique o endereço do stream, a câmera e a rede</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>Verifica se as imagens chegam do endereço do stream</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>Testar vídeo</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>

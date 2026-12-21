@@ -4552,6 +4552,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>纜線放出到此長度時警報</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>影像測試</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>正在等待相機影像…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>已收到影像 · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>已收到影像</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>沒有影像 — 請檢查串流位址、相機與網路</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>檢查是否從串流位址收到影像</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>測試影像</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>

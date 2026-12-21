@@ -560,6 +560,41 @@ Column {
                 }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textTertiary
                         text: qsTr("Filled in automatically when the camera connects.") }
+                // S55 video test (Figma v1.2, bug #41556): starts the stream when no video comes in and reports within 8 s
+                // whether pictures arrive (VideoManager.decoding); a running video is not restarted
+                // Qt 5.15: a CardRow instance that declares its own properties or functions loses the default property
+                // alias (the control lands on the left over the title), so the test state lives in the control item
+                CardRow {
+                    objectName: "videoTest"
+                    title: qsTr("Video test")
+                    sub: vtest.vt === "testing" ? qsTr("Waiting for pictures from the camera…")
+                       : vtest.vt === "ok"      ? (vtest._vm && vtest._vm.videoSize.width > 0
+                                                    ? qsTr("Video received · %1 × %2").arg(vtest._vm.videoSize.width).arg(vtest._vm.videoSize.height)
+                                                    : qsTr("Video received"))
+                       : vtest.vt === "fail"    ? qsTr("No video — check the stream address, the camera and the network")
+                       : qsTr("Checks that pictures come in from the stream address")
+                    Item {
+                        id: vtest
+                        width: vtBtn.width; height: vtBtn.height
+                        readonly property var _vm: QGroundControl.videoManager
+                        property string vt: ""              // "" | testing | ok | fail (not "state": Item has one)
+                        function start() {
+                            if (!_vm) { vt = "fail"; return }
+                            if (_vm.decoding) { vt = "ok"; return }
+                            vt = "testing"
+                            _vm.restartVideo(0)
+                            vtTimer.restart()
+                        }
+                        Timer { id: vtTimer; interval: 8000; onTriggered: if (vtest.vt === "testing") vtest.vt = vtest._vm && vtest._vm.decoding ? "ok" : "fail" }
+                        Connections {
+                            target: vtest._vm
+                            ignoreUnknownSignals: true
+                            function onDecodingChanged() { if (vtest.vt === "testing" && vtest._vm.decoding) { vtTimer.stop(); vtest.vt = "ok" } }
+                        }
+                        SButton { id: vtBtn; designHeight: 72; textSize: 26; icon: "play"; text: vtest.vt === "testing" ? qsTr("Testing…") : qsTr("Test video")
+                                  enabled_: vtest.vt !== "testing"; onClicked: vtest.start() }
+                    }
+                }
             }
             SText { text: qsTr("GIMBAL"); size: 24; medium: true; color: SimpleTheme.textTertiary }
             Card {

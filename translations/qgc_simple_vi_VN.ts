@@ -4552,6 +4552,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>Báo động khi cáp ra đến độ dài này</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>Kiểm tra video</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>Đang chờ hình ảnh từ camera…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>Đã nhận video · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>Đã nhận video</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>Không có video — kiểm tra địa chỉ luồng, camera và mạng</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>Kiểm tra hình ảnh có đến từ địa chỉ luồng không</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>Kiểm tra video</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>

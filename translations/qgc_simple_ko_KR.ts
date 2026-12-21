@@ -4552,6 +4552,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>이만큼 케이블이 풀리면 경보</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>영상 테스트</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>카메라 영상을 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>영상 수신됨 · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>영상 수신됨</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>영상 없음 — 스트림 주소, 카메라, 네트워크를 확인하세요</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>스트림 주소에서 영상이 들어오는지 확인합니다</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>영상 테스트</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>

@@ -4552,6 +4552,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>ケーブルがこの長さまで出たら警報</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>映像テスト</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>カメラの映像を待っています…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>映像を受信 · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>映像を受信</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>映像なし — ストリームアドレス、カメラ、ネットワークを確認してください</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>ストリームアドレスから映像が届くか確認します</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>映像をテスト</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
