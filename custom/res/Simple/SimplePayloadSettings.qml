@@ -82,16 +82,24 @@ Column {
     }
 
     // ---- small shared pieces
+    // Figma v1.2 S52 (bug #41567): round chip with a dot, tinted background, text in the status colour (was a solid block)
     component Pill: Rectangle {
         property string text: ""
         property string level: "off"     // ok | warn | danger | info | off
-        height: SimpleTheme.px(48); radius: SimpleTheme.px(12)
-        width: pillText.implicitWidth + SimpleTheme.px(28)
-        color: level === "ok" ? SimpleTheme.ok : level === "warn" ? SimpleTheme.warn : level === "danger" ? SimpleTheme.danger
-             : level === "info" ? SimpleTheme.info : SimpleTheme.surfaceControl
-        SText {
-            id: pillText; anchors.centerIn: parent; size: 24; medium: true; text: parent.text
-            color: parent.level === "ok" || parent.level === "warn" ? SimpleTheme.bgBase : SimpleTheme.textPrimary
+        readonly property color _c: level === "ok" ? SimpleTheme.ok : level === "warn" ? SimpleTheme.warn : level === "danger" ? SimpleTheme.danger
+                                  : level === "info" ? SimpleTheme.info : SimpleTheme.textTertiary
+        height: SimpleTheme.px(48); radius: height / 2
+        width: pillRow.implicitWidth + SimpleTheme.px(32)
+        color: level === "off" ? SimpleTheme.surfaceControl : SimpleTheme.tint(_c)
+        Row {
+            id: pillRow
+            anchors.centerIn: parent
+            spacing: SimpleTheme.px(8)
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: SimpleTheme.px(12); height: width; radius: width / 2; color: parent.parent._c }
+            SText {
+                anchors.verticalCenter: parent.verticalCenter; size: 22; medium: true; text: parent.parent.text
+                color: parent.parent.level === "danger" ? SimpleTheme.textDanger : parent.parent.level === "off" ? SimpleTheme.textSecondary : parent.parent._c
+            }
         }
     }
     component Card: Rectangle {

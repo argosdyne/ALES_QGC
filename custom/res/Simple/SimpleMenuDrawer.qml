@@ -46,22 +46,13 @@ Item {
             anchors.margins: SimpleTheme.px(28)
             spacing: SimpleTheme.px(8)
 
-            // Vehicle header
-            Row {
-                spacing: SimpleTheme.px(18)
-                height: SimpleTheme.px(90)
-                SIcon { name: "drone"; size: 56; color: vs.connected ? SimpleTheme.ok : SimpleTheme.textTertiary; anchors.verticalCenter: parent.verticalCenter }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    SText { text: vs.present ? (vs.vehicle.vehicleTypeString + " · " + vs.vehicle.id) : qsTr("No drone"); size: 32; bold: true }
-                    SText { text: vs.connected ? qsTr("Connected") : vs.lost ? qsTr("Connection lost") : qsTr("Not connected"); size: 24; color: vs.connected ? SimpleTheme.ok : SimpleTheme.textSecondary }
-                }
-            }
+            // Figma v1.2 S06 (bug #41567): the panel title only; drone and link state are in the top bar
+            SText { height: SimpleTheme.px(90); verticalAlignment: Text.AlignVCenter; text: qsTr("Menu"); size: 32; bold: true }
 
             Repeater {
                 model: [
                     { key: "fly",      icon: "map",      title: qsTr("Fly"),              sub: qsTr("Map, camera and flight controls"),           enabled: true },
-                    { key: "plan",     icon: "plan",     title: qsTr("Plan a mission"),   sub: qsTr("Area mapping, waypoint flight"), enabled: true },
+                    { key: "plan",     icon: "plan",     title: qsTr("Mission"),   sub: qsTr("Area mapping, waypoint flight"), enabled: true },
                     { key: "saved",    icon: "folder",   title: qsTr("Saved missions"),   sub: qsTr("Open, import, rename, delete"),  enabled: true },
                     { key: "maps",     icon: "download", title: qsTr("Offline maps"),     sub: qsTr("Download maps before you go"),            enabled: true },
                     { key: "settings", icon: "sliders",  title: qsTr("Settings"),         sub: qsTr("Safety, units, language"),                   enabled: true },

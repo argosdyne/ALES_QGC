@@ -1070,32 +1070,12 @@
 <context>
     <name>SimpleMenuDrawer</name>
     <message>
-        <source>No drone</source>
-        <translation>Keine Drohne</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Verbunden</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>Verbindung verloren</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>Nicht verbunden</translation>
-    </message>
-    <message>
         <source>Fly</source>
         <translation>Fliegen</translation>
     </message>
     <message>
         <source>Map, camera and flight controls</source>
         <translation>Karte, Kamera und Flugsteuerung</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>Mission planen</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1212,6 +1192,14 @@
     <message>
         <source>Return to Simple</source>
         <translation>Zurück zu Einfach</translation>
+    </message>
+    <message>
+        <source>Menu</source>
+        <translation>Menü</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
     </message>
 </context>
 <context>

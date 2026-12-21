@@ -1069,32 +1069,12 @@
 <context>
     <name>SimpleMenuDrawer</name>
     <message>
-        <source>No drone</source>
-        <translation>Không có drone</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Đã kết nối</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>Mất kết nối</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>Chưa kết nối</translation>
-    </message>
-    <message>
         <source>Fly</source>
         <translation>Bay</translation>
     </message>
     <message>
         <source>Map, camera and flight controls</source>
         <translation>Bản đồ, camera và điều khiển bay</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>Lập kế hoạch nhiệm vụ</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1211,6 +1191,14 @@
     <message>
         <source>Return to Simple</source>
         <translation>Về chế độ đơn giản</translation>
+    </message>
+    <message>
+        <source>Menu</source>
+        <translation>Menu</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Nhiệm vụ</translation>
     </message>
 </context>
 <context>

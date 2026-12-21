@@ -1069,22 +1069,6 @@
 <context>
     <name>SimpleMenuDrawer</name>
     <message>
-        <source>No drone</source>
-        <translation>드론 없음</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>연결됨</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>연결 끊김</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>연결 안 됨</translation>
-    </message>
-    <message>
         <source>Fly</source>
         <translation>비행</translation>
     </message>
@@ -1093,12 +1077,8 @@
         <translation>지도, 카메라, 비행 조작</translation>
     </message>
     <message>
-        <source>Plan a mission</source>
-        <translation>미션 계획</translation>
-    </message>
-    <message>
         <source>Saved missions</source>
-        <translation>저장된 미션</translation>
+        <translation>미션 목록</translation>
     </message>
     <message>
         <source>Offline maps</source>
@@ -1211,6 +1191,14 @@
     <message>
         <source>Return to Simple</source>
         <translation>간편 모드로 돌아가기</translation>
+    </message>
+    <message>
+        <source>Menu</source>
+        <translation>메뉴</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>미션</translation>
     </message>
 </context>
 <context>

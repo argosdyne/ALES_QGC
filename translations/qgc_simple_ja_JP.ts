@@ -1069,32 +1069,12 @@
 <context>
     <name>SimpleMenuDrawer</name>
     <message>
-        <source>No drone</source>
-        <translation>機体なし</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>接続済み</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>接続切断</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>未接続</translation>
-    </message>
-    <message>
         <source>Fly</source>
         <translation>飛行</translation>
     </message>
     <message>
         <source>Map, camera and flight controls</source>
         <translation>地図、カメラ、飛行操作</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>ミッションを計画</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1211,6 +1191,14 @@
     <message>
         <source>Return to Simple</source>
         <translation>シンプルに戻る</translation>
+    </message>
+    <message>
+        <source>Menu</source>
+        <translation>メニュー</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>ミッション</translation>
     </message>
 </context>
 <context>
