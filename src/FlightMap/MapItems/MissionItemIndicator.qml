@@ -39,6 +39,7 @@ MapQuickItem {
             highlightSelected:  true
             // AQGC Simple UI v1.2: the home point (item 0) is purple (map/home #a688ff), the only purple on the map
             simpleHome:         _simpleHome
+            simpleStyle:        typeof mainWindow !== "undefined" && mainWindow.simpleUI
             onClicked:          _item.clicked()
             opacity:            _item.opacity
 

@@ -127,7 +127,8 @@ Item {
         MissionItemIndicator {
             coordinate:     _missionItem.coordinate
             visible:        _missionItem.specifiesCoordinate
-            z:              QGroundControl.zOrderMapItems
+            // AQGC Simple UI v1.2: the home square stays above the take-off point drawn at the same place
+            z:              QGroundControl.zOrderMapItems + (typeof mainWindow !== "undefined" && mainWindow.simpleUI && _missionItem.sequenceNumber === 0 ? 1 : 0)
             missionItem:    _missionItem
             sequenceNumber: _missionItem.sequenceNumber
             onClicked:      if(_root.interactive)  _root.clicked(_missionItem.sequenceNumber)

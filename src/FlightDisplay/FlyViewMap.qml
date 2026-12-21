@@ -40,6 +40,7 @@ FlightMap {
     center:                     QGroundControl.flightMapPosition
 
     property Item pipState: _pipState
+    readonly property bool _simpleMap: typeof mainWindow !== "undefined" && mainWindow.simpleUI
     // AQGC Simple UI v1.2 (Design System §8): the satellite / hybrid map is darkened 28 % so the overlays stay
     // readable outdoors. Drawn over the tiles and under the map items (z 0.5 < trajectory 48 / items 50). Simple mode only.
     Rectangle {
@@ -604,14 +605,15 @@ FlightMap {
     // Add the vehicles to the map
     MapItemView { 
         model: QGroundControl.multiVehicleManager.vehicles
-        z: QGroundControl.zOrderVehicles
+        z: _simpleMap ? QGroundControl.zOrderMapItems + 2 : QGroundControl.zOrderVehicles
         delegate: VehicleMapItem {
             vehicle:        object
             coordinate:     object.coordinate
             map:            _root
             // Simple UI: the arrow drawn ~94 px wide at 1920 x 1080 (was ~130 px; user asked for a little larger than the Figma ~75 px)
             size:           pipMode ? ScreenTools.defaultFontPixelHeight : ScreenTools.defaultFontPixelHeight * (typeof mainWindow !== "undefined" && mainWindow.simpleUI ? 2.1 : 3)
-            z:              QGroundControl.zOrderVehicles
+            // Simple UI v1.2: the own drone stays above the home square and mission points (Figma S04 / S36)
+            z:              _simpleMap ? QGroundControl.zOrderMapItems + 2 : QGroundControl.zOrderVehicles
         }
     }
     // Add distance sensor view
@@ -779,8 +781,9 @@ FlightMap {
         delegate: MapPolyline {
             visible: _root.gotoRemainingRouteVisible
             z: QGroundControl.zOrderTrajectoryLines
-            line.width: 2
-            line.color: "white"
+            // Simple UI v1.2 (Figma S36): orange dashes from the drone to the target
+            line.width: _simpleMap ? 3 : 2
+            line.color: _simpleMap ? "#ff7a1a" : "white"
             path: _root.gotoRemainingDashPath(index)
         }
     }
@@ -820,6 +823,7 @@ FlightMap {
         sourceItem: MissionItemIndexLabel {
             checked: true
             index: -1
+            simplePin: _simpleMap
             label: qsTr("Go here", "Go to location waypoint")
         }
     }
@@ -847,6 +851,7 @@ FlightMap {
         sourceItem: MissionItemIndexLabel {
             checked:    true
             index:      -1
+            simplePin:  _simpleMap
             label:      gotoLocationItem.arrived ? qsTr("Arrived") : qsTr("Go here", "Go to location waypoint")
         }
 

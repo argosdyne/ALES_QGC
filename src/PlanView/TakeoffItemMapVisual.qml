@@ -141,6 +141,8 @@ Item {
                     checked:            _missionItem.isCurrentItem
                     label:              qsTr("Launch")
                     highlightSelected:  true
+                    // AQGC Simple UI v1.2: the launch point is drawn as the purple home square (no "L" letter)
+                    simpleHome:         typeof mainWindow !== "undefined" && mainWindow.simpleUI
                     onClicked:          _root.clicked(_missionItem.sequenceNumber)
                     visible:            _root.interactive
                 }
