@@ -84,7 +84,7 @@ Item {
             var n = 0
             bar.customizeRequested.connect(function() { n++ })
             mousePress(bar, bar.width / 2, bar.height / 2)
-            wait(1000)
+            wait(1500)      // press-and-hold is 800 ms; room for a busy test machine
             mouseRelease(bar, bar.width / 2, bar.height / 2)
             compare(n, 1)
         }
