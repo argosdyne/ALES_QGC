@@ -3215,6 +3215,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>Fra: Skærmen kan kun slukke, når ingen drone er forbundet</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>Minimum flyvehøjde</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>Laveste højde for Flyv hertil og højdeændringer (over hjem)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>Forhindringsregistrering</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: dronen stopper foran en forhindring</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>Stopafstand</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0,2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>Slå forhindringsregistrering til først</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>Aktuel afstand fremad</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>Live, fra dronens fremadrettede afstandssensor</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>Flyvezone-advarsler</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>Advarer nær begrænsede zoner (GeoAwareness) · fra %1</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>Banner + stemme</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

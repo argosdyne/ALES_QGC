@@ -3214,6 +3214,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>Tắt: màn hình chỉ có thể tắt khi không có drone kết nối</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>Độ cao di chuyển tối thiểu</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>Độ cao thấp nhất cho Bay đến đây và đổi độ cao (so với điểm nhà)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>Phát hiện vật cản</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: drone dừng trước vật cản</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>Khoảng cách dừng</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>Hãy bật phát hiện vật cản trước</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>Khoảng cách phía trước hiện tại</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>Trực tiếp, từ cảm biến khoảng cách phía trước của drone</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>Cảnh báo khu vực bay</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>Cảnh báo gần khu vực hạn chế (GeoAwareness) · từ %1</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>Biểu ngữ + giọng nói</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

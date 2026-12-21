@@ -3214,6 +3214,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>オフ：ドローン未接続のときだけ画面が消えることがあります</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>移動最低高度</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>「ここへ移動」と高度変更の最低高度（ホーム基準）</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>障害物検知</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR：障害物の手前でドローンが停止します</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>停止距離</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>先に障害物検知をオンにしてください</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>現在の前方距離</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>リアルタイム・ドローン前方距離センサー</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>飛行区域アラート</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>制限区域の近くで警告（GeoAwareness）・%1 手前から</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>バナー＋音声</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

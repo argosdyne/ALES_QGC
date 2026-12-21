@@ -3215,6 +3215,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>Aus: Der Bildschirm kann sich nur ausschalten, wenn keine Drohne verbunden ist</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>Minimale Flughöhe</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>Niedrigste Höhe für „Hierhin fliegen“ und Höhenänderungen (über Startpunkt)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>Hinderniserkennung</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: Die Drohne stoppt vor einem Hindernis</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>Stoppabstand</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0,2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>Zuerst die Hinderniserkennung einschalten</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>Aktueller Abstand nach vorn</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>Live, vom vorderen Abstandssensor der Drohne</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>Flugzonen-Warnungen</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>Warnt nahe Sperrzonen (GeoAwareness) · ab %1</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>Banner + Sprache</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

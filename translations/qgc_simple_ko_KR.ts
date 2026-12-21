@@ -3214,6 +3214,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>꺼짐: 드론이 연결되지 않았을 때만 화면이 꺼질 수 있습니다</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>이동 최저 고도</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>여기로 이동·고도 변경의 최저 높이(홈 기준)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>장애물 감지</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: 장애물 앞에서 드론이 멈춥니다</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>정지 거리</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>먼저 장애물 감지를 켜세요</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>현재 전방 거리</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>실시간 · 드론 전방 거리 센서</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>비행 구역 알림</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>제한 구역 근처에서 경고(GeoAwareness) · %1 앞부터</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>배너 + 음성</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>

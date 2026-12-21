@@ -3214,6 +3214,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>關閉：只有在未連線無人機時螢幕才可能關閉</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>移動最低高度</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>「飛往此處」與變更高度的最低高度（以返航點為準）</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>障礙物偵測</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR：無人機在障礙物前停止</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>停止距離</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>請先開啟障礙物偵測</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>目前前方距離</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>即時 · 無人機前方距離感測器</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>飛航區域警示</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>接近限制區域時警示（GeoAwareness）· 距離 %1 起</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>橫幅 + 語音</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
