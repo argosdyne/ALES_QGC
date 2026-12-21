@@ -9,6 +9,7 @@
 
 
 #include "Joystick.h"
+#include "JoystickHelpers.h"
 #include "QGC.h"
 #include "AutoPilotPlugin.h"
 #include "UAS.h"
@@ -19,13 +20,18 @@
 #include "QGCToolbox.h"
 #include "SettingsManager.h"
 #include "AppSettings.h"
+#include "ParameterManager.h"
 
 #include <QDateTime>
 #include <QSettings>
 #include <QDateTime>
 #include <QFile>
+#include <QSet>
 #include <QDir>
 #include <QFileInfo>
+#include <QSoundEffect>
+#include <QTimer>
+#include <QUrl>
 #include <QXmlStreamWriter>
 #include <QXmlStreamReader>
 #include <algorithm>
@@ -79,6 +85,8 @@ const char* Joystick::_buttonActionGimbalUp =           QT_TR_NOOP("Gimbal Up");
 const char* Joystick::_buttonActionGimbalLeft =         QT_TR_NOOP("Gimbal Left");
 const char* Joystick::_buttonActionGimbalRight =        QT_TR_NOOP("Gimbal Right");
 const char* Joystick::_buttonActionGimbalCenter =       QT_TR_NOOP("Gimbal Center");
+const char* Joystick::_buttonActionGimbalCenterDown =   QT_TR_NOOP("Gimbal Center / Down (hold 3 s)");
+const char* Joystick::_buttonActionPosHoldGuided =      QT_TR_NOOP("Position Hold / Guided");
 const char* Joystick::_buttonActionGimbalYawLock =      QT_TR_NOOP("Gimbal Yaw Lock");
 const char* Joystick::_buttonActionGimbalYawFollow =    QT_TR_NOOP("Gimbal Yaw Follow");
 const char* Joystick::_buttonActionEmergencyStop =      QT_TR_NOOP("Emergency Stop");
@@ -150,6 +158,22 @@ Joystick::Joystick(const QString& name, int axisCount, int buttonCount, int hatC
         _rgButtonValues[i] = BUTTON_UP;
         _buttonActionArray.append(nullptr);
     }
+    for (int i = 0; i < Vehicle::cMaxRcChannels; i++) {
+        _rcChannelPwm[i] = -1;
+    }
+    connect(this, &Joystick::_apmRtlButtonPressed, this, &Joystick::_handleApmRtlButton);
+    _rtlRepeatSound = new QSoundEffect(this);
+    _rtlRepeatSound->setSource(QUrl(QStringLiteral("qrc:/res/audio/beep-repeat")));
+    _rtlRepeatSound->setLoopCount(QSoundEffect::Infinite);
+    _rtlRepeatSound->setVolume(1.0);
+    _rtlStopSound = new QSoundEffect(this);
+    _rtlStopSound->setSource(QUrl(QStringLiteral("qrc:/res/audio/beep-stop")));
+    _rtlStopSound->setLoopCount(1);
+    _rtlStopSound->setVolume(1.0);
+    // Clear a rejected RTL enter request so a later failsafe RTL does not start the beep.
+    _apmRtlBeepPendingTimer = new QTimer(this);
+    _apmRtlBeepPendingTimer->setSingleShot(true);
+    connect(_apmRtlBeepPendingTimer, &QTimer::timeout, this, &Joystick::_clearApmRtlBeepPendingEnter);
     _buildActionList(_multiVehicleManager->activeVehicle());
     _updateTXModeSettingsKey(_multiVehicleManager->activeVehicle());
     _loadSettings();
@@ -406,6 +430,183 @@ void Joystick::_saveButtonSettings()
     }
 }
 
+bool Joystick::EasyGripperLayout::complete() const
+{
+    const QList<int> buttons = { buttonVideo, buttonPicture, buttonThermal, buttonHome, buttonMode,
+                                 buttonZoomOut, buttonZoomIn, buttonGimbal };
+    QSet<int> seen;
+    for (int b : buttons) {
+        if (b < 0 || seen.contains(b)) {
+            return false;
+        }
+        seen.insert(b);
+    }
+    return axisPitchDial >= 0 && axisYawDial >= 0 && axisPitchDial != axisYawDial;
+}
+
+void Joystick::_applyEasyGripperDefaults(const EasyGripperLayout& layout)
+{
+    // Only on a positively identified EasyGripper (PR #364 review): a generic USB / Bluetooth pad often reports the
+    // same key codes (BUTTON_3..10, AXIS_Z / AXIS_RZ). It must not get RTL / mode buttons or gimbal axis mappings.
+    if (!layout.complete() || !layout.identified) {
+        return;
+    }
+    _isEasyGripper = true;
+    QSettings settings;
+    settings.beginGroup(_settingsGroup);
+    settings.beginGroup(_name);
+
+    // Buttons: only when nothing was ever assigned on this install (a stored "No Action" counts as assigned).
+    const QString buttonNamePrefix = QString(_buttonActionNameKey).remove(QStringLiteral("%1"));
+    bool buttonsStored = false;
+    for (const QString& key : settings.childKeys()) {
+        if (key.startsWith(buttonNamePrefix)) {
+            buttonsStored = true;
+            break;
+        }
+    }
+    if (!buttonsStored) {
+        const QList<QPair<int, QString>> defaults = {
+            { layout.buttonVideo,   QString(_buttonActionToggleVideoRecord) },
+            { layout.buttonPicture, QString(_buttonActionTriggerCamera) },
+            { layout.buttonThermal, QString(_buttonActionThermalMode) },
+            { layout.buttonHome,    QStringLiteral("RTL") },          // ArduCopter RTL: runs after a 2 s hold
+            { layout.buttonMode,    QString(_buttonActionPosHoldGuided) },
+            { layout.buttonZoomOut, QString(_buttonActionContinuousZoomOut) },
+            { layout.buttonZoomIn,  QString(_buttonActionContinuousZoomIn) },
+            { layout.buttonGimbal,  QString(_buttonActionGimbalCenterDown) },
+        };
+        for (const auto& d : defaults) {
+            if (!_validButton(d.first)) {
+                continue;
+            }
+            if (_buttonActionArray[d.first]) {
+                _buttonActionArray[d.first]->deleteLater();
+            }
+            AssignedButtonAction* ap = new AssignedButtonAction(this, d.second);
+            ap->repeat = false;
+            ap->buttonTime.start();
+            _buttonActionArray[d.first] = ap;
+        }
+        _saveButtonSettings();   // QSettings only: the user's XML backup is not overwritten by defaults
+        qCInfo(JoystickLog) << "EasyGripper default buttons applied" << _name;
+        emit buttonActionsChanged();
+    }
+
+    // Picture / Record (adb tuning T1, 2026-12-07): older builds stored the record action on the Picture key and the
+    // photo action on the Record key. Swapped back once per install, and only if both still hold those old defaults.
+    // Only on a positively identified EasyGripper (PR #338 review): a generic pad with the same key codes keeps its setup.
+    static const QString photoRecordFixedKey = QStringLiteral("EasyGripperPhotoRecordFixed");
+    if (layout.identified && !settings.value(photoRecordFixedKey, false).toBool()) {
+        AssignedButtonAction* pictureKey = _validButton(layout.buttonPicture) ? _buttonActionArray[layout.buttonPicture] : nullptr;
+        AssignedButtonAction* recordKey  = _validButton(layout.buttonVideo)   ? _buttonActionArray[layout.buttonVideo]   : nullptr;
+        if (buttonsStored && pictureKey && recordKey
+                && JoystickHelpers::photoRecordSwapped(pictureKey->action, recordKey->action,
+                                                       QString(_buttonActionToggleVideoRecord), QString(_buttonActionTriggerCamera))) {
+            std::swap(_buttonActionArray[layout.buttonPicture], _buttonActionArray[layout.buttonVideo]);
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper Picture / Record actions swapped back" << _name
+                                << layout.buttonPicture << layout.buttonVideo;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(photoRecordFixedKey, true);
+    }
+
+    // C3 (bug #9570, user 2026-12-14): older builds stored plain "Gimbal Center" on the C3 key, so the 3 s hold
+    // (gimbal down) never worked on a device that already had a button setup. Changed once per install to
+    // "Gimbal Center / Down (hold 3 s)", only if the key still holds that old value (any other user choice is kept),
+    // and only on a positively identified EasyGripper.
+    static const QString gimbalDownFixedKey = QStringLiteral("EasyGripperGimbalDownFixed");
+    if (layout.identified && !settings.value(gimbalDownFixedKey, false).toBool()) {
+        AssignedButtonAction* gimbalKey = _validButton(layout.buttonGimbal) ? _buttonActionArray[layout.buttonGimbal] : nullptr;
+        if (buttonsStored && gimbalKey && gimbalKey->action == QString(_buttonActionGimbalCenter)) {
+            gimbalKey->action = QString(_buttonActionGimbalCenterDown);
+            gimbalKey->repeat = false;
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper C3 changed from Gimbal Center to Gimbal Center / Down" << _name
+                                << layout.buttonGimbal;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(gimbalDownFixedKey, true);
+    }
+
+    // Jog dials -> gimbal buttons (adb tuning T8, 2026-12-07): each dial also drives two axis virtual buttons
+    // (negative / positive direction). Gimbal Up / Down / Right / Left on them is the path that moves the R3
+    // (QGCCameraManager -> CodevCameraControl, moves while held, stops on release); the dial axes reach only
+    // GimbalController / PayloadManager, which do not drive the R3. Filled once per install, and only on virtual
+    // buttons with nothing stored, so a stored user choice (also an explicit "No Action") is kept.
+    // PR #338 review: only on a positively identified EasyGripper (on a generic pad Z / RZ is often the right flight
+    // stick), and again whenever no button action is stored (a reinstall restores the flag from the XML backup but
+    // not the button actions).
+    static const QString dialButtonsKey = QStringLiteral("EasyGripperDialButtonsApplied");
+    if (layout.identified && (!buttonsStored || !settings.value(dialButtonsKey, false).toBool())) {
+        auto virtualButton = [this](int axis, bool positive) {
+            return JoystickHelpers::axisVirtualButton(_buttonCount, _hatButtonCount, _axisVirtualButtonStartAxis, axis, positive);
+        };
+        // Directions as tested on the device with the R3 (T8)
+        const QList<QPair<int, QString>> dialDefaults = {
+            { virtualButton(layout.axisPitchDial, false), QString(_buttonActionGimbalUp) },
+            { virtualButton(layout.axisPitchDial, true),  QString(_buttonActionGimbalDown) },
+            { virtualButton(layout.axisYawDial,   false), QString(_buttonActionGimbalRight) },
+            { virtualButton(layout.axisYawDial,   true),  QString(_buttonActionGimbalLeft) },
+        };
+        bool changed = false;
+        for (const auto& d : dialDefaults) {
+            if (!_validButton(d.first)) {
+                continue;
+            }
+            // "No Action" set by the user loads as an empty slot: decide from what is stored, not from the array
+            if (settings.contains(QString(_buttonActionNameKey).arg(d.first))) {
+                continue;
+            }
+            AssignedButtonAction* current = _buttonActionArray[d.first];
+            if (current) {
+                current->deleteLater();
+            }
+            AssignedButtonAction* ap = new AssignedButtonAction(this, d.second);
+            ap->repeat = false;
+            ap->buttonTime.start();
+            _buttonActionArray[d.first] = ap;
+            changed = true;
+        }
+        if (changed) {
+            _saveButtonSettings();
+            qCInfo(JoystickLog) << "EasyGripper dial gimbal buttons applied" << _name
+                                << dialDefaults[0].first << dialDefaults[1].first << dialDefaults[2].first << dialDefaults[3].first;
+            emit buttonActionsChanged();
+        }
+        settings.setValue(dialButtonsKey, true);
+    }
+
+    // Jog dials = gimbal pitch / yaw. Stick axes are left to the calibration (it maps them by moving the sticks).
+    _easyGripperDialAxis[0] = layout.axisPitchDial;
+    _easyGripperDialAxis[1] = layout.axisYawDial;
+    if (_repairDialCalibration()) {
+        // A calibration stored by an older build (dials at min = max = 0): write only the dial values here (QSettings;
+        // _saveSettings would also write the button keys and the XML backup).
+        for (int axis : { layout.axisPitchDial, layout.axisYawDial }) {
+            if (_validAxis(axis)) {
+                settings.setValue(QStringLiteral("Axis%1Min").arg(axis),  _rgCalibration[axis].min);
+                settings.setValue(QStringLiteral("Axis%1Max").arg(axis),  _rgCalibration[axis].max);
+                settings.setValue(QStringLiteral("Axis%1Trim").arg(axis), _rgCalibration[axis].center);
+            }
+        }
+    }
+    if (layout.identified) {
+        // PR #338 review (user 2026-12-07 "buttons only"): on an EasyGripper the dials reach the gimbal only through the
+        // virtual buttons above. A dial axis still mapped to a gimbal function (the axis default of older builds) would
+        // drive a MAVLink / Gremsy gimbal a second time on every turn: remove that mapping.
+        for (int function : { gimbalPitchFunction, gimbalYawFunction }) {
+            const int axis = _rgFunctionAxis[function];
+            if (axis >= 0 && (axis == layout.axisPitchDial || axis == layout.axisYawDial)) {
+                _rgFunctionAxis[function] = -1;
+                settings.setValue(_rgFunctionSettingsKey[function], -1);
+                qCInfo(JoystickLog) << "EasyGripper dial axis gimbal mapping removed" << _name << function << axis;
+            }
+        }
+    }
+}
+
 void Joystick::_saveSettings()
 {
     QSettings settings;
@@ -646,56 +847,8 @@ void Joystick::setTXMode(int mode) {
 /// Adjust the raw axis value to the -1:1 range given calibration information
 float Joystick::_adjustRange(int value, Calibration_t calibration, bool withDeadbands)
 {
-    float valueNormalized;
-    float axisLength;
-    float axisBasis;
-
-    if (value > calibration.center) {
-        axisBasis = 1.0f;
-        valueNormalized = value - calibration.center;
-        axisLength =  calibration.max - calibration.center;
-    } else {
-        axisBasis = -1.0f;
-        valueNormalized = calibration.center - value;
-        axisLength =  calibration.center - calibration.min;
-    }
-
-    float axisPercent;
-
-    if (withDeadbands) {
-        if (valueNormalized>calibration.deadband) {
-            axisPercent = (valueNormalized - calibration.deadband) / (axisLength - calibration.deadband);
-        } else if (valueNormalized<-calibration.deadband) {
-            axisPercent = (valueNormalized + calibration.deadband) / (axisLength - calibration.deadband);
-        } else {
-            axisPercent = 0.f;
-        }
-    }
-    else {
-        axisPercent = valueNormalized / axisLength;
-    }
-
-    float correctedValue = axisBasis * axisPercent;
-
-    if (calibration.reversed) {
-        correctedValue *= -1.0f;
-    }
-
-#if 0
-    qCDebug(JoystickLog) << "_adjustRange corrected:value:min:max:center:reversed:deadband:basis:normalized:length"
-                            << correctedValue
-                            << value
-                            << calibration.min
-                            << calibration.max
-                            << calibration.center
-                            << calibration.reversed
-                            << calibration.deadband
-                            << axisBasis
-                            << valueNormalized
-                            << axisLength;
-#endif
-
-    return std::max(-1.0f, std::min(correctedValue, 1.0f));
+    return JoystickHelpers::adjustRange(value, calibration.min, calibration.max, calibration.center,
+                                        calibration.deadband, calibration.reversed, withDeadbands);
 }
 
 
@@ -938,6 +1091,121 @@ void Joystick::_handleButtons()
                 QString buttonAction = _buttonActionArray[buttonIndex]->action;
                 if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
                     continue;
+                // Gimbal centre / down (EasyGripper C3, user 2026-12-04): held for _gimbalDownHoldMs = straight down
+                // (once per press); released earlier = centre (button-up branch below).
+                if (buttonAction == _buttonActionGimbalCenterDown) {
+                    AssignedButtonAction* held = _buttonActionArray[buttonIndex];
+                    if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
+                        held->buttonTime.start();
+                        held->holdDone = false;
+                    } else if (!held->holdDone && held->buttonTime.elapsed() >= _gimbalDownHoldMs) {
+                        held->holdDone = true;
+                        if (_activeVehicle && _activeVehicle->joystickEnabled()) {
+                            qCDebug(JoystickLog) << "Held gimbal down triggered" << buttonIndex;
+                            emit pointGimbalDown();
+                        }
+                    }
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
+                // Position Hold / Guided (EasyGripper M, user 2026-12-04): acts only after the button has been held for
+                // _apmRtlHoldMs in every flight mode, like H; a short press does nothing, and the hold does nothing if
+                // the mode changed meanwhile (e.g. a failsafe return started). User 2026-12-06 (code review round 5 #3):
+                // one rule for all modes, so a mission's own return / landing leg (mode Auto) is covered too.
+                if (buttonAction == _buttonActionPosHoldGuided) {
+                    AssignedButtonAction* held = _buttonActionArray[buttonIndex];
+                    if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
+                        held->buttonTime.start();
+                        held->holdStartMode = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        held->holdDone = false;
+                    } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
+                        held->holdDone = true;
+                        const QString modeNow = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        if (JoystickHelpers::heldModeActionFires(held->buttonTime.elapsed(), _apmRtlHoldMs,
+                                                                 held->holdStartMode, modeNow)) {
+                            qCDebug(JoystickLog) << "Held action triggered" << buttonIndex << buttonAction;
+                            _executeButtonAction(buttonAction, true);
+                        } else {
+                            qCDebug(JoystickLog) << "Held Position Hold ignored: mode changed during the hold" << buttonIndex;
+                        }
+                    }
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
+                // APM RTL (EasyGripper H, user 2026-12-03): runs only once the button has been held for
+                // _apmRtlHoldMs, both to enter RTL and to leave it again; a short press does nothing.
+                // Other joysticks (PR #379 review, user 2026-12-18): a tap starts RTL at once, but leaving RTL still
+                // needs the same hold, so a tap or bump cannot cancel a return (also one a failsafe started).
+                // What a press does is decided when it goes down and kept until it is released.
+                if (_isApmRtlAction(buttonAction)) {
+                    AssignedButtonAction* held = _buttonActionArray[buttonIndex];
+                    if (_rgButtonValues[buttonIndex] == BUTTON_DOWN) {
+                        held->buttonTime.start();
+                        held->holdDone = false;
+                        held->holdStartedInRtl = _apmInRtl();
+                        held->holdStartMode = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        if (!_isEasyGripper && !held->holdStartedInRtl) {
+                            // Tap to enter RTL: act on the press (every button of a multi-button RTL down), and not
+                            // again for this press, so holding on after RTL starts never turns into leaving it.
+                            held->holdDone = true;
+                            QList<int> rgButtons = { buttonIndex };
+                            bool allDown = true;
+                            for (int multiIndex = 0; multiIndex < _totalButtonCount; multiIndex++) {
+                                if (multiIndex != buttonIndex && _buttonActionArray[multiIndex]
+                                        && _buttonActionArray[multiIndex]->action == buttonAction) {
+                                    if (_rgButtonValues[multiIndex] == BUTTON_DOWN || _rgButtonValues[multiIndex] == BUTTON_REPEAT) {
+                                        rgButtons.append(multiIndex);
+                                    } else {
+                                        allDown = false;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (allDown) {
+                                qCDebug(JoystickLog) << "Action triggered" << rgButtons << buttonAction;
+                                _executeButtonAction(buttonAction, true);
+                            }
+                        }
+                    } else if (!held->holdDone && held->buttonTime.elapsed() >= _apmRtlHoldMs) {
+                        held->holdDone = true;
+                        // The hold means what it meant at the press: if the mode changed meanwhile at all (e.g. a
+                        // battery or fence failsafe started RTL, or a critical-battery LAND replaced Loiter), do
+                        // nothing, so a failsafe return or landing is never replaced by the hold (code review
+                        // 2026-12-04: only "in RTL" was compared, so Loiter -> LAND during the hold still sent RTL).
+                        const QString modeNow = _activeVehicle ? _activeVehicle->flightMode() : QString();
+                        if (_apmInRtl() != held->holdStartedInRtl || modeNow != held->holdStartMode) {
+                            qCDebug(JoystickLog) << "Held RTL ignored: mode changed during the hold" << buttonIndex;
+                            _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                            continue;
+                        }
+                        // A multi-button RTL needs every one of its buttons held; it runs once for the set.
+                        QList<int> rgButtons = { buttonIndex };
+                        bool allHeld = true;
+                        for (int multiIndex = 0; multiIndex < _totalButtonCount; multiIndex++) {
+                            if (multiIndex != buttonIndex && _buttonActionArray[multiIndex]
+                                    && _buttonActionArray[multiIndex]->action == buttonAction) {
+                                if (_rgButtonValues[multiIndex] == BUTTON_REPEAT
+                                        && _buttonActionArray[multiIndex]->buttonTime.elapsed() >= _apmRtlHoldMs) {
+                                    rgButtons.append(multiIndex);
+                                } else {
+                                    allHeld = false;
+                                    break;
+                                }
+                            }
+                        }
+                        if (allHeld) {
+                            for (int b : rgButtons) {
+                                _buttonActionArray[b]->holdDone = true;
+                            }
+                            qCDebug(JoystickLog) << "Held action triggered" << rgButtons << buttonAction;
+                            _executeButtonAction(buttonAction, true);
+                        } else {
+                            held->holdDone = false;
+                        }
+                    }
+                    _rgButtonValues[buttonIndex] = BUTTON_REPEAT;
+                    continue;
+                }
                 const bool videoRecordAction =
                         buttonAction == _buttonActionStartVideoRecord ||
                         buttonAction == _buttonActionStopVideoRecord ||
@@ -989,6 +1257,14 @@ void Joystick::_handleButtons()
                         QString buttonAction = _buttonActionArray[buttonIndex]->action;
                         if(buttonAction.isEmpty() || buttonAction == _buttonActionNone)
                             continue;
+                        if (buttonAction == _buttonActionGimbalCenterDown) {
+                            // A short press centres the gimbal; a press that already pointed it down does nothing more.
+                            if (!_buttonActionArray[buttonIndex]->holdDone) {
+                                qCDebug(JoystickLog) << "Short gimbal button: centre" << buttonIndex;
+                                _executeButtonAction(_buttonActionGimbalCenter, true);
+                            }
+                            continue;
+                        }
                         qCDebug(JoystickLog) << "Button up" << buttonIndex << buttonAction;
                         _executeButtonAction(buttonAction, false);
                     }
@@ -1148,9 +1424,19 @@ void Joystick::startPolling(Vehicle* vehicle)
             disconnect(this, &Joystick::landingGearDeploy,  _activeVehicle, &Vehicle::landingGearDeploy);
             disconnect(this, &Joystick::landingGearRetract, _activeVehicle, &Vehicle::landingGearRetract);
             disconnect(_activeVehicle, &Vehicle::flightModesChanged, this, &Joystick::_flightModesChanged);
+            disconnect(_activeVehicle, &Vehicle::flightModeChanged, this, &Joystick::_apmRtlBeepFlightModeChanged);
+            disconnect(_activeVehicle, &Vehicle::armedChanged, this, &Joystick::_apmRtlBeepArmedChanged);
+            disconnect(_activeVehicle, &Vehicle::rcChannelsChanged, this, &Joystick::_rcChannelsChanged);
+            _apmRtlBeepPendingExit = false;
+            _clearApmRtlBeepPendingEnter();
+            _silenceApmRtlBeep();
         }
         // Always set up the new vehicle
         _activeVehicle = vehicle;
+        _rcChannelCount = 0;
+        for (int i = 0; i < Vehicle::cMaxRcChannels; i++) {
+            _rcChannelPwm[i] = -1;
+        }
         // If joystick is not calibrated, disable it
         if ( axisCount() != 0 && !_calibrated ) {
             vehicle->setJoystickEnabled(false);
@@ -1175,6 +1461,9 @@ void Joystick::startPolling(Vehicle* vehicle)
             connect(this, &Joystick::landingGearDeploy,  _activeVehicle, &Vehicle::landingGearDeploy);
             connect(this, &Joystick::landingGearRetract, _activeVehicle, &Vehicle::landingGearRetract);
             connect(_activeVehicle, &Vehicle::flightModesChanged, this, &Joystick::_flightModesChanged);
+            connect(_activeVehicle, &Vehicle::flightModeChanged, this, &Joystick::_apmRtlBeepFlightModeChanged);
+            connect(_activeVehicle, &Vehicle::armedChanged, this, &Joystick::_apmRtlBeepArmedChanged);
+            connect(_activeVehicle, &Vehicle::rcChannelsChanged, this, &Joystick::_rcChannelsChanged);
         }
     }
     if (!isRunning()) {
@@ -1199,7 +1488,13 @@ void Joystick::stopPolling(void)
             disconnect(this, &Joystick::landingGearDeploy,  _activeVehicle, &Vehicle::landingGearDeploy);
             disconnect(this, &Joystick::landingGearRetract, _activeVehicle, &Vehicle::landingGearRetract);
             disconnect(_activeVehicle, &Vehicle::flightModesChanged, this, &Joystick::_flightModesChanged);
+            disconnect(_activeVehicle, &Vehicle::flightModeChanged, this, &Joystick::_apmRtlBeepFlightModeChanged);
+            disconnect(_activeVehicle, &Vehicle::armedChanged, this, &Joystick::_apmRtlBeepArmedChanged);
+            disconnect(_activeVehicle, &Vehicle::rcChannelsChanged, this, &Joystick::_rcChannelsChanged);
         }
+        _apmRtlBeepPendingExit = false;
+        _clearApmRtlBeepPendingEnter();
+        _silenceApmRtlBeep();
         _exitThread = true;
     }
     _activeVehicle = nullptr;
@@ -1212,8 +1507,30 @@ void Joystick::setCalibration(int axis, Calibration_t& calibration)
     }
     _calibrated = true;
     _rgCalibration[axis] = calibration;
+    _repairDialCalibration();
     _saveSettings();
     emit calibratedChanged(_calibrated);
+}
+
+bool Joystick::_repairDialCalibration()
+{
+    // EasyGripper jog dials (gimbal pitch / yaw) are mapped by key code, not by the stick calibration, which stores
+    // min = max = trim = 0 for every axis it did not move. A dial axis without a usable range gets the full raw range.
+    bool changed = false;
+    for (int axis : { _easyGripperDialAxis[0], _easyGripperDialAxis[1] }) {
+        if (!_validAxis(axis)) {
+            continue;
+        }
+        const Calibration_t& c = _rgCalibration[axis];
+        if (JoystickHelpers::calibrationUnusable(c.min, c.max, c.center, c.deadband)) {
+            const bool reversed = c.reversed;
+            _rgCalibration[axis] = Calibration_t();
+            _rgCalibration[axis].reversed = reversed;
+            qCInfo(JoystickLog) << "EasyGripper dial axis" << axis << "had no calibration range: full range set";
+            changed = true;
+        }
+    }
+    return changed;
 }
 
 Joystick::Calibration_t Joystick::getCalibration(int axis)
@@ -1278,10 +1595,12 @@ void Joystick::setButtonAction(int button, const QString& action)
         if(_buttonActionArray[button]) {
             _buttonActionArray[button]->deleteLater();
             _buttonActionArray[button] = nullptr;
-            //-- Clear from settings
-            settings.remove(QString(_buttonActionNameKey).arg(button));
-            settings.remove(QString(_buttonActionRepeatKey).arg(button));
         }
+        // AQGC: stored as "No Action", not removed. With no button key left, the EasyGripper defaults counted the
+        // buttons as never assigned and brought back e.g. RTL on H at the next start (code review round 4, cut finding).
+        // _loadSettings ignores "No Action".
+        settings.setValue(QString(_buttonActionNameKey).arg(button), QString(_buttonActionNone));
+        settings.remove(QString(_buttonActionRepeatKey).arg(button));
     } else {
         if(!_buttonActionArray[button]) {
             _buttonActionArray[button] = new AssignedButtonAction(this, action);
@@ -1439,6 +1758,232 @@ void Joystick::setCalibrationMode(bool calibrating)
 }
 
 
+void Joystick::_rcChannelsChanged(int channelCount, int pwmValues[Vehicle::cMaxRcChannels])
+{
+    int count = channelCount;
+    if (count < 0) {
+        count = 0;
+    } else if (count > Vehicle::cMaxRcChannels) {
+        count = Vehicle::cMaxRcChannels;
+    }
+    _rcChannelCount = count;
+    for (int i = 0; i < Vehicle::cMaxRcChannels; i++) {
+        _rcChannelPwm[i] = i < _rcChannelCount ? pwmValues[i] : -1;
+    }
+}
+
+bool Joystick::_exitApmRtlToFlightModeSwitch()
+{
+    if (!_activeVehicle || !_activeVehicle->apmFirmware() || !_activeVehicle->firmwarePlugin()) {
+        return false;
+    }
+    const QString rtlMode = _activeVehicle->firmwarePlugin()->rtlFlightMode();
+    if (_activeVehicle->flightMode() != rtlMode) {
+        return false;
+    }
+
+    ParameterManager* params = _activeVehicle->parameterManager();
+    if (!params) {
+        return false;
+    }
+    const int componentId = FactSystem::defaultComponentId;
+    const bool rover = _activeVehicle->rover();
+    const QString channelParam = rover ? QStringLiteral("MODE_CH") : QStringLiteral("FLTMODE_CH");
+    const QString modePrefix = rover ? QStringLiteral("MODE") : QStringLiteral("FLTMODE");
+
+    // Copter default flight-mode channel is 5. 0 disables the switch and APM stays in RTL.
+    int channelNumber = 5;
+    if (params->parameterExists(componentId, channelParam)) {
+        channelNumber = params->getParameter(componentId, channelParam)->rawValue().toInt();
+    }
+    if (channelNumber <= 0) {
+        qCWarning(JoystickLog) << "APM RTL exit stays in RTL because" << channelParam << "is disabled";
+        return false;
+    }
+
+    // No receiver sample, or an unused channel, sits at the radio center. 1500 is FLTMODE4.
+    int pwm = 1500;
+    const int channelIndex = channelNumber - 1;
+    if (channelIndex >= 0 && channelIndex < _rcChannelCount && channelIndex < Vehicle::cMaxRcChannels) {
+        const int received = _rcChannelPwm[channelIndex];
+        if (received > 800 && received < 2200) {
+            pwm = received;
+        }
+    }
+
+    int slot = 6;
+    if (pwm < 1231) {
+        slot = 1;
+    } else if (pwm < 1361) {
+        slot = 2;
+    } else if (pwm < 1491) {
+        slot = 3;
+    } else if (pwm < 1621) {
+        slot = 4;
+    } else if (pwm < 1750) {
+        slot = 5;
+    }
+
+    const QString modeParam = QStringLiteral("%1%2").arg(modePrefix).arg(slot);
+    if (!params->parameterExists(componentId, modeParam)) {
+        qCWarning(JoystickLog) << "APM RTL exit mode parameter missing" << modeParam;
+        return false;
+    }
+    const int modeNumber = params->getParameter(componentId, modeParam)->rawValue().toInt();
+    const QString modeName = _activeVehicle->firmwarePlugin()->flightMode(MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, static_cast<uint32_t>(modeNumber));
+    if (modeName.isEmpty() || modeName == QLatin1String("Unknown")) {
+        qCWarning(JoystickLog) << "APM RTL exit mode is unknown" << modeParam << modeNumber;
+        return false;
+    }
+    if (modeName == rtlMode) {
+        qCWarning(JoystickLog) << "APM RTL exit stays in RTL because" << modeParam << "is also RTL";
+        return false;
+    }
+    qCDebug(JoystickLog) << "APM joystick RTL exit to" << modeName << modeParam << "pwm" << pwm;
+    // Flag before emit so a same-thread flightModeChanged still sees the joystick exit request.
+    _apmRtlBeepPendingExit = true;
+    emit setFlightMode(modeName);
+    return true;
+}
+
+bool Joystick::_isApmRtlAction(const QString& action) const
+{
+    return _activeVehicle && _activeVehicle->apmFirmware() && _activeVehicle->firmwarePlugin()
+            && action == _activeVehicle->firmwarePlugin()->rtlFlightMode()
+            && _activeVehicle->flightModes().contains(action);
+}
+
+bool Joystick::_apmInRtl() const
+{
+    return _activeVehicle && _activeVehicle->firmwarePlugin()
+            && _activeVehicle->flightMode() == _activeVehicle->firmwarePlugin()->rtlFlightMode();
+}
+
+void Joystick::_handleApmRtlButton()
+{
+    if (!_activeVehicle || !_activeVehicle->apmFirmware() || !_activeVehicle->firmwarePlugin()) {
+        return;
+    }
+    const QString rtlMode = _activeVehicle->firmwarePlugin()->rtlFlightMode();
+    // 22876: a press while RTL is already active leaves for the flight-mode switch slot,
+    // whether this button, the GCS, or a failsafe started that RTL.
+    if (_activeVehicle->flightMode() == rtlMode) {
+        _clearApmRtlBeepPendingEnter();
+        // pendingExit is set only when _exitApmRtlToFlightModeSwitch emits a mode change.
+        _exitApmRtlToFlightModeSwitch();
+        return;
+    }
+    _apmRtlBeepPendingExit = false;
+    // Repeat beep waits for RTL while armed. Do not start on the press itself.
+    _apmRtlBeepPendingEnter = true;
+    if (_apmRtlBeepPendingTimer) {
+        _apmRtlBeepPendingTimer->start(5000);
+    }
+    emit setFlightMode(rtlMode);
+}
+
+void Joystick::_startApmRtlRepeatBeep()
+{
+    // Disarmed: no repeat beep and no stop beep.
+    if (!_rtlRepeatSound || !_activeVehicle || !_activeVehicle->armed()) {
+        return;
+    }
+    if (_rtlStopSound) {
+        _rtlStopSound->stop();
+    }
+    _apmRtlRepeatBeepOn = true;
+    _rtlRepeatSound->setLoopCount(QSoundEffect::Infinite);
+    if (!_rtlRepeatSound->isPlaying()) {
+        _rtlRepeatSound->play();
+    }
+    qCDebug(JoystickLog) << "APM joystick RTL repeat beep started";
+}
+
+void Joystick::_playApmRtlStopBeep()
+{
+    _apmRtlRepeatBeepOn = false;
+    if (_rtlRepeatSound) {
+        _rtlRepeatSound->stop();
+    }
+    // Disarmed: no repeat beep and no stop beep.
+    if (!_activeVehicle || !_activeVehicle->armed()) {
+        return;
+    }
+    if (_rtlStopSound) {
+        _rtlStopSound->setLoopCount(1);
+        _rtlStopSound->play();
+    }
+    qCDebug(JoystickLog) << "APM joystick RTL stop beep";
+}
+
+void Joystick::_silenceApmRtlBeep()
+{
+    _apmRtlRepeatBeepOn = false;
+    if (_rtlRepeatSound) {
+        _rtlRepeatSound->stop();
+    }
+}
+
+void Joystick::_clearApmRtlBeepPendingEnter()
+{
+    _apmRtlBeepPendingEnter = false;
+    if (_apmRtlBeepPendingTimer) {
+        _apmRtlBeepPendingTimer->stop();
+    }
+}
+
+void Joystick::_apmRtlBeepFlightModeChanged(const QString& flightMode)
+{
+    if (!_activeVehicle || !_activeVehicle->firmwarePlugin()) {
+        return;
+    }
+    const QString rtlMode = _activeVehicle->firmwarePlugin()->rtlFlightMode();
+    if (flightMode == rtlMode) {
+        // Entered RTL. Beep only for a joystick enter request while armed.
+        _apmRtlBeepPendingExit = false;
+        if (!_apmRtlBeepPendingEnter) {
+            return;
+        }
+        if (_activeVehicle->armed()) {
+            _clearApmRtlBeepPendingEnter();
+            _startApmRtlRepeatBeep();
+        } else {
+            // Disarmed RTL stays silent. A later arm while still in RTL starts the beep.
+            if (_apmRtlBeepPendingTimer) {
+                _apmRtlBeepPendingTimer->stop();
+            }
+        }
+        return;
+    }
+
+    // Left RTL.
+    _clearApmRtlBeepPendingEnter();
+    if (_apmRtlBeepPendingExit) {
+        _apmRtlBeepPendingExit = false;
+        _playApmRtlStopBeep();
+    } else if (_apmRtlRepeatBeepOn) {
+        _silenceApmRtlBeep();
+    }
+}
+
+void Joystick::_apmRtlBeepArmedChanged(bool armed)
+{
+    if (!armed) {
+        if (_apmRtlRepeatBeepOn) {
+            _silenceApmRtlBeep();
+        }
+        return;
+    }
+    // Armed while a joystick RTL enter is still pending and the vehicle is already in RTL.
+    if (_apmRtlBeepPendingEnter
+            && _activeVehicle
+            && _activeVehicle->firmwarePlugin()
+            && _activeVehicle->flightMode() == _activeVehicle->firmwarePlugin()->rtlFlightMode()) {
+        _clearApmRtlBeepPendingEnter();
+        _startApmRtlRepeatBeep();
+    }
+}
+
 void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
 {
     // TEMP DIAGNOSTIC (remove after): surfaces which action reached here and the gating state.
@@ -1458,8 +2003,33 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
         if (buttonDown) emit setVtolInFwdFlight(true);
     } else if (action == _buttonActionVTOLMultiRotor) {
         if (buttonDown) emit setVtolInFwdFlight(false);
+    } else if (action == _buttonActionPosHoldGuided) {
+        // EasyGripper M (user 2026-12-04): manual = Position Hold, auto = Guided. Position Hold -> Guided, any other
+        // mode -> Position Hold. ArduCopter only; nothing happens when the vehicle lacks the target mode.
+        if (buttonDown && _activeVehicle->apmFirmware()) {
+            static const QString posHold = QStringLiteral("Position Hold");
+            static const QString guided  = QStringLiteral("Guided");
+            const QString target = _activeVehicle->flightMode() == posHold ? guided : posHold;
+            if (_activeVehicle->flightModes().contains(target)) {
+                emit setFlightMode(target);
+            } else {
+                qCDebug(JoystickLog) << "Position Hold / Guided: vehicle has no mode" << target;
+            }
+        }
     } else if (_activeVehicle->flightModes().contains(action)) {
-        if (buttonDown) emit setFlightMode(action);
+        if (buttonDown) {
+            // A second APM RTL press leaves RTL for the flight-mode switch slot.
+            // Button release is ignored so a momentary joystick button stays in RTL.
+            // PX4 and every other flight-mode button keep sending that mode.
+            const bool apmRtl = _activeVehicle->apmFirmware()
+                    && _activeVehicle->firmwarePlugin()
+                    && action == _activeVehicle->firmwarePlugin()->rtlFlightMode();
+            if (apmRtl) {
+                emit _apmRtlButtonPressed();
+            } else {
+                emit setFlightMode(action);
+            }
+        }
     } else if(action == _buttonActionContinuousZoomIn || action == _buttonActionContinuousZoomOut) {
         if (buttonDown) {
             emit startContinuousZoom(action == _buttonActionContinuousZoomIn ? 1 : -1);
@@ -1573,6 +2143,9 @@ void Joystick::_buildActionList(Vehicle* activeVehicle)
         foreach(auto mode, list) {
             _assignableButtonActions.append(new AssignableButtonAction(this, mode));
         }
+        if (activeVehicle->apmFirmware() && list.contains(QStringLiteral("Position Hold")) && list.contains(QStringLiteral("Guided"))) {
+            _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionPosHoldGuided));
+        }
     }
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionVTOLFixedWing));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionVTOLMultiRotor));
@@ -1595,6 +2168,7 @@ void Joystick::_buildActionList(Vehicle* activeVehicle)
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalLeft,    true));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalRight,   true));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalCenter));
+    _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalCenterDown));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalYawLock));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionGimbalYawFollow));
     _assignableButtonActions.append(new AssignableButtonAction(this, _buttonActionEmergencyStop));
