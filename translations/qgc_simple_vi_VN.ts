@@ -1136,12 +1136,36 @@
         <translation>Thông báo</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Xóa</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>Không có thông báo</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>Kiểm tra trước khi bay không đạt</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>Đã kết nối với drone</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Xóa tất cả</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tất cả</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Cảnh báo</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Thông tin</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>Nhật ký gốc</translation>
     </message>
 </context>
 <context>

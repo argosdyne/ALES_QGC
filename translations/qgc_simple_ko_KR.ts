@@ -1136,12 +1136,36 @@
         <translation>메시지</translation>
     </message>
     <message>
-        <source>Clear</source>
+        <source>No messages</source>
+        <translation>메시지 없음</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>비행 전 점검 실패</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>드론에 연결됨</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
         <translation>모두 지우기</translation>
     </message>
     <message>
-        <source>No messages</source>
-        <translation>메시지 없음</translation>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>경고</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>정보</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>원문 로그</translation>
     </message>
 </context>
 <context>

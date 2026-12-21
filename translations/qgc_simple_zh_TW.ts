@@ -1136,12 +1136,36 @@
         <translation>訊息</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>清除</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>沒有訊息</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>飛行前檢查未通過</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>已連線至無人機</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>全部清除</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>資訊</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>原始記錄</translation>
     </message>
 </context>
 <context>

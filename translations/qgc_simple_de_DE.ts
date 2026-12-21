@@ -1137,12 +1137,36 @@
         <translation>Meldungen</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Löschen</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>Keine Meldungen</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>Vorflug-Check fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>Mit der Drohne verbunden</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Alle löschen</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Warnungen</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>Rohprotokoll</translation>
     </message>
 </context>
 <context>

@@ -1137,12 +1137,36 @@
         <translation>Beskeder</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Ryd</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>Ingen beskeder</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>Kontrol før flyvning fejlede</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>Forbundet til dronen</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Ryd alle</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Advarsler</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>Rå log</translation>
     </message>
 </context>
 <context>

@@ -1136,12 +1136,36 @@
         <translation>メッセージ</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>クリア</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>メッセージなし</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>飛行前チェック不合格</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>ドローンに接続済み</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>すべてクリア</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>情報</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>生ログ</translation>
     </message>
 </context>
 <context>
