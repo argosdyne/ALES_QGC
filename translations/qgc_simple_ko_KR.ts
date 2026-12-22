@@ -422,20 +422,12 @@
         <translation>일시 정지</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>무선 신호 끊김 — 드론이 페일세이프 동작을 따릅니다 (보통 귀환)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>가까이 가거나 조종기 안테나를 높이 드세요. 신호가 돌아오면 조작할 수 있습니다.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>착륙 중</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>배터리 부족 — 귀환 중</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -555,7 +547,7 @@
     </message>
     <message>
         <source>Battery very low (%1 %) — return home now</source>
-        <translation>배터리 매우 부족 (%1 %) — 지금 귀환하세요</translation>
+        <translation>배터리 매우 부족 (%1 %) — 지금 귀환</translation>
     </message>
     <message>
         <source>Battery low (%1 %) — plan to return home</source>
@@ -580,10 +572,6 @@
     <message>
         <source>Inside: %1</source>
         <translation>%1 안에 있음</translation>
-    </message>
-    <message>
-        <source>%1 %2 ahead</source>
-        <translation>%2 앞 %1</translation>
     </message>
     <message>
         <source>Leave the zone: return home or fly back out.</source>
@@ -612,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>도착 — 제자리 유지 중</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>%1 앞 장애물 — 정지함</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -656,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>밀어서 여기를 홈으로 설정</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR 기록을 시작할 수 없음</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -704,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>테더 전원이 끊겼습니다. 드론이 내장 배터리로 지금 위치에 착륙합니다.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>테더 전원 상실 — 드론이 내장 배터리로 비행 중</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -803,7 +779,7 @@
     </message>
     <message>
         <source>LiDAR not responding — no status for %1 s</source>
-        <translation>LiDAR 응답 없음 — %1초째 상태 없음</translation>
+        <translation>LiDAR 응답 없음 — %1초 동안 상태 없음</translation>
     </message>
     <message>
         <source>Acquisition state unknown. Check the LiDAR power and cable.</source>
@@ -820,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>기록 안 함</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — 지금 확인하세요(%1개 더)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — 지금 확인하세요</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -970,10 +938,6 @@
         <translation>최근 5초 패킷 손실 %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>무선 신호 매우 약함 — 곧 끊길 수 있습니다</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>무선 신호 약함 — 드론과 거리를 줄이세요</translation>
     </message>
@@ -1068,6 +1032,54 @@
     <message>
         <source>Yaw %1°</source>
         <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>통신 끊김 — 페일세이프 동작 중 (보통 귀환)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>무선 신호 매우 약함 — 곧 끊길 수 있음</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>테더 전원 끊김 — 배터리로 자동 착륙 중</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>테더 전원 끊김 — 배터리로 비행 중</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR 위험 (%1개 더) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR 위험 — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR 기록 시작 불가 — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>전방 %1 장애물 — 드론 정지 · 할 일을 고르세요</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>전방 %2 %1 — 되돌아가거나 멈추세요</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>착륙 중 — 원인: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>배터리 부족 (%1 %) — 자동 귀환 중</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>귀환 중 — 원인: %1</translation>
     </message>
 </context>
 <context>
@@ -1242,6 +1254,10 @@
     <message>
         <source>Raw log</source>
         <translation>원문 로그</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>현재 경고</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>VWorld API 키가 없어 지도가 비어 있습니다. 설정 › 지도와 비행 구역에서 입력하세요.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>범례</translation>
     </message>
 </context>
 <context>
@@ -10824,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · 웨이포인트 %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>약 %n분 남음</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>미션 일시 정지</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>건너뛰기</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n분</numerusform></translation>
     </message>
 </context>
 <context>
@@ -11085,6 +11099,13 @@
     <message>
         <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
         <translation>제품 프로필별로 저장됩니다. 페이로드가 필요한 값(예: 케이블 풀림)은 연결됐을 때만 나타납니다.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n개 알림</numerusform></translation>
     </message>
 </context>
 </TS>

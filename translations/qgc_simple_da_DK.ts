@@ -423,20 +423,12 @@
         <translation>Pause</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>Radiosignal tabt — dronen følger sin failsafe (normalt Returner hjem)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>Gå tættere på, eller løft fjernbetjeningens antenne. Styringen vender tilbage, når signalet er tilbage.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>Lander</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>Lavt batteri — returnerer hjem</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -583,10 +575,6 @@
         <translation>Inde i: %1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>%1 %2 forude</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>Forlad zonen: returner hjem, eller flyv ud igen.</translation>
     </message>
@@ -613,10 +601,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>Fremme — holder position</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>Forhindring %1 forude — dronen stoppet</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -657,10 +641,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>Skub for at sætte hjem her</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR kan ikke starte optagelse</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -705,10 +685,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>Tether-strømmen er tabt. Dronen lander på sin nuværende position på det indbyggede batteri.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>Tether-strøm tabt — dronen kører på det indbyggede batteri</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -821,14 +797,6 @@
     <message>
         <source>not recording</source>
         <translation>optager ikke</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — kontrollér nu (%1 til)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — kontrollér nu</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -971,10 +939,6 @@
         <translation>Pakketab de sidste 5 s: %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>Radioforbindelsen er meget svag — signalet kan gå tabt</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>Radioforbindelsen er svag — mindsk afstanden til dronen</translation>
     </message>
@@ -1069,6 +1033,54 @@
     <message>
         <source>Yaw %1°</source>
         <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>Signal tabt — failsafe aktiv (normalt Returner hjem)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>Radioforbindelsen er meget svag — kan snart blive tabt</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>Tether-strøm tabt — lander på batteri</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>Tether-strøm tabt — flyver på batteri</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR kritisk (%1 mere) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR kritisk — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR kan ikke starte optagelse — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>Forhindring %1 forude — dronen står stille · vælg hvad der skal ske</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>%1 %2 forude — vend om eller stop</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>Lander — årsag: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>Lavt batteri (%1 %) — returnerer automatisk hjem</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>Returnerer hjem — årsag: %1</translation>
     </message>
 </context>
 <context>
@@ -1243,6 +1255,10 @@
     <message>
         <source>Raw log</source>
         <translation>Rå log</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>Aktive advarsler</translation>
     </message>
 </context>
 <context>
@@ -4695,6 +4711,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>Ingen VWorld API-nøgle: kortet forbliver tomt. Indtast den under Indstillinger › Kort &amp; flyzoner.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Signaturforklaring</translation>
     </message>
 </context>
 <context>
@@ -10834,20 +10854,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · Waypoint %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>≈ %n min tilbage</numerusform>
-            <numerusform>≈ %n min tilbage</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>Sæt mission på pause</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>Spring over</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n min</numerusform><numerusform>≈ %n min</numerusform></translation>
     </message>
 </context>
 <context>
@@ -11096,6 +11109,13 @@
     <message>
         <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
         <translation>Gemmes pr. produktprofil. Værdier, der kræver en nyttelast (f.eks. kabel ude), vises kun, mens den er tilsluttet.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n advarsel</numerusform><numerusform>+%n advarsler</numerusform></translation>
     </message>
 </context>
 </TS>

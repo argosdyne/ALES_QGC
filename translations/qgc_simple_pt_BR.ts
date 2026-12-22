@@ -423,20 +423,12 @@
         <translation>Pausar</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>Sinal de rádio perdido — o drone segue seu failsafe (geralmente Retornar à base)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>Aproxime-se ou levante a antena do controle. Os comandos voltam quando o sinal voltar.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>Pousando</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>Bateria baixa — retornando à base</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -583,10 +575,6 @@
         <translation>Dentro de: %1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>%1 a %2 à frente</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>Saia da zona: retorne à base ou volte por onde veio.</translation>
     </message>
@@ -613,10 +601,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>Chegou — mantendo posição</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>Obstáculo a %1 à frente — drone parado</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -657,10 +641,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>Deslize para definir o ponto de origem aqui</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>O LiDAR não consegue iniciar a gravação</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -705,10 +685,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>A energia do tether caiu. O drone pousa na posição atual com a bateria de bordo.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>Energia do tether perdida — o drone está na bateria de bordo</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -821,14 +797,6 @@
     <message>
         <source>not recording</source>
         <translation>sem gravar</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — verifique agora (mais %1)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — verifique agora</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -971,10 +939,6 @@
         <translation>Perda de pacotes nos últimos 5 s: %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>Link de rádio muito fraco — o sinal pode ser perdido</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>Link de rádio fraco — reduza a distância até o drone</translation>
     </message>
@@ -1069,6 +1033,54 @@
     <message>
         <source>Yaw %1°</source>
         <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>Sinal perdido — failsafe ativo (geralmente Retornar à base)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>Link de rádio muito fraco — pode cair em breve</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>Energia do tether perdida — pousando com a bateria</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>Energia do tether perdida — voando com a bateria</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR crítico (mais %1) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR crítico — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR não pode iniciar a gravação — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>Obstáculo a %1 à frente — drone parado · escolha o que fazer</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>%1 a %2 à frente — volte ou pare</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>Pousando — causa: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>Bateria baixa (%1 %) — retornando à base automaticamente</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>Retornando à base — causa: %1</translation>
     </message>
 </context>
 <context>
@@ -1243,6 +1255,10 @@
     <message>
         <source>Raw log</source>
         <translation>Log bruto</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>Alertas ativos</translation>
     </message>
 </context>
 <context>
@@ -4695,6 +4711,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>Sem chave de API do VWorld: o mapa fica vazio. Digite-a em Configurações › Mapa e zonas de voo.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Legenda</translation>
     </message>
 </context>
 <context>
@@ -10834,20 +10854,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · Waypoint %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>≈ falta %n min</numerusform>
-            <numerusform>≈ faltam %n min</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>Pausar missão</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>Pular</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n min</numerusform><numerusform>≈ %n min</numerusform></translation>
     </message>
 </context>
 <context>
@@ -11096,6 +11109,13 @@
     <message>
         <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
         <translation>Salvo por perfil de produto. Valores que precisam de uma carga útil (ex.: cabo liberado) aparecem só enquanto ela estiver conectada.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n alerta</numerusform><numerusform>+%n alertas</numerusform></translation>
     </message>
 </context>
 </TS>

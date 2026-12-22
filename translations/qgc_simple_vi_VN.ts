@@ -422,20 +422,12 @@
         <translation>Tạm dừng</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>Mất tín hiệu radio — drone thực hiện failsafe (thường là Quay về)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>Đến gần hơn hoặc nâng ăng-ten bộ điều khiển. Điều khiển sẽ trở lại khi có tín hiệu.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>Đang hạ cánh</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>Pin yếu — đang quay về điểm xuất phát</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -582,10 +574,6 @@
         <translation>Bên trong: %1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>%1 cách %2 phía trước</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>Rời khỏi vùng: quay về hoặc bay ngược ra.</translation>
     </message>
@@ -612,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>Đã tới — đang giữ vị trí</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>Vật cản cách %1 phía trước — drone đã dừng</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -656,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>Trượt để đặt Home Point tại đây</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR không thể bắt đầu ghi</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -704,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>Mất nguồn tether. Drone hạ cánh tại vị trí hiện tại bằng pin trên máy.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>Mất nguồn tether — drone đang dùng pin trên máy</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -820,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>không ghi</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — kiểm tra ngay (thêm %1)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — kiểm tra ngay</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -970,10 +938,6 @@
         <translation>Mất gói trong 5 giây gần nhất: %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>Liên kết radio rất yếu — tín hiệu có thể bị mất</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>Liên kết radio yếu — hãy giảm khoảng cách tới drone</translation>
     </message>
@@ -1068,6 +1032,54 @@
     <message>
         <source>Yaw %1°</source>
         <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>Mất tín hiệu — failsafe đang chạy (thường là Quay về)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>Liên kết radio rất yếu — có thể sắp mất</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>Mất nguồn tether — đang tự hạ cánh bằng pin</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>Mất nguồn tether — đang bay bằng pin</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR nguy hiểm (thêm %1) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR nguy hiểm — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR không thể bắt đầu ghi — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>Vật cản cách %1 phía trước — drone đã dừng · hãy chọn việc cần làm</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>%1 cách %2 phía trước — hãy quay lại hoặc dừng</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>Đang hạ cánh — nguyên nhân: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>Pin yếu (%1 %) — đang tự quay về</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>Đang quay về — nguyên nhân: %1</translation>
     </message>
 </context>
 <context>
@@ -1242,6 +1254,10 @@
     <message>
         <source>Raw log</source>
         <translation>Nhật ký gốc</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>Cảnh báo đang có</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>Chưa có khóa API VWorld: bản đồ trống. Hãy nhập trong Cài đặt › Bản đồ &amp; vùng bay.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Chú giải</translation>
     </message>
 </context>
 <context>
@@ -10824,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · Điểm bay %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>≈ còn %n phút</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>Tạm dừng nhiệm vụ</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>Bỏ qua</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n phút</numerusform></translation>
     </message>
 </context>
 <context>
@@ -11085,6 +11099,13 @@
     <message>
         <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
         <translation>Lưu theo từng hồ sơ sản phẩm. Giá trị cần tải trọng (ví dụ cáp đã nhả) chỉ hiện khi tải trọng được kết nối.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n cảnh báo</numerusform></translation>
     </message>
 </context>
 </TS>

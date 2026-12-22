@@ -422,20 +422,12 @@
         <translation>暫停</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>無線電訊號中斷——無人機會執行失效保護（通常為返航）</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>請靠近一點或舉高遙控器天線。訊號恢復後即可重新操控。</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>降落中</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>電量低——返航中</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -582,10 +574,6 @@
         <translation>位於：%1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>前方 %2 有%1</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>請離開此區域：返航或飛出去。</translation>
     </message>
@@ -612,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>已抵達——定點懸停中</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>前方 %1 有障礙物——無人機已停止</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -656,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>滑動以將返航點設於此</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR 無法開始記錄</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -704,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>繫留電源中斷。無人機會使用機上電池在目前位置降落。</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>繫留電源中斷——無人機正使用機上電池</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -820,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>未記錄</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR——請立即檢查（還有 %1 則）</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR——請立即檢查</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -970,10 +938,6 @@
         <translation>最近 5 秒封包遺失：%1 %。</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>無線電連線極弱——訊號可能中斷</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>無線電連線偏弱——請縮短與無人機的距離</translation>
     </message>
@@ -1068,6 +1032,54 @@
     <message>
         <source>Yaw %1°</source>
         <translation>偏航 %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>訊號中斷——失控保護作動中（通常為返航）</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>無線電連線極弱——可能即將中斷</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>繫留電源中斷——以電池自動降落中</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>繫留電源中斷——以電池飛行中</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR 危險（還有 %1 則）——%2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR 危險——%1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR 無法開始記錄——%1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>前方 %1 有障礙物——無人機已停止 · 請選擇動作</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>前方 %2 有%1——請折返或停止</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>降落中——原因：%1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>電量偏低（%1 %）——自動返航中</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>返航中——原因：%1</translation>
     </message>
 </context>
 <context>
@@ -1242,6 +1254,10 @@
     <message>
         <source>Raw log</source>
         <translation>原始記錄</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>目前警示</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>沒有 VWorld API 金鑰，地圖會是空白。請在 設定 › 地圖與飛行區域 中輸入。</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>圖例</translation>
     </message>
 </context>
 <context>
@@ -10824,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · 航點 %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>約剩 %n 分鐘</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>暫停任務</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>跳過</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n 分鐘</numerusform></translation>
     </message>
 </context>
 <context>
@@ -11085,6 +11099,13 @@
     <message>
         <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
         <translation>依產品設定檔儲存。需要酬載的數值（例如纜線放出）僅在酬載連線時顯示。</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n 則警示</numerusform></translation>
     </message>
 </context>
 </TS>

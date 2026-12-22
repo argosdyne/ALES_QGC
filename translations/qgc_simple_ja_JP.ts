@@ -422,20 +422,12 @@
         <translation>一時停止</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>無線信号ロスト — 機体はフェールセーフに従います（通常は帰還）</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>近づくか送信機のアンテナを上げてください。信号が戻ると操作も戻ります。</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>着陸中</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>バッテリー低下 — 帰還中</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -582,10 +574,6 @@
         <translation>ゾーン内：%1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>前方 %2 に%1</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>ゾーンから出てください：帰還するか、引き返してください。</translation>
     </message>
@@ -612,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>到着 — 位置保持中</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>前方 %1 に障害物 — 機体停止</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -656,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>スライドしてここをホームに設定</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR の記録を開始できません</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -704,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>テザー電源が失われました。機体は内蔵バッテリーで現在位置に着陸します。</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>テザー電源喪失 — 機体は内蔵バッテリーで飛行中</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -820,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>記録停止中</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — 今すぐ確認（他 %1 件）</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — 今すぐ確認</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -970,10 +938,6 @@
         <translation>直近5秒のパケットロス：%1 %。</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>無線リンクが非常に弱い — 信号が途切れるおそれがあります</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>無線リンクが弱い — 機体との距離を縮めてください</translation>
     </message>
@@ -1068,6 +1032,54 @@
     <message>
         <source>Yaw %1°</source>
         <translation>ヨー %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>通信途絶 — フェイルセーフ作動中（通常は帰還）</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>無線リンクが非常に弱い — まもなく途切れる可能性</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>テザー電源喪失 — バッテリーで自動着陸中</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>テザー電源喪失 — バッテリーで飛行中</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR 危険（ほか %1 件） — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR 危険 — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR 記録開始不可 — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>前方 %1 に障害物 — 機体停止 · 操作を選んでください</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>前方 %2 に%1 — 引き返すか停止してください</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>着陸中 — 原因：%1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>バッテリー残量低下（%1 %） — 自動帰還中</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>帰還中 — 原因：%1</translation>
     </message>
 </context>
 <context>
@@ -1242,6 +1254,10 @@
     <message>
         <source>Raw log</source>
         <translation>生ログ</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>現在の警告</translation>
     </message>
 </context>
 <context>
@@ -4694,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>VWorld API キーがないため地図が表示されません。設定 › 地図と飛行ゾーンで入力してください。</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>凡例</translation>
     </message>
 </context>
 <context>
@@ -10824,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · ウェイポイント %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>残り約 %n 分</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>ミッション一時停止</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>スキップ</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n 分</numerusform></translation>
     </message>
 </context>
 <context>
@@ -11085,6 +11099,13 @@
     <message>
         <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
         <translation>製品プロファイルごとに保存されます。ペイロードが必要な値（例：ケーブル繰出し）は接続中のみ表示されます。</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n 件の警告</numerusform></translation>
     </message>
 </context>
 </TS>
