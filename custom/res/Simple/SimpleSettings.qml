@@ -401,6 +401,8 @@ Rectangle {
                 readonly property bool _on:  !!_mc && _mc.visionLidarEnabled === 1
                 property real distM: _mc && _mc.vlValue > 0 ? _mc.vlValue / 100 : 15        // classic default 1500 cm
                 Component.onCompleted: if (_can) _mc.getVisionLidarState()
+                // the page may be built before the drone connects: ask again once it is there (PR #391 review)
+                on_CanChanged: if (_can) _mc.getVisionLidarState()
                 // forward distance from the drone's distance sensors (DISTANCE_SENSOR, forward); "—" without a reading
                 readonly property real _front: vs.present && vs.vehicle.distanceSensors ? Number(vs.vehicle.distanceSensors.rotationNone.rawValue) : NaN
                 Column {
@@ -423,7 +425,7 @@ Rectangle {
                         title: qsTr("Stop distance"); sub: qsTr("0.2 – 50 m")
                         locked: !obst._can || !obst._on; lockReason: obst._can ? qsTr("Turn on obstacle detection first") : qsTr("Connect the drone to change this")
                         SStepper { value: obst.distM; from: 0.2; to: 50; step: 0.5; decimals: 1; unit: "m"
-                                   onEdited: { obst.distM = value; obst._mc.setVisionLidarDistance(Math.round(value * 100)) } }
+                                   onEdited: obst._mc.setVisionLidarDistance(Math.round(value * 100)) }
                     }
                     SSettingRow {
                         title: qsTr("Current distance ahead"); sub: qsTr("Live, from the drone's forward distance sensor")
