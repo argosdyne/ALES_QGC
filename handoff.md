@@ -1147,3 +1147,21 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   manager's copy after a failed send (class 27 row 1d). Rows 8, 9, 1d are code-only checks.
   Seventh run (2026-12-13 evening): 0 findings = Pass. Commits after 7f5a291b6 are local, not pushed.
   Next: push on approval, then A6 (items 40, 41); A5 item 36 was already done and pushed (c186c955e).
+
+## 2026-12-22 evening: user check list (5 items), branch `fix/ui-bugs-2026-12-k` (stopped here)
+
+From 8fd7c8eb9 (`feature/simple-ui-v1.2` after the PR #391 merge). Local only, not pushed. No Tuleap / Notion
+updates for these items (user).
+- 1 Drone name (d20c93979): top bar from the company FC banner "<code> Z01.xx.xx (hash)" (AQ2 -> AQUILA-2,
+  AQ3F -> AQUILA-3F, unknown code as is, other banner formats -> "AQUILA"). User: keep the Z format only.
+- 3 Mission strip % (88f1c274c): moves along the leg (distanceToNextWP against the leg length). Unit tests only;
+  device check (fly a mission on SITL) still to do.
+- 2 Units (bcb9819b4, 0c7c0e6d0): fly-screen values follow m <-> ft / m/s <-> mph at once (`SimpleTheme.live`).
+  Fact has no rawUnits in QML: the kind comes from the cooked unit. Tablet check passed (3 ft -> 1 m, mph -> m/s).
+  Plan / settings screens still need a restart (the Settings hint says so).
+- Tests 570/570, static checks 0 failures.
+- Next (user: tomorrow): item 3 device check; item 4 (plan sent without fence items keeps FENCE_ENABLE, the real
+  drone then refuses the mission: (a) clear only the polygon bit FENCE_TYPE 7 -> 3, recommended, or (b)
+  FENCE_ENABLE 0, against the 2026-11-21 "fence on" rule: user decides); item 5 (gimbal stick direction change:
+  the release of the old direction sends 0 after the new press, Joystick.cc button loop; "Core:" commit).
+  Then push and PR to `feature/simple-ui-v1.2` on request.
