@@ -144,6 +144,11 @@ Item {
         function onCurrentPlanFileChanged() { me.undoStack = [] }
     }
     Connections { target: me._mission; ignoreUnknownSignals: true; function onNewItemsFromVehicle() { me.undoStack = [] } }
+    // a new item list (removeAll() for a new plan with a drone connected keeps the plan file; any load) clears the steps
+    // too: a "delete" step of the old plan would put its waypoint into the new one (PR #391 review)
+    property var _undoList: null
+    readonly property var _curList: _mission ? _mission.visualItems : null
+    on_CurListChanged: { if (_curList !== _undoList) { _undoList = _curList; undoStack = [] } }
 
     // mission items (index 0 = the mission settings / home item, not listed)
     readonly property var items: {
@@ -352,14 +357,14 @@ Item {
                 ctx.strokeStyle = SimpleTheme.withAlpha(SimpleTheme.textTertiary, 0.6)     // home height
                 ctx.lineWidth = SimpleTheme.px(2)
                 ctx.beginPath(); ctx.moveTo(0, height - 1); ctx.lineTo(width, height - 1); ctx.stroke()
-                ctx.strokeStyle = "#ff7a1a"                                                 // route (map line colour)
+                ctx.strokeStyle = SimpleTheme.warn                                                 // route (map line colour)
                 ctx.lineWidth = SimpleTheme.px(3)
                 ctx.beginPath()
                 for (var i = 0; i < p.length; i++) { var q = px(p[i]); if (i === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y) }
                 ctx.stroke()
                 if (prof.sel >= 0) {
                     var s = px(p[prof.sel])
-                    ctx.fillStyle = "#5b8cff"
+                    ctx.fillStyle = SimpleTheme.info
                     ctx.beginPath(); ctx.arc(s.x, s.y, SimpleTheme.px(8), 0, 2 * Math.PI); ctx.fill()
                 }
             }
