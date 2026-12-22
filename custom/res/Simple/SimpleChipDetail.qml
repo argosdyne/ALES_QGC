@@ -38,7 +38,7 @@ SPanel {
             [qsTr("Packet loss (last 5 s)"), vs.linkLossPct >= 0 ? Math.round(vs.linkLossPct) + " %" : "—",
              vs.linkLossPct >= 25 ? SimpleTheme.textDanger : vs.linkLossPct >= 10 ? SimpleTheme.warn : SimpleTheme.textPrimary],
             // "—" while the tablet has no position (the fact shows "--.--", bug #41569)
-            [qsTr("Distance to drone"), vs.present && isFinite(Number(vs.vehicle.distanceToGCS.value)) ? Number(vs.vehicle.distanceToGCS.value).toFixed(0) + " " + vs.vehicle.distanceToGCS.units : "—"],
+            [qsTr("Distance to drone"), vs.present && isFinite(Number(vs.vehicle.distanceToGCS.rawValue)) ? SimpleTheme.hText(Number(vs.vehicle.distanceToGCS.rawValue)) : "—"],
             // S27: MAVLink 2 signing state of this link (S66)
             [qsTr("Link protection"), _protText(), _protColor()],
             [qsTr("If the link is lost"), qsTr("Drone follows its failsafe (Settings › Safety)")]]

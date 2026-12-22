@@ -95,7 +95,7 @@ Rectangle {
             if (_wasInMission && plan && plan.missionController.containsItems) {
                 var ft = String(vs.vehicle.getFact("flightTime").valueString)
                 flightTime = /^00:\d\d:\d\d$/.test(ft) ? ft.substring(3) : ft          // mm:ss under an hour (Figma)
-                distance = vs.vehicle.flightDistance.valueString + " " + vs.vehicle.flightDistance.units
+                distance = SimpleTheme.hText(Number(vs.vehicle.flightDistance.rawValue))
                 photos = vs.vehicle.missionImageCount >= 0 ? vs.vehicle.missionImageCount : vs.vehicle.cameraTriggerPoints.count
                 battStart = _battAtArm; battEnd = vs.batteryPct
                 reason = vs.recentReason

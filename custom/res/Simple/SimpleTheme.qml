@@ -87,6 +87,22 @@ QtObject {
     function fromV(d)  { return vMetric ? Number(d) : Number(d) * _ft }
     function toH(m)    { return hMetric ? Number(m) : Number(m) / _ft }
     function fromH(d)  { return hMetric ? Number(d) : Number(d) * _ft }
+    // Speed and live vehicle values (user report 2026-12-22: m <-> ft changed only after a restart on the fly screen).
+    // A Fact's cooked value and units are fixed when the Fact is made (at start), so the fly screen converts the raw SI
+    // value itself with the unit setting of now. speedUnits: 0 ft/s, 1 m/s, 2 mph, 3 km/h, 4 kn.
+    readonly property int speedIdx: _us && _us.speedUnits ? Number(_us.speedUnits.rawValue) : 1
+    function sUnit()   { return ["ft/s", "m/s", "mph", "km/h", "kn"][speedIdx] || "m/s" }
+    function toS(mps)  { var k = [1 / _ft, 1, 2.236936, 3.6, 1.943844][speedIdx]; return Number(mps) * (k === undefined ? 1 : k) }
+    // { n: number in the unit of now, u: unit } from a Fact in metres (rawUnits "m": height = vertical setting,
+    // horizontal = true for distances) or metres per second; other units as the Fact cooks them
+    function live(f, horizontal) {
+        if (!f) return { n: NaN, u: "" }
+        var ru = String(f.rawUnits || "")
+        var r = Number(f.rawValue)
+        if (ru === "m")   return horizontal ? { n: toH(r), u: hUnit() } : { n: toV(r), u: vUnit() }
+        if (ru === "m/s") return { n: toS(r), u: sUnit() }
+        return { n: Number(f.value), u: String(f.units || "") }
+    }
     // whole numbers with the unit, "—" for no value
     function vText(m)  { return isFinite(m) ? Math.round(toV(m)) + " " + vUnit() : "—" }
     function hText(m)  { return isFinite(m) ? Math.round(toH(m)) + " " + hUnit() : "—" }

@@ -583,12 +583,12 @@ Item {
         // a value the drone does not report shows "—", never "NaN V" (checklist class 15)
         function num(x, d, unit) { var n = Number(x); if (!isFinite(n)) return "—"; var t = n.toFixed(d); return (/^-0(\.0+)?$/.test(t) ? t.substring(1) : t) + unit }   // no "-0.0" (bug #41569)
         readonly property var items: !v ? [] : [
-            { k: qsTr("V.SPEED"),     t: isFinite(Number(v.climbRate.value)) ? (Number(v.climbRate.value) >= 0 ? "+" : "") + num(v.climbRate.value, 1, " " + v.climbRate.units) : "—" },
+            { k: qsTr("V.SPEED"),     t: (function() { var c = SimpleTheme.live(v.climbRate); return isFinite(c.n) ? (c.n >= 0 ? "+" : "") + num(c.n, 1, " " + c.u) : "—" })() },
             { k: qsTr("HEADING"),     t: num(v.heading.rawValue, 0, "°") },
             { k: qsTr("SATS · HDOP"), t: v.gps.count.valueString + " · " + num(v.gps.hdop.rawValue, 1, "") },
             { k: qsTr("BATTERY"),     t: b ? num(b.voltage.rawValue, 1, " V") : "—" },
             { k: qsTr("CURRENT"),     t: b ? num(b.current.rawValue, 1, " A") : "—" },
-            { k: qsTr("TO NEXT WP"),  t: isFinite(Number(v.distanceToNextWP.rawValue)) && Number(v.distanceToNextWP.rawValue) > 0 ? Math.round(Number(v.distanceToNextWP.rawValue)) + " m" : "—" }
+            { k: qsTr("TO NEXT WP"),  t: isFinite(Number(v.distanceToNextWP.rawValue)) && Number(v.distanceToNextWP.rawValue) > 0 ? SimpleTheme.hText(Number(v.distanceToNextWP.rawValue)) : "—" }
         ]
         Grid {
             anchors.centerIn: parent

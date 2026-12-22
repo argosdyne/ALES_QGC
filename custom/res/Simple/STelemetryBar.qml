@@ -16,12 +16,14 @@ Rectangle {
     signal customizeRequested()             // S31: long press
     property string profileKey: "0"         // product profile (SimpleProductProfile) the choice is kept for
 
-    function _fact(f, digits) {
+    // the unit follows the setting at once (SimpleTheme.live: raw SI value converted here, not the Fact's cooked value
+    // fixed at start; user report 2026-12-22)
+    function _fact(f, digits, horizontal) {
         if (!vehicle || !f) return { v: "—", u: "" }
-        var raw = Number(f.value)
-        var t = isNaN(raw) ? "—" : raw.toFixed(digits)
+        var lv = SimpleTheme.live(f, horizontal)
+        var t = isNaN(lv.n) ? "—" : lv.n.toFixed(digits)
         if (/^-0(\.0+)?$/.test(t)) t = t.substring(1)      // no "-0.0 m" on the ground (bug #41569)
-        return { v: t, u: f.units }
+        return { v: t, u: lv.u }
     }
     // mm:ss under an hour, h:mm:ss from an hour (Figma "14:05", bug #41569)
     function _flightTime() {
@@ -80,12 +82,13 @@ Rectangle {
         var v = vehicle
         switch (key) {
         case "alt":     return { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(v ? v.altitudeRelative : null, 1) }
-        case "home":    return { icon: "home",    label: qsTr("DISTANCE"),    val: _fact(v ? v.distanceToHome : null, 0) }
+        case "home":    return { icon: "home",    label: qsTr("DISTANCE"),    val: _fact(v ? v.distanceToHome : null, 0, true) }
         case "speed":   return { icon: "speed",   label: qsTr("SPEED"),       val: _fact(v ? v.groundSpeed : null, 1) }
         case "time":    return { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: _flightTime(), u: "" } }
         case "vspeed": {
-            var c = v ? Number(v.climbRate.value) : NaN
-            return { icon: "speed", label: qsTr("V.SPEED"), val: { v: isFinite(c) ? (c > 0.05 ? "+" : "") + _num(c, 1) : "—", u: v ? v.climbRate.units : "" } }
+            var cl = v ? SimpleTheme.live(v.climbRate) : { n: NaN, u: "" }
+            var c = cl.n
+            return { icon: "speed", label: qsTr("V.SPEED"), val: { v: isFinite(c) ? (c > 0.05 ? "+" : "") + _num(c, 1) : "—", u: cl.u } }
         }
         case "batt": {
             var b = v && v.batteries.count > 0 ? v.batteries.get(0) : null
