@@ -95,7 +95,7 @@ Rectangle {
         case "heading": return { icon: "locate", label: qsTr("HEADING"), val: { v: v ? _num(v.heading.rawValue, 0) : "—", u: v && isFinite(Number(v.heading.rawValue)) ? "°" : "" } }
         case "nextwp": {
             var w = v ? Number(v.distanceToNextWP.rawValue) : NaN
-            return { icon: "pin", label: qsTr("TO NEXT WP"), val: { v: isFinite(w) && w > 0 ? String(Math.round(w)) : "—", u: isFinite(w) && w > 0 ? "m" : "" } }
+            return { icon: "pin", label: qsTr("TO NEXT WP"), val: { v: isFinite(w) && w > 0 ? String(Math.round(SimpleTheme.toH(w))) : "—", u: isFinite(w) && w > 0 ? SimpleTheme.hUnit() : "" } }
         }
         case "wind":    return { icon: "speed",   label: qsTr("WIND"),         val: _fact(v && v.wind ? v.wind.speed : null, 1) }
         case "amsl":    return { icon: "takeoff", label: qsTr("ALT. (MSL)"),   val: _fact(v ? v.altitudeAMSL : null, 1) }
@@ -103,7 +103,7 @@ Rectangle {
             var n = !v ? NaN : v.missionImageCount >= 0 ? v.missionImageCount : v.cameraTriggerPoints ? v.cameraTriggerPoints.count : NaN
             return { icon: "camera", label: qsTr("PHOTOS"), val: { v: isFinite(n) ? String(n) : "—", u: "" } }
         }
-        case "cable":   return { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: _tetherLive ? Number(tether.cableLength).toFixed(0) : "—", u: _tetherLive ? "m" : "" } }
+        case "cable":   return { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: _tetherLive ? SimpleTheme.toH(tether.cableLength).toFixed(0) : "—", u: _tetherLive ? SimpleTheme.hUnit() : "" } }
         case "tension": return { icon: "tether",  label: qsTr("TENSION"),     val: { v: !!tether && tether.hasMonitoring && tether.alarmActive ? qsTr("Alarm") : !_tetherLive ? "—" : qsTr("Normal"), u: "" } }
         }
         return { icon: "info", label: "", val: { v: "—", u: "" } }
