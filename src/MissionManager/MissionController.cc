@@ -144,6 +144,10 @@ void MissionController::start(bool flyView)
     connect(multiVehicleManager, &MultiVehicleManager::activeVehicleChanged,
             this, &MissionController::_activeVehicleChanged);
 
+    // Task #44892: the panel shows the session state (on at every app start) until the vehicle reports one.
+    _visionLidarEnabled = Vehicle::visionLidarSessionEnabled() ? 1 : 0;
+    emit visionLidarEnabledChanged();
+
     _connectToVehicle(multiVehicleManager->activeVehicle());
 }
 
@@ -2790,6 +2794,17 @@ void MissionController::setGlobalAltitudeMode(QGroundControlQmlGlobal::AltMode a
 void MissionController::setVisionLidar(int value) {
     qInfo() << "setVisionLidar:" << value;
     _sendParamInt("EN_VISIONLIDAR", value);
+
+    // Task #44892: the user's switch is the only thing that changes the session state. It is not saved, so
+    // the next app start is on again. Tell every panel (Fly and Plan each have a MissionController).
+    Vehicle::setVisionLidarSessionEnabled(value == 1);
+    Vehicle* vehicle = qgcApp()->toolbox()->multiVehicleManager()->activeVehicle();
+    if (vehicle) {
+        emit vehicle->visionLidarEnabledChanged(value);
+    } else {
+        _visionLidarEnabled = value;
+        emit visionLidarEnabledChanged();
+    }
 }
 
 void MissionController::setVisionLidarDistance(int value) {
