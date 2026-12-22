@@ -17,6 +17,9 @@ import "."
 SPanel {
     id: panel
     property var vehicle: null
+    // alerts still active but not in the fly-screen stack (hidden by the 2-row limit, or info rows after 8 s; task 44648):
+    // [{ level, title, detail }], shown above the message cards
+    property var activeAlerts: []
     width:  SimpleTheme.px(680)                 // Figma S29 drawer
     height: SimpleTheme.px(780)
     title:  qsTr("Messages")
@@ -176,11 +179,42 @@ SPanel {
         }
     }
 
+    // ---------------------------------------------------------------- active alerts (not in the fly-screen stack)
+    Column {
+        id: activeCol
+        objectName: "activeAlerts"
+        y: SimpleTheme.px(48)
+        width: parent.width
+        visible: panel.filter !== 3 && panel.activeAlerts.length > 0
+        spacing: SimpleTheme.px(8)
+        SText { text: qsTr("Active alerts"); size: 22; bold: true; color: SimpleTheme.textSecondary }
+        Repeater {
+            model: activeCol.visible ? panel.activeAlerts : []
+            Rectangle {
+                width: activeCol.width
+                height: aCol.height + SimpleTheme.px(24)
+                radius: SimpleTheme.px(12)
+                readonly property color _c: modelData.level === "danger" ? SimpleTheme.danger : modelData.level === "warn" ? SimpleTheme.warn
+                                          : modelData.level === "ok" ? SimpleTheme.ok : SimpleTheme.info
+                color: SimpleTheme.tint(_c)
+                border.width: SimpleTheme.px(2); border.color: _c
+                SIcon { x: SimpleTheme.px(16); y: SimpleTheme.px(14); size: 30; name: modelData.level === "info" ? "info" : "warn"; color: parent._c }
+                Column {
+                    id: aCol
+                    x: SimpleTheme.px(60); y: SimpleTheme.px(12)
+                    width: parent.width - x - SimpleTheme.px(16)
+                    SText { width: parent.width; text: modelData.title; size: 24; bold: true; wrapMode: Text.Wrap }
+                    SText { width: parent.width; visible: text !== ""; text: modelData.detail; size: 22; color: SimpleTheme.textSecondary; wrapMode: Text.Wrap }
+                }
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- cards
     ListView {
         id: list
         anchors.fill: parent
-        anchors.topMargin: SimpleTheme.px(48)
+        anchors.topMargin: SimpleTheme.px(48) + (activeCol.visible ? activeCol.height + SimpleTheme.px(16) : 0)
         visible: panel.filter !== 3
         clip: true
         model: allModel
@@ -231,7 +265,7 @@ SPanel {
     }
     SText {
         anchors.centerIn: list
-        visible: panel.filter !== 3 && panel._shownCount === 0
+        visible: panel.filter !== 3 && panel._shownCount === 0 && !activeCol.visible
         text: qsTr("No messages"); size: 24; color: SimpleTheme.textSecondary
     }
 

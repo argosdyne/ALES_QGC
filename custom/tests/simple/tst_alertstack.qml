@@ -1,0 +1,122 @@
+// Tuleap task 44648 (Figma v1.2 §8-A): compact alert rows, the stack order (max 2 + "+N" chip), info timeout,
+// mission strip.
+import QtQuick 2.12
+import QtTest 1.12
+import QGroundControl 1.0
+import "../../res/Simple"
+import "../../res/Simple/SimpleFlyRules.js" as FlyRules
+
+Item {
+    id: root
+    width: 1920; height: 1080
+
+    // the stack gives the row width (bannerWidth); 760 = the rule's maximum
+    Item { id: col; width: SimpleTheme.px(760); property real bannerWidth: SimpleTheme.px(760) }
+    Component { id: bannerComp; SBanner { } }
+    Component { id: chipComp; SAlertMoreChip { } }
+    Component { id: spyComp; SignalSpy { } }
+
+    TestCase {
+        name: "SimpleAlertStack"
+        when: windowShown
+
+        function test_compact_row() {
+            var b = createTemporaryObject(bannerComp, col, { level: "warn", title: "Battery low (24 %) — returning home automatically",
+                                                             detail: "About 6 min left." })
+            compare(b.height, SimpleTheme.px(72))
+            compare(b.width, SimpleTheme.px(760))
+            var d = findChild(b, "bannerDetail")
+            verify(!d.visible, "detail hidden until tapped")
+            verify(findChild(b, "bannerChevron").visible)
+            mouseClick(b, SimpleTheme.px(200), SimpleTheme.px(36))
+            verify(b.expanded)
+            verify(d.visible)
+            verify(b.height > SimpleTheme.px(72))
+            mouseClick(b, SimpleTheme.px(200), SimpleTheme.px(36))
+            verify(!b.expanded, "second tap hides it")
+            compare(b.height, SimpleTheme.px(72))
+        }
+
+        function test_detail_collapses_after_10s() {
+            var b = createTemporaryObject(bannerComp, col, { title: "T", detail: "D" })
+            b.expanded = true
+            tryCompare(b, "expanded", false, 11500)
+        }
+
+        function test_title_one_line_elided() {
+            var b = createTemporaryObject(bannerComp, col, { level: "danger", title: "Inside: Prohibited zone — a very long zone name that does not fit in one row of 760 pixels at all, never",
+                                                             actionText: "Return home" })
+            var t = findChild(b, "bannerTitle")
+            verify(t.truncated, "elided, not wrapped")
+            compare(t.lineCount, 1)
+            compare(b.height, SimpleTheme.px(72), "the button stays on the title line")
+            var btn = findChild(b, "bannerButton")
+            verify(btn.visible)
+            compare(btn.height, SimpleTheme.px(52))
+            verify(t.x + t.width <= findChild(b, "bannerControls").x, "title ends before the button")
+        }
+
+        function test_decision_row_expanded() {
+            var b = createTemporaryObject(bannerComp, col, { level: "warn", title: "Obstacle 6 m ahead — drone stopped · choose what to do",
+                                                             actions: ["Go around", "Return home", "Hold here"] })
+            verify(b.decision)
+            var c = findChild(b, "bannerControls")
+            compare(c.y, SimpleTheme.px(72), "choices on a row under the title")
+            verify(b.height > SimpleTheme.px(72 + 52))
+            verify(c.x + c.width <= b.width, "choices fit inside the row")
+            var sp = createTemporaryObject(spyComp, root, { target: b, signalName: "actionAt" })
+            mouseClick(c.children[3])     // children: hold, one button, the repeater, then its buttons
+            compare(sp.count, 1)
+        }
+
+        function test_hold_compact() {
+            var b = createTemporaryObject(bannerComp, col, { level: "danger", title: "LiDAR critical — USB full", holdText: "Hold to stop LiDAR",
+                                                             actionText: "OK" })
+            var h = findChild(b, "bannerHold")
+            verify(h.visible)
+            compare(h.height, SimpleTheme.px(52))
+            verify(b.height <= SimpleTheme.px(72 + 52 + 14), "one row of controls at most")
+        }
+
+        function test_info_expires() {
+            var b = createTemporaryObject(bannerComp, col, { level: "info", title: "Going around", show: false })
+            b.show = true
+            verify(!b.expired)
+            tryCompare(b, "expired", true, 9500)
+            b.show = false; b.show = true
+            verify(!b.expired, "shown again: back in the stack")
+            var w = createTemporaryObject(bannerComp, col, { level: "warn", title: "W" })
+            wait(8500)
+            verify(!w.expired, "warn rows never expire")
+        }
+
+        function test_stack_order_and_limit() {
+            var list = [
+                { show: true,  level: "info",   shownAt: 1, title: "i" },
+                { show: true,  level: "warn",   shownAt: 3, title: "w-new" },
+                { show: false, level: "danger", shownAt: 0, title: "off" },
+                { show: true,  level: "warn",   shownAt: 2, title: "w-old" },
+                { show: true,  level: "danger", shownAt: 9, title: "d" },
+                { show: true,  level: "info",   shownAt: 0, title: "i-expired", expired: true }
+            ]
+            var p = FlyRules.stackPick(list, 2)
+            compare(p.placed.map(function(b) { return b.title }).join(","), "d,w-old")
+            compare(p.hidden.map(function(b) { return b.title }).join(","), "w-new,i")
+            compare(FlyRules.stackPick([], 2).placed.length, 0)
+        }
+
+        function test_more_chip() {
+            var c = createTemporaryObject(chipComp, col, { count: 0 })
+            verify(!c.visible)
+            c.titles = ["Battery low (24 %) — returning home automatically", "No flight zone data here"]
+            c.count = 2
+            verify(c.visible)
+            compare(c.height, SimpleTheme.px(48))
+            verify(String(findChild(c, "alertMoreCount").text).indexOf("2") >= 0)
+            verify(c.width <= SimpleTheme.px(760))
+            var sp = createTemporaryObject(spyComp, root, { target: c, signalName: "clicked" })
+            mouseClick(c)
+            compare(sp.count, 1)
+        }
+    }
+}

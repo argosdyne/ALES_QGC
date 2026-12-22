@@ -132,6 +132,7 @@
     <qresource prefix="/simple">
         <file alias="SActionButton.qml">res/Simple/SActionButton.qml</file>
         <file alias="SBanner.qml">res/Simple/SBanner.qml</file>
+        <file alias="SAlertMoreChip.qml">res/Simple/SAlertMoreChip.qml</file>
         <file alias="SAttitude.qml">res/Simple/SAttitude.qml</file>
         <file alias="SButton.qml">res/Simple/SButton.qml</file>
         <file alias="SCompass.qml">res/Simple/SCompass.qml</file>

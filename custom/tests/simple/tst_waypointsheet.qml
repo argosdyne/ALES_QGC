@@ -85,6 +85,12 @@ TestCase {
         compare(String(findChild(c, "missionCardTitle").text), "Field A · Waypoint 3/10")
         compare(Math.round(c.fraction * 100), 20)
         compare(c.minutesLeft, 8)
+        compare(c.height, SimpleTheme.px(64), "one-line strip (task 44648)")
+        verify(!findChild(c, "missionCardSkip").visible, "Skip is in the strip's menu")
+        verify(findChild(c, "missionCardMinutes").visible)
+        mouseClick(c)
+        verify(c.menuOpen)
+        verify(findChild(c, "missionCardSkip").visible)
         var spy = createTemporaryObject(sigSpy, root, { target: c, signalName: "skipRequested" })
         mc.currentMissionIndex = 2                 // flying to WP 2: Skip goes to WP 4, never to its photo command 3
         findChild(c, "missionCardSkip").clicked()

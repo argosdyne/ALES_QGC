@@ -6,6 +6,7 @@ singleton SimpleMapSource 1.0 SimpleMapSource.qml
 singleton SimpleAlerts 1.0 SimpleAlerts.qml
 SActionButton 1.0 SActionButton.qml
 SBanner 1.0 SBanner.qml
+SAlertMoreChip 1.0 SAlertMoreChip.qml
 SAttitude 1.0 SAttitude.qml
 SButton 1.0 SButton.qml
 SCompass 1.0 SCompass.qml

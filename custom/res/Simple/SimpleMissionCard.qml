@@ -11,7 +11,6 @@ Rectangle {
     id: card
     property var vs
     property var plan: globals.planMasterControllerFlyView
-    signal pauseRequested()
     signal skipRequested(int seq)
 
     readonly property var  _mc:      plan ? plan.missionController : null
@@ -43,58 +42,72 @@ Rectangle {
         return Math.max(1, Math.ceil(t * (1 - fraction) / 60))
     }
 
+    property bool menuOpen: false
+    onVisibleChanged: if (!visible) menuOpen = false
+    Timer { id: menuTimer; interval: 8000; running: card.menuOpen; onTriggered: card.menuOpen = false }
+
     visible: !!vs && vs.missionActive && total > 0
-    width: parent && parent.bannerWidth > 0 ? Math.min(SimpleTheme.px(880), parent.bannerWidth) : SimpleTheme.px(880)
-    height: col.height + SimpleTheme.px(44)
-    radius: SimpleTheme.px(12)
+    width: parent && parent.bannerWidth > 0 ? parent.bannerWidth : SimpleTheme.px(760)
+    readonly property real _rowH: SimpleTheme.px(64)
+    height: _rowH + (menuOpen ? menu.height + SimpleTheme.px(10) : 0)
+    radius: SimpleTheme.px(14)
     color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.95)
     border.width: 1; border.color: SimpleTheme.lineSoft
-    MouseArea { anchors.fill: parent }
+    MouseArea { objectName: "missionCardArea"; anchors.fill: parent; onClicked: card.menuOpen = !card.menuOpen }
 
-    Column {
-        id: col
-        x: SimpleTheme.px(28); y: SimpleTheme.px(20); width: parent.width - SimpleTheme.px(56)
-        spacing: SimpleTheme.px(12)
-        Item {
-            width: parent.width; height: SimpleTheme.px(40)
-            SIcon { id: ic; name: "plan"; size: 40; color: SimpleTheme.info; anchors.verticalCenter: parent.verticalCenter }
-            SText {
-                objectName: "missionCardTitle"
-                anchors.left: ic.right; anchors.leftMargin: SimpleTheme.px(14); anchors.right: pct.left; anchors.rightMargin: SimpleTheme.px(12)
-                anchors.verticalCenter: parent.verticalCenter
-                size: 30; bold: true; elide: Text.ElideRight
-                text: qsTr("%1 · Waypoint %2/%3").arg(card.planName).arg(Math.max(0, card.current)).arg(card.total)
-            }
-            SText {
-                id: pct
-                anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                size: 28; bold: true; color: SimpleTheme.info
-                text: Math.round(card.fraction * 100) + " %"
-            }
+    Item {
+        id: row
+        x: SimpleTheme.px(18); width: parent.width - SimpleTheme.px(32); height: card._rowH
+        SIcon { id: ic; name: "plan"; size: 30; color: SimpleTheme.info; anchors.verticalCenter: parent.verticalCenter }
+        SText {
+            objectName: "missionCardTitle"
+            anchors.left: ic.right; anchors.leftMargin: SimpleTheme.px(12)
+            anchors.right: bar.left; anchors.rightMargin: SimpleTheme.px(14)
+            anchors.verticalCenter: parent.verticalCenter
+            size: 26; bold: true; elide: Text.ElideRight; maximumLineCount: 1; wrapMode: Text.NoWrap
+            text: qsTr("%1 · Waypoint %2/%3").arg(card.planName).arg(Math.max(0, card.current)).arg(card.total)
         }
         Rectangle {
-            width: parent.width; height: SimpleTheme.px(14); radius: height / 2
+            id: bar
+            anchors.right: pct.left; anchors.rightMargin: SimpleTheme.px(10); anchors.verticalCenter: parent.verticalCenter
+            width: SimpleTheme.px(120); height: SimpleTheme.px(8); radius: height / 2
             color: SimpleTheme.surfaceControl
             Rectangle { width: parent.width * card.fraction; height: parent.height; radius: parent.radius; color: SimpleTheme.info }
         }
         SText {
-            visible: card.minutesLeft > 0
-            width: parent.width; size: 24; color: SimpleTheme.textSecondary; elide: Text.ElideRight
-            text: qsTr("≈ %n min left", "", card.minutesLeft)
+            id: pct
+            anchors.right: mins.visible ? mins.left : chev.left; anchors.rightMargin: SimpleTheme.px(12)
+            anchors.verticalCenter: parent.verticalCenter
+            size: 24; bold: true; color: SimpleTheme.info
+            text: Math.round(card.fraction * 100) + " %"
         }
-        Row {
-            spacing: SimpleTheme.px(14)
-            SButton {
-                objectName: "missionCardPause"
-                designHeight: 80; text: qsTr("Pause mission")
-                onClicked: card.pauseRequested()
-            }
-            SButton {
-                objectName: "missionCardSkip"
-                designHeight: 80; kind: "ghost"; text: qsTr("Skip")
-                enabled_: card.nextWaypoint > 0
-                onClicked: if (card.nextWaypoint > 0) card.skipRequested(card.nextWaypoint)
-            }
+        SText {
+            id: mins
+            objectName: "missionCardMinutes"
+            visible: card.minutesLeft > 0
+            anchors.right: chev.left; anchors.rightMargin: SimpleTheme.px(10); anchors.verticalCenter: parent.verticalCenter
+            size: 24; color: SimpleTheme.textSecondary
+            text: qsTr("≈ %n min", "", card.minutesLeft)
+        }
+        SIcon {
+            id: chev
+            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+            name: "chevron"; size: 26; color: SimpleTheme.textSecondary
+            rotation: card.menuOpen ? -90 : 90
+        }
+    }
+    // the strip's menu: Skip only (pausing is the rail Pause)
+    Row {
+        id: menu
+        visible: card.menuOpen
+        x: SimpleTheme.px(60); y: card._rowH
+        spacing: SimpleTheme.px(12)
+        SButton {
+            objectName: "missionCardSkip"
+            designHeight: 52; textSize: 24; kind: "ghost"; icon: "chevron"
+            text: qsTr("Skip")
+            enabled_: card.nextWaypoint > 0
+            onClicked: { if (card.nextWaypoint > 0) { card.menuOpen = false; card.skipRequested(card.nextWaypoint) } }
         }
     }
 }
