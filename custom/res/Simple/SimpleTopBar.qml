@@ -45,10 +45,13 @@ Rectangle {
         default:                return vs.readyToTakeOff ? SimpleTheme.brandGreen : SimpleTheme.warn
         }
     }
-    // Drone name: company drones run ArduCopter with the company reference (SimpleReference); others show their type
+    // Drone name: the model from the company firmware banner ("AQ3F Z01.03.00A (…)" → AQUILA-3F, "AQ2" → AQUILA-2);
+    // an ArduCopter without that banner (yet) shows "AQUILA"; other drones show their type. It always showed the
+    // reference product AQUILA-3F, also on an AQUILA-2 (user report 2026-12-22).
     // _veh is checked itself: while the vehicle goes away vs.present can still be true for one evaluation (TypeError seen 2026-12-04)
     readonly property string _droneName: !vs.present || !_veh ? qsTr("No drone")
-                                       : _veh.apmFirmware && _veh.multiRotor ? SimpleReference.product
+                                       : vs.productName !== "" ? vs.productName
+                                       : _veh.apmFirmware && _veh.multiRotor ? "AQUILA"
                                        : _veh.vehicleTypeString
     readonly property string _linkLine: !vs.present || !_veh ? qsTr("Not connected")
                                       : vs.lost ? qsTr("Connection lost")

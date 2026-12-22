@@ -870,6 +870,22 @@ TestCase {
         compare(s.fwVersion, "Z01.08.00EASA")                                 // parser: a banner inside other text
     }
 
+    // ---- the drone model from the same banner (user report 2026-12-22: an AQUILA-2 showed AQUILA-3F)
+    function test_company_model_from_banner() {
+        s.vehicle = null; s.vehicle = v
+        compare(s.productName, "")
+        v.textMessageReceived(1, 1, 6, "AQ2 Z01.03.00A (43f79452)", "")
+        compare(s.fwModel, "AQ2")
+        compare(s.productName, "AQUILA-2")
+        s.vehicle = null; s.vehicle = v
+        compare(s.productName, "", "another connection: read again")
+        v.textMessageReceived(1, 1, 6, "AQ3F Z01.08.00EASA (4c9b3258)", "")
+        compare(s.productName, "AQUILA-3F")
+        s.vehicle = null; s.vehicle = v
+        v.textMessageReceived(1, 1, 6, "XY9 Z01.08.00 (4c9b3258)", "")
+        compare(s.productName, "XY9", "an unknown code is shown as it is")
+    }
+
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)
     // S123: the C2 link state from the core decides the link item (lost stays first)
     function test_link_quality() {
