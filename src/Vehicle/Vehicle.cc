@@ -310,6 +310,22 @@ Vehicle::Vehicle(LinkInterface*             link,
         }
     });
 
+    // Vision LiDAR obstacle avoidance (task #44892): BirdCom starts with it off after every boot and does not
+    // report EN_VISIONLIDAR back, so push the session state when the connection is complete and again when
+    // the link comes back (the drone may have been power-cycled). Never change it while armed: a relaunch in
+    // flight would otherwise switch obstacle braking on mid-air. It is applied after the next disarm instead.
+    connect(this, &Vehicle::initialConnectComplete, this, &Vehicle::_applyVisionLidarSessionState);
+    connect(_vehicleLinkManager, &VehicleLinkManager::communicationLostChanged, this, [this](bool communicationLost) {
+        if (!communicationLost && isInitialConnectComplete()) {
+            _applyVisionLidarSessionState();
+        }
+    });
+    connect(this, &Vehicle::armedChanged, this, [this](bool armed) {
+        if (!armed && _visionLidarApplyPending) {
+            _applyVisionLidarSessionState();
+        }
+    });
+
     _vehicleLinkManager->_addLink(link);
 
     // Set video stream to udp if running ArduSub and Video is disabled
@@ -4940,6 +4956,86 @@ void Vehicle::_setMessageInterval(int messageId, int rate)
 bool Vehicle::isInitialConnectComplete() const
 {
     return !_initialConnectStateMachine->active();
+}
+
+bool Vehicle::_visionLidarSessionEnabled = true;
+
+bool Vehicle::visionLidarSessionEnabled()
+{
+    return _visionLidarSessionEnabled;
+}
+
+void Vehicle::setVisionLidarSessionEnabled(bool enabled)
+{
+    _visionLidarSessionEnabled = enabled;
+}
+
+bool Vehicle::_visionLidarSessionStop = true;
+
+bool Vehicle::visionLidarSessionStop()
+{
+    return _visionLidarSessionStop;
+}
+
+void Vehicle::setVisionLidarSessionStop(bool stop)
+{
+    _visionLidarSessionStop = stop;
+}
+
+void Vehicle::_applyVisionLidarSessionState()
+{
+    if (_armed) {
+        if (!_visionLidarApplyPending) {
+            qInfo() << "[VisionLidar] vehicle armed, session state applied after disarm";
+        }
+        _visionLidarApplyPending = true;
+        return;
+    }
+    _visionLidarApplyPending = false;
+
+    // Same order as the panel switch: enable before the distance report, stop the report before disable.
+    // When on, the obstacle action follows the session too: Stop (VL_OBA_MODE 0) by default.
+    const int value = _visionLidarSessionEnabled ? 1 : 0;
+    const int obaMode = _visionLidarSessionStop ? 0 : 1;
+    qInfo() << "[VisionLidar] apply session state" << value << "OBA mode" << obaMode << "to vehicle" << _id;
+    if (value) {
+        _sendVisionLidarParam("EN_VISIONLIDAR", value);
+        _sendVisionLidarParam("EN_VL_VALUE", value);
+        _sendVisionLidarParam("VL_OBA_MODE", obaMode);
+        emit vlOBAValueChanged(obaMode);
+    } else {
+        _sendVisionLidarParam("EN_VL_VALUE", value);
+        _sendVisionLidarParam("EN_VISIONLIDAR", value);
+    }
+    emit visionLidarEnabledChanged(value);
+}
+
+void Vehicle::_sendVisionLidarParam(const char* paramId, int value)
+{
+    // Same message as MissionController::_sendParamInt for the BirdCom Vision LiDAR parameters.
+    static constexpr uint8_t visionLidarComponentId = 111;
+
+    SharedLinkInterfacePtr sharedLink = vehicleLinkManager()->primaryLink().lock();
+    if (!sharedLink) {
+        qWarning() << "[VisionLidar] no primary link for" << paramId;
+        return;
+    }
+
+    mavlink_param_set_t param;
+    memset(&param, 0, sizeof(param));
+    param.target_system    = static_cast<uint8_t>(_id);
+    param.target_component = visionLidarComponentId;
+    param.param_type       = MAV_PARAM_TYPE_INT16;
+    param.param_value      = static_cast<float>(value);
+    strncpy(param.param_id, paramId, sizeof(param.param_id));
+
+    mavlink_message_t msg;
+    mavlink_msg_param_set_encode_chan(static_cast<uint8_t>(_mavlink->getSystemId()),
+                                      static_cast<uint8_t>(_mavlink->getComponentId()),
+                                      sharedLink->mavlinkChannel(),
+                                      &msg,
+                                      &param);
+    sendMessageOnLinkThreadSafe(sharedLink.get(), msg);
 }
 
 void Vehicle::_initializeCsv()
