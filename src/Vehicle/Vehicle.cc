@@ -4970,6 +4970,18 @@ void Vehicle::setVisionLidarSessionEnabled(bool enabled)
     _visionLidarSessionEnabled = enabled;
 }
 
+bool Vehicle::_visionLidarSessionStop = true;
+
+bool Vehicle::visionLidarSessionStop()
+{
+    return _visionLidarSessionStop;
+}
+
+void Vehicle::setVisionLidarSessionStop(bool stop)
+{
+    _visionLidarSessionStop = stop;
+}
+
 void Vehicle::_applyVisionLidarSessionState()
 {
     if (_armed) {
@@ -4982,11 +4994,15 @@ void Vehicle::_applyVisionLidarSessionState()
     _visionLidarApplyPending = false;
 
     // Same order as the panel switch: enable before the distance report, stop the report before disable.
+    // When on, the obstacle action follows the session too: Stop (VL_OBA_MODE 0) by default.
     const int value = _visionLidarSessionEnabled ? 1 : 0;
-    qInfo() << "[VisionLidar] apply session state" << value << "to vehicle" << _id;
+    const int obaMode = _visionLidarSessionStop ? 0 : 1;
+    qInfo() << "[VisionLidar] apply session state" << value << "OBA mode" << obaMode << "to vehicle" << _id;
     if (value) {
         _sendVisionLidarParam("EN_VISIONLIDAR", value);
         _sendVisionLidarParam("EN_VL_VALUE", value);
+        _sendVisionLidarParam("VL_OBA_MODE", obaMode);
+        emit vlOBAValueChanged(obaMode);
     } else {
         _sendVisionLidarParam("EN_VL_VALUE", value);
         _sendVisionLidarParam("EN_VISIONLIDAR", value);

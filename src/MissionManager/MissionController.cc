@@ -147,6 +147,8 @@ void MissionController::start(bool flyView)
     // Task #44892: the panel shows the session state (on at every app start) until the vehicle reports one.
     _visionLidarEnabled = Vehicle::visionLidarSessionEnabled() ? 1 : 0;
     emit visionLidarEnabledChanged();
+    _vlOBAValue = Vehicle::visionLidarSessionStop() ? 0 : 1;
+    emit vlOBAValueChanged();
 
     _connectToVehicle(multiVehicleManager->activeVehicle());
 }
@@ -2820,6 +2822,16 @@ void MissionController::setVisionLidarValue(int value) {
 void MissionController::setVisionLidarOBAMode(int value) {
     qInfo() << "setVisionLidarOBAMode:" << value;
     _sendParamInt("VL_OBA_MODE", value);
+
+    // Task #44892: Stop is part of the session state (Stop at every app start). Tell every panel.
+    Vehicle::setVisionLidarSessionStop(value == 0);
+    Vehicle* vehicle = qgcApp()->toolbox()->multiVehicleManager()->activeVehicle();
+    if (vehicle) {
+        emit vehicle->vlOBAValueChanged(value);
+    } else {
+        _vlOBAValue = value;
+        emit vlOBAValueChanged();
+    }
 
     //Request OBA Value delay 1s
     QTimer::singleShot(1000, this, &MissionController::_requestOBAValue);

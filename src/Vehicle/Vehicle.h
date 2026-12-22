@@ -582,6 +582,9 @@ public:
     /// never saved, so a relaunch turns it on again. Only the user's switch in the Vision LiDAR panel changes it.
     static bool visionLidarSessionEnabled   ();
     static void setVisionLidarSessionEnabled(bool enabled);
+    /// Stop mode (VL_OBA_MODE 0) for this app session: on at every app start and whenever detection is turned on.
+    static bool visionLidarSessionStop      ();
+    static void setVisionLidarSessionStop   (bool stop);
 
     bool flightModeSetAvailable             ();
     QStringList flightModes                 ();
@@ -1292,6 +1295,7 @@ private:
     void            _sendVisionLidarParam           (const char* paramId, int value);
     bool            _visionLidarApplyPending        = false;    ///< Armed when it was due: apply after disarm
     static bool     _visionLidarSessionEnabled;
+    static bool     _visionLidarSessionStop;
 
     UAS* _uas = nullptr;
 
