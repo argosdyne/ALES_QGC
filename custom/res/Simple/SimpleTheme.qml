@@ -93,15 +93,16 @@ QtObject {
     readonly property int speedIdx: _us && _us.speedUnits ? Number(_us.speedUnits.rawValue) : 1
     function sUnit()   { return ["ft/s", "m/s", "mph", "km/h", "kn"][speedIdx] || "m/s" }
     function toS(mps)  { var k = [1 / _ft, 1, 2.236936, 3.6, 1.943844][speedIdx]; return Number(mps) * (k === undefined ? 1 : k) }
-    // { n: number in the unit of now, u: unit } from a Fact in metres (rawUnits "m": height = vertical setting,
-    // horizontal = true for distances) or metres per second; other units as the Fact cooks them
+    // { n: number in the unit of now, u: unit } from a distance or speed Fact (height = vertical setting, horizontal =
+    // true for distances); other units as the Fact cooks them. Fact has no rawUnits property in QML: the cooked unit
+    // (fixed at start) tells the kind, and rawValue is always metres / metres per second for these.
     function live(f, horizontal) {
         if (!f) return { n: NaN, u: "" }
-        var ru = String(f.rawUnits || "")
+        var cu = String(f.units || "")
         var r = Number(f.rawValue)
-        if (ru === "m")   return horizontal ? { n: toH(r), u: hUnit() } : { n: toV(r), u: vUnit() }
-        if (ru === "m/s") return { n: toS(r), u: sUnit() }
-        return { n: Number(f.value), u: String(f.units || "") }
+        if (cu === "m" || cu === "ft") return horizontal ? { n: toH(r), u: hUnit() } : { n: toV(r), u: vUnit() }
+        if (["m/s", "ft/s", "mph", "km/h", "kn"].indexOf(cu) >= 0) return { n: toS(r), u: sUnit() }
+        return { n: Number(f.value), u: cu }
     }
     // whole numbers with the unit, "—" for no value
     function vText(m)  { return isFinite(m) ? Math.round(toV(m)) + " " + vUnit() : "—" }

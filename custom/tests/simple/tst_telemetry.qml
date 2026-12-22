@@ -84,7 +84,7 @@ Item {
         // cooked value / unit of app start (here feet); the bar converts the raw SI value with the setting of now.
         function test_unitSwitchAppliesAtOnce() {
             var us = QGroundControl.settingsManager.unitsSettings
-            function fact(raw, ru, cooked, cu) { return { rawValue: raw, rawUnits: ru, value: cooked, units: cu } }
+            function fact(raw, ru, cooked, cu) { return { rawValue: raw, value: cooked, units: cu } }   // ru: for the reader only
             bar.vehicle = { altitudeRelative: fact(10, "m", 32.8, "ft"), distanceToHome: fact(100, "m", 328, "ft"),
                             groundSpeed: fact(5, "m/s", 11.2, "mph"), climbRate: fact(-0.0, "m/s", 0, "mph"),
                             altitudeAMSL: fact(50, "m", 164, "ft"), wind: { speed: fact(2, "m/s", 4.5, "mph") },
