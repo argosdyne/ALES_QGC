@@ -578,6 +578,11 @@ public:
     void setArmed           (bool armed, bool showError);
     void setArmedShowError  (bool armed) { setArmed(armed, true); }
 
+    /// Vision LiDAR obstacle avoidance state for this app session (task #44892). On at every app start and
+    /// never saved, so a relaunch turns it on again. Only the user's switch in the Vision LiDAR panel changes it.
+    static bool visionLidarSessionEnabled   ();
+    static void setVisionLidarSessionEnabled(bool enabled);
+
     bool flightModeSetAvailable             ();
     QStringList flightModes                 ();
     QString flightMode                      () const;
@@ -1282,6 +1287,11 @@ private:
     QFile               _csvLogFile;
 
     bool            _joystickEnabled = false;
+
+    void            _applyVisionLidarSessionState   ();
+    void            _sendVisionLidarParam           (const char* paramId, int value);
+    bool            _visionLidarApplyPending        = false;    ///< Armed when it was due: apply after disarm
+    static bool     _visionLidarSessionEnabled;
 
     UAS* _uas = nullptr;
 

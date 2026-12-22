@@ -767,7 +767,7 @@ Item {
                 //Vision Lidar functions
                 Rectangle {
 
-                    property bool   useObstacleDetection:   false
+                    property bool   useObstacleDetection:   _missionController.visionLidarEnabled === 1 // task #44892: on by default
                     property bool   avoidMode:              true
                     property bool   stopChecked:            false
                     property int    detectionDistance:      1500
