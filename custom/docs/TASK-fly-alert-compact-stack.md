@@ -105,3 +105,7 @@ texts, and keep the long sentence as the detail.
   the stack while alerts show.
 - Checked on the tablet with SITL: paused row, mission strip + Skip menu, returning row expanded. Tests:
   `tst_alertstack.qml` (rows, order, chip, info timeout), `tst_waypointsheet.qml` (strip).
+- PR #391 review (2026-12-22, 62a62a35c): rows with buttons (choices, an action, hold) are always placed, also above the
+  2-row limit, so a decision the drone waits for is never behind the chip (the messages panel has no buttons). The limit
+  applies to rows without buttons. Differs from the Figma "max 2" when several rows with buttons are up: waiting for the
+  user's decision. Info rows count their 8 s only while on screen and never expire when they have a button.
