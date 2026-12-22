@@ -37,11 +37,14 @@ MapQuickItem {
     property bool   _adsbVehicle:   vehicle ? false : true
     property var    _map:           map
     property bool   _multiVehicle:  QGroundControl.multiVehicleManager.vehicles.count > 1
+    // AQGC Simple UI v1.2 (Figma S04 / S36): own drone = blue circle (status/info #5b8cff) with a white
+    // border and the quad icon; a small white notch on the rim shows the heading. ADS-B traffic keeps the classic icon.
+    property bool   _simpleMarker:  !_adsbVehicle && typeof mainWindow !== "undefined" && mainWindow.simpleUI
 
     sourceItem: Item {
         id:         vehicleItem
-        width:      vehicleIcon.width
-        height:     vehicleIcon.height
+        width:      _simpleMarker ? _root.size : vehicleIcon.width
+        height:     _simpleMarker ? _root.size : vehicleIcon.height
         opacity:    _adsbVehicle || vehicle === _activeVehicle ? 1.0 : 0.5
 
         Repeater {
@@ -123,8 +126,58 @@ MapQuickItem {
             color:              Qt.rgba(0.94,0.91,0,0.5)
             source:             vehicleShadow
         }
+        Item {
+            id:                 simpleVehicle
+            anchors.fill:       parent
+            visible:            _simpleMarker
+
+            // Heading notch, drawn under the circle so only its tip shows outside the rim
+            Item {
+                anchors.fill:   parent
+                rotation:       isNaN(heading) ? 0 : heading
+                visible:        !isNaN(heading)
+                Canvas {
+                    id:                         headingNotch
+                    width:                      parent.width * 0.34
+                    height:                     parent.height * 0.26
+                    anchors.horizontalCenter:   parent.horizontalCenter
+                    anchors.bottom:             parent.top
+                    anchors.bottomMargin:       -height * 0.45
+                    onPaint: {
+                        var ctx = getContext("2d")
+                        ctx.clearRect(0, 0, width, height)
+                        ctx.beginPath()
+                        ctx.moveTo(width / 2, 0)
+                        ctx.lineTo(width, height)
+                        ctx.lineTo(0, height)
+                        ctx.closePath()
+                        ctx.fillStyle = "white"
+                        ctx.fill()
+                    }
+                    onWidthChanged:  requestPaint()
+                    onHeightChanged: requestPaint()
+                }
+            }
+            Rectangle {
+                anchors.fill:   parent
+                radius:         width / 2
+                color:          "#5b8cff"
+                border.color:   "white"
+                border.width:   Math.max(2, Math.round(width * 4 / 76))
+                Image {
+                    anchors.centerIn:   parent
+                    width:              parent.width * 42 / 76
+                    height:             width
+                    sourceSize.width:   width
+                    sourceSize.height:  height
+                    source:             _simpleMarker ? "qrc:/simple/icons/drone.svg" : ""
+                    mipmap:             true
+                }
+            }
+        }
         Image {
             id:                 vehicleIcon
+            visible:            !_simpleMarker
             source:             _adsbVehicle ? (alert ? "/qmlimages/AlertAircraft.svg" : "/qmlimages/AwarenessAircraft.svg") : vehicle.vehicleImageOpaque
             mipmap:             true
             width:              _root.size

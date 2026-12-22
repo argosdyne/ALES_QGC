@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>TENSÃO</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>Altitude</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>Distância até a base</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Velocidade</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>Velocidade vertical</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>Tempo de voo</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>Tempo restante da bateria</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Rumo</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>Distância até o próximo ponto</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>Vento (estimado)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>Altitude acima do nível do mar</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>Fotos tiradas</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>Cabo liberado (tether)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>Tensão (tether)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>VEL. VERTICAL</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>TEMPO DE BATERIA</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>RUMO</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>ATÉ PRÓX. WP</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>VENTO</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>ALT. (MSL)</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>FOTOS</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -339,20 +423,12 @@
         <translation>Pausar</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>Sinal de rádio perdido — o drone segue seu failsafe (geralmente Retornar à base)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>Aproxime-se ou levante a antena do controle. Os comandos voltam quando o sinal voltar.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>Pousando</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>Bateria baixa — retornando à base</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -427,10 +503,6 @@
         <translation>Zoom</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>Pitch %1° · Yaw %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>Sem vídeo — o voo não é afetado</translation>
     </message>
@@ -503,10 +575,6 @@
         <translation>Dentro de: %1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>%1 a %2 à frente</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>Saia da zona: retorne à base ou volte por onde veio.</translation>
     </message>
@@ -533,10 +601,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>Chegou — mantendo posição</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>Obstáculo a %1 à frente — drone parado</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -577,10 +641,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>Deslize para definir o ponto de origem aqui</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>O LiDAR não consegue iniciar a gravação</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -625,10 +685,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>A energia do tether caiu. O drone pousa na posição atual com a bateria de bordo.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>Energia do tether perdida — o drone está na bateria de bordo</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -741,14 +797,6 @@
     <message>
         <source>not recording</source>
         <translation>sem gravar</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — verifique agora (mais %1)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — verifique agora</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -891,10 +939,6 @@
         <translation>Perda de pacotes nos últimos 5 s: %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>Link de rádio muito fraco — o sinal pode ser perdido</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>Link de rádio fraco — reduza a distância até o drone</translation>
     </message>
@@ -982,25 +1026,65 @@
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>Altitude de retorno %1 · Distância %2 · Cerca de %3 min</translation>
     </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>Pitch %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>Sinal perdido — failsafe ativo (geralmente Retornar à base)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>Link de rádio muito fraco — pode cair em breve</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>Energia do tether perdida — pousando com a bateria</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>Energia do tether perdida — voando com a bateria</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR crítico (mais %1) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR crítico — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR não pode iniciar a gravação — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>Obstáculo a %1 à frente — drone parado · escolha o que fazer</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>%1 a %2 à frente — volte ou pare</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>Pousando — causa: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>Bateria baixa (%1 %) — retornando à base automaticamente</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>Retornando à base — causa: %1</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
-    <message>
-        <source>No drone</source>
-        <translation>Sem drone</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Conectado</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>Conexão perdida</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>Não conectado</translation>
-    </message>
     <message>
         <source>Fly</source>
         <translation>Voar</translation>
@@ -1008,10 +1092,6 @@
     <message>
         <source>Map, camera and flight controls</source>
         <translation>Mapa, câmera e controles de voo</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>Planejar uma missão</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1129,6 +1209,14 @@
         <source>Return to Simple</source>
         <translation>Voltar ao Simples</translation>
     </message>
+    <message>
+        <source>Menu</source>
+        <translation>Menu</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Missão</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMessages</name>
@@ -1137,12 +1225,40 @@
         <translation>Mensagens</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Limpar</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>Sem mensagens</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>Verificação pré-voo falhou</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>Conectado ao drone</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Limpar tudo</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Todos</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Avisos</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>Log bruto</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>Alertas ativos</translation>
     </message>
 </context>
 <context>
@@ -3107,6 +3223,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>Desligado: a tela só pode desligar quando nenhum drone estiver conectado</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>Altitude mínima de deslocamento</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>Altura mínima para Ir aqui e mudanças de altitude (acima da base)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>Detecção de obstáculos</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: o drone para antes de um obstáculo</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>Distância de parada</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0,2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>Ative a detecção de obstáculos primeiro</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>Distância à frente agora</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>Ao vivo, do sensor de distância frontal do drone</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>Alertas de zona de voo</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>Avisa perto de zonas restritas (GeoAwareness) · a partir de %1</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>Faixa + voz</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -4397,6 +4561,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>Alarme quando esta quantidade de cabo estiver solta</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>Teste de vídeo</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>Aguardando imagens da câmera…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>Vídeo recebido · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>Vídeo recebido</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>Sem vídeo — verifique o endereço do stream, a câmera e a rede</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>Verifica se as imagens chegam do endereço do stream</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>Testar vídeo</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4519,6 +4711,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>Sem chave de API do VWorld: o mapa fica vazio. Digite-a em Configurações › Mapa e zonas de voo.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Legenda</translation>
     </message>
 </context>
 <context>
@@ -8962,6 +9158,62 @@
         <source>Height</source>
         <translation>Altura</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>Waypoint %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · manter %2</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 voltas</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desligado</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ item %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Desfazer</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>Perfil de altitude</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>Rota %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>cerca de %1 min</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>1 bateria</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>%1 baterias</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>máx. %1 acima da base</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -10602,20 +10854,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · Waypoint %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>≈ falta %n min</numerusform>
-            <numerusform>≈ faltam %n min</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>Pausar missão</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>Pular</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n min</numerusform><numerusform>≈ %n min</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10738,6 +10983,139 @@
     <message>
         <source>Model</source>
         <translation>Modelo</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Calibrar bússola</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Cerca de 1 minuto. Faça ao ar livre, longe de carros, metal e linhas de energia.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Afaste-se de metais</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Segure o drone a pelo menos 2 m de carros e prédios</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Gire o drone devagar</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>Gire em todas as direções — nariz para baixo, de lado, de cabeça para baixo — até o anel completar</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Reiniciar o drone</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Desligue e ligue quando o app indicar Concluído</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Desligue os motores primeiro.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Aguardando o drone…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Toque em Iniciar quando estiver pronto.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Sem resposta do drone há 45 s.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Continue girando…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Calibração concluída. Reinicie o drone para usá-la.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Calibração cancelada. Nada foi alterado.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>O drone não respondeu. Reinicie o drone antes de calibrar novamente.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>A calibração falhou. Tente de novo longe de metal e do vento.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Outras calibrações (acelerômetro, rádio, ESC) ficam em Avançado › Configuração do veículo.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Parar de esperar</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Iniciar</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Tentar novamente</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Salvando no drone…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fechar</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>Valores na tela</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>Toque em um espaço e escolha o que ele mostra. 4 espaços.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Redefinir</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Concluído</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>Escolha o que o espaço %1 mostra</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>Salvo por perfil de produto. Valores que precisam de uma carga útil (ex.: cabo liberado) aparecem só enquanto ela estiver conectada.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n alerta</numerusform><numerusform>+%n alertas</numerusform></translation>
     </message>
 </context>
 </TS>

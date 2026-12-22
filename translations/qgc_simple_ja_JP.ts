@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>張力</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>高度</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>ホームまでの距離</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>飛行時間</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>バッテリー残り時間</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>機首方位</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>次の地点までの距離</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>風（推定）</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>海抜高度</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>撮影枚数</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>ケーブル繰出し（テザー）</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>張力（テザー）</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>バッテリー時間</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>機首方位</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>次の地点まで</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>海抜高度</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>写真</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -338,20 +422,12 @@
         <translation>一時停止</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>無線信号ロスト — 機体はフェールセーフに従います（通常は帰還）</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>近づくか送信機のアンテナを上げてください。信号が戻ると操作も戻ります。</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>着陸中</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>バッテリー低下 — 帰還中</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -426,10 +502,6 @@
         <translation>ズーム</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>ピッチ %1° · ヨー %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>映像なし — 飛行には影響しません</translation>
     </message>
@@ -502,10 +574,6 @@
         <translation>ゾーン内：%1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>前方 %2 に%1</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>ゾーンから出てください：帰還するか、引き返してください。</translation>
     </message>
@@ -532,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>到着 — 位置保持中</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>前方 %1 に障害物 — 機体停止</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -576,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>スライドしてここをホームに設定</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR の記録を開始できません</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -624,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>テザー電源が失われました。機体は内蔵バッテリーで現在位置に着陸します。</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>テザー電源喪失 — 機体は内蔵バッテリーで飛行中</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -740,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>記録停止中</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — 今すぐ確認（他 %1 件）</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — 今すぐ確認</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -890,10 +938,6 @@
         <translation>直近5秒のパケットロス：%1 %。</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>無線リンクが非常に弱い — 信号が途切れるおそれがあります</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>無線リンクが弱い — 機体との距離を縮めてください</translation>
     </message>
@@ -981,25 +1025,65 @@
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>帰還高度 %1 · 距離 %2 · 約 %3 分</translation>
     </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>ピッチ %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>ヨー %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>通信途絶 — フェイルセーフ作動中（通常は帰還）</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>無線リンクが非常に弱い — まもなく途切れる可能性</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>テザー電源喪失 — バッテリーで自動着陸中</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>テザー電源喪失 — バッテリーで飛行中</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR 危険（ほか %1 件） — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR 危険 — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR 記録開始不可 — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>前方 %1 に障害物 — 機体停止 · 操作を選んでください</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>前方 %2 に%1 — 引き返すか停止してください</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>着陸中 — 原因：%1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>バッテリー残量低下（%1 %） — 自動帰還中</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>帰還中 — 原因：%1</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
-    <message>
-        <source>No drone</source>
-        <translation>機体なし</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>接続済み</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>接続切断</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>未接続</translation>
-    </message>
     <message>
         <source>Fly</source>
         <translation>飛行</translation>
@@ -1007,10 +1091,6 @@
     <message>
         <source>Map, camera and flight controls</source>
         <translation>地図、カメラ、飛行操作</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>ミッションを計画</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1128,6 +1208,14 @@
         <source>Return to Simple</source>
         <translation>シンプルに戻る</translation>
     </message>
+    <message>
+        <source>Menu</source>
+        <translation>メニュー</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>ミッション</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMessages</name>
@@ -1136,12 +1224,40 @@
         <translation>メッセージ</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>クリア</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>メッセージなし</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>飛行前チェック不合格</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>ドローンに接続済み</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>すべてクリア</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>すべて</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>情報</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>生ログ</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>現在の警告</translation>
     </message>
 </context>
 <context>
@@ -3106,6 +3222,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>オフ：ドローン未接続のときだけ画面が消えることがあります</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>移動最低高度</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>「ここへ移動」と高度変更の最低高度（ホーム基準）</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>障害物検知</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR：障害物の手前でドローンが停止します</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>停止距離</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>先に障害物検知をオンにしてください</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>現在の前方距離</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>リアルタイム・ドローン前方距離センサー</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>飛行区域アラート</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>制限区域の近くで警告（GeoAwareness）・%1 手前から</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>バナー＋音声</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -4396,6 +4560,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>ケーブルがこの長さまで出たら警報</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>映像テスト</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>カメラの映像を待っています…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>映像を受信 · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>映像を受信</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>映像なし — ストリームアドレス、カメラ、ネットワークを確認してください</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>ストリームアドレスから映像が届くか確認します</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>映像をテスト</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4518,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>VWorld API キーがないため地図が表示されません。設定 › 地図と飛行ゾーンで入力してください。</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>凡例</translation>
     </message>
 </context>
 <context>
@@ -8957,6 +9153,62 @@
         <source>Height</source>
         <translation>高度</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>ウェイポイント %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · %2 待機</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 周</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ 項目 %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>高度プロファイル</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>経路 %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>約 %1 分</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>バッテリー 1 個</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>バッテリー %1 個</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>最高 %1（ホーム基準）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -10592,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · ウェイポイント %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>残り約 %n 分</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>ミッション一時停止</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>スキップ</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n 分</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10727,6 +10973,139 @@
     <message>
         <source>Model</source>
         <translation>モデル</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>コンパスのキャリブレーション</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>約 1 分。屋外で、車・金属・電線から離れて行ってください。</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>金属から離れてください</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>機体を車や建物から 2 m 以上離して持つ</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>機体をゆっくり回転させてください</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>リングが埋まるまで、機首を下に、横向き、逆さまなどあらゆる方向に回してください</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>機体を再起動</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>アプリに「完了」と表示されたら電源を入れ直してください</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>先にモーターを停止してください。</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>機体を待っています…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>準備ができたら開始を押してください。</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>45 秒間、機体から応答がありません。</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>回転を続けてください…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>キャリブレーション完了。反映するには機体を再起動してください。</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>キャリブレーションをキャンセルしました。何も変更されていません。</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>ドローンが応答しませんでした。再度キャリブレーションする前にドローンを再起動してください。</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>キャリブレーション失敗。金属や風を避けて再試行してください。</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>その他のキャリブレーション（加速度計、無線、ESC）は 詳細 › 機体設定 にあります。</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>待機を中止</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>開始</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>ドローンに保存中…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>閉じる</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>画面の表示値</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>枠をタップして表示する値を選びます。4枠。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>枠 %1 に表示する値を選択</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>製品プロファイルごとに保存されます。ペイロードが必要な値（例：ケーブル繰出し）は接続中のみ表示されます。</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n 件の警告</numerusform></translation>
     </message>
 </context>
 </TS>

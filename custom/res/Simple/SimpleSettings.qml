@@ -382,6 +382,68 @@ Rectangle {
                     color: linkRow._a.warn ? SimpleTheme.warn : SimpleTheme.textPrimary
                 }
             }
+
+            // ---- S21 (Figma v1.2, bug #41550): Go here minimum height, obstacle detection, flight zone alerts.
+            // Same settings and sensor commands as before (Guided minimum altitude; S99 Vision LiDAR), shown here too.
+            SSettingRow {
+                title: qsTr("Minimum travel altitude"); sub: qsTr("Lowest height for Go here and altitude changes (above home)")
+                SStepper {
+                    unit: "m"; step: 1; from: 1; to: 30
+                    value: Math.round(Number(page._flyView.guidedMinimumAltitude.rawValue))
+                    onEdited: page._flyView.guidedMinimumAltitude.rawValue = value
+                }
+            }
+            Item {
+                id: obst
+                width: parent.width; height: obstCol.height
+                readonly property var  _mc:  globals.planMasterControllerFlyView ? globals.planMasterControllerFlyView.missionController : null
+                readonly property bool _can: vs.connected && !!_mc
+                readonly property bool _on:  !!_mc && _mc.visionLidarEnabled === 1
+                property real distM: _mc && _mc.vlValue > 0 ? _mc.vlValue / 100 : 15        // classic default 1500 cm
+                Component.onCompleted: if (_can) _mc.getVisionLidarState()
+                // the page may be built before the drone connects: ask again once it is there (PR #391 review)
+                on_CanChanged: if (_can) _mc.getVisionLidarState()
+                // forward distance from the drone's distance sensors (DISTANCE_SENSOR, forward); "—" without a reading
+                readonly property real _front: vs.present && vs.vehicle.distanceSensors ? Number(vs.vehicle.distanceSensors.rotationNone.rawValue) : NaN
+                Column {
+                    id: obstCol
+                    width: parent.width
+                    spacing: SimpleTheme.px(16)
+                    SSettingRow {
+                        title: qsTr("Obstacle detection"); sub: qsTr("Vision LiDAR: the drone stops before an obstacle")
+                        locked: !obst._can; lockReason: qsTr("Connect the drone to change this")
+                        SToggle {
+                            checked: obst._on
+                            onToggled: {
+                                if (!obst._can) return
+                                if (checked) { obst._mc.setVisionLidar(1); obst._mc.setVisionLidarValue(1); obst._mc.getVisionLidarOBAMode() }
+                                else         { obst._mc.setVisionLidarValue(0); obst._mc.setVisionLidar(0) }
+                            }
+                        }
+                    }
+                    SSettingRow {
+                        title: qsTr("Stop distance"); sub: qsTr("0.2 – 50 m")
+                        locked: !obst._can || !obst._on; lockReason: obst._can ? qsTr("Turn on obstacle detection first") : qsTr("Connect the drone to change this")
+                        SStepper { value: obst.distM; from: 0.2; to: 50; step: 0.5; decimals: 1; unit: "m"
+                                   onEdited: obst._mc.setVisionLidarDistance(Math.round(value * 100)) }
+                    }
+                    SSettingRow {
+                        title: qsTr("Current distance ahead"); sub: qsTr("Live, from the drone's forward distance sensor")
+                        Row {
+                            spacing: SimpleTheme.px(10)
+                            SIcon { anchors.verticalCenter: parent.verticalCenter; name: "locate"; size: 32; visible: isFinite(obst._front)
+                                    color: SimpleTheme.ok }
+                            SText { anchors.verticalCenter: parent.verticalCenter; size: 32; bold: true
+                                    color: isFinite(obst._front) ? SimpleTheme.ok : SimpleTheme.textTertiary
+                                    text: isFinite(obst._front) ? SimpleTheme.toV(obst._front).toFixed(1) + " " + SimpleTheme.vUnit() : "—" }
+                        }
+                    }
+                }
+            }
+            SSettingRow {
+                title: qsTr("Flight zone alerts"); sub: qsTr("Warns near restricted zones (GeoAwareness) · from %1").arg(SimpleTheme.hText(Number(page._flyView.alarmDistance.rawValue)))
+                SText { text: qsTr("Banner + voice"); size: 28; bold: true }
+            }
         }
     }
 

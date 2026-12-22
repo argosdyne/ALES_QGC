@@ -82,16 +82,24 @@ Column {
     }
 
     // ---- small shared pieces
+    // Figma v1.2 S52 (bug #41567): round chip with a dot, tinted background, text in the status colour (was a solid block)
     component Pill: Rectangle {
         property string text: ""
         property string level: "off"     // ok | warn | danger | info | off
-        height: SimpleTheme.px(48); radius: SimpleTheme.px(12)
-        width: pillText.implicitWidth + SimpleTheme.px(28)
-        color: level === "ok" ? SimpleTheme.ok : level === "warn" ? SimpleTheme.warn : level === "danger" ? SimpleTheme.danger
-             : level === "info" ? SimpleTheme.info : SimpleTheme.surfaceControl
-        SText {
-            id: pillText; anchors.centerIn: parent; size: 24; medium: true; text: parent.text
-            color: parent.level === "ok" || parent.level === "warn" ? SimpleTheme.bgBase : SimpleTheme.textPrimary
+        readonly property color _c: level === "ok" ? SimpleTheme.ok : level === "warn" ? SimpleTheme.warn : level === "danger" ? SimpleTheme.danger
+                                  : level === "info" ? SimpleTheme.info : SimpleTheme.textTertiary
+        height: SimpleTheme.px(48); radius: height / 2
+        width: pillRow.implicitWidth + SimpleTheme.px(32)
+        color: level === "off" ? SimpleTheme.surfaceControl : SimpleTheme.tint(_c)
+        Row {
+            id: pillRow
+            anchors.centerIn: parent
+            spacing: SimpleTheme.px(8)
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: SimpleTheme.px(12); height: width; radius: width / 2; color: parent.parent._c }
+            SText {
+                anchors.verticalCenter: parent.verticalCenter; size: 22; medium: true; text: parent.parent.text
+                color: parent.parent.level === "danger" ? SimpleTheme.textDanger : parent.parent.level === "off" ? SimpleTheme.textSecondary : parent.parent._c
+            }
         }
     }
     component Card: Rectangle {
@@ -560,6 +568,41 @@ Column {
                 }
                 SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textTertiary
                         text: qsTr("Filled in automatically when the camera connects.") }
+                // S55 video test (Figma v1.2, bug #41556): starts the stream when no video comes in and reports within 8 s
+                // whether pictures arrive (VideoManager.decoding); a running video is not restarted
+                // Qt 5.15: a CardRow instance that declares its own properties or functions loses the default property
+                // alias (the control lands on the left over the title), so the test state lives in the control item
+                CardRow {
+                    objectName: "videoTest"
+                    title: qsTr("Video test")
+                    sub: vtest.vt === "testing" ? qsTr("Waiting for pictures from the camera…")
+                       : vtest.vt === "ok"      ? (vtest._vm && vtest._vm.videoSize.width > 0
+                                                    ? qsTr("Video received · %1 × %2").arg(vtest._vm.videoSize.width).arg(vtest._vm.videoSize.height)
+                                                    : qsTr("Video received"))
+                       : vtest.vt === "fail"    ? qsTr("No video — check the stream address, the camera and the network")
+                       : qsTr("Checks that pictures come in from the stream address")
+                    Item {
+                        id: vtest
+                        width: vtBtn.width; height: vtBtn.height
+                        readonly property var _vm: QGroundControl.videoManager
+                        property string vt: ""              // "" | testing | ok | fail (not "state": Item has one)
+                        function start() {
+                            if (!_vm) { vt = "fail"; return }
+                            if (_vm.decoding) { vt = "ok"; return }
+                            vt = "testing"
+                            _vm.restartVideo(0)
+                            vtTimer.restart()
+                        }
+                        Timer { id: vtTimer; interval: 8000; onTriggered: if (vtest.vt === "testing") vtest.vt = vtest._vm && vtest._vm.decoding ? "ok" : "fail" }
+                        Connections {
+                            target: vtest._vm
+                            ignoreUnknownSignals: true
+                            function onDecodingChanged() { if (vtest.vt === "testing" && vtest._vm.decoding) { vtTimer.stop(); vtest.vt = "ok" } }
+                        }
+                        SButton { id: vtBtn; designHeight: 72; textSize: 26; icon: "play"; text: vtest.vt === "testing" ? qsTr("Testing…") : qsTr("Test video")
+                                  enabled_: vtest.vt !== "testing"; onClicked: vtest.start() }
+                    }
+                }
             }
             SText { text: qsTr("GIMBAL"); size: 24; medium: true; color: SimpleTheme.textTertiary }
             Card {

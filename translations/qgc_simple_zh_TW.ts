@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>張力</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>高度</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>距返航點距離</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>速度</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>飛行時間</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>電池剩餘時間</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>機頭方向</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>距下一航點距離</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>風（估計）</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>海拔高度</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>已拍照片</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>纜線放出（繫留）</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>張力（繫留）</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>垂直速度</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>電池時間</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>分</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>機頭方向</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>至下一航點</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>海拔高度</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>照片</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -338,20 +422,12 @@
         <translation>暫停</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>無線電訊號中斷——無人機會執行失效保護（通常為返航）</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>請靠近一點或舉高遙控器天線。訊號恢復後即可重新操控。</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>降落中</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>電量低——返航中</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -426,10 +502,6 @@
         <translation>變焦</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>俯仰 %1° · 偏航 %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>沒有影像——不影響飛行</translation>
     </message>
@@ -502,10 +574,6 @@
         <translation>位於：%1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>前方 %2 有%1</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>請離開此區域：返航或飛出去。</translation>
     </message>
@@ -532,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>已抵達——定點懸停中</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>前方 %1 有障礙物——無人機已停止</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -576,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>滑動以將返航點設於此</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR 無法開始記錄</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -624,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>繫留電源中斷。無人機會使用機上電池在目前位置降落。</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>繫留電源中斷——無人機正使用機上電池</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -740,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>未記錄</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR——請立即檢查（還有 %1 則）</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR——請立即檢查</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -890,10 +938,6 @@
         <translation>最近 5 秒封包遺失：%1 %。</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>無線電連線極弱——訊號可能中斷</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>無線電連線偏弱——請縮短與無人機的距離</translation>
     </message>
@@ -981,25 +1025,65 @@
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>返航高度 %1 · 距離 %2 · 約 %3 分鐘</translation>
     </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>俯仰 %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>偏航 %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>訊號中斷——失控保護作動中（通常為返航）</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>無線電連線極弱——可能即將中斷</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>繫留電源中斷——以電池自動降落中</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>繫留電源中斷——以電池飛行中</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR 危險（還有 %1 則）——%2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR 危險——%1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR 無法開始記錄——%1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>前方 %1 有障礙物——無人機已停止 · 請選擇動作</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>前方 %2 有%1——請折返或停止</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>降落中——原因：%1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>電量偏低（%1 %）——自動返航中</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>返航中——原因：%1</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
-    <message>
-        <source>No drone</source>
-        <translation>無無人機</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>已連線</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>連線中斷</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>未連線</translation>
-    </message>
     <message>
         <source>Fly</source>
         <translation>飛行</translation>
@@ -1007,10 +1091,6 @@
     <message>
         <source>Map, camera and flight controls</source>
         <translation>地圖、相機與飛行控制</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>規劃任務</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1128,6 +1208,14 @@
         <source>Return to Simple</source>
         <translation>返回簡易模式</translation>
     </message>
+    <message>
+        <source>Menu</source>
+        <translation>選單</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>任務</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMessages</name>
@@ -1136,12 +1224,40 @@
         <translation>訊息</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>清除</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>沒有訊息</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>飛行前檢查未通過</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>已連線至無人機</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>全部清除</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>全部</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>警告</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>資訊</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>原始記錄</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>目前警示</translation>
     </message>
 </context>
 <context>
@@ -3106,6 +3222,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>關閉：只有在未連線無人機時螢幕才可能關閉</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>移動最低高度</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>「飛往此處」與變更高度的最低高度（以返航點為準）</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>障礙物偵測</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR：無人機在障礙物前停止</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>停止距離</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>請先開啟障礙物偵測</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>目前前方距離</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>即時 · 無人機前方距離感測器</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>飛航區域警示</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>接近限制區域時警示（GeoAwareness）· 距離 %1 起</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>橫幅 + 語音</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -4396,6 +4560,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>纜線放出到此長度時警報</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>影像測試</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>正在等待相機影像…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>已收到影像 · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>已收到影像</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>沒有影像 — 請檢查串流位址、相機與網路</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>檢查是否從串流位址收到影像</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>測試影像</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4518,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>沒有 VWorld API 金鑰，地圖會是空白。請在 設定 › 地圖與飛行區域 中輸入。</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>圖例</translation>
     </message>
 </context>
 <context>
@@ -8957,6 +9153,62 @@
         <source>Height</source>
         <translation>高度</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>航點 %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 秒</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · 停留 %2</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 圈</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>關閉</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ 項目 %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>儲存</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>高度剖面</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>航線 %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>約 %1 分鐘</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>電池 1 顆</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>電池 %1 顆</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>最高 %1（以返航點為準）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -10592,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · 航點 %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>約剩 %n 分鐘</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>暫停任務</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>跳過</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n 分鐘</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10727,6 +10973,139 @@
     <message>
         <source>Model</source>
         <translation>型號</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>指南針校準</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>約需 1 分鐘。請在戶外、遠離汽車、金屬和電線的地方進行。</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>遠離金屬</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>讓無人機與汽車和建築物保持 2 m 以上距離</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>緩慢轉動無人機</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>朝各個方向轉動（機頭朝下、側放、倒置），直到圓環填滿</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>重新啟動無人機</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>App 顯示完成後，關閉再開啟電源</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>請先關閉馬達。</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>正在等待無人機…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>準備好後請按開始。</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>無人機已 45 秒沒有回應。</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>請繼續轉動…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>校正完成。請重新啟動無人機以套用。</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>已取消校正。未做任何變更。</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>無人機沒有回應。請先重新啟動無人機，再重新校準。</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>校正失敗。請遠離金屬並避開風再試一次。</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>其他校準（加速度計、遙控器、ESC）位於 進階 › 無人機設定。</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>停止等待</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>開始</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>再試一次</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>正在儲存到無人機…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>畫面顯示數值</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>點選欄位，再選擇要顯示的數值。共 4 欄。</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>重設</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>選擇第 %1 欄顯示的數值</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>依產品設定檔儲存。需要酬載的數值（例如纜線放出）僅在酬載連線時顯示。</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n 則警示</numerusform></translation>
     </message>
 </context>
 </TS>

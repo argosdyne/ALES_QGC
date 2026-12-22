@@ -532,7 +532,7 @@ Item {
         vehicle: fly._veh
         // the battery / link details (S25) and messages (S29) open in the camera panel's place: its edges showed
         // around them (bug #41539)
-        visible: vs.present && fly.sheet !== "chip" && fly.sheet !== "messages"
+        visible: vs.present && fly.sheet !== "chip" && fly.sheet !== "messages" && fly.sheet !== "telemetry"
         blocked: fly.waitingVideo
         settingsOpen: fly.cameraOpen
         onSettingsClicked: { fly.closeTapMenu(); fly.payloadsOpen = false; fly.cameraOpen = !fly.cameraOpen }
@@ -610,7 +610,7 @@ Item {
         x: SimpleTheme.px(SimpleTheme.telemetryX)
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
         vehicle: fly._veh
-        visible: vs.present
+        visible: vs.present && fly.sheet !== "telemetry"
         stale: vs.lost
         tether: vs.tethered ? fly._st : null     // S11: CABLE OUT and TENSION instead of DISTANCE and SPEED
         // S38: tap ALTITUDE in flight (not during a mission, return or landing: classic showChangeAlt)
@@ -618,14 +618,16 @@ Item {
         // send the old target with its old height (code review 8 #4); cancel the Go here first
         altitudeTappable: vs.state === "flying" && !!fly._guided && fly._guided.showChangeAlt && !goCard.active
         onAltitudeClicked: { fly.closeTapMenu(); fly.openSheet("altitude") }
+        // S31: long press = choose the 4 values, kept per product profile (bug #41545)
+        profileKey: String(QGroundControl.corePlugin.settings.simpleProductProfile.rawValue)
+        onCustomizeRequested: { fly.closeTapMenu(); fly.openSheet("telemetry") }
     }
 
     //------------------------------------------------------------------ Video main (S18) and waiting for video (S49)
     // Video is the main view after a tap on the PiP (FlyView). Map overlays are hidden then; camera info is shown.
     // video main: zoom column and gimbal angles sit left of the rail; panels opened from the rail go left of them
     // (the S43 camera sheet covered the zoom buttons, Tuleap bug #27681)
-    readonly property real sideToolsWidth: zoomBox.visible || gimbalAngles.visible
-        ? Math.max(zoomBox.visible ? zoomBox.width : 0, gimbalAngles.visible ? gimbalAngles.width : 0) + SimpleTheme.px(16) : 0
+    readonly property real sideToolsWidth: zoomBox.visible ? zoomBox.width + SimpleTheme.px(16) : 0
     readonly property bool videoMain:   typeof flightView !== "undefined" && !flightView._mainWindowIsMap
     // top of the video PiP (FlyView: 448 x 252 at right / bottom 16): right-side panels stay above it (bug #41539)
     readonly property real _pipTop: height - SimpleTheme.px(16 + 252)
@@ -687,30 +689,34 @@ Item {
         }
     }
 
-    // Gimbal angles under the camera rail
+    // Heading, attitude and gimbal angles on one card right of the telemetry bar (Figma v1.2 S18 / S49, bug #41567):
+    // direction sense when only the video (or the waiting screen) is visible
     Rectangle {
-        id: gimbalAngles
-        visible: fly.videoMain && !!fly._veh && fly._veh.gimbalData
-        anchors.right: rail.left; anchors.rightMargin: SimpleTheme.px(16)
-        y: rail.y + rail.height - height
-        height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
-        width: gimbalText.implicitWidth + SimpleTheme.px(32)
-        color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
-        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
-        SText {
-            id: gimbalText; anchors.centerIn: parent; size: 24; bold: true
-            text: fly._veh ? qsTr("Pitch %1° · Yaw %2°").arg(Math.round(fly._veh.gimbalPitch)).arg(Math.round(fly._veh.gimbalYaw)) : ""
-        }
-    }
-
-    // Heading and attitude, right of the telemetry bar (direction sense when only the video is visible)
-    Row {
+        id: dialCard
+        objectName: "dialCard"
         visible: fly.videoMain && vs.present
         x: telemetryBar.x + telemetryBar.width + SimpleTheme.px(16)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
-        spacing: SimpleTheme.px(22)
-        SCompass  { heading: fly._veh ? Number(fly._veh.heading.rawValue) : NaN }
-        SAttitude { roll: fly._veh ? Number(fly._veh.roll.rawValue) : NaN; pitch: fly._veh ? Number(fly._veh.pitch.rawValue) : NaN }
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(17)
+        width: dialRow.width + SimpleTheme.px(24); height: dialRow.height + SimpleTheme.px(24)
+        radius: SimpleTheme.px(16)
+        color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        border.width: 1; border.color: SimpleTheme.lineSoft
+        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
+        Row {
+            id: dialRow
+            anchors.centerIn: parent
+            spacing: SimpleTheme.px(16)
+            SCompass  { heading: fly._veh ? Number(fly._veh.heading.rawValue) : NaN }
+            SAttitude { designSize: 200; roll: fly._veh ? Number(fly._veh.roll.rawValue) : NaN; pitch: fly._veh ? Number(fly._veh.pitch.rawValue) : NaN }
+            Column {
+                objectName: "gimbalAngles"
+                visible: !!fly._veh && fly._veh.gimbalData
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: SimpleTheme.px(4)
+                SText { size: 24; bold: true; color: SimpleTheme.textSecondary; text: fly._veh ? qsTr("Pitch %1°").arg(Math.round(fly._veh.gimbalPitch)) : "" }
+                SText { size: 24; bold: true; color: SimpleTheme.textSecondary; text: fly._veh ? qsTr("Yaw %1°").arg(Math.round(fly._veh.gimbalYaw)) : "" }
+            }
+        }
     }
 
     // S30: map controls left of the PiP, Layers panel, scale bar (hidden while the video is the main view)
@@ -718,10 +724,11 @@ Item {
         id: mapControls
         anchors.fill: parent
         tapMenuEnabled: vs.present
+        stackBottom: bannerCol.height > 0 ? bannerCol.y + bannerCol.height : 0     // the zone legend folds under the alert stack (task 44648)
         rightLimit: rail.visible ? rail.x - SimpleTheme.px(16) : parent.width - SimpleTheme.px(16)
         // Figma v1.2 S25 / S26 / S27 / S29: with a status detail or the messages open, the map buttons are hidden like the
         // camera panel (they showed below the panel; user 2026-12-09)
-        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && fly.sheet !== "chip" && fly.sheet !== "messages"
+        visible: !fly.videoMain && !fly.payloadsOpen && !fly.cameraOpen && fly.sheet !== "chip" && fly.sheet !== "messages" && fly.sheet !== "telemetry"
                  && typeof flightView !== "undefined"
         map: typeof flightView !== "undefined" ? flightView.simpleMap : null
         vehicle: fly._veh
@@ -900,39 +907,98 @@ Item {
         }
     }
 
-    //------------------------------------------------------------------ Banners (S34 paused, S05/S33 returning, S37 lost)
-    Column {
+    //------------------------------------------------------------------ Alert stack (Figma v1.2 §8-A, Tuleap task 44648)
+    // Top left, right of the navigation rail: the mission strip, then at most two alert rows (danger → warn → info, oldest
+    // first within a level), then a "+N alerts" chip for the rest (it opens the messages panel, whose "Active alerts"
+    // section lists them). Info rows leave the stack after 8 s (SBanner.expired). The drone stays visible: with "Keep
+    // drone in view" the map keeps it at the screen centre, outside the stack (rule 8).
+    // The rows are laid out here (not a Column): a Column keeps the declaration order, the stack orders by level.
+    Item {
         id: bannerCol
-        // the banners stay between the navigation rail and whatever is on the right: the map buttons, the camera panel
-        // or an open panel (Payloads, camera settings). They covered the map buttons and touched the camera panel
-        // (Tuleap bug #28587, bug #41538)
+        // the stack stays between the navigation rail and whatever is on the right: the map buttons, the camera panel
+        // or an open panel (Payloads, camera settings) (Tuleap bug #28587, bug #41538)
         readonly property real _panelLeft: Math.min(payloadPanel.visible ? payloadPanel.x : parent.width,
                                                     camSheet.visible ? camSheet.x : parent.width,
                                                     rail.visible ? rail.x : parent.width,
                                                     mapControls.visible ? mapControls.controlsLeft : parent.width)
         readonly property real _left: SimpleTheme.px(112 + 24)    // right of the navigation rail
         readonly property real _right: _panelLeft - SimpleTheme.px(16)
-        // the space really free (at least 320 px); a banner whose buttons do not fit beside the text puts them on rows
-        // under it (SBanner._stack / _stack2), so it stays inside this width
-        readonly property real bannerWidth: Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(1395), _right - _left))
-        // centred on the screen on its real width (banners are as wide as their text); pushed left when that would reach
-        // the map buttons, never over the rail
-        x: Math.max(_left, Math.min((parent.width - width) / 2, _right - width))
-        y: topBar.height + SimpleTheme.px(24)
-        spacing: SimpleTheme.px(12)
+        // rows are at most 760 wide (rule §8-A); narrower when a panel leaves less room (at least 320)
+        readonly property real bannerWidth: Math.max(SimpleTheme.px(320), Math.min(SimpleTheme.px(760), _right - _left))
+        x: _left
+        y: topBar.height + SimpleTheme.px(16)
+        width: bannerWidth
+        readonly property real spacing: SimpleTheme.px(8)
+        readonly property int maxRows: 2
+        // the alerts not placed in the stack (hidden by priority or expired info): { level, title, detail }
+        property var offStack: []
+        property int hiddenCount: 0
+
+        function layout() {
+            var all = fly._banners()
+            var pick = FlyRules.stackPick(all, maxRows)
+            var placed = pick.placed
+            var off = []
+            for (var i = 0; i < all.length; i++) {
+                var b = all[i]
+                var inStack = placed.indexOf(b) >= 0
+                if (b.inStack !== inStack) b.inStack = inStack
+                if (b.show && !inStack) off.push({ level: b.level, title: b.title, detail: b.detail, expired: b.expired })
+            }
+            off.sort(function(a, b) { return FlyRules.alertRank(a.level) - FlyRules.alertRank(b.level) })
+            var y = 0
+            var seq = [missionResult, missionCard].concat(placed)
+            for (i = 0; i < seq.length; i++) {
+                if (!seq[i].visible) continue
+                seq[i].y = y
+                y += seq[i].height + spacing
+            }
+            hiddenCount = pick.hidden.length
+            var titles = []
+            for (i = 0; i < pick.hidden.length; i++) titles.push(pick.hidden[i].title)
+            moreChip.titles = titles
+            moreChip.y = y
+            if (moreChip.visible) y += moreChip.height + spacing
+            height = y > 0 ? y - spacing : 0
+            offStack = off
+        }
+        function _watch(c) {
+            var f = function() { Qt.callLater(bannerCol.layout) }
+            c.heightChanged.connect(f)
+            c.visibleChanged.connect(f)
+            if (typeof c.appeared === "function") {
+                c.showChanged.connect(f); c.levelChanged.connect(f); c.expiredChanged.connect(f); c.titleChanged.connect(f)
+                c.detailChanged.connect(f); c.hasControlsChanged.connect(f)
+            }
+        }
+        Component.onCompleted: {
+            for (var i = 0; i < children.length; i++) if (children[i] !== moreChip) _watch(children[i])
+            moreChip.heightChanged.connect(function() { Qt.callLater(bannerCol.layout) })
+            Qt.callLater(layout)
+        }
+
+        // "+N alerts" (the rows that do not fit): opens the messages panel
+        SAlertMoreChip {
+            id: moreChip
+            objectName: "alertMoreChip"
+            count: bannerCol.hiddenCount
+            onClicked: if (vs.present) { if (fly._veh) fly._veh.resetAllMessages(); fly.openSheet("messages") }
+        }
         // S91 / S92 mission result after landing (replaces the classic "Flight Plan complete" popup)
-        SimpleMissionResult { id: missionResult; vs: fly.vs; onToast: fly.toast(text); onToastLevel: fly.toast(text, level) }
-        // S19 mission progress (Auto, not paused)
+        // keeps its own size (up to 1000), not the 760 of the alert rows
+        SimpleMissionResult { id: missionResult; vs: fly.vs; width: Math.min(SimpleTheme.px(1000), Math.max(SimpleTheme.px(320), bannerCol._right - bannerCol._left))
+                              onToast: fly.toast(text); onToastLevel: fly.toast(text, level) }
+        // S19 mission strip: pausing is the rail Pause (the strip's Pause button is gone, task 44648 option A)
         SimpleMissionCard {
+            id: missionCard
             vs: fly.vs
-            onPauseRequested: if (!vs.lost) fly._act(fly._guided.actionPause)     // nothing is sent while lost (item 4)
             onSkipRequested: fly.openWaypointSheet(seq)
         }
         SBanner {
             // in flight only (02 Flows D): on the ground the red status chip is enough and nothing is flying a failsafe
             show: vs.lostInFlight
             level: "danger"; icon: "signal"
-            title: qsTr("Radio signal lost — the drone follows its failsafe (usually Return home)")
+            title: qsTr("Signal lost — failsafe active (usually Return home)")
             detail: qsTr("Move closer or raise the controller antenna. Controls return when the signal is back.")
         }
         // S123 / S123b: C2 link weak (in flight only; on the ground the status strip item is enough)
@@ -943,7 +1009,7 @@ Item {
             // the cause: packet loss when it is part of it (from 6 %), else the controller signal (RC RSSI)
             readonly property string _loss: vs.linkLossPct >= 6 ? qsTr("Packet loss in the last 5 s: %1 %.").arg(Math.round(vs.linkLossPct))
                                           : vs.rssi >= 0 ? qsTr("Controller signal: %1 %.").arg(vs.rssi) : ""
-            title: vs.linkVeryWeak ? qsTr("Radio link very weak — the signal may be lost") : qsTr("Radio link weak — reduce the distance to the drone")
+            title: vs.linkVeryWeak ? qsTr("Radio link very weak — may be lost soon") : qsTr("Radio link weak — reduce the distance to the drone")
             detail: [_loss, vs.linkVeryWeak ? qsTr("Bring the drone closer or return home. If the signal is lost, the drone follows its failsafe.")
                                             : qsTr("Point the controller antenna at the drone and do not fly further away.")]
                     .filter(function(t) { return t !== "" }).join(" ")
@@ -988,7 +1054,8 @@ Item {
             // only while the drone is up (armed or flying): on the ground S02 / the tether chip already block take-off
             show: !!fly._st && fly._st.noPower && (vs.armed || vs.flying)
             level: "danger"; icon: "tether"
-            title: qsTr("Tether power lost — the drone is on its onboard battery")
+            title: !!fly._st && fly._st.noPowerFailsafe === 2 ? qsTr("Tether power lost — landing on battery")
+                                                             : qsTr("Tether power lost — on battery")
             detail: !fly._st ? "" : fly._st.noPowerVehicleNeedsConfirmation
                     ? (_confirm ? qsTr("Is drone %1 the one on this tether? Check it, then confirm. Confirming sends nothing to the drone.").arg(fly._veh.id)
                                 : qsTr("The drone on the tether is not connected. Land it with its own controls."))
@@ -1025,8 +1092,9 @@ Item {
         SBanner {
             show: fly.lidarCriticalQueue.length > 0
             level: "danger"; icon: "lidar"
-            title: (fly.lidarCriticalQueue.length > 1 ? qsTr("LiDAR — check now (%1 more)").arg(fly.lidarCriticalQueue.length - 1)
-                                                      : qsTr("LiDAR — check now"))
+            readonly property string _msg: fly.lidarCriticalQueue.length > 0 ? fly.lidarCriticalQueue[0] : ""
+            title: (fly.lidarCriticalQueue.length > 1 ? qsTr("LiDAR critical (%1 more) — %2").arg(fly.lidarCriticalQueue.length - 1).arg(_msg)
+                                                      : qsTr("LiDAR critical — %1").arg(_msg))
                    + (fly.lidarCriticalDropped > 0 ? " " + qsTr("(%1 older not shown)").arg(fly.lidarCriticalDropped) : "")
             detail: fly.lidarCriticalQueue.length > 0 ? fly.lidarCriticalQueue[0] : ""
             holdText: !!fly._lidarAcq && fly._lidarAcq.recording ? qsTr("Hold to stop LiDAR") : ""
@@ -1051,7 +1119,7 @@ Item {
         SBanner {
             show: fly.lidarRefusal !== ""
             level: "warn"; icon: "lidar"
-            title: qsTr("LiDAR can't start recording")
+            title: qsTr("LiDAR can't start recording — %1").arg(fly.lidarRefusal)
             detail: fly.lidarRefusal
             actionText: qsTr("OK")
             onAction: fly.lidarRefusal = ""
@@ -1085,7 +1153,7 @@ Item {
         SBanner {
             show: goCard.obstacleStopped && vs.state === "flying"
             level: "warn"; icon: "warn"
-            title: qsTr("Obstacle %1 ahead — drone stopped").arg(goCard.hDist(goCard.obstacleM))
+            title: qsTr("Obstacle %1 ahead — drone stopped · choose what to do").arg(goCard.hDist(goCard.obstacleM))
             detail: qsTr("Choose what to do. The drone keeps holding until you choose.")
             readonly property var _codes: goCard.obstacleOn ? ["around", "rtl", "hold"] : ["rtl", "hold"]
             actions: goCard.obstacleOn ? [qsTr("Go around"), qsTr("Return home"), qsTr("Hold here")] : [qsTr("Return home"), qsTr("Hold here")]
@@ -1114,7 +1182,7 @@ Item {
                                                  + " " + SimpleTheme.hUnit() : ""
             show: _lvl > 0
             level: _lvl === 2 ? "danger" : "warn"; icon: "warn"
-            title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead").arg(_kind).arg(_dist)
+            title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead — turn back or stop").arg(_kind).arg(_dist)
             detail: (_z && _z.zoneStatusName !== "" ? _z.zoneStatusName + " · " : "")
                     + (_lvl === 2 ? qsTr("Leave the zone: return home or fly back out.") : qsTr("Turn back or stop."))
             // nothing can be sent while the link is lost (round 8 #5); not while landing or already returning: a battery
@@ -1166,7 +1234,10 @@ Item {
         SBanner {
             show: vs.state === "returning"
             level: "warn"; icon: vs.landing ? "land" : "home"
-            title: vs.landing ? qsTr("Landing") : (!isNaN(vs.batteryPct) && vs.batteryPct <= 20 ? qsTr("Battery low — returning home") : qsTr("Returning home"))
+            // the cause in the title (Figma v1.2 S109 / S05, task 44648 §4); the detail keeps what Pause / Land do
+            title: vs.landing ? (vs.recentReason !== "" ? qsTr("Landing — cause: %1").arg(vs.recentReason) : qsTr("Landing"))
+                 : !isNaN(vs.batteryPct) && vs.batteryPct <= 20 ? qsTr("Battery low (%1 %) — returning home automatically").arg(Math.round(vs.batteryPct))
+                 : vs.recentReason !== "" ? qsTr("Returning home — cause: %1").arg(vs.recentReason) : qsTr("Returning home")
             detail: [vs.recentReason !== "" ? qsTr("Drone: %1").arg(vs.recentReason) : "",          // QA F5: why it returns / lands
                      vs.gpsLock < 3 ? (vs.landing ? "" : qsTr("Land lands here."))                         // QA F6: no pause without GPS
                      : vs.landing ? qsTr("Pause stops the drone in place.") : qsTr("Pause stops the drone in place. Land lands here.")]
@@ -1201,6 +1272,15 @@ Item {
         color: SimpleTheme.dim
         MouseArea { anchors.fill: parent; onClicked: fly.closeSheet() }   // tap outside = close top layer
     }
+    // S31 (bug #41545): above the dim (a tap inside must not close it); the bar, camera panel and map buttons are hidden
+    // while it is open (Figma v1.2 S31), the slots show the live values
+    SimpleTelemetryEditor {
+        visible: fly.sheet === "telemetry"
+        bar: telemetryBar
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(100)
+        onDone: fly.closeSheet()
+    }
 
     SimplePreflightSheet {
         visible: fly.sheet === "preflight"
@@ -1213,7 +1293,10 @@ Item {
         vs: fly.vs
         onCloseRequested: fly.closeSheet()
         onTakeoffRequested: fly.openSheet("takeoff")
+        onCompassCalRequested: { fly.closeSheet(); compassCal.open() }
     }
+    // S20 compass calibration (centred modal over the fly screen, bug #41523)
+    SimpleCompassCal { id: compassCal }
     SimpleTakeoffSheet {
         visible: fly.sheet === "takeoff"
         fenceCeilingM: fly.vs.fenceCeilingM
@@ -1411,6 +1494,7 @@ Item {
         y: topBar.height + SimpleTheme.px(16)
         height: Math.min(SimpleTheme.px(780), fly._pipTop - SimpleTheme.px(16) - y)   // above the video PiP (bug #41539)
         vehicle: fly._veh
+        activeAlerts: bannerCol.offStack
         onCloseRequested: fly.closeSheet()
     }
 

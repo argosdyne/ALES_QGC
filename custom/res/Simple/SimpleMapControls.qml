@@ -140,15 +140,35 @@ Item {
     // ---------------------------------------------------------------- flight zone legend (Figma S15)
     // Figma has it at x 24 above the telemetry bar; it moves right of the action buttons (x 190) so that it
     // does not cover the third action button in flight.
+    // Rule §8-A 8 (task 44648): when it would reach the alert stack (stackBottom = the stack's lower edge, from the fly
+    // overlay) it folds to a "Legend" chip; a tap opens it until the next tap.
+    property real stackBottom: 0
+    property bool legendOpen: false
     Rectangle {
+        id: legend
+        objectName: "zoneLegend"
         visible: mc._zonesShown && mc._zoneCount > 0
+        readonly property real _fullH: legendCol.height + SimpleTheme.px(28)
+        readonly property bool folded: !mc.legendOpen && mc.stackBottom > 0
+                                       && mc.height - SimpleTheme.px(1080 - 950 + 16) - _fullH < mc.stackBottom + SimpleTheme.px(8)
         x: SimpleTheme.px(SimpleTheme.telemetryX)
         anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(1080 - 950 + 16)     // above the telemetry HUD
-        width: legendCol.width + SimpleTheme.px(36); height: legendCol.height + SimpleTheme.px(28)
+        width: folded ? foldRow.width + SimpleTheme.px(36) : legendCol.width + SimpleTheme.px(36)
+        height: folded ? SimpleTheme.px(48) : _fullH
         radius: SimpleTheme.px(16)
         color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        MouseArea { anchors.fill: parent; onClicked: mc.legendOpen = !mc.legendOpen }
+        Row {
+            id: foldRow
+            visible: legend.folded
+            x: SimpleTheme.px(18); anchors.verticalCenter: parent.verticalCenter
+            spacing: SimpleTheme.px(10)
+            SIcon { name: "layers"; size: 26; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+            SText { objectName: "legendChip"; text: qsTr("Legend"); size: 24; bold: true; anchors.verticalCenter: parent.verticalCenter }
+        }
         Column {
             id: legendCol
+            visible: !legend.folded
             x: SimpleTheme.px(18); y: SimpleTheme.px(14)
             spacing: SimpleTheme.px(8)
             Repeater {

@@ -1,5 +1,11 @@
 /****************************************************************************
- * AQGC Simple UI — top alert banner: title + one-line reason + one action (layer rules 1/3)
+ * AQGC Simple UI — fly-screen alert row (Figma v1.2 rule §8-A, Tuleap task 44648)
+ *
+ * Compact row, 72 high: status icon 34 + title on one line (26 Bold, elided, never wrapped) + ⌄ when there is a detail
+ * + at most one button (52 high) or the hold button. The detail is hidden: a tap on the row shows it (22, up to two
+ * lines); it hides again after 10 s or on a second tap. A decision alert (more than one choice: the drone waits for the
+ * pilot, S36 obstacle stop) shows its choices from the start on a row under the title.
+ * Colours as v1.2 §8: dark panel + status tint + 2 px status border, white text, only the icon in the status colour.
  ****************************************************************************/
 import QtQuick 2.12
 import "."
@@ -13,8 +19,8 @@ Rectangle {
     property string actionText: ""
     property var    actions:    []      // several choices (S36 obstacle: Go around · Return home · Hold here); mainIndex = the main one
     property int    mainIndex:  0       // which of `actions` is the main button (filled); the others are outlined
-    property string holdText:   ""      // hold-to-run action left of the button (S102: hold to stop the LiDAR)
-    property bool   tinted:     true    // false: dark panel without the status tint (Figma v1.2 S34 pause banner)
+    property string holdText:   ""      // hold-to-run action (S102: hold to stop the LiDAR)
+    property bool   tinted:     true    // false: dark panel without the status tint (Figma v1.2 S34 pause row)
     property bool   runAction:  false   // the action is the screen's run button: filled green (Figma S34 "Resume mission")
     signal action()
     signal held()
@@ -22,52 +28,46 @@ Rectangle {
     // Fly-screen banners set `show` (their own state), not `visible`: `visible` reads false while the fly overlay is hidden
     // (full-screen video), `show` does not, so a banner that appears can end full screen (round 10 backlog item 6)
     property bool   show:       true
-    visible: show
+    // the alert stack (SimpleFlyOverlay) places at most two rows; the others stay `show` but get inStack false and are
+    // listed in the "+N alerts" chip and the messages panel
+    property bool   inStack:    true
+    visible: show && inStack
     signal appeared()              // shown, or turned to danger while shown (battery 30 -> 20 %, link weak -> very weak)
-    onShowChanged: if (show) appeared()
-    onLevelChanged: if (show && level === "danger") appeared()
+    property double shownAt:    0  // when it appeared: the stack orders rows of one level oldest first
+    onShowChanged: { if (show) { shownAt = Date.now(); expanded = false; expired = false; appeared() } }
+    onLevelChanged: { if (level !== "info") expired = false; if (show && level === "danger") appeared() }
+    // an info row leaves the stack after 8 s (it stays listed in the messages panel while `show`)
+    property bool   expired:    false
+    // counted only while the row is on screen; a row with buttons waits for the pilot and never expires
+    Timer { interval: 8000; running: bn.show && bn.inStack && bn.level === "info" && !bn.expired && !bn.expanded && !bn.hasControls
+            onTriggered: bn.expired = true }
+    Component.onCompleted: if (show) shownAt = Date.now()
 
-    // the banner column can narrow the banners (bannerWidth) when a panel is open on the right (Tuleap bug #28587)
-    // When the buttons leave less than 360 px for the text (narrow banner next to a panel, 4:3 screen), the buttons move
-    // to a row under the text; if the hold button and the other buttons do not fit on one row either, the hold button
-    // gets a row of its own (code reviews 2026-11-21). So the banner keeps the column width (bannerWidth).
-    readonly property real _baseW: parent && parent.bannerWidth > 0 ? parent.bannerWidth : SimpleTheme.px(1395)
-    readonly property real _holdW: hold.visible ? hold.implicitWidth : 0
-    // natural width of the action buttons (itemAt() has no notify signal: recomputed when items come, go or resize)
-    property real _multiNat: 0
-    function _recalcMulti() {
-        var w = 0
-        for (var i = 0; i < multiRep.count; i++) { var it = multiRep.itemAt(i); if (it) w += it.implicitWidth }
-        _multiNat = w + Math.max(0, multiRep.count - 1) * SimpleTheme.px(16)
-    }
-    readonly property real _rowW:  (btn.visible ? btn.implicitWidth : 0) + (multi.visible ? _multiNat : 0)
-    readonly property real _btnsW: _holdW + (_holdW > 0 && _rowW > 0 ? SimpleTheme.px(16) : 0) + _rowW
-    // the room the column leaves for the text: stacking is decided from the column width, not from the banner's own
-    // width (that one depends on _stack: a binding loop for short banners with a button)
-    readonly property real _textW: _baseW - SimpleTheme.px(26 + 56 + 22 + 22 + 20) - _btnsW
-    // v1.2 S05 / S34: a short banner at the top centre, as wide as its text and buttons (at least 560, the detail wraps
-    // from 760 px), not the whole column: the wide banners covered the map buttons and the scale bar (bug #41538).
-    // A detail longer than two 760 px lines widens the banner so its two lines still hold it (no cut warning text).
-    SText { id: mTitle; visible: false; text: bn.title; size: 32; bold: true }
-    SText { id: mDetail; visible: false; text: bn.detail; size: 24 }
-    readonly property real _detailW: bn.detail === "" ? 0
-                                     : Math.min(mDetail.implicitWidth, Math.max(SimpleTheme.px(760), Math.ceil(mDetail.implicitWidth / 2) + SimpleTheme.px(48)))
-    readonly property real _natW: SimpleTheme.px(26 + 56 + 22 + 22) + (_btnsW > 0 ? _btnsW + SimpleTheme.px(20) : 0)
-                                  + Math.max(mTitle.implicitWidth, _detailW)
-    readonly property bool _stack: _btnsW > 0 && _textW < SimpleTheme.px(360)
-    readonly property bool _stack2: _stack && _holdW > 0 && _rowW > 0 && _btnsW + SimpleTheme.px(40) > _baseW
-    readonly property int  _rows: _stack2 ? 2 : _stack ? 1 : 0
-    // the action buttons share the row when they are wider than the banner (e.g. 3 actions next to a panel)
-    readonly property bool _squeeze: _stack && multi.visible && _rowW + SimpleTheme.px(40) > _baseW
-    readonly property real _squeezeW: Math.floor((_baseW - SimpleTheme.px(40) - Math.max(0, multiRep.count - 1) * SimpleTheme.px(16))
-                                                 / Math.max(1, multiRep.count))
-    // the hold button is limited to _baseW (below), so it never widens the banner past the column
-    width:  _stack ? _baseW : Math.min(_baseW, Math.max(SimpleTheme.px(560), Math.ceil(_natW)))
-    height: _stack ? txt.height + SimpleTheme.px(32 + 92 * _rows)
-                   : Math.max(SimpleTheme.px(120), txt.height + SimpleTheme.px(32))     // a long detail wraps to 2 lines
-    radius: SimpleTheme.px(16)
-    // v1.2 (Design System §8 alerts): dark panel + status tint + 2 px status border, white text, only the icon in the
-    // status colour. No banner filled with one colour.
+    // ---- detail shown on tap; hidden again after 10 s
+    property bool   expanded:   false
+    readonly property bool decision: actions.length > 1
+    readonly property bool _hasDetail: detail !== ""
+    readonly property bool _detailShown: _hasDetail && expanded
+    onExpandedChanged: if (expanded) collapseTimer.restart(); else collapseTimer.stop()
+    on_HasDetailChanged: if (!_hasDetail) expanded = false
+    Timer { id: collapseTimer; interval: 10000; onTriggered: bn.expanded = false }
+
+    // the stack gives the width (bannerWidth = min(760, free room)); alone: 760
+    width: parent && parent.bannerWidth > 0 ? parent.bannerWidth : SimpleTheme.px(760)
+
+    readonly property string _oneText: actionText !== "" ? actionText : actions.length === 1 ? actions[0] : ""
+    // the controls stay on the title line when they leave at least 240 px for the title, else they go on a row under it
+    readonly property real _fixedW: SimpleTheme.px(20 + 34 + 14 + 16) + (_hasDetail ? SimpleTheme.px(40) : 0)
+    readonly property bool _hasCtl: decision || _oneText !== "" || holdText !== ""
+    // a row with buttons (choices, an action, hold) is always kept in the stack (SimpleFlyRules.stackPick)
+    readonly property bool hasControls: _hasCtl
+    readonly property bool _ctlInline: _hasCtl && !decision && width - _fixedW - ctl.implicitWidth - SimpleTheme.px(10) >= SimpleTheme.px(240)
+    readonly property bool _ctlBelow: _hasCtl && !_ctlInline
+
+    readonly property real _rowH: SimpleTheme.px(72)
+    readonly property real _detailH: _detailShown ? detailText.height + SimpleTheme.px(12) : 0
+    height: _rowH + _detailH + (_ctlBelow ? ctl.height + SimpleTheme.px(14) : 0)
+    radius: SimpleTheme.px(14)
     readonly property color _c: level === "danger" ? SimpleTheme.danger : level === "warn" ? SimpleTheme.warn
                               : level === "ok" ? SimpleTheme.ok : SimpleTheme.info
     color:  SimpleTheme.surfaceGlass
@@ -75,72 +75,93 @@ Rectangle {
     readonly property color _fg: SimpleTheme.textPrimary
 
     Rectangle { visible: bn.tinted; anchors.fill: parent; radius: parent.radius; color: SimpleTheme.tint(bn._c) }
-    MouseArea { anchors.fill: parent }
+    // a tap on the row shows / hides the detail (the buttons take their own taps)
+    MouseArea {
+        objectName: "bannerRowArea"
+        anchors.fill: parent
+        onClicked: if (bn._hasDetail) bn.expanded = !bn.expanded
+    }
+
     SIcon {
         id: ic
-        anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(26)
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -SimpleTheme.px(92) * bn._rows / 2
-        name: bn.icon; size: 56; color: bn._c
+        x: SimpleTheme.px(20)
+        y: (bn._rowH - height) / 2
+        name: bn.icon; size: 34; color: bn._c
     }
-    Column {
-        id: txt
-        anchors.left: ic.right; anchors.leftMargin: SimpleTheme.px(22)
-        anchors.right: bn._stack ? parent.right : hold.visible ? hold.left : btn.visible ? btn.left : multi.visible ? multi.left : parent.right
-        anchors.rightMargin: SimpleTheme.px(22)
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: -SimpleTheme.px(92) * bn._rows / 2
-        SText { width: parent.width; text: bn.title; size: 32; bold: true; color: bn._fg }
-        SText { width: parent.width; text: bn.detail; size: 24; color: bn._fg; visible: text !== ""
-                wrapMode: Text.WordWrap; maximumLineCount: 2 }
+    SText {
+        id: titleText
+        objectName: "bannerTitle"
+        x: ic.x + ic.width + SimpleTheme.px(14)
+        width: Math.max(0, (chev.visible ? chev.x - SimpleTheme.px(6) : bn._ctlInline ? ctl.x - SimpleTheme.px(12) : bn.width - SimpleTheme.px(16)) - x)
+        y: (bn._rowH - height) / 2
+        text: bn.title; size: 26; bold: true; color: bn._fg
+        elide: Text.ElideRight; maximumLineCount: 1; wrapMode: Text.NoWrap
     }
-    SHoldButton {
-        id: hold
-        visible: bn.holdText !== ""
-        anchors.right: bn._stack2 ? parent.right : btn.visible ? btn.left : multi.visible ? multi.left : parent.right
-        anchors.rightMargin: SimpleTheme.px(!bn._stack2 && (btn.visible || multi.visible) ? 16 : 20)
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: bn._stack ? (parent.height - SimpleTheme.px(80)) / 2 - SimpleTheme.px(16) - (bn._stack2 ? SimpleTheme.px(92) : 0) : 0
-        width: Math.min(implicitWidth, bn._baseW - SimpleTheme.px(40))
-        designHeight: 80
-        fillColor: SimpleTheme.bgBase
-        text: bn.holdText
-        onActivated: bn.held()
+    SIcon {
+        id: chev
+        objectName: "bannerChevron"
+        visible: bn._hasDetail
+        x: (bn._ctlInline ? ctl.x - SimpleTheme.px(12) : bn.width - SimpleTheme.px(16)) - width
+        y: (bn._rowH - height) / 2
+        name: "chevron"; size: 28; color: SimpleTheme.textSecondary
+        rotation: bn._detailShown ? -90 : 90
     }
-    SButton {
-        id: btn
-        visible: bn.actionText !== ""
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(20)
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: bn._stack ? (parent.height - SimpleTheme.px(80)) / 2 - SimpleTheme.px(16) : 0
-        designHeight: 80
-        // danger: light red + red border + red text; warn: the main button filled orange with dark text; info / ok: secondary
-        fillColor: bn.runAction ? SimpleTheme.brandGreen
-                 : bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
-        textColor: bn.runAction ? SimpleTheme.textOnAccent
-                 : bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
-        border.width: bn.level === "danger" ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
-        text: bn.actionText
-        textSize: 26
-        onClicked: bn.action()
+    SText {
+        id: detailText
+        objectName: "bannerDetail"
+        visible: bn._detailShown
+        x: titleText.x; y: bn._rowH - SimpleTheme.px(6)
+        width: bn.width - x - SimpleTheme.px(20)
+        text: bn.detail; size: 22; color: bn._fg
+        wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
     }
+
+    // ---- controls: on the title line, or on a row under the title / detail (decision, not enough room)
     Row {
-        id: multi
-        visible: bn.actions.length > 0
-        anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(20)
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: bn._stack ? (parent.height - SimpleTheme.px(80)) / 2 - SimpleTheme.px(16) : 0
-        spacing: SimpleTheme.px(16)
+        id: ctl
+        objectName: "bannerControls"
+        visible: bn._hasCtl
+        x: bn._ctlInline ? bn.width - width - SimpleTheme.px(10) : titleText.x
+        y: bn._ctlInline ? (bn._rowH - SimpleTheme.px(52)) / 2 : bn._rowH + bn._detailH
+        spacing: SimpleTheme.px(12)
+        readonly property real _maxW: bn.width - titleText.x - SimpleTheme.px(20)
+        SHoldButton {
+            id: hold
+            objectName: "bannerHold"
+            visible: bn.holdText !== ""
+            width: Math.min(implicitWidth, ctl._maxW)
+            designHeight: 52
+            fillColor: SimpleTheme.bgBase
+            text: bn.holdText
+            onActivated: bn.held()
+        }
+        SButton {
+            id: one
+            objectName: "bannerButton"
+            visible: bn._oneText !== "" && !bn.decision
+            width: Math.min(implicitWidth, ctl._maxW - (hold.visible ? hold.width + ctl.spacing : 0))
+            fitMin: 0.8
+            designHeight: 52; textSize: 24
+            // danger: light red + red border + red text; warn: filled orange with dark text; info / ok: secondary
+            fillColor: bn.runAction ? SimpleTheme.brandGreen
+                     : bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn.level === "warn" ? SimpleTheme.warn : SimpleTheme.surfaceControl
+            textColor: bn.runAction ? SimpleTheme.textOnAccent
+                     : bn.level === "danger" ? SimpleTheme.textDanger : bn.level === "warn" ? SimpleTheme.textOnAccent : SimpleTheme.textPrimary
+            border.width: bn.level === "danger" && !bn.runAction ? SimpleTheme.px(2) : 0; border.color: SimpleTheme.danger
+            text: bn._oneText
+            onClicked: { if (bn.actionText !== "") bn.action(); else bn.actionAt(0) }
+        }
         Repeater {
             id: multiRep
-            model: bn.actions
-            onItemAdded: bn._recalcMulti()
-            onItemRemoved: Qt.callLater(bn._recalcMulti)
+            model: bn.decision ? bn.actions : []
             SButton {
-                width: bn._squeeze ? bn._squeezeW : implicitWidth
-                onImplicitWidthChanged: bn._recalcMulti()
-                designHeight: 80; textSize: 26
-                // first choice = main button (filled status colour, dark text), the others = status border + white text
+                // the choices share the row when they do not fit next to each other (narrow stack)
+                readonly property real _share: Math.floor((ctl._maxW - (hold.visible ? hold.width + ctl.spacing : 0)
+                                                           - Math.max(0, multiRep.count - 1) * ctl.spacing) / Math.max(1, multiRep.count))
+                width: Math.min(implicitWidth, _share)
+                fitMin: 0.8
+                designHeight: 52; textSize: 24
+                // main choice = filled status colour (dark text), the others = status border + white text
                 readonly property bool _main: index === bn.mainIndex
                 fillColor: _main ? (bn.level === "danger" ? SimpleTheme.tint(SimpleTheme.danger) : bn._c) : "transparent"
                 textColor: _main ? (bn.level === "danger" ? SimpleTheme.textDanger : SimpleTheme.textOnAccent) : SimpleTheme.textPrimary

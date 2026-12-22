@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>TRÆK</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>Højde</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>Afstand til hjem</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Hastighed</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>Lodret hastighed</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>Flyvetid</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>Resterende batteritid</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Kurs</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>Afstand til næste punkt</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>Vind (anslået)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>Højde over havet</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>Taget billeder</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>Kabel ude (tether)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>Træk (tether)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>LODRET HAST.</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>BATTERITID</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>min</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>KURS</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>TIL NÆSTE WP</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>VIND</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>HØJDE (MSL)</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>BILLEDER</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -339,20 +423,12 @@
         <translation>Pause</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>Radiosignal tabt — dronen følger sin failsafe (normalt Returner hjem)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>Gå tættere på, eller løft fjernbetjeningens antenne. Styringen vender tilbage, når signalet er tilbage.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>Lander</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>Lavt batteri — returnerer hjem</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -427,10 +503,6 @@
         <translation>Zoom</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>Pitch %1° · Yaw %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>Ingen video — flyvningen påvirkes ikke</translation>
     </message>
@@ -503,10 +575,6 @@
         <translation>Inde i: %1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>%1 %2 forude</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>Forlad zonen: returner hjem, eller flyv ud igen.</translation>
     </message>
@@ -533,10 +601,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>Fremme — holder position</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>Forhindring %1 forude — dronen stoppet</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -577,10 +641,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>Skub for at sætte hjem her</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR kan ikke starte optagelse</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -625,10 +685,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>Tether-strømmen er tabt. Dronen lander på sin nuværende position på det indbyggede batteri.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>Tether-strøm tabt — dronen kører på det indbyggede batteri</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -741,14 +797,6 @@
     <message>
         <source>not recording</source>
         <translation>optager ikke</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — kontrollér nu (%1 til)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — kontrollér nu</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -891,10 +939,6 @@
         <translation>Pakketab de sidste 5 s: %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>Radioforbindelsen er meget svag — signalet kan gå tabt</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>Radioforbindelsen er svag — mindsk afstanden til dronen</translation>
     </message>
@@ -982,25 +1026,65 @@
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>RTH-højde %1 · Afstand %2 · Ca. %3 min</translation>
     </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>Pitch %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>Signal tabt — failsafe aktiv (normalt Returner hjem)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>Radioforbindelsen er meget svag — kan snart blive tabt</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>Tether-strøm tabt — lander på batteri</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>Tether-strøm tabt — flyver på batteri</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR kritisk (%1 mere) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR kritisk — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR kan ikke starte optagelse — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>Forhindring %1 forude — dronen står stille · vælg hvad der skal ske</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>%1 %2 forude — vend om eller stop</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>Lander — årsag: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>Lavt batteri (%1 %) — returnerer automatisk hjem</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>Returnerer hjem — årsag: %1</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
-    <message>
-        <source>No drone</source>
-        <translation>Ingen drone</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Forbundet</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>Forbindelse tabt</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>Ikke forbundet</translation>
-    </message>
     <message>
         <source>Fly</source>
         <translation>Flyv</translation>
@@ -1008,10 +1092,6 @@
     <message>
         <source>Map, camera and flight controls</source>
         <translation>Kort, kamera og flyvestyring</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>Planlæg en mission</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1129,6 +1209,14 @@
         <source>Return to Simple</source>
         <translation>Tilbage til Enkel</translation>
     </message>
+    <message>
+        <source>Menu</source>
+        <translation>Menu</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Mission</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMessages</name>
@@ -1137,12 +1225,40 @@
         <translation>Beskeder</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Ryd</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>Ingen beskeder</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>Kontrol før flyvning fejlede</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>Forbundet til dronen</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Ryd alle</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Advarsler</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>Rå log</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>Aktive advarsler</translation>
     </message>
 </context>
 <context>
@@ -3107,6 +3223,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>Fra: Skærmen kan kun slukke, når ingen drone er forbundet</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>Minimum flyvehøjde</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>Laveste højde for Flyv hertil og højdeændringer (over hjem)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>Forhindringsregistrering</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: dronen stopper foran en forhindring</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>Stopafstand</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0,2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>Slå forhindringsregistrering til først</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>Aktuel afstand fremad</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>Live, fra dronens fremadrettede afstandssensor</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>Flyvezone-advarsler</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>Advarer nær begrænsede zoner (GeoAwareness) · fra %1</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>Banner + stemme</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -4397,6 +4561,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>Alarm når så meget kabel er ude</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>Videotest</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>Venter på billeder fra kameraet…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>Video modtaget · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>Video modtaget</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>Ingen video – tjek streamadressen, kameraet og netværket</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>Tjekker, at der kommer billeder fra streamadressen</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>Test video</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4519,6 +4711,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>Ingen VWorld API-nøgle: kortet forbliver tomt. Indtast den under Indstillinger › Kort &amp; flyzoner.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Signaturforklaring</translation>
     </message>
 </context>
 <context>
@@ -8962,6 +9158,62 @@
         <source>Height</source>
         <translation>Højde</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>Waypoint %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · hold %2</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 omgange</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Fra</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ punkt %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Fortryd</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Gem</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>Højdeprofil</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>Rute %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>ca. %1 min</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>1 batteri</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>%1 batterier</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>maks. %1 over hjem</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -10602,20 +10854,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · Waypoint %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>≈ %n min tilbage</numerusform>
-            <numerusform>≈ %n min tilbage</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>Sæt mission på pause</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>Spring over</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n min</numerusform><numerusform>≈ %n min</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10738,6 +10983,139 @@
     <message>
         <source>Model</source>
         <translation>Model</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Kalibrér kompas</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Ca. 1 minut. Gør det udendørs, væk fra biler, metal og elledninger.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Gå væk fra metal</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Hold dronen mindst 2 m fra biler og bygninger</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Drej dronen langsomt</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>Drej den i alle retninger — næsen ned, på siden, på hovedet — indtil ringen er fuld</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Genstart dronen</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Sluk og tænd, når appen siger Færdig</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Sluk først motorerne.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Venter på dronen…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Tryk på Start, når du er klar.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Intet svar fra dronen i 45 s.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Bliv ved med at dreje…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Kalibrering færdig. Genstart dronen for at bruge den.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Kalibrering annulleret. Intet blev ændret.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>Dronen svarede ikke. Genstart dronen, før du kalibrerer igen.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>Kalibrering mislykkedes. Prøv igen væk fra metal og vind.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Andre kalibreringer (accelerometer, radio, ESC) findes under Avanceret › Droneopsætning.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Stop med at vente</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annullér</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Prøv igen</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Gemmer på dronen…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Luk</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>Værdier på skærmen</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>Tryk på en plads, og vælg hvad den viser. 4 pladser.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Nulstil</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Færdig</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>Vælg hvad plads %1 viser</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>Gemmes pr. produktprofil. Værdier, der kræver en nyttelast (f.eks. kabel ude), vises kun, mens den er tilsluttet.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n advarsel</numerusform><numerusform>+%n advarsler</numerusform></translation>
     </message>
 </context>
 </TS>

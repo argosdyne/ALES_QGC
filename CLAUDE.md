@@ -340,6 +340,10 @@ Reply to the user in Korean unless they write in English.
   on Android old text then drew kanji with Hangul glyphs, found 2026-11-24 on the device). Labels with a fixed width may shrink to
   80 % (`SText.fitMin`); Figma short forms are used where it shortened a text (hold-to-stop "… · %1/%2").
   Number / date formats stay the same for every language (later decision).
+- Fly-screen alerts (user 2026-12-18, option A, Figma v1.2 rule §8-A, task 44648): one stack top left (x 136, status
+  strip + 16, ≤ 760 wide): 64 px mission strip (no Pause button, tap → Skip), at most 2 rows of 72 px (danger → warn →
+  info, oldest first), "+N alerts" chip → messages panel. Info rows leave after 8 s. Titles one line (elided), detail on
+  tap. Rows with buttons always stay in the stack, also above 2 (PR #391 review; user to confirm). `custom/docs/TASK-fly-alert-compact-stack.md`.
 - Slow mode (user 2026-11-28, option 1): until the firmware has `SLOW_ON` (plan A switch S104 / S105,
   `custom/docs/TASK-firmware-low-speed-mode.md`) Advanced S79 lists Slow (mode 30) under OTHER (EU C2 needs a
   low-speed mode the pilot can choose). A drone without mode 30 answers "No such mode 30": the mode is then hidden for
@@ -696,4 +700,6 @@ Reply to the user in Korean unless they write in English.
    B19 #41543, D2 #41564 (`SButton` kind `outline`), C15 #41559 (`SimpleMavlinkUnits.js`), D3 #41565, D7 #41569 (S60 part left), C11 #41555;
    all In QA with before / after images. D4 #41566: dim already works, In QA with evidence (user option b). C3 #41547: user 2026-12-16 keeps the company mode limit (ArduCopterFirmwarePlugin, 53c2263c0; Figma S79 differs on purpose), QA asked to close Wont Fix. Under a minute of reported flight time: S02 orange warning only, take-off not blocked (user 2026-12-16).
    Next needs a user decision: A2 #41518, A4 #41520, A7 #41523, D8 #41570, G1 #41574.
-
+27. (2026-12-22) Branch `fix/ui-bugs-2026-12-j` → PR → feature/simple-ui-v1.2 (do not merge): #41173, #41523, #41563, #41546,
+   C1 #41545, C14 #41558, C6 #41550, C12 #41556, D5 #41567 (S06 / S52 / S70 / S49 card), D6 #41568 (Korean terms); all In QA.
+   Task #44648 compact alert stack (above). Deferred: C5 #41549, G1 #41574, A2 #41518; on hold: C8, C13, C9, D9; C3 waits for QA.

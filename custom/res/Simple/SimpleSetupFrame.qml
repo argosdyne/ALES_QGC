@@ -116,7 +116,9 @@ Flickable {
         }
         Rectangle {
             width: col.width; height: rCol.height + SimpleTheme.px(32); radius: SimpleTheme.px(16)
-            color: SimpleTheme.withAlpha(fr.confirm ? SimpleTheme.danger : SimpleTheme.warn, 0.15)
+            // Figma v1.2 S70 (bug #41567): a plain card until another frame is chosen, orange then, red at the confirm step
+            color: fr.confirm ? SimpleTheme.withAlpha(SimpleTheme.danger, 0.15)
+                 : fr.chosen >= 0 || fr.done !== "" ? SimpleTheme.withAlpha(SimpleTheme.warn, 0.15) : SimpleTheme.surfaceRaised
             Column {
                 id: rCol
                 x: SimpleTheme.px(24); y: SimpleTheme.px(16); width: parent.width - SimpleTheme.px(48)

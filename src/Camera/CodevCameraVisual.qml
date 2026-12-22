@@ -606,7 +606,9 @@ Item {
 
     Rectangle {
         anchors.top: parent.top
-        anchors.topMargin: -2
+        // AQGC Simple UI: the video fills the window under the 96 px status strip (Figma 1920 x 1080), so the range finder
+        // readout goes just below it (Tuleap bug #41173: it was hidden behind the strip).
+        anchors.topMargin: _simpleLayout ? _designScale * (96 + 16) : -2
         anchors.horizontalCenter: parent.horizontalCenter
         width: rfToolRow.width + ScreenTools.defaultFontPixelWidth * 2
         height: rfToolRow.height + ScreenTools.defaultFontPixelWidth
@@ -627,7 +629,9 @@ Item {
                 visible: (_tofEN && _tofEN.value)
             }
             QGCLabel {
-                text: _camera.targetDistance.toFixed(1) + " m"
+                // No target: the camera reports 0 or a garbage value (seen 2.8e+21 m), shown as "--" in the Simple UI.
+                text: (_simpleLayout && !(_camera.targetDistance > 0 && _camera.targetDistance < 100000)) ? "-- m"
+                                                                                                         : _camera.targetDistance.toFixed(1) + " m"
                 horizontalAlignment: Text.AlignRight
                 width: ScreenTools.defaultFontPixelWidth * 6
                 visible: (_tofEN && _tofEN.value)

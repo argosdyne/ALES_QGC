@@ -132,6 +132,7 @@
     <qresource prefix="/simple">
         <file alias="SActionButton.qml">res/Simple/SActionButton.qml</file>
         <file alias="SBanner.qml">res/Simple/SBanner.qml</file>
+        <file alias="SAlertMoreChip.qml">res/Simple/SAlertMoreChip.qml</file>
         <file alias="SAttitude.qml">res/Simple/SAttitude.qml</file>
         <file alias="SButton.qml">res/Simple/SButton.qml</file>
         <file alias="SCompass.qml">res/Simple/SCompass.qml</file>
@@ -196,6 +197,7 @@
         <file alias="SimpleLinkSecurity.qml">res/Simple/SimpleLinkSecurity.qml</file>
         <file alias="SimpleSecurityPrivacy.qml">res/Simple/SimpleSecurityPrivacy.qml</file>
         <file alias="SimpleAnalyze.qml">res/Simple/SimpleAnalyze.qml</file>
+        <file alias="SimpleCompassCal.qml">res/Simple/SimpleCompassCal.qml</file>
         <file alias="SimpleParameters.qml">res/Simple/SimpleParameters.qml</file>
         <file alias="SimpleVehicleSetup.qml">res/Simple/SimpleVehicleSetup.qml</file>
         <file alias="SFactField.qml">res/Simple/SFactField.qml</file>
@@ -232,6 +234,7 @@
         <file alias="SFactLoader.qml">res/Simple/SFactLoader.qml</file>
         <file alias="SimpleSetupGimbal.qml">res/Simple/SimpleSetupGimbal.qml</file>
         <file alias="SimpleSetupTuning.qml">res/Simple/SimpleSetupTuning.qml</file>
+        <file alias="SimpleTelemetryEditor.qml">res/Simple/SimpleTelemetryEditor.qml</file>
         <file alias="SimpleSetupFrame.qml">res/Simple/SimpleSetupFrame.qml</file>
         <file alias="SimpleSetupMotors.qml">res/Simple/SimpleSetupMotors.qml</file>
         <file alias="SCameraSignIn.qml">res/Simple/SCameraSignIn.qml</file>

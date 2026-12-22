@@ -6,6 +6,7 @@ singleton SimpleMapSource 1.0 SimpleMapSource.qml
 singleton SimpleAlerts 1.0 SimpleAlerts.qml
 SActionButton 1.0 SActionButton.qml
 SBanner 1.0 SBanner.qml
+SAlertMoreChip 1.0 SAlertMoreChip.qml
 SAttitude 1.0 SAttitude.qml
 SButton 1.0 SButton.qml
 SCompass 1.0 SCompass.qml
@@ -61,6 +62,7 @@ SimpleSettings 1.0 SimpleSettings.qml
 SimpleLinkSecurity 1.0 SimpleLinkSecurity.qml
 SimpleSecurityPrivacy 1.0 SimpleSecurityPrivacy.qml
 SimpleAnalyze 1.0 SimpleAnalyze.qml
+SimpleCompassCal 1.0 SimpleCompassCal.qml
 SimpleParameters 1.0 SimpleParameters.qml
 SimpleVehicleSetup 1.0 SimpleVehicleSetup.qml
 SFactField 1.0 SFactField.qml
@@ -74,6 +76,7 @@ SimpleSetupPower 1.0 SimpleSetupPower.qml
 SimpleSetupRadio 1.0 SimpleSetupRadio.qml
 SimpleSetupGimbal 1.0 SimpleSetupGimbal.qml
 SimpleSetupTuning 1.0 SimpleSetupTuning.qml
+SimpleTelemetryEditor 1.0 SimpleTelemetryEditor.qml
 SimpleSetupFrame 1.0 SimpleSetupFrame.qml
 SimpleSetupMotors 1.0 SimpleSetupMotors.qml
 SCameraSignIn 1.0 SCameraSignIn.qml

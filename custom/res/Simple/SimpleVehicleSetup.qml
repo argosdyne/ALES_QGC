@@ -335,7 +335,7 @@ Rectangle {
                 { key: "compass", icon: "gps",   t: qsTr("Compass"),
                   s: !compassFound ? qsTr("No compass found. Check the compass connection and restart the drone.")
                    : ctl.compassSetupNeeded ? qsTr("Not calibrated") : (calDates.compass !== "" ? qsTr("Done %1").arg(calDates.compass) : qsTr("Done · date unknown")) + " · " + qsTr("%n compass(es)", "", compassCount),
-                  st: !compassFound || ctl.compassSetupNeeded ? "needs" : "done", btn: qsTr("Calibrate"), off: !compassFound },
+                  st: !compassFound || ctl.compassSetupNeeded ? "needs" : "done", btn: qsTr("Calibrate"), sheet: "compass", off: !compassFound },
                 { key: "accel",   icon: "drone", t: qsTr("Accelerometer"),
                   s: ctl.accelSetupNeeded ? qsTr("Not calibrated") : (calDates.accel !== "" ? qsTr("Done %1").arg(calDates.accel) : qsTr("Done · date unknown")),
                   st: ctl.accelSetupNeeded ? "needs" : "done", btn: qsTr("Calibrate") },
@@ -383,10 +383,20 @@ Rectangle {
                             kind: modelData.st === "needs" ? "primary" : "secondary"
                             text: modelData.btn
                             enabled_: !vsp._armed && !vsp.calRunning && !modelData.off
-                            onClicked: if (!modelData.off) modelData.sheet === "mot" ? motSheet.open() : modelData.sheet === "orient" ? orientSheet.open() : sn.start(modelData.key)
+                            onClicked: if (!modelData.off) modelData.sheet === "mot" ? motSheet.open() : modelData.sheet === "orient" ? orientSheet.open()
+                                                          : modelData.sheet === "compass" ? compassCal.open() : sn.start(modelData.key)
                         }
                     }
                 }
+            }
+
+            //================================================================== S20 Compass calibration (bug #41523)
+            // the same guide as the pre-flight Fix; the page stays locked while it runs
+            SimpleCompassCal {
+                id: compassCal
+                showNote: false
+                onPhaseChanged: vsp.calRunning = phase === "running"
+                onFinished: if (ok) calDates.compass = sn.today()
             }
 
             //================================================================== S85 Motor interference (CompassMot)

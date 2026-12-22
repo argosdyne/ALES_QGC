@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>LỰC CĂNG</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>Độ cao</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>Khoảng cách về điểm nhà</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Tốc độ</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>Tốc độ thẳng đứng</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>Thời gian bay</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>Thời gian pin còn lại</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>Hướng mũi</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>Khoảng cách đến điểm kế tiếp</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>Gió (ước tính)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>Độ cao so với mực nước biển</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>Số ảnh đã chụp</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>Cáp đã nhả (dây cáp)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>Lực căng (dây cáp)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>TỐC ĐỘ ĐỨNG</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>THỜI GIAN PIN</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>phút</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>HƯỚNG</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>ĐẾN ĐIỂM KẾ</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>GIÓ</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>ĐỘ CAO (MSL)</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>ẢNH</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -338,20 +422,12 @@
         <translation>Tạm dừng</translation>
     </message>
     <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>Mất tín hiệu radio — drone thực hiện failsafe (thường là Quay về)</translation>
-    </message>
-    <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
         <translation>Đến gần hơn hoặc nâng ăng-ten bộ điều khiển. Điều khiển sẽ trở lại khi có tín hiệu.</translation>
     </message>
     <message>
         <source>Landing</source>
         <translation>Đang hạ cánh</translation>
-    </message>
-    <message>
-        <source>Battery low — returning home</source>
-        <translation>Pin yếu — đang quay về điểm xuất phát</translation>
     </message>
     <message>
         <source>Returning home</source>
@@ -426,10 +502,6 @@
         <translation>Thu phóng</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>Pitch %1° · Yaw %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>Không có video — không ảnh hưởng tới chuyến bay</translation>
     </message>
@@ -502,10 +574,6 @@
         <translation>Bên trong: %1</translation>
     </message>
     <message>
-        <source>%1 %2 ahead</source>
-        <translation>%1 cách %2 phía trước</translation>
-    </message>
-    <message>
         <source>Leave the zone: return home or fly back out.</source>
         <translation>Rời khỏi vùng: quay về hoặc bay ngược ra.</translation>
     </message>
@@ -532,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>Đã tới — đang giữ vị trí</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>Vật cản cách %1 phía trước — drone đã dừng</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -576,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>Trượt để đặt Home Point tại đây</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR không thể bắt đầu ghi</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -624,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>Mất nguồn tether. Drone hạ cánh tại vị trí hiện tại bằng pin trên máy.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>Mất nguồn tether — drone đang dùng pin trên máy</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -740,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>không ghi</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — kiểm tra ngay (thêm %1)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — kiểm tra ngay</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -890,10 +938,6 @@
         <translation>Mất gói trong 5 giây gần nhất: %1 %.</translation>
     </message>
     <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>Liên kết radio rất yếu — tín hiệu có thể bị mất</translation>
-    </message>
-    <message>
         <source>Radio link weak — reduce the distance to the drone</source>
         <translation>Liên kết radio yếu — hãy giảm khoảng cách tới drone</translation>
     </message>
@@ -981,25 +1025,65 @@
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>Độ cao quay về %1 · Khoảng cách %2 · Khoảng %3 phút</translation>
     </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>Pitch %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>Mất tín hiệu — failsafe đang chạy (thường là Quay về)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>Liên kết radio rất yếu — có thể sắp mất</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>Mất nguồn tether — đang tự hạ cánh bằng pin</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>Mất nguồn tether — đang bay bằng pin</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR nguy hiểm (thêm %1) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR nguy hiểm — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR không thể bắt đầu ghi — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>Vật cản cách %1 phía trước — drone đã dừng · hãy chọn việc cần làm</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>%1 cách %2 phía trước — hãy quay lại hoặc dừng</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>Đang hạ cánh — nguyên nhân: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>Pin yếu (%1 %) — đang tự quay về</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>Đang quay về — nguyên nhân: %1</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
-    <message>
-        <source>No drone</source>
-        <translation>Không có drone</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>Đã kết nối</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>Mất kết nối</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>Chưa kết nối</translation>
-    </message>
     <message>
         <source>Fly</source>
         <translation>Bay</translation>
@@ -1007,10 +1091,6 @@
     <message>
         <source>Map, camera and flight controls</source>
         <translation>Bản đồ, camera và điều khiển bay</translation>
-    </message>
-    <message>
-        <source>Plan a mission</source>
-        <translation>Lập kế hoạch nhiệm vụ</translation>
     </message>
     <message>
         <source>Saved missions</source>
@@ -1128,6 +1208,14 @@
         <source>Return to Simple</source>
         <translation>Về chế độ đơn giản</translation>
     </message>
+    <message>
+        <source>Menu</source>
+        <translation>Menu</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>Nhiệm vụ</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMessages</name>
@@ -1136,12 +1224,40 @@
         <translation>Thông báo</translation>
     </message>
     <message>
-        <source>Clear</source>
-        <translation>Xóa</translation>
-    </message>
-    <message>
         <source>No messages</source>
         <translation>Không có thông báo</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>Kiểm tra trước khi bay không đạt</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>Đã kết nối với drone</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
+        <translation>Xóa tất cả</translation>
+    </message>
+    <message>
+        <source>All</source>
+        <translation>Tất cả</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>Cảnh báo</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>Thông tin</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>Nhật ký gốc</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>Cảnh báo đang có</translation>
     </message>
 </context>
 <context>
@@ -3106,6 +3222,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>Tắt: màn hình chỉ có thể tắt khi không có drone kết nối</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>Độ cao di chuyển tối thiểu</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>Độ cao thấp nhất cho Bay đến đây và đổi độ cao (so với điểm nhà)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>Phát hiện vật cản</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: drone dừng trước vật cản</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>Khoảng cách dừng</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>Hãy bật phát hiện vật cản trước</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>Khoảng cách phía trước hiện tại</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>Trực tiếp, từ cảm biến khoảng cách phía trước của drone</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>Cảnh báo khu vực bay</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>Cảnh báo gần khu vực hạn chế (GeoAwareness) · từ %1</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>Biểu ngữ + giọng nói</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -4396,6 +4560,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>Báo động khi cáp ra đến độ dài này</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>Kiểm tra video</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>Đang chờ hình ảnh từ camera…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>Đã nhận video · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>Đã nhận video</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>Không có video — kiểm tra địa chỉ luồng, camera và mạng</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>Kiểm tra hình ảnh có đến từ địa chỉ luồng không</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>Kiểm tra video</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4518,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>Chưa có khóa API VWorld: bản đồ trống. Hãy nhập trong Cài đặt › Bản đồ &amp; vùng bay.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>Chú giải</translation>
     </message>
 </context>
 <context>
@@ -8957,6 +9153,62 @@
         <source>Height</source>
         <translation>Độ cao</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>Điểm bay %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · giữ %2</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1 vòng</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Tắt</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ mục %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>Hoàn tác</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lưu</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>Biểu đồ độ cao</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>Lộ trình %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>khoảng %1 phút</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>1 pin</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>%1 pin</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>tối đa %1 so với điểm nhà</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
@@ -10592,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · Điểm bay %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>≈ còn %n phút</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>Tạm dừng nhiệm vụ</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>Bỏ qua</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n phút</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10727,6 +10973,139 @@
     <message>
         <source>Model</source>
         <translation>Kiểu</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>Hiệu chỉnh la bàn</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>Khoảng 1 phút. Thực hiện ngoài trời, tránh xa ô tô, kim loại và đường dây điện.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>Tránh xa kim loại</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>Cầm drone cách ô tô và tòa nhà ít nhất 2 m</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>Xoay drone thật chậm</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>Xoay theo mọi hướng — mũi xuống, nằm nghiêng, lộn ngược — đến khi vòng tròn đầy</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>Khởi động lại drone</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>Tắt rồi bật nguồn khi ứng dụng báo Xong</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>Hãy tắt động cơ trước.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>Đang chờ drone…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>Nhấn Bắt đầu khi bạn sẵn sàng.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>Drone không phản hồi trong 45 giây.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>Tiếp tục xoay…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>Hiệu chỉnh xong. Khởi động lại drone để áp dụng.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>Đã hủy hiệu chỉnh. Không có gì thay đổi.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>Drone không phản hồi. Hãy khởi động lại drone trước khi hiệu chuẩn lại.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>Hiệu chỉnh thất bại. Thử lại ở nơi xa kim loại và gió.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>Các hiệu chỉnh khác (gia tốc kế, radio, ESC) nằm trong Nâng cao › Thiết lập drone.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>Ngừng chờ</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Bắt đầu</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Thử lại</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>Đang lưu trên drone…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Đóng</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>Giá trị trên màn hình</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>Chạm vào một ô, rồi chọn giá trị hiển thị. 4 ô.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Đặt lại</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Xong</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>Chọn giá trị cho ô %1</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>Lưu theo từng hồ sơ sản phẩm. Giá trị cần tải trọng (ví dụ cáp đã nhả) chỉ hiện khi tải trọng được kết nối.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n cảnh báo</numerusform></translation>
     </message>
 </context>
 </TS>

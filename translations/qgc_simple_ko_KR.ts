@@ -50,6 +50,90 @@
         <source>TENSION</source>
         <translation>장력</translation>
     </message>
+    <message>
+        <source>Altitude</source>
+        <translation>고도</translation>
+    </message>
+    <message>
+        <source>Distance to home</source>
+        <translation>홈까지 거리</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>속도</translation>
+    </message>
+    <message>
+        <source>Vertical speed</source>
+        <translation>수직 속도</translation>
+    </message>
+    <message>
+        <source>Flight time</source>
+        <translation>비행 시간</translation>
+    </message>
+    <message>
+        <source>Battery time left</source>
+        <translation>배터리 남은 시간</translation>
+    </message>
+    <message>
+        <source>Heading</source>
+        <translation>기수 방향</translation>
+    </message>
+    <message>
+        <source>Distance to next point</source>
+        <translation>다음 지점까지 거리</translation>
+    </message>
+    <message>
+        <source>Wind (estimated)</source>
+        <translation>바람(추정)</translation>
+    </message>
+    <message>
+        <source>Altitude above sea level</source>
+        <translation>해발 고도</translation>
+    </message>
+    <message>
+        <source>Photos taken</source>
+        <translation>촬영한 사진</translation>
+    </message>
+    <message>
+        <source>Cable out (tether)</source>
+        <translation>케이블 풀림(테더)</translation>
+    </message>
+    <message>
+        <source>Tension (tether)</source>
+        <translation>장력(테더)</translation>
+    </message>
+    <message>
+        <source>V.SPEED</source>
+        <translation>수직 속도</translation>
+    </message>
+    <message>
+        <source>BATTERY TIME</source>
+        <translation>배터리 시간</translation>
+    </message>
+    <message>
+        <source>min</source>
+        <translation>분</translation>
+    </message>
+    <message>
+        <source>HEADING</source>
+        <translation>기수 방향</translation>
+    </message>
+    <message>
+        <source>TO NEXT WP</source>
+        <translation>다음 지점</translation>
+    </message>
+    <message>
+        <source>WIND</source>
+        <translation>바람</translation>
+    </message>
+    <message>
+        <source>ALT. (MSL)</source>
+        <translation>해발 고도</translation>
+    </message>
+    <message>
+        <source>PHOTOS</source>
+        <translation>사진</translation>
+    </message>
 </context>
 <context>
     <name>SimpleChipDetail</name>
@@ -63,7 +147,7 @@
     </message>
     <message>
         <source>Radio link</source>
-        <translation>무선 링크</translation>
+        <translation>통신 링크</translation>
     </message>
     <message>
         <source>Remote ID</source>
@@ -335,11 +419,7 @@
     </message>
     <message>
         <source>Pause</source>
-        <translation>일시정지</translation>
-    </message>
-    <message>
-        <source>Radio signal lost — the drone follows its failsafe (usually Return home)</source>
-        <translation>무선 신호 끊김 — 드론이 페일세이프 동작을 따릅니다 (보통 귀환)</translation>
+        <translation>일시 정지</translation>
     </message>
     <message>
         <source>Move closer or raise the controller antenna. Controls return when the signal is back.</source>
@@ -350,24 +430,20 @@
         <translation>착륙 중</translation>
     </message>
     <message>
-        <source>Battery low — returning home</source>
-        <translation>배터리 부족 — 귀환 중</translation>
-    </message>
-    <message>
         <source>Returning home</source>
         <translation>귀환 중</translation>
     </message>
     <message>
         <source>Pause stops the drone in place.</source>
-        <translation>일시정지는 드론을 그 자리에 멈춥니다.</translation>
+        <translation>일시 정지는 드론을 그 자리에 멈춥니다.</translation>
     </message>
     <message>
         <source>Pause stops the drone in place. Land lands here.</source>
-        <translation>일시정지는 드론을 그 자리에 멈춥니다. 착륙은 이 자리에 내립니다.</translation>
+        <translation>일시 정지는 드론을 그 자리에 멈춥니다. 착륙은 이 자리에 내립니다.</translation>
     </message>
     <message>
         <source>Paused — holding position</source>
-        <translation>일시정지 — 위치 유지 중</translation>
+        <translation>일시 정지 — 위치 유지 중</translation>
     </message>
     <message>
         <source>Use Return home or Land, or change the flight mode.</source>
@@ -383,7 +459,7 @@
     </message>
     <message>
         <source>The drone climbs to the return-home altitude, flies back to the home point and lands.</source>
-        <translation>드론이 귀환 고도까지 올라간 뒤 홈 위치로 돌아와 착륙합니다.</translation>
+        <translation>드론이 귀환 고도까지 올라간 뒤 홈포인트로 돌아와 착륙합니다.</translation>
     </message>
     <message>
         <source>The drone descends and lands straight below its current position.</source>
@@ -395,11 +471,11 @@
     </message>
     <message>
         <source>You can stop it any time with Pause.</source>
-        <translation>언제든 일시정지로 멈출 수 있습니다.</translation>
+        <translation>언제든 일시 정지로 멈출 수 있습니다.</translation>
     </message>
     <message>
         <source>You can stop it any time with Pause. Return-home altitude: Settings › Safety</source>
-        <translation>언제든 일시정지로 멈출 수 있습니다. 귀환 고도: 설정 › 안전</translation>
+        <translation>언제든 일시 정지로 멈출 수 있습니다. 귀환 고도: 설정 › 안전</translation>
     </message>
     <message>
         <source>Slide to return home</source>
@@ -424,10 +500,6 @@
     <message>
         <source>Zoom</source>
         <translation>줌</translation>
-    </message>
-    <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>피치 %1° · 요 %2°</translation>
     </message>
     <message>
         <source>No video — flight is not affected</source>
@@ -475,7 +547,7 @@
     </message>
     <message>
         <source>Battery very low (%1 %) — return home now</source>
-        <translation>배터리 매우 부족 (%1 %) — 지금 귀환하세요</translation>
+        <translation>배터리 매우 부족 (%1 %) — 지금 귀환</translation>
     </message>
     <message>
         <source>Battery low (%1 %) — plan to return home</source>
@@ -500,10 +572,6 @@
     <message>
         <source>Inside: %1</source>
         <translation>%1 안에 있음</translation>
-    </message>
-    <message>
-        <source>%1 %2 ahead</source>
-        <translation>%2 앞 %1</translation>
     </message>
     <message>
         <source>Leave the zone: return home or fly back out.</source>
@@ -532,10 +600,6 @@
     <message>
         <source>Arrived — holding position</source>
         <translation>도착 — 제자리 유지 중</translation>
-    </message>
-    <message>
-        <source>Obstacle %1 ahead — drone stopped</source>
-        <translation>%1 앞 장애물 — 정지함</translation>
     </message>
     <message>
         <source>Choose what to do. The drone keeps holding until you choose.</source>
@@ -567,7 +631,7 @@
     </message>
     <message>
         <source>Set as home point</source>
-        <translation>홈 위치로 설정</translation>
+        <translation>홈포인트로 설정</translation>
     </message>
     <message>
         <source>Return home and failsafe returns will fly to this point instead of the take-off point.</source>
@@ -576,10 +640,6 @@
     <message>
         <source>Slide to set home here</source>
         <translation>밀어서 여기를 홈으로 설정</translation>
-    </message>
-    <message>
-        <source>LiDAR can't start recording</source>
-        <translation>LiDAR 기록을 시작할 수 없음</translation>
     </message>
     <message>
         <source>Check the generator and the ground unit. Land if power does not return.</source>
@@ -624,10 +684,6 @@
     <message>
         <source>Tether power is lost. The drone lands at its current position on its onboard battery.</source>
         <translation>테더 전원이 끊겼습니다. 드론이 내장 배터리로 지금 위치에 착륙합니다.</translation>
-    </message>
-    <message>
-        <source>Tether power lost — the drone is on its onboard battery</source>
-        <translation>테더 전원 상실 — 드론이 내장 배터리로 비행 중</translation>
     </message>
     <message>
         <source>The drone lands by itself. Keep the area below clear.</source>
@@ -723,7 +779,7 @@
     </message>
     <message>
         <source>LiDAR not responding — no status for %1 s</source>
-        <translation>LiDAR 응답 없음 — %1초째 상태 없음</translation>
+        <translation>LiDAR 응답 없음 — %1초 동안 상태 없음</translation>
     </message>
     <message>
         <source>Acquisition state unknown. Check the LiDAR power and cable.</source>
@@ -740,14 +796,6 @@
     <message>
         <source>not recording</source>
         <translation>기록 안 함</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now (%1 more)</source>
-        <translation>LiDAR — 지금 확인하세요(%1개 더)</translation>
-    </message>
-    <message>
-        <source>LiDAR — check now</source>
-        <translation>LiDAR — 지금 확인하세요</translation>
     </message>
     <message>
         <source>(%1 older not shown)</source>
@@ -843,27 +891,27 @@
     </message>
     <message>
         <source>Home point set</source>
-        <translation>홈 위치를 설정했습니다</translation>
+        <translation>홈포인트를 설정했습니다</translation>
     </message>
     <message>
         <source>The drone refused the home point</source>
-        <translation>드론이 홈 위치를 거부했습니다</translation>
+        <translation>드론이 홈포인트를 거부했습니다</translation>
     </message>
     <message>
         <source>No answer from the drone · the home point may not have changed</source>
-        <translation>드론 응답 없음 · 홈 위치가 바뀌지 않았을 수 있습니다</translation>
+        <translation>드론 응답 없음 · 홈포인트가 바뀌지 않았을 수 있습니다</translation>
     </message>
     <message>
         <source>Home point not set: no ground height for this point</source>
-        <translation>홈 위치 설정 안 됨: 이 지점의 지면 높이를 알 수 없습니다</translation>
+        <translation>홈포인트 설정 안 됨: 이 지점의 지면 높이를 알 수 없습니다</translation>
     </message>
     <message>
         <source>Home point not set: the drone would be %1 above it, over its altitude fence (%2)</source>
-        <translation>홈 위치 설정 안 됨: 드론이 그 위로 %1, 고도 펜스(%2)보다 높아집니다</translation>
+        <translation>홈포인트 설정 안 됨: 드론이 그 위로 %1, 고도 펜스(%2)보다 높아집니다</translation>
     </message>
     <message>
         <source>Setting the home point…</source>
-        <translation>홈 위치 설정 중…</translation>
+        <translation>홈포인트 설정 중…</translation>
     </message>
     <message>
         <source>Emergency</source>
@@ -888,10 +936,6 @@
     <message>
         <source>Packet loss in the last 5 s: %1 %.</source>
         <translation>최근 5초 패킷 손실 %1 %.</translation>
-    </message>
-    <message>
-        <source>Radio link very weak — the signal may be lost</source>
-        <translation>무선 신호 매우 약함 — 곧 끊길 수 있습니다</translation>
     </message>
     <message>
         <source>Radio link weak — reduce the distance to the drone</source>
@@ -981,25 +1025,65 @@
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>귀환 고도 %1 · 거리 %2 · 약 %3분</translation>
     </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>Pitch %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>Yaw %1°</translation>
+    </message>
+    <message>
+        <source>Signal lost — failsafe active (usually Return home)</source>
+        <translation>통신 끊김 — 페일세이프 동작 중 (보통 귀환)</translation>
+    </message>
+    <message>
+        <source>Radio link very weak — may be lost soon</source>
+        <translation>무선 신호 매우 약함 — 곧 끊길 수 있음</translation>
+    </message>
+    <message>
+        <source>Tether power lost — landing on battery</source>
+        <translation>테더 전원 끊김 — 배터리로 자동 착륙 중</translation>
+    </message>
+    <message>
+        <source>Tether power lost — on battery</source>
+        <translation>테더 전원 끊김 — 배터리로 비행 중</translation>
+    </message>
+    <message>
+        <source>LiDAR critical (%1 more) — %2</source>
+        <translation>LiDAR 위험 (%1개 더) — %2</translation>
+    </message>
+    <message>
+        <source>LiDAR critical — %1</source>
+        <translation>LiDAR 위험 — %1</translation>
+    </message>
+    <message>
+        <source>LiDAR can't start recording — %1</source>
+        <translation>LiDAR 기록 시작 불가 — %1</translation>
+    </message>
+    <message>
+        <source>Obstacle %1 ahead — drone stopped · choose what to do</source>
+        <translation>전방 %1 장애물 — 드론 정지 · 할 일을 고르세요</translation>
+    </message>
+    <message>
+        <source>%1 %2 ahead — turn back or stop</source>
+        <translation>전방 %2 %1 — 되돌아가거나 멈추세요</translation>
+    </message>
+    <message>
+        <source>Landing — cause: %1</source>
+        <translation>착륙 중 — 원인: %1</translation>
+    </message>
+    <message>
+        <source>Battery low (%1 %) — returning home automatically</source>
+        <translation>배터리 부족 (%1 %) — 자동 귀환 중</translation>
+    </message>
+    <message>
+        <source>Returning home — cause: %1</source>
+        <translation>귀환 중 — 원인: %1</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
-    <message>
-        <source>No drone</source>
-        <translation>드론 없음</translation>
-    </message>
-    <message>
-        <source>Connected</source>
-        <translation>연결됨</translation>
-    </message>
-    <message>
-        <source>Connection lost</source>
-        <translation>연결 끊김</translation>
-    </message>
-    <message>
-        <source>Not connected</source>
-        <translation>연결 안 됨</translation>
-    </message>
     <message>
         <source>Fly</source>
         <translation>비행</translation>
@@ -1009,12 +1093,8 @@
         <translation>지도, 카메라, 비행 조작</translation>
     </message>
     <message>
-        <source>Plan a mission</source>
-        <translation>미션 계획</translation>
-    </message>
-    <message>
         <source>Saved missions</source>
-        <translation>저장된 미션</translation>
+        <translation>미션 목록</translation>
     </message>
     <message>
         <source>Offline maps</source>
@@ -1128,6 +1208,14 @@
         <source>Return to Simple</source>
         <translation>간편 모드로 돌아가기</translation>
     </message>
+    <message>
+        <source>Menu</source>
+        <translation>메뉴</translation>
+    </message>
+    <message>
+        <source>Mission</source>
+        <translation>미션</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMessages</name>
@@ -1136,12 +1224,40 @@
         <translation>메시지</translation>
     </message>
     <message>
-        <source>Clear</source>
+        <source>No messages</source>
+        <translation>메시지 없음</translation>
+    </message>
+    <message>
+        <source>Pre-flight check failed</source>
+        <translation>비행 전 점검 실패</translation>
+    </message>
+    <message>
+        <source>Connected to the drone</source>
+        <translation>드론에 연결됨</translation>
+    </message>
+    <message>
+        <source>Clear all</source>
         <translation>모두 지우기</translation>
     </message>
     <message>
-        <source>No messages</source>
-        <translation>메시지 없음</translation>
+        <source>All</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Warnings</source>
+        <translation>경고</translation>
+    </message>
+    <message>
+        <source>Info</source>
+        <translation>정보</translation>
+    </message>
+    <message>
+        <source>Raw log</source>
+        <translation>원문 로그</translation>
+    </message>
+    <message>
+        <source>Active alerts</source>
+        <translation>현재 경고</translation>
     </message>
 </context>
 <context>
@@ -1447,7 +1563,7 @@
     </message>
     <message>
         <source>Flying a mission — pause it or land before you send a new one</source>
-        <translation>미션 비행 중 — 새 미션을 보내기 전에 일시정지하거나 착륙하세요</translation>
+        <translation>미션 비행 중 — 새 미션을 보내기 전에 일시 정지하거나 착륙하세요</translation>
     </message>
     <message>
         <source>Heights in this plan are not above home (set in the plan file). Make the plan again in the app.</source>
@@ -1519,7 +1635,7 @@
     </message>
     <message>
         <source>Home is not known yet: the way to and from the route is not checked — check the zones yourself</source>
-        <translation>홈 위치를 아직 모름: 경로까지 오가는 길은 확인하지 않았음 — 구역을 직접 확인하세요</translation>
+        <translation>홈포인트를 아직 모름: 경로까지 오가는 길은 확인하지 않았음 — 구역을 직접 확인하세요</translation>
     </message>
     <message>
         <source>Home is not known yet: the distance is not checked — wait for the drone's GPS</source>
@@ -1885,7 +2001,7 @@
     </message>
     <message>
         <source>Radio link is working</source>
-        <translation>무선 링크 정상</translation>
+        <translation>통신 링크 정상</translation>
     </message>
     <message>
         <source>Turn on the drone and the controller</source>
@@ -1913,7 +2029,7 @@
     </message>
     <message>
         <source>Sensors (compass, IMU)</source>
-        <translation>센서 (나침반, IMU)</translation>
+        <translation>센서 (컴퍼스, IMU)</translation>
     </message>
     <message>
         <source>All sensors healthy</source>
@@ -1925,7 +2041,7 @@
     </message>
     <message>
         <source>Home point</source>
-        <translation>홈 위치</translation>
+        <translation>홈포인트</translation>
     </message>
     <message>
         <source>Set at the take-off position</source>
@@ -2009,15 +2125,15 @@
     </message>
     <message>
         <source>The compass needs calibrating (Vehicle setup › Sensors).</source>
-        <translation>나침반 보정이 필요합니다(기체 설정 › 센서).</translation>
+        <translation>컴퍼스 캘리브레이션이 필요합니다(기체 설정 › 센서).</translation>
     </message>
     <message>
         <source>The compass reading is off. Move away from metal or calibrate it.</source>
-        <translation>나침반 값이 맞지 않습니다. 금속에서 떨어지거나 보정하세요.</translation>
+        <translation>컴퍼스 값이 맞지 않습니다. 금속에서 떨어지거나 캘리브레이션하세요.</translation>
     </message>
     <message>
         <source>The accelerometer needs calibrating (Vehicle setup › Sensors).</source>
-        <translation>가속도계 보정이 필요합니다(기체 설정 › 센서).</translation>
+        <translation>가속도계 캘리브레이션이 필요합니다(기체 설정 › 센서).</translation>
     </message>
     <message>
         <source>Motion sensor (IMU) problem. Keep the drone still or restart it.</source>
@@ -2029,7 +2145,7 @@
     </message>
     <message>
         <source>The controller is not ready. Check the controller and its calibration.</source>
-        <translation>조종기가 준비되지 않았습니다. 조종기와 보정을 확인하세요.</translation>
+        <translation>조종기가 준비되지 않았습니다. 조종기와 캘리브레이션을 확인하세요.</translation>
     </message>
     <message>
         <source>The drone's battery check failed.</source>
@@ -2280,7 +2396,7 @@
     </message>
     <message>
         <source>Geofence radius around the home point</source>
-        <translation>홈 위치 둘레의 지오펜스 반경</translation>
+        <translation>홈포인트 둘레의 지오펜스 반경</translation>
     </message>
     <message>
         <source>When battery is low</source>
@@ -2288,7 +2404,7 @@
     </message>
     <message>
         <source>When the radio link is lost</source>
-        <translation>무선 링크가 끊겼을 때</translation>
+        <translation>통신 링크가 끊겼을 때</translation>
     </message>
     <message>
         <source>Versions and help from ARGOSDYNE.</source>
@@ -2356,15 +2472,15 @@
     </message>
     <message>
         <source>Radio link and RTK correction. Payload settings are under Payloads.</source>
-        <translation>무선 링크와 RTK 보정. 페이로드 설정은 페이로드에 있습니다.</translation>
+        <translation>통신 링크와 RTK 보정. 페이로드 설정은 페이로드에 있습니다.</translation>
     </message>
     <message>
         <source>Radio link · M2</source>
-        <translation>무선 링크 · M2</translation>
+        <translation>통신 링크 · M2</translation>
     </message>
     <message>
         <source>Radio link · Enpulse</source>
-        <translation>무선 링크 · Enpulse</translation>
+        <translation>통신 링크 · Enpulse</translation>
     </message>
     <message>
         <source>Pairing…</source>
@@ -2696,11 +2812,11 @@
     </message>
     <message>
         <source>Street</source>
-        <translation>일반</translation>
+        <translation>거리</translation>
     </message>
     <message>
         <source>Hybrid</source>
-        <translation>위성+도로</translation>
+        <translation>혼합</translation>
     </message>
     <message>
         <source>OFFLINE MAPS</source>
@@ -2736,7 +2852,7 @@
     </message>
     <message>
         <source>Paused at %1 %</source>
-        <translation>%1 %에서 일시정지</translation>
+        <translation>%1 %에서 일시 정지</translation>
     </message>
     <message>
         <source>Resume</source>
@@ -3106,6 +3222,54 @@
         <source>Off: the screen can turn off only while no drone is connected</source>
         <translation>꺼짐: 드론이 연결되지 않았을 때만 화면이 꺼질 수 있습니다</translation>
     </message>
+    <message>
+        <source>Minimum travel altitude</source>
+        <translation>이동 최저 고도</translation>
+    </message>
+    <message>
+        <source>Lowest height for Go here and altitude changes (above home)</source>
+        <translation>여기로 이동·고도 변경의 최저 높이(홈 기준)</translation>
+    </message>
+    <message>
+        <source>Obstacle detection</source>
+        <translation>장애물 감지</translation>
+    </message>
+    <message>
+        <source>Vision LiDAR: the drone stops before an obstacle</source>
+        <translation>Vision LiDAR: 장애물 앞에서 드론이 멈춥니다</translation>
+    </message>
+    <message>
+        <source>Stop distance</source>
+        <translation>정지 거리</translation>
+    </message>
+    <message>
+        <source>0.2 – 50 m</source>
+        <translation>0.2 – 50 m</translation>
+    </message>
+    <message>
+        <source>Turn on obstacle detection first</source>
+        <translation>먼저 장애물 감지를 켜세요</translation>
+    </message>
+    <message>
+        <source>Current distance ahead</source>
+        <translation>현재 전방 거리</translation>
+    </message>
+    <message>
+        <source>Live, from the drone's forward distance sensor</source>
+        <translation>실시간 · 드론 전방 거리 센서</translation>
+    </message>
+    <message>
+        <source>Flight zone alerts</source>
+        <translation>비행 구역 알림</translation>
+    </message>
+    <message>
+        <source>Warns near restricted zones (GeoAwareness) · from %1</source>
+        <translation>제한 구역 근처에서 경고(GeoAwareness) · %1 앞부터</translation>
+    </message>
+    <message>
+        <source>Banner + voice</source>
+        <translation>배너 + 음성</translation>
+    </message>
 </context>
 <context>
     <name>SimpleTakeoffSheet</name>
@@ -3154,7 +3318,7 @@
     </message>
     <message>
         <source>Paused · hovering</source>
-        <translation>일시정지 · 호버링</translation>
+        <translation>일시 정지 · 호버링</translation>
     </message>
     <message>
         <source>Flying · mission</source>
@@ -3249,7 +3413,7 @@
     <name>SimpleVehicleState</name>
     <message>
         <source>Compass problem</source>
-        <translation>나침반 이상</translation>
+        <translation>컴퍼스 이상</translation>
     </message>
     <message>
         <source>Warning — see the messages (bell)</source>
@@ -4396,6 +4560,34 @@
         <source>Alarm when this much cable is out</source>
         <translation>이만큼 케이블이 풀리면 경보</translation>
     </message>
+    <message>
+        <source>Video test</source>
+        <translation>영상 테스트</translation>
+    </message>
+    <message>
+        <source>Waiting for pictures from the camera…</source>
+        <translation>카메라 영상을 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Video received · %1 × %2</source>
+        <translation>영상 수신됨 · %1 × %2</translation>
+    </message>
+    <message>
+        <source>Video received</source>
+        <translation>영상 수신됨</translation>
+    </message>
+    <message>
+        <source>No video — check the stream address, the camera and the network</source>
+        <translation>영상 없음 — 스트림 주소, 카메라, 네트워크를 확인하세요</translation>
+    </message>
+    <message>
+        <source>Checks that pictures come in from the stream address</source>
+        <translation>스트림 주소에서 영상이 들어오는지 확인합니다</translation>
+    </message>
+    <message>
+        <source>Test video</source>
+        <translation>영상 테스트</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMapControls</name>
@@ -4409,11 +4601,11 @@
     </message>
     <message>
         <source>Street</source>
-        <translation>일반</translation>
+        <translation>거리</translation>
     </message>
     <message>
         <source>Hybrid</source>
-        <translation>위성+도로</translation>
+        <translation>혼합</translation>
     </message>
     <message>
         <source>Flight trail</source>
@@ -4518,6 +4710,10 @@
     <message>
         <source>No VWorld API key: the map stays empty. Enter it in Settings › Map &amp; flight zones.</source>
         <translation>VWorld API 키가 없어 지도가 비어 있습니다. 설정 › 지도와 비행 구역에서 입력하세요.</translation>
+    </message>
+    <message>
+        <source>Legend</source>
+        <translation>범례</translation>
     </message>
 </context>
 <context>
@@ -4884,7 +5080,7 @@
     </message>
     <message>
         <source>Height above the home point · allowed %1 – %2 %3 · the drone then holds position</source>
-        <translation>홈 위치 기준 높이 · 허용 %1 – %2 %3 · 변경 후 제자리 유지</translation>
+        <translation>홈포인트 기준 높이 · 허용 %1 – %2 %3 · 변경 후 제자리 유지</translation>
     </message>
     <message>
         <source>Already at %1 %2</source>
@@ -5017,7 +5213,7 @@
     </message>
     <message>
         <source>Height is above the home point, not above the ground. Check for hills and buildings on the way.</source>
-        <translation>높이는 지면이 아니라 홈 위치 기준입니다. 경로에 언덕이나 건물이 없는지 확인하세요.</translation>
+        <translation>높이는 지면이 아니라 홈포인트 기준입니다. 경로에 언덕이나 건물이 없는지 확인하세요.</translation>
     </message>
     <message>
         <source>%1 (and %2 more)</source>
@@ -5096,7 +5292,7 @@
     </message>
     <message>
         <source>Set as home point</source>
-        <translation>홈 위치로 설정</translation>
+        <translation>홈포인트로 설정</translation>
     </message>
     <message>
         <source>Return home will come here</source>
@@ -5144,7 +5340,7 @@
     </message>
     <message>
         <source>The drone would be outside the fence around the new home (%1)</source>
-        <translation>새 홈 위치 둘레의 펜스 밖에 드론이 있게 됩니다(%1)</translation>
+        <translation>새 홈포인트 둘레의 펜스 밖에 드론이 있게 됩니다(%1)</translation>
     </message>
     <message>
         <source>Choose a point closer to the drone. The fence would start Return home at once.</source>
@@ -6761,7 +6957,7 @@
     </message>
     <message>
         <source>Compass</source>
-        <translation>나침반</translation>
+        <translation>컴퍼스</translation>
     </message>
     <message>
         <source>Position estimate (EKF3)</source>
@@ -6881,7 +7077,7 @@
     </message>
     <message>
         <source>Reset every parameter to its default? Calibrations and setup are lost; the drone needs a restart.</source>
-        <translation>모든 파라미터를 기본값으로 되돌릴까요? 보정과 설정이 사라지고 드론을 다시 시작해야 합니다.</translation>
+        <translation>모든 파라미터를 기본값으로 되돌릴까요? 캘리브레이션과 설정이 사라지고 드론을 다시 시작해야 합니다.</translation>
     </message>
     <message>
         <source>Reset all</source>
@@ -7056,23 +7252,23 @@
     </message>
     <message>
         <source>Compass, accelerometer and level done</source>
-        <translation>나침반, 가속도계, 수평 완료</translation>
+        <translation>컴퍼스, 가속도계, 수평 완료</translation>
     </message>
     <message>
         <source>Compass and accelerometer done · level not done</source>
-        <translation>나침반, 가속도계 완료 · 수평 미완료</translation>
+        <translation>컴퍼스, 가속도계 완료 · 수평 미완료</translation>
     </message>
     <message>
         <source>Compass or accelerometer needs calibration</source>
-        <translation>나침반 또는 가속도계 보정 필요</translation>
+        <translation>컴퍼스 또는 가속도계 캘리브레이션 필요</translation>
     </message>
     <message>
         <source>Sticks calibrated</source>
-        <translation>스틱 보정됨</translation>
+        <translation>스틱 캘리브레이션 완료</translation>
     </message>
     <message>
         <source>Calibrate the sticks</source>
-        <translation>스틱을 보정하세요</translation>
+        <translation>스틱을 캘리브레이션하세요</translation>
     </message>
     <message>
         <source>6 modes on channel %1 · %2 first</source>
@@ -7120,11 +7316,11 @@
     </message>
     <message>
         <source>Compass</source>
-        <translation>나침반</translation>
+        <translation>컴퍼스</translation>
     </message>
     <message>
         <source>Not calibrated</source>
-        <translation>보정 안 됨</translation>
+        <translation>캘리브레이션 안 됨</translation>
     </message>
     <message>
         <source>Done %1</source>
@@ -7137,12 +7333,12 @@
     <message numerus="yes">
         <source>%n compass(es)</source>
         <translation>
-            <numerusform>나침반 %n개</numerusform>
+            <numerusform>컴퍼스 %n개</numerusform>
         </translation>
     </message>
     <message>
         <source>Calibrate</source>
-        <translation>보정</translation>
+        <translation>캘리브레이션</translation>
     </message>
     <message>
         <source>Accelerometer</source>
@@ -7154,7 +7350,7 @@
     </message>
     <message>
         <source>Not done · do it after the accelerometer, on a level surface</source>
-        <translation>미완료 · 가속도계 보정 후 평평한 곳에서 하세요</translation>
+        <translation>미완료 · 가속도계 캘리브레이션 후 평평한 곳에서 하세요</translation>
     </message>
     <message>
         <source>Start</source>
@@ -7178,7 +7374,7 @@
     </message>
     <message>
         <source>Board: %1 · Compass 1: %2</source>
-        <translation>보드: %1 · 나침반 1: %2</translation>
+        <translation>보드: %1 · 컴퍼스 1: %2</translation>
     </message>
     <message>
         <source>Change</source>
@@ -7186,7 +7382,7 @@
     </message>
     <message>
         <source>Calibrate on the ground with the motors off. Each step shows how to hold the drone.</source>
-        <translation>지상에서 모터를 끄고 보정하세요. 단계마다 드론을 드는 방법이 나옵니다.</translation>
+        <translation>지상에서 모터를 끄고 캘리브레이션하세요. 단계마다 드론을 드는 방법이 나옵니다.</translation>
     </message>
     <message>
         <source>Hold the drone away from metal and turn it slowly around every axis until the bar is full.</source>
@@ -7230,7 +7426,7 @@
     </message>
     <message>
         <source>Calibration done. Restart the drone to use it.</source>
-        <translation>보정 완료. 적용하려면 드론을 다시 시작하세요.</translation>
+        <translation>캘리브레이션 완료. 적용하려면 드론을 다시 시작하세요.</translation>
     </message>
     <message>
         <source>Done.</source>
@@ -7238,19 +7434,19 @@
     </message>
     <message>
         <source>Calibration cancelled. Nothing was changed.</source>
-        <translation>보정을 취소했습니다. 바뀐 것은 없습니다.</translation>
+        <translation>캘리브레이션을 취소했습니다. 바뀐 것은 없습니다.</translation>
     </message>
     <message>
         <source>Calibration failed. Try again away from metal and wind.</source>
-        <translation>보정 실패. 금속과 바람을 피해 다시 하세요.</translation>
+        <translation>캘리브레이션 실패. 금속과 바람을 피해 다시 하세요.</translation>
     </message>
     <message>
         <source>Calibration failed. Hold each position still until the next one is asked, then try again.</source>
-        <translation>보정 실패. 다음 자세를 요청할 때까지 각 자세를 가만히 유지하고 다시 하세요.</translation>
+        <translation>캘리브레이션 실패. 다음 자세를 요청할 때까지 각 자세를 가만히 유지하고 다시 하세요.</translation>
     </message>
     <message>
         <source>Calibration failed. Keep the drone still and try again.</source>
-        <translation>보정 실패. 드론을 움직이지 말고 다시 하세요.</translation>
+        <translation>캘리브레이션 실패. 드론을 움직이지 말고 다시 하세요.</translation>
     </message>
     <message>
         <source>Next</source>
@@ -7270,7 +7466,7 @@
     </message>
     <message>
         <source>Measures compass error from the motors (CompassMot). Propellers on and flipped, drone tied down</source>
-        <translation>모터로 생기는 나침반 오차를 잽니다 (CompassMot). 프로펠러를 뒤집어 끼우고 드론을 고정</translation>
+        <translation>모터로 생기는 컴퍼스 오차를 잽니다 (CompassMot). 프로펠러를 뒤집어 끼우고 드론을 고정</translation>
     </message>
     <message>
         <source>Step 1 of 3 · Prepare the drone. The motors will spin.</source>
@@ -7310,11 +7506,11 @@
     </message>
     <message>
         <source>Interference · compass 1</source>
-        <translation>간섭 · 나침반 1</translation>
+        <translation>간섭 · 컴퍼스 1</translation>
     </message>
     <message>
         <source>Under 30 % is good. 30–60 % is acceptable. Over 60 %: move the compass or the GPS mast away from power wires.</source>
-        <translation>30 % 미만은 좋음, 30–60 %는 허용. 60 %를 넘으면 나침반이나 GPS 마스트를 전원선에서 멀리 옮기세요.</translation>
+        <translation>30 % 미만은 좋음, 30–60 %는 허용. 60 %를 넘으면 컴퍼스나 GPS 마스트를 전원선에서 멀리 옮기세요.</translation>
     </message>
     <message>
         <source>The drone sent no measurement. Raise the throttle higher next time and keep it there for 5 seconds.</source>
@@ -7334,7 +7530,7 @@
     </message>
     <message>
         <source>Only change this when the flight controller or a compass is mounted turned. The arrow on the board points to the front.</source>
-        <translation>비행 컨트롤러나 나침반을 돌려서 단 경우에만 바꾸세요. 보드의 화살표가 앞쪽입니다.</translation>
+        <translation>비행 컨트롤러나 컴퍼스를 돌려서 단 경우에만 바꾸세요. 보드의 화살표가 앞쪽입니다.</translation>
     </message>
     <message>
         <source>Flight controller</source>
@@ -7342,15 +7538,15 @@
     </message>
     <message>
         <source>Compass 1</source>
-        <translation>나침반 1</translation>
+        <translation>컴퍼스 1</translation>
     </message>
     <message>
         <source>Compass 2</source>
-        <translation>나침반 2</translation>
+        <translation>컴퍼스 2</translation>
     </message>
     <message>
         <source>Compass 3</source>
-        <translation>나침반 3</translation>
+        <translation>컴퍼스 3</translation>
     </message>
     <message>
         <source>internal</source>
@@ -7366,11 +7562,11 @@
     </message>
     <message>
         <source>Internal compasses follow the flight controller.</source>
-        <translation>내장 나침반은 비행 컨트롤러 방향을 따릅니다.</translation>
+        <translation>내장 컴퍼스는 비행 컨트롤러 방향을 따릅니다.</translation>
     </message>
     <message>
         <source>After a change, restart the drone and calibrate the compass and the accelerometer again (Sensors).</source>
-        <translation>바꾼 뒤에는 드론을 다시 시작하고 나침반과 가속도계를 다시 보정하세요 (센서).</translation>
+        <translation>바꾼 뒤에는 드론을 다시 시작하고 컴퍼스와 가속도계를 다시 캘리브레이션하세요 (센서).</translation>
     </message>
     <message>
         <source>Mission</source>
@@ -7382,15 +7578,15 @@
     </message>
     <message>
         <source>Gamepad calibrated</source>
-        <translation>게임패드 보정됨</translation>
+        <translation>게임패드 캘리브레이션 완료</translation>
     </message>
     <message>
         <source>Calibrate the gamepad</source>
-        <translation>게임패드를 보정하세요</translation>
+        <translation>게임패드를 캘리브레이션하세요</translation>
     </message>
     <message>
         <source>The drone did not answer. Restart the drone before you calibrate again.</source>
-        <translation>드론이 응답하지 않았습니다. 다시 보정하기 전에 드론을 재시작하세요.</translation>
+        <translation>드론이 응답하지 않았습니다. 다시 캘리브레이션하기 전에 드론을 재시작하세요.</translation>
     </message>
     <message>
         <source>Stop waiting</source>
@@ -7398,11 +7594,11 @@
     </message>
     <message>
         <source>No compass found. Check the compass connection and restart the drone.</source>
-        <translation>나침반을 찾지 못했습니다. 나침반 연결을 확인하고 드론을 다시 시작하세요.</translation>
+        <translation>컴퍼스를 찾지 못했습니다. 컴퍼스 연결을 확인하고 드론을 다시 시작하세요.</translation>
     </message>
     <message>
         <source>Calibration cancelled. Nothing was changed. If the drone still asks for positions, restart the drone.</source>
-        <translation>보정을 취소했습니다. 바뀐 것은 없습니다. 드론이 계속 자세를 요청하면 드론을 다시 시작하세요.</translation>
+        <translation>캘리브레이션을 취소했습니다. 바뀐 것은 없습니다. 드론이 계속 자세를 요청하면 드론을 다시 시작하세요.</translation>
     </message>
     <message>
         <source>The measurement failed. Nothing was saved.</source>
@@ -7675,7 +7871,7 @@
     </message>
     <message>
         <source>Voltage calibration</source>
-        <translation>전압 보정</translation>
+        <translation>전압 캘리브레이션</translation>
     </message>
     <message>
         <source>Drone reads %1 V. Measure the battery and enter the real value.</source>
@@ -7683,7 +7879,7 @@
     </message>
     <message>
         <source>Calibrate</source>
-        <translation>보정</translation>
+        <translation>캘리브레이션</translation>
     </message>
     <message>
         <source>Current sensor</source>
@@ -7695,7 +7891,7 @@
     </message>
     <message>
         <source>ESC calibration</source>
-        <translation>ESC 보정</translation>
+        <translation>ESC 캘리브레이션</translation>
     </message>
     <message>
         <source>Propellers off. Only after replacing ESCs.</source>
@@ -7707,7 +7903,7 @@
     </message>
     <message>
         <source>The drone did not confirm the multiplier. Check the voltage before you calibrate again.</source>
-        <translation>드론이 전압 배율을 확인해 주지 않았습니다. 다시 보정하기 전에 전압을 확인하세요.</translation>
+        <translation>드론이 전압 배율을 확인해 주지 않았습니다. 다시 캘리브레이션하기 전에 전압을 확인하세요.</translation>
     </message>
     <message>
         <source>Voltage multiplier set to %1. Drone now reads %2 V.</source>
@@ -7758,7 +7954,7 @@
     </message>
     <message>
         <source>Move each stick and switch to check it. The company controller is calibrated at the factory: calibrate only after a repair or with a new controller.</source>
-        <translation>스틱과 스위치를 하나씩 움직여 확인하세요. 회사 조종기는 출고 때 보정되어 있어, 수리 후나 새 조종기일 때만 보정하세요.</translation>
+        <translation>스틱과 스위치를 하나씩 움직여 확인하세요. 회사 조종기는 출고 때 캘리브레이션되어 있어, 수리 후나 새 조종기일 때만 캘리브레이션하세요.</translation>
     </message>
     <message>
         <source>No controller signal yet. Turn on the controller.</source>
@@ -7766,7 +7962,7 @@
     </message>
     <message>
         <source>Calibrate sticks</source>
-        <translation>스틱 보정</translation>
+        <translation>스틱 캘리브레이션</translation>
     </message>
     <message>
         <source>Reverse a channel…</source>
@@ -8957,12 +9153,68 @@
         <source>Height</source>
         <translation>높이</translation>
     </message>
+    <message>
+        <source>Waypoint %1</source>
+        <translation>웨이포인트 %1</translation>
+    </message>
+    <message>
+        <source>%1 s</source>
+        <translation>%1 s</translation>
+    </message>
+    <message>
+        <source>%1 · %2 hold</source>
+        <translation>%1 · %2 유지</translation>
+    </message>
+    <message>
+        <source>%1 turns</source>
+        <translation>%1바퀴</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>끔</translation>
+    </message>
+    <message>
+        <source>→ item %1</source>
+        <translation>→ 항목 %1</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>되돌리기</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>저장</translation>
+    </message>
+    <message>
+        <source>Altitude profile</source>
+        <translation>고도 프로필</translation>
+    </message>
+    <message>
+        <source>Route %1</source>
+        <translation>경로 %1</translation>
+    </message>
+    <message>
+        <source>about %1 min</source>
+        <translation>약 %1분</translation>
+    </message>
+    <message>
+        <source>1 battery</source>
+        <translation>배터리 1개</translation>
+    </message>
+    <message>
+        <source>%1 batteries</source>
+        <translation>배터리 %1개</translation>
+    </message>
+    <message>
+        <source>max %1 above home</source>
+        <translation>최고 %1 (홈 기준)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleRadioCal</name>
     <message>
         <source>Calibrate sticks</source>
-        <translation>스틱 보정</translation>
+        <translation>스틱 캘리브레이션</translation>
     </message>
     <message>
         <source>Ch %1</source>
@@ -9043,7 +9295,7 @@
     <name>SimpleEscCal</name>
     <message>
         <source>ESC calibration</source>
-        <translation>ESC 보정</translation>
+        <translation>ESC 캘리브레이션</translation>
     </message>
     <message>
         <source>Only after replacing ESCs. Takes about 2 minutes.</source>
@@ -9083,19 +9335,19 @@
     </message>
     <message>
         <source>The app shows “ESC calibration done” after the restart.</source>
-        <translation>다시 시작하면 앱에 “ESC 보정 완료”가 표시됩니다.</translation>
+        <translation>다시 시작하면 앱에 “ESC 캘리브레이션 완료”가 표시됩니다.</translation>
     </message>
     <message>
         <source>ESC calibration done.</source>
-        <translation>ESC 보정 완료.</translation>
+        <translation>ESC 캘리브레이션 완료.</translation>
     </message>
     <message>
         <source>The drone did not calibrate the ESCs. The setting is back to off. Try again and keep the battery in until the long beep.</source>
-        <translation>드론이 ESC를 보정하지 않았습니다. 설정을 끔으로 되돌렸습니다. 긴 소리가 날 때까지 배터리를 꽂아 둔 채 다시 해 보세요.</translation>
+        <translation>드론이 ESC를 캘리브레이션하지 않았습니다. 설정을 끔으로 되돌렸습니다. 긴 소리가 날 때까지 배터리를 꽂아 둔 채 다시 해 보세요.</translation>
     </message>
     <message>
         <source>This drone has no ESC calibration setting.</source>
-        <translation>이 드론에는 ESC 보정 설정이 없습니다.</translation>
+        <translation>이 드론에는 ESC 캘리브레이션 설정이 없습니다.</translation>
     </message>
     <message>
         <source>Keep hands away from the motors while the battery is plugged in.</source>
@@ -9127,7 +9379,7 @@
     </message>
     <message>
         <source>ESC calibration may still be on: keep the propellers off at the next start.</source>
-        <translation>ESC 보정이 아직 켜져 있을 수 있습니다: 다음에 켤 때 프로펠러를 뗀 채로 두세요.</translation>
+        <translation>ESC 캘리브레이션이 아직 켜져 있을 수 있습니다: 다음에 켤 때 프로펠러를 뗀 채로 두세요.</translation>
     </message>
     <message>
         <source>Saving on the drone…</source>
@@ -9150,7 +9402,7 @@
     </message>
     <message>
         <source>Compass</source>
-        <translation>나침반</translation>
+        <translation>컴퍼스</translation>
     </message>
     <message>
         <source>GPS lock</source>
@@ -9357,11 +9609,11 @@
     </message>
     <message>
         <source>This file is from another drone. Its calibration values and its tuning, motor, battery, failsafe and fence values are not ticked: another model may need other values.</source>
-        <translation>다른 드론의 파일입니다. 보정 값과 튜닝·모터·배터리·페일세이프·펜스 값은 선택하지 않았습니다: 다른 기종은 다른 값이 필요할 수 있습니다.</translation>
+        <translation>다른 드론의 파일입니다. 캘리브레이션 값과 튜닝·모터·배터리·페일세이프·펜스 값은 선택하지 않았습니다: 다른 기종은 다른 값이 필요할 수 있습니다.</translation>
     </message>
     <message>
         <source>This file does not say which drone it is from. Calibration, tuning, motor, battery, failsafe and fence values are not ticked: tick them only for this drone.</source>
-        <translation>어느 드론의 파일인지 알 수 없습니다. 보정·튜닝·모터·배터리·페일세이프·펜스 값은 선택하지 않았습니다: 이 드론의 값일 때만 선택하세요.</translation>
+        <translation>어느 드론의 파일인지 알 수 없습니다. 캘리브레이션·튜닝·모터·배터리·페일세이프·펜스 값은 선택하지 않았습니다: 이 드론의 값일 때만 선택하세요.</translation>
     </message>
 </context>
 <context>
@@ -9704,7 +9956,7 @@
     </message>
     <message>
         <source>The motors stopped in the air (emergency stop or crash). Check the drone before the next flight.</source>
-        <translation>공중에서 모터가 멈췄습니다(긴급 정지 또는 추락). 다음 비행 전에 드론을 점검하세요.</translation>
+        <translation>공중에서 모터가 멈췄습니다(비상 정지 또는 추락). 다음 비행 전에 드론을 점검하세요.</translation>
     </message>
     <message>
         <source>Sending the rest of the mission to the drone…</source>
@@ -9930,11 +10182,11 @@
     </message>
     <message>
         <source>Calibrated</source>
-        <translation>보정됨</translation>
+        <translation>캘리브레이션 완료</translation>
     </message>
     <message>
         <source>Not calibrated</source>
-        <translation>보정 안 됨</translation>
+        <translation>캘리브레이션 안 됨</translation>
     </message>
     <message>
         <source>Gamepad</source>
@@ -9950,7 +10202,7 @@
     </message>
     <message>
         <source>· calibrate first</source>
-        <translation>· 먼저 보정하세요</translation>
+        <translation>· 먼저 캘리브레이션하세요</translation>
     </message>
     <message>
         <source>· turns the on-screen sticks off</source>
@@ -9966,7 +10218,7 @@
     </message>
     <message>
         <source>Calibrate sticks…</source>
-        <translation>스틱 보정…</translation>
+        <translation>스틱 캘리브레이션…</translation>
     </message>
     <message>
         <source>Throttle</source>
@@ -9982,7 +10234,7 @@
     </message>
     <message>
         <source>Calibrate gamepad sticks</source>
-        <translation>게임패드 스틱 보정</translation>
+        <translation>게임패드 스틱 캘리브레이션</translation>
     </message>
     <message>
         <source>Choose the stick layout, press Start and move the sticks as shown. Keep the gamepad still between steps.</source>
@@ -10455,7 +10707,7 @@
     </message>
     <message>
         <source>ESC calibration was still on in the drone: turned off.</source>
-        <translation>드론의 ESC 보정이 아직 켜져 있어 껐습니다.</translation>
+        <translation>드론의 ESC 캘리브레이션이 아직 켜져 있어 껐습니다.</translation>
     </message>
     <message>
         <source>Another drone (ID %1) not connected: one drone at a time</source>
@@ -10592,19 +10844,13 @@
         <source>%1 · Waypoint %2/%3</source>
         <translation>%1 · 웨이포인트 %2/%3</translation>
     </message>
-    <message numerus="yes">
-        <source>≈ %n min left</source>
-        <translation>
-            <numerusform>약 %n분 남음</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pause mission</source>
-        <translation>미션 일시 정지</translation>
-    </message>
     <message>
         <source>Skip</source>
         <translation>건너뛰기</translation>
+    </message>
+    <message numerus="yes">
+        <source>≈ %n min</source>
+        <translation><numerusform>≈ %n분</numerusform></translation>
     </message>
 </context>
 <context>
@@ -10727,6 +10973,139 @@
     <message>
         <source>Model</source>
         <translation>모델</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleCompassCal</name>
+    <message>
+        <source>Calibrate compass</source>
+        <translation>컴퍼스 캘리브레이션</translation>
+    </message>
+    <message>
+        <source>About 1 minute. Do this outdoors, away from cars, metal and power lines.</source>
+        <translation>약 1분 걸립니다. 실외에서 자동차, 금속, 전선과 떨어진 곳에서 하세요.</translation>
+    </message>
+    <message>
+        <source>Move away from metal</source>
+        <translation>금속에서 떨어지세요</translation>
+    </message>
+    <message>
+        <source>Hold the drone at least 2 m from cars and buildings</source>
+        <translation>드론을 자동차와 건물에서 2 m 이상 떨어뜨려 드세요</translation>
+    </message>
+    <message>
+        <source>Rotate the drone slowly</source>
+        <translation>드론을 천천히 돌리세요</translation>
+    </message>
+    <message>
+        <source>Turn it in every direction — nose down, on its side, upside down — until the ring is full</source>
+        <translation>링이 다 찰 때까지 모든 방향으로 돌리세요 — 기수를 아래로, 옆으로, 거꾸로</translation>
+    </message>
+    <message>
+        <source>Restart the drone</source>
+        <translation>드론 다시 시작</translation>
+    </message>
+    <message>
+        <source>Power off and on when the app says Done</source>
+        <translation>앱에 완료가 표시되면 전원을 껐다 켜세요</translation>
+    </message>
+    <message>
+        <source>Turn the motors off first.</source>
+        <translation>먼저 모터를 끄세요.</translation>
+    </message>
+    <message>
+        <source>Waiting for the drone…</source>
+        <translation>드론을 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Press Start when you are ready.</source>
+        <translation>준비되면 시작을 누르세요.</translation>
+    </message>
+    <message>
+        <source>No answer from the drone for 45 s.</source>
+        <translation>45초 동안 드론의 응답이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Keep rotating…</source>
+        <translation>계속 돌리세요…</translation>
+    </message>
+    <message>
+        <source>Calibration done. Restart the drone to use it.</source>
+        <translation>캘리브레이션 완료. 적용하려면 드론을 다시 시작하세요.</translation>
+    </message>
+    <message>
+        <source>Calibration cancelled. Nothing was changed.</source>
+        <translation>캘리브레이션을 취소했습니다. 바뀐 것은 없습니다.</translation>
+    </message>
+    <message>
+        <source>The drone did not answer. Restart the drone before you calibrate again.</source>
+        <translation>드론이 응답하지 않았습니다. 다시 캘리브레이션하기 전에 드론을 재시작하세요.</translation>
+    </message>
+    <message>
+        <source>Calibration failed. Try again away from metal and wind.</source>
+        <translation>캘리브레이션 실패. 금속과 바람을 피해 다시 하세요.</translation>
+    </message>
+    <message>
+        <source>Other calibrations (accelerometer, radio, ESC) are in Advanced › Vehicle setup.</source>
+        <translation>다른 캘리브레이션(가속도계, 조종기, ESC)은 고급 › 기체 설정에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Stop waiting</source>
+        <translation>기다리기 중지</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>시작</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>다시 시도</translation>
+    </message>
+    <message>
+        <source>Saving on the drone…</source>
+        <translation>드론에 저장 중…</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+</context>
+<context>
+    <name>SimpleTelemetryEditor</name>
+    <message>
+        <source>Values on screen</source>
+        <translation>화면 표시 값</translation>
+    </message>
+    <message>
+        <source>Tap a slot, then pick what it shows. 4 slots.</source>
+        <translation>슬롯을 누른 뒤 표시할 항목을 고르세요. 슬롯 4개.</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>초기화</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>완료</translation>
+    </message>
+    <message>
+        <source>Choose what slot %1 shows</source>
+        <translation>슬롯 %1에 표시할 항목 선택</translation>
+    </message>
+    <message>
+        <source>Saved per product profile. Values that need a payload (e.g. cable out) appear only while it is connected.</source>
+        <translation>제품 프로필별로 저장됩니다. 페이로드가 필요한 값(예: 케이블 풀림)은 연결됐을 때만 나타납니다.</translation>
+    </message>
+</context>
+<context>
+    <name>SAlertMoreChip</name>
+    <message numerus="yes">
+        <source>+%n alerts</source>
+        <translation><numerusform>+%n개 알림</numerusform></translation>
     </message>
 </context>
 </TS>

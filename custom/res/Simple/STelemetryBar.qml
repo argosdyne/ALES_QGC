@@ -1,7 +1,10 @@
 /****************************************************************************
  * AQGC Simple UI — telemetry HUD (Figma v1.2 S04: 725 x 114, 4 tiles: icon + label, value 44 + unit)
+ * S31 (bug #41545): a long press opens the editor (SimpleTelemetryEditor); each of the 4 slots shows one of the
+ * options below. The choice is kept per product profile (UX note S31); defaults = S10 "telemetry 4 values".
  ****************************************************************************/
 import QtQuick 2.12
+import Qt.labs.settings 1.0
 import "."
 
 Rectangle {
@@ -10,6 +13,8 @@ Rectangle {
     property bool stale: false      // QA F4: link lost -> the values are the last ones received, not live
     property bool altitudeTappable: false   // S38: tap ALTITUDE to change the altitude in flight
     signal altitudeClicked()
+    signal customizeRequested()             // S31: long press
+    property string profileKey: "0"         // product profile (SimpleProductProfile) the choice is kept for
 
     function _fact(f, digits) {
         if (!vehicle || !f) return { v: "—", u: "" }
@@ -29,17 +34,82 @@ Rectangle {
     // station values only while it answers (hasMonitoring stays true through noReply / link lost); a known alarm is
     // always shown (review 2026-12-09 (11), as the S11 card)
     readonly property bool _tetherLive: !!tether && tether.hasMonitoring && tether.connected
-    readonly property var _items: tether ? [
-        { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(vehicle ? vehicle.altitudeRelative : null, 1) },
-        { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: _tetherLive ? Number(tether.cableLength).toFixed(0) : "—", u: "m" } },
-        { icon: "tether",  label: qsTr("TENSION"),     val: { v: tether.hasMonitoring && tether.alarmActive ? qsTr("Alarm") : !_tetherLive ? "—" : qsTr("Normal"), u: "" } },
-        { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: _flightTime(), u: "" } }
-    ] : [
-        { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(vehicle ? vehicle.altitudeRelative : null, 1) },
-        { icon: "home",    label: qsTr("DISTANCE"),    val: _fact(vehicle ? vehicle.distanceToHome : null, 0) },
-        { icon: "speed",   label: qsTr("SPEED"),       val: _fact(vehicle ? vehicle.groundSpeed : null, 1) },
-        { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: _flightTime(), u: "" } }
-    ]
+    // ---------------------------------------------------------------- S31 options and slots
+    // option keys in the order of the editor (Figma S31); cable / tension only while a tether station answers
+    readonly property var optionKeys: tether ? ["alt", "home", "speed", "vspeed", "time", "batt", "heading", "nextwp", "wind", "amsl", "photos", "cable", "tension"]
+                                             : ["alt", "home", "speed", "vspeed", "time", "batt", "heading", "nextwp", "wind", "amsl", "photos"]
+    function defaultKeys() { return tether ? ["alt", "cable", "tension", "time"] : ["alt", "home", "speed", "time"] }
+    Settings { id: store; category: "SimpleTelemetry"; property string slots: "{}" }     // { "<profile>[-tether]": [4 keys] }
+    readonly property string _storeKey: profileKey + (tether ? "-tether" : "")
+    function _storedJson() { return store.slots }
+    function _stored() {
+        try { var o = JSON.parse(store.slots); var k = o[_storeKey]; if (k && k.length === 4) return k } catch (e) {}
+        return null
+    }
+    // always a binding on the stored text: the profile key is set while the bar is created, before Settings has read
+    // the stored value, and an assignment there replaced the choice with the defaults at every start
+    readonly property var keys: { store.slots; return _stored() || defaultKeys() }
+    function saveKeys(k) {
+        var o = {}
+        try { o = JSON.parse(store.slots) } catch (e) {}
+        var same = true, d = defaultKeys()
+        for (var i = 0; i < 4; i++) if (k[i] !== d[i]) same = false
+        if (same) delete o[_storeKey]; else o[_storeKey] = k.slice(0)
+        store.slots = JSON.stringify(o)
+    }
+    function optionName(key) {
+        switch (key) {
+        case "alt":     return qsTr("Altitude")
+        case "home":    return qsTr("Distance to home")
+        case "speed":   return qsTr("Speed")
+        case "vspeed":  return qsTr("Vertical speed")
+        case "time":    return qsTr("Flight time")
+        case "batt":    return qsTr("Battery time left")
+        case "heading": return qsTr("Heading")
+        case "nextwp":  return qsTr("Distance to next point")
+        case "wind":    return qsTr("Wind (estimated)")
+        case "amsl":    return qsTr("Altitude above sea level")
+        case "photos":  return qsTr("Photos taken")
+        case "cable":   return qsTr("Cable out (tether)")
+        case "tension": return qsTr("Tension (tether)")
+        }
+        return key
+    }
+    function _num(x, d) { var n = Number(x); if (!isFinite(n)) return "—"; var t = n.toFixed(d); return /^-0(\.0+)?$/.test(t) ? t.substring(1) : t }
+    function itemFor(key) {
+        var v = vehicle
+        switch (key) {
+        case "alt":     return { icon: "takeoff", label: qsTr("ALTITUDE"),    val: _fact(v ? v.altitudeRelative : null, 1) }
+        case "home":    return { icon: "home",    label: qsTr("DISTANCE"),    val: _fact(v ? v.distanceToHome : null, 0) }
+        case "speed":   return { icon: "speed",   label: qsTr("SPEED"),       val: _fact(v ? v.groundSpeed : null, 1) }
+        case "time":    return { icon: "clock",   label: qsTr("FLIGHT TIME"), val: { v: _flightTime(), u: "" } }
+        case "vspeed": {
+            var c = v ? Number(v.climbRate.value) : NaN
+            return { icon: "speed", label: qsTr("V.SPEED"), val: { v: isFinite(c) ? (c > 0.05 ? "+" : "") + _num(c, 1) : "—", u: v ? v.climbRate.units : "" } }
+        }
+        case "batt": {
+            var b = v && v.batteries.count > 0 ? v.batteries.get(0) : null
+            var s = b && b.timeRemaining ? Number(b.timeRemaining.rawValue) : NaN
+            return { icon: "battery", label: qsTr("BATTERY TIME"), val: { v: isFinite(s) && s > 0 ? String(Math.floor(s / 60)) : "—", u: isFinite(s) && s > 0 ? qsTr("min") : "" } }
+        }
+        case "heading": return { icon: "locate", label: qsTr("HEADING"), val: { v: v ? _num(v.heading.rawValue, 0) : "—", u: v && isFinite(Number(v.heading.rawValue)) ? "°" : "" } }
+        case "nextwp": {
+            var w = v ? Number(v.distanceToNextWP.rawValue) : NaN
+            return { icon: "pin", label: qsTr("TO NEXT WP"), val: { v: isFinite(w) && w > 0 ? String(Math.round(SimpleTheme.toH(w))) : "—", u: isFinite(w) && w > 0 ? SimpleTheme.hUnit() : "" } }
+        }
+        case "wind":    return { icon: "speed",   label: qsTr("WIND"),         val: _fact(v && v.wind ? v.wind.speed : null, 1) }
+        case "amsl":    return { icon: "takeoff", label: qsTr("ALT. (MSL)"),   val: _fact(v ? v.altitudeAMSL : null, 1) }
+        case "photos": {
+            var n = !v ? NaN : v.missionImageCount >= 0 ? v.missionImageCount : v.cameraTriggerPoints ? v.cameraTriggerPoints.count : NaN
+            return { icon: "camera", label: qsTr("PHOTOS"), val: { v: isFinite(n) ? String(n) : "—", u: "" } }
+        }
+        case "cable":   return { icon: "tether",  label: qsTr("CABLE OUT"),   val: { v: _tetherLive ? SimpleTheme.toH(tether.cableLength).toFixed(0) : "—", u: _tetherLive ? SimpleTheme.hUnit() : "" } }
+        case "tension": return { icon: "tether",  label: qsTr("TENSION"),     val: { v: !!tether && tether.hasMonitoring && tether.alarmActive ? qsTr("Alarm") : !_tetherLive ? "—" : qsTr("Normal"), u: "" } }
+        }
+        return { icon: "info", label: "", val: { v: "—", u: "" } }
+    }
+    // a stored option that is not available now (cable without a station) shows "—" with its label
+    readonly property var _items: [itemFor(keys[0]), itemFor(keys[1]), itemFor(keys[2]), itemFor(keys[3])]
 
     width:  SimpleTheme.px(725)
     height: SimpleTheme.px(114)
@@ -49,7 +119,7 @@ Rectangle {
     border.color: stale ? SimpleTheme.danger : SimpleTheme.lineSoft
     // keep taps and long presses off the map: a tap on DISTANCE / SPEED / FLIGHT TIME opened the S35 Go here menu at
     // the point under the bar (Tuleap bug #41517)
-    MouseArea { anchors.fill: parent }
+    MouseArea { anchors.fill: parent; onPressAndHold: tb.customizeRequested(); onCanceled: {} }   // nothing to undo: the hold only opens the editor
     Rectangle {
         visible: tb.stale
         anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(16)
@@ -68,14 +138,15 @@ Rectangle {
             Item {
                 width: (tb.width - SimpleTheme.px(16)) / 4
                 height: parent.height
-                MouseArea { anchors.fill: parent; enabled: index === 0 && tb.altitudeTappable; onClicked: tb.altitudeClicked() }
+                MouseArea { anchors.fill: parent; enabled: tb.keys[index] === "alt" && tb.altitudeTappable; onClicked: tb.altitudeClicked()
+                            onPressAndHold: tb.customizeRequested(); onCanceled: {} }
                 Rectangle { visible: index > 0; width: 1; height: SimpleTheme.px(64); anchors.verticalCenter: parent.verticalCenter; color: SimpleTheme.line }
                 Row {
                     x: SimpleTheme.px(18); y: SimpleTheme.px(14)
                     spacing: SimpleTheme.px(8)
                     SIcon { name: modelData.icon; size: 22; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                     SText { text: modelData.label; size: 18; color: SimpleTheme.textSecondary; width: Math.min(implicitWidth, SimpleTheme.px(110)); fitMin: 0.8 }
-                    SIcon { visible: index === 0 && tb.altitudeTappable; name: "chevron"; size: 18; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
+                    SIcon { visible: tb.keys[index] === "alt" && tb.altitudeTappable; name: "chevron"; size: 18; color: SimpleTheme.textSecondary; anchors.verticalCenter: parent.verticalCenter }
                 }
                 Row {
                     x: SimpleTheme.px(18); anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(10)
