@@ -627,8 +627,7 @@ Item {
     // Video is the main view after a tap on the PiP (FlyView). Map overlays are hidden then; camera info is shown.
     // video main: zoom column and gimbal angles sit left of the rail; panels opened from the rail go left of them
     // (the S43 camera sheet covered the zoom buttons, Tuleap bug #27681)
-    readonly property real sideToolsWidth: zoomBox.visible || gimbalAngles.visible
-        ? Math.max(zoomBox.visible ? zoomBox.width : 0, gimbalAngles.visible ? gimbalAngles.width : 0) + SimpleTheme.px(16) : 0
+    readonly property real sideToolsWidth: zoomBox.visible ? zoomBox.width + SimpleTheme.px(16) : 0
     readonly property bool videoMain:   typeof flightView !== "undefined" && !flightView._mainWindowIsMap
     // top of the video PiP (FlyView: 448 x 252 at right / bottom 16): right-side panels stay above it (bug #41539)
     readonly property real _pipTop: height - SimpleTheme.px(16 + 252)
@@ -690,30 +689,34 @@ Item {
         }
     }
 
-    // Gimbal angles under the camera rail
+    // Heading, attitude and gimbal angles on one card right of the telemetry bar (Figma v1.2 S18 / S49, bug #41567):
+    // direction sense when only the video (or the waiting screen) is visible
     Rectangle {
-        id: gimbalAngles
-        visible: fly.videoMain && !!fly._veh && fly._veh.gimbalData
-        anchors.right: rail.left; anchors.rightMargin: SimpleTheme.px(16)
-        y: rail.y + rail.height - height
-        height: SimpleTheme.px(52); radius: SimpleTheme.px(12)
-        width: gimbalText.implicitWidth + SimpleTheme.px(32)
-        color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
-        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
-        SText {
-            id: gimbalText; anchors.centerIn: parent; size: 24; bold: true
-            text: fly._veh ? qsTr("Pitch %1° · Yaw %2°").arg(Math.round(fly._veh.gimbalPitch)).arg(Math.round(fly._veh.gimbalYaw)) : ""
-        }
-    }
-
-    // Heading and attitude, right of the telemetry bar (direction sense when only the video is visible)
-    Row {
+        id: dialCard
+        objectName: "dialCard"
         visible: fly.videoMain && vs.present
         x: telemetryBar.x + telemetryBar.width + SimpleTheme.px(16)
-        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(16)
-        spacing: SimpleTheme.px(22)
-        SCompass  { heading: fly._veh ? Number(fly._veh.heading.rawValue) : NaN }
-        SAttitude { roll: fly._veh ? Number(fly._veh.roll.rawValue) : NaN; pitch: fly._veh ? Number(fly._veh.pitch.rawValue) : NaN }
+        anchors.bottom: parent.bottom; anchors.bottomMargin: SimpleTheme.px(17)
+        width: dialRow.width + SimpleTheme.px(24); height: dialRow.height + SimpleTheme.px(24)
+        radius: SimpleTheme.px(16)
+        color: SimpleTheme.withAlpha(SimpleTheme.surfaceGlass, 0.92)
+        border.width: 1; border.color: SimpleTheme.lineSoft
+        MouseArea { anchors.fill: parent }      // taps stay off the video (bug #41517)
+        Row {
+            id: dialRow
+            anchors.centerIn: parent
+            spacing: SimpleTheme.px(16)
+            SCompass  { heading: fly._veh ? Number(fly._veh.heading.rawValue) : NaN }
+            SAttitude { designSize: 200; roll: fly._veh ? Number(fly._veh.roll.rawValue) : NaN; pitch: fly._veh ? Number(fly._veh.pitch.rawValue) : NaN }
+            Column {
+                objectName: "gimbalAngles"
+                visible: !!fly._veh && fly._veh.gimbalData
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: SimpleTheme.px(4)
+                SText { size: 24; bold: true; color: SimpleTheme.textSecondary; text: fly._veh ? qsTr("Pitch %1°").arg(Math.round(fly._veh.gimbalPitch)) : "" }
+                SText { size: 24; bold: true; color: SimpleTheme.textSecondary; text: fly._veh ? qsTr("Yaw %1°").arg(Math.round(fly._veh.gimbalYaw)) : "" }
+            }
+        }
     }
 
     // S30: map controls left of the PiP, Layers panel, scale bar (hidden while the video is the main view)

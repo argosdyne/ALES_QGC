@@ -511,10 +511,6 @@
         <translation>Zoom</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>Nick %1° · Gier %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>Kein Video — der Flug ist nicht betroffen</translation>
     </message>
@@ -1065,6 +1061,14 @@
     <message>
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>Rückkehrhöhe %1 · Distanz %2 · Etwa %3 Min.</translation>
+    </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>Nick %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>Gier %1°</translation>
     </message>
 </context>
 <context>

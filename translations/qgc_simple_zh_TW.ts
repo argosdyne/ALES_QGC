@@ -510,10 +510,6 @@
         <translation>變焦</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>俯仰 %1° · 偏航 %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>沒有影像——不影響飛行</translation>
     </message>
@@ -1064,6 +1060,14 @@
     <message>
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>返航高度 %1 · 距離 %2 · 約 %3 分鐘</translation>
+    </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>俯仰 %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>偏航 %1°</translation>
     </message>
 </context>
 <context>

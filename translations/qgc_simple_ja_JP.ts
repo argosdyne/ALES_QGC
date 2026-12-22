@@ -510,10 +510,6 @@
         <translation>ズーム</translation>
     </message>
     <message>
-        <source>Pitch %1° · Yaw %2°</source>
-        <translation>ピッチ %1° · ヨー %2°</translation>
-    </message>
-    <message>
         <source>No video — flight is not affected</source>
         <translation>映像なし — 飛行には影響しません</translation>
     </message>
@@ -1064,6 +1060,14 @@
     <message>
         <source>Return altitude %1 · Distance %2 · About %3 min</source>
         <translation>帰還高度 %1 · 距離 %2 · 約 %3 分</translation>
+    </message>
+    <message>
+        <source>Pitch %1°</source>
+        <translation>ピッチ %1°</translation>
+    </message>
+    <message>
+        <source>Yaw %1°</source>
+        <translation>ヨー %1°</translation>
     </message>
 </context>
 <context>
