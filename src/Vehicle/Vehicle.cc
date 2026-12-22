@@ -6061,7 +6061,9 @@ void Vehicle::sendJoystickDataThreadSafe(float roll, float pitch, float yaw, flo
     }
 }
 
-// Experimental EasyGripper parity with Aviator's neutral RC mode channel.
+// EasyGripper parity with Aviator (bug #9225): Aviator forwards its hardware channels with CH5 / CH6 at 1500, so the
+// FC selects FLTMODE4 (FLTMODE_CH 5). EasyGripper sends only the four stick axes, which leaves CH5 / CH6 at 0 and the
+// FC in its boot mode (Stabilize). Hold CH5 and CH6 at 1500 while disarmed.
 // Parameter/model access and throttling belong to Vehicle's thread, not the USB poller.
 void Vehicle::sendEasyGripperModeChannelThreadSafe()
 {
@@ -6082,36 +6084,43 @@ void Vehicle::sendEasyGripperModeChannelThreadSafe()
             value = _parameterManager->getParameter(_defaultComponentId, name)->rawValue().toInt();
             return true;
         };
-        int modeChannel = 0;
-        // This test supports dedicated CH5..8 only. Never override the four flight axes
-        // or the CH9/10 auxiliary axes already owned by the joystick/camera path.
-        if (!readParam(QStringLiteral("FLTMODE_CH"), modeChannel)
-                || modeChannel < 5 || modeChannel > 8) return;
-        int option = 0;
-        if (!readParam(QStringLiteral("RC%1_OPTION").arg(modeChannel), option) || option != 0) return;
-        const char* flightAxes[] = {"RCMAP_ROLL", "RCMAP_PITCH", "RCMAP_THROTTLE", "RCMAP_YAW"};
-        for (const char* axis : flightAxes) {
-            int channel = 0;
-            if (!readParam(QString::fromLatin1(axis), channel) || channel == modeChannel) return;
-        }
-        // Respect both legacy and numbered ArduPilot mount RC input parameters.
-        const char* mountPrefixes[] = {"MNT_", "MNT1_", "MNT2_"};
-        const char* mountAxes[] = {"RC_IN_PAN", "RC_IN_TILT", "RC_IN_ROLL"};
-        for (const char* prefix : mountPrefixes) {
-            for (const char* axis : mountAxes) {
-                int channel = 0;
-                if (readParam(QString::fromLatin1(prefix) + QString::fromLatin1(axis), channel)
-                        && channel == modeChannel) return;
+        // A channel is held only when nothing else owns it: no RCn_OPTION, not one of the four flight axes, not a
+        // mount RC input (legacy and numbered ArduPilot mount parameters).
+        auto channelFree = [&readParam](int channel) {
+            int option = 0;
+            if (!readParam(QStringLiteral("RC%1_OPTION").arg(channel), option) || option != 0) return false;
+            const char* flightAxes[] = {"RCMAP_ROLL", "RCMAP_PITCH", "RCMAP_THROTTLE", "RCMAP_YAW"};
+            for (const char* axis : flightAxes) {
+                int mapped = 0;
+                if (!readParam(QString::fromLatin1(axis), mapped) || mapped == channel) return false;
             }
+            const char* mountPrefixes[] = {"MNT_", "MNT1_", "MNT2_"};
+            const char* mountAxes[] = {"RC_IN_PAN", "RC_IN_TILT", "RC_IN_ROLL"};
+            for (const char* prefix : mountPrefixes) {
+                for (const char* axis : mountAxes) {
+                    int mapped = 0;
+                    if (readParam(QString::fromLatin1(prefix) + QString::fromLatin1(axis), mapped)
+                            && mapped == channel) return false;
+                }
+            }
+            return true;
+        };
+        constexpr int heldChannels[] = {5, 6};
+        int heldMask = 0;   // bit (channel - 1) set for every channel held at 1500
+        for (int channel : heldChannels) {
+            if (channelFree(channel)) heldMask |= 1 << (channel - 1);
         }
+        if (heldMask == 0) return;
         SharedLinkInterfacePtr link = vehicleLinkManager()->primaryLink().lock();
         if (!link || link->linkConfiguration()->isHighLatency()
                 || vehicleLinkManager()->communicationLost()) return;
-        if (_easyGripperModeChannel == modeChannel && _easyGripperModeChannelTimer.isValid()
+        if (_easyGripperModeChannel == heldMask && _easyGripperModeChannelTimer.isValid()
                 && _easyGripperModeChannelTimer.elapsed() < 200) return;
         uint16_t channels[18];
         std::fill(std::begin(channels), std::end(channels), UINT16_MAX);
-        channels[modeChannel - 1] = 1500;
+        for (int channel : heldChannels) {
+            if (heldMask & (1 << (channel - 1))) channels[channel - 1] = 1500;
+        }
         mavlink_message_t message;
         mavlink_msg_rc_channels_override_pack_chan(
                 static_cast<uint8_t>(_mavlink->getSystemId()),
@@ -6121,11 +6130,11 @@ void Vehicle::sendEasyGripperModeChannelThreadSafe()
                 channels[6], channels[7], channels[8], channels[9], channels[10], channels[11],
                 channels[12], channels[13], channels[14], channels[15], channels[16], channels[17]);
         sendMessageOnLinkThreadSafe(link.get(), message);
-        if (_easyGripperModeChannel != modeChannel) {
-            qInfo() << "[EGModeChannel] neutral override started: channel="
-                              << modeChannel << "pwm=1500 interval_ms=200 disarmed-only";
+        if (_easyGripperModeChannel != heldMask) {
+            qInfo() << "[EGModeChannel] neutral override started: CH5" << ((heldMask & (1 << 4)) ? "1500" : "skipped")
+                     << "CH6" << ((heldMask & (1 << 5)) ? "1500" : "skipped") << "interval_ms=200 disarmed-only";
         }
-        _easyGripperModeChannel = modeChannel;
+        _easyGripperModeChannel = heldMask;
         _easyGripperModeChannelTimer.restart();
     }, Qt::QueuedConnection);
 #endif

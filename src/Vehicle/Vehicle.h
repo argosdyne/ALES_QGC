@@ -1284,7 +1284,7 @@ private:
 
     bool            _joystickEnabled = false;
     QElapsedTimer   _easyGripperModeChannelTimer;
-    int             _easyGripperModeChannel = 0;
+    int             _easyGripperModeChannel = 0;   ///< Bit mask of the CH5 / CH6 channels held at 1500 (bug #9225)
 
     UAS* _uas = nullptr;
 
