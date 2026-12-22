@@ -1397,6 +1397,11 @@ void Joystick::_handleAxis()
 
             uint16_t shortButtons = static_cast<uint16_t>(buttonPressedBits & 0xFFFF);
             _activeVehicle->sendJoystickDataThreadSafe(roll, pitch, yaw, throttle, shortButtons);
+#if defined(Q_OS_ANDROID)
+            if (name() == QStringLiteral("STMicroelectronics ARGOSDYNE DR-1000")) {
+                _activeVehicle->sendEasyGripperModeChannelThreadSafe();
+            }
+#endif
         }
     }
 }

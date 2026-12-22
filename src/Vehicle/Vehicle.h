@@ -542,6 +542,7 @@ public:
     void setJoystickEnabled         (bool enabled);
     bool videoCaptureRunning        () const { return _videoCaptureRunning.load(); }
     void sendJoystickDataThreadSafe (float roll, float pitch, float yaw, float thrust, quint16 buttons, float auxPitch = qQNaN(), float auxRoll = qQNaN());
+    void sendEasyGripperModeChannelThreadSafe();
     void sendGimbalRCOverrideThreadSafe(float pitch, float yaw);
     Q_INVOKABLE void sendGremsyGimbalRate(float pitchRate, float yawRate);
     Q_INVOKABLE void stopGremsyGimbal();
@@ -1282,6 +1283,8 @@ private:
     QFile               _csvLogFile;
 
     bool            _joystickEnabled = false;
+    QElapsedTimer   _easyGripperModeChannelTimer;
+    int             _easyGripperModeChannel = 0;
 
     UAS* _uas = nullptr;
 
