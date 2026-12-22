@@ -42,6 +42,9 @@ The Simple UI does not duplicate flight logic. It calls the existing controllers
 | `SimpleWelcome.qml` | S57 | First start: language and units (Metric / Imperial). Replaces the classic "Measurement Units" and "Vehicle Information" prompts |
 | `SimpleVehicleState.qml` | 02 Flows › C | One place for vehicle state used by all state rules |
 | `SimpleFlyOverlay.qml` | S01–S05, S33–S38 | Top bar, left actions by state, camera rail, telemetry, banners, sheets, map tap menu, toast |
+| (alert stack in `SimpleFlyOverlay.qml`) | S19, S124–S124c | Figma v1.2 §8-A (task 44648, `custom/docs/TASK-fly-alert-compact-stack.md`): top left (x 136, status strip + 16), at most 760 wide; mission strip, then at most 2 `SBanner` rows ordered danger → warn → info, oldest first (`SimpleFlyRules.stackPick`), then `SAlertMoreChip` "+N alerts" (opens the messages panel). Info rows leave the stack after 8 s (`SBanner.expired`). Rows not in the stack are listed in `SimpleMessages` "Active alerts". The zone legend folds to a "Legend" chip when it reaches the stack |
+| `SBanner.qml` | §8-A | Alert row, 72 high: icon 34, title one line (26 Bold, elided), ⌄, one button or hold (52). Tap shows the detail (10 s). More than one action = decision row (choices under the title from the start) |
+| `SimpleMissionCard.qml` | S19 | Mission strip, 64 high (plan · waypoint i/n, bar, %, ≈ min). No Pause button (rail Pause); tap → Skip menu (S122) |
 | `SimpleMapTapMenu.qml` | S35 | Map tap: pin + Go here / Set as home point / Enter coordinates; zones under the tap (Details → S15). Go here only in flight; refused in red inside or across a prohibited / no-entry zone (`FlightZoneManager.zoneAt` / `zoneOnPath`), outside the geofence (`goToTargetBlockReason`) or beyond `maxGoToLocationDistance` |
 | `SimpleGoHereSheet.qml` | S35 | Go here confirm: height, distance / time, obstacle detection, slide. Sends `actionGoto` with the classic GoTo editor data, so the classic FlyViewMap GoTo state drives progress |
 | `SimpleCoordSheet.qml` | S35 | Latitude / longitude input (red when out of range) |
@@ -60,7 +63,7 @@ The Simple UI does not duplicate flight logic. It calls the existing controllers
 | `SimpleConfirmSheet.qml` | S33 | Return home / Land / Start mission with slide to confirm |
 | `SimpleModeSheet.qml` | S28 | Position hold / Altitude hold only |
 | `SimpleChipDetail.qml` | S14, S25–S27 | Chip details |
-| `SimpleMessages.qml` | S29 | Message history |
+| `SimpleMessages.qml` | S29 | Message history; "Active alerts" on top = fly-screen alerts not in the stack (task 44648) |
 | `SimpleCameraRail.qml` | v1.2 S04 / S09 | Camera panel (264, right): photo/video, shutter, gimbal angle; expanded: zoom, lens, auto photos, EV, grid, SD card |
 | `SimpleMenuDrawer.qml` | S06 | Menu (v1.2: opens beside the rail, only the map is dimmed) |
 | `SimplePayloadSettings.qml` | S52–S55 | Settings › Payloads: list and pages for YellowScan (`corePlugin.ysManager`), tether SAFE-T (`corePlugin.elistairStationManager`: TCP / UDP, IP, port, auto-connect, test; Advanced mode also frame version and ground-power action), camera & gimbal (`PayloadManager`, `videoSettings.rtspUrl`, FC mount parameters) |

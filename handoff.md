@@ -201,7 +201,13 @@
 
 **0-0. 현재 상태 (2026-12-10 기준) — 여기부터 시작**
 
-> **2026-12-16 (최신): UI 버그 3차 쉬운 항목 PR #372 (`fix/ui-bugs-2026-12-g` → `feature/simple-ui-v1.2`, merge 안 함). PR #371은 merge됨(ee6249497).**
+> **2026-12-22 (최신): `fix/ui-bugs-2026-12-j` → `feature/simple-ui-v1.2` PR (merge 안 함).**
+> - 버그 #41173, #41523, #41563, #41546, C1 #41545, C14 #41558, C6 #41550, C12 #41556, D5 #41567(S06·S52·S70, S49 컴퍼스 카드), D6 #41568(한국어 용어): Tuleap In QA, Notion 완료.
+> - Task #44648 비행 화면 경고 스택(Figma v1.2 §8-A, 옵션 A): 왼쪽 위 스택, 미션 스트립 64 px(일시 정지 버튼 없음, 탭 → 건너뛰기), 경고 행 72 px 최대 2개 + "+N개 알림" 칩,
+>   정보 8초 뒤 메시지 패널로, 범례 칩. 기기(SITL)에서 일시 정지·미션·귀환 확인. 남은 것: 경고 닫기 버튼, 760 px 글꼴 점검(fontTools), 축척 막대 위치. `custom/docs/TASK-fly-alert-compact-stack.md`.
+> - 보류: C5 #41549, G1 #41574, A2 #41518 / C8, C13, C9, D9. C3은 QA 대기.
+
+> **2026-12-16: UI 버그 3차 쉬운 항목 PR #372 (`fix/ui-bugs-2026-12-g` → `feature/simple-ui-v1.2`, merge 안 함). PR #371은 merge됨(ee6249497).**
 > - B19 #41543 S02 배터리 줄(30 % 이하에서만 제한 문구, 드론이 보내면 "≈ N분"; `SimpleVehicleState.batteryMinutes/batteryLeftText`),
 >   D2 #41564 `SButton` kind `outline`(보조 동작: 결과 카드, 키 설정, 마법사 다음, 전송 완료, 여기로 이동, 차트 닫기; 화면당 채움 초록 1개),
 >   C15 #41559 S88 차트 단위(`SimpleMavlinkUnits.js`)·0선·안내 칩, D3 #41565 위험 동작 빨강(`SSlideConfirm.danger`, `SSegmented.dangerIndex`, S74 배너),
