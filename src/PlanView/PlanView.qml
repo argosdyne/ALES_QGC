@@ -768,7 +768,7 @@ Item {
 
                     property bool   useObstacleDetection:   _missionController.visionLidarEnabled === 1 // task #44892: on by default
                     property bool   avoidMode:              true
-                    property bool   stopChecked:            false
+                    property bool   stopChecked:            _missionController.vlOBAValue === 0 // task #44892: Stop on by default
                     property int    detectionDistance:      1500
                     property int    currentDistance:        0
                     property color  backgroundColor:        "#1a1a2e"
@@ -832,7 +832,7 @@ Item {
                                     if (root.useObstacleDetection) {
                                         _missionController.setVisionLidar(1)
                                         _missionController.setVisionLidarValue(1)
-                                        _missionController.getVisionLidarOBAMode();
+                                        _missionController.setVisionLidarOBAMode(0)     // task #44892: Stop is checked with enable
                                     } else {
                                         _missionController.setVisionLidarValue(0)
                                         _missionController.setVisionLidar(0)
