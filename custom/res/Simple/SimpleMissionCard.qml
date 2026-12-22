@@ -16,7 +16,36 @@ Rectangle {
     readonly property var  _mc:      plan ? plan.missionController : null
     readonly property int  current:  _mc ? _mc.currentMissionIndex : -1
     readonly property int  total:    _mc ? Math.max(0, _mc.missionItemCount - 1) : 0     // items without home (seq 0)
-    readonly property real fraction: total > 0 && current > 0 ? Math.min(1, Math.max(0, (current - 1) / total)) : 0
+    // Items done + the share of the leg flown to the current item (user 2026-12-22: the % moved only at each waypoint).
+    // The leg = previous map position → the current item's position; the drone reports the distance still to go
+    // (distanceToNextWP, NAV_CONTROLLER_OUTPUT). Inside a scan (survey / corridor / structure) or for a command without
+    // a position the leg share is 0, as before.
+    readonly property real legShare: {
+        var vi = _mc ? _mc.visualItems : null
+        var veh = vs ? vs.vehicle : null
+        if (!vi || !veh || !veh.distanceToNextWP || current < 1) return 0
+        var togo = Number(veh.distanceToNextWP.rawValue)
+        if (!isFinite(togo) || togo < 0) return 0
+        var target = null, from = null
+        for (var i = 0; i < vi.count; i++) {
+            var it = vi.get(i)
+            if (!it) continue
+            if (it.sequenceNumber === current) {
+                if (it.isSimpleItem && it.specifiesCoordinate && it.coordinate && it.coordinate.isValid) target = it.coordinate
+                break
+            }
+            if (it.sequenceNumber > current) break
+            if (it.specifiesCoordinate && !it.isStandaloneCoordinate) {
+                var c = it.exitCoordinate && it.exitCoordinate.isValid ? it.exitCoordinate : it.coordinate
+                if (c && c.isValid) from = c
+            }
+        }
+        if (!target || !from) return 0
+        var leg = from.distanceTo(target)
+        if (!(leg > 1)) return 0
+        return Math.min(1, Math.max(0, 1 - togo / leg))
+    }
+    readonly property real fraction: total > 0 && current > 0 ? Math.min(1, Math.max(0, (current - 1 + legShare) / total)) : 0
     // Skip goes to the next map waypoint (an item with its own position), never to the next raw mission item: right
     // after a waypoint that is usually its own photo / gripper / speed command, which the drone would run where it is
     // (code review 7 #1). -1 = no waypoint left.
