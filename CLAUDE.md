@@ -343,7 +343,7 @@ Reply to the user in Korean unless they write in English.
 - Fly-screen alerts (user 2026-12-18, option A, Figma v1.2 rule §8-A, task 44648): one stack top left (x 136, status
   strip + 16, ≤ 760 wide): 64 px mission strip (no Pause button, tap → Skip), at most 2 rows of 72 px (danger → warn →
   info, oldest first), "+N alerts" chip → messages panel. Info rows leave after 8 s. Titles one line (elided), detail on
-  tap. Rows with buttons always stay in the stack, also above 2 (PR #391 review; user to confirm). `custom/docs/TASK-fly-alert-compact-stack.md`.
+  tap. Rows with buttons always stay in the stack, also above 2 (PR #391 review; user confirmed 2026-12-22, exception to §8-A "max 2"). `custom/docs/TASK-fly-alert-compact-stack.md`.
 - Slow mode (user 2026-11-28, option 1): until the firmware has `SLOW_ON` (plan A switch S104 / S105,
   `custom/docs/TASK-firmware-low-speed-mode.md`) Advanced S79 lists Slow (mode 30) under OTHER (EU C2 needs a
   low-speed mode the pilot can choose). A drone without mode 30 answers "No such mode 30": the mode is then hidden for
