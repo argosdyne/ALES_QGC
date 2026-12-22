@@ -968,6 +968,7 @@ Item {
             c.visibleChanged.connect(f)
             if (typeof c.appeared === "function") {
                 c.showChanged.connect(f); c.levelChanged.connect(f); c.expiredChanged.connect(f); c.titleChanged.connect(f)
+                c.detailChanged.connect(f); c.hasControlsChanged.connect(f)
             }
         }
         Component.onCompleted: {

@@ -49,13 +49,24 @@ function fullScreenRefused(banners) {
     return false
 }
 
-// Fly-screen alert stack (Figma v1.2 §8-A, task 44648): of the banners shown (and not expired info rows), at most `max`
-// are placed, danger → warn → ok → info, oldest first within a level. banners = [{ show, level, shownAt, expired }]
-// Returns { placed: [...], hidden: [...] } (hidden = shown but not placed, in the same order; expired rows are in neither).
+// Fly-screen alert stack (Figma v1.2 §8-A, task 44648). Rows with buttons (hasControls: choices, an action, hold) need the
+// pilot and are always placed, so a decision the drone waits for is never hidden behind the chip (PR #391 review); the
+// rows without buttons fill the stack up to `max` rows in all. Order: danger → warn → ok → info, oldest first within a
+// level. banners = [{ show, level, shownAt, expired, hasControls }]
+// Returns { placed: [...], hidden: [...] } (hidden = shown but not placed; expired rows are in neither).
 function alertRank(level) { return level === "danger" ? 0 : level === "warn" ? 1 : level === "ok" ? 2 : 3 }
 function stackPick(banners, max) {
     var cand = []
     for (var i = 0; i < banners.length; i++) if (banners[i] && banners[i].show && !banners[i].expired) cand.push(banners[i])
     cand.sort(function(a, b) { return alertRank(a.level) - alertRank(b.level) || a.shownAt - b.shownAt })
-    return { placed: cand.slice(0, max), hidden: cand.slice(max) }
+    var nCtl = 0
+    for (i = 0; i < cand.length; i++) if (cand[i].hasControls) nCtl++
+    var room = Math.max(0, max - nCtl)
+    var placed = [], hidden = []
+    for (i = 0; i < cand.length; i++) {
+        if (cand[i].hasControls) placed.push(cand[i])
+        else if (room > 0) { placed.push(cand[i]); room-- }
+        else hidden.push(cand[i])
+    }
+    return { placed: placed, hidden: hidden }
 }

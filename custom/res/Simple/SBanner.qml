@@ -38,7 +38,9 @@ Rectangle {
     onLevelChanged: { if (level !== "info") expired = false; if (show && level === "danger") appeared() }
     // an info row leaves the stack after 8 s (it stays listed in the messages panel while `show`)
     property bool   expired:    false
-    Timer { interval: 8000; running: bn.show && bn.level === "info" && !bn.expired && !bn.expanded; onTriggered: bn.expired = true }
+    // counted only while the row is on screen; a row with buttons waits for the pilot and never expires
+    Timer { interval: 8000; running: bn.show && bn.inStack && bn.level === "info" && !bn.expired && !bn.expanded && !bn.hasControls
+            onTriggered: bn.expired = true }
     Component.onCompleted: if (show) shownAt = Date.now()
 
     // ---- detail shown on tap; hidden again after 10 s
@@ -57,6 +59,8 @@ Rectangle {
     // the controls stay on the title line when they leave at least 240 px for the title, else they go on a row under it
     readonly property real _fixedW: SimpleTheme.px(20 + 34 + 14 + 16) + (_hasDetail ? SimpleTheme.px(40) : 0)
     readonly property bool _hasCtl: decision || _oneText !== "" || holdText !== ""
+    // a row with buttons (choices, an action, hold) is always kept in the stack (SimpleFlyRules.stackPick)
+    readonly property bool hasControls: _hasCtl
     readonly property bool _ctlInline: _hasCtl && !decision && width - _fixedW - ctl.implicitWidth - SimpleTheme.px(10) >= SimpleTheme.px(240)
     readonly property bool _ctlBelow: _hasCtl && !_ctlInline
 

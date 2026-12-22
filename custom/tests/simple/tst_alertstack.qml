@@ -105,6 +105,34 @@ Item {
             compare(FlyRules.stackPick([], 2).placed.length, 0)
         }
 
+        // PR #391 review: a row with buttons (the drone waits for the pilot) is never hidden behind the chip
+        function test_rows_with_buttons_always_placed() {
+            var list = [
+                { show: true, level: "danger", shownAt: 1, title: "link" },
+                { show: true, level: "danger", shownAt: 2, title: "battery" },
+                { show: true, level: "warn",   shownAt: 3, title: "obstacle", hasControls: true },
+                { show: true, level: "info",   shownAt: 4, title: "info" }
+            ]
+            var p = FlyRules.stackPick(list, 2)
+            compare(p.placed.map(function(b) { return b.title }).join(","), "link,obstacle")
+            compare(p.hidden.map(function(b) { return b.title }).join(","), "battery,info")
+            list[0].hasControls = true; list[1].hasControls = true
+            p = FlyRules.stackPick(list, 2)
+            compare(p.placed.length, 3, "all rows with buttons, even above the limit")
+            compare(p.hidden.map(function(b) { return b.title }).join(","), "info")
+        }
+
+        function test_info_with_button_and_hidden_rows_do_not_expire() {
+            var b = createTemporaryObject(bannerComp, col, { level: "info", title: "Mission on the drone", actions: ["OK"], show: false })
+            b.show = true
+            verify(b.hasControls)
+            var h = createTemporaryObject(bannerComp, col, { level: "info", title: "Hidden", show: false, inStack: false })
+            h.show = true
+            wait(8500)
+            verify(!b.expired, "waits for the pilot")
+            verify(!h.expired, "not on screen: the 8 s do not run")
+        }
+
         function test_more_chip() {
             var c = createTemporaryObject(chipComp, col, { count: 0 })
             verify(!c.visible)
