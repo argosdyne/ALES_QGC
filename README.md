@@ -105,3 +105,5 @@ Edit -> Preferences -> Kits -> Compilers
   - `PlanView.qml`: passes editor properties into `GeoFenceMapVisuals`.
   - `GeoFenceMapVisuals.qml`: builds extruded outlines (top face + verticals) for polygons/circles, normalizes closed paths, and segments verticals when dotted. Uses passed color/opacity.
 
+
+<!-- Test for Tuleap -> GitHub Claude review sync. Do not merge. -->
