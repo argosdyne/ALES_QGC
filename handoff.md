@@ -1190,5 +1190,8 @@ updates for these items (user).
   alert). Open: FENCE_TYPE 4 -> 0 leaves FENCE_ENABLE on with no type (SITL started the mission; real drone not checked).
 - Branch `fix/ui-c5-rail-2026-12-23` (on top of #394, not pushed): 705f57460 bug #41549 C5, rail Resume while paused
   (Go here too) and Returning / Land now while returning (tablet + SITL checked; Tuleap In QA, Notion 완료).
-  Next: G1 #41574 needs a decision (show the drone's WPNAV_SPEED, or put the speed into the mission).
+  8f9b9bc7e bug #41574 G1 (user option a): the point speed shows what the drone flies (own -> set at an earlier point
+  -> drone WPNAV_SPEED -> app default without a drone) with a source line; upload unchanged. A set speed stays for
+  the following points (ArduPilot DO_CHANGE_SPEED); "only this point" would need the old speed again at the next
+  point (asked the user). Tablet + SITL checked; Tuleap In QA, Notion 완료.
 
