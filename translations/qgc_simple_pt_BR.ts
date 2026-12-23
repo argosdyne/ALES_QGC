@@ -1763,8 +1763,8 @@
         <translation>Vento</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>Não verificado: sem chave de clima (Configurações › Mapa e zonas de voo) — verifique o vento você mesmo</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>Não verificado: este app não tem chave de clima — verifique o vento você mesmo</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3322,30 +3322,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>Faixa + voz</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>Vento antes de enviar (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Sua chave de API · o local da missão (cerca de 1 km) é enviado ao Weatherbit ao verificar um plano</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Chave da empresa · o local da missão (cerca de 1 km) é enviado ao Weatherbit ao verificar um plano</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>Insira uma chave de API do Weatherbit para ver o vento na verificação antes de enviar</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>Salvo</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Remover</translation>
     </message>
 </context>
 <context>

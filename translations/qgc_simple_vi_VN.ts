@@ -1762,8 +1762,8 @@
         <translation>Gió</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>Chưa kiểm tra: không có khóa thời tiết (Cài đặt › Bản đồ &amp; vùng bay) — hãy tự kiểm tra gió</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>Chưa kiểm tra: ứng dụng này không có khóa thời tiết — hãy tự kiểm tra gió</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3321,30 +3321,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>Biểu ngữ + giọng nói</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>Gió trước khi gửi (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Khóa API của bạn · vị trí nhiệm vụ (khoảng 1 km) được gửi tới Weatherbit khi kiểm tra kế hoạch</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Khóa công ty · vị trí nhiệm vụ (khoảng 1 km) được gửi tới Weatherbit khi kiểm tra kế hoạch</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>Nhập khóa API Weatherbit để xem gió trong bước kiểm tra trước khi gửi</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>Đã lưu</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Xóa</translation>
     </message>
 </context>
 <context>

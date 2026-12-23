@@ -328,7 +328,7 @@ SPanel {
                           : vs.connected && geoState === "drone" ? qsTr("The drone's fence and rally points stay as they are")
                           : qsTr("%1 fence areas and %2 rally points go to the drone with the mission").arg(_planGeo.areas).arg(_planGeo.rally) },
         { lvl: _wind.lvl, t: qsTr("Wind"),
-          d: _wind.k === "nokey" ? qsTr("Not checked: no weather key (Settings › Map & flight zones) — check the wind yourself")
+          d: _wind.k === "nokey" ? qsTr("Not checked: this app has no weather key — check the wind yourself")
            : _wind.k === "loading" ? qsTr("Getting the wind for the mission area…")
            : _wind.k === "refused" ? qsTr("Not checked: the weather key was refused — check the wind yourself")
            : _wind.k === "limit" ? qsTr("Not checked: today's weather requests are used up — check the wind yourself")

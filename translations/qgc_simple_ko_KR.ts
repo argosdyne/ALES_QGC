@@ -1762,8 +1762,8 @@
         <translation>바람</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>확인 안 됨: 날씨 키 없음(설정 › 지도 및 비행 구역) — 바람을 직접 확인하세요</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>확인 안 됨: 이 앱에 날씨 키가 없음 — 바람을 직접 확인하세요</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3321,30 +3321,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>배너 + 음성</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>전송 전 바람 확인 (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>내 API 키 · 계획을 확인할 때 미션 위치(약 1 km 단위)를 Weatherbit에 보냅니다</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>회사 키 · 계획을 확인할 때 미션 위치(약 1 km 단위)를 Weatherbit에 보냅니다</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>Weatherbit API 키를 입력하면 전송 전 확인에 바람이 표시됩니다</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>저장됨</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>삭제</translation>
     </message>
 </context>
 <context>

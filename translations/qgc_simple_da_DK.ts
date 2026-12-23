@@ -1763,8 +1763,8 @@
         <translation>Vind</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>Ikke tjekket: ingen vejrnøgle (Indstillinger › Kort &amp; flyzoner) — tjek selv vinden</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>Ikke tjekket: denne app har ingen vejrnøgle — tjek selv vinden</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3322,30 +3322,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>Banner + stemme</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>Vind før afsendelse (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Din API-nøgle · missionsstedet (ca. 1 km) sendes til Weatherbit, når du tjekker en plan</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Firmanøgle · missionsstedet (ca. 1 km) sendes til Weatherbit, når du tjekker en plan</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>Indtast en Weatherbit API-nøgle for at se vinden i tjekket før afsendelse</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>Gemt</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Fjern</translation>
     </message>
 </context>
 <context>

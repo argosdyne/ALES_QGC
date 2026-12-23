@@ -1763,8 +1763,8 @@
         <translation>Wind</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>Nicht geprüft: kein Wetter-Schlüssel (Einstellungen › Karte &amp; Flugzonen) — Wind selbst prüfen</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>Nicht geprüft: diese App hat keinen Wetter-Schlüssel — Wind selbst prüfen</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3322,30 +3322,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>Banner + Sprache</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>Wind vor dem Senden (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Eigener API-Schlüssel · der Einsatzort (ca. 1 km) wird bei der Planprüfung an Weatherbit gesendet</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>Firmenschlüssel · der Einsatzort (ca. 1 km) wird bei der Planprüfung an Weatherbit gesendet</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>Weatherbit-API-Schlüssel eingeben, um den Wind in der Prüfung vor dem Senden zu sehen</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>Gespeichert</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>Entfernen</translation>
     </message>
 </context>
 <context>

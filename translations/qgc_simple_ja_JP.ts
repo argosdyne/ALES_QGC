@@ -1762,8 +1762,8 @@
         <translation>風</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>未確認: 天気キーなし(設定 › 地図と飛行ゾーン) — 風を自分で確認してください</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>未確認: このアプリには天気キーがありません — 風を自分で確認してください</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3321,30 +3321,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>バナー＋音声</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>送信前の風 (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>自分の API キー · 計画を確認するときミッション位置(約 1 km 単位)を Weatherbit に送信します</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>会社のキー · 計画を確認するときミッション位置(約 1 km 単位)を Weatherbit に送信します</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>Weatherbit API キーを入力すると送信前の確認に風が表示されます</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>保存済み</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>削除</translation>
     </message>
 </context>
 <context>

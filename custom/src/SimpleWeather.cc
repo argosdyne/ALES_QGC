@@ -2,7 +2,6 @@
  * AQGC Simple UI — wind for the S39 check before sending (see SimpleWeather.h)
  ****************************************************************************/
 #include "SimpleWeather.h"
-#include "SecureStore.h"
 
 #include <QDateTime>
 #include <QJsonArray>
@@ -21,7 +20,6 @@
 #endif
 
 namespace {
-const char*  kStoreName  = "weatherbit/key";
 const qint64 kCacheMs    = 30 * 60 * 1000;
 const int    kTimeoutMs  = 10000;
 const double kNaN        = std::numeric_limits<double>::quiet_NaN();
@@ -36,26 +34,8 @@ SimpleWeather::SimpleWeather(QObject* parent)
 {
 }
 
-bool SimpleWeather::ownKey() const
-{
-    return SecureStore::contains(QString::fromLatin1(kStoreName));
-}
-
-bool SimpleWeather::builtInKey() const
-{
-#ifdef AQGC_HAS_WB_KEY
-    return true;
-#else
-    return false;
-#endif
-}
-
 QString SimpleWeather::_key() const
 {
-    const QString own = QString::fromUtf8(SecureStore::get(QString::fromLatin1(kStoreName))).trimmed();
-    if (!own.isEmpty()) {
-        return own;
-    }
 #ifdef AQGC_HAS_WB_KEY
     QByteArray key(static_cast<int>(sizeof(kAqgcWBKeyData)), char(0));
     for (int i = 0; i < key.size(); i++) {
@@ -65,24 +45,6 @@ QString SimpleWeather::_key() const
 #else
     return QString();
 #endif
-}
-
-void SimpleWeather::setOwnKey(const QString& key)
-{
-    const QString k = key.trimmed();
-    if (k.isEmpty()) {
-        SecureStore::remove(QString::fromLatin1(kStoreName));
-    } else {
-        SecureStore::put(QString::fromLatin1(kStoreName), k.toUtf8());
-    }
-    _cache.clear();
-    if (_reply) {
-        QNetworkReply* old = _reply;
-        _reply = nullptr;       // its finished signal is ignored
-        old->abort();
-    }
-    _set(QString(), kNaN, kNaN, kNaN, 0);
-    emit keyChanged();
 }
 
 void SimpleWeather::_set(const QString& status, double speed, double gust, double dir, qint64 at)

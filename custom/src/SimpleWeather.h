@@ -2,10 +2,11 @@
  * AQGC Simple UI — wind for the S39 check before sending (Figma S39, bug #41557).
  *
  * Source: Weatherbit current weather (/v2.0/current), the same API argosALES uses (user decision 2026-12-23).
- * The key is the user's own (Settings › Map & flight zones, secure store "weatherbit/key") or one built into a build
- * made outside the public repository (custom/tools/wbkey/gen_wb_key.ps1 → aqgc_wb_key.h, like the Altitude Angel key).
- * No key = no request. The position is sent rounded to 0.01° (about 1 km); answers are kept 30 min per rounded place
- * (the Weatherbit free plan allows 50 calls a day). The key and the request URL are never logged.
+ * AQGC's own Weatherbit key, built in like argosALES (user 2026-12-23: no key screen). It is not in the public
+ * repository: custom/tools/wbkey/gen_wb_key.ps1 writes aqgc_wb_key.h into the build directory before qmake.
+ * A build without it (e.g. GitHub CI) makes no request and S39 says the wind is not checked.
+ * The position is sent rounded to 0.01° (about 1 km); answers are kept 30 min per rounded place (the Weatherbit
+ * free plan allows 50 calls a day). The key and the request URL are never logged.
  ****************************************************************************/
 #pragma once
 
@@ -23,11 +24,8 @@ class SimpleWeather : public QObject
 public:
     explicit SimpleWeather(QObject* parent = nullptr);
 
-    /// a key is set (own or built in): requests are made
-    Q_PROPERTY(bool    hasKey     READ hasKey     NOTIFY keyChanged)
-    /// the user's own key is set (shown as dots in Settings, never read back)
-    Q_PROPERTY(bool    ownKey     READ ownKey     NOTIFY keyChanged)
-    Q_PROPERTY(bool    builtInKey READ builtInKey CONSTANT)
+    /// this build has a key: requests are made
+    Q_PROPERTY(bool    hasKey     READ hasKey     CONSTANT)
     /// "" not asked yet · loading · ok · nokey · refused (key not accepted) · limit (daily calls used up) · error
     Q_PROPERTY(QString status     READ status     NOTIFY changed)
     /// wind at 10 m above the ground, m/s (NaN when not known); gust may be NaN while the speed is known
@@ -39,8 +37,6 @@ public:
     Q_PROPERTY(qint64  fetchedAt  READ fetchedAt  NOTIFY changed)
 
     bool    hasKey     () const { return !_key().isEmpty(); }
-    bool    ownKey     () const;
-    bool    builtInKey () const;
     QString status     () const { return _status; }
     double  windSpeed  () const { return _speed; }
     double  windGust   () const { return _gust; }
@@ -49,11 +45,8 @@ public:
 
     /// wind at this place: from the 30-minute cache, else one request (an older request still running is dropped)
     Q_INVOKABLE void request    (double lat, double lon);
-    /// set the user's own key (empty = remove it); the cache is cleared
-    Q_INVOKABLE void setOwnKey  (const QString& key);
 
 signals:
-    void keyChanged ();
     void changed    ();
 
 private:

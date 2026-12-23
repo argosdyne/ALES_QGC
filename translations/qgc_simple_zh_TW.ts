@@ -1762,8 +1762,8 @@
         <translation>風</translation>
     </message>
     <message>
-        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
-        <translation>未檢查：沒有天氣金鑰(設定 › 地圖與飛行區域) — 請自行確認風況</translation>
+        <source>Not checked: this app has no weather key — check the wind yourself</source>
+        <translation>未檢查：此 App 沒有天氣金鑰 — 請自行確認風況</translation>
     </message>
     <message>
         <source>Getting the wind for the mission area…</source>
@@ -3321,30 +3321,6 @@
     <message>
         <source>Banner + voice</source>
         <translation>橫幅 + 語音</translation>
-    </message>
-    <message>
-        <source>Wind before sending (Weatherbit)</source>
-        <translation>傳送前的風況 (Weatherbit)</translation>
-    </message>
-    <message>
-        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>您的 API 金鑰 · 檢查計畫時會將任務位置(約 1 km)傳送給 Weatherbit</translation>
-    </message>
-    <message>
-        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
-        <translation>公司金鑰 · 檢查計畫時會將任務位置(約 1 km)傳送給 Weatherbit</translation>
-    </message>
-    <message>
-        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
-        <translation>輸入 Weatherbit API 金鑰，即可在傳送前檢查中看到風況</translation>
-    </message>
-    <message>
-        <source>Saved</source>
-        <translation>已儲存</translation>
-    </message>
-    <message>
-        <source>Remove</source>
-        <translation>移除</translation>
     </message>
 </context>
 <context>
