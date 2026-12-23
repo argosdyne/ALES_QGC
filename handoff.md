@@ -1185,5 +1185,10 @@ updates for these items (user).
     (en 4, ja 10, vi 4, da 5, de 3, pt 9, ko 0); such titles elide. Shorter translations would fix them.
   - Already fixed before: A4 #41520, A7 #41523, D8 #41570, B19 #41543; C3 #41547 Wont Fix (QA).
   - Tests 573/573, static checks 0 failures.
-- Next: push and PR to `feature/simple-ui-v1.2` on request.
+- Pushed, PR #394 (-> feature/simple-ui-v1.2). Local code review high: fixed d5b8f45d1 (S39 sets FENCE_TYPE bit 4 again
+  when areas are accepted while the fence is on) and 13ecb23ff (SBanner.key: a closed row comes back for another
+  alert). Open: FENCE_TYPE 4 -> 0 leaves FENCE_ENABLE on with no type (SITL started the mission; real drone not checked).
+- Branch `fix/ui-c5-rail-2026-12-23` (on top of #394, not pushed): 705f57460 bug #41549 C5, rail Resume while paused
+  (Go here too) and Returning / Land now while returning (tablet + SITL checked; Tuleap In QA, Notion 완료).
+  Next: G1 #41574 needs a decision (show the drone's WPNAV_SPEED, or put the speed into the mission).
 
