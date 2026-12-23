@@ -101,7 +101,8 @@ Item {
     // ---------------------------------------------------------------- scale bar (top left)
     Rectangle {
         id: scale
-        x: SimpleTheme.px(184); y: SimpleTheme.px(130)
+        // under the alert stack while it shows (task 44648: the stack sits where the bar was, x 136-896)
+        x: SimpleTheme.px(184); y: Math.max(SimpleTheme.px(130), mc.stackBottom > 0 ? mc.stackBottom + SimpleTheme.px(12) : 0)
         width: Math.max(SimpleTheme.px(148), scaleBar.width + SimpleTheme.px(28)); height: SimpleTheme.px(54)
         radius: SimpleTheme.px(12)
         color: SimpleTheme.withAlpha(SimpleTheme.bgBase, 0.6)
