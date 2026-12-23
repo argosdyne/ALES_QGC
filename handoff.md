@@ -1194,4 +1194,9 @@ updates for these items (user).
   -> drone WPNAV_SPEED -> app default without a drone) with a source line; upload unchanged. A set speed stays for
   the following points (ArduPilot DO_CHANGE_SPEED); "only this point" would need the old speed again at the next
   point (asked the user). Tablet + SITL checked; Tuleap In QA, Notion 완료.
+  User 2026-12-23: keep "from this point to the end".
+  4a4f86d53 bug #41518 A2: telemetry log saving on by default on Android too (QGCCorePlugin turned it off on mobile;
+  CustomPlugin sets it back, a saved value is kept). Tablet: switch on; log file not checked (app folder). In QA.
+  Also seen: rail "Landing" in Land mode (bug #41549). Left: C8 #41552 S48 About, C9 #41553 S66 NTRIP TLS / key list,
+  C13 #41557 S39 wind / camera, D9 #41571 Android Keystore, D7 S60 group names. All need scope decisions.
 
