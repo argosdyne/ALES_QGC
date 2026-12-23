@@ -1232,3 +1232,18 @@ updates for these items (user).
   rtcmSource stays 1 (NTRIP, RTK off) instead of 0. Figma MCP call limit reached on 2026-12-23 (S66c frame not read).
   Seen, not fixed: S22 RTK badge said "RTK 고정" while the NTRIP login failed (SITL GPS fix type).
 
+
+## 2026-12-23 evening: tablet check of the merged build (V02.00.00BT03, 3b335a9f4), branch `fix/ui-resume-result-2026-12-23`
+  Passed on tablet + SITL: S48, S66, A2 log switch, take-off 10 m, Land / RTL rail texts, S23 speed, S39 wind and
+  drone rows, mission start -> pause -> resume -> end -> land.
+  7402cc99e Resume only after a pause that interrupted the mission (found in this check, since f70f934d6 2026-12-04):
+  take-off -> Pause -> Resume started the mission stored on the drone (it climbed to 36 m and headed for a waypoint
+  inside a red zone; stopped and landed). SimpleVehicleState._missionLatch / pausedInMission, _canResume uses it
+  (rail Resume, pause banner "Resume mission", set-waypoint). Failing test first: tst_vehiclestate
+  test_pausedInMission_only_after_mission. Tablet: take-off pause = Return home + Land only; mission pause -> Resume
+  continues. No Tuleap bug yet (ask the user).
+  S91 result card "not shown" in the first check was not a bug: the card comes 1.5 s after the disarm (decide timer)
+  and the screenshot was taken within that time. Debug build: the card showed after two missions (with and without
+  pause / resume). SITL note: the second-run mission ended in RTL mode (ArduPilot switched, not the app), the first in
+  mission mode; both give the card.
+  SITL drone holds the test mission (2 waypoints outside the red zone, 50 m, RTL); the plan editor copy is not saved.
