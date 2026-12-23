@@ -2487,10 +2487,6 @@
         <translation>聯絡支援</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp 或電子郵件 · 週一至週五 09:00–18:00 KST</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>法律聲明與授權</translation>
     </message>
@@ -3329,6 +3325,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>橫幅 + 語音</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>檢查更新</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · 韌體 %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>酬載</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>沒有回報版本的酬載</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>%1 相機 %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>%1 相機</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>說明</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>使用手冊</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>ARGOSDYNE 網站</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>開啟</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>電子郵件 · 週一至週五 09:00–18:00 KST</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>電子郵件</translation>
     </message>
 </context>
 <context>

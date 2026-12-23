@@ -2488,10 +2488,6 @@
         <translation>Falar com o suporte</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp ou e-mail · seg–sex 09:00–18:00 KST</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>Jurídico e licenças</translation>
     </message>
@@ -3330,6 +3326,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>Faixa + voz</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Verificar atualizações</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · firmware %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>Carga útil</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>Nenhuma carga útil informa sua versão</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>Câmera %1 %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>Câmera %1</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>AJUDA</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>Manual do usuário</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>No site da ARGOSDYNE</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>E-mail · seg–sex 09:00–18:00 KST</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>E-mail</translation>
     </message>
 </context>
 <context>
