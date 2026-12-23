@@ -241,12 +241,13 @@ has the answer in a MAV command result handler: give it to QML with a signal and
 
 ## 12. Secrets that leave the app
 
-A key or password must not be readable outside the app. On Android the settings file holds the MAVLink signing key
-and the SecureStore values without encryption (Android Keystore is still a TODO), so the app data must not be
-backed up (adb backup, cloud backup, device transfer).
+A key or password must not be readable outside the app. Since bug #41571 (2026-12-23) Android 6+ encrypts the
+SecureStore values and the MAVLink signing keys with an Android Keystore AES key (plain values of older builds are
+encrypted at start); Android 5 still keeps them plain. Backup stays off: a Keystore key never moves to another
+device, so restored blobs could not be read anyway, and Android 5 has no protection.
 
 - Static check: `android/AndroidManifest.xml` `<application>` without `android:allowBackup="false"` and
-  `android:fullBackupContent="false"` fails. Remove the rule only together with the Keystore work.
+  `android:fullBackupContent="false"` fails. Keep the rule (see above).
 - A secret must not outlive its feature: when code that keeps a password, token or pin is removed, the app deletes
   the stored values once at start (`CustomPlugin::setToolbox`, next to the old admin-PIN cleanup) and drops them from
   the S67 account list. No static rule (the stored names are built at run time).
@@ -254,7 +255,7 @@ backed up (adb backup, cloud backup, device transfer).
 | Place | Round | State |
 |---|---|---|
 | Android manifest: backup off (the app settings are not restored on a new device) | 5 #15 | fixed |
-| Android SecureStore / signing key in plain settings (Keystore) | 5 #15 | open (TODO) |
+| Android SecureStore / signing key in plain settings (Keystore) | 5 #15 | fixed (bug #41571: Android Keystore AES-GCM, Android 6+) |
 | Doodle Labs radio: a transport error latched the factory password for the session. Radio support removed (user decision): ARManager HTTPS polling, S66 radio password / encryption, S22 card, settings; stored radio password and certificate pin deleted at start | 6 #13 | removed |
 | Signing key sent over a link that leaves the PC: pairing over any serial port classed "Pixhawk" (generic STM32 0483:5740 = mLRS USB radios) and over TCP 127.0.0.1 in release builds (a local proxy may forward it). Now: serial only when the port VID / PID equal the FC's AUTOPILOT_VERSION ids; localhost only in a debug build or with Developer tools on | 10 #27 | fixed |
 | Signing key written in clear to the .tlog (logSentBytes logs every sent frame, SETUP_SIGNING included). Paths: logSentBytes (fixed, `MAVLinkSigning::withoutSetupSigning`, tst_signing); the only other `bytesSent` consumer is none (LinkManager connects logSentBytes only); received side: no drone sends SETUP_SIGNING; MAVLink forwarding forwards received packets only | 10 #27 | fixed |
