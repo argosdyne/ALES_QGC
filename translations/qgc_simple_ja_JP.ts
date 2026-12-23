@@ -2487,10 +2487,6 @@
         <translation>サポートに連絡</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp またはメール · 月–金 09:00–18:00 KST</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>法的情報とライセンス</translation>
     </message>
@@ -3329,6 +3325,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>バナー＋音声</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>アップデートを確認</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · ファームウェア %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>ペイロード</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>バージョンを報告するペイロードなし</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>%1 カメラ %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>%1 カメラ</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>ヘルプ</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>ユーザーマニュアル</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>ARGOSDYNE ウェブサイト</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>開く</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>メール · 月–金 09:00–18:00 KST</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>メール</translation>
     </message>
 </context>
 <context>

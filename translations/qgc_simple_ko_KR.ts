@@ -2487,10 +2487,6 @@
         <translation>지원 문의</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp 또는 이메일 · 월–금 09:00–18:00 (KST)</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>법적 고지 및 라이선스</translation>
     </message>
@@ -3329,6 +3325,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>배너 + 음성</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>업데이트 확인</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · 펌웨어 %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>페이로드</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>버전을 알려 주는 페이로드 없음</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>%1 카메라 %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>%1 카메라</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>도움말</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>사용자 매뉴얼</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>ARGOSDYNE 웹사이트</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>열기</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>이메일 · 월–금 09:00–18:00 (KST)</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>이메일</translation>
     </message>
 </context>
 <context>

@@ -1164,12 +1164,48 @@ Rectangle {
             spacing: SimpleTheme.px(16)
             SText { text: qsTr("About & support"); size: 40; bold: true }
             SText { text: qsTr("Versions and help from ARGOSDYNE."); size: 24; color: SimpleTheme.textSecondary }
-            SSettingRow { title: qsTr("alesQGC app"); sub: QGroundControl.qgcVersion }
+            // Figma S48 (bug #41552, user 2026-12-23): update check = the company downloads page; manual = the company
+            // home page; support = the company e-mail (no WhatsApp number yet: hidden); no drone serial (the FC sends
+            // only a board id); "Send flight log" later (needs Android sharing).
             SSettingRow {
-                title: qsTr("Drone")
-                sub: vs.present ? (vs.vehicle.vehicleTypeString + " · " + vs.fwText) : qsTr("Not connected")
+                objectName: "aboutApp"
+                title: qsTr("alesQGC app"); sub: QGroundControl.qgcVersion
+                SButton { designHeight: 72; textSize: 26; icon: "download"; text: qsTr("Check for updates")
+                          onClicked: Qt.openUrlExternally("https://www.argosdyne.com/ko/downloads") }
             }
-            SSettingRow { title: qsTr("Contact support"); sub: qsTr("WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST") }
+            SSettingRow {
+                objectName: "aboutDrone"
+                title: qsTr("Drone")
+                // company firmware: product name from the banner (AQUILA-3F) and its version (Z01.08.00)
+                sub: !vs.present ? qsTr("Not connected")
+                   : vs.productName !== "" ? qsTr("%1 · firmware %2").arg(vs.productName).arg(vs.fwText)
+                   : vs.vehicle.vehicleTypeString + " · " + vs.fwText
+            }
+            SSettingRow {
+                objectName: "aboutPayload"
+                // MAVLink cameras report their model and firmware (CAMERA_INFORMATION); other payloads report no version
+                readonly property var _mgr: vs.present ? vs.vehicle.cameraManager : null
+                readonly property var _cam: _mgr && _mgr.cameras.count > 0 ? _mgr.cameras.get(_mgr.currentCamera) : null
+                readonly property string _model: _cam ? String(_cam.modelName || "").trim() : ""
+                readonly property string _fw: _cam ? String(_cam.firmwareVersion || "").trim() : ""
+                title: qsTr("Payload")
+                sub: !vs.present ? qsTr("Not connected")
+                   : _model === "" ? qsTr("No payload reports its version")
+                   : _fw !== "" ? qsTr("%1 camera %2").arg(_model).arg(_fw) : qsTr("%1 camera").arg(_model)
+            }
+            SText { text: qsTr("HELP"); size: 24; medium: true; color: SimpleTheme.textTertiary }
+            SSettingRow {
+                objectName: "aboutManual"
+                title: qsTr("User manual"); sub: qsTr("On the ARGOSDYNE website")
+                SButton { designHeight: 72; textSize: 26; icon: "folder"; text: qsTr("Open")
+                          onClicked: Qt.openUrlExternally("https://www.argosdyne.com") }
+            }
+            SSettingRow {
+                objectName: "aboutSupport"
+                title: qsTr("Contact support"); sub: qsTr("E-mail · Mon–Fri 09:00–18:00 KST")
+                SButton { designHeight: 72; textSize: 26; text: qsTr("E-mail")
+                          onClicked: Qt.openUrlExternally("mailto:info@argosdyne.com") }
+            }
             // S48 last row → S65 (security, privacy, delete my data, security log, legal & licenses)
             SSettingRow {
                 title: qsTr("Security, privacy & legal"); sub: qsTr("Data on this tablet, delete my data, security log, open-source licenses")
