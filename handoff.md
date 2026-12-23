@@ -1202,8 +1202,10 @@ updates for these items (user).
   6bd37bc77 + 719559f1f bug #41557 C13: S39 drone row "Connected · camera <model> detected" (MAVLink camera only;
   SITL has none, so the tablet showed "Connected"). Wind row from Weatherbit /v2.0/current (user 2026-12-23: same
   API as argosALES, which uses the free plan; free = non-commercial only and the terms forbid mission-critical use:
-  told the user). custom/src/SimpleWeather (CustomQmlInterface singleton), key = own (Settings › Map & flight zones,
-  secure store weatherbit/key) or built in outside the public repo (custom/tools/wbkey/gen_wb_key.ps1). Place rounded
+  told the user). custom/src/SimpleWeather (CustomQmlInterface singleton). 25d3e8211 (user: no key screen, like Ales):
+  AQGC's own Weatherbit key (user gets one at weatherbit.io) built in by custom/tools/wbkey/gen_wb_key.ps1 from
+  AQGC_WB_KEY or %USERPROFILE%\aqgc-build\weatherbit.key (aqgc-build/build_android.ps1 runs it); never in the public
+  repo, CI builds have no key. argosALES itself uses Weatherbit via RapidAPI (company RapidAPI key). Place rounded
   to 0.01°, 30 min cache. Rule MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data = grey
   info row (new lvl -1). Tablet: no key and a dummy (refused) key checked; a real value not seen yet (needs a key).
 
