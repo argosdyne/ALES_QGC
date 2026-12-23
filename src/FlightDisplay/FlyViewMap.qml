@@ -689,6 +689,9 @@ FlightMap {
         // "do not enter" My zone showed in the classic orange, the legend colour of "Authorisation required")
         boundaryColor:          _simpleMap ? "#c9353d" : globals.geoFenceBoundaryColor
         _interiorColorExclusion: _simpleMap ? "#c9353d" : "orange"
+        // The FENCE_MARGIN band around it in the same red (the classic orange read as a second, orange zone)
+        marginColor:            _simpleMap ? Qt.rgba(0.79, 0.21, 0.24, 0.9) : Qt.rgba(1.0, 0.55, 0.0, 0.9)
+        bufferFillColor:        _simpleMap ? Qt.rgba(0.79, 0.21, 0.24, 0.15) : Qt.rgba(1.0, 0.45, 0.0, 0.25)
         fillTopFace:            globals.geoFenceFillTopFace
         fillSideFaces:          globals.geoFenceFillSideFaces
         showMinMaxAltitude:     globals.geoFenceShowMinMaxAltitude
