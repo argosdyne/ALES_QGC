@@ -80,7 +80,7 @@ Item {
                 width: parent.width; wrapMode: Text.WordWrap; size: 24; color: SimpleTheme.textSecondary
                 text: pc._minAlt
                       ? qsTr("The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight, at least %1 high.")
-                            .arg(pc._minAlt.valueString + " " + pc._minAlt.units)
+                            .arg(SimpleTheme.vText(Number(pc._minAlt.rawValue)))
                       : qsTr("The motors stop and the parachute opens. Use it when the drone cannot fly safely any more. It opens only in flight.")
             }
             SHoldButton {

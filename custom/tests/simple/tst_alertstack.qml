@@ -78,6 +78,38 @@ Item {
             verify(b.height <= SimpleTheme.px(72 + 52 + 14), "one row of controls at most")
         }
 
+        // §8-A 6: a warn row can be closed (to the messages panel); danger rows and rows with buttons cannot
+        function test_close_warn_row() {
+            var w = createTemporaryObject(bannerComp, col, { level: "warn", title: "Wind is strong", detail: "D" })
+            var x = findChild(w, "bannerClose")
+            verify(x.visible)
+            verify(findChild(w, "bannerChevron").x + findChild(w, "bannerChevron").width <= x.x, "chevron left of close")
+            mouseClick(x, x.width / 2, x.height / 2)
+            verify(w.expired, "closed: off the stack")
+            verify(!w.expanded, "the close tap does not open the detail")
+            w.show = false; w.show = true
+            verify(!w.expired, "condition back: shown again")
+            w.expired = true; w.level = "danger"
+            verify(!w.expired, "turned danger: shown again")
+            verify(!x.visible, "danger: no close")
+            var a = createTemporaryObject(bannerComp, col, { level: "warn", title: "Obstacle", actionText: "Go around" })
+            verify(!findChild(a, "bannerClose").visible, "row with a button: no close")
+        }
+
+        // code review high of PR #394: a closed row comes back when the alert is about something else (key), not when
+        // only its numbers change
+        function test_closed_row_back_on_new_key() {
+            var w = createTemporaryObject(bannerComp, col, { level: "warn", title: "No-entry zone 40 m ahead", key: "A" })
+            mouseClick(findChild(w, "bannerClose"), 5, 5)
+            verify(w.expired)
+            w.title = "No-entry zone 30 m ahead"
+            verify(w.expired, "same zone, new distance: stays closed")
+            w.key = "B"
+            verify(!w.expired, "another zone: shown again")
+            w.show = false; w.expired = true; w.key = "C"
+            verify(w.expired, "not shown: nothing to bring back")
+        }
+
         function test_info_expires() {
             var b = createTemporaryObject(bannerComp, col, { level: "info", title: "Going around", show: false })
             b.show = true

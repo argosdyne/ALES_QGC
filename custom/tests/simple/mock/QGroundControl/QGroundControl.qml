@@ -29,6 +29,7 @@ QtObject {
         property QtObject unitsSettings: QtObject {
             property QtObject verticalDistanceUnits:   QtObject { property var rawValue: 1 }
             property QtObject horizontalDistanceUnits: QtObject { property var rawValue: 1 }
+            property QtObject speedUnits:              QtObject { property var rawValue: 1 }   // 1 m/s, 2 mph
         }
         property QtObject remoteIDSettings: QtObject {
             property QtObject enable: QtObject { property var rawValue: false }

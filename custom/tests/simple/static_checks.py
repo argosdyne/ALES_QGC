@@ -272,6 +272,32 @@ def check_fonts(all_ts):
                     continue
                 (fail if tag == 'Normal' else warn)(
                     'width', '%s [%s, %s text] %r = %.0f px > %.0f px (+%.0f%%)' % (area, lang, tag, txt, w, avail, ratio))
+    # Task 44648 (Figma v1.2 §8-A 7, §4): a fly-screen alert title is one line in a row of at most 760 px. The title
+    # starts at 68 px (icon) and leaves 16 px at the end; a row with a detail has the chevron (34 px), a warn row the
+    # close button (64 px). The title elides, so a longer one is a warning (Normal text only; Large text elides more).
+    titles = set()
+    raw = open(os.path.join(SIMPLE, 'SimpleFlyOverlay.qml'), encoding='utf-8').read()
+    for m in re.finditer(r'(?<![\w.])SBanner\s*\{', raw):
+        depth, i = 0, m.end() - 1
+        while i < len(raw):
+            depth += {'{': 1, '}': -1}.get(raw[i], 0)
+            if depth == 0:
+                break
+            i += 1
+        block = raw[m.start():i + 1]
+        tm = re.search(r'\n\s*title:(.*?)(?=\n\s*[A-Za-z_.]+\s*:|\n\s*\})', block, flags=re.S)
+        if tm:
+            titles.update(re.findall(r'qsTr\("((?:[^"\\]|\\.)*)"\)', tm.group(1)))
+    avail = 760 - 68 - 16 - 34 - 64
+    for lang, ts in [('en', {})] + sorted(all_ts.items()):
+        for src in sorted(titles):
+            txt = re.sub(r'%\d', '99', ts.get('SimpleFlyOverlay', {}).get(src, src) or src)
+            w = width(txt, 26, 'Bold', lang)
+            if w is not None and w > avail:
+                warn('width', 'Alert title [%s] %r = %.0f px > %d px (elided)' % (lang, txt, w, avail))
+    if not titles:
+        fail('width', 'no SBanner titles found in SimpleFlyOverlay.qml (alert title check)')
+
     # general: much wider than English for short labels (likely buttons / chips). Korean: one warning per label;
     # the other languages: a count per language (run with --widths to list them).
     for lang, ts in sorted(all_ts.items()):

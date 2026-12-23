@@ -1,6 +1,7 @@
 // S122 fly from a waypoint sheet and S19 mission progress card
 import QtQuick 2.12
 import QtTest 1.12
+import QtPositioning 5.12
 import QGroundControl 1.0
 import "../../res/Simple"
 
@@ -35,7 +36,23 @@ Item {
         property string currentPlanFile: "C:/missions/Field A.plan"
         property QtObject missionController: mc
     }
-    QtObject { id: vsd; property bool missionActive: true }
+    QtObject { id: nav; property real rawValue: NaN }
+    QtObject { id: vehD; property QtObject distanceToNextWP: nav }
+    QtObject { id: vsd; property bool missionActive: true; property var vehicle: vehD }
+    // a simple map: WP A (seq 2) → WP B (seq 3), 100 m apart, for the leg share
+    QtObject {
+        id: legVis
+        property var list: [
+            { sequenceNumber: 0, isSimpleItem: true, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: QtPositioning.coordinate(37.0, 127.0) },
+            { sequenceNumber: 1, isSimpleItem: true, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: QtPositioning.coordinate(37.0, 127.0) },
+            { sequenceNumber: 2, isSimpleItem: true, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: QtPositioning.coordinate(37.0, 127.0) },
+            { sequenceNumber: 3, isSimpleItem: true, specifiesCoordinate: true, isStandaloneCoordinate: false, coordinate: QtPositioning.coordinate(37.0, 127.0).atDistanceAndAzimuth(100, 90) },
+            { sequenceNumber: 4, isSimpleItem: true, specifiesCoordinate: false, isStandaloneCoordinate: false }]
+        readonly property int count: list.length
+        function get(i) { return list[i] }
+    }
+    QtObject { id: legMc; property var visualItems: legVis; property int currentMissionIndex: 3; property int missionItemCount: 5; property real missionTime: 400 }
+    QtObject { id: legPlan; property string currentPlanFile: ""; property QtObject missionController: legMc }
 
 TestCase {
     id: tc
@@ -103,6 +120,25 @@ TestCase {
         vsd.missionActive = false
         verify(!c.visible)
         vsd.missionActive = true
+    }
+
+    // user 2026-12-22: the % follows the drone along the leg, not only at each waypoint
+    function test_card_progress_along_the_leg() {
+        var c = createTemporaryObject(cardComp, root, { vs: vsd, plan: legPlan })
+        compare(c.total, 4)
+        nav.rawValue = NaN
+        compare(Math.round(c.fraction * 100), 50, "no distance reported: items done only (2 of 4)")
+        nav.rawValue = 100
+        compare(Math.round(c.fraction * 100), 50, "at the start of the 100 m leg")
+        nav.rawValue = 40
+        compare(Math.round(c.legShare * 100), 60)
+        compare(Math.round(c.fraction * 100), 65, "(2 + 0.6) / 4")
+        nav.rawValue = 0
+        compare(Math.round(c.fraction * 100), 75)
+        legMc.currentMissionIndex = 4                // a command without a position: share 0
+        compare(c.legShare, 0)
+        legMc.currentMissionIndex = 3
+        nav.rawValue = NaN
     }
 
     Component { id: sigSpy; SignalSpy { } }

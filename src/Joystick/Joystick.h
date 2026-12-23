@@ -380,6 +380,8 @@ private:
     QVariantMap     _blockedFlightModes;
     QHash<QString, QElapsedTimer> _lastModeRefusal;   ///< per mode; under _blockedModesMutex (two threads)
     void            _emitFlightModeRefused(const QString& mode, const QString& reason);
+    int _gimbalPitchHeld = 0;   ///< hold-to-move gimbal direction per axis (JoystickHelpers::gimbalHeldAfter)
+    int _gimbalYawHeld   = 0;
     static constexpr int   _axisVirtualButtonStartAxis = 0;   ///< All axes can be mapped as virtual buttons (dials included)
     static constexpr float _axisVirtualButtonOnThreshold = 0.65f;
     static constexpr float _axisVirtualButtonOffThreshold = 0.45f;   ///< Hysteresis to avoid chatter

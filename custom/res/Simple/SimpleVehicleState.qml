@@ -436,7 +436,7 @@ QtObject {
     // another active drone: nothing of the previous one is kept (latch, hold times, app alert tier; bug #28594)
     onVehicleChanged: {
         _returnLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
-        fwVersion = ""
+        fwVersion = ""; fwModel = ""
         _clearCause()
         _updateReturnLatch()
         // the new drone may already be returning: the hold then does not change and on_HoldCausesChanged does not
@@ -568,9 +568,16 @@ QtObject {
     property string fwVersion: ""
     readonly property int _fcComp: present && vehicle.defaultComponentId ? vehicle.defaultComponentId : 1
     function _scanFwText(t) {
-        var m = /(?:^|[\s>])[A-Za-z0-9-]{2,12} (Z\d{2}\.\d{2}\.\d{2}[A-Za-z0-9]*) \([0-9a-fA-F]{6,}\)/.exec(t || "")
-        if (m) fwVersion = m[1]
+        var m = /(?:^|[\s>])([A-Za-z0-9+-]{2,12}) (Z\d{2}\.\d{2}\.\d{2}[A-Za-z0-9]*) \([0-9a-fA-F]{6,}\)/.exec(t || "")
+        if (m) { fwModel = m[1]; fwVersion = m[2] }
     }
+    // Drone model code from the same banner ("AQ3F", "AQ2"); "" = not seen. The top bar shows the product name for it.
+    property string fwModel: ""
+    // known company codes → product names (catalogue names); an unknown code is shown as it is
+    // "AQ": firmware built without an AQUILA board (SITL, other boards: AQUILA_FIRMWARE_PREFIX default, 2026-12-23)
+    readonly property var _productNames: ({ "AQ": "AQUILA", "AQ2": "AQUILA-2", "AQ2P": "AQUILA-2+", "AQ2+": "AQUILA-2+",
+                                            "AQ3F": "AQUILA-3F", "AQ3FP": "AQUILA-3F+", "AQ3F+": "AQUILA-3F+" })
+    readonly property string productName: fwModel === "" ? "" : (_productNames[fwModel.toUpperCase()] || fwModel)
     // ArduPilot version for screens without the company version: "ArduPilot 4.5.1"
     readonly property string fwText: !present ? "" : fwVersion !== "" ? fwVersion
         : vehicle.firmwareTypeString + " " + vehicle.firmwareMajorVersion + "." + vehicle.firmwareMinorVersion + "." + vehicle.firmwarePatchVersion

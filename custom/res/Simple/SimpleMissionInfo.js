@@ -400,6 +400,22 @@ function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
     return ""
 }
 
+// User report 2026-12-22: a plan sent without polygon / circle fence items left the polygon fence on (FENCE_TYPE bit 4,
+// value 4; company reference FENCE_TYPE 7) with nothing in it, and the drone refused to start the mission. After the
+// drone accepted such a fence (no areas, the “do not enter” My zones included), the polygon bit is cleared; the
+// circle (FENCE_RADIUS) and altitude fences and FENCE_ENABLE stay as they are (user decision 2026-12-23, option a).
+// Returns the new FENCE_TYPE, or -1 for no change (areas sent, the fence part refused or skipped, bit already off).
+// FENCE_TYPE to write after the drone accepted a plan's fence, or -1 = leave it. No areas: the polygon bit (4) is
+// cleared (user report 2026-12-22). Areas while the fence is (or can be turned) on: the bit is set again, or a plan
+// sent after an empty one would load areas the drone does not enforce (code review high of PR #394; the same rule
+// as the S32 My zones upload).
+function fenceTypeAfterSend(fenceType, areaCount, fenceFailed, fenceOn) {
+    var t = Number(fenceType)
+    if (fenceFailed || !isFinite(t) || !(areaCount >= 0)) return -1
+    if (areaCount === 0) return (t & 4) !== 0 ? (t & ~4) : -1
+    return fenceOn === true && (t & 4) === 0 ? (t | 4) : -1
+}
+
 // Round 10 item 48: the first leg of `path` (coordinates, flown in order) that breaks the plan's own fence, or null.
 // Exclusion areas: the leg must stay out of each. Inclusion areas: the leg must be inside EVERY one (ArduPilot,
 // AC_PolyFence: the company firmware ignores the MAVLink inclusion group, param2; review of item 48). An area with a height band

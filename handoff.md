@@ -1147,3 +1147,43 @@ handoff.md와 CLAUDE.md를 읽고 3장 0-0 "현재 상태"를 확인해 줘.
   manager's copy after a failed send (class 27 row 1d). Rows 8, 9, 1d are code-only checks.
   Seventh run (2026-12-13 evening): 0 findings = Pass. Commits after 7f5a291b6 are local, not pushed.
   Next: push on approval, then A6 (items 40, 41); A5 item 36 was already done and pushed (c186c955e).
+
+## 2026-12-22 evening: user check list (5 items), branch `fix/ui-bugs-2026-12-k` (stopped here)
+
+From 8fd7c8eb9 (`feature/simple-ui-v1.2` after the PR #391 merge). Local only, not pushed. No Tuleap / Notion
+updates for these items (user).
+- 1 Drone name (d20c93979): top bar from the company FC banner "<code> Z01.xx.xx (hash)" (AQ2 -> AQUILA-2,
+  AQ3F -> AQUILA-3F, unknown code as is, other banner formats -> "AQUILA"). User: keep the Z format only.
+- 3 Mission strip % (88f1c274c): moves along the leg (distanceToNextWP against the leg length). Unit tests only;
+  device check (fly a mission on SITL) still to do.
+- 2 Units (bcb9819b4, 0c7c0e6d0): fly-screen values follow m <-> ft / m/s <-> mph at once (`SimpleTheme.live`).
+  Fact has no rawUnits in QML: the kind comes from the cooked unit. Tablet check passed (3 ft -> 1 m, mph -> m/s).
+  Plan / settings screens still need a restart (the Settings hint says so).
+- Tests 570/570, static checks 0 failures.
+- 2026-12-23: item 3 checked on the tablet (SITL mission: 52 % -> 86 % on the way to WP 2/2).
+- 4 Empty fence (3cb1e8b3f, user option a): after the drone accepts a plan with no fence areas (My zones included),
+  S39 clears FENCE_TYPE bit 4 (7 -> 3); circle / altitude fence and FENCE_ENABLE stay. Tablet: FENCE_TYPE 4 -> 0,
+  FENCE_ENABLE still on. Note: the company SITL started the mission with FENCE_TYPE 4 and no polygon (no refusal
+  seen there); the refusal was on the real drone.
+- 5 Gimbal direction change (37af87eff, Core, both modes): one held direction per axis in Joystick; a release stops
+  the axis only while its direction is held (JoystickHelpers::gimbalHeldAfter, tst_joystick). Not checked on an
+  EasyGripper + R3 (none here).
+- Tests now run without windows: QT_QPA_PLATFORM=offscreen + QT_QPA_FONTDIR=C:/Windows/Fonts (572/572).
+- Question from the user: the fly map draws a fence that was not uploaded. The fly map draws the drone's own copy
+  (fly-view PlanMasterController); waiting for the user's screenshot.
+- 2026-12-23 UI follow-ups (user: "추천 순서대로"):
+  - 14696d39f: SITL / other builds report the code "AQ" -> top bar "AQUILA" (tablet checked).
+  - ae23b8d3c: the drone's fence (polygons, My zones) is red #c9353d on the Simple fly map, as the S32 zones
+    (classic colours unchanged). 1d4db9451: its FENCE_MARGIN band (was classic orange) in the same red.
+    Tablet checked with an uploaded My zone (then deleted and 0 zones sent again).
+  - 6cc88f59c: warn rows of the alert stack get a close button (x), the alert then lives in the messages panel
+    (tst_alertstack test_close_warn_row). Red / controllable rows have none.
+    Tablet checked (SITL: Go here next to a My zone -> "12 m ahead" warn row, x closes it, it stays in Messages;
+    the scale bar sits under the row and moves back up).
+  - d60d36754: the map scale bar moves below the alert stack while alerts show.
+  - ed84c6ee0: static check of alert titles in the 760 px stack (578 px at 26 Bold): 35 warnings
+    (en 4, ja 10, vi 4, da 5, de 3, pt 9, ko 0); such titles elide. Shorter translations would fix them.
+  - Already fixed before: A4 #41520, A7 #41523, D8 #41570, B19 #41543; C3 #41547 Wont Fix (QA).
+  - Tests 573/573, static checks 0 failures.
+- Next: push and PR to `feature/simple-ui-v1.2` on request.
+

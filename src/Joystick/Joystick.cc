@@ -2175,15 +2175,22 @@ void Joystick::_executeButtonAction(const QString& action, bool buttonDown)
         if (buttonDown) emit thermalMode();
     } else if(action == _buttonActionThermalZoom) {
         if (buttonDown) emit thermalZoom();
-    } else if(action == _buttonActionGimbalUp) {
-        // Hold-to-move: press starts the slew, release (direction 0) stops it.
-        emit gimbalPitchStep(buttonDown ? 1 : 0);
-    } else if(action == _buttonActionGimbalDown) {
-        emit gimbalPitchStep(buttonDown ? -1 : 0);
-    } else if(action == _buttonActionGimbalLeft) {
-        emit gimbalYawStep(buttonDown ? -1 : 0);
-    } else if(action == _buttonActionGimbalRight) {
-        emit gimbalYawStep(buttonDown ? 1 : 0);
+    } else if(action == _buttonActionGimbalUp || action == _buttonActionGimbalDown) {
+        // Hold-to-move: press starts the slew, release (direction 0) stops it, but only the release of the direction
+        // that is held: up -> down without letting go kept stopping (JoystickHelpers::gimbalHeldAfter)
+        const int dir = action == _buttonActionGimbalUp ? 1 : -1;
+        const int held = JoystickHelpers::gimbalHeldAfter(_gimbalPitchHeld, dir, buttonDown);
+        if (buttonDown || held != _gimbalPitchHeld) {
+            _gimbalPitchHeld = held;
+            emit gimbalPitchStep(held);
+        }
+    } else if(action == _buttonActionGimbalLeft || action == _buttonActionGimbalRight) {
+        const int dir = action == _buttonActionGimbalRight ? 1 : -1;
+        const int held = JoystickHelpers::gimbalHeldAfter(_gimbalYawHeld, dir, buttonDown);
+        if (buttonDown || held != _gimbalYawHeld) {
+            _gimbalYawHeld = held;
+            emit gimbalYawStep(held);
+        }
     } else if(action == _buttonActionGimbalCenter) {
         if (buttonDown) emit centerGimbal();
     } else if(action == _buttonActionGimbalYawLock) {

@@ -116,7 +116,12 @@ TestCase {
         var c = createTemporaryObject(cardComp, root)
         verify(c.on)
         var t = _texts(c, []).join("|")
-        verify(t.indexOf("at least 10.0 m high") >= 0, t)
+        verify(t.indexOf("at least 10 m high") >= 0, t)
+        // the height follows the unit setting of now (user report 2026-12-22), not the Fact cooked at start
+        QGroundControl.settingsManager.unitsSettings.verticalDistanceUnits.rawValue = 0
+        t = _texts(c, []).join("|")
+        QGroundControl.settingsManager.unitsSettings.verticalDistanceUnits.rawValue = 1
+        verify(t.indexOf("at least 33 ft high") >= 0, t)
     }
     function test_card_without_min_height_parameter() {
         veh.parachuteAvailable = true; veh.parachuteEnabled = true
