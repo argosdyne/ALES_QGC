@@ -129,7 +129,7 @@ SPanel {
     readonly property var    _camMgr:  vs.connected && vs.vehicle ? vs.vehicle.cameraManager : null
     readonly property var    _cam:     _camMgr && _camMgr.cameras.count > 0 ? _camMgr.cameras.get(_camMgr.currentCamera) : null
     readonly property string _camName: _cam ? String(_cam.modelName || "").trim() : ""
-    // Figma S39 wind (bug #41557): Weatherbit wind now at the start of the route (else home), asked each time S39 opens
+    // Figma S39 wind (bug #41557): MET Norway forecast at the start of the route (else home), asked each time S39 opens
     readonly property var    _windAt: route && route.length > 0 ? route[0]
                                     : survey && survey.visualTransectPoints && survey.visualTransectPoints.length > 0 ? survey.visualTransectPoints[0]
                                     : _home
@@ -328,16 +328,17 @@ SPanel {
                           : vs.connected && geoState === "drone" ? qsTr("The drone's fence and rally points stay as they are")
                           : qsTr("%1 fence areas and %2 rally points go to the drone with the mission").arg(_planGeo.areas).arg(_planGeo.rally) },
         { lvl: _wind.lvl, t: qsTr("Wind"),
-          d: _wind.k === "nokey" ? qsTr("Not checked: this app has no weather key — check the wind yourself")
-           : _wind.k === "loading" ? qsTr("Getting the wind for the mission area…")
-           : _wind.k === "refused" ? qsTr("Not checked: the weather key was refused — check the wind yourself")
-           : _wind.k === "limit" ? qsTr("Not checked: today's weather requests are used up — check the wind yourself")
+          d: _wind.k === "loading" ? qsTr("Getting the wind forecast for the mission area…")
+           : _wind.k === "refused" ? qsTr("Not checked: the weather service refused the request — check the wind yourself")
+           : _wind.k === "limit" ? qsTr("Not checked: the weather service is busy — check the wind yourself")
            : _wind.k === "error" ? qsTr("Not checked: no weather data (no internet?) — check the wind yourself")
-           : _wind.k === "strong" ? qsTr("Strong wind now: gusts %1 — the drone may drift and return slowly").arg(_windSpeedText(_wind.m))
-           : _wind.k === "blur" ? qsTr("Gusts %1 now — photos may blur").arg(_windSpeedText(_wind.m))
-           : _wind.k === "gusty" ? qsTr("Gusts %1 now — fly with care").arg(_windSpeedText(_wind.m))
-           : isFinite(SimpleWeather.windGust) ? qsTr("%1 now, gusts %2 (Weatherbit)").arg(_windSpeedText(SimpleWeather.windSpeed)).arg(_windSpeedText(SimpleWeather.windGust))
-           : qsTr("%1 now (Weatherbit)").arg(_windSpeedText(SimpleWeather.windSpeed)) },
+           : _wind.k === "strong" ? (_wind.g ? qsTr("Strong wind forecast: gusts %1 — the drone may drift and return slowly")
+                                             : qsTr("Strong wind forecast: %1 — the drone may drift and return slowly")).arg(_windSpeedText(_wind.m))
+           : _wind.k === "blur" ? (_wind.g ? qsTr("Gusts %1 forecast — photos may blur") : qsTr("Wind %1 forecast — photos may blur")).arg(_windSpeedText(_wind.m))
+           : _wind.k === "gusty" ? (_wind.g ? qsTr("Gusts %1 forecast — fly with care") : qsTr("Wind %1 forecast — fly with care")).arg(_windSpeedText(_wind.m))
+           // MET Norway data is CC BY 4.0: the source is named on the row
+           : isFinite(SimpleWeather.windGust) ? qsTr("Next 2 h: %1, gusts %2 (MET Norway)").arg(_windSpeedText(SimpleWeather.windSpeed)).arg(_windSpeedText(SimpleWeather.windGust))
+           : qsTr("Next 2 h: %1 (MET Norway)").arg(_windSpeedText(SimpleWeather.windSpeed)) },
         { lvl: vs.connected && _planRead && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
           d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
            : !_planRead ? qsTr("Reading the drone's mission and fence… Send when it is done.")

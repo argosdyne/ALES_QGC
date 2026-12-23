@@ -1762,44 +1762,52 @@
         <translation>바람</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>확인 안 됨: 이 앱에 날씨 키가 없음 — 바람을 직접 확인하세요</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>미션 지역의 바람을 가져오는 중…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>확인 안 됨: 날씨 키가 거부됨 — 바람을 직접 확인하세요</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>확인 안 됨: 오늘 날씨 요청 횟수를 다 씀 — 바람을 직접 확인하세요</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>확인 안 됨: 날씨 데이터 없음(인터넷 연결?) — 바람을 직접 확인하세요</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>현재 강풍: 돌풍 %1 — 드론이 밀리고 귀환이 느려질 수 있음</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>미션 지역의 바람 예보를 가져오는 중…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>현재 돌풍 %1 — 사진이 흐려질 수 있음</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 서비스가 요청을 거부함 — 바람을 직접 확인하세요</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>현재 돌풍 %1 — 비행에 주의하세요</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 서비스가 바쁨 — 바람을 직접 확인하세요</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>현재 %1, 돌풍 %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>강풍 예보: 돌풍 %1 — 드론이 밀리고 귀환이 느려질 수 있음</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>현재 %1 (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>강풍 예보: %1 — 드론이 밀리고 귀환이 느려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>돌풍 %1 예보 — 사진이 흐려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>바람 %1 예보 — 사진이 흐려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>돌풍 %1 예보 — 비행에 주의하세요</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>바람 %1 예보 — 비행에 주의하세요</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>앞으로 2시간: %1, 돌풍 %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>앞으로 2시간: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>

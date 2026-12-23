@@ -1,12 +1,11 @@
 /****************************************************************************
  * AQGC Simple UI — wind for the S39 check before sending (Figma S39, bug #41557).
  *
- * Source: Weatherbit current weather (/v2.0/current), the same API argosALES uses (user decision 2026-12-23).
- * AQGC's own Weatherbit key, built in like argosALES (user 2026-12-23: no key screen). It is not in the public
- * repository: custom/tools/wbkey/gen_wb_key.ps1 writes aqgc_wb_key.h into the build directory before qmake.
- * A build without it (e.g. GitHub CI) makes no request and S39 says the wind is not checked.
- * The position is sent rounded to 0.01° (about 1 km); answers are kept 30 min per rounded place (the Weatherbit
- * free plan allows 50 calls a day). The key and the request URL are never logged.
+ * Source: MET Norway Locationforecast 2.0 (user 2026-12-23: free, commercial use allowed, no key; data CC BY 4.0,
+ * so the row names "MET Norway"). The forecast for the next 2 hours at the start of the route: the strongest wind and
+ * gust. Gusts are not given everywhere (not in Korea): then only the wind speed is known.
+ * The position is sent rounded to 0.01° (about 1 km); answers are kept 30 min per rounded place (the terms ask
+ * clients not to ask again before the data changes). The request carries no personal data.
  ****************************************************************************/
 #pragma once
 
@@ -24,11 +23,10 @@ class SimpleWeather : public QObject
 public:
     explicit SimpleWeather(QObject* parent = nullptr);
 
-    /// this build has a key: requests are made
-    Q_PROPERTY(bool    hasKey     READ hasKey     CONSTANT)
-    /// "" not asked yet · loading · ok · nokey · refused (key not accepted) · limit (daily calls used up) · error
+    /// "" not asked yet · loading · ok · refused (the service refused this app) · limit (too many requests) · error
     Q_PROPERTY(QString status     READ status     NOTIFY changed)
-    /// wind at 10 m above the ground, m/s (NaN when not known); gust may be NaN while the speed is known
+    /// strongest forecast wind at 10 m above the ground in the next 2 hours, m/s (NaN when not known); gust may be NaN
+    /// while the speed is known
     Q_PROPERTY(double  windSpeed  READ windSpeed  NOTIFY changed)
     Q_PROPERTY(double  windGust   READ windGust   NOTIFY changed)
     /// direction the wind comes from, degrees (NaN when not known)
@@ -36,7 +34,6 @@ public:
     /// when the shown values were fetched (ms since epoch, 0 = none)
     Q_PROPERTY(qint64  fetchedAt  READ fetchedAt  NOTIFY changed)
 
-    bool    hasKey     () const { return !_key().isEmpty(); }
     QString status     () const { return _status; }
     double  windSpeed  () const { return _speed; }
     double  windGust   () const { return _gust; }
@@ -52,7 +49,6 @@ signals:
 private:
     struct Entry { double speed; double gust; double dir; qint64 at; };
 
-    QString _key        () const;
     void    _set        (const QString& status, double speed, double gust, double dir, qint64 at);
     void    _finished   (QNetworkReply* reply, const QString& place);
 

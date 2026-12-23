@@ -1762,44 +1762,52 @@
         <translation>風</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>未檢查：此 App 沒有天氣金鑰 — 請自行確認風況</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>正在取得任務區域的風況…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>未檢查：天氣金鑰遭拒 — 請自行確認風況</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>未檢查：今日天氣查詢次數已用完 — 請自行確認風況</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>未檢查：沒有天氣資料(未連上網路?) — 請自行確認風況</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>目前強風：陣風 %1 — 無人機可能被吹偏且返航變慢</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>正在取得任務區域的風況預報…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>目前陣風 %1 — 照片可能模糊</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>未檢查：天氣服務拒絕了請求 — 請自行確認風況</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>目前陣風 %1 — 請小心飛行</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>未檢查：天氣服務忙碌中 — 請自行確認風況</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>目前 %1，陣風 %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>強風預報：陣風 %1 — 無人機可能被吹偏且返航變慢</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>目前 %1 (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>強風預報：%1 — 無人機可能被吹偏且返航變慢</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>預報陣風 %1 — 照片可能模糊</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>預報風速 %1 — 照片可能模糊</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>預報陣風 %1 — 請小心飛行</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>預報風速 %1 — 請小心飛行</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>未來 2 小時：%1，陣風 %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>未來 2 小時：%1 (MET Norway)</translation>
     </message>
 </context>
 <context>

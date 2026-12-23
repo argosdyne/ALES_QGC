@@ -1763,44 +1763,52 @@
         <translation>Vento</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>Não verificado: este app não tem chave de clima — verifique o vento você mesmo</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>Obtendo o vento da área da missão…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>Não verificado: a chave de clima foi recusada — verifique o vento você mesmo</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>Não verificado: as consultas de clima de hoje acabaram — verifique o vento você mesmo</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>Não verificado: sem dados de clima (sem internet?) — verifique o vento você mesmo</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>Vento forte agora: rajadas de %1 — o drone pode derivar e retornar devagar</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>Obtendo a previsão de vento da área da missão…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>Rajadas de %1 agora — as fotos podem ficar borradas</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>Não verificado: o serviço de clima recusou a solicitação — verifique o vento você mesmo</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>Rajadas de %1 agora — voe com cuidado</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>Não verificado: o serviço de clima está ocupado — verifique o vento você mesmo</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>%1 agora, rajadas de %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Previsão de vento forte: rajadas de %1 — o drone pode derivar e retornar devagar</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>%1 agora (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>Previsão de vento forte: %1 — o drone pode derivar e retornar devagar</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>Previsão de rajadas de %1 — as fotos podem ficar borradas</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>Previsão de vento de %1 — as fotos podem ficar borradas</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>Previsão de rajadas de %1 — voe com cuidado</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>Previsão de vento de %1 — voe com cuidado</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>Próximas 2 h: %1, rajadas de %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>Próximas 2 h: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>

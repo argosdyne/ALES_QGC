@@ -1763,44 +1763,52 @@
         <translation>Wind</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>Nicht geprüft: diese App hat keinen Wetter-Schlüssel — Wind selbst prüfen</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>Wind für das Einsatzgebiet wird abgerufen…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>Nicht geprüft: Wetter-Schlüssel abgelehnt — Wind selbst prüfen</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>Nicht geprüft: Wetter-Abfragen für heute aufgebraucht — Wind selbst prüfen</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>Nicht geprüft: keine Wetterdaten (kein Internet?) — Wind selbst prüfen</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>Starker Wind: Böen %1 — die Drohne kann abdriften und langsam zurückkehren</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>Windvorhersage für das Einsatzgebiet wird abgerufen…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>Böen %1 — Fotos können verwackeln</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>Nicht geprüft: der Wetterdienst hat die Anfrage abgelehnt — Wind selbst prüfen</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>Böen %1 — vorsichtig fliegen</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>Nicht geprüft: der Wetterdienst ist ausgelastet — Wind selbst prüfen</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>%1, Böen %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Starkwind vorhergesagt: Böen %1 — die Drohne kann abdriften und langsam zurückkehren</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>%1 (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>Starkwind vorhergesagt: %1 — die Drohne kann abdriften und langsam zurückkehren</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>Böen %1 vorhergesagt — Fotos können verwackeln</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>Wind %1 vorhergesagt — Fotos können verwackeln</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>Böen %1 vorhergesagt — vorsichtig fliegen</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>Wind %1 vorhergesagt — vorsichtig fliegen</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>Nächste 2 h: %1, Böen %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>Nächste 2 h: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>

@@ -1762,44 +1762,52 @@
         <translation>Gió</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>Chưa kiểm tra: ứng dụng này không có khóa thời tiết — hãy tự kiểm tra gió</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>Đang lấy thông tin gió cho khu vực nhiệm vụ…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>Chưa kiểm tra: khóa thời tiết bị từ chối — hãy tự kiểm tra gió</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>Chưa kiểm tra: đã hết lượt yêu cầu thời tiết hôm nay — hãy tự kiểm tra gió</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>Chưa kiểm tra: không có dữ liệu thời tiết (không có internet?) — hãy tự kiểm tra gió</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>Gió mạnh: gió giật %1 — drone có thể bị trôi và quay về chậm</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>Đang lấy dự báo gió cho khu vực nhiệm vụ…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>Gió giật %1 — ảnh có thể bị mờ</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>Chưa kiểm tra: dịch vụ thời tiết từ chối yêu cầu — hãy tự kiểm tra gió</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>Gió giật %1 — hãy bay cẩn thận</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>Chưa kiểm tra: dịch vụ thời tiết đang bận — hãy tự kiểm tra gió</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>%1, gió giật %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Dự báo gió mạnh: gió giật %1 — drone có thể bị trôi và quay về chậm</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>%1 (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>Dự báo gió mạnh: %1 — drone có thể bị trôi và quay về chậm</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>Dự báo gió giật %1 — ảnh có thể bị mờ</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>Dự báo gió %1 — ảnh có thể bị mờ</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>Dự báo gió giật %1 — hãy bay cẩn thận</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>Dự báo gió %1 — hãy bay cẩn thận</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>2 giờ tới: %1, gió giật %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>2 giờ tới: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>

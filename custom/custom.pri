@@ -11,16 +11,6 @@ exists($$OUT_PWD/aqgc_aa_key.h) {
     message("Altitude Angel key: not built in (the user enters one in Settings)")
 }
 
-#-- Weatherbit API key (S39 wind, bug #41557, 2026-12-23): not in the repository, like the Altitude Angel key.
-#   custom/tools/wbkey/gen_wb_key.ps1 writes aqgc_wb_key.h into the build directory (no key screen in the app).
-exists($$OUT_PWD/aqgc_wb_key.h) {
-    message("Weatherbit key: built in")
-    DEFINES     += AQGC_HAS_WB_KEY
-    INCLUDEPATH += $$OUT_PWD
-} else {
-    message("Weatherbit key: not built in (S39 shows the wind as not checked)")
-}
-
 #-- Version control
 #   Major and minor versions are defined here (manually)
 

@@ -1762,44 +1762,52 @@
         <translation>風</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>未確認: このアプリには天気キーがありません — 風を自分で確認してください</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>ミッション区域の風を取得中…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>未確認: 天気キーが拒否されました — 風を自分で確認してください</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>未確認: 本日の天気リクエスト上限に達しました — 風を自分で確認してください</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>未確認: 天気データなし(インターネット未接続?) — 風を自分で確認してください</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>現在強風: 突風 %1 — ドローンが流され、帰還が遅くなる可能性があります</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>ミッション区域の風の予報を取得中…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>現在 突風 %1 — 写真がぶれる可能性があります</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>未確認: 天気サービスがリクエストを拒否しました — 風を自分で確認してください</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>現在 突風 %1 — 注意して飛行してください</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>未確認: 天気サービスが混雑しています — 風を自分で確認してください</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>現在 %1、突風 %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>強風予報: 突風 %1 — ドローンが流され、帰還が遅くなる可能性があります</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>現在 %1 (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>強風予報: %1 — ドローンが流され、帰還が遅くなる可能性があります</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>突風 %1 の予報 — 写真がぶれる可能性があります</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>風 %1 の予報 — 写真がぶれる可能性があります</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>突風 %1 の予報 — 注意して飛行してください</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>風 %1 の予報 — 注意して飛行してください</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>今後 2 時間: %1、突風 %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>今後 2 時間: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>

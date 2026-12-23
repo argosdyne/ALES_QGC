@@ -1763,44 +1763,52 @@
         <translation>Vind</translation>
     </message>
     <message>
-        <source>Not checked: this app has no weather key — check the wind yourself</source>
-        <translation>Ikke tjekket: denne app har ingen vejrnøgle — tjek selv vinden</translation>
-    </message>
-    <message>
-        <source>Getting the wind for the mission area…</source>
-        <translation>Henter vinden for missionsområdet…</translation>
-    </message>
-    <message>
-        <source>Not checked: the weather key was refused — check the wind yourself</source>
-        <translation>Ikke tjekket: vejrnøglen blev afvist — tjek selv vinden</translation>
-    </message>
-    <message>
-        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
-        <translation>Ikke tjekket: dagens vejropslag er brugt op — tjek selv vinden</translation>
-    </message>
-    <message>
         <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
         <translation>Ikke tjekket: ingen vejrdata (intet internet?) — tjek selv vinden</translation>
     </message>
     <message>
-        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
-        <translation>Kraftig vind: vindstød %1 — dronen kan drive og vende langsomt hjem</translation>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>Henter vindprognosen for missionsområdet…</translation>
     </message>
     <message>
-        <source>Gusts %1 now — photos may blur</source>
-        <translation>Vindstød %1 — billeder kan blive slørede</translation>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>Ikke tjekket: vejrtjenesten afviste forespørgslen — tjek selv vinden</translation>
     </message>
     <message>
-        <source>Gusts %1 now — fly with care</source>
-        <translation>Vindstød %1 — flyv forsigtigt</translation>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>Ikke tjekket: vejrtjenesten er optaget — tjek selv vinden</translation>
     </message>
     <message>
-        <source>%1 now, gusts %2 (Weatherbit)</source>
-        <translation>%1, vindstød %2 (Weatherbit)</translation>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Kraftig vind i prognosen: vindstød %1 — dronen kan drive og vende langsomt hjem</translation>
     </message>
     <message>
-        <source>%1 now (Weatherbit)</source>
-        <translation>%1 (Weatherbit)</translation>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>Kraftig vind i prognosen: %1 — dronen kan drive og vende langsomt hjem</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>Vindstød %1 i prognosen — billeder kan blive slørede</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>Vind %1 i prognosen — billeder kan blive slørede</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>Vindstød %1 i prognosen — flyv forsigtigt</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>Vind %1 i prognosen — flyv forsigtigt</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>Næste 2 t: %1, vindstød %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>Næste 2 t: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>
