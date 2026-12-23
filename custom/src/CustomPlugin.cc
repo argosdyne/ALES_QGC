@@ -396,6 +396,13 @@ bool CustomPlugin::adjustSettingMetaData(const QString& settingsGroup, FactMetaD
             metaData.setRawDefaultValue(0);
             return parentResult;
         }
+        // Figma S108 (bug #41518): every flight keeps a telemetry log, also on Android (the QGC core turns it off on
+        // mobile for storage; the Simple UI warns at low storage and pauses the log when it is almost full).
+        // A saved choice is kept. Both modes.
+        if (metaData.name() == AppSettings::telemetrySaveName) {
+            metaData.setRawDefaultValue(true);
+            return parentResult;
+        }
         // This tells QGC than when you are creating Plans while not connected to a vehicle
         // the specific firmware/vehicle the plan is for.
         if (metaData.name() == AppSettings::offlineEditingFirmwareClassName) {
