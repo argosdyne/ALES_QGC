@@ -1213,7 +1213,14 @@ updates for these items (user).
   drone row = product · firmware (no serial: the FC has no company serial); new Payload row (MAVLink camera model
   and version); Help › User manual [Open] = www.argosdyne.com; Contact support [E-mail] = mailto company e-mail;
   WhatsApp hidden (no number). Deferred: Send flight log (no Android share code yet). Tablet checked; In QA, 완료.
-  Left: D9 #41571, D7.
+  Left: D7.
+  bug #41571 D9: d47c9d4ec (Core) + 952c2043d + f3d479e9f. Android 6+ SecureStore = AES-256-GCM key in the Android
+  Keystore (android/src/.../SecureKeystore.java via JNI), blob "AKS1"+iv+ct; plain values of older builds are
+  encrypted at start (SecureStore::protectStored in CustomPlugin), signing keys "none" re-saved as "aks". A keystore
+  failure keeps the value plain. Downgrading to an older build cannot read the encrypted values (tell testers).
+  Local Android builds: a new Java file in android/src is not copied into build/.../ANDROID_PACKAGE_SOURCE_DIR by
+  -SkipQmake builds (xcopy runs only when the manifest is missing): copy it by hand. Tablet: camera sign-in saved
+  with the old build → new build shows "kept encrypted", values read after two restarts; test values removed.
   bug #41553 C9: 6d7f3021c (Core, read-only keyIds / keyBoardCount) + 3ff0fb42e. NTRIP TLS = setting Custom/ntripUseTls
   (default off): stream, source table and mountpoint refresh use QSslSocket.connectToHostEncrypted, certificate
   checked, request sent on encrypted(), no plain fallback; switching reconnects. S66 NTRIP row with Use TLS switch
