@@ -1174,9 +1174,12 @@ updates for these items (user).
 - 2026-12-23 UI follow-ups (user: "추천 순서대로"):
   - 14696d39f: SITL / other builds report the code "AQ" -> top bar "AQUILA" (tablet checked).
   - ae23b8d3c: the drone's fence (polygons, My zones) is red #c9353d on the Simple fly map, as the S32 zones
-    (classic colours unchanged). Not yet seen on the tablet (needs a My zone upload).
+    (classic colours unchanged). 1d4db9451: its FENCE_MARGIN band (was classic orange) in the same red.
+    Tablet checked with an uploaded My zone (then deleted and 0 zones sent again).
   - 6cc88f59c: warn rows of the alert stack get a close button (x), the alert then lives in the messages panel
     (tst_alertstack test_close_warn_row). Red / controllable rows have none.
+    Tablet checked (SITL: Go here next to a My zone -> "12 m ahead" warn row, x closes it, it stays in Messages;
+    the scale bar sits under the row and moves back up).
   - d60d36754: the map scale bar moves below the alert stack while alerts show.
   - ed84c6ee0: static check of alert titles in the 760 px stack (578 px at 26 Bold): 35 warnings
     (en 4, ja 10, vi 4, da 5, de 3, pt 9, ko 0); such titles elide. Shorter translations would fix them.
