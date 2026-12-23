@@ -1199,13 +1199,12 @@ updates for these items (user).
   CustomPlugin sets it back, a saved value is kept). Tablet: switch on; log file not checked (app folder). In QA.
   Also seen: rail "Landing" in Land mode (bug #41549). Left: C8 #41552 S48 About, C9 #41553 S66 NTRIP TLS / key list,
   D9 #41571 Android Keystore, D7 S60 group names. All need scope decisions.
-  6bd37bc77 + 719559f1f bug #41557 C13: S39 drone row "Connected · camera <model> detected" (MAVLink camera only;
-  SITL has none, so the tablet showed "Connected"). Wind row from Weatherbit /v2.0/current (user 2026-12-23: same
-  API as argosALES, which uses the free plan; free = non-commercial only and the terms forbid mission-critical use:
-  told the user). custom/src/SimpleWeather (CustomQmlInterface singleton). 25d3e8211 (user: no key screen, like Ales):
-  AQGC's own Weatherbit key (user gets one at weatherbit.io) built in by custom/tools/wbkey/gen_wb_key.ps1 from
-  AQGC_WB_KEY or %USERPROFILE%\aqgc-build\weatherbit.key (aqgc-build/build_android.ps1 runs it); never in the public
-  repo, CI builds have no key. argosALES itself uses Weatherbit via RapidAPI (company RapidAPI key). Place rounded
-  to 0.01°, 30 min cache. Rule MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data = grey
-  info row (new lvl -1). Tablet: no key and a dummy (refused) key checked; a real value not seen yet (needs a key).
+  bug #41557 C13: 6bd37bc77 S39 drone row "Connected · camera <model> detected" (MAVLink camera only; SITL has
+  none, so the tablet showed "Connected"). Wind row: first Weatherbit (719559f1f, 25d3e8211), then (user 2026-12-23,
+  Weatherbit is paid for a product after its trial; argosALES uses it via RapidAPI with the company key) MET Norway
+  Locationforecast 2.0 /complete (free, commercial use allowed, no key, CC BY 4.0 → row says "MET Norway"):
+  custom/src/SimpleWeather (CustomQmlInterface singleton), place rounded to 0.01°, 30 min cache, User-Agent
+  "AlesQGC/2.0 github.com/argosdyne/ALES_QGC" (no personal contact, user). Strongest wind / gust of the next 2 h;
+  no gusts in Korea (speed alone). MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data =
+  grey info row (lvl -1). No key screen. Tablet: "앞으로 2시간: 4 m/s (MET Norway)".
 
