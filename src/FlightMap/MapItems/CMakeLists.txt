@@ -1,0 +1,15 @@
+add_custom_target(FligthMapItemsQml
+	SOURCES
+		CameraTriggerIndicator.qml
+		CustomMapItems.qml
+		MissionItemIndicatorDrag.qml
+		GeoZoneItemIndicatorDrag.qml
+		MissionItemIndicator.qml
+		MissionItemView.qml
+		MissionLineView.qml
+		PlanMapItems.qml
+		PolygonEditor.qml
+		ProximityRadarMapView.qml
+		SplitIndicator.qml
+		VehicleMapItem.qml
+)

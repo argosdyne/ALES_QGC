@@ -1,0 +1,157 @@
+<RCC>
+    <qresource prefix="/custom/img">
+        <file alias="about.svg">res/Images/about.svg</file>
+        <file alias="arrived_circle.png">res/Images/arrived_circle.png</file>
+        <file alias="altitude.svg">res/Images/altitude.svg</file>
+        <file alias="attitude_crosshair.svg">res/Images/attitude_crosshair.svg</file>
+        <file alias="attitude_dial.svg">res/Images/attitude_dial.svg</file>
+        <file alias="attitude_pointer.svg">res/Images/attitude_pointer.svg</file>
+        <file alias="chronometer.svg">res/Images/chronometer.svg</file>
+        <file alias="compass_needle.svg">res/Images/compass_needle.svg</file>
+        <file alias="compass_pointer.svg">res/Images/compass_pointer.svg</file>
+        <file alias="cross1.png">res/Images/cross1.png</file>
+        <file alias="cross2.png">res/Images/cross2.png</file>
+        <file alias="distance.svg">res/Images/distance.svg</file>
+        <file alias="horizontal_speed.svg">res/Images/horizontal_speed.svg</file>
+        <file alias="microSD.svg">res/Images/microSD.svg</file>
+        <file alias="odometer.svg">res/Images/odometer.svg</file>
+        <file alias="vertical_speed.svg">res/Images/vertical_speed.svg</file>
+        <file alias="CustomAppIcon.png">res/Images/argosdyneLogoWithTextV1_bg.png</file>
+        <file>res/Images/argosdyneLogo.ico</file>
+        <file alias="camera_photo.svg">res/Images/camera_photo.svg</file>
+        <file alias="camera_settings.svg">res/Images/camera_settings.svg</file>
+        <file alias="camera_video.">res/Images/camera_video.svg</file>
+        <file alias="coach.svg">res/Images/coach.svg</file>
+        <file alias="CodevLogo.svg">res/Images/CodevLogo.svg</file>
+        <file alias="CustomVehicleIcon.svg">res/Images/CustomVehicleIcon.svg</file>
+        <file alias="gimbal_icon.svg">res/Images/gimbal_icon.svg</file>
+        <file alias="gimbal_pitch.svg">res/Images/gimbal_pitch.svg</file>
+        <file alias="gimbal_pitch_indoors.svg">res/Images/gimbal_pitch_indoors.svg</file>
+        <file alias="gimbal_pitch_outdoors.svg">res/Images/gimbal_pitch_outdoors.svg</file>
+        <file alias="gimbal_position.svg">res/Images/gimbal_position.svg</file>
+        <file alias="no.svg">res/Images/no.svg</file>
+        <file alias="PairingButton.svg">res/Images/PairingButton.svg</file>
+        <file alias="PairingConnected.svg">res/Images/PairingConnected.svg</file>
+        <file alias="PairingError.svg">res/Images/PairingError.svg</file>
+        <file alias="PairingIcon.svg">res/Images/PairingIcon.svg</file>
+        <file alias="PairingIconLight.svg">res/Images/PairingIconLight.svg</file>
+        <file alias="thermal-brightness.svg">res/Images/thermal-brightness.svg</file>
+        <file alias="thermal-palette.svg">res/Images/thermal-palette.svg</file>
+        <file alias="thermal-pip.svg">res/Images/thermal-pip.svg</file>
+        <file alias="thermal-standard.svg">res/Images/thermal-standard.svg</file>
+        <file alias="toolBar_GPSCount0.svg">res/Images/toolBar_GPSCount0.svg</file>
+        <file alias="toolBar_GPSFactor0.svg">res/Images/toolBar_GPSFactor0.svg</file>
+        <file alias="toolBar_GPSType0.svg">res/Images/toolBar_GPSType0.svg</file>
+        <file alias="toolBar_GPSUnuse.svg">res/Images/toolBar_GPSUnuse.svg</file>
+        <file alias="track.svg">res/Images/track.svg</file>
+        <file alias="void.png">res/Images/void.png</file>
+        <file alias="yes.svg">res/Images/yes.svg</file>
+        <file alias="CustomAppIconOutdoor.png">res/Images/argoBrandLogoBlack.png</file>
+        <file alias="png/aircraftBindTip.png">res/Images/aircraftBindTip.png</file>
+        <file alias="png/error.png">res/Images/error.png</file>
+        <file alias="png/info.png">res/Images/info.png</file>
+        <file alias="png/success.png">res/Images/success.png</file>
+        <file alias="png/warning.png">res/Images/warning.png</file>
+        <file alias="png/ys_enable.png">res/Images/ys_enable.png</file>
+        <file alias="png/ys_disable.png">res/Images/ys_disable.png</file>
+        <file alias="png/ys_error.png">res/Images/ys_error.png</file>
+        <file alias="png/YSLidar.png">res/Images/YSLidar.png</file>
+        <file>res/Images/redWarning.svg</file>
+    </qresource>
+    <qresource prefix="/qmlimages">
+        <file alias="PaperPlane.svg">res/Images/CustomVehicleIcon.svg</file>
+    </qresource>
+    <qresource prefix="/Custom/Widgets">
+        <file alias="Custom/Widgets/CustomArtificialHorizon.qml">res/Custom/Widgets/CustomArtificialHorizon.qml</file>
+        <file alias="Custom/Widgets/CustomAttitudeWidget.qml">res/Custom/Widgets/CustomAttitudeWidget.qml</file>
+        <file alias="Custom/Widgets/CustomIconButton.qml">res/Custom/Widgets/CustomIconButton.qml</file>
+        <file alias="Custom/Widgets/CustomOnOffSwitch.qml">res/Custom/Widgets/CustomOnOffSwitch.qml</file>
+        <file alias="Custom/Widgets/CustomQuickButton.qml">res/Custom/Widgets/CustomQuickButton.qml</file>
+        <file alias="Custom/Widgets/CustomSignalStrength.qml">res/Custom/Widgets/CustomSignalStrength.qml</file>
+        <file alias="Custom/Widgets/CustomToolBarButton.qml">res/Custom/Widgets/CustomToolBarButton.qml</file>
+        <file alias="Custom/Widgets/CustomVehicleButton.qml">res/Custom/Widgets/CustomVehicleButton.qml</file>
+        <file alias="Custom/Widgets/qmldir">res/Custom/Widgets/qmldir</file>
+        <file alias="Custom/Widgets/CustomDelayButton.qml">res/Custom/Widgets/CustomDelayButton.qml</file>
+        <file alias="Custom/Widgets/CustomBusyIndicator.qml">res/Custom/Widgets/CustomBusyIndicator.qml</file>
+        <file alias="Custom/Widgets/CustomVehicleAttitude.qml">res/Custom/Widgets/CustomVehicleAttitude.qml</file>
+    </qresource>
+    <qresource prefix="/qml">
+        <file alias="GoToTargetEditor.qml">res/Custom/FlightDisplay/GoToTargetEditor.qml</file>
+        <file alias="GoToAltitudeSlider.qml">res/Custom/FlightDisplay/GoToAltitudeSlider.qml</file>
+        <file alias="GoToProgressPanel.qml">res/Custom/FlightDisplay/GoToProgressPanel.qml</file>
+        <file alias="QGroundControl/FlightDisplay/FlyViewCustomLayer.qml">res/Custom/FlightDisplay/FlyViewOverlay.qml</file>
+        <file alias="CustomCameraControl.qml">CustomCameraControl.qml</file>
+        <file alias="QGroundControl/FlightDisplay/FlyViewVideo.qml">CustomFlyViewVideo.qml</file>
+        <file alias="QGroundControl/FlightDisplay/FlyViewVideoSiYiController.qml">FlyViewVideoSiYiController.qml</file>
+        <file alias="ARSettings.qml">src/ARLink/ARSettings.qml</file>
+        <file alias="LidarSetupView.qml">src/YS/LidarSetupView.qml</file>
+        <file alias="LidarConnectionPage.qml">src/YS/LidarConnectionPage.qml</file>
+        <file alias="LidarSettingsPage.qml">src/YS/LidarSettingsPage.qml</file>
+        <file alias="LidarDevicePage.qml">src/YS/LidarDevicePage.qml</file>
+        <file alias="LiDARPanel.qml">src/YS/LiDARPanel.qml</file>
+        <file alias="LiDARAcquisition.qml">src/YS/LiDARAcquisition.qml</file>
+        <file alias="LiDARAlerts.qml">src/YS/LiDARAlerts.qml</file>
+        <file alias="LiDARTrackRecorder.qml">src/YS/LiDARTrackRecorder.qml</file>
+        <file alias="LiDARMissionAuto.qml">src/YS/LiDARMissionAuto.qml</file>
+    </qresource>
+    <qresource prefix="/res">
+        <file alias="QGCLogoFull">res/Images/res/argosdyneLogo.png</file>
+        <file alias="QGCLogoBlack">res/Images/res/AgosLogoBlack.png</file>
+        <file alias="QGCLogoWhite">res/Images/res/AgosLogoWhite.png</file>
+    </qresource>
+    <qresource prefix="/resources/SiYi">
+        <file alias="BeadSight.svg">res/Images/SiYi/BeadSight.svg</file>
+        <file alias="data.svg">res/Images/SiYi/data.svg</file>
+        <file alias="Down.svg">res/Images/SiYi/Down.svg</file>
+        <file alias="Emiter.svg">res/Images/SiYi/Emiter.svg</file>
+        <file alias="empty.png">res/Images/SiYi/empty.png</file>
+        <file alias="far.png">res/Images/SiYi/far.png</file>
+        <file alias="far.svg">res/Images/SiYi/far.svg</file>
+        <file alias="farGreen.svg">res/Images/SiYi/farGreen.svg</file>
+        <file alias="Left.svg">res/Images/SiYi/Left.svg</file>
+        <file alias="neer.png">res/Images/SiYi/neer.png</file>
+        <file alias="neer.svg">res/Images/SiYi/neer.svg</file>
+        <file alias="neerGreen.svg">res/Images/SiYi/neerGreen.svg</file>
+        <file alias="Photo.png">res/Images/SiYi/Photo.png</file>
+        <file alias="Photo.svg">res/Images/SiYi/Photo.svg</file>
+        <file alias="PhotoGreen.svg">res/Images/SiYi/PhotoGreen.svg</file>
+        <file alias="Reset.png">res/Images/SiYi/Reset.png</file>
+        <file alias="Reset.svg">res/Images/SiYi/Reset.svg</file>
+        <file alias="ResetGreen.svg">res/Images/SiYi/ResetGreen.svg</file>
+        <file alias="Right.svg">res/Images/SiYi/Right.svg</file>
+        <file alias="Stop.svg">res/Images/SiYi/Stop.svg</file>
+        <file alias="Video.png">res/Images/SiYi/Video.png</file>
+        <file alias="Video.svg">res/Images/SiYi/Video.svg</file>
+        <file alias="VideoGreen.svg">res/Images/SiYi/VideoGreen.svg</file>
+        <file alias="ZoomIn.png">res/Images/SiYi/ZoomIn.png</file>
+        <file alias="ZoomIn.svg">res/Images/SiYi/ZoomIn.svg</file>
+        <file alias="ZoomInGreen.svg">res/Images/SiYi/ZoomInGreen.svg</file>
+        <file alias="ZoomOut.png">res/Images/SiYi/ZoomOut.png</file>
+        <file alias="ZoomOut.svg">res/Images/SiYi/ZoomOut.svg</file>
+        <file alias="ZoomOutGreen.svg">res/Images/SiYi/ZoomOutGreen.svg</file>
+    </qresource>
+    <qresource prefix="/custom">
+        <file alias="RTCMSettings.qml">src/RTCM/RTCMSettings.qml</file>
+    </qresource>
+    <qresource prefix="/json">
+        <file alias="Custom.SettingsGroup.json">src/Custom.SettingsGroup.json</file>
+        <file alias="Codev.SettingsGroup.json">src/Codev.SettingsGroup.json</file>
+        <file alias="NTRIPRTCM.SettingsGroup.json">src/RTCM/NTRIPRTCM.SettingsGroup.json</file>
+        <file alias="RTCMBase.SettingsGroup.json">src/RTCM/RTCMBase.SettingsGroup.json</file>
+        <file alias="SerialPortRTCM.SettingsGroup.json">src/RTCM/SerialPortRTCM.SettingsGroup.json</file>
+        <file alias="AVIATORFact.json">src/AVIATOR/AVIATORFact.json</file>
+        <file alias="Vehicle/ESCFact.json">src/FirmwarePlugin/ESCFact.json</file>
+    </qresource>
+	<qresource prefix="/camera-definitions">
+		<file alias="Codev_R3_023.xml">res/CameraDefinitions/Codev_R3_023.xml</file>
+	</qresource>
+    <qresource prefix="/RTCM">
+        <file alias="NTRIPClient.qml">src/RTCM/NTRIPClient.qml</file>
+        <file alias="SerialPortRTCMClient.qml">src/RTCM/SerialPortRTCMClient.qml</file>
+    </qresource>
+    <qresource prefix="/toolbar">
+        <file alias="GPSIndicator.qml">CustomGPSIndicator.qml</file>
+        <file alias="ARLinkIndicator.qml">src/ARLink/ARLinkIndicator.qml</file>
+        <file alias="LiDARIndicator.qml">src/YS/LiDARIndicator.qml</file>
+    </qresource>
+</RCC>
