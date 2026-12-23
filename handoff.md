@@ -1247,3 +1247,10 @@ updates for these items (user).
   pause / resume). SITL note: the second-run mission ended in RTL mode (ArduPilot switched, not the app), the first in
   mission mode; both give the card.
   SITL drone holds the test mission (2 waypoints outside the red zone, 50 m, RTL); the plan editor copy is not saved.
+  Follow-up tablet check (clean APK of 4016d8b28, SITL): mission pause -> Wi-Fi off 12 s -> back: Resume kept;
+  app restart while paused in a mission: no Resume (Return home + Land only; the mode sheet "Mission" continues the
+  mission, Advanced mode); mission -> Loiter -> pause: no Resume; Go here -> pause: rail Resume = continue Go here
+  (go card, unchanged), after Cancel no Resume; mission -> Return -> pause: no Resume; Land in the middle of a
+  mission -> S92 "Mission not finished · stopped after waypoint 2" with Continue from waypoint 2 (not pressed).
+  No qrc:/simple warnings. Not checked: S91 after a mission that lands in mission mode (SITL switched to RTL).
+  SITL drone is landed ~160 m from home.
