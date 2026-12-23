@@ -820,6 +820,21 @@ bool MAVLinkSigning::keyShared(int keyId) const
     return k && k->shared;
 }
 
+QList<int> MAVLinkSigning::keyIds() const
+{
+    QList<int> ids;
+    for (const DroneKey& k : _keys) {
+        ids.append(k.id);
+    }
+    return ids;
+}
+
+int MAVLinkSigning::keyBoardCount(int keyId) const
+{
+    const DroneKey* k = _find(keyId);
+    return k ? k->boards.count() : 0;
+}
+
 int MAVLinkSigning::_addKey(const QByteArray& key, const QString& boardHash, bool shared)
 {
     DroneKey k;

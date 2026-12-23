@@ -84,6 +84,8 @@ public:
     QString     keyFingerprint  (int keyId) const;
     QDateTime   keyDate         (int keyId) const;
     bool        keyShared       (int keyId) const;                           ///< the old single app key
+    QList<int>  keyIds          () const;                                    ///< every key, oldest first (S66 key list)
+    int         keyBoardCount   (int keyId) const;                           ///< drones (boards) known to use it
     /// AUTOPILOT_VERSION of a drone that signs with a key: false = its board id is not the key's drone (the system is
     /// refused from now on). A shared key learns every board that signs with it. boardHash = boardHashOf(unit id).
     bool        confirmBoard    (uint8_t sysid, const QString& boardHash);
