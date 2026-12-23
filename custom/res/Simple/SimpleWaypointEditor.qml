@@ -116,6 +116,9 @@ Item {
             if (it === selected) break
             if (it && it.speedSection && it.speedSection.available && it.speedSection.specifyFlightSpeed)
                 v = Number(it.speedSection.flightSpeed.rawValue)
+            // a separate "Change speed" item (S80 editor or a .plan file): param1 0/1 = horizontal speed, param2 = m/s
+            else if (it && it.isSimpleItem && it.command === 178 && it.missionParam(1) <= 1 && it.missionParam(2) > 0)
+                v = Number(it.missionParam(2))
         }
         return v
     }
