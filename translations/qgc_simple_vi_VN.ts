@@ -1081,6 +1081,10 @@
         <source>Returning home — cause: %1</source>
         <translation>Đang quay về — nguyên nhân: %1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>Đang quay về</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1748,6 +1752,62 @@
     <message>
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>Drone không xác nhận nhiệm vụ nên geofence và điểm tập kết không được gửi (drone giữ dữ liệu của nó). Nhiệm vụ trên drone chưa rõ: Bắt đầu nhiệm vụ bị tắt cho đến khi gửi thành công. Kiểm tra thông báo và gửi lại.</translation>
+    </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>Đã kết nối · phát hiện camera %1</translation>
+    </message>
+    <message>
+        <source>Wind</source>
+        <translation>Gió</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>Chưa kiểm tra: không có dữ liệu thời tiết (không có internet?) — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>Đang lấy dự báo gió cho khu vực nhiệm vụ…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>Chưa kiểm tra: dịch vụ thời tiết từ chối yêu cầu — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>Chưa kiểm tra: dịch vụ thời tiết đang bận — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Dự báo gió mạnh: gió giật %1 — drone có thể bị trôi và quay về chậm</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>Dự báo gió mạnh: %1 — drone có thể bị trôi và quay về chậm</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>Dự báo gió giật %1 — ảnh có thể bị mờ</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>Dự báo gió %1 — ảnh có thể bị mờ</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>Dự báo gió giật %1 — hãy bay cẩn thận</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>Dự báo gió %1 — hãy bay cẩn thận</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>2 giờ tới: %1, gió giật %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>2 giờ tới: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>
@@ -6008,6 +6068,22 @@
     <message>
         <source>Ground height not known for part of the route</source>
         <translation>Không rõ độ cao mặt đất ở một phần lộ trình</translation>
+    </message>
+    <message>
+        <source>From this point on</source>
+        <translation>Từ điểm này trở đi</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>Đặt ở điểm trước</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>Cài đặt của drone</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>Mặc định của ứng dụng (không có drone)</translation>
     </message>
 </context>
 <context>

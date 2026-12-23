@@ -446,15 +446,27 @@ Item {
             text: qsTr("Start mission"); icon: "play"
             onClicked: if (!fly._tetherMissionRefused()) fly.openSheet(vs.readyToTakeOff ? "mission" : "preflight")
         }
+        // S34 (bug #41549): paused = Resume first, for a paused mission and for a paused Go here (the card's Continue)
         SRailButton {
-            visible: fly._canResume
+            visible: fly._canResume || (goCard.paused && vs.state === "flying")
+            objectName: "resumeAction"
             kind: "run"
+            enabled_: !vs.lost
             text: qsTr("Resume"); icon: "play"
-            onClicked: if (!fly._tetherMissionRefused()) fly._act(fly._guided.actionContinueMission)
+            onClicked: goCard.paused ? goCard.resume()
+                                     : (!fly._tetherMissionRefused() && fly._act(fly._guided.actionContinueMission))
+        }
+        // S109 (bug #41549): while returning / landing the first button shows that state (filled green, no action);
+        // Land now and Pause follow
+        SRailButton {
+            visible: vs.state === "returning"
+            objectName: "returningState"
+            kind: "run"
+            text: vs.returning ? qsTr("Returning") : qsTr("Landing"); icon: vs.returning ? "home" : "land"
         }
         SRailButton {
             visible: (vs.state === "flying" && !vs.tethered) || vs.lostInFlight
-            kind: fly._canResume ? "action" : "run"     // one filled green button per screen
+            kind: fly._canResume || goCard.paused ? "action" : "run"     // one filled green button per screen
             enabled_: !vs.lost
             text: qsTr("Return home"); icon: "home"
             onClicked: fly.openSheet("rtl")
@@ -463,7 +475,7 @@ Item {
             visible: vs.state === "flying" || vs.state === "returning" || vs.lostInFlight
             kind: "action"
             enabled_: !vs.lost && !vs.landing
-            text: qsTr("Land"); icon: "land"
+            text: vs.state === "returning" ? qsTr("Land now") : qsTr("Land"); icon: "land"
             onClicked: fly.openSheet("land")
         }
         SRailButton {

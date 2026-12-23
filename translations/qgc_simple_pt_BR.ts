@@ -1082,6 +1082,10 @@
         <source>Returning home — cause: %1</source>
         <translation>Retornando à base — causa: %1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>Retornando</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1749,6 +1753,62 @@
     <message>
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>O drone não confirmou a missão, então a geocerca e os pontos de reunião não foram enviados (o drone mantém os seus). A missão dele é desconhecida: Iniciar missão fica desligado até um envio ter sucesso. Verifique a mensagem e envie novamente.</translation>
+    </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>Conectado · câmera %1 detectada</translation>
+    </message>
+    <message>
+        <source>Wind</source>
+        <translation>Vento</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>Não verificado: sem dados de clima (sem internet?) — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>Obtendo a previsão de vento da área da missão…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>Não verificado: o serviço de clima recusou a solicitação — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>Não verificado: o serviço de clima está ocupado — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Previsão de vento forte: rajadas de %1 — o drone pode derivar e retornar devagar</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>Previsão de vento forte: %1 — o drone pode derivar e retornar devagar</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>Previsão de rajadas de %1 — as fotos podem ficar borradas</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>Previsão de vento de %1 — as fotos podem ficar borradas</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>Previsão de rajadas de %1 — voe com cuidado</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>Previsão de vento de %1 — voe com cuidado</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>Próximas 2 h: %1, rajadas de %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>Próximas 2 h: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>
@@ -6010,6 +6070,22 @@
     <message>
         <source>Ground height not known for part of the route</source>
         <translation>Altura do solo desconhecida em parte da rota</translation>
+    </message>
+    <message>
+        <source>From this point on</source>
+        <translation>A partir deste ponto</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>Definida em um ponto anterior</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>Configuração do drone</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>Padrão do app (sem drone)</translation>
     </message>
 </context>
 <context>

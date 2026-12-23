@@ -1081,6 +1081,10 @@
         <source>Returning home — cause: %1</source>
         <translation>返航中——原因：%1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>返航中</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1748,6 +1752,62 @@
     <message>
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>無人機未確認任務，因此未傳送地理圍欄與集結點（無人機保留原有設定）。無人機上的任務不明：傳送成功前「開始任務」維持關閉。請檢查訊息後再次傳送。</translation>
+    </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>已連線 · 偵測到相機 %1</translation>
+    </message>
+    <message>
+        <source>Wind</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>未檢查：沒有天氣資料(未連上網路?) — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>正在取得任務區域的風況預報…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>未檢查：天氣服務拒絕了請求 — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>未檢查：天氣服務忙碌中 — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>強風預報：陣風 %1 — 無人機可能被吹偏且返航變慢</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>強風預報：%1 — 無人機可能被吹偏且返航變慢</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>預報陣風 %1 — 照片可能模糊</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>預報風速 %1 — 照片可能模糊</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>預報陣風 %1 — 請小心飛行</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>預報風速 %1 — 請小心飛行</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>未來 2 小時：%1，陣風 %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>未來 2 小時：%1 (MET Norway)</translation>
     </message>
 </context>
 <context>
@@ -6008,6 +6068,22 @@
     <message>
         <source>Ground height not known for part of the route</source>
         <translation>部分航段的地面高度不明</translation>
+    </message>
+    <message>
+        <source>From this point on</source>
+        <translation>從此點開始</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>前一點設定的速度</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>無人機設定</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>App 預設值（無無人機）</translation>
     </message>
 </context>
 <context>

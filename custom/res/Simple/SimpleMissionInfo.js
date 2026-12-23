@@ -486,3 +486,19 @@ function fenceBreach(path, polys, circles) {
     }
     return soft
 }
+
+// S39 wind row (Figma S39, bug #41557). status / speed / gust from SimpleWeather (MET Norway forecast for the next
+// 2 hours, m/s, NaN = not known; gusts are not given everywhere); mapping = the plan takes photos or scans along
+// lines. The higher of gust and speed is judged: 8 m/s or more is a caution (photos may blur; Figma S39 shows 9 m/s),
+// 12 m/s or more a strong-wind caution. Never a block: it is a forecast, not the drone's own wind limit.
+// lvl -1 = no wind data (grey info row). g = the judged value is a gust.
+// { lvl: -1 | 0 | 1, k: "loading" | "refused" | "limit" | "error" | "ok" | "blur" | "gusty" | "strong", m: m/s judged, g: bool }
+function windCheck(status, speed, gust, mapping) {
+    if (status !== "ok" || !isFinite(speed) || speed < 0)
+        return { lvl: -1, k: status === "" || status === undefined ? "loading" : status === "ok" ? "error" : status, m: NaN, g: false }
+    var g = isFinite(gust) && gust >= speed
+    var m = g ? gust : speed
+    if (m >= 12) return { lvl: 1, k: "strong", m: m, g: g }
+    if (m >= 8)  return { lvl: 1, k: mapping ? "blur" : "gusty", m: m, g: g }
+    return { lvl: 0, k: "ok", m: m, g: g }
+}

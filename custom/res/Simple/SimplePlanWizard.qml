@@ -830,6 +830,7 @@ Item {
         plan: wiz._plan
         map: typeof planView !== "undefined" ? planView.simpleMap : null
         maxAlt: wiz._maxAlt
+        droneSpeed: wiz.vs && wiz.vs.connected ? wiz.vs.wpSpeedMps : NaN
         topInset: header.height
         onNextRequested: wiz.step = "check"
     }

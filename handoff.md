@@ -1185,5 +1185,26 @@ updates for these items (user).
     (en 4, ja 10, vi 4, da 5, de 3, pt 9, ko 0); such titles elide. Shorter translations would fix them.
   - Already fixed before: A4 #41520, A7 #41523, D8 #41570, B19 #41543; C3 #41547 Wont Fix (QA).
   - Tests 573/573, static checks 0 failures.
-- Next: push and PR to `feature/simple-ui-v1.2` on request.
+- Pushed, PR #394 (-> feature/simple-ui-v1.2). Local code review high: fixed d5b8f45d1 (S39 sets FENCE_TYPE bit 4 again
+  when areas are accepted while the fence is on) and 13ecb23ff (SBanner.key: a closed row comes back for another
+  alert). Open: FENCE_TYPE 4 -> 0 leaves FENCE_ENABLE on with no type (SITL started the mission; real drone not checked).
+- Branch `fix/ui-c5-rail-2026-12-23` (on top of #394, not pushed): 705f57460 bug #41549 C5, rail Resume while paused
+  (Go here too) and Returning / Land now while returning (tablet + SITL checked; Tuleap In QA, Notion 완료).
+  8f9b9bc7e bug #41574 G1 (user option a): the point speed shows what the drone flies (own -> set at an earlier point
+  -> drone WPNAV_SPEED -> app default without a drone) with a source line; upload unchanged. A set speed stays for
+  the following points (ArduPilot DO_CHANGE_SPEED); "only this point" would need the old speed again at the next
+  point (asked the user). Tablet + SITL checked; Tuleap In QA, Notion 완료.
+  User 2026-12-23: keep "from this point to the end".
+  4a4f86d53 bug #41518 A2: telemetry log saving on by default on Android too (QGCCorePlugin turned it off on mobile;
+  CustomPlugin sets it back, a saved value is kept). Tablet: switch on; log file not checked (app folder). In QA.
+  Also seen: rail "Landing" in Land mode (bug #41549). Left: C8 #41552 S48 About, C9 #41553 S66 NTRIP TLS / key list,
+  D9 #41571 Android Keystore, D7 S60 group names. All need scope decisions.
+  bug #41557 C13: 6bd37bc77 S39 drone row "Connected · camera <model> detected" (MAVLink camera only; SITL has
+  none, so the tablet showed "Connected"). Wind row: first Weatherbit (719559f1f, 25d3e8211), then (user 2026-12-23,
+  Weatherbit is paid for a product after its trial; argosALES uses it via RapidAPI with the company key) MET Norway
+  Locationforecast 2.0 /complete (free, commercial use allowed, no key, CC BY 4.0 → row says "MET Norway"):
+  custom/src/SimpleWeather (CustomQmlInterface singleton), place rounded to 0.01°, 30 min cache, User-Agent
+  "AlesQGC/2.0 github.com/argosdyne/ALES_QGC" (no personal contact, user). Strongest wind / gust of the next 2 h;
+  no gusts in Korea (speed alone). MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data =
+  grey info row (lvl -1). No key screen. Tablet: "앞으로 2시간: 4 m/s (MET Norway)".
 

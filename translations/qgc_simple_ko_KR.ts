@@ -1081,6 +1081,10 @@
         <source>Returning home — cause: %1</source>
         <translation>귀환 중 — 원인: %1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>귀환 중</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1748,6 +1752,62 @@
     <message>
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>드론이 미션을 확인하지 않아 지오펜스와 집결점은 보내지 않았습니다(드론은 기존 것을 유지). 드론의 미션을 알 수 없으므로 전송이 성공할 때까지 미션 시작이 꺼집니다. 메시지를 확인하고 다시 보내세요.</translation>
+    </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>연결됨 · 카메라 %1 감지됨</translation>
+    </message>
+    <message>
+        <source>Wind</source>
+        <translation>바람</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 데이터 없음(인터넷 연결?) — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>미션 지역의 바람 예보를 가져오는 중…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 서비스가 요청을 거부함 — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 서비스가 바쁨 — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>강풍 예보: 돌풍 %1 — 드론이 밀리고 귀환이 느려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>강풍 예보: %1 — 드론이 밀리고 귀환이 느려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>돌풍 %1 예보 — 사진이 흐려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>바람 %1 예보 — 사진이 흐려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>돌풍 %1 예보 — 비행에 주의하세요</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>바람 %1 예보 — 비행에 주의하세요</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>앞으로 2시간: %1, 돌풍 %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>앞으로 2시간: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>
@@ -6008,6 +6068,22 @@
     <message>
         <source>Ground height not known for part of the route</source>
         <translation>지면 높이를 모르는 구간이 있습니다</translation>
+    </message>
+    <message>
+        <source>From this point on</source>
+        <translation>이 점부터 계속</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>앞 점에서 정한 속도</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>드론 설정값</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>앱 기본값 (드론 없음)</translation>
     </message>
 </context>
 <context>

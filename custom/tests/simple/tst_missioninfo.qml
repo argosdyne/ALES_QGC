@@ -407,6 +407,27 @@ TestCase {
         compare(MissionInfo.gimbalCommandFor(null), 205)
     }
 
+    // S39 wind row (bug #41557): no data = grey info, 8 m/s caution (blur when mapping), 12 m/s strong, gust counts
+    function test_windCheck() {
+        compare(MissionInfo.windCheck("refused", NaN, NaN, false).lvl, -1)
+        compare(MissionInfo.windCheck("refused", NaN, NaN, false).k, "refused")
+        compare(MissionInfo.windCheck("", NaN, NaN, false).k, "loading")
+        compare(MissionInfo.windCheck("limit", NaN, NaN, true).k, "limit")
+        compare(MissionInfo.windCheck("ok", NaN, NaN, true).k, "error")
+        compare(MissionInfo.windCheck("ok", 3, NaN, true).lvl, 0)
+        compare(MissionInfo.windCheck("ok", 3, 9, true).k, "blur")
+        compare(MissionInfo.windCheck("ok", 3, 9, true).m, 9)
+        compare(MissionInfo.windCheck("ok", 3, 9, false).k, "gusty")
+        compare(MissionInfo.windCheck("ok", 8, NaN, false).lvl, 1)
+        compare(MissionInfo.windCheck("ok", 7.9, 7.5, false).lvl, 0)
+        compare(MissionInfo.windCheck("ok", 5, 12, true).k, "strong")
+        compare(MissionInfo.windCheck("ok", 13, 2, false).m, 13)
+        // no gusts (MET Norway in Korea): the wind speed alone is judged, g false
+        compare(MissionInfo.windCheck("ok", 9, NaN, true).k, "blur")
+        compare(MissionInfo.windCheck("ok", 9, NaN, true).g, false)
+        compare(MissionInfo.windCheck("ok", 3, 9, true).g, true)
+    }
+
     // S39 result of a send with a failed part (review 2026-12-09 (7)): a step the app skipped (manager busy) is "not
     // sent", but a part the drone refused keeps its own text; one flag for the whole send hid a refused fence
     function test_fenceTypeAfterSend() {

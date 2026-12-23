@@ -1081,6 +1081,10 @@
         <source>Returning home — cause: %1</source>
         <translation>帰還中 — 原因：%1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>帰還中</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
@@ -1748,6 +1752,62 @@
     <message>
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>ドローンがミッションを確認しなかったため、ジオフェンスとラリーポイントは送信していません(ドローンは既存のものを保持)。ドローンのミッションが不明なため、送信が成功するまでミッション開始はオフです。メッセージを確認して再送信してください。</translation>
+    </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>接続済み · カメラ %1 を検出</translation>
+    </message>
+    <message>
+        <source>Wind</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>未確認: 天気データなし(インターネット未接続?) — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Getting the wind forecast for the mission area…</source>
+        <translation>ミッション区域の風の予報を取得中…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service refused the request — check the wind yourself</source>
+        <translation>未確認: 天気サービスがリクエストを拒否しました — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather service is busy — check the wind yourself</source>
+        <translation>未確認: 天気サービスが混雑しています — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: gusts %1 — the drone may drift and return slowly</source>
+        <translation>強風予報: 突風 %1 — ドローンが流され、帰還が遅くなる可能性があります</translation>
+    </message>
+    <message>
+        <source>Strong wind forecast: %1 — the drone may drift and return slowly</source>
+        <translation>強風予報: %1 — ドローンが流され、帰還が遅くなる可能性があります</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — photos may blur</source>
+        <translation>突風 %1 の予報 — 写真がぶれる可能性があります</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — photos may blur</source>
+        <translation>風 %1 の予報 — 写真がぶれる可能性があります</translation>
+    </message>
+    <message>
+        <source>Gusts %1 forecast — fly with care</source>
+        <translation>突風 %1 の予報 — 注意して飛行してください</translation>
+    </message>
+    <message>
+        <source>Wind %1 forecast — fly with care</source>
+        <translation>風 %1 の予報 — 注意して飛行してください</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1, gusts %2 (MET Norway)</source>
+        <translation>今後 2 時間: %1、突風 %2 (MET Norway)</translation>
+    </message>
+    <message>
+        <source>Next 2 h: %1 (MET Norway)</source>
+        <translation>今後 2 時間: %1 (MET Norway)</translation>
     </message>
 </context>
 <context>
@@ -6008,6 +6068,22 @@
     <message>
         <source>Ground height not known for part of the route</source>
         <translation>地表の高さが不明な区間があります</translation>
+    </message>
+    <message>
+        <source>From this point on</source>
+        <translation>この地点から先</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>前の地点で設定</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>ドローンの設定</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>アプリの既定値（ドローンなし）</translation>
     </message>
 </context>
 <context>

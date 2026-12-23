@@ -21,6 +21,7 @@
 #include "CustomPlugin.h"
 #include "LinkSecurity.h"
 #include "PrivacyData.h"
+#include "SimpleWeather.h"
 
 #include "MultiVehicleManager.h"
 #include "QGCApplication.h"
@@ -227,6 +228,8 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
 #endif
 
     qmlRegisterSingletonInstance<AVIATORInterface>("CustomQmlInterface", 1, 0, "AVIATORInterface", _aviatorInterface);
+    // S39 wind (bug #41557): MET Norway wind forecast; lives as long as the plugin
+    qmlRegisterSingletonInstance<SimpleWeather>("CustomQmlInterface", 1, 0, "SimpleWeather", new SimpleWeather(this));
 }
 
 void CustomPlugin::_handleRCChannelValues(const quint16* channels, int count)
@@ -394,6 +397,13 @@ bool CustomPlugin::adjustSettingMetaData(const QString& settingsGroup, FactMetaD
         // user turns "Share this device's location" on (QGC default: in Follow Me mode). Both modes.
         if (metaData.name() == AppSettings::followTargetName) {
             metaData.setRawDefaultValue(0);
+            return parentResult;
+        }
+        // Figma S108 (bug #41518): every flight keeps a telemetry log, also on Android (the QGC core turns it off on
+        // mobile for storage; the Simple UI warns at low storage and pauses the log when it is almost full).
+        // A saved choice is kept. Both modes.
+        if (metaData.name() == AppSettings::telemetrySaveName) {
+            metaData.setRawDefaultValue(true);
             return parentResult;
         }
         // This tells QGC than when you are creating Plans while not connected to a vehicle

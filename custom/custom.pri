@@ -103,6 +103,7 @@ SOURCES += \
     $$PWD/src/CustomSettings.cc \
     $$PWD/src/LinkSecurity.cc \
     $$PWD/src/PrivacyData.cc \
+    $$PWD/src/SimpleWeather.cc \
     $$PWD/src/ARLink/ARConnection.cpp \
     $$PWD/src/ARLink/ARManager.cpp \
     $$PWD/src/CustomQmlInterface.cc \
@@ -130,6 +131,7 @@ HEADERS += \
     $$PWD/src/CustomSettings.h \
     $$PWD/src/LinkSecurity.h \
     $$PWD/src/PrivacyData.h \
+    $$PWD/src/SimpleWeather.h \
     $$PWD/src/lockedqueue.h \
     $$PWD/src/ARLink/ARConnection.h \
     $$PWD/src/ARLink/ARManager.h \
