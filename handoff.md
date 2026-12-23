@@ -1160,8 +1160,16 @@ updates for these items (user).
   Fact has no rawUnits in QML: the kind comes from the cooked unit. Tablet check passed (3 ft -> 1 m, mph -> m/s).
   Plan / settings screens still need a restart (the Settings hint says so).
 - Tests 570/570, static checks 0 failures.
-- Next (user: tomorrow): item 3 device check; item 4 (plan sent without fence items keeps FENCE_ENABLE, the real
-  drone then refuses the mission: (a) clear only the polygon bit FENCE_TYPE 7 -> 3, recommended, or (b)
-  FENCE_ENABLE 0, against the 2026-11-21 "fence on" rule: user decides); item 5 (gimbal stick direction change:
-  the release of the old direction sends 0 after the new press, Joystick.cc button loop; "Core:" commit).
-  Then push and PR to `feature/simple-ui-v1.2` on request.
+- 2026-12-23: item 3 checked on the tablet (SITL mission: 52 % -> 86 % on the way to WP 2/2).
+- 4 Empty fence (3cb1e8b3f, user option a): after the drone accepts a plan with no fence areas (My zones included),
+  S39 clears FENCE_TYPE bit 4 (7 -> 3); circle / altitude fence and FENCE_ENABLE stay. Tablet: FENCE_TYPE 4 -> 0,
+  FENCE_ENABLE still on. Note: the company SITL started the mission with FENCE_TYPE 4 and no polygon (no refusal
+  seen there); the refusal was on the real drone.
+- 5 Gimbal direction change (37af87eff, Core, both modes): one held direction per axis in Joystick; a release stops
+  the axis only while its direction is held (JoystickHelpers::gimbalHeldAfter, tst_joystick). Not checked on an
+  EasyGripper + R3 (none here).
+- Tests now run without windows: QT_QPA_PLATFORM=offscreen + QT_QPA_FONTDIR=C:/Windows/Fonts (572/572).
+- Question from the user: the fly map draws a fence that was not uploaded. The fly map draws the drone's own copy
+  (fly-view PlanMasterController); waiting for the user's screenshot.
+- Next: push and PR to `feature/simple-ui-v1.2` on request.
+
