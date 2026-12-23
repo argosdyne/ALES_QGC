@@ -405,10 +405,15 @@ function sendPartFailed(fenceError, rallyError, fenceSkipped, rallySkipped) {
 // drone accepted such a fence (no areas, the “do not enter” My zones included), the polygon bit is cleared; the
 // circle (FENCE_RADIUS) and altitude fences and FENCE_ENABLE stay as they are (user decision 2026-12-23, option a).
 // Returns the new FENCE_TYPE, or -1 for no change (areas sent, the fence part refused or skipped, bit already off).
-function fenceTypeAfterSend(fenceType, areaCount, fenceFailed) {
+// FENCE_TYPE to write after the drone accepted a plan's fence, or -1 = leave it. No areas: the polygon bit (4) is
+// cleared (user report 2026-12-22). Areas while the fence is (or can be turned) on: the bit is set again, or a plan
+// sent after an empty one would load areas the drone does not enforce (code review high of PR #394; the same rule
+// as the S32 My zones upload).
+function fenceTypeAfterSend(fenceType, areaCount, fenceFailed, fenceOn) {
     var t = Number(fenceType)
-    if (fenceFailed || !(areaCount === 0) || !isFinite(t) || (t & 4) === 0) return -1
-    return t & ~4
+    if (fenceFailed || !isFinite(t) || !(areaCount >= 0)) return -1
+    if (areaCount === 0) return (t & 4) !== 0 ? (t & ~4) : -1
+    return fenceOn === true && (t & 4) === 0 ? (t | 4) : -1
 }
 
 // Round 10 item 48: the first leg of `path` (coordinates, flown in order) that breaks the plan's own fence, or null.

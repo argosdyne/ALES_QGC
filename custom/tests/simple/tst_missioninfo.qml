@@ -418,6 +418,12 @@ TestCase {
             compare(MissionInfo.fenceTypeAfterSend(7, 0, true), -1, "fence refused / skipped: drone keeps its old areas")
             compare(MissionInfo.fenceTypeAfterSend(7, -1, false), -1, "unknown area count")
             compare(MissionInfo.fenceTypeAfterSend(NaN, 0, false), -1, "no FENCE_TYPE parameter")
+            // code review high of PR #394: areas sent after an empty plan -> polygon bit back on while the fence is on
+            compare(MissionInfo.fenceTypeAfterSend(3, 1, false, true), 7, "areas, fence on: polygon fence back on")
+            compare(MissionInfo.fenceTypeAfterSend(0, 2, false, true), 4, "areas, fence on, type 0")
+            compare(MissionInfo.fenceTypeAfterSend(3, 1, false, false), -1, "areas, fence off: left as it is")
+            compare(MissionInfo.fenceTypeAfterSend(3, 1, true, true), -1, "areas refused: left as it is")
+            compare(MissionInfo.fenceTypeAfterSend(7, 1, false, true), -1, "bit already on")
         }
         function test_send_part_failed() {
         compare(MissionInfo.sendPartFailed(false, false, false, false), "")

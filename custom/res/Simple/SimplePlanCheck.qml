@@ -363,9 +363,11 @@ SPanel {
             chk._partFailed = MissionInfo.sendPartFailed(fenceError, rallyError,
                                                          chk.plan.lastSendFenceSkipped(), chk.plan.lastSendRallySkipped())
             chk._sent = chk._partFailed === ""
-            // an empty fence was accepted: no polygon fence left on with nothing in it (user report 2026-12-22)
+            // an empty fence was accepted: no polygon fence left on with nothing in it (user report 2026-12-22);
+            // areas accepted while the fence is on: the polygon fence back on (code review high of PR #394)
             var nt = MissionInfo.fenceTypeAfterSend(chk._fenceType ? chk._fenceType.rawValue : NaN, chk._fenceAreasAtSend,
-                                                    !!fenceError || chk.plan.lastSendFenceSkipped())
+                                                    !!fenceError || chk.plan.lastSendFenceSkipped(),
+                                                    !!chk._fenceEn && (Number(chk._fenceEn.rawValue) !== 0 || chk._fenceCanTurnOn()))
             if (nt >= 0) chk._fenceType.rawValue = nt
             if (chk._sent) chk.planSent()
         }
