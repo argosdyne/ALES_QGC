@@ -1753,6 +1753,10 @@
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>Drone không xác nhận nhiệm vụ nên geofence và điểm tập kết không được gửi (drone giữ dữ liệu của nó). Nhiệm vụ trên drone chưa rõ: Bắt đầu nhiệm vụ bị tắt cho đến khi gửi thành công. Kiểm tra thông báo và gửi lại.</translation>
     </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>Đã kết nối · phát hiện camera %1</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

@@ -1753,6 +1753,10 @@
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>無人機未確認任務，因此未傳送地理圍欄與集結點（無人機保留原有設定）。無人機上的任務不明：傳送成功前「開始任務」維持關閉。請檢查訊息後再次傳送。</translation>
     </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>已連線 · 偵測到相機 %1</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

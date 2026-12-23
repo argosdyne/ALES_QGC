@@ -125,6 +125,9 @@ SPanel {
     readonly property var  _fenceEn:  vs.present && vs.vehicle.apmFirmware && fpcLoader.item && fpcLoader.item.parameterExists(-1, "FENCE_ENABLE")
                                       ? fpcLoader.item.getParameterFact(-1, "FENCE_ENABLE", false) : null
     // FENCE_TYPE value 2 (bit 1) = circle (FENCE_RADIUS): with only the polygon / altitude fence on, the radius is not enforced
+    readonly property var    _camMgr:  vs.connected && vs.vehicle ? vs.vehicle.cameraManager : null
+    readonly property var    _cam:     _camMgr && _camMgr.cameras.count > 0 ? _camMgr.cameras.get(_camMgr.currentCamera) : null
+    readonly property string _camName: _cam ? String(_cam.modelName || "").trim() : ""
     property int _fenceAreasAtSend: -1      // fence areas in the plan when Send was pressed (My zones included)
     readonly property var  _fenceType: _fenceEn && fpcLoader.item.parameterExists(-1, "FENCE_TYPE")
                                        ? fpcLoader.item.getParameterFact(-1, "FENCE_TYPE", false) : null
@@ -318,6 +321,9 @@ SPanel {
            : !_planRead ? qsTr("Reading the drone's mission and fence… Send when it is done.")
            : _missionActive ? qsTr("Flying a mission — pause it or land before you send a new one")
            : _typeMismatch ? qsTr("This plan is for another drone type. Make the plan again in the app for this drone.")
+           // Figma S39 (bug #41557): the MAVLink camera the drone reports; none = plain "Connected" (a servo-triggered
+           // camera reports nothing, so no warning)
+           : _camName !== "" ? qsTr("Connected · camera %1 detected").arg(_camName)
            : qsTr("Connected") }
     ]
     // 0 ready, 1 terrain heights still loading, 2 an item is incomplete (e.g. a survey area without enough points),

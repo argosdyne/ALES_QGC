@@ -1753,6 +1753,10 @@
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>드론이 미션을 확인하지 않아 지오펜스와 집결점은 보내지 않았습니다(드론은 기존 것을 유지). 드론의 미션을 알 수 없으므로 전송이 성공할 때까지 미션 시작이 꺼집니다. 메시지를 확인하고 다시 보내세요.</translation>
     </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>연결됨 · 카메라 %1 감지됨</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

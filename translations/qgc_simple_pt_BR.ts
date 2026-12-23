@@ -1754,6 +1754,10 @@
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>O drone não confirmou a missão, então a geocerca e os pontos de reunião não foram enviados (o drone mantém os seus). A missão dele é desconhecida: Iniciar missão fica desligado até um envio ter sucesso. Verifique a mensagem e envie novamente.</translation>
     </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>Conectado · câmera %1 detectada</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>

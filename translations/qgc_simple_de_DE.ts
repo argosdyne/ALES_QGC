@@ -1754,6 +1754,10 @@
         <source>The drone did not confirm the mission, so its geofence and rally points were not sent (the drone keeps its own). Its mission is unknown: Start mission stays off until a send succeeds. Check the message and send again.</source>
         <translation>Die Drohne hat die Mission nicht bestätigt, daher wurden Geofence und Sammelpunkte nicht gesendet (die Drohne behält ihre eigenen). Ihre Mission ist unbekannt: „Mission starten“ bleibt aus, bis ein Senden gelingt. Meldung prüfen und erneut senden.</translation>
     </message>
+    <message>
+        <source>Connected · camera %1 detected</source>
+        <translation>Verbunden · Kamera %1 erkannt</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
