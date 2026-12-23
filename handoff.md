@@ -1207,4 +1207,28 @@ updates for these items (user).
   "AlesQGC/2.0 github.com/argosdyne/ALES_QGC" (no personal contact, user). Strongest wind / gust of the next 2 h;
   no gusts in Korea (speed alone). MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data =
   grey info row (lvl -1). No key screen. Tablet: "앞으로 2시간: 4 m/s (MET Norway)".
+  PR #395 (this branch -> feature/simple-ui-v1.2, rebased after the #394 squash merge). Code review high: 707741c19
+  fixes; open by user choice: the place is sent to api.met.no with no off switch (keep as is).
+  bug #41552 C8: df6273b9e S48 About (user 2026-12-23): Check for updates opens www.argosdyne.com/ko/downloads;
+  drone row = product · firmware (no serial: the FC has no company serial); new Payload row (MAVLink camera model
+  and version); Help › User manual [Open] = www.argosdyne.com; Contact support [E-mail] = mailto company e-mail;
+  WhatsApp hidden (no number). Deferred: Send flight log (no Android share code yet). Tablet checked; In QA, 완료.
+  D7 #41569 S60 group names / English descriptions: no change (user 2026-12-23, option c: expert screen,
+  ArduPilot names + 24 plain names stay, ~1,000 descriptions not translated). Tuleap comment added (still In QA).
+  Left: no Simple UI bug from this list.
+  bug #41571 D9: d47c9d4ec (Core) + 952c2043d + f3d479e9f. Android 6+ SecureStore = AES-256-GCM key in the Android
+  Keystore (android/src/.../SecureKeystore.java via JNI), blob "AKS1"+iv+ct; plain values of older builds are
+  encrypted at start (SecureStore::protectStored in CustomPlugin), signing keys "none" re-saved as "aks". A keystore
+  failure keeps the value plain. Downgrading to an older build cannot read the encrypted values (tell testers).
+  Local Android builds: a new Java file in android/src is not copied into build/.../ANDROID_PACKAGE_SOURCE_DIR by
+  -SkipQmake builds (xcopy runs only when the manifest is missing): copy it by hand. Tablet: camera sign-in saved
+  with the old build → new build shows "kept encrypted", values read after two restarts; test values removed.
+  bug #41553 C9: 6d7f3021c (Core, read-only keyIds / keyBoardCount) + 3ff0fb42e. NTRIP TLS = setting Custom/ntripUseTls
+  (default off): stream, source table and mountpoint refresh use QSslSocket.connectToHostEncrypted, certificate
+  checked, request sent on encrypted(), no plain fallback; switching reconnects. S66 NTRIP row with Use TLS switch
+  between RTSP and Altitude Angel (Figma order); MAVLink card lists "Keys in this app" (fingerprint, date, This
+  drone), no delete button (remove with the drone over USB). Tablet: TLS to ntrip.data.gnss.ga.gov.au:443 with a
+  dummy account gave 401 over TLS; TLS off + port 2101 gave 401 over plain TCP. Tablet RTK values restored, but
+  rtcmSource stays 1 (NTRIP, RTK off) instead of 0. Figma MCP call limit reached on 2026-12-23 (S66c frame not read).
+  Seen, not fixed: S22 RTK badge said "RTK 고정" while the NTRIP login failed (SITL GPS fix type).
 

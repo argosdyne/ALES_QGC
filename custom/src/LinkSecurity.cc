@@ -90,6 +90,24 @@ QString LinkSecurity::keyDate() const
     return d.isValid() ? d.date().toString(Qt::ISODate) : QString();
 }
 
+QVariantList LinkSecurity::keys() const
+{
+    MAVLinkSigning* signing = MAVLinkSigning::instance();
+    const int active = _droneKeyId();
+    QVariantList list;
+    for (int id : signing->keyIds()) {
+        const QDateTime d = signing->keyDate(id);
+        QVariantMap m;
+        m["fingerprint"] = signing->keyFingerprint(id);
+        m["date"]        = d.isValid() ? d.date().toString(Qt::ISODate) : QString();
+        m["shared"]      = signing->keyShared(id);
+        m["drones"]      = signing->keyBoardCount(id);
+        m["active"]      = id == active;
+        list.prepend(m);
+    }
+    return list;
+}
+
 QString LinkSecurity::_boardHash(Vehicle* vehicle) const
 {
     return vehicle ? MAVLinkSigning::boardHashOf(vehicle->unitIdStr()) : QString();

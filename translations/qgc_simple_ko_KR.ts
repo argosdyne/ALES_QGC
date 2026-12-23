@@ -2487,10 +2487,6 @@
         <translation>지원 문의</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp 또는 이메일 · 월–금 09:00–18:00 (KST)</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>법적 고지 및 라이선스</translation>
     </message>
@@ -3329,6 +3325,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>배너 + 음성</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>업데이트 확인</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · 펌웨어 %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>페이로드</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>버전을 알려 주는 페이로드 없음</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>%1 카메라 %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>%1 카메라</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>도움말</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>사용자 매뉴얼</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>ARGOSDYNE 웹사이트</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>열기</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>이메일 · 월–금 09:00–18:00 (KST)</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>이메일</translation>
     </message>
 </context>
 <context>
@@ -6519,10 +6563,6 @@
         <translation>RTK 보정 · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>사용자 이름과 비밀번호가 암호화 없이 전송됩니다 (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>비행 구역 서비스 · Altitude Angel</translation>
     </message>
@@ -6545,6 +6585,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>드론이 키 삭제를 확인하지 않고 키를 계속 쓰고 있어 앱에도 키를 남겨 두었습니다. USB로 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>이 앱의 키</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>공유 키 %1 (앱의 첫 키)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>드론 키 %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>%1 설정</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>이 드론</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>드론의 키를 지우려면 그 드론을 USB 케이블로 연결하고 키 지우기를 누르세요.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · 서버 인증서 확인. 캐스터가 이 포트에서 TLS를 지원하지 않으면 RTK 로그인이 되지 않습니다: TLS를 끄세요.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>사용자 이름과 비밀번호가 암호화 없이 전송됩니다(NTRIP 1). 캐스터가 지원하면 TLS를 켜세요.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>TLS 사용</translation>
     </message>
 </context>
 <context>

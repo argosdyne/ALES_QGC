@@ -2488,10 +2488,6 @@
         <translation>Kontakt support</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp eller e-mail · man–fre 09:00–18:00 KST</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>Juridisk &amp; licenser</translation>
     </message>
@@ -3330,6 +3326,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>Banner + stemme</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Søg efter opdateringer</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · firmware %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>Nyttelast</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>Ingen nyttelast oplyser sin version</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>%1-kamera %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>%1-kamera</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>HJÆLP</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>Brugermanual</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>På ARGOSDYNE-webstedet</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Åbn</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>E-mail · man–fre 09:00–18:00 KST</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>E-mail</translation>
     </message>
 </context>
 <context>
@@ -6521,10 +6565,6 @@
         <translation>RTK-korrektion · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>Brugernavn og adgangskode sendes ukrypteret (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>Flyzonetjeneste · Altitude Angel</translation>
     </message>
@@ -6547,6 +6587,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>Dronen bekræftede ikke fjernelsen og bruger stadig sin nøgle, så appen beholdt den. Prøv igen via USB.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>NØGLER I DENNE APP</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>Delt nøgle %1 (appens første nøgle)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>Dronenøgle %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>sat %1</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>Denne drone</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>For at fjerne en drones nøgle skal du forbinde dronen med et USB-kabel og bruge Fjern nøgle.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · servercertifikat kontrolleret. Hvis casteren ikke tilbyder TLS på denne port, kan RTK ikke logge ind: slå TLS fra.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>Brugernavn og adgangskode sendes ukrypteret (NTRIP 1). Slå TLS til, hvis casteren understøtter det.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>Brug TLS</translation>
     </message>
 </context>
 <context>

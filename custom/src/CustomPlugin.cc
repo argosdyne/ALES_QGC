@@ -164,6 +164,8 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
     QGCCorePlugin::setToolbox(toolbox);
     // CE RED / EN 18031: plain passwords and keys of older builds go to the secure store (SettingsFact)
     SettingsFact::moveSecretsToSecureStore();
+    // Android: values older builds kept in plain text are encrypted with the Android Keystore (bug #41571)
+    SecureStore::protectStored();
 
     _siyiManager->setToolbox(toolbox);
     _ysManager->setToolbox(toolbox);

@@ -2487,10 +2487,6 @@
         <translation>Liên hệ hỗ trợ</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp hoặc e-mail · T2–T6 09:00–18:00 KST</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>Pháp lý &amp; giấy phép</translation>
     </message>
@@ -3329,6 +3325,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>Biểu ngữ + giọng nói</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Kiểm tra cập nhật</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · firmware %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>Tải trọng</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>Không có tải trọng nào báo phiên bản</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>Camera %1 %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>Camera %1</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>TRỢ GIÚP</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>Hướng dẫn sử dụng</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>Trên trang web ARGOSDYNE</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Mở</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>E-mail · T2–T6 09:00–18:00 KST</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>E-mail</translation>
     </message>
 </context>
 <context>
@@ -6519,10 +6563,6 @@
         <translation>Hiệu chỉnh RTK · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>Tên người dùng và mật khẩu được gửi không mã hóa (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>Dịch vụ vùng bay · Altitude Angel</translation>
     </message>
@@ -6545,6 +6585,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>Drone chưa xác nhận việc xóa và vẫn dùng khóa, nên ứng dụng đã giữ lại khóa. Hãy thử lại qua USB.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>KHÓA TRONG ỨNG DỤNG NÀY</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>Khóa dùng chung %1 (khóa đầu tiên của ứng dụng)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>Khóa drone %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>đặt %1</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>Drone này</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>Để xóa khóa của một drone, hãy kết nối drone đó bằng cáp USB và dùng Xóa khóa.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · đã kiểm tra chứng chỉ máy chủ. Nếu caster không hỗ trợ TLS trên cổng này, RTK không đăng nhập được: hãy tắt TLS.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>Tên người dùng và mật khẩu được gửi không mã hóa (NTRIP 1). Bật TLS nếu caster hỗ trợ.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>Dùng TLS</translation>
     </message>
 </context>
 <context>

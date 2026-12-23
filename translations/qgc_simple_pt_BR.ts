@@ -2488,10 +2488,6 @@
         <translation>Falar com o suporte</translation>
     </message>
     <message>
-        <source>WhatsApp or e-mail · Mon–Fri 09:00–18:00 KST</source>
-        <translation>WhatsApp ou e-mail · seg–sex 09:00–18:00 KST</translation>
-    </message>
-    <message>
         <source>Legal &amp; licenses</source>
         <translation>Jurídico e licenças</translation>
     </message>
@@ -3330,6 +3326,54 @@
     <message>
         <source>Banner + voice</source>
         <translation>Faixa + voz</translation>
+    </message>
+    <message>
+        <source>Check for updates</source>
+        <translation>Verificar atualizações</translation>
+    </message>
+    <message>
+        <source>%1 · firmware %2</source>
+        <translation>%1 · firmware %2</translation>
+    </message>
+    <message>
+        <source>Payload</source>
+        <translation>Carga útil</translation>
+    </message>
+    <message>
+        <source>No payload reports its version</source>
+        <translation>Nenhuma carga útil informa sua versão</translation>
+    </message>
+    <message>
+        <source>%1 camera %2</source>
+        <translation>Câmera %1 %2</translation>
+    </message>
+    <message>
+        <source>%1 camera</source>
+        <translation>Câmera %1</translation>
+    </message>
+    <message>
+        <source>HELP</source>
+        <translation>AJUDA</translation>
+    </message>
+    <message>
+        <source>User manual</source>
+        <translation>Manual do usuário</translation>
+    </message>
+    <message>
+        <source>On the ARGOSDYNE website</source>
+        <translation>No site da ARGOSDYNE</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Abrir</translation>
+    </message>
+    <message>
+        <source>E-mail · Mon–Fri 09:00–18:00 KST</source>
+        <translation>E-mail · seg–sex 09:00–18:00 KST</translation>
+    </message>
+    <message>
+        <source>E-mail</source>
+        <translation>E-mail</translation>
     </message>
 </context>
 <context>
@@ -6521,10 +6565,6 @@
         <translation>Correção RTK · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>Usuário e senha são enviados sem criptografia (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>Serviço de zonas de voo · Altitude Angel</translation>
     </message>
@@ -6547,6 +6587,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>O drone não confirmou a remoção e ainda usa a chave, então o app a manteve. Tente novamente via USB.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>CHAVES NESTE APP</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>Chave compartilhada %1 (primeira chave do app)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>Chave do drone %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>definida em %1</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>Este drone</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>Para remover a chave de um drone, conecte esse drone com um cabo USB e use Remover chave.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · certificado do servidor verificado. Se o caster não oferecer TLS nesta porta, o RTK não consegue entrar: desligue o TLS.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>Usuário e senha são enviados sem criptografia (NTRIP 1). Ligue o TLS se o caster suportar.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>Usar TLS</translation>
     </message>
 </context>
 <context>
