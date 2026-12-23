@@ -1213,5 +1213,13 @@ updates for these items (user).
   drone row = product · firmware (no serial: the FC has no company serial); new Payload row (MAVLink camera model
   and version); Help › User manual [Open] = www.argosdyne.com; Contact support [E-mail] = mailto company e-mail;
   WhatsApp hidden (no number). Deferred: Send flight log (no Android share code yet). Tablet checked; In QA, 완료.
-  Left: C9 #41553, D9 #41571, D7.
+  Left: D9 #41571, D7.
+  bug #41553 C9: 6d7f3021c (Core, read-only keyIds / keyBoardCount) + 3ff0fb42e. NTRIP TLS = setting Custom/ntripUseTls
+  (default off): stream, source table and mountpoint refresh use QSslSocket.connectToHostEncrypted, certificate
+  checked, request sent on encrypted(), no plain fallback; switching reconnects. S66 NTRIP row with Use TLS switch
+  between RTSP and Altitude Angel (Figma order); MAVLink card lists "Keys in this app" (fingerprint, date, This
+  drone), no delete button (remove with the drone over USB). Tablet: TLS to ntrip.data.gnss.ga.gov.au:443 with a
+  dummy account gave 401 over TLS; TLS off + port 2101 gave 401 over plain TCP. Tablet RTK values restored, but
+  rtcmSource stays 1 (NTRIP, RTK off) instead of 0. Figma MCP call limit reached on 2026-12-23 (S66c frame not read).
+  Seen, not fixed: S22 RTK badge said "RTK 고정" while the NTRIP login failed (SITL GPS fix type).
 
