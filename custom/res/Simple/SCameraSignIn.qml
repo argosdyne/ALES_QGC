@@ -15,7 +15,8 @@ Rectangle {
     property var    userFact
     property var    passwordFact
     property bool   editing: false
-    // Windows keeps secrets with DPAPI; Android has no Keystore yet (plain in the app settings file): say so (round 4 #14)
+    // Windows keeps secrets with DPAPI, Android 6+ with the Android Keystore (bug #41571); without OS protection (older
+    // Android) they are plain in the app settings file: say so (round 4 #14)
     readonly property bool _encrypted: { var pd = QGroundControl.corePlugin.privacyData; return !!pd && pd.secretsEncrypted }
     readonly property bool _set: !!userFact && !!passwordFact
                                  && (String(userFact.rawValue) !== "" || String(passwordFact.rawValue) !== "")
