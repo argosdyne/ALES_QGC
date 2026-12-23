@@ -1022,6 +1022,7 @@ Item {
             readonly property var  _m: fly._veh && fly._veh.missionResetMonitor ? fly._veh.missionResetMonitor : null
             readonly property bool _reboot: !!_m && _m.rebootBannerVisible
             show: !!_m && (_m.rebootBannerVisible || _m.bannerVisible)
+            key: _reboot ? "reboot" : "mission"
             level: _reboot || (!!_m && _m.bannerIsWarning) ? "warn" : "info"; icon: "warn"
             title: _reboot ? qsTr("The drone restarted — check the mission") : qsTr("Mission on the drone")
             // the title already says the drone restarted: the detail is the mission sentence (kept / cleared), so it is
@@ -1181,6 +1182,7 @@ Item {
             readonly property string _dist: _z ? Math.round(SimpleTheme.toH(_z.zoneDistance))
                                                  + " " + SimpleTheme.hUnit() : ""
             show: _lvl > 0
+            key: _kind + "|" + (_z ? _z.zoneStatusName : "")
             level: _lvl === 2 ? "danger" : "warn"; icon: "warn"
             title: _lvl === 2 ? qsTr("Inside: %1").arg(_kind) : qsTr("%1 %2 ahead — turn back or stop").arg(_kind).arg(_dist)
             detail: (_z && _z.zoneStatusName !== "" ? _z.zoneStatusName + " · " : "")
@@ -1197,6 +1199,7 @@ Item {
         SBanner {
             readonly property var _z: typeof mainWindow !== "undefined" ? mainWindow.flightZoneManager : null
             show: !!_z && vs.present && vs.state !== "ground" && !vs.zoneDataAirborne
+            key: _z ? _z.zoneError : ""
                      && (_z.zoneError !== "" || _z.onlineZonesExpected)
             level: "warn"; icon: "warn"
             title: qsTr("No flight zone data here")
@@ -1226,6 +1229,7 @@ Item {
         SBanner {
             readonly property var _pd: QGroundControl.corePlugin.privacyData
             show: !!_pd && _pd.storageLow
+            key: _pd && _pd.storageCritical ? "critical" : "low"
             level: "warn"; icon: "warn"
             title: qsTr("Controller storage almost full · %1 MB left").arg(_pd ? Math.max(0, _pd.storageFreeMB) : 0)
             detail: _pd && _pd.storageCritical ? qsTr("The flight log is paused. Delete photos or videos on the controller.")
@@ -1233,6 +1237,7 @@ Item {
         }
         SBanner {
             show: vs.state === "returning"
+            key: (vs.landing ? "landing|" : "returning|") + vs.recentReason
             level: "warn"; icon: vs.landing ? "land" : "home"
             // the cause in the title (Figma v1.2 S109 / S05, task 44648 §4); the detail keeps what Pause / Land do
             title: vs.landing ? (vs.recentReason !== "" ? qsTr("Landing — cause: %1").arg(vs.recentReason) : qsTr("Landing"))

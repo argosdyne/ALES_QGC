@@ -38,6 +38,10 @@ Rectangle {
     onLevelChanged: { if (level !== "info") expired = false; if (show && level === "danger") appeared() }
     // an info row leaves the stack after 8 s (it stays listed in the messages panel while `show`)
     property bool   expired:    false
+    // what the alert is about (e.g. which zone), not its changing numbers: a new key brings a closed or expired row
+    // back while `show` stays true (code review high of PR #394)
+    property string key:        ""
+    onKeyChanged: if (show) { expired = false; expanded = false }
     // counted only while the row is on screen; a row with buttons waits for the pilot and never expires
     Timer { interval: 8000; running: bn.show && bn.inStack && bn.level === "info" && !bn.expired && !bn.expanded && !bn.hasControls
             onTriggered: bn.expired = true }

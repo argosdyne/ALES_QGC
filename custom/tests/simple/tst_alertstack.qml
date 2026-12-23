@@ -96,6 +96,20 @@ Item {
             verify(!findChild(a, "bannerClose").visible, "row with a button: no close")
         }
 
+        // code review high of PR #394: a closed row comes back when the alert is about something else (key), not when
+        // only its numbers change
+        function test_closed_row_back_on_new_key() {
+            var w = createTemporaryObject(bannerComp, col, { level: "warn", title: "No-entry zone 40 m ahead", key: "A" })
+            mouseClick(findChild(w, "bannerClose"), 5, 5)
+            verify(w.expired)
+            w.title = "No-entry zone 30 m ahead"
+            verify(w.expired, "same zone, new distance: stays closed")
+            w.key = "B"
+            verify(!w.expired, "another zone: shown again")
+            w.show = false; w.expired = true; w.key = "C"
+            verify(w.expired, "not shown: nothing to bring back")
+        }
+
         function test_info_expires() {
             var b = createTemporaryObject(bannerComp, col, { level: "info", title: "Going around", show: false })
             b.show = true
