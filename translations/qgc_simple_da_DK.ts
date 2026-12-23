@@ -1082,6 +1082,10 @@
         <source>Returning home — cause: %1</source>
         <translation>Returnerer hjem — årsag: %1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>Returnerer</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

@@ -1081,6 +1081,10 @@
         <source>Returning home — cause: %1</source>
         <translation>Đang quay về — nguyên nhân: %1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>Đang quay về</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>

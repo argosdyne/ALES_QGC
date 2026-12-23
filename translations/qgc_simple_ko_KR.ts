@@ -1081,6 +1081,10 @@
         <source>Returning home — cause: %1</source>
         <translation>귀환 중 — 원인: %1</translation>
     </message>
+    <message>
+        <source>Returning</source>
+        <translation>귀환 중</translation>
+    </message>
 </context>
 <context>
     <name>SimpleMenuDrawer</name>
