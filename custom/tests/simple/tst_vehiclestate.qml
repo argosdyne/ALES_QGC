@@ -536,6 +536,32 @@ TestCase {
         v.textMessageReceived(1, 1, 3, "GeoFence breach: boundary", "")
         compare(s.recentCause, "")
     }
+    // ---- Resume only after a pause that interrupted the mission (tablet check 2026-12-23: take off, Pause, Resume
+    // started the drone's stored mission)
+    function test_pausedInMission_only_after_mission() {
+        v.armed = true; v.flying = true
+        v.flightMode = "Guided"                                           // take-off from the app, no mission
+        v.flightMode = "Brake"
+        verify(s.paused)
+        verify(!s.pausedInMission, "a pause after a take-off is not a paused mission")
+        v.flightMode = "Auto"                                             // mission
+        v.flightMode = "Brake"
+        verify(s.pausedInMission, "a pause during the mission")
+        v.flightMode = "Guided"                                           // Go here from the pause: the mission is left
+        v.flightMode = "Brake"
+        verify(!s.pausedInMission, "a pause after Go here is not a paused mission")
+        v.flightMode = "Auto"
+        v.flightMode = "RTL"                                              // return from the mission, then Pause
+        v.flightMode = "Brake"
+        verify(!s.pausedInMission, "a pause during a return is not a paused mission")
+        v.flightMode = "Auto"
+        v.flightMode = "Brake"
+        v.armed = false; v.flying = false                                 // landed: nothing kept for the next flight
+        v.armed = true; v.flying = true
+        v.flightMode = "Guided"; v.flightMode = "Brake"
+        verify(!s.pausedInMission, "a new flight starts without the latch")
+        v.armed = false; v.flying = false; v.flightMode = "Loiter"
+    }
     // ---- Tuleap bug #28594: return reason in edge cases (code review round 12)
     // 1. RTL -> Brake keeps the return latch, so a long pause and a new return keep the cause
     function test_bug28594_pause_keeps_latch() {
