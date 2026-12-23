@@ -1198,5 +1198,12 @@ updates for these items (user).
   4a4f86d53 bug #41518 A2: telemetry log saving on by default on Android too (QGCCorePlugin turned it off on mobile;
   CustomPlugin sets it back, a saved value is kept). Tablet: switch on; log file not checked (app folder). In QA.
   Also seen: rail "Landing" in Land mode (bug #41549). Left: C8 #41552 S48 About, C9 #41553 S66 NTRIP TLS / key list,
-  C13 #41557 S39 wind / camera, D9 #41571 Android Keystore, D7 S60 group names. All need scope decisions.
+  D9 #41571 Android Keystore, D7 S60 group names. All need scope decisions.
+  6bd37bc77 + 719559f1f bug #41557 C13: S39 drone row "Connected · camera <model> detected" (MAVLink camera only;
+  SITL has none, so the tablet showed "Connected"). Wind row from Weatherbit /v2.0/current (user 2026-12-23: same
+  API as argosALES, which uses the free plan; free = non-commercial only and the terms forbid mission-critical use:
+  told the user). custom/src/SimpleWeather (CustomQmlInterface singleton), key = own (Settings › Map & flight zones,
+  secure store weatherbit/key) or built in outside the public repo (custom/tools/wbkey/gen_wb_key.ps1). Place rounded
+  to 0.01°, 30 min cache. Rule MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data = grey
+  info row (new lvl -1). Tablet: no key and a dummy (refused) key checked; a real value not seen yet (needs a key).
 
