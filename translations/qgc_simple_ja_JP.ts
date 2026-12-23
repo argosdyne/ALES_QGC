@@ -1757,6 +1757,50 @@
         <source>Connected · camera %1 detected</source>
         <translation>接続済み · カメラ %1 を検出</translation>
     </message>
+    <message>
+        <source>Wind</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
+        <translation>未確認: 天気キーなし(設定 › 地図と飛行ゾーン) — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Getting the wind for the mission area…</source>
+        <translation>ミッション区域の風を取得中…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather key was refused — check the wind yourself</source>
+        <translation>未確認: 天気キーが拒否されました — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
+        <translation>未確認: 本日の天気リクエスト上限に達しました — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>未確認: 天気データなし(インターネット未接続?) — 風を自分で確認してください</translation>
+    </message>
+    <message>
+        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
+        <translation>現在強風: 突風 %1 — ドローンが流され、帰還が遅くなる可能性があります</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — photos may blur</source>
+        <translation>現在 突風 %1 — 写真がぶれる可能性があります</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — fly with care</source>
+        <translation>現在 突風 %1 — 注意して飛行してください</translation>
+    </message>
+    <message>
+        <source>%1 now, gusts %2 (Weatherbit)</source>
+        <translation>現在 %1、突風 %2 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>%1 now (Weatherbit)</source>
+        <translation>現在 %1 (Weatherbit)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -3277,6 +3321,30 @@
     <message>
         <source>Banner + voice</source>
         <translation>バナー＋音声</translation>
+    </message>
+    <message>
+        <source>Wind before sending (Weatherbit)</source>
+        <translation>送信前の風 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>自分の API キー · 計画を確認するときミッション位置(約 1 km 単位)を Weatherbit に送信します</translation>
+    </message>
+    <message>
+        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>会社のキー · 計画を確認するときミッション位置(約 1 km 単位)を Weatherbit に送信します</translation>
+    </message>
+    <message>
+        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
+        <translation>Weatherbit API キーを入力すると送信前の確認に風が表示されます</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>保存済み</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>削除</translation>
     </message>
 </context>
 <context>

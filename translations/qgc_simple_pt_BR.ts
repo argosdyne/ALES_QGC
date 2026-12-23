@@ -1758,6 +1758,50 @@
         <source>Connected · camera %1 detected</source>
         <translation>Conectado · câmera %1 detectada</translation>
     </message>
+    <message>
+        <source>Wind</source>
+        <translation>Vento</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
+        <translation>Não verificado: sem chave de clima (Configurações › Mapa e zonas de voo) — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Getting the wind for the mission area…</source>
+        <translation>Obtendo o vento da área da missão…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather key was refused — check the wind yourself</source>
+        <translation>Não verificado: a chave de clima foi recusada — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
+        <translation>Não verificado: as consultas de clima de hoje acabaram — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>Não verificado: sem dados de clima (sem internet?) — verifique o vento você mesmo</translation>
+    </message>
+    <message>
+        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Vento forte agora: rajadas de %1 — o drone pode derivar e retornar devagar</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — photos may blur</source>
+        <translation>Rajadas de %1 agora — as fotos podem ficar borradas</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — fly with care</source>
+        <translation>Rajadas de %1 agora — voe com cuidado</translation>
+    </message>
+    <message>
+        <source>%1 now, gusts %2 (Weatherbit)</source>
+        <translation>%1 agora, rajadas de %2 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>%1 now (Weatherbit)</source>
+        <translation>%1 agora (Weatherbit)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -3278,6 +3322,30 @@
     <message>
         <source>Banner + voice</source>
         <translation>Faixa + voz</translation>
+    </message>
+    <message>
+        <source>Wind before sending (Weatherbit)</source>
+        <translation>Vento antes de enviar (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>Sua chave de API · o local da missão (cerca de 1 km) é enviado ao Weatherbit ao verificar um plano</translation>
+    </message>
+    <message>
+        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>Chave da empresa · o local da missão (cerca de 1 km) é enviado ao Weatherbit ao verificar um plano</translation>
+    </message>
+    <message>
+        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
+        <translation>Insira uma chave de API do Weatherbit para ver o vento na verificação antes de enviar</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Salvo</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Remover</translation>
     </message>
 </context>
 <context>

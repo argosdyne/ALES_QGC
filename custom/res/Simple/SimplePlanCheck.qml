@@ -4,6 +4,7 @@
 import QtQuick 2.12
 import QGroundControl 1.0
 import QGroundControl.FactSystem 1.0
+import CustomQmlInterface 1.0
 import "."
 import "SimpleMissionInfo.js" as MissionInfo
 
@@ -128,6 +129,16 @@ SPanel {
     readonly property var    _camMgr:  vs.connected && vs.vehicle ? vs.vehicle.cameraManager : null
     readonly property var    _cam:     _camMgr && _camMgr.cameras.count > 0 ? _camMgr.cameras.get(_camMgr.currentCamera) : null
     readonly property string _camName: _cam ? String(_cam.modelName || "").trim() : ""
+    // Figma S39 wind (bug #41557): Weatherbit wind now at the start of the route (else home), asked each time S39 opens
+    readonly property var    _windAt: route && route.length > 0 ? route[0]
+                                    : survey && survey.visualTransectPoints && survey.visualTransectPoints.length > 0 ? survey.visualTransectPoints[0]
+                                    : _home
+    function _askWind() {
+        var c = _windAt
+        if (c && isFinite(c.latitude) && isFinite(c.longitude)) SimpleWeather.request(c.latitude, c.longitude)
+    }
+    readonly property var    _wind: MissionInfo.windCheck(SimpleWeather.status, SimpleWeather.windSpeed, SimpleWeather.windGust, !!survey)
+    function _windSpeedText(mps) { return isFinite(mps) ? SimpleTheme.toS(mps).toFixed(0) + " " + SimpleTheme.sUnit() : "—" }
     property int _fenceAreasAtSend: -1      // fence areas in the plan when Send was pressed (My zones included)
     readonly property var  _fenceType: _fenceEn && fpcLoader.item.parameterExists(-1, "FENCE_TYPE")
                                        ? fpcLoader.item.getParameterFact(-1, "FENCE_TYPE", false) : null
@@ -316,6 +327,17 @@ SPanel {
                           : vs.connected && geoState === "edited" ? qsTr("Send replaces the drone's fence and rally points with the edited ones (%1 areas, %2 rally points). My zones are added back.").arg(_planGeo.areas).arg(_planGeo.rally)
                           : vs.connected && geoState === "drone" ? qsTr("The drone's fence and rally points stay as they are")
                           : qsTr("%1 fence areas and %2 rally points go to the drone with the mission").arg(_planGeo.areas).arg(_planGeo.rally) },
+        { lvl: _wind.lvl, t: qsTr("Wind"),
+          d: _wind.k === "nokey" ? qsTr("Not checked: no weather key (Settings › Map & flight zones) — check the wind yourself")
+           : _wind.k === "loading" ? qsTr("Getting the wind for the mission area…")
+           : _wind.k === "refused" ? qsTr("Not checked: the weather key was refused — check the wind yourself")
+           : _wind.k === "limit" ? qsTr("Not checked: today's weather requests are used up — check the wind yourself")
+           : _wind.k === "error" ? qsTr("Not checked: no weather data (no internet?) — check the wind yourself")
+           : _wind.k === "strong" ? qsTr("Strong wind now: gusts %1 — the drone may drift and return slowly").arg(_windSpeedText(_wind.m))
+           : _wind.k === "blur" ? qsTr("Gusts %1 now — photos may blur").arg(_windSpeedText(_wind.m))
+           : _wind.k === "gusty" ? qsTr("Gusts %1 now — fly with care").arg(_windSpeedText(_wind.m))
+           : isFinite(SimpleWeather.windGust) ? qsTr("%1 now, gusts %2 (Weatherbit)").arg(_windSpeedText(SimpleWeather.windSpeed)).arg(_windSpeedText(SimpleWeather.windGust))
+           : qsTr("%1 now (Weatherbit)").arg(_windSpeedText(SimpleWeather.windSpeed)) },
         { lvl: vs.connected && _planRead && !_missionActive && !_typeMismatch ? 0 : 2, t: qsTr("Drone"),
           d: !vs.connected ? qsTr("Not connected — the mission stays on this tablet")
            : !_planRead ? qsTr("Reading the drone's mission and fence… Send when it is done.")
@@ -357,7 +379,7 @@ SPanel {
         rereadRequested(false)
     }
     // opens at the first row ("Height"): the list kept the scroll of the last visit, so the top rows were hidden (bug #41519)
-    onVisibleChanged: if (visible) { checkFlick.contentY = 0; _rereadAsk = false; _openCount++; if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
+    onVisibleChanged: if (visible) { checkFlick.contentY = 0; _rereadAsk = false; _openCount++; _askWind(); if (_zm) _zm.refreshMyZones(); _sent = false; _sendFailed = false; _missionOk = false; _sending = false; _partFailed = "" }
     Connections {
         target: chk.plan
         function onSendPlanComplete(missionError, fenceError, rallyError) {
@@ -420,14 +442,15 @@ SPanel {
             Rectangle {
                 width: parent.width; height: Math.max(SimpleTheme.px(92), rowText.implicitHeight + SimpleTheme.px(24)); radius: SimpleTheme.px(16)
                 MouseArea { anchors.fill: parent; enabled: modelData.act === "reread"; onClicked: chk._rereadTap() }
-                color: modelData.lvl === 0 ? SimpleTheme.surfaceRaised : modelData.lvl === 1 ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.tint(SimpleTheme.danger)
-                border.width: modelData.lvl === 0 ? 0 : SimpleTheme.px(2)
+                color: modelData.lvl <= 0 ? SimpleTheme.surfaceRaised : modelData.lvl === 1 ? SimpleTheme.tint(SimpleTheme.warn) : SimpleTheme.tint(SimpleTheme.danger)
+                border.width: modelData.lvl <= 0 ? 0 : SimpleTheme.px(2)
                 border.color: modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.danger
                 SIcon {
                     id: ic
                     anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(16); anchors.verticalCenter: parent.verticalCenter
-                    name: modelData.lvl === 0 ? "check" : "warn"; size: 36
-                    color: modelData.lvl === 0 ? SimpleTheme.ok : modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.textDanger
+                    // lvl -1: no data (grey info, e.g. wind without a weather key)
+                    name: modelData.lvl === 0 ? "check" : modelData.lvl < 0 ? "info" : "warn"; size: 36
+                    color: modelData.lvl === 0 ? SimpleTheme.ok : modelData.lvl < 0 ? SimpleTheme.textTertiary : modelData.lvl === 1 ? SimpleTheme.warn : SimpleTheme.textDanger
                 }
                 Column {
                     id: rowText

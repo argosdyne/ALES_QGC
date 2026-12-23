@@ -1757,6 +1757,50 @@
         <source>Connected · camera %1 detected</source>
         <translation>연결됨 · 카메라 %1 감지됨</translation>
     </message>
+    <message>
+        <source>Wind</source>
+        <translation>바람</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 키 없음(설정 › 지도 및 비행 구역) — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Getting the wind for the mission area…</source>
+        <translation>미션 지역의 바람을 가져오는 중…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather key was refused — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 키가 거부됨 — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
+        <translation>확인 안 됨: 오늘 날씨 요청 횟수를 다 씀 — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>확인 안 됨: 날씨 데이터 없음(인터넷 연결?) — 바람을 직접 확인하세요</translation>
+    </message>
+    <message>
+        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
+        <translation>현재 강풍: 돌풍 %1 — 드론이 밀리고 귀환이 느려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — photos may blur</source>
+        <translation>현재 돌풍 %1 — 사진이 흐려질 수 있음</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — fly with care</source>
+        <translation>현재 돌풍 %1 — 비행에 주의하세요</translation>
+    </message>
+    <message>
+        <source>%1 now, gusts %2 (Weatherbit)</source>
+        <translation>현재 %1, 돌풍 %2 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>%1 now (Weatherbit)</source>
+        <translation>현재 %1 (Weatherbit)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -3277,6 +3321,30 @@
     <message>
         <source>Banner + voice</source>
         <translation>배너 + 음성</translation>
+    </message>
+    <message>
+        <source>Wind before sending (Weatherbit)</source>
+        <translation>전송 전 바람 확인 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>내 API 키 · 계획을 확인할 때 미션 위치(약 1 km 단위)를 Weatherbit에 보냅니다</translation>
+    </message>
+    <message>
+        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>회사 키 · 계획을 확인할 때 미션 위치(약 1 km 단위)를 Weatherbit에 보냅니다</translation>
+    </message>
+    <message>
+        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
+        <translation>Weatherbit API 키를 입력하면 전송 전 확인에 바람이 표시됩니다</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>저장됨</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>삭제</translation>
     </message>
 </context>
 <context>

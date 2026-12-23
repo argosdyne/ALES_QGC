@@ -1757,6 +1757,50 @@
         <source>Connected · camera %1 detected</source>
         <translation>已連線 · 偵測到相機 %1</translation>
     </message>
+    <message>
+        <source>Wind</source>
+        <translation>風</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
+        <translation>未檢查：沒有天氣金鑰(設定 › 地圖與飛行區域) — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Getting the wind for the mission area…</source>
+        <translation>正在取得任務區域的風況…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather key was refused — check the wind yourself</source>
+        <translation>未檢查：天氣金鑰遭拒 — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
+        <translation>未檢查：今日天氣查詢次數已用完 — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>未檢查：沒有天氣資料(未連上網路?) — 請自行確認風況</translation>
+    </message>
+    <message>
+        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
+        <translation>目前強風：陣風 %1 — 無人機可能被吹偏且返航變慢</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — photos may blur</source>
+        <translation>目前陣風 %1 — 照片可能模糊</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — fly with care</source>
+        <translation>目前陣風 %1 — 請小心飛行</translation>
+    </message>
+    <message>
+        <source>%1 now, gusts %2 (Weatherbit)</source>
+        <translation>目前 %1，陣風 %2 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>%1 now (Weatherbit)</source>
+        <translation>目前 %1 (Weatherbit)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -3277,6 +3321,30 @@
     <message>
         <source>Banner + voice</source>
         <translation>橫幅 + 語音</translation>
+    </message>
+    <message>
+        <source>Wind before sending (Weatherbit)</source>
+        <translation>傳送前的風況 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>您的 API 金鑰 · 檢查計畫時會將任務位置(約 1 km)傳送給 Weatherbit</translation>
+    </message>
+    <message>
+        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>公司金鑰 · 檢查計畫時會將任務位置(約 1 km)傳送給 Weatherbit</translation>
+    </message>
+    <message>
+        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
+        <translation>輸入 Weatherbit API 金鑰，即可在傳送前檢查中看到風況</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>已儲存</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>移除</translation>
     </message>
 </context>
 <context>

@@ -1757,6 +1757,50 @@
         <source>Connected · camera %1 detected</source>
         <translation>Đã kết nối · phát hiện camera %1</translation>
     </message>
+    <message>
+        <source>Wind</source>
+        <translation>Gió</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
+        <translation>Chưa kiểm tra: không có khóa thời tiết (Cài đặt › Bản đồ &amp; vùng bay) — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Getting the wind for the mission area…</source>
+        <translation>Đang lấy thông tin gió cho khu vực nhiệm vụ…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather key was refused — check the wind yourself</source>
+        <translation>Chưa kiểm tra: khóa thời tiết bị từ chối — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
+        <translation>Chưa kiểm tra: đã hết lượt yêu cầu thời tiết hôm nay — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>Chưa kiểm tra: không có dữ liệu thời tiết (không có internet?) — hãy tự kiểm tra gió</translation>
+    </message>
+    <message>
+        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Gió mạnh: gió giật %1 — drone có thể bị trôi và quay về chậm</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — photos may blur</source>
+        <translation>Gió giật %1 — ảnh có thể bị mờ</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — fly with care</source>
+        <translation>Gió giật %1 — hãy bay cẩn thận</translation>
+    </message>
+    <message>
+        <source>%1 now, gusts %2 (Weatherbit)</source>
+        <translation>%1, gió giật %2 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>%1 now (Weatherbit)</source>
+        <translation>%1 (Weatherbit)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -3277,6 +3321,30 @@
     <message>
         <source>Banner + voice</source>
         <translation>Biểu ngữ + giọng nói</translation>
+    </message>
+    <message>
+        <source>Wind before sending (Weatherbit)</source>
+        <translation>Gió trước khi gửi (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>Khóa API của bạn · vị trí nhiệm vụ (khoảng 1 km) được gửi tới Weatherbit khi kiểm tra kế hoạch</translation>
+    </message>
+    <message>
+        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>Khóa công ty · vị trí nhiệm vụ (khoảng 1 km) được gửi tới Weatherbit khi kiểm tra kế hoạch</translation>
+    </message>
+    <message>
+        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
+        <translation>Nhập khóa API Weatherbit để xem gió trong bước kiểm tra trước khi gửi</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Đã lưu</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Xóa</translation>
     </message>
 </context>
 <context>

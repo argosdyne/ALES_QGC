@@ -21,6 +21,7 @@
 #include "CustomPlugin.h"
 #include "LinkSecurity.h"
 #include "PrivacyData.h"
+#include "SimpleWeather.h"
 
 #include "MultiVehicleManager.h"
 #include "QGCApplication.h"
@@ -227,6 +228,8 @@ void CustomPlugin::setToolbox(QGCToolbox* toolbox)
 #endif
 
     qmlRegisterSingletonInstance<AVIATORInterface>("CustomQmlInterface", 1, 0, "AVIATORInterface", _aviatorInterface);
+    // S39 wind (bug #41557): Weatherbit current wind; lives as long as the plugin
+    qmlRegisterSingletonInstance<SimpleWeather>("CustomQmlInterface", 1, 0, "SimpleWeather", new SimpleWeather(this));
 }
 
 void CustomPlugin::_handleRCChannelValues(const quint16* channels, int count)

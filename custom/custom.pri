@@ -11,6 +11,16 @@ exists($$OUT_PWD/aqgc_aa_key.h) {
     message("Altitude Angel key: not built in (the user enters one in Settings)")
 }
 
+#-- Weatherbit API key (S39 wind, bug #41557, 2026-12-23): not in the repository, like the Altitude Angel key.
+#   custom/tools/wbkey/gen_wb_key.ps1 may write aqgc_wb_key.h into the build directory; devices set their key in S46.
+exists($$OUT_PWD/aqgc_wb_key.h) {
+    message("Weatherbit key: built in")
+    DEFINES     += AQGC_HAS_WB_KEY
+    INCLUDEPATH += $$OUT_PWD
+} else {
+    message("Weatherbit key: not built in (the user enters one in Settings)")
+}
+
 #-- Version control
 #   Major and minor versions are defined here (manually)
 
@@ -103,6 +113,7 @@ SOURCES += \
     $$PWD/src/CustomSettings.cc \
     $$PWD/src/LinkSecurity.cc \
     $$PWD/src/PrivacyData.cc \
+    $$PWD/src/SimpleWeather.cc \
     $$PWD/src/ARLink/ARConnection.cpp \
     $$PWD/src/ARLink/ARManager.cpp \
     $$PWD/src/CustomQmlInterface.cc \
@@ -130,6 +141,7 @@ HEADERS += \
     $$PWD/src/CustomSettings.h \
     $$PWD/src/LinkSecurity.h \
     $$PWD/src/PrivacyData.h \
+    $$PWD/src/SimpleWeather.h \
     $$PWD/src/lockedqueue.h \
     $$PWD/src/ARLink/ARConnection.h \
     $$PWD/src/ARLink/ARManager.h \

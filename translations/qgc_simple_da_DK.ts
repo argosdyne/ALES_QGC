@@ -1758,6 +1758,50 @@
         <source>Connected · camera %1 detected</source>
         <translation>Forbundet · kamera %1 fundet</translation>
     </message>
+    <message>
+        <source>Wind</source>
+        <translation>Vind</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather key (Settings › Map &amp; flight zones) — check the wind yourself</source>
+        <translation>Ikke tjekket: ingen vejrnøgle (Indstillinger › Kort &amp; flyzoner) — tjek selv vinden</translation>
+    </message>
+    <message>
+        <source>Getting the wind for the mission area…</source>
+        <translation>Henter vinden for missionsområdet…</translation>
+    </message>
+    <message>
+        <source>Not checked: the weather key was refused — check the wind yourself</source>
+        <translation>Ikke tjekket: vejrnøglen blev afvist — tjek selv vinden</translation>
+    </message>
+    <message>
+        <source>Not checked: today&apos;s weather requests are used up — check the wind yourself</source>
+        <translation>Ikke tjekket: dagens vejropslag er brugt op — tjek selv vinden</translation>
+    </message>
+    <message>
+        <source>Not checked: no weather data (no internet?) — check the wind yourself</source>
+        <translation>Ikke tjekket: ingen vejrdata (intet internet?) — tjek selv vinden</translation>
+    </message>
+    <message>
+        <source>Strong wind now: gusts %1 — the drone may drift and return slowly</source>
+        <translation>Kraftig vind: vindstød %1 — dronen kan drive og vende langsomt hjem</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — photos may blur</source>
+        <translation>Vindstød %1 — billeder kan blive slørede</translation>
+    </message>
+    <message>
+        <source>Gusts %1 now — fly with care</source>
+        <translation>Vindstød %1 — flyv forsigtigt</translation>
+    </message>
+    <message>
+        <source>%1 now, gusts %2 (Weatherbit)</source>
+        <translation>%1, vindstød %2 (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>%1 now (Weatherbit)</source>
+        <translation>%1 (Weatherbit)</translation>
+    </message>
 </context>
 <context>
     <name>SimplePlanWizard</name>
@@ -3278,6 +3322,30 @@
     <message>
         <source>Banner + voice</source>
         <translation>Banner + stemme</translation>
+    </message>
+    <message>
+        <source>Wind before sending (Weatherbit)</source>
+        <translation>Vind før afsendelse (Weatherbit)</translation>
+    </message>
+    <message>
+        <source>Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>Din API-nøgle · missionsstedet (ca. 1 km) sendes til Weatherbit, når du tjekker en plan</translation>
+    </message>
+    <message>
+        <source>Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan</source>
+        <translation>Firmanøgle · missionsstedet (ca. 1 km) sendes til Weatherbit, når du tjekker en plan</translation>
+    </message>
+    <message>
+        <source>Enter a Weatherbit API key to see the wind in the check before sending</source>
+        <translation>Indtast en Weatherbit API-nøgle for at se vinden i tjekket før afsendelse</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Gemt</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
     </message>
 </context>
 <context>

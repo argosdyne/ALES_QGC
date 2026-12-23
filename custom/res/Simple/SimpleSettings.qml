@@ -6,6 +6,7 @@ import QtQuick.Controls 2.4
 import QGroundControl 1.0
 import QGroundControl.FactSystem 1.0
 import QGroundControl.Controls 1.0
+import CustomQmlInterface 1.0
 import "."
 
 Rectangle {
@@ -1600,6 +1601,25 @@ Rectangle {
                         sub: _mine.length === 0 ? qsTr("Zones you draw: do not enter or warn only")
                                                 : qsTr("%1 zones you drew · %2 do not enter, %3 warn only").arg(_mine.length).arg(_noEntry).arg(_mine.length - _noEntry)
                         SButton { designHeight: 72; textSize: 26; icon: "pin"; text: qsTr("Edit on map"); onClicked: page.myZones = true }
+                    }
+                    // S39 wind (bug #41557): Weatherbit, the API argosALES uses (user 2026-12-23). The key goes to the
+                    // secure store and is never shown again; the mission place is sent rounded to about 1 km.
+                    SSettingRow {
+                        objectName: "weatherKey"
+                        title: qsTr("Wind before sending (Weatherbit)")
+                        sub: SimpleWeather.ownKey ? qsTr("Your API key · the mission place (about 1 km) is sent to Weatherbit when you check a plan")
+                           : SimpleWeather.builtInKey ? qsTr("Company key · the mission place (about 1 km) is sent to Weatherbit when you check a plan")
+                           : qsTr("Enter a Weatherbit API key to see the wind in the check before sending")
+                        Row {
+                            spacing: SimpleTheme.px(12)
+                            STextField {
+                                designWidth: 360; label: qsTr("API key"); password: true
+                                placeholder: SimpleWeather.ownKey ? qsTr("Saved") : SimpleWeather.builtInKey ? qsTr("Company key") : ""
+                                text: ""
+                                onEdited: { if (String(text).trim() !== "") SimpleWeather.setOwnKey(text); reset() }   // empty again: "Saved" shows
+                            }
+                            SButton { visible: SimpleWeather.ownKey; designHeight: 72; textSize: 26; text: qsTr("Remove"); onClicked: SimpleWeather.setOwnKey("") }
+                        }
                     }
                     // the classic GeoAwareness alarm distance (checklist class 16): how near a zone the in-flight warning starts
                     SSettingRow {
