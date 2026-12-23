@@ -101,4 +101,17 @@ inline int axisVirtualButton(int buttonCount, int hatButtonCount, int startAxis,
     return buttonCount + hatButtonCount + (axis - startAxis) * 2 + (positive ? 1 : 0);
 }
 
+/// Hold-to-move gimbal buttons (Gimbal Up / Down / Left / Right) share one held direction per axis. A dial or stick
+/// moved straight from one side to the other changes both virtual buttons in one poll, and the buttons are handled in
+/// index order: the press of the new direction could come before the release of the old one, whose "0" then stopped
+/// the slew (user report 2026-12-22). A release stops the axis only while that button's direction is the held one.
+/// Returns the axis direction after this press / release.
+inline int gimbalHeldAfter(int heldDir, int buttonDir, bool buttonDown)
+{
+    if (buttonDown) {
+        return buttonDir;
+    }
+    return heldDir == buttonDir ? 0 : heldDir;
+}
+
 } // namespace JoystickHelpers

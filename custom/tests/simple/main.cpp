@@ -207,6 +207,11 @@ public:
     {
         return JoystickHelpers::axisVirtualButton(buttonCount, hatButtonCount, startAxis, axis, positive);
     }
+    /// hold-to-move gimbal direction per axis (user report 2026-12-22)
+    Q_INVOKABLE int gimbalHeldAfter(int heldDir, int buttonDir, bool buttonDown)
+    {
+        return JoystickHelpers::gimbalHeldAfter(heldDir, buttonDir, buttonDown);
+    }
 };
 
 // LinkConfiguration link type enum for S93 (SimpleManualLinks: LinkConfiguration.TypeSerial / TypeUdp / TypeTcp)

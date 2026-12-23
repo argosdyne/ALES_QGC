@@ -96,6 +96,30 @@ TestCase {
         // hat buttons come before the axis buttons
         compare(joystickTest.axisVirtualButton(15, 4, 0, 0, false), 19)
     }
+    // user report 2026-12-22: gimbal dial / stick moved from one side to the other without letting go. Both virtual
+    // buttons change in one poll, in index order (negative side first): the new press may come before the old release.
+    function test_gimbalHeldAfter() {
+        // replay a poll the way Joystick::_handleButtons does: emit only on a press or a change
+        function poll(held, events) {
+            var sent = []
+            for (var i = 0; i < events.length; i++) {
+                var n = joystickTest.gimbalHeldAfter(held, events[i][0], events[i][1])
+                if (events[i][1] || n !== held) { held = n; sent.push(n) }
+            }
+            return { held: held, sent: sent }
+        }
+        // down held (-1), then up: press of up (+1, lower index) first, release of down after
+        var r = poll(-1, [[1, true], [-1, false]])
+        compare(r.held, 1, "keeps moving up"); compare(r.sent, [1])
+        // up held, then down: release of up first, press of down after (order was already fine)
+        r = poll(1, [[1, false], [-1, true]])
+        compare(r.held, -1); compare(r.sent, [0, -1])
+        // plain press and release
+        r = poll(0, [[1, true]]); compare(r.held, 1)
+        r = poll(1, [[1, false]]); compare(r.held, 0); compare(r.sent, [0])
+        // release of a direction that is not held sends nothing
+        r = poll(0, [[-1, false]]); compare(r.sent, [])
+    }
     // tether lock (user 2026-12-10): a gamepad mode button in the blocked list sends nothing and gives the reason
     function test_refusedFlightModeReason() {
         var blocked = { "Auto": "Missions are off", "AutoRTL": "Missions are off", "Follow": "Climbing is off" }
