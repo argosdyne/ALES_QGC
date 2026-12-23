@@ -39,6 +39,13 @@ void SimpleWeather::_set(const QString& status, double speed, double gust, doubl
 
 void SimpleWeather::request(double lat, double lon)
 {
+    // a reply still running is for an older place: drop it first, also when this call ends early (cache hit, no
+    // place), or it would overwrite this place's values when it arrives (code review of PR #395)
+    if (_reply) {
+        QNetworkReply* old = _reply;
+        _reply = nullptr;       // its finished signal is ignored
+        old->abort();
+    }
     if (!std::isfinite(lat) || !std::isfinite(lon) || std::fabs(lat) > 90.0 || std::fabs(lon) > 180.0
             || (lat == 0.0 && lon == 0.0)) {
         _set(QStringLiteral("error"), kNaN, kNaN, kNaN, 0);
@@ -53,11 +60,6 @@ void SimpleWeather::request(double lat, double lon)
     if (it != _cache.constEnd() && now - it->at < kCacheMs) {
         _set(QStringLiteral("ok"), it->speed, it->gust, it->dir, it->at);
         return;
-    }
-    if (_reply) {
-        QNetworkReply* old = _reply;
-        _reply = nullptr;       // its finished signal is ignored
-        old->abort();
     }
     // "complete" carries wind_speed_of_gust where the model has it (not everywhere, e.g. not in Korea)
     QUrl url(QStringLiteral("https://api.met.no/weatherapi/locationforecast/2.0/complete"));

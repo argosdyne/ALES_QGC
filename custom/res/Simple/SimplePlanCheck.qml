@@ -133,10 +133,14 @@ SPanel {
     readonly property var    _windAt: route && route.length > 0 ? route[0]
                                     : survey && survey.visualTransectPoints && survey.visualTransectPoints.length > 0 ? survey.visualTransectPoints[0]
                                     : _home
+    // no place yet = "not checked" (never the last mission's wind); asked again when the route or home arrives later
+    // (code review of PR #395)
     function _askWind() {
         var c = _windAt
         if (c && isFinite(c.latitude) && isFinite(c.longitude)) SimpleWeather.request(c.latitude, c.longitude)
+        else SimpleWeather.request(NaN, NaN)
     }
+    on_WindAtChanged: if (visible) _askWind()
     readonly property var    _wind: MissionInfo.windCheck(SimpleWeather.status, SimpleWeather.windSpeed, SimpleWeather.windGust, !!survey)
     function _windSpeedText(mps) { return isFinite(mps) ? SimpleTheme.toS(mps).toFixed(0) + " " + SimpleTheme.sUnit() : "—" }
     property int _fenceAreasAtSend: -1      // fence areas in the plan when Send was pressed (My zones included)
