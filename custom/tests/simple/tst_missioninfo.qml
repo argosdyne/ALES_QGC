@@ -409,7 +409,17 @@ TestCase {
 
     // S39 result of a send with a failed part (review 2026-12-09 (7)): a step the app skipped (manager busy) is "not
     // sent", but a part the drone refused keeps its own text; one flag for the whole send hid a refused fence
-    function test_send_part_failed() {
+    function test_fenceTypeAfterSend() {
+            // user report 2026-12-22: no fence areas sent -> the polygon bit (4) is cleared, circle / altitude kept
+            compare(MissionInfo.fenceTypeAfterSend(7, 0, false), 3)
+            compare(MissionInfo.fenceTypeAfterSend(4, 0, false), 0)
+            compare(MissionInfo.fenceTypeAfterSend(3, 0, false), -1, "bit already off")
+            compare(MissionInfo.fenceTypeAfterSend(7, 2, false), -1, "areas sent: polygon fence stays")
+            compare(MissionInfo.fenceTypeAfterSend(7, 0, true), -1, "fence refused / skipped: drone keeps its old areas")
+            compare(MissionInfo.fenceTypeAfterSend(7, -1, false), -1, "unknown area count")
+            compare(MissionInfo.fenceTypeAfterSend(NaN, 0, false), -1, "no FENCE_TYPE parameter")
+        }
+        function test_send_part_failed() {
         compare(MissionInfo.sendPartFailed(false, false, false, false), "")
         compare(MissionInfo.sendPartFailed(true, false, false, false), "fence")
         compare(MissionInfo.sendPartFailed(false, true, false, false), "rally")

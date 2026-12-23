@@ -125,6 +125,7 @@ SPanel {
     readonly property var  _fenceEn:  vs.present && vs.vehicle.apmFirmware && fpcLoader.item && fpcLoader.item.parameterExists(-1, "FENCE_ENABLE")
                                       ? fpcLoader.item.getParameterFact(-1, "FENCE_ENABLE", false) : null
     // FENCE_TYPE value 2 (bit 1) = circle (FENCE_RADIUS): with only the polygon / altitude fence on, the radius is not enforced
+    property int _fenceAreasAtSend: -1      // fence areas in the plan when Send was pressed (My zones included)
     readonly property var  _fenceType: _fenceEn && fpcLoader.item.parameterExists(-1, "FENCE_TYPE")
                                        ? fpcLoader.item.getParameterFact(-1, "FENCE_TYPE", false) : null
     // FENCE_ENABLE is only the ground-time state: the fence also counts as on when it can be turned on in flight
@@ -362,6 +363,10 @@ SPanel {
             chk._partFailed = MissionInfo.sendPartFailed(fenceError, rallyError,
                                                          chk.plan.lastSendFenceSkipped(), chk.plan.lastSendRallySkipped())
             chk._sent = chk._partFailed === ""
+            // an empty fence was accepted: no polygon fence left on with nothing in it (user report 2026-12-22)
+            var nt = MissionInfo.fenceTypeAfterSend(chk._fenceType ? chk._fenceType.rawValue : NaN, chk._fenceAreasAtSend,
+                                                    !!fenceError || chk.plan.lastSendFenceSkipped())
+            if (nt >= 0) chk._fenceType.rawValue = nt
             if (chk._sent) chk.planSent()
         }
         // the chain stopped without a result (e.g. the link went away): never "Sent"
@@ -478,6 +483,7 @@ SPanel {
                 // a DO_MOUNT_CONTROL (205) from a file or the drone turns a drone without a mount yaw axis to its yaw
                 // (#17595): send it as DO_GIMBAL_MANAGER_PITCHYAW where the drone takes it (code review 10 #18)
                 if (MissionInfo.gimbalCommandFor(chk.plan.managerVehicle) === 1000) MissionInfo.convertMountControl(chk._mission)
+                chk._fenceAreasAtSend = fence ? fence.polygons.count + fence.circles.count : -1   // My zones included
                 chk._sendFailed = false; chk._missionOk = false; chk._partFailed = ""; chk._sending = true
                 chk.plan.sendToVehicle()
                 // The core starts the mission upload in this call, or returns without one (high latency or no link,
