@@ -884,6 +884,9 @@ TestCase {
         s.vehicle = null; s.vehicle = v
         v.textMessageReceived(1, 1, 6, "XY9 Z01.08.00 (4c9b3258)", "")
         compare(s.productName, "XY9", "an unknown code is shown as it is")
+        s.vehicle = null; s.vehicle = v
+        v.textMessageReceived(1, 1, 6, "AQ Z01.08.00 (4c9b3258)", "")
+        compare(s.productName, "AQUILA", "SITL / board without an AQUILA name")
     }
 
     // ---- S121 geofence state (classic FENCE ON / OFF / PARAMS MISSING)

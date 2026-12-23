@@ -574,7 +574,8 @@ QtObject {
     // Drone model code from the same banner ("AQ3F", "AQ2"); "" = not seen. The top bar shows the product name for it.
     property string fwModel: ""
     // known company codes → product names (catalogue names); an unknown code is shown as it is
-    readonly property var _productNames: ({ "AQ2": "AQUILA-2", "AQ2P": "AQUILA-2+", "AQ2+": "AQUILA-2+",
+    // "AQ": firmware built without an AQUILA board (SITL, other boards: AQUILA_FIRMWARE_PREFIX default, 2026-12-23)
+    readonly property var _productNames: ({ "AQ": "AQUILA", "AQ2": "AQUILA-2", "AQ2P": "AQUILA-2+", "AQ2+": "AQUILA-2+",
                                             "AQ3F": "AQUILA-3F", "AQ3FP": "AQUILA-3F+", "AQ3F+": "AQUILA-3F+" })
     readonly property string productName: fwModel === "" ? "" : (_productNames[fwModel.toUpperCase()] || fwModel)
     // ArduPilot version for screens without the company version: "ArduPilot 4.5.1"
