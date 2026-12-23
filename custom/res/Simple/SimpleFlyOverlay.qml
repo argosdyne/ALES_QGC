@@ -29,7 +29,7 @@ Item {
     // not while the link is lost: the retried command could still arrive late and pull the drone out of a failsafe
     // return (code review 8 #5)
     // no Resume while missions are off on the tether: a tether Brake looks like a pause (review 2026-12-10 (16))
-    readonly property bool _canResume: vs.paused && vs.hasMission && !vs._returnLatch && !goCard.paused && !vs.tetherMissionBlock
+    readonly property bool _canResume: vs.pausedInMission && vs.hasMission && !vs._returnLatch && !goCard.paused && !vs.tetherMissionBlock
                                        && !!_guided && _guided.showContinueMission && !vs.lost && _droneModeKnown
     readonly property real _W:      width
     readonly property real _H:      height

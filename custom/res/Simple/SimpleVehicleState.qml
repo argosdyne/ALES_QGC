@@ -363,9 +363,23 @@ QtObject {
         else if (!(vehicle.flying && m === vehicle.pauseFlightMode))
             _returnLatch = false
     }
-    onModeChanged:      _updateReturnLatch()
+    onModeChanged:      { _updateReturnLatch(); _updateMissionLatch() }
     onLandingChanged:   _updateReturnLatch()
-    onFlyingChanged:    _updateReturnLatch()
+    onFlyingChanged:    { _updateReturnLatch(); _updateMissionLatch() }
+    // Resume continues the drone's mission, so it is offered only for a pause that interrupted the mission: the latch
+    // is set while flying the mission and kept only through the pause (any other mode or a disarm ends it). Without it
+    // a pause after a take-off or a Go here offered Resume, which started the mission stored on the drone
+    // (tablet check 2026-12-23).
+    property bool            _missionLatch: false
+    function _updateMissionLatch() {
+        if (!vehicle || !vehicle.armed) { _missionLatch = false; return }
+        var m = vehicle.flightMode
+        if (vehicle.flying && m === vehicle.missionFlightMode)
+            _missionLatch = true
+        else if (!(vehicle.flying && m === vehicle.pauseFlightMode))
+            _missionLatch = false
+    }
+    readonly property bool   pausedInMission: paused && _missionLatch
     readonly property bool   _holdCauses: armed && (returning || landing || (paused && _returnLatch))
     property real            _holdSince: 0                   // when the return / landing began
     property real            _holdEndedAt: 0                 // when the last hold ended
@@ -434,11 +448,11 @@ QtObject {
     // a new flight (or another drone) starts without the old causes
     onArmedChanged: {
         if (armed) { _holdEndedAt = 0; _startFloor = 0; _clearCause() }
-        _updateReturnLatch()
+        _updateReturnLatch(); _updateMissionLatch()
     }
     // another active drone: nothing of the previous one is kept (latch, hold times, app alert tier; bug #28594)
     onVehicleChanged: {
-        _returnLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
+        _returnLatch = false; _missionLatch = false; _holdSince = 0; _holdEndedAt = 0; _startFloor = 0; _appTier = -1; _fcFenceBreachAt = 0
         fwVersion = ""; fwModel = ""
         _clearCause()
         _updateReturnLatch()
