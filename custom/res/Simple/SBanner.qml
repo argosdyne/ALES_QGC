@@ -61,6 +61,12 @@ Rectangle {
     readonly property bool _hasCtl: decision || _oneText !== "" || holdText !== ""
     // a row with buttons (choices, an action, hold) is always kept in the stack (SimpleFlyRules.stackPick)
     readonly property bool hasControls: _hasCtl
+    // Figma v1.2 §8-A 6 (task 44648): the pilot may close a warn row; it then waits in the messages panel ("Active
+    // alerts", as an expired info row) until the condition clears and comes back (show / level change resets it).
+    // Danger rows and rows with buttons (a decision the drone waits for) have no close.
+    readonly property bool closable: level === "warn" && !_hasCtl
+    // right end of the title line for the title and the chevron (left of the close button)
+    readonly property real _lineRight: closable ? closeBtn.x : width - SimpleTheme.px(16)
     readonly property bool _ctlInline: _hasCtl && !decision && width - _fixedW - ctl.implicitWidth - SimpleTheme.px(10) >= SimpleTheme.px(240)
     readonly property bool _ctlBelow: _hasCtl && !_ctlInline
 
@@ -92,7 +98,7 @@ Rectangle {
         id: titleText
         objectName: "bannerTitle"
         x: ic.x + ic.width + SimpleTheme.px(14)
-        width: Math.max(0, (chev.visible ? chev.x - SimpleTheme.px(6) : bn._ctlInline ? ctl.x - SimpleTheme.px(12) : bn.width - SimpleTheme.px(16)) - x)
+        width: Math.max(0, (chev.visible ? chev.x - SimpleTheme.px(6) : bn._ctlInline ? ctl.x - SimpleTheme.px(12) : bn._lineRight) - x)
         y: (bn._rowH - height) / 2
         text: bn.title; size: 26; bold: true; color: bn._fg
         elide: Text.ElideRight; maximumLineCount: 1; wrapMode: Text.NoWrap
@@ -101,7 +107,7 @@ Rectangle {
         id: chev
         objectName: "bannerChevron"
         visible: bn._hasDetail
-        x: (bn._ctlInline ? ctl.x - SimpleTheme.px(12) : bn.width - SimpleTheme.px(16)) - width
+        x: (bn._ctlInline ? ctl.x - SimpleTheme.px(12) : bn._lineRight) - width
         y: (bn._rowH - height) / 2
         name: "chevron"; size: 28; color: SimpleTheme.textSecondary
         rotation: bn._detailShown ? -90 : 90
@@ -114,6 +120,16 @@ Rectangle {
         width: bn.width - x - SimpleTheme.px(20)
         text: bn.detail; size: 22; color: bn._fg
         wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight
+    }
+
+    Item {
+        id: closeBtn
+        objectName: "bannerClose"
+        visible: bn.closable
+        width: SimpleTheme.px(64); height: bn._rowH
+        x: bn.width - width
+        SIcon { anchors.centerIn: parent; name: "close"; size: 28; color: SimpleTheme.textSecondary }
+        MouseArea { anchors.fill: parent; enabled: bn.closable; onClicked: bn.expired = true }
     }
 
     // ---- controls: on the title line, or on a row under the title / detail (decision, not enough room)
