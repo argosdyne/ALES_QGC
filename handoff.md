@@ -1254,3 +1254,5 @@ updates for these items (user).
   mission -> S92 "Mission not finished · stopped after waypoint 2" with Continue from waypoint 2 (not pressed).
   No qrc:/simple warnings. Not checked: S91 after a mission that lands in mission mode (SITL switched to RTL).
   SITL drone is landed ~160 m from home.
+  User 2026-12-23: keep "no Resume after an app restart while paused" (unknown = conservative). If the field asks
+  for a Simple-mode way to continue, add a slide-confirm sheet ("fly the drone's mission from waypoint N"), Figma first.
