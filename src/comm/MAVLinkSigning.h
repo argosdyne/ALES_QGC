@@ -23,7 +23,8 @@
  *   is a recording (the drone saves its own clock every 30 s and starts 60 s ahead of it). The old shared key cannot
  *   do that (several drones, different clocks): its streams start again when a Vehicle is gone. The drone checks our
  *   timestamps, which follow the wall clock.
- * - The key is stored with Windows DPAPI (current user). Other platforms: app-private settings (TODO: Android Keystore).
+ * - The key is stored with Windows DPAPI (current user) or the Android Keystore (Android 6+, bug #41571). Other
+ *   platforms: app-private settings.
  * - Every key event goes to a security log next to the app data (key set / changed / removed / refused / mismatch).
  *
  * Company ArduCopter (Z01.07.00EASA) facts, checked on SITL 2026-11-17: an unsigned SETUP_SIGNING is accepted only
