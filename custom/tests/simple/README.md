@@ -16,6 +16,10 @@ jom
 release\tst_simple.exe -import <repo>/custom/tests/simple/mock -input <repo>/custom/tests/simple
 ```
 
+Without test windows on the screen: set `QT_QPA_PLATFORM=offscreen` and `QT_QPA_FONTDIR=C:/Windows/Fonts` (the
+offscreen platform finds no fonts by itself: the text-fit tests in `tst_controls.qml` then fail). Same results as the
+windowed run (571/571, 2026-12-23).
+
 Notes
 - `TestCase` is invisible, so components that receive mouse input are created under the visible root `Item`.
 - Drag the slide-to-confirm with coordinates of the track (`sl`), not of the knob: `mouseDrag` re-maps item
