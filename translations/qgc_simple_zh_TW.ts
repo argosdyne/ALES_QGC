@@ -6563,10 +6563,6 @@
         <translation>RTK 修正 · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>使用者名稱與密碼以未加密方式傳送（NTRIP 1）</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>飛行區域服務 · Altitude Angel</translation>
     </message>
@@ -6589,6 +6585,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>無人機未確認刪除金鑰，仍在使用金鑰，因此 App 保留了金鑰。請透過 USB 再試一次。</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>此應用程式的金鑰</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>共用金鑰 %1（應用程式的第一把金鑰）</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>無人機金鑰 %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>%1 設定</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>此無人機</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>若要移除無人機的金鑰，請用 USB 傳輸線連接該無人機，再按「移除金鑰」。</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · 已驗證伺服器憑證。若 caster 在此連接埠不支援 TLS，RTK 將無法登入：請關閉 TLS。</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>使用者名稱與密碼以未加密方式傳送（NTRIP 1）。若 caster 支援，請開啟 TLS。</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>使用 TLS</translation>
     </message>
 </context>
 <context>

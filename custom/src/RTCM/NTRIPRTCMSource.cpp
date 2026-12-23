@@ -1,4 +1,7 @@
 #include "NTRIPRTCMSource.h"
+#include "QGCApplication.h"
+#include "CustomPlugin.h"
+#include "CustomSettings.h"
 #include <QTimer>
 QGC_LOGGING_CATEGORY(NTRIPRTCMSourceLog, "NTRIPRTCMSourceLog")
 #include <iostream>
@@ -12,7 +15,7 @@ QGC_LOGGING_CATEGORY(NTRIPRTCMSourceLog, "NTRIPRTCMSourceLog")
 
 NTRIPRTCMSource::NTRIPRTCMSource(QObject* parent)
     : RTCMBase ("NTRIPRTCM", parent)
-    , _tcpSocket(new QTcpSocket(this))
+    , _tcpSocket(new QSslSocket(this))
     , _gpggamessageFact(0, "gpggamessage", FactMetaData::valueTypeString)
 {
     // Help avoid idle-session drops on some networks (best-effort; cannot guarantee server behavior).
@@ -22,6 +25,18 @@ NTRIPRTCMSource::NTRIPRTCMSource(QObject* parent)
     connect(_tcpSocket, SIGNAL(disconnected()), this, SLOT(_onSocketDisconnected()));
     connect(_tcpSocket, SIGNAL(error(QAbstractSocket::SocketError)), this, SLOT(_onSocketError(QAbstractSocket::SocketError)));
     connect(_tcpSocket, SIGNAL(readyRead()), this, SLOT(_onSocketReplied()));
+    // TLS: the request (with the account) goes out only once the session is encrypted
+    connect(_tcpSocket, &QSslSocket::encrypted, this, &NTRIPRTCMSource::_onSocketConnected);
+    if (CustomPlugin* plugin = qobject_cast<CustomPlugin*>(qgcApp()->toolbox()->corePlugin())) {
+        // switching TLS reconnects a logged-in client and fetches the source table again
+        connect(plugin->settings()->ntripUseTls(), &Fact::rawValueChanged, this, [this]() {
+            qCInfo(NTRIPRTCMSourceLog) << "NTRIP: TLS" << (_useTls() ? "on" : "off");
+            if (_shouldReconnect) {
+                _connectMain();
+            }
+            onReadyRead();
+        });
+    }
 
     Fact* autoGPGGA = autoUpdateGPGGA();
     if(autoGPGGA->rawValue().toBool()) {
@@ -66,9 +81,7 @@ NTRIPRTCMSource::NTRIPRTCMSource(QObject* parent)
     connect(&_reconnectTimer, &QTimer::timeout, this, [this]() {
         if (_shouldReconnect) {
             qCDebug(NTRIPRTCMSourceLog) << "NTRIP: attempting auto reconnect";
-            _tcpSocket->abort();
-            _tcpSocket->connectToHost(host()->rawValueString(),
-                                      static_cast<quint16>(port()->rawValue().toInt()));
+            _connectMain();
         }
     });
 
@@ -153,7 +166,7 @@ int NTRIPRTCMSource::onReadyRead()
         old->deleteLater();
     }
     _tableData.clear();
-    QTcpSocket* socket = new QTcpSocket(this);
+    QTcpSocket* socket = new QSslSocket(this);
     _tableSocket = socket;
     QTimer* timeout = new QTimer(socket);
     timeout->setSingleShot(true);
@@ -161,9 +174,11 @@ int NTRIPRTCMSource::onReadyRead()
         qCDebug(NTRIPRTCMSourceLog) << "Source table: timeout";
         socket->abort();
     });
-    connect(socket, &QTcpSocket::connected, socket, [socket]() {
+    auto sendRequest = [socket]() {
         socket->write(QByteArrayLiteral("GET / HTTP/1.0\r\nUser-Agent: NTRIP Client/1.0\r\nConnection: close\r\n\r\n"));
-    });
+    };
+    if (_useTls()) connect(static_cast<QSslSocket*>(socket), &QSslSocket::encrypted, socket, sendRequest);
+    else           connect(socket, &QTcpSocket::connected, socket, sendRequest);
     connect(socket, &QTcpSocket::readyRead, this, [this, socket]() {
         if (socket != _tableSocket) return;
         _tableData.append(socket->readAll());
@@ -190,7 +205,7 @@ int NTRIPRTCMSource::onReadyRead()
         }
     });
     timeout->start(10000);
-    socket->connectToHost(server, static_cast<quint16>(nport));
+    _startSocket(socket);
     return 0;
 }
 
@@ -365,8 +380,8 @@ void NTRIPRTCMSource::_handle_send_gpgga_time_out()
 
 void NTRIPRTCMSource::refreshMountPoint()
 {
-    QTcpSocket* _socket = new QTcpSocket();
-    connect(_socket, &QTcpSocket::connected, this, [_socket](){
+    QSslSocket* _socket = new QSslSocket();
+    auto sendRequest = [_socket](){
         static QString request = QString("GET / HTTP/1.0\r\n"
                                          "User-Agent: NTRIPSource/v1.0\r\n"
                                          "Connection: close\r\n"
@@ -374,7 +389,9 @@ void NTRIPRTCMSource::refreshMountPoint()
 
         qCDebug(NTRIPRTCMSourceLog) << "Request mount point source table.";
         _socket->write(request.toUtf8());
-    });
+    };
+    if (_useTls()) connect(_socket, &QSslSocket::encrypted, this, sendRequest);
+    else           connect(_socket, &QTcpSocket::connected, this, sendRequest);
     connect(_socket, &QTcpSocket::readyRead, this, [this, _socket](){
         QString ok = QString(_socket->readLine());
         if(ok.contains("SOURCETABLE 200 OK")) {
@@ -397,7 +414,7 @@ void NTRIPRTCMSource::refreshMountPoint()
         }
         _socket->disconnectFromHost();
     });
-    _socket->connectToHost(host()->rawValueString(), static_cast<quint16>(port()->rawValue().toInt()));
+    _startSocket(_socket);
     connect(_socket, &QTcpSocket::disconnected, _socket, [_socket](){
         qCDebug(NTRIPRTCMSourceLog) << "Finish refreshing mount point.";
         _socket->deleteLater();
@@ -428,7 +445,39 @@ void NTRIPRTCMSource::logIn()
     _clearRtcmQueue();
     _resetRtcmStats();
     setIsLogIning(true);
-    _tcpSocket->connectToHost(host()->rawValueString(), static_cast<quint16>(port()->rawValue().toInt()));
+    _connectMain();
+}
+
+bool NTRIPRTCMSource::_useTls() const
+{
+    CustomPlugin* plugin = qobject_cast<CustomPlugin*>(qgcApp()->toolbox()->corePlugin());
+    return plugin && plugin->settings()->ntripUseTls()->rawValue().toBool();
+}
+
+void NTRIPRTCMSource::_connectMain()
+{
+    _tcpSocket->abort();            // a connected socket emits disconnected(): that schedules a retry, stopped here
+    _reconnectTimer.stop();
+    if (_shouldReconnect) {
+        setIsLogIning(true);
+    }
+    const QString server = host()->rawValueString();
+    const quint16 nport = static_cast<quint16>(port()->rawValue().toInt());
+    if (_useTls()) {
+        // no TLS library = SslInternalError -> the normal error / retry path (never falls back to plain TCP)
+        _tcpSocket->connectToHostEncrypted(server, nport);
+    } else {
+        _tcpSocket->connectToHost(server, nport);
+    }
+}
+
+void NTRIPRTCMSource::_startSocket(QTcpSocket* socket)
+{
+    const QString server = host()->rawValueString();
+    const quint16 nport = static_cast<quint16>(port()->rawValue().toInt());
+    QSslSocket* ssl = qobject_cast<QSslSocket*>(socket);
+    if (ssl && _useTls()) ssl->connectToHostEncrypted(server, nport);
+    else                  socket->connectToHost(server, nport);
 }
 
 void NTRIPRTCMSource::logOut()
@@ -481,6 +530,10 @@ QString NTRIPRTCMSource::_activeMountPointName()
 
 void NTRIPRTCMSource::_onSocketConnected()
 {
+    // TLS: connected() comes before the handshake; the request is sent on encrypted()
+    if (_tcpSocket->mode() != QSslSocket::UnencryptedMode && !_tcpSocket->isEncrypted()) {
+        return;
+    }
     const QString mountPoint = _activeMountPointName();
     qInfo() << "_onSocketConnected Mountpoint = " << mountPoint;
 

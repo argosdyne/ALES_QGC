@@ -6565,10 +6565,6 @@
         <translation>RTK-korrektion · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>Brugernavn og adgangskode sendes ukrypteret (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>Flyzonetjeneste · Altitude Angel</translation>
     </message>
@@ -6591,6 +6587,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>Dronen bekræftede ikke fjernelsen og bruger stadig sin nøgle, så appen beholdt den. Prøv igen via USB.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>NØGLER I DENNE APP</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>Delt nøgle %1 (appens første nøgle)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>Dronenøgle %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>sat %1</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>Denne drone</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>For at fjerne en drones nøgle skal du forbinde dronen med et USB-kabel og bruge Fjern nøgle.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · servercertifikat kontrolleret. Hvis casteren ikke tilbyder TLS på denne port, kan RTK ikke logge ind: slå TLS fra.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>Brugernavn og adgangskode sendes ukrypteret (NTRIP 1). Slå TLS til, hvis casteren understøtter det.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>Brug TLS</translation>
     </message>
 </context>
 <context>

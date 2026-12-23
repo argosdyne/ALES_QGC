@@ -36,6 +36,16 @@ public:
     Q_INVOKABLE double  channelTimestamp(int c) { return static_cast<double>(MAVLinkSigning::channelTimestamp(static_cast<uint8_t>(c))); }
     // one key per drone (code review 10 #26); board = any text (a board id hash in the app)
     Q_INVOKABLE int     keyCount    ()          { return MAVLinkSigning::instance()->keyCount(); }
+    /// S66 key list (bug #41553): "fingerprint|shared|drones" per key, oldest first
+    Q_INVOKABLE QStringList keyList ()
+    {
+        MAVLinkSigning* s = MAVLinkSigning::instance();
+        QStringList list;
+        for (int id : s->keyIds()) {
+            list.append(QStringLiteral("%1|%2|%3").arg(s->keyFingerprint(id)).arg(s->keyShared(id) ? 1 : 0).arg(s->keyBoardCount(id)));
+        }
+        return list;
+    }
     Q_INVOKABLE int     beginPairing(int c, int sysid, int b, const QString& board)
     { return MAVLinkSigning::instance()->beginPairing(static_cast<uint8_t>(c), static_cast<uint8_t>(sysid), keyOf(b), board); }
     Q_INVOKABLE void    cancelPairing(int c, int sysid, int keyId)

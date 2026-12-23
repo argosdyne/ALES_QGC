@@ -6565,10 +6565,6 @@
         <translation>Correção RTK · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>Usuário e senha são enviados sem criptografia (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>Serviço de zonas de voo · Altitude Angel</translation>
     </message>
@@ -6591,6 +6587,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>O drone não confirmou a remoção e ainda usa a chave, então o app a manteve. Tente novamente via USB.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>CHAVES NESTE APP</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>Chave compartilhada %1 (primeira chave do app)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>Chave do drone %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>definida em %1</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>Este drone</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>Para remover a chave de um drone, conecte esse drone com um cabo USB e use Remover chave.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · certificado do servidor verificado. Se o caster não oferecer TLS nesta porta, o RTK não consegue entrar: desligue o TLS.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>Usuário e senha são enviados sem criptografia (NTRIP 1). Ligue o TLS se o caster suportar.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>Usar TLS</translation>
     </message>
 </context>
 <context>

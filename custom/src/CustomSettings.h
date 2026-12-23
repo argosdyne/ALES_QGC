@@ -11,6 +11,7 @@ public:
     DEFINE_SETTING_NAME_GROUP()
     DEFINE_SETTINGFACT(is3DMap)
     DEFINE_SETTINGFACT(rtcmSource)
+    DEFINE_SETTINGFACT(ntripUseTls)       ///< S66: NTRIP caster connection over TLS (bug #41553)
     DEFINE_SETTINGFACT(teamMode)
     DEFINE_SETTINGFACT(lifeJacketEnable)
 
