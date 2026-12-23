@@ -4,7 +4,11 @@
  * - Drone control link · MAVLink: MAVLink 2 signing (corePlugin.linkSecurity, src/comm/MAVLinkSigning). The key goes
  *   to the drone only over a USB cable (or a link to this PC, SITL), drone disarmed. Set / change / remove. One key
  *   per drone: the row shows the connected drone's key.
- * - Video stream (RTSP): not encrypted (information, blue). RTK correction (NTRIP 1): not encrypted (orange).
+ *   Key list (bug #41553): every key in this app (fingerprint and date only, never the key), the connected drone's
+ *   marked. A key is removed with its drone connected over USB (Remove key), so the list has no delete button.
+ * - Video stream (RTSP): not encrypted (information, blue).
+ * - RTK correction (NTRIP): "Use TLS" switch (setting Custom/ntripUseTls, bug #41553). Off = account sent without
+ *   encryption (orange); on = TLS with the caster's certificate checked (green). Only for casters that offer TLS.
  *   Flight zone service (Altitude Angel): HTTPS, certificate checked.
  * - The Doodle Labs radio password / encryption cards were removed with the Doodle Labs radio support
  *   (code review round 6 #13, user decision: delete the Doodle radio).
@@ -20,6 +24,9 @@ Column {
 
     readonly property var  _sec:   QGroundControl.corePlugin.linkSecurity
     readonly property var  _pd:    QGroundControl.corePlugin.privacyData
+    readonly property var  _tls:   QGroundControl.corePlugin.settings ? QGroundControl.corePlugin.settings.ntripUseTls : null
+    readonly property bool _tlsOn: !!_tls && !!_tls.rawValue
+    readonly property var  _keys:  _sec ? _sec.keys : []
     readonly property bool _key:   !!_sec && _sec.droneHasKey     // this drone's key (one key per drone, code review 10 #26)
     readonly property bool _anyKey: !!_sec && _sec.hasKey
     readonly property int  _state: _sec ? _sec.activeState : -1
@@ -120,17 +127,40 @@ Column {
                     SButton { text: qsTr("Cancel"); onClicked: ls.confirm = "" }
                 }
             }
+            // keys in this app, one per paired drone (bug #41553)
+            Column {
+                visible: ls._keys.length > 0
+                width: parent.width
+                spacing: SimpleTheme.px(10)
+                Rectangle { width: parent.width; height: 1; color: SimpleTheme.line }
+                SText { text: qsTr("KEYS IN THIS APP"); size: 22; medium: true; color: SimpleTheme.textTertiary }
+                Repeater {
+                    model: ls._keys
+                    Item {
+                        width: parent.width; height: SimpleTheme.px(48)
+                        SIcon { id: keyIcon; name: "lock"; size: 28; anchors.verticalCenter: parent.verticalCenter }
+                        SText {
+                            anchors.left: keyIcon.right; anchors.leftMargin: SimpleTheme.px(16)
+                            anchors.right: keyTag.left; anchors.rightMargin: SimpleTheme.px(12)
+                            anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight; size: 24
+                            text: (modelData.shared ? qsTr("Shared key %1 (the app's first key)").arg(modelData.fingerprint)
+                                                    : qsTr("Drone key %1").arg(modelData.fingerprint))
+                                  + (modelData.date !== "" ? " · " + qsTr("set %1").arg(modelData.date) : "")
+                        }
+                        SStatusChip { id: keyTag; visible: modelData.active; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+                                      text: qsTr("This drone"); level: "ok" }
+                    }
+                }
+                SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
+                        text: qsTr("To remove a drone's key, connect that drone with a USB cable and use Remove key.") }
+            }
         }
     }
 
-    // ---- other links (information)
-    Repeater {
-        model: [
-            { icon: "video", t: qsTr("Video stream · RTSP"), s: ls._pd && ls._pd.secretsEncrypted ? qsTr("Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)")
-                                                       : qsTr("Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)"), c: qsTr("Not encrypted"), l: "info" },
-            { icon: "gps",   t: qsTr("RTK correction · NTRIP"), s: qsTr("User name and password are sent without encryption (NTRIP 1)"), c: qsTr("Not encrypted"), l: "warn" },
-            { icon: "map",   t: qsTr("Flight zone service · Altitude Angel"), s: qsTr("HTTPS · server certificate checked"), c: qsTr("Protected"), l: "ok" }
-        ]
+    // information row (no switch): RTSP before NTRIP, Altitude Angel after it (Figma S66 order)
+    Component {
+        id: infoRowComp
         Rectangle {
             width: ls.width; height: Math.max(SimpleTheme.px(104), infoText.height + SimpleTheme.px(36))
             radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
@@ -146,5 +176,51 @@ Column {
             SStatusChip { id: infoChip; anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(28); anchors.verticalCenter: parent.verticalCenter
                           text: modelData.c; level: modelData.l }
         }
+    }
+
+    // ---- other links (information)
+    Repeater {
+        delegate: infoRowComp
+        model: [
+            { icon: "video", t: qsTr("Video stream · RTSP"), s: ls._pd && ls._pd.secretsEncrypted ? qsTr("Camera video is not encrypted · the camera sign-in is kept encrypted on this device (Video › Camera sign-in)")
+                                                       : qsTr("Camera video is not encrypted · the camera sign-in is kept in this app's storage, not encrypted (Video › Camera sign-in)"), c: qsTr("Not encrypted"), l: "info" }
+        ]
+    }
+
+    // ---- RTK correction (NTRIP): TLS switch (Figma S66, bug #41553)
+    Rectangle {
+        objectName: "ntripRow"
+        width: ls.width; height: Math.max(SimpleTheme.px(104), ntripText.height + SimpleTheme.px(36))
+        radius: SimpleTheme.px(16); color: SimpleTheme.surfaceRaised
+        SIcon { id: ntripIcon; name: "gps"; size: 40; anchors.left: parent.left; anchors.leftMargin: SimpleTheme.px(28); anchors.verticalCenter: parent.verticalCenter }
+        Column {
+            id: ntripText
+            anchors.left: ntripIcon.right; anchors.leftMargin: SimpleTheme.px(22)
+            anchors.right: ntripChip.left; anchors.rightMargin: SimpleTheme.px(16)
+            anchors.verticalCenter: parent.verticalCenter
+            SText { width: parent.width; text: qsTr("RTK correction · NTRIP"); size: 30; medium: true }
+            SText { width: parent.width; wrapMode: Text.WordWrap; size: 22; color: SimpleTheme.textSecondary
+                    text: ls._tlsOn ? qsTr("TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.")
+                                    : qsTr("User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.") }
+        }
+        SStatusChip { id: ntripChip; anchors.right: tlsLabel.left; anchors.rightMargin: SimpleTheme.px(20); anchors.verticalCenter: parent.verticalCenter
+                      text: ls._tlsOn ? qsTr("Protected") : qsTr("Not encrypted"); level: ls._tlsOn ? "ok" : "warn" }
+        SText { id: tlsLabel; anchors.right: tlsSwitch.left; anchors.rightMargin: SimpleTheme.px(14); anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Use TLS"); size: 24 }
+        SToggle {
+            id: tlsSwitch
+            objectName: "ntripTls"
+            anchors.right: parent.right; anchors.rightMargin: SimpleTheme.px(28); anchors.verticalCenter: parent.verticalCenter
+            enabled: !!ls._tls
+            checked: ls._tlsOn
+            onToggled: if (ls._tls) ls._tls.rawValue = checked
+        }
+    }
+
+    Repeater {
+        delegate: infoRowComp
+        model: [
+            { icon: "map",   t: qsTr("Flight zone service · Altitude Angel"), s: qsTr("HTTPS · server certificate checked"), c: qsTr("Protected"), l: "ok" }
+        ]
     }
 }

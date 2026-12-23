@@ -6565,10 +6565,6 @@
         <translation>RTK-Korrektur · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>Benutzername und Passwort werden unverschlüsselt gesendet (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>Flugzonendienst · Altitude Angel</translation>
     </message>
@@ -6591,6 +6587,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>Die Drohne hat das Entfernen nicht bestätigt und nutzt den Schlüssel weiter, daher behält die App ihn. Versuchen Sie es erneut über USB.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>SCHLÜSSEL IN DIESER APP</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>Gemeinsamer Schlüssel %1 (erster Schlüssel der App)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>Drohnenschlüssel %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>gesetzt %1</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>Diese Drohne</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>Um den Schlüssel einer Drohne zu entfernen, diese Drohne per USB-Kabel verbinden und „Schlüssel entfernen“ wählen.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · Serverzertifikat geprüft. Bietet der Caster an diesem Port kein TLS, kann sich RTK nicht anmelden: TLS ausschalten.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>Benutzername und Passwort werden unverschlüsselt gesendet (NTRIP 1). TLS einschalten, wenn der Caster es unterstützt.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>TLS verwenden</translation>
     </message>
 </context>
 <context>

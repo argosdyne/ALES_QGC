@@ -132,6 +132,7 @@ TestCase {
         signingTest.beginPairing(1, 1, 8, "boardB")
         verify(signingTest.feed(1, heartbeat, 8), "drone B answers with its own key")
         compare(signingTest.keyCount(), 2, "drone A's key is still here")
+        compare(signingTest.keyList(), [signingTest.fingerprintOf(7) + "|0|1", signingTest.fingerprintOf(8) + "|0|1"], "S66 key list: one row per drone")
         // A comes back: its key still works (pairing B did not break it)
         signingTest.forgetSystem(1)
         signingTest.clearChannel(1); signingTest.initChannel(1)
@@ -287,6 +288,8 @@ TestCase {
         signingTest.beginPairing(1, 1, 8, "boardB")
         verify(signingTest.feed(1, heartbeat, 8))
         compare(signingTest.keyCount(), 2, "the shared key is kept for the other drones")
+        // S66 key list (bug #41553): the shared key with drone A, then B's own key
+        compare(signingTest.keyList(), [signingTest.fingerprintOf(7) + "|1|1", signingTest.fingerprintOf(8) + "|0|1"])
         signingTest.forgetSystem(1)
         verify(signingTest.feed(1, heartbeat, 7), "drone A still signs with the shared key")
     }

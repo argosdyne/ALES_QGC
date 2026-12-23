@@ -2,6 +2,7 @@
 #define NTRIPRTCMSOURCE_H
 #include "RTCMBase.h"
 #include <QTcpSocket>
+#include <QSslSocket>
 #include <QByteArray>
 #include "QGCLoggingCategory.h"
 Q_DECLARE_LOGGING_CATEGORY(NTRIPRTCMSourceLog)
@@ -119,7 +120,11 @@ private:
     QString _activeMountPointName();
 
     QTimer _sendGPGGATimer;
-    QTcpSocket* _tcpSocket{nullptr};
+    /// TLS (S66, bug #41553): setting Custom/ntripUseTls; the caster's certificate is checked (no ignoreSslErrors)
+    bool _useTls() const;
+    void _connectMain();                           ///< connect the RTCM stream, plain or TLS
+    void _startSocket(QTcpSocket* socket);         ///< source table sockets: plain or TLS
+    QSslSocket* _tcpSocket{nullptr};
     QTcpSocket* _tableSocket{nullptr};    ///< source table fetch (async)
     QByteArray  _tableData;
     Fact _gpggamessageFact;

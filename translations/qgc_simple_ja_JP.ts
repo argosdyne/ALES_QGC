@@ -6563,10 +6563,6 @@
         <translation>RTK 補正 · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>ユーザー名とパスワードは暗号化されずに送信されます（NTRIP 1）</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>飛行ゾーンサービス · Altitude Angel</translation>
     </message>
@@ -6589,6 +6585,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>ドローンがキーの削除を確認せず、キーを使い続けているため、アプリにもキーを残しました。USBで再度お試しください。</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>このアプリのキー</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>共有キー %1（アプリの最初のキー）</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>機体キー %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>%1 設定</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>この機体</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>機体のキーを削除するには、その機体を USB ケーブルで接続して「キーを削除」を押してください。</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · サーバー証明書確認済み。キャスターがこのポートで TLS に対応していない場合、RTK にログインできません。TLS をオフにしてください。</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>ユーザー名とパスワードは暗号化されずに送信されます（NTRIP 1）。キャスターが対応していれば TLS をオンにしてください。</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>TLS を使用</translation>
     </message>
 </context>
 <context>

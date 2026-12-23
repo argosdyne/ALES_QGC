@@ -6563,10 +6563,6 @@
         <translation>RTK 보정 · NTRIP</translation>
     </message>
     <message>
-        <source>User name and password are sent without encryption (NTRIP 1)</source>
-        <translation>사용자 이름과 비밀번호가 암호화 없이 전송됩니다 (NTRIP 1)</translation>
-    </message>
-    <message>
         <source>Flight zone service · Altitude Angel</source>
         <translation>비행 구역 서비스 · Altitude Angel</translation>
     </message>
@@ -6589,6 +6585,42 @@
     <message>
         <source>The drone did not confirm the removal and still uses its key, so the app kept it. Try again over USB.</source>
         <translation>드론이 키 삭제를 확인하지 않고 키를 계속 쓰고 있어 앱에도 키를 남겨 두었습니다. USB로 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>KEYS IN THIS APP</source>
+        <translation>이 앱의 키</translation>
+    </message>
+    <message>
+        <source>Shared key %1 (the app&apos;s first key)</source>
+        <translation>공유 키 %1 (앱의 첫 키)</translation>
+    </message>
+    <message>
+        <source>Drone key %1</source>
+        <translation>드론 키 %1</translation>
+    </message>
+    <message>
+        <source>set %1</source>
+        <translation>%1 설정</translation>
+    </message>
+    <message>
+        <source>This drone</source>
+        <translation>이 드론</translation>
+    </message>
+    <message>
+        <source>To remove a drone&apos;s key, connect that drone with a USB cable and use Remove key.</source>
+        <translation>드론의 키를 지우려면 그 드론을 USB 케이블로 연결하고 키 지우기를 누르세요.</translation>
+    </message>
+    <message>
+        <source>TLS · server certificate checked. If the caster does not offer TLS on this port, RTK cannot log in: turn TLS off.</source>
+        <translation>TLS · 서버 인증서 확인. 캐스터가 이 포트에서 TLS를 지원하지 않으면 RTK 로그인이 되지 않습니다: TLS를 끄세요.</translation>
+    </message>
+    <message>
+        <source>User name and password are sent without encryption (NTRIP 1). Turn on TLS if the caster supports it.</source>
+        <translation>사용자 이름과 비밀번호가 암호화 없이 전송됩니다(NTRIP 1). 캐스터가 지원하면 TLS를 켜세요.</translation>
+    </message>
+    <message>
+        <source>Use TLS</source>
+        <translation>TLS 사용</translation>
     </message>
 </context>
 <context>

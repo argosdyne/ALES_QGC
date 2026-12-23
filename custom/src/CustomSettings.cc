@@ -8,6 +8,7 @@ DECLARE_SETTINGGROUP(Custom, "Custom")
 
 DECLARE_SETTINGSFACT(CustomSettings, is3DMap)
 DECLARE_SETTINGSFACT(CustomSettings, rtcmSource)
+DECLARE_SETTINGSFACT(CustomSettings, ntripUseTls)
 DECLARE_SETTINGSFACT(CustomSettings, lifeJacketEnable)
 
 DECLARE_SETTINGSFACT(CustomSettings, ysEnable)

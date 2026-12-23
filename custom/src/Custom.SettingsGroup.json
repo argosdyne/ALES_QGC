@@ -18,6 +18,13 @@
     "default":          0
 },
 {
+    "name":             "ntripUseTls",
+    "shortDesc":        "NTRIP over TLS",
+    "longDesc":         "Connect to the NTRIP caster with TLS (server certificate checked). Only for casters that offer TLS on their port.",
+    "type":             "bool",
+    "default":          false
+},
+{
     "name":             "teamMode",
     "shortDesc":        "Team Mode",
     "type":             "int32",

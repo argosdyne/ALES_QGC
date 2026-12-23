@@ -16,6 +16,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QTimer>
+#include <QVariantList>
 
 class Vehicle;
 class Fact;
@@ -32,6 +33,9 @@ public:
     Q_PROPERTY(bool     droneHasKey     READ droneHasKey    NOTIFY keyChanged)
     Q_PROPERTY(QString  fingerprint     READ fingerprint    NOTIFY keyChanged)
     Q_PROPERTY(QString  keyDate         READ keyDate        NOTIFY keyChanged)
+    /// S66 key list (bug #41553): every key in this app, newest first: { fingerprint, date, shared, drones, active }
+    /// (active = the connected drone signs with it). Never the key itself.
+    Q_PROPERTY(QVariantList keys        READ keys           NOTIFY keyChanged)
     /// MAVLinkSigning::State of the active drone's primary link (0 no key, 1 not protected, 2 protected,
     /// 3 key mismatch), -1 = no drone
     Q_PROPERTY(int      activeState     READ activeState    NOTIFY activeStateChanged)
@@ -53,6 +57,7 @@ public:
     bool    droneHasKey () const;
     QString fingerprint () const;
     QString keyDate     () const;
+    QVariantList keys   () const;
     int     activeState () const;
     QString pairBlock   () const;
     bool    busy        () const { return _busy; }
