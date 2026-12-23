@@ -1043,7 +1043,8 @@ void MAVLinkSigning::removeKey()
 
 static QByteArray unprotectStored(const QByteArray& stored, const QString& protect)
 {
-    if (protect == QStringLiteral("dpapi") && SecureStore::osProtected()) {
+    // "dpapi" (Windows) / "aks" (Android Keystore, bug #41571): only the platform that wrote it can read it
+    if (protect != QStringLiteral("none") && protect == SecureStore::protectTag()) {
         return SecureStore::unprotect(stored);
     }
     if (protect == QStringLiteral("none")) {
@@ -1058,6 +1059,7 @@ void MAVLinkSigning::_loadKeys()
     QSettings settings;
     settings.beginGroup(QString::fromLatin1(kGroup));
     bool migrated = false;
+    bool reprotect = false;     // a key stored without OS protection where it is available now (Android Keystore)
     // the single app key of older versions: a shared key (every drone paired with it stays paired)
     const QByteArray old = QByteArray::fromBase64(settings.value(QString::fromLatin1(kKeyKey)).toByteArray());
     if (!old.isEmpty()) {
@@ -1095,6 +1097,9 @@ void MAVLinkSigning::_loadKeys()
             _unreadable.append(raw);
             continue;
         }
+        if (settings.value(QString::fromLatin1(kProtectKey)).toString() == QStringLiteral("none") && SecureStore::osProtected()) {
+            reprotect = true;
+        }
         _addKey(key, QString(), settings.value(QString::fromLatin1(kSharedKey)).toBool());
         _keys.last().date = settings.value(QString::fromLatin1(kDateKey)).toDateTime();
         _keys.last().boards = settings.value(QString::fromLatin1(kBoardsKey)).toStringList();
@@ -1114,6 +1119,9 @@ void MAVLinkSigning::_loadKeys()
     if (migrated) {
         _saveKeys();
         logEvent(QStringLiteral("the app key of an older version is kept as a shared key"));
+    } else if (reprotect) {
+        _saveKeys();
+        logEvent(QStringLiteral("link keys moved to the OS key store"));
     }
 }
 
@@ -1134,10 +1142,10 @@ void MAVLinkSigning::_saveKeys()
         QString protect;
         if (SecureStore::osProtected()) {
             stored = SecureStore::protect(k.key);
-            protect = QStringLiteral("dpapi");
+            protect = SecureStore::protectTag();
         }
         if (stored.isEmpty()) {
-            // TODO(AQGC): Android Keystore. Until then the key is in the app-private settings (per-app storage, no keystore).
+            // no OS key store (or it failed): the key is in the app-private settings (per-app storage)
             stored = k.key;
             protect = QStringLiteral("none");
             qCWarning(MAVLinkSigningLog) << "no OS key store: the link key is kept in the app-private settings";
