@@ -105,6 +105,26 @@ Item {
     readonly property var speedSec: selected ? selected.speedSection : null
     readonly property var camSec:   selected ? selected.cameraSection : null
     readonly property real defaultSpeed: Number(QGroundControl.settingsManager.appSettings.offlineEditingHoverSpeed.rawValue)
+    // bug #41574: a point without its own speed flies at the last speed set before it in the mission (DO_CHANGE_SPEED
+    // stays until the next one), else at the drone's WPNAV_SPEED; the app default only without a drone
+    property real droneSpeed: NaN
+    readonly property real speedBefore: {
+        var items = _mission ? _mission.visualItems : null, v = NaN
+        if (!items || !selected) return v
+        for (var i = 0; i < items.count; i++) {
+            var it = items.get(i)
+            if (it === selected) break
+            if (it && it.speedSection && it.speedSection.available && it.speedSection.specifyFlightSpeed)
+                v = Number(it.speedSection.flightSpeed.rawValue)
+        }
+        return v
+    }
+    readonly property string speedSource: speedSec && speedSec.specifyFlightSpeed ? "own"
+                                        : isFinite(speedBefore) ? "before" : isFinite(droneSpeed) && droneSpeed > 0 ? "drone" : "app"
+    readonly property real shownSpeed: !speedSec ? 0
+                                     : speedSource === "own" ? Number(speedSec.flightSpeed.rawValue)
+                                     : speedSource === "before" ? speedBefore
+                                     : speedSource === "drone" ? droneSpeed : defaultSpeed
 
     // ---- summary and profile
     readonly property real homeAMSL: _mission && _mission.visualItems.count > 0 ? _mission.visualItems.get(0).coordinate.altitude : NaN
@@ -351,11 +371,24 @@ Item {
             Item {
                 visible: !!we.speedSec && we.speedSec.available
                 width: parent.width; height: SimpleTheme.px(80)
-                SText { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Speed"); size: 24; color: SimpleTheme.textSecondary }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    SText { text: qsTr("Speed"); size: 24; color: SimpleTheme.textSecondary }
+                    // where the shown speed comes from (bug #41574): a set speed stays for the following points too
+                    SText {
+                        objectName: "speedSource"
+                        text: we.speedSource === "own" ? qsTr("From this point on")
+                            : we.speedSource === "before" ? qsTr("Set at an earlier point")
+                            : we.speedSource === "drone" ? qsTr("Drone setting")
+                            : qsTr("App default (no drone)")
+                        size: 18; color: SimpleTheme.textTertiary
+                    }
+                }
                 SStepper {
+                    objectName: "speedStepper"
                     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-                    value: we.speedSec ? (we.speedSec.specifyFlightSpeed ? Number(we.speedSec.flightSpeed.rawValue) : we.defaultSpeed) : 0
-                    from: 1; to: 15; step: 0.5; decimals: 1; unit: "m/s"
+                    value: we.shownSpeed
+                    from: 1; to: Math.max(15, Math.ceil(we.shownSpeed)); step: 0.5; decimals: 1; unit: "m/s"
                     onEdited: { we.speedSec.specifyFlightSpeed = true; we.speedSec.flightSpeed.rawValue = value }
                 }
             }

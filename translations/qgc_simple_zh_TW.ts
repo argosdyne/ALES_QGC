@@ -6013,6 +6013,22 @@
         <source>Ground height not known for part of the route</source>
         <translation>部分航段的地面高度不明</translation>
     </message>
+    <message>
+        <source>From this point on</source>
+        <translation>從此點開始</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>前一點設定的速度</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>無人機設定</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>App 預設值（無無人機）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSavedMissions</name>

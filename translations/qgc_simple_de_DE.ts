@@ -6015,6 +6015,22 @@
         <source>Ground height not known for part of the route</source>
         <translation>Bodenhöhe für einen Teil der Route unbekannt</translation>
     </message>
+    <message>
+        <source>From this point on</source>
+        <translation>Ab diesem Punkt</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>An einem früheren Punkt gesetzt</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>Drohneneinstellung</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>App-Standard (keine Drohne)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSavedMissions</name>

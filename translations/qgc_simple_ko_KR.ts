@@ -6013,6 +6013,22 @@
         <source>Ground height not known for part of the route</source>
         <translation>지면 높이를 모르는 구간이 있습니다</translation>
     </message>
+    <message>
+        <source>From this point on</source>
+        <translation>이 점부터 계속</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>앞 점에서 정한 속도</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>드론 설정값</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>앱 기본값 (드론 없음)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSavedMissions</name>

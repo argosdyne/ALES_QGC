@@ -6013,6 +6013,22 @@
         <source>Ground height not known for part of the route</source>
         <translation>地表の高さが不明な区間があります</translation>
     </message>
+    <message>
+        <source>From this point on</source>
+        <translation>この地点から先</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>前の地点で設定</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>ドローンの設定</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>アプリの既定値（ドローンなし）</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSavedMissions</name>

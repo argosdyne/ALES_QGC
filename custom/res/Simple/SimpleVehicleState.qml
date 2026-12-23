@@ -238,6 +238,9 @@ QtObject {
     function _fenceParam(n) { var f = _fenceFpc.item; return f && f.parameterExists(-1, n) ? f.getParameterFact(-1, n, false) : null }
     readonly property var    _fenceEnable: _fenceFpc.item ? _fenceParam("FENCE_ENABLE")  : null
     readonly property var    _fenceType:   _fenceFpc.item ? _fenceParam("FENCE_TYPE")    : null
+    // the drone's own waypoint speed (WPNAV_SPEED, cm/s): a mission point without its own speed flies at it (bug #41574)
+    readonly property var    _wpnavSpeed:  _fenceFpc.item ? _fenceParam("WPNAV_SPEED")   : null
+    readonly property real   wpSpeedMps:   _wpnavSpeed ? Number(_wpnavSpeed.rawValue) / 100 : NaN
     readonly property var    _fenceAltMax: _fenceFpc.item ? _fenceParam("FENCE_ALT_MAX") : null
     readonly property var    _fenceMargin: _fenceFpc.item ? _fenceParam("FENCE_MARGIN")  : null
     // FENCE_ENABLE is the value read at connect: an RC fence switch (RCn_OPTION 11) or DO_FENCE_ENABLE turns the fence

@@ -6013,6 +6013,22 @@
         <source>Ground height not known for part of the route</source>
         <translation>Không rõ độ cao mặt đất ở một phần lộ trình</translation>
     </message>
+    <message>
+        <source>From this point on</source>
+        <translation>Từ điểm này trở đi</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>Đặt ở điểm trước</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>Cài đặt của drone</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>Mặc định của ứng dụng (không có drone)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSavedMissions</name>

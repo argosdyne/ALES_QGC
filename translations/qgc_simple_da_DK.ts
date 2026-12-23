@@ -6015,6 +6015,22 @@
         <source>Ground height not known for part of the route</source>
         <translation>Jordhøjden kendes ikke for en del af ruten</translation>
     </message>
+    <message>
+        <source>From this point on</source>
+        <translation>Fra dette punkt</translation>
+    </message>
+    <message>
+        <source>Set at an earlier point</source>
+        <translation>Sat ved et tidligere punkt</translation>
+    </message>
+    <message>
+        <source>Drone setting</source>
+        <translation>Dronens indstilling</translation>
+    </message>
+    <message>
+        <source>App default (no drone)</source>
+        <translation>Appens standard (ingen drone)</translation>
+    </message>
 </context>
 <context>
     <name>SimpleSavedMissions</name>
