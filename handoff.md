@@ -1171,5 +1171,16 @@ updates for these items (user).
 - Tests now run without windows: QT_QPA_PLATFORM=offscreen + QT_QPA_FONTDIR=C:/Windows/Fonts (572/572).
 - Question from the user: the fly map draws a fence that was not uploaded. The fly map draws the drone's own copy
   (fly-view PlanMasterController); waiting for the user's screenshot.
+- 2026-12-23 UI follow-ups (user: "추천 순서대로"):
+  - 14696d39f: SITL / other builds report the code "AQ" -> top bar "AQUILA" (tablet checked).
+  - ae23b8d3c: the drone's fence (polygons, My zones) is red #c9353d on the Simple fly map, as the S32 zones
+    (classic colours unchanged). Not yet seen on the tablet (needs a My zone upload).
+  - 6cc88f59c: warn rows of the alert stack get a close button (x), the alert then lives in the messages panel
+    (tst_alertstack test_close_warn_row). Red / controllable rows have none.
+  - d60d36754: the map scale bar moves below the alert stack while alerts show.
+  - ed84c6ee0: static check of alert titles in the 760 px stack (578 px at 26 Bold): 35 warnings
+    (en 4, ja 10, vi 4, da 5, de 3, pt 9, ko 0); such titles elide. Shorter translations would fix them.
+  - Already fixed before: A4 #41520, A7 #41523, D8 #41570, B19 #41543; C3 #41547 Wont Fix (QA).
+  - Tests 573/573, static checks 0 failures.
 - Next: push and PR to `feature/simple-ui-v1.2` on request.
 
