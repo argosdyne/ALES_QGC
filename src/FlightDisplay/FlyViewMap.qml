@@ -685,7 +685,10 @@ FlightMap {
         show3DView:             globals.geoFenceShow3D
         breachStyle:            globals.geoFenceBreachStyle
         fenceOpacity:           globals.geoFenceFenceOpacity
-        boundaryColor:          globals.geoFenceBoundaryColor
+        // Simple UI: the drone's fence in the "Prohibited" zone red of the map legend (user 2026-12-23: an uploaded
+        // "do not enter" My zone showed in the classic orange, the legend colour of "Authorisation required")
+        boundaryColor:          _simpleMap ? "#c9353d" : globals.geoFenceBoundaryColor
+        _interiorColorExclusion: _simpleMap ? "#c9353d" : "orange"
         fillTopFace:            globals.geoFenceFillTopFace
         fillSideFaces:          globals.geoFenceFillSideFaces
         showMinMaxAltitude:     globals.geoFenceShowMinMaxAltitude
