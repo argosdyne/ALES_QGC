@@ -1207,4 +1207,11 @@ updates for these items (user).
   "AlesQGC/2.0 github.com/argosdyne/ALES_QGC" (no personal contact, user). Strongest wind / gust of the next 2 h;
   no gusts in Korea (speed alone). MissionInfo.windCheck: >= 8 m/s caution, >= 12 strong, never a block; no data =
   grey info row (lvl -1). No key screen. Tablet: "앞으로 2시간: 4 m/s (MET Norway)".
+  PR #395 (this branch -> feature/simple-ui-v1.2, rebased after the #394 squash merge). Code review high: 707741c19
+  fixes; open by user choice: the place is sent to api.met.no with no off switch (keep as is).
+  bug #41552 C8: df6273b9e S48 About (user 2026-12-23): Check for updates opens www.argosdyne.com/ko/downloads;
+  drone row = product · firmware (no serial: the FC has no company serial); new Payload row (MAVLink camera model
+  and version); Help › User manual [Open] = www.argosdyne.com; Contact support [E-mail] = mailto company e-mail;
+  WhatsApp hidden (no number). Deferred: Send flight log (no Android share code yet). Tablet checked; In QA, 완료.
+  Left: C9 #41553, D9 #41571, D7.
 
