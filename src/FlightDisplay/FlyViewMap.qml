@@ -7,7 +7,7 @@
  *
  ****************************************************************************/
 
-import QtQuick                      2.11
+import QtQuick                      2.12
 import QtQuick.Controls             2.4
 import QtLocation                   5.3
 import QtPositioning                5.3
@@ -1982,12 +1982,64 @@ FlightMap {
         }
     }
 
-    MouseArea {
+    Item {
+        id: mapTapArea
         anchors.fill: parent
-        
-        onClicked: {
+
+        // Bug #44894: this was a MouseArea over the whole map. A MouseArea takes the
+        // first finger away from the map (synthesized mouse grab), so after a tap with
+        // two fingers the map gestures kept a finger as pressed: later one-finger drags
+        // did not pan and opened the map tap menu instead, until another two-finger
+        // gesture. TapHandler only watches the touch (passive grab), so the map gets
+        // every touch point. A tap with more than one finger is not a map tap either:
+        // it is ignored, so no modal menu opens while a finger is still down.
+        property bool multiTouchSeen: false
+
+        function updateMultiTouch() {
+            if (mapTapPoint1.active && mapTapPoint2.active) {
+                multiTouchSeen = true
+            }
+        }
+
+        // Sibling PointHandlers track different touch points (passive).
+        PointHandler {
+            id:                 mapTapPoint1
+            acceptedDevices:    PointerDevice.TouchScreen
+            onActiveChanged:    mapTapArea.updateMultiTouch()
+        }
+        PointHandler {
+            id:                 mapTapPoint2
+            acceptedDevices:    PointerDevice.TouchScreen
+            onActiveChanged:    mapTapArea.updateMultiTouch()
+        }
+
+        TapHandler {
+            // The MouseArea clicked however long the press was: keep that.
+            longPressThreshold: 3600
+            onPressedChanged: {
+                if (pressed) {
+                    mapTapArea.multiTouchSeen = mapTapPoint1.active && mapTapPoint2.active
+                }
+            }
+            onTapped: {
+                if (mapTapArea.multiTouchSeen) {
+                    mapTapArea.multiTouchSeen = false
+                    return
+                }
+                // A handler still sees a press that an item above the map (a button,
+                // a map marker) has taken. That is not a map tap: the old MouseArea
+                // never got it. Only the map itself (pan gestures) may hold the press.
+                var grabber = eventPoint.exclusiveGrabber
+                if (grabber && grabber !== _root) {
+                    return
+                }
+                mapTapArea.mapTapped(eventPoint.position.x, eventPoint.position.y)
+            }
+        }
+
+        function mapTapped(tapX, tapY) {
             if (_root.gotoSelectionEnabled) {
-                var targetCoordinate = _root.toCoordinate(Qt.point(mouse.x, mouse.y), false)
+                var targetCoordinate = _root.toCoordinate(Qt.point(tapX, tapY), false)
                 if (_root.gotoConfirmationPending) {
                     // GT-04: during the slide confirmation a tap always moves the target;
                     // a blocked position is shown as blocked.
@@ -2009,10 +2061,10 @@ FlightMap {
             if (!globals.guidedControllerFlyView.guidedUIVisible &&
                 (globals.guidedControllerFlyView.showGotoLocation || globals.guidedControllerFlyView.showOrbit || globals.guidedControllerFlyView.showROI || globals.guidedControllerFlyView.showSetHome || globals.guidedControllerFlyView.showSetEstimatorOrigin)) {
                 orbitMapCircle.hide()
-                var clickCoord = _root.toCoordinate(Qt.point(mouse.x, mouse.y), false /* clipToViewPort */)
+                var clickCoord = _root.toCoordinate(Qt.point(tapX, tapY), false /* clipToViewPort */)
                 _root.mapTapCoordinate = clickCoord
                 var mapClickMenu = mapTapPopupComponent.createObject(_root, { coord: clickCoord, contentItemComponent: mapClickMenuComponent })
-                mapClickMenu.setPosition(mouse.x, mouse.y)
+                mapClickMenu.setPosition(tapX, tapY)
                 mapClickMenu.open()
             }
         }
