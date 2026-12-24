@@ -2026,6 +2026,13 @@ FlightMap {
                     mapTapArea.multiTouchSeen = false
                     return
                 }
+                // A handler still sees a press that an item above the map (a button,
+                // a map marker) has taken. That is not a map tap: the old MouseArea
+                // never got it. Only the map itself (pan gestures) may hold the press.
+                var grabber = eventPoint.exclusiveGrabber
+                if (grabber && grabber !== _root) {
+                    return
+                }
                 mapTapArea.mapTapped(eventPoint.position.x, eventPoint.position.y)
             }
         }
