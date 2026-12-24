@@ -212,6 +212,8 @@ private:
     bool                _logOutput              = false;    ///< true: Log Qt debug output to file
     bool				_fakeMobile             = false;    ///< true: Fake ui into displaying mobile interface
     bool                _settingsUpgraded       = false;    ///< true: Settings format has been upgrade to new version
+    QString             _qmlStartMarkerPath;                ///< AQGC #26657: Android QML start marker (empty = none)
+    static const int    kQmlStartMarkerClearMsecs = 20000;  ///< AQGC #26657: marker removed this long after the main window loads
     int                 _majorVersion           = 0;
     int                 _minorVersion           = 0;
     int                 _buildVersion           = 0;

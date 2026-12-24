@@ -17,6 +17,9 @@
  */
 
 #include <QFile>
+#include <QDir>
+#include <QStandardPaths>
+#include <QStorageInfo>
 #include <QRegularExpression>
 #include <QFontDatabase>
 #include <QQuickWindow>
@@ -293,6 +296,43 @@ QGCApplication::QGCApplication(int &argc, char* argv[], bool unitTesting)
     setOrganizationDomain(QGC_ORG_DOMAIN);
 
     this->setApplicationVersion(QString(APP_VERSION_STR));
+
+#ifdef __android__
+    // AQGC (Tuleap #26657): Android builds compile QML at run time and keep it in a disk cache (<cache>/qmlcache).
+    // Qt 5.15 checks only the header of a cached unit, so a unit cut short by a full disk (or a power loss) is
+    // trusted and every later start dies with SIGSEGV in QQmlThread until the cache is cleared.
+    //  - Below 200 MB free the disk cache is not used for this run (QML is compiled in memory only).
+    //  - A start marker is written before QML is loaded and removed once the main window has been up for a while.
+    //    If the marker is still there at the next start, the previous start did not get that far: the QML cache is
+    //    deleted (app settings and data are not touched) and QML is compiled again.
+    if (!_runningUnitTests) {
+        const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+        const QString qmlCacheDir = cacheDir + QStringLiteral("/qmlcache");
+        _qmlStartMarkerPath = cacheDir + QStringLiteral("/qgc_qml_start.marker");
+
+        if (QFile::exists(_qmlStartMarkerPath)) {
+            const bool removed = QDir(qmlCacheDir).removeRecursively();
+            qWarning() << "Previous start did not finish loading QML: QML disk cache deleted" << qmlCacheDir << (removed ? "" : "(failed)");
+        }
+
+        const QStorageInfo storage(cacheDir);
+        const qint64 freeMB = (storage.isValid() && storage.isReady()) ? storage.bytesAvailable() / (1024 * 1024) : -1;
+        qDebug() << "Free space" << freeMB << "MB at" << cacheDir;
+        if (freeMB >= 0 && freeMB < 200 && !qEnvironmentVariableIsSet("QML_DISABLE_DISK_CACHE")) {
+            qputenv("QML_DISABLE_DISK_CACHE", "1");
+            qWarning() << "Device storage almost full (" << freeMB << "MB): QML disk cache disabled for this run";
+        }
+
+        QDir().mkpath(cacheDir);
+        QFile marker(_qmlStartMarkerPath);
+        if (!marker.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+            // Without a marker a broken cache could not be detected next time: do not write the cache this run
+            qputenv("QML_DISABLE_DISK_CACHE", "1");
+            qWarning() << "QML start marker not written:" << marker.errorString() << "- QML disk cache disabled for this run";
+            _qmlStartMarkerPath.clear();
+        }
+    }
+#endif
 
     // Set settings format
     QSettings::setDefaultFormat(QSettings::IniFormat);
@@ -589,6 +629,17 @@ bool QGCApplication::_initForNormalAppBoot()
 
     _qmlAppEngine = toolbox()->corePlugin()->createQmlApplicationEngine(this);
     toolbox()->corePlugin()->createRootWindow(_qmlAppEngine);
+
+#ifdef __android__
+    // AQGC (Tuleap #26657): QML of the main window loaded. Remove the start marker a little later, after the
+    // first views (toolbar indicators, fly view) have been created as well.
+    if (!_qmlStartMarkerPath.isEmpty()) {
+        const QString markerPath = _qmlStartMarkerPath;
+        QTimer::singleShot(kQmlStartMarkerClearMsecs, this, [markerPath]() {
+            QFile::remove(markerPath);
+        });
+    }
+#endif
 
     // Image provider for PX4 Flow
     QQuickImageProvider* pImgProvider = dynamic_cast<QQuickImageProvider*>(qgcApp()->toolbox()->imageProvider());
