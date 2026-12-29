@@ -343,6 +343,38 @@ Item {
         property real leftEdgeTopInset: visible ? x + width : 0
     }
 
+    // The Fly tool strip is hidden on the video view, so offer only the Life Jacket button there.
+    // It is the last action of the Fly tool strip: aligning the bottoms keeps it where it is on the map view.
+    ToolStrip {
+        anchors.left:           toolStrip.left
+        anchors.bottom:         toolStrip.bottom
+        z:                      QGroundControl.zOrderWidgets
+        maxHeight:              toolStrip.maxHeight
+        // Hide on PX4 vehicles regardless of the setting value
+        visible:                !_mainWindowIsMap && QGroundControl.corePlugin.settings.lifeJacketEnable.value &&
+                                !(_activeVehicle && _activeVehicle.px4Firmware)
+        model:                  videoToolStripActionList.model
+
+        ToolStripActionList {
+            id: videoToolStripActionList
+            model: [
+                ToolStripAction {
+                    text:           qsTranslate("FlyViewToolStripActionList", "Life Jacket")
+                    iconSource:     "/qmlimages/LifeVestButton.svg"
+                    onTriggered:    mainWindow.lifeVestPanelVisible = true
+                }
+            ]
+        }
+    }
+
+    LifeVestPanel {
+        anchors.left:           parent.left
+        anchors.leftMargin:     ScreenTools.defaultFontPixelWidth * 10 + _toolsMargin
+        anchors.top:            parent.top
+        anchors.topMargin:      _toolsMargin + ScreenTools.defaultFontPixelHeight * 3
+        z:                      QGroundControl.zOrderWidgets + 1
+    }
+
     GripperMenu {
         id: gripperOptions
     }

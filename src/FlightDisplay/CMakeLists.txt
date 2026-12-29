@@ -30,6 +30,7 @@ add_custom_target(FligthDisplayQml
 		GripperMenu.qml
 		GuidedValueSlider.qml
 		GuidedToolStripAction.qml
+		LifeVestPanel.qml
 		MultiRotorChecklist.qml
 		MultiVehicleList.qml
 		PreFlightBatteryCheck.qml
