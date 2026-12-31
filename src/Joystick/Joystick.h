@@ -22,6 +22,8 @@
 #include "JoystickMavCommand.h"
 
 class QSettings;
+class QSoundEffect;
+class QTimer;
 
 // JoystickLog Category declaration moved to QGCLoggingCategory.cc to allow access in Vehicle
 Q_DECLARE_LOGGING_CATEGORY(JoystickValuesLog)
@@ -35,6 +37,9 @@ public:
     QString action;
     QElapsedTimer buttonTime;
     bool    repeat = false;
+    bool    holdDone = false;   ///< hold actions (APM RTL, gimbal down): the hold action already ran for this press
+    bool    holdStartedInRtl = false;   ///< APM RTL hold: the vehicle was in RTL when the button went down
+    QString holdStartMode;              ///< APM RTL hold: the flight mode when the button went down
 };
 
 /// Assignable Button Action
@@ -204,6 +209,8 @@ signals:
 
     void axisFrequencyHzChanged     ();
     void buttonFrequencyHzChanged   ();
+    // Emitted on the joystick thread. The slot runs on the joystick object's thread.
+    void _apmRtlButtonPressed       ();
     void startContinuousZoom        (int direction);
     void stopContinuousZoom         ();
     void stepZoom                   (int direction);
@@ -219,6 +226,7 @@ signals:
     void gimbalYawStep              (int direction);
     void gimbalAxisControl          (float pitch, float yaw);
     void centerGimbal               ();
+    void pointGimbalDown            ();   ///< gimbal straight down (pitch -90, body yaw 0)
     void gimbalYawLock              (bool lock);
     void setArmed                   (bool arm);
     void setVtolInFwdFlight         (bool set);
@@ -241,6 +249,20 @@ protected:
     int     _findAssignableButtonAction(const QString& action);
     bool    _validAxis              (int axis) const;
     bool    _validButton            (int button) const;
+
+    /// EasyGripper smart controller (Android): button and axis indexes of its controls, -1 = not found.
+    struct EasyGripperLayout {
+        int buttonVideo = -1, buttonPicture = -1, buttonThermal = -1, buttonHome = -1, buttonMode = -1;
+        int buttonZoomOut = -1, buttonZoomIn = -1, buttonGimbal = -1;
+        int axisLeftX = -1, axisLeftY = -1, axisRightX = -1, axisRightY = -1, axisPitchDial = -1, axisYawDial = -1;
+        bool identified = false;   ///< built-in controls or EasyGripper system image (a generic pad with the same key codes is not): defaults apply only then
+        bool complete() const;
+    };
+    /// Applies the EasyGripper button and axis defaults (EasyGripper_keymap, user 2026-12-03 / 2026-12-04) to a
+    /// joystick that has no button actions or calibration stored yet. A stored or restored setup is never changed.
+    void    _applyEasyGripperDefaults(const EasyGripperLayout& layout);
+    /// Gives an EasyGripper dial axis without a usable calibration range the full raw range. Returns true if changed.
+    bool    _repairDialCalibration  ();
     void    _handleAxis             ();
     void    _handleButtons          ();
     void    _buildActionList        (Vehicle* activeVehicle);
@@ -291,6 +313,16 @@ protected:
     float   _axisFrequencyHz        = _defaultAxisFrequencyHz;
     float   _buttonFrequencyHz      = _defaultButtonFrequencyHz;
     Vehicle* _activeVehicle         = nullptr;
+    int     _rcChannelCount         = 0;
+    int     _rcChannelPwm[Vehicle::cMaxRcChannels];
+    QSoundEffect* _rtlRepeatSound   = nullptr;
+    QSoundEffect* _rtlStopSound     = nullptr;
+    QTimer* _apmRtlBeepPendingTimer = nullptr;
+    bool    _apmRtlRepeatBeepOn     = false;
+    // Joystick asked for RTL; start repeat only after the vehicle is in RTL and armed.
+    bool    _apmRtlBeepPendingEnter = false;
+    // Joystick asked to leave RTL; play stop beep only after the mode actually leaves RTL.
+    bool    _apmRtlBeepPendingExit  = false;
 
     bool    _pollingStartedForCalibration = false;
     bool    _gimbalAxisActive       = false;    ///< true while an analog gimbal axis is being deflected
@@ -330,6 +362,14 @@ private:
     // Lower threshold so short dial movement (without full-range travel) is still detected.
     static constexpr float _axisVirtualMotionOnThreshold = 0.006f;   ///< Additional delta-based trigger for dial-like axes
     static constexpr int   _axisVirtualButtonHoldMs = 120;   ///< Keep dial-derived button down long enough for UI/action reliability
+    // APM RTL button: leaves RTL only after it is held this long, a short press does nothing. On an EasyGripper (H)
+    // entering RTL needs the hold too; other joysticks enter RTL on the press.
+    static constexpr int   _apmRtlHoldMs = 2000;
+    // Gimbal centre / down button (EasyGripper C3, user 2026-12-04): a press shorter than this centres the gimbal on
+    // release, holding it this long points the gimbal straight down
+    static constexpr int   _gimbalDownHoldMs = 3000;
+    bool    _isEasyGripper = false;                 ///< Identified EasyGripper (set from the layout, Android only)
+    int     _easyGripperDialAxis[2] = { -1, -1 };   ///< EasyGripper pitch / yaw dial axes (set from the layout)
 
     static const char*  _rgFunctionSettingsKey[maxFunction];
 
@@ -377,6 +417,8 @@ private:
     static const char* _buttonActionGimbalLeft;
     static const char* _buttonActionGimbalRight;
     static const char* _buttonActionGimbalCenter;
+    static const char* _buttonActionGimbalCenterDown;
+    static const char* _buttonActionPosHoldGuided;
     static const char* _buttonActionGimbalYawLock;
     static const char* _buttonActionGimbalYawFollow;
     static const char* _buttonActionEmergencyStop;
@@ -389,4 +431,18 @@ private slots:
     void _activeVehicleChanged(Vehicle* activeVehicle);
     void _vehicleCountChanged(int count);
     void _flightModesChanged();
+    void _rcChannelsChanged(int channelCount, int pwmValues[Vehicle::cMaxRcChannels]);
+    // APM joystick RTL is a second press, not a switch release. Leave RTL for the
+    // flight-mode switch slot (FLTMODE_CH / MODE_CH PWM -> FLTMODEn / MODEn).
+    void _handleApmRtlButton();
+    // true only when a non-RTL flight-mode change was emitted.
+    bool _exitApmRtlToFlightModeSwitch();
+    bool _isApmRtlAction(const QString& action) const;
+    bool _apmInRtl() const;
+    void _startApmRtlRepeatBeep();
+    void _playApmRtlStopBeep();
+    void _silenceApmRtlBeep();
+    void _clearApmRtlBeepPendingEnter();
+    void _apmRtlBeepFlightModeChanged(const QString& flightMode);
+    void _apmRtlBeepArmedChanged(bool armed);
 };
